@@ -1,0 +1,32 @@
+# PLAN.md · LAPS by THISDAY
+
+Stand: 25.11.2026 · Aktuelles Paket: **0**
+
+Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
+
+## Paket 0 · Sicherheitsnetz für die Rennlogik
+
+Ziel: Das Verhalten der bewährten App 2.1 wird durch automatisierte Tests festgehalten, bevor irgendetwas neu gebaut wird. Dazu ein Technikvorschlag für den Neuaufbau.
+
+**Wichtig:** `app-2.1/` bleibt unverändert. Tests laufen gegen den bestehenden Code (z. B. `app-2.1/app.js` in einer simulierten Browser-Umgebung laden oder die Funktionen ohne Verhaltensänderung einbinden). Keine echten Teilnehmerdaten als Testdaten.
+
+- [ ] **0.1 Repository einrichten:** Testumgebung im Repository-Stamm (z. B. `package.json`, Testordner), ein Befehl führt alle Tests aus. `app-2.1/` wird von Vercel unverändert ausgeliefert.
+- [ ] **0.2 Tests der Rennlogik von 2.1** mit festen Zeitpunkten (keine echte Uhr), mindestens:
+  - Pace & Pizza: Rundenstart, Zieleinlauf (Zeit im Moment des Antippens), Vergleich mit der eigenen Vorrunde, Strafe = langsamste Zeit der Runde − eigene Zeit, Strafen erst final bei vollständiger Runde, Gesamtzeit, gleiche Zeit = gleicher Platz, Pause/Aussteigen/Wiedereinstieg, Präzisionswertung
+  - Normales Rennen: Rundenzählung, Platzierung während und nach dem Rennen, Rückfrage bzw. Sperre bei erneuter Durchfahrt kurz nacheinander, Korrektur einer Rundenzeit (spätere Zwischenzeiten verschieben sich), nachgetragene Durchfahrt
+  - Last One Standing und Pace Race: Zeitlimit je Runde (beim Pace Race kürzer werdend), automatisches Ausscheiden beim Zielschluss, Ablehnung von Scans nach Zielschluss, Rennende bei höchstens einer Person, Wertungsreihenfolge
+  - Allgemein: Doppelerfassung, Rückgängig, Aufgeben, Scan-Erkennung (Startnummer/ID), CSV-Export, Laden und Prüfen gespeicherter Daten (Backup)
+- [ ] **0.3 Regeln dokumentieren:** `docs/rennlogik-2.1.md` beschreibt kurz und eindeutig, was 2.1 tatsächlich tut, mit Verweis auf die Tests. Unklare oder überraschende Stellen als Liste „Fragen an Michi“ sammeln, nicht selbst entscheiden.
+- [ ] **0.4 Technikvorschlag für den Neuaufbau** (nur Vorschlag, noch kein Code): Sprache, Framework, lokaler Speicher, Offline-Technik, Tests, Struktur des Design-Systems (Farben als Bedeutungen, Sonnenmodus, Vereinsfarbe), responsive für iPad, Smartphone und Desktop, spätere Anbindung von Supabase und Paddle, späterer App Store per Capacitor. Kurz begründet, mit Alternativen, wo es eine echte Wahl gibt.
+
+**Fertig, wenn:** alle Tests mit einem Befehl grün laufen und alle vier Modi abdecken · `app-2.1/` unverändert ist · `docs/rennlogik-2.1.md` und der Technikvorschlag vorliegen · Michi eine kurze Zusammenfassung mit den offenen Fragen bekommen hat.
+
+**Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** In der neuen App gilt die „Nachfrage bei zu schnellen Runden“ laut Steckbrief (schneller als 2:30 min/km, aus der Rundenlänge berechnet, nur einmal pro Runde, Zeit vom ersten Antippen). 2.1 fragt beim Normalen Rennen bei erneuter Durchfahrt innerhalb von 2 Minuten nach. Die Tests halten das Verhalten von 2.1 fest; die neue Regel bekommt in Paket 1 eigene Tests.
+
+## Ausblick (Details folgen nach dem Design-Check)
+
+1. **Neues Grundgerüst:** freigegebene Technik, Design-System (responsive), mehrere Events, lokaler Speicher, Offline; Rennlogik aus 2.1 übertragen, bis dieselben Tests bestehen.
+2. **Kernablauf als Beta:** Erster Start mit Mini-Rennen, Assistent, Race Control, Startnummer eintippen, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken, Export, Sonnenmodus; Modi zunächst Normales Rennen und Pace & Pizza.
+3. **Weitere V1-Modi und Druck:** Last One Standing, Schätzlauf, Spendenlauf, QR-Karten und Etiketten.
+4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten).
+5. **Webseite.**
