@@ -23,10 +23,10 @@ Ziel: Das Verhalten der bewährten App 2.1 wird durch automatisierte Tests festg
 
 **Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** In der neuen App gilt die „Nachfrage bei zu schnellen Runden“ laut Steckbrief (schneller als 2:30 min/km, aus der Rundenlänge berechnet, nur einmal pro Runde, Zeit vom ersten Antippen). 2.1 fragt beim Normalen Rennen bei erneuter Durchfahrt innerhalb von 2 Minuten nach. Die Tests halten das Verhalten von 2.1 fest; die neue Regel bekommt in Paket 1 eigene Tests.
 
-## Ausblick (Details folgen nach dem Design-Check)
+## Ausblick (Design-Check der ★-Screens erledigt, Änderungen in `design/AENDERUNGEN.md`)
 
-1. **Neues Grundgerüst:** freigegebene Technik, Design-System (responsive), mehrere Events, lokaler Speicher, Offline; Rennlogik aus 2.1 übertragen, bis dieselben Tests bestehen.
-2. **Kernablauf als Beta:** Erster Start mit Mini-Rennen, Assistent, Race Control, Startnummer eintippen, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken, Export, Sonnenmodus; Modi zunächst Normales Rennen und Pace & Pizza.
-3. **Weitere V1-Modi und Druck:** Last One Standing, Schätzlauf, Spendenlauf, QR-Karten und Etiketten.
+1. **Neues Grundgerüst:** freigegebene Technik, Design-System (responsive), mehrere Events, lokaler Speicher, Offline; Rennlogik aus 2.1 übertragen, bis dieselben Tests bestehen. Zentrale Freischalt-Liste anlegen (in der Beta ist alles frei, keine „PRO“-Hinweise).
+2. **Kernablauf als Beta:** Erster Start mit Mini-Rennen, Assistent (Format → Strecke & Regeln → Teilnehmer → Testlauf), Rennen bereit mit „nicht angetreten“ und „Regeln zeigen“, Race Control mit Nummer/Kamera-Fenster, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken (austauschbare Vorlagen), Export, Sicherung und Wiederherstellung, Beta-Kennzeichnung und „Feedback senden“, Sonnenmodus; Formate zunächst Normales Rennen und Pace & Pizza. Alle Punkte aus `design/AENDERUNGEN.md` mit „Beta“.
+3. **Weitere V1-Formate und Funktionen:** Last One Standing, Schätzlauf, Spendenlauf, Check-in vor dem Start, Wertungsgruppen, QR-Karten und Etiketten. Alle Punkte aus `design/AENDERUNGEN.md` mit „V1“.
 4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten).
 5. **Webseite.**

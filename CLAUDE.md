@@ -26,7 +26,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - `docs/01_Projektsteckbrief.md`: Entscheidungen und V1-Umfang (gilt bei Widersprüchen für den Produktumfang).
 - `docs/02_Produktkonzept.md`: Funktionsdetails und Regeln der Wettkampfformate.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
-- `design/`: Design-Dateien des Prototyps (kommt nach dem Design-Check dazu).
+- `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 
 ## Nicht verhandelbare Leitplanken
 

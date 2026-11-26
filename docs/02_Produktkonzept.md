@@ -1,6 +1,6 @@
 # LAPS by THISDAY · Produktkonzept und Geschäftsmodell
 
-Stand: 24.11.2026 · Revision 2
+Stand: 26.11.2026 · Revision 2.1 (Ergebnisse des Design-Checks: Assistent-Reihenfolge, Check-in, Wertungsgruppen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
@@ -46,11 +46,12 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 
 | Verbesserung | Was sich ändert | Stufe |
 | --- | --- | --- |
-| Einrichtungs-Assistent | Modus, Teilnehmer, Strecke, Testlauf in Schritten; kurze Regel-Erklärung und Regelkarte zum Aushängen | Kostenlos |
+| Einrichtungs-Assistent | Format, Strecke & Regeln, Teilnehmer, Testlauf in Schritten; kurze Regel-Erklärung und Regelkarte zum Aushängen | Kostenlos |
+| Check-in vor dem Start | Optional: jeder Teilnehmer wird vor dem Start einmal eingecheckt (antippen, Nummer oder QR). Wer fehlt, gilt als nicht angetreten und blockiert keine Runde | V1 |
 | Eigenes Branding | Eventname, Logo und Farben in der App und auf den Urkunden statt fest „PACE & PIZZA“ | Pro |
 | Event-Archiv | Mehrere Events speichern, später öffnen, Vorlage „wie letztes Mal“ | Pro |
 | Datensicherheit | Backup-Erinnerung nach dem Rennen, ausführlicher Rückgängig-Verlauf | Kostenlos |
-| Gruppen statt nur „Kind“ | Altersklassen, Schulklassen, Damen/Herren mit eigener Wertung | Pro |
+| Wertungsgruppen statt nur „Kind“ | Pro Person beliebig viele Gruppen (Altersklassen, Schulklassen, Damen/Herren), jede mit eigener Wertung; Auswahl im Leaderboard, Gesamtwertung immer mit allen | V1 |
 | Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen | Pro |
 | QR-Scan mit der iPad-Kamera | Kein Bluetooth-Scanner nötig | Pro |
 | Startnummer eintippen | Großer Ziffernblock in Race Control: Nummer tippen, die App zeigt „16 · Michi“ zur Kontrolle, Vertipper mit Rückgängig korrigieren; die Zeit wird schon beim ersten Tippen festgehalten. Auch am iPhone. Für alle, die Namen nicht kennen, ohne Scanner und QR-Karten | Kostenlos |

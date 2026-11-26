@@ -1,6 +1,6 @@
 # LAPS by THISDAY – Projekt-Steckbrief
 
-Stand: 25.11.2026 · Revision 2.1 · Strategische Neupositionierung, Neuaufbau und Geräte
+Stand: 26.11.2026 · Revision 2.2 · Neuaufbau, Geräte, Ergebnisse des Design-Checks
 
 Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung. Technische Entscheidungen und V1-Umfang bleiben bestehen.
 
@@ -58,6 +58,11 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Pace & Pizza | Option „vorläufiger Platz“ während der Runde (grau, „Strafen folgen“). Endgültig erst nach Rundenende, weil die Strafe von der langsamsten Zeit abhängt. |
 | Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. |
 | Teilnehmerliste | Reihenfolge per Griff verschiebbar, Startnummern passen sich an. Sind Startnummern schon gedruckt, fragt die App vorher. |
+| Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur die Einstellungen des gewählten Formats. „Wettkampfformat“ statt „Spiel“. |
+| Wertungsgruppen | Pro Person beliebig viele Gruppen (z. B. Damen, W40, Klasse 4b), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Ersetzt das Häkchen „Kind“, kein eigenes Geschlechtsfeld. Version 1, nicht in der Beta. |
+| Check-in | Option „Check-in vor dem Start“: jeder einmal antippen, Nummer oder QR. Wer fehlt, gilt als nicht angetreten und blockiert keine Runde. Version 1, nicht in der Beta; dort Knopf „nicht angetreten“. |
+| Freischaltung | Beta ohne Bezahlschranke und ohne „PRO“-Hinweise. Eine zentrale Freischalt-Liste legt später fest, was kostenpflichtig ist; Entscheidung über Preise und Umfang nach der Beta. |
+| Urkunden und Startnummern | Designs als austauschbare Vorlagen, beim Drucken wählbar. Die aktuellen Designs sind nicht final. |
 | Startnummern | A5 quer (2 pro A4), A6 für Kinder, A4. QR-Code 5 × 5 cm, hohe Fehlerkorrektur, mattes Papier. |
 | Weitere Geräte | Helfer-Handys statt mehrerer Bluetooth-Scanner (später, Verein). |
 | Bewusst nicht | Handicap-Lauf, Verfolgungsrennen, reine Zufallsspiele, Pflicht-Konten, Online-Anmeldung mit Bezahlung, Profi-Chip-Zeitmessung. |
@@ -72,7 +77,8 @@ Version 1 übernimmt die bewährte Rennlogik aus App 2.1 in eine neu aufgebaute 
 | --- | --- | --- |
 | Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
-| Ablauf | Erster Start mit Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | – |
+| Ablauf | Erster Start mit Mini-Rennen, Assistent in 4 Schritten, Rennen bereit mit Check-in, Countdown, Pause zwischen Runden, Siegerehrung | – |
+| Wertung | Gesamtwertung, Sonderwertungen der Formate, Wertungsgruppen | – |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten | Regelkarte, weitere Designs, Vereinslogo |
 | Konto und Zahlung | Anmeldung per E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes für Testgruppen | Event-Pass und Abo-Varianten nach Testergebnis |
 | Online | Sicherung | Live-Link für Zuschauer, Serienwertung |
@@ -133,7 +139,8 @@ Im Claude-Projekt wird geplant, in Claude Code gebaut; für alles, was gebaut wi
 
 Als Nächstes steht der Design-Check der V1-Screens an; alles mit Wartezeit läuft parallel.
 
-- [ ] Design-Check: die 20 Screens „V1 ★“ durchgehen und kommentieren, danach die übrigen V1-Screens
+- [x] Design-Check der 20 Screens „V1 ★“ (26.11.2026), eingearbeitet; Änderungsliste in `design/AENDERUNGEN.md`
+- [ ] Design-Check der übrigen V1-Screens (Schätzlauf, Spendenlauf, Konto, Druck)
 - [ ] Prototyp von 2–3 Leuten aus dem Lauftreff auf dem iPad testen lassen, vor allem das Mini-Rennen
 - [ ] Preise mit Testgruppen prüfen und Konzept, Upgrade-Screen, Einstellungen und Webseite angleichen
 - [ ] Prototyp-Texte auf Wettkampfformate, Zeitmessung und Wettkampfmanagement umstellen; bestehendes Design beibehalten
