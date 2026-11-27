@@ -43,6 +43,7 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 
 | Thema | Entscheidung |
 | --- | --- |
+| Grundprinzip | Maximale Einfachheit bei optionaler Flexibilität. Der einfachste Fall funktioniert ohne Einstellungen; erweiterte Funktionen erscheinen nur, wenn sie relevant sind oder eingeschaltet wurden. Jede neue Funktion muss drei Fragen bestehen: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? LAPS darf im Hintergrund komplex sein, aber sich nie komplex anfühlen. |
 | Name und Positionierung | Arbeitstitel „LAPS by THISDAY“, Produktkategorie „Race Timing & Management“ (Zeitmessung und Wettkampfmanagement). „Pace & Pizza“ bleibt Name des Signature-Formats. Claim-Vorschlag: „Race day for everyone.“ Markenprüfung und endgültiger Claim offen. |
 | Marke und Technik | Unter dem Dach von THISDAY, aber technisch getrennt: eigenes GitHub-Projekt, eigene Datenbank, eigene Konten. |
 | Plattform | Zuerst Web-App (offline nutzbar), später dieselbe App per Capacitor zusätzlich im App Store. |
