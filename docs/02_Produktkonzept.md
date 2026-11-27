@@ -51,7 +51,7 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | Eigenes Branding | Eventname, Logo und Farben in der App und auf den Urkunden statt fest „PACE & PIZZA“ | Pro |
 | Event-Archiv | Mehrere Events speichern, später öffnen, Vorlage „wie letztes Mal“ | Pro |
 | Datensicherheit | Backup-Erinnerung nach dem Rennen, ausführlicher Rückgängig-Verlauf | Kostenlos |
-| Wertungsgruppen statt nur „Kind“ | Pro Person beliebig viele Gruppen (Altersklassen, Schulklassen, Damen/Herren), jede mit eigener Wertung; Auswahl im Leaderboard, Gesamtwertung immer mit allen | V1 |
+| Wertungsgruppen zusätzlich zu „Kind“ | Pro Event an- und ausschaltbar; vorerst eine Gruppe pro Person (Altersklasse, Schulklasse, Damen/Herren), jede mit eigener Wertung; Auswahl im Leaderboard, Gesamtwertung immer mit allen. Mehrere Gruppen pro Person später, falls gewünscht | V1 |
 | Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen | Pro |
 | QR-Scan mit der iPad-Kamera | Kein Bluetooth-Scanner nötig | Pro |
 | Startnummer eintippen | Großer Ziffernblock in Race Control: Nummer tippen, die App zeigt „16 · Michi“ zur Kontrolle, Vertipper mit Rückgängig korrigieren; die Zeit wird schon beim ersten Tippen festgehalten. Auch am iPhone. Für alle, die Namen nicht kennen, ohne Scanner und QR-Karten | Kostenlos |

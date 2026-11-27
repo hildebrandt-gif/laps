@@ -59,7 +59,7 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. |
 | Teilnehmerliste | Reihenfolge per Griff verschiebbar, Startnummern passen sich an. Sind Startnummern schon gedruckt, fragt die App vorher. |
 | Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur die Einstellungen des gewählten Formats. „Wettkampfformat“ statt „Spiel“. |
-| Wertungsgruppen | Pro Person beliebig viele Gruppen (z. B. Damen, W40, Klasse 4b), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Ersetzt das Häkchen „Kind“, kein eigenes Geschlechtsfeld. Version 1, nicht in der Beta. |
+| Wertungsgruppen | Pro Event an- und ausschaltbar. Vorerst höchstens eine Gruppe pro Person (z. B. Damen, Herren, Jugend), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Der Knopf „Kind“ (Kids-Wertung) bleibt zusätzlich. Kein eigenes Geschlechtsfeld. Version 1, nicht in der Beta. |
 | Check-in | Option „Check-in vor dem Start“: jeder einmal antippen, Nummer oder QR. Wer fehlt, gilt als nicht angetreten und blockiert keine Runde. Version 1, nicht in der Beta; dort Knopf „nicht angetreten“. |
 | Freischaltung | Beta ohne Bezahlschranke und ohne „PRO“-Hinweise. Eine zentrale Freischalt-Liste legt später fest, was kostenpflichtig ist; Entscheidung über Preise und Umfang nach der Beta. |
 | Urkunden und Startnummern | Designs als austauschbare Vorlagen, beim Drucken wählbar. Die aktuellen Designs sind nicht final. |
