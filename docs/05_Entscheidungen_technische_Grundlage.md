@@ -138,7 +138,7 @@ Folgende Status sollen berücksichtigt werden:
 | Pausiert | Manuell, formatspezifisch | Vorläufig gemäß Wettkampfregeln |
 | Im Ziel | Automatisch | Regulär gewertet |
 | Ausgeschieden | Durch Wettkampfregeln | Gemäß Wettkampfformat |
-| Aufgegeben (DNF) | Manuell | Keine Platzierung |
+| Aufgegeben (DNF) | Manuell | Keine Platzierung. Ausnahme Last One Standing: Wertung nach den gültig absolvierten Runden. |
 | Nicht angetreten (DNS) | Manuell | Keine Platzierung |
 | Disqualifiziert (DSQ) | Manuell | Keine Platzierung |
 | Außer Wertung (a. W.) | Nur Pace Up: nach ausgesetzter Runde | Keine Platzierung, Zeiten sichtbar |
@@ -185,7 +185,7 @@ Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 * **Rennen mit fester Dauer:** Zuerst Rundenzahl, bei gleicher Rundenzahl zählt der frühere Abschluss der letzten gültigen Runde.
 * **Schätzlauf:** Gleiche absolute Abweichung von der Prognose ergibt gleichen Platz.
 * **Pace Up:** Gleiche Wertungszeit einschließlich Strafzeiten ergibt gleichen Platz.
-* **Last One Standing:** Nur die Zahl gültig absolvierter Runden entscheidet; bei gleicher Rundenzahl derselbe Platz.
+* **Last One Standing:** Wer als Letzte oder Letzter übrig bleibt, gewinnt allein. Unter allen anderen entscheidet nur die Zahl gültig absolvierter Runden; bei gleicher Rundenzahl derselbe Platz.
 
 Die bisherigen Regeln aus App 2.1 sollen durch automatisierte Tests dokumentiert werden. Bei Widersprüchen zu diesen Vorgaben bitte vor einer Änderung nachfragen.
 
@@ -247,21 +247,21 @@ LAPS soll langfristig umfangreiche Sportveranstaltungen unterstützen können, o
 
 Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von App 2.1 abweichen, ist das gewollt; die neuen Regeln bekommen in Paket 1 eigene Tests.
 
-**1 · Wertungsauflösung.** Es zählt die eingestellte Wertungsauflösung (Sekunden oder Zehntelsekunden). Anzeige und Wertungsberechnung verwenden dieselbe Rundungslogik. Pace Up wertet in ganzen Sekunden: 9:40,9 und 9:40,0 gelten als gleich, also „nicht schneller“.
+**1 · Wertungsauflösung.** Es zählt die eingestellte Wertungsauflösung (Sekunden oder Zehntelsekunden). Anzeige und Wertungsberechnung verwenden dieselbe Rundungslogik. Pace Up wertet in ganzen Sekunden: 9:40,9 und 9:40,0 gelten als gleich, also „nicht schneller“. Zehntelsekunden werden wie Sekunden abgerundet (bestätigt am 30.11.2026).
 
-**2 · Strafzeit bei Pace Up.** Die dynamische Strafzeit (langsamste Zeit der Runde minus eigene Zeit) bleibt in V1 die Standardregel. Kinder und Erwachsene werden bei der Strafzeit getrennt betrachtet. Ist in einer der beiden Gruppen nur eine gewertete Person mit gültigen Vergleichszeiten vorhanden, gilt bei einer nicht gesteigerten Runde eine feste Ersatzstrafe von 30 Sekunden pro Kilometer Rundenlänge (auf ganze Sekunden gerundet; 2,19 km → 66 s). Eine frei einstellbare feste Strafzeit als Variante für alle steht auf der Liste „später“.
+**2 · Strafzeit bei Pace Up.** Die dynamische Strafzeit (langsamste Zeit der Runde minus eigene Zeit) bleibt in V1 die Standardregel. Kinder und Erwachsene werden bei der Strafzeit getrennt betrachtet. Ist in einer der beiden Gruppen nur eine gewertete Person mit gültigen Vergleichszeiten vorhanden, gilt bei einer nicht gesteigerten Runde eine feste Ersatzstrafe von 30 Sekunden pro Kilometer Rundenlänge (auf ganze Sekunden gerundet; 2,19 km → 66 s). Eine frei einstellbare feste Strafzeit als Variante für alle steht auf der Liste „später“. Ergänzt am 30.11.2026: Für jede Runde zählen die Zeiten aller, die in dieser Runde regulär gewertet waren. Spätere Statuswechsel (später aufgegeben, später außer Wertung) ändern die Strafen bereits abgeschlossener Runden nicht.
 
-**3 · Außer Wertung.** Teilnehmer außer Wertung beeinflussen keine Strafzeiten gewerteter Teilnehmer und erhalten selbst keine offizielle Platzierung. Zeiten und Runden werden trotzdem erfasst. (Abweichung von 2.1.)
+**3 · Außer Wertung.** Teilnehmer außer Wertung beeinflussen keine Strafzeiten gewerteter Teilnehmer und erhalten selbst keine offizielle Platzierung. Zeiten und Runden werden trotzdem erfasst. (Abweichung von 2.1.) Ergänzt am 30.11.2026: Ab dem Wiedereinstieg bleiben Zeiten und der Vergleich „schneller / nicht schneller“ sichtbar; die Person bekommt keine Strafzeit und keine Gesamtzeit.
 
 **4 · Kinderwertung.** Dieselben Wertungskriterien wie die Gesamtwertung, einschließlich formatspezifischer Ausnahmen. (Abweichung von 2.1.)
 
 **5 · Last One Standing, Aufgabe.** Wie in 2.1: Auch bei freiwilliger Aufgabe werden die gültig absolvierten Runden gewertet.
 
-**6 · Last One Standing, Gleichstand.** Ausschließlich die Anzahl gültig absolvierter Runden entscheidet. Bei gleicher Rundenzahl derselbe Platz (1, 1, 3). Die reine Laufzeit erzeugt keinen Vorteil. (Abweichung von 2.1, dort entscheidet die kleinere Gesamtzeit.)
+**6 · Last One Standing, Gleichstand.** Ausschließlich die Anzahl gültig absolvierter Runden entscheidet. Bei gleicher Rundenzahl derselbe Platz (1, 1, 3). Die reine Laufzeit erzeugt keinen Vorteil. (Abweichung von 2.1, dort entscheidet die kleinere Gesamtzeit.) Ergänzt am 30.11.2026: Wer als Letzte oder Letzter übrig bleibt, gewinnt allein, auch wenn die vorletzte Person in der Pause aufgibt und beide gleich viele Runden haben. Der Gleichstand nach Runden gilt unter allen anderen. Wird das Rennen von Hand beendet, während noch mehrere im Rennen sind, teilen sich Personen mit gleich vielen Runden den Platz.
 
 **7 · Drei unabhängige Sicherheitsmechanismen.**
 
-*Doppelscanschutz:* feste Sperre von 5 Sekunden pro Teilnehmer gegen versehentliche Mehrfacherfassung. Immer aktiv, nicht abschaltbar, unabhängig von Strecke und Format. Andere Teilnehmer können währenddessen erfasst werden.
+*Doppelscanschutz:* feste Sperre von 5 Sekunden pro Teilnehmer gegen versehentliche Mehrfacherfassung. Immer aktiv, nicht abschaltbar, unabhängig von Strecke und Format. Andere Teilnehmer können währenddessen erfasst werden. Gilt für jede Erfassungsart, also auch für Antippen und Nummerneingabe.
 
 *Scansperre bei zu frühen Rundenerfassungen:* nur bei Formaten mit wiederholter Rundenerfassung.
 
@@ -270,11 +270,11 @@ Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von 
 | Klassisches Rennen mit einmaligem Zieleinlauf | Nein |
 | Klassisches Rennen mit mehreren Runden | Ja |
 | Pace Up | Ja |
-| Last One Standing | Höchstens eine gültige Erfassung pro vorgegebener Runde |
+| Last One Standing | Ja, wie bei Pace Up; zusätzlich höchstens eine gültige Erfassung pro vorgegebener Runde |
 | Schätzlauf | Nur bei mehreren Runden |
 | Spendenlauf | Ja |
 
-Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken).
+Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken). Die Scansperre betrifft nur Scans, die Sicherheitsnachfrage nur manuelle Erfassungen: Ein sehr frühes Antippen wird nachgefragt, nie gesperrt.
 
 *Sicherheitsnachfrage bei manueller Zeiterfassung* (Antippen, Nummer eintippen):
 
