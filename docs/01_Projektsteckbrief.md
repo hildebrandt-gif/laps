@@ -53,7 +53,8 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Technischer Aufbau | Neuaufbau mit zukunftsfähiger Struktur statt Ausbau von App 2.1. Die Mess- und Wertungslogik aus 2.1 wird übernommen: erst Tests, die das Verhalten von 2.1 festhalten, dann neues Grundgerüst, dann Logik übertragen, bis dieselben Tests bestehen. App 2.1 bleibt als Referenz und Ausweich-App für Testrennen. Technikwahl schlägt Claude Code im Plan vor, Michi gibt frei. |
 | Geräte | Responsive: Die App passt sich an iPad, Smartphone und Desktop an. iPad ist das Hauptgerät der Rennleitung; fehlende Ansichten werden aus dem Design-System und den vorhandenen iPhone-Screens abgeleitet. |
 | Design-System | Alle Farben, Schriften, Abstände zentral; Farben nach Bedeutung benannt; Sonnenmodus und Vereinsfarbe als Themen. Keine festen Farbwerte im Code. Eigener LAPS-Stil: tiefes Schwarz, Orange als Akzent, je Format eine Kennfarbe, Barlow Condensed für Titel und Zahlen, Inter für Text, Startnummer als Motiv (siehe design/AENDERUNGEN.md). |
-| Einstellungen | Zwei Ebenen: App-Einstellungen nur über das Zahnrad in „Meine Events“ (Standards für neue Events, Scanner, Sonnenmodus, Konto, Abo). Event-Einstellungen in der Event-Leiste betreffen nur dieses Event (Format, Eventdaten, Teilnehmer, Zieleingabe, Hell/Dunkel, Optionen, als Vorlage speichern, zurücksetzen, löschen; kein Duplizieren, dafür Vorlage plus „Aus Event übernehmen“). Vorlagen enthalten Format, Strecke und Optionen ohne Teilnehmer und erscheinen im Assistenten unter „Aus Vorlage starten“ (Version 1). |
+| Einstellungen | Zwei Ebenen: App-Einstellungen nur über das Zahnrad in „Meine Events“ (Standards für neue Events, Scanner, Sonnenmodus, Konto, Abo). Event-Einstellungen in der Event-Leiste betreffen nur dieses Event (Format, Eventdaten, Logo & Farbe, Teilnehmer, Zieleingabe, Optionen inkl. Sonnenmodus, als Vorlage speichern, zurücksetzen, löschen; kein Duplizieren, dafür Vorlage plus „Aus Event übernehmen“). Vorlagen enthalten Format, Strecke und Optionen ohne Teilnehmer und erscheinen im Assistenten unter „Aus Vorlage starten“ (Version 1). |
+| Logo und Farbe pro Event | In den Event-Einstellungen: Logo hochladen und eine von 6 Eventfarben wählen (Standard: LAPS-Orange, kein Logo). Gilt für Startnummern, Urkunden, Einladung und Siegerehrung; Race Control bleibt in LAPS-Farben. Ein Vereinsprofil für alle Events kommt später. Version 1. |
 | Einladung teilen | Nach dem Anlegen und in den Event-Einstellungen: ein Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü (WhatsApp & Co.). Ohne QR-Code. Version 1. |
 | Strecke | Rundenlänge wird abgefragt. Keine GPX-Strecke. |
 | Startnummer eintippen | Ziffernblock in Race Control und am iPhone. Die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf: Nummer schon eintippen, wenn der Läufer kommt, an der Linie bestätigen. Kostenlos. |
@@ -82,10 +83,10 @@ Version 1 übernimmt die bewährte Rennlogik aus App 2.1 in eine neu aufgebaute 
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Erster Start mit Mini-Rennen, Assistent in 4 Schritten, Rennen bereit mit Check-in, Countdown, Pause zwischen Runden, Siegerehrung | – |
 | Wertung | Gesamtwertung, Sonderwertungen der Formate, Wertungsgruppen | – |
-| Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten | Regelkarte, weitere Designs, Vereinslogo |
+| Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
 | Konto und Zahlung | Anmeldung per E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes für Testgruppen | Event-Pass und Abo-Varianten nach Testergebnis |
 | Online | Sicherung | Live-Link für Zuschauer, Serienwertung |
-| Darstellung | Dunkel und Sonnenmodus | Vereinsfarbe |
+| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event (Startnummern, Urkunden, Einladung, Siegerehrung) | Vereinsprofil |
 
 Im Prototyp sind 38 Screens als „V1“ markiert, 20 davon als Kernablauf „V1 ★“. Elemente für später auf V1-Screens (Live-Link, Helfer, Offline-Punkt, weitere Spiele) werden in der V1-Fassung ausgeblendet.
 

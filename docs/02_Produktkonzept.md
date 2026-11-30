@@ -1,6 +1,6 @@
 # LAPS by THISDAY · Produktkonzept und Geschäftsmodell
 
-Stand: 26.11.2026 · Revision 2.1 (Ergebnisse des Design-Checks: Assistent-Reihenfolge, Check-in, Wertungsgruppen)
+Stand: 30.11.2026 · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
@@ -48,11 +48,11 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | --- | --- | --- |
 | Einrichtungs-Assistent | Format, Strecke & Regeln, Teilnehmer, Testlauf in Schritten; kurze Regel-Erklärung und Regelkarte zum Aushängen | Kostenlos |
 | Check-in vor dem Start | Optional: jeder Teilnehmer wird vor dem Start einmal eingecheckt (antippen, Nummer oder QR). Wer fehlt, gilt als nicht angetreten und blockiert keine Runde | V1 |
-| Eigenes Branding | Eventname, Logo und Farben in der App und auf den Urkunden statt fest „PACE & PIZZA“ | Pro |
-| Event-Archiv | Mehrere Events speichern, später öffnen, Vorlage „wie letztes Mal“ | Pro |
+| Eigenes Branding | Eventname, Logo und Eventfarbe pro Event (Event-Einstellungen) auf Startnummern, Urkunden, Einladung und Siegerehrung statt fest „PACE & PIZZA“; Race Control bleibt in LAPS-Farben. Vereinsprofil für alle Events später | Pro |
+| Event-Archiv | Mehrere Events speichern, später öffnen; „Als Vorlage speichern“ (Format, Strecke, Optionen ohne Teilnehmer) und im Assistenten „Aus Vorlage starten“. Kein „Event duplizieren“ | Pro |
 | Datensicherheit | Backup-Erinnerung nach dem Rennen, ausführlicher Rückgängig-Verlauf | Kostenlos |
 | Wertungsgruppen zusätzlich zu „Kind“ | Pro Event an- und ausschaltbar; vorerst eine Gruppe pro Person (Altersklasse, Schulklasse, Damen/Herren), jede mit eigener Wertung; Auswahl im Leaderboard, Gesamtwertung immer mit allen. Mehrere Gruppen pro Person später, falls gewünscht | V1 |
-| Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen | Pro |
+| Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen; „Aus Event übernehmen“ (Teilnehmer eines früheren Events 1 : 1 mit Startnummern, Wertungsgruppen und „Kind“) | Pro |
 | QR-Scan mit der iPad-Kamera | Kein Bluetooth-Scanner nötig | Pro |
 | Startnummer eintippen | Großer Ziffernblock in Race Control: Nummer tippen, die App zeigt „16 · Michi“ zur Kontrolle, Vertipper mit Rückgängig korrigieren; die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf, damit man die Nummer schon eintippen kann, wenn der Läufer kommt, und an der Linie bestätigt. Auch am iPhone. Für alle, die Namen nicht kennen, ohne Scanner und QR-Karten | Kostenlos |
 | Vorläufiger Platz bei Pace & Pizza | Option: Schon während der Runde wird nach jedem Scan ein vorläufiger Platz angezeigt, grau und mit Hinweis „Strafen folgen“. Endgültig wird er erst, wenn die Runde abgeschlossen ist, weil die Strafe von der langsamsten Zeit der Runde abhängt | Kostenlos |
@@ -77,6 +77,7 @@ Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren 
 | Zuschauer-Ansicht und Ansagen | Großes Leaderboard für Fernseher oder Beamer (AirPlay); Sprachansagen wie „Noch 1 Minute bis zum Start“ | Pro |
 | Live-Leaderboard per Link | Alle sehen den Stand live auf dem Smartphone (Details im nächsten Abschnitt) | Pro |
 | Helfer-Handys als Scanner | Bei größeren Events scannen Helfer mit der eigenen Handykamera oder tippen Startnummern ein; Zugang per QR-Code am iPad, kein Kauf von Scannern nötig. Braucht Internet und den Server vom Live-Link, daher zusammen mit „Etappen mit mehreren Geräten“ in Phase 4 | Verein/Schule |
+| Einladung teilen | Nach dem Anlegen und in den Event-Einstellungen: Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü; ohne QR-Code | V1 |
 | Zwischenstand teilen | Ergebnisbild nach jeder Runde und pro Person für WhatsApp oder Instagram, offline erzeugt | Kostenlos |
 | Mehr Druck | Mehrere Urkunden-Designs, Startnummern mit QR-Code, Aufkleber, Armbänder | Pro |
 | Startnummern zum Anstecken | Wie bei echten Läufen: Eventname und Datum, große Startnummer, Vorname und QR-Code, mit Markierungen für die Sicherheitsnadeln. Format A5 quer (2 pro A4), A6 für Kinder oder A4. QR-Code standardmäßig 5 × 5 cm (wählbar 4–6 cm) mit hoher Fehlerkorrektur, damit er auch geknittert und im Vorbeilaufen lesbar bleibt. Papier-Tipp: matt, ab 160 g/m², bei Regen wetterfest oder matt laminiert | Kostenlos (schlicht), Pro (Pizzeria-Design, Logo, Sponsor) |
@@ -189,10 +190,10 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 | Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
-| Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten | Regelkarte, weitere Designs, Vereinslogo |
+| Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
 | Konto und Zahlung | E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes | Weitere Tarifvarianten nach Tests |
 | Online | Sicherung | Live-Link für Zuschauer, Serienwertung |
-| Darstellung | Dunkel und Sonnenmodus | Vereinsfarbe |
+| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event | Vereinsprofil |
 
 Die bestehende App 2.1 enthält bereits Pace Race; der Modus ist laut aktuellem Steckbrief dennoch nicht Teil der neuen V1. Dieser Umfang bleibt unverändert. Die allgemeine sportartübergreifende Zeitmessung bleibt eine Option für später.
 
