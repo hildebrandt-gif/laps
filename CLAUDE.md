@@ -25,7 +25,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - `PLAN.md`: Arbeitspakete in Reihenfolge, jeweils mit „fertig, wenn …“, und aktueller Stand. Hier hältst du den Fortschritt fest.
 - `docs/01_Projektsteckbrief.md`: Entscheidungen und V1-Umfang (gilt bei Widersprüchen für den Produktumfang).
 - `docs/02_Produktkonzept.md`: Funktionsdetails und Regeln der Wettkampfformate.
-- `docs/03_Datengrundlage.md`: verbindliche Entscheidungen zum Datenmodell (Event/Lauf, Person/Teilnahme, Startnummern, Status, Gleichstand, Texte). Offene Abgleiche mit 2.1 am Ende vor der Umsetzung klären.
+- `docs/05_Entscheidungen_technische_Grundlage.md`: verbindliche Entscheidungen zum Datenmodell (Event/Lauf, Person/Teilnahme, Startnummern, Status, Gleichstand, Texte). Offene Abgleiche mit 2.1 am Ende vor der Umsetzung klären.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
 - `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 
