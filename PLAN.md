@@ -1,6 +1,6 @@
 # PLAN.md · LAPS by THISDAY
 
-Stand: 30.11.2026 · Aktuelles Paket: **0 – umgesetzt, wartet auf Michis Prüfpunkt** (Antworten auf die Fragen in `docs/rennlogik-2.1.md`, Freigabe von `docs/technikvorschlag.md`)
+Stand: 30.11.2026 · Paket 0 am 30.11.2026 abgenommen und in `main` zusammengeführt · Aktuelles Paket: **1 (Plan in Abstimmung)**
 
 Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
 
@@ -23,9 +23,9 @@ Ziel: Das Verhalten der bewährten App 2.1 wird durch automatisierte Tests festg
 
 **Stand 30.11.2026:** `npm test` führt 237 Tests in 9 Dateien aus, alle grün; GitHub führt sie bei jedem Push aus (`.github/workflows/tests.yml`). Zusätzlich zu 0.2 festgehalten: Wertung in ganzen Sekunden (abgerundet) und die Kids-Wertung der Urkunden (`print.js`). Ein Prüfsummen-Test stellt sicher, dass `app-2.1/` unverändert ist. Die Tests laufen über einen Treiber (`tests/treiber/app21.js`); für die neue App kommt ein zweiter Treiber, dann laufen dieselben Testfälle gegen die neue Logik.
 
-**Offen bei Michi:** 14 Fragen am Ende von `docs/rennlogik-2.1.md` (8 davon vor Paket 1 nötig) · Freigabe der Technikwahl und Entscheidung „zweites Vercel-Projekt“ in `docs/technikvorschlag.md`.
+**Entschieden am 30.11.2026:** Michis Antworten auf die 14 Fragen stehen in `docs/05`, Abschnitt „Entscheidungen nach Paket 0“. Technikwahl freigegeben: TypeScript, React mit Vite, IndexedDB (`idb`), Service Worker (Vite-PWA-Baustein), Vitest und Playwright; Begründung in `docs/technikvorschlag.md`. Die neue App bekommt ein zweites Vercel-Projekt; das bestehende Projekt liefert weiter nur `app-2.1/` aus.
 
-**Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** In der neuen App gilt die „Nachfrage bei zu schnellen Runden“ laut Steckbrief (schneller als 2:30 min/km, aus der Rundenlänge berechnet, nur einmal pro Runde, Zeit vom ersten Antippen). 2.1 fragt beim Normalen (künftig Klassischen) Rennen bei erneuter Durchfahrt innerhalb von 2 Minuten nach. Ebenso entschieden (siehe `docs/05`, „Abgleich mit App 2.1“): Kinder-Strafen bei Pace Up getrennt von den Erwachsenen (in 2.1 zählen Kinder bei der langsamsten Zeit mit), QR-Inhalt `LAPS016` statt `PP07` (alte Codes weiter lesen). Die Tests halten das Verhalten von 2.1 fest; die neuen Regeln bekommen in Paket 1 eigene Tests.
+**Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** Sie stehen vollständig in `docs/05` („Abgleich mit App 2.1“ und „Entscheidungen nach Paket 0“): Kinder-Strafen bei Pace Up getrennt mit Ersatzstrafe, außer Wertung ohne Einfluss auf Strafen, Kids-Wertung wie Gesamtwertung, Last One Standing nur nach Runden, drei Sicherheitsmechanismen statt der festen Grenzen von 2.1 (2 Minuten Rückfrage, 1 Minute Scansperre), QR-Inhalt `LAPS016` (alte Codes weiter lesen), Laufrichtung nur als Option. Die Tests in `tests/` halten das Verhalten von 2.1 fest; die neuen Regeln bekommen in Paket 1 eigene Tests.
 
 ## Ausblick (Design-Check der ★-Screens erledigt, Änderungen in `design/AENDERUNGEN.md`)
 

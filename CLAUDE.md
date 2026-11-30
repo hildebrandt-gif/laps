@@ -29,7 +29,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - `docs/05_Entscheidungen_technische_Grundlage.md`: verbindliche Vorgaben für Datenmodell und Regeln (Event und Lauf, Person und Teilnahme, Startnummern und QR-Format, Teilnehmerdaten, Status, Gleichstand und Zeitgenauigkeit, zentrale Texte). Vor dem Grundgerüst lesen.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
 - `tests/`: automatisierte Tests der Rennlogik von 2.1 (`npm test`, läuft auch bei jedem Push auf GitHub). `docs/rennlogik-2.1.md` beschreibt die festgehaltenen Regeln und sammelt die Fragen an Michi.
-- `docs/technikvorschlag.md`: Technikvorschlag für den Neuaufbau; gilt erst nach Freigabe.
+- `docs/technikvorschlag.md`: freigegebene Technikwahl für den Neuaufbau, mit Begründung.
 - `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 
 ## Nicht verhandelbare Leitplanken

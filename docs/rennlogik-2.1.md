@@ -119,7 +119,7 @@ Die Tests sprechen mit der App über einen Treiber (`tests/treiber/app21.js`). F
 
 ## Fragen an Michi
 
-Hier habe ich nichts entschieden. Die Tests halten das Verhalten von 2.1 fest; die Fragen betreffen, was die neue App übernehmen soll.
+**Beantwortet am 30.11.2026:** Michis Entscheidungen stehen in `docs/05_Entscheidungen_technische_Grundlage.md`, Abschnitt „Entscheidungen nach Paket 0“, mit denselben Nummern. Die Fragen bleiben hier als Begründung stehen. Die Tests halten weiter das Verhalten von 2.1 fest.
 
 **A. Bitte vor Paket 1 beantworten**
 

@@ -1,6 +1,6 @@
 # Technikvorschlag für den Neuaufbau
 
-Stand: 30.11.2026 · Paket 0.4 · **Vorschlag, noch kein Code.** Gilt erst nach Freigabe durch Michi. Danach steht die Kurzfassung in `PLAN.md`.
+Stand: 30.11.2026 · Paket 0.4 · **Von Michi am 30.11.2026 freigegeben**, einschließlich zweitem Vercel-Projekt für die neue App. Kurzfassung in `PLAN.md`.
 
 Leitgedanke: bewährte, weit verbreitete Bausteine ohne laufende Kosten, die offline zuverlässig sind und den Zeitplan (Beta Januar 2027) nicht gefährden. Die Rennlogik ist ein eigener Baustein ohne Oberfläche, damit dieselben Tests wie für 2.1 dagegen laufen.
 
@@ -125,8 +125,3 @@ Jetzt wird dafür nichts gebaut. Der Aufbau hält nur die Türen offen.
 
 - **QR-Scan mit der Kamera:** Safari bringt keinen eingebauten QR-Leser mit. Dafür ist eine kleine Bibliothek nötig, die offline in der App liegt.
 - **Drucken:** 2.1 erzeugt PDFs selbst. Für austauschbare Vorlagen prüfe ich in Paket 2, ob Vorlagen als Seiten mit Druck-Layout einfacher und flexibler sind.
-
-## Was ich von Michi brauche
-
-1. Freigabe der Technikwahl (TypeScript, React mit Vite, IndexedDB, Service Worker, Vitest und Playwright) oder Änderungswünsche.
-2. Zweites Vercel-Projekt für die neue App: einverstanden?
