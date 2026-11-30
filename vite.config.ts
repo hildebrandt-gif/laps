@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Die neue App liegt in app/. Gebaut wird nach app/dist (so liefert Vercel sie aus, siehe vercel.json).
+// Die neue App liegt in app/. Gebaut wird nach app/dist. Das zweite Vercel-Projekt hat app/ als Root Directory
+// und liest app/vercel.json; das Projekt „laps“ (App 2.1) sieht diese Datei nicht.
 export default defineConfig({
   root: 'app',
   plugins: [
