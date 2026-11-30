@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
@@ -16,22 +16,28 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; padding: 54px 16px 26px; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 12px">
   <div style="display: flex; align-items: center; justify-content: space-between">
-    <span style="display: flex; flex-direction: column; line-height: 1.15"><b style="font-size: 16px; font-weight: 800">Zieleingabe</b><span style="font-size: 12.5px; color: #8D8C93">Runde 6 · 4 von 6 im Ziel</span></span>
-    <a href="Scan.dc.html" aria-label="Schließen" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    <span style="display: flex; flex-direction: column; line-height: 1.15"><b style="font-size: 16px; font-weight: 800">Zieleingabe</b><span style="font-size: 12.5px; color: #8D8C93">Runde 6 · 4 von 6 im Ziel · <b style="color: #F1C54E">1 offen</b></span></span>
+    <a href="Scan.dc.html" aria-label="Schließen" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; background: #1C1C20; color: #F4F2ED; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
   </div>
 
-  <div aria-hidden="true" style="height: 250px; border-radius: 22px; background: linear-gradient(160deg, #1A1A1D, #0F0F11); position: relative; overflow: hidden">
+  <div aria-hidden="true" style="height: 250px; border-radius: 24px; background: linear-gradient(160deg, #1A1A1D, #0F0F11); position: relative; overflow: hidden">
     <div style="position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; transform: translate(-50%, -50%); border-radius: 18px; box-shadow: 0 0 0 3px #FF4D5E, 0 0 0 999px rgba(0,0,0,0.35)"></div>
   </div>
 
-  <section role="alert" style="padding: 16px; border-radius: 18px; background: rgba(255,77,94,0.10); border: 2px solid #FF4D5E; display: flex; flex-direction: column; gap: 6px">
-    <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #FF7B87">SCHON ERFASST</span>
-    <b style="font-size: 24px; font-weight: 900">16 · Michi</b>
-    <span style="font-size: 14.5px; line-height: 1.45; color: #E4E2DD">Ist vor 0:42 in Runde 6 mit 08:21 ins Ziel gekommen. Es wurde nichts doppelt gezählt.</span>
+  <section role="alert" style="padding: 16px 18px; border-radius: 20px; background: rgba(241,197,78,0.10); border: 1px solid rgba(241,197,78,0.45); display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #F1C54E">ZU FRÜH · NOCH NICHT GEZÄHLT</span>
+    <b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 30px; font-weight: 800; text-transform: uppercase">02 · Kai</b>
+    <span style="font-size: 14px; line-height: 1.45; color: #C9C7CF">Runde 6 wäre nach 0:41 fertig. Das ist schneller als 1:00 min/km. Der Zeitpunkt ist gespeichert.</span>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px">
+      <button style="height: 54px; border-radius: 14px; border: 0; background: #F4F2ED; color: #0B0B0C; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Trotzdem zählen</button>
+      <button style="height: 54px; border-radius: 14px; border: 1px solid #26262B; background: transparent; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Verwerfen</button>
+    </div>
+    <button style="align-self: flex-start; margin-top: 2px; padding: 6px 0; border: 0; background: transparent; color: #8D8C93; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer">Scansperre für dieses Rennen ausschalten</button>
   </section>
+  <span style="font-size: 12.5px; line-height: 1.4; color: #8D8C93">Du kannst einfach weiterscannen. Offene Erfassungen bleiben in der Liste, bis du sie zählst oder verwirfst.</span>
 
   <span style="margin-top: 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">LETZTE SCANS</span>
-  <div style="border-radius: 16px; border: 1px solid #2A2A2F; overflow: hidden">
+  <div style="border-radius: 16px; overflow: hidden">
     <sc-for list="{{log}}" as="l" hint-placeholder-count="4">
       <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 52px; padding: 6px 14px; border-bottom: 1px solid #222226">
         <b style="font-size: 17px; color: {{l.color}}">{{l.icon}}</b>
@@ -51,7 +57,8 @@ class Component extends DCLogic {
     const bad = (who, note, t) => ({ who, note, t, icon: '✕', color: '#FF7B87' });
     return {
       log: [
-        bad('16 · Michi', 'schon erfasst – ignoriert', 'jetzt'),
+        { who: '02 · Kai', note: 'zu früh – offen, noch nicht gezählt', t: 'jetzt', icon: '!', color: '#F1C54E' },
+        bad('16 · Michi', 'schon erfasst – nichts doppelt gezählt', '0:12'),
         bad('Unbekannter Code', '„TICKET-2291“ gehört nicht zu diesem Event', '0:20'),
         ok('06 · Lena', 'Runde 6 · 08:47', '0:31'),
         ok('16 · Michi', 'Runde 6 · 08:21', '0:42')

@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
@@ -21,10 +21,10 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">ZIELEINGABE · RUNDE 6</span>
       <span style="margin-top: 2px; font-size: 26px; font-weight: 900"><span style="color: #FF5A2C">●</span> 08:52</span>
     </div>
-    <a href="RaceControl.dc.html" aria-label="Schließen" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 18px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    <a href="RaceControl.dc.html" aria-label="Schließen" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; background: #1C1C20; color: #F4F2ED; font-size: 18px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
   </header>
 
-  <div style="position: relative; height: 296px; border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #2A2A2F 0%, #151517 60%, #0F0F11 100%); display: flex; align-items: center; justify-content: center">
+  <div style="position: relative; height: 296px; border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #222226 0%, #141416 60%, #0F0F11 100%); display: flex; align-items: center; justify-content: center">
     <div style="position: relative; width: 190px; height: 190px; margin-top: -24px">
       <span style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-left: 5px solid #FF5A2C; border-top: 5px solid #FF5A2C; border-top-left-radius: 16px"></span>
       <span style="position: absolute; right: 0; top: 0; width: 40px; height: 40px; border-right: 5px solid #FF5A2C; border-top: 5px solid #FF5A2C; border-top-right-radius: 16px"></span>
@@ -38,16 +38,16 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     </button>
   </div>
 
-  <section style="padding: 16px 18px; border-radius: 20px; background: rgba(126,211,162,0.08); border: 2px solid #7ED3A2; display: flex; flex-direction: column; gap: 4px">
+  <section style="padding: 16px 18px; border-radius: 24px; background: rgba(126,211,162,0.08); border: 2px solid #7ED3A2; display: flex; flex-direction: column; gap: 4px">
     <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #7ED3A2">✓ ERFASST</span>
-    <span style="font-size: 30px; font-weight: 900; line-height: 1.1"><span style="color: #8D8C93">14</span> Sebastian</span>
+    <span style="font-size: 30px; font-weight: 900; line-height: 1.1; font-family: 'Barlow Condensed', Inter, sans-serif"><span style="color: #8D8C93">14</span> Sebastian</span>
     <span style="font-size: 16px; font-weight: 600; color: #C9C7CF">Runde 6 · <b style="color: #F4F2ED">08:51</b> · Puffer 1:09 · weiter!</span>
   </section>
 
   <section style="display: flex; flex-direction: column; gap: 8px">
     <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">ZULETZT IM ZIEL</span>
     <sc-for list="{{recent}}" as="c" hint-placeholder-count="3">
-      <div style="display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 8px 0 14px; border-radius: 14px; background: #1D1D20">
+      <div style="display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 8px 0 14px; border-radius: 14px; background: #1C1C20">
         <b style="width: 26px; font-size: 14px; color: #8D8C93">{{c.bib}}</b>
         <span style="flex: 1; font-size: 16.5px; font-weight: 700">{{c.name}}</span>
         <span style="font-size: 15px; font-weight: 700; color: {{c.color}}">{{c.t}}</span>
@@ -57,8 +57,8 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
   </section>
 
   <div style="margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
-    <a href="iPhoneRaceControl.dc.html" style="height: 54px; box-sizing: border-box; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Von Hand antippen</a>
-    <a href="Leaderboard.dc.html" style="height: 54px; box-sizing: border-box; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Leaderboard</a>
+    <a href="iPhoneRaceControl.dc.html" style="height: 54px; box-sizing: border-box; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Von Hand antippen</a>
+    <a href="Leaderboard.dc.html" style="height: 54px; box-sizing: border-box; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Leaderboard</a>
   </div>
 </div>
 </x-dc>
