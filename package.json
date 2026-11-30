@@ -1,0 +1,18 @@
+{
+  "name": "laps",
+  "private": true,
+  "description": "LAPS by THISDAY – Testumgebung im Repository-Stamm. Die ausgelieferte App liegt unverändert in app-2.1/.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@sinonjs/fake-timers": "^15.5.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}

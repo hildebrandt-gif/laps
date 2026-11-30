@@ -1,0 +1,20 @@
+{
+  "app.js": "7cdd40bff35441a2f3f0bfae617c60775183ed549cfce775f691da63f1ad5252",
+  "apple-touch-icon.png": "767d13d4058579a613d0a7c82544352c03285a46314b211552d3b8273c324022",
+  "fonts/anton-400.woff2": "d0fa07ff63dd60cbc0e2f58e29c802dca2a5ae0276c999f59c6111ab7bbaec3b",
+  "fonts/dm-mono-500.woff2": "9964608a849396bd00c4bfd7034afe03486469dcf20b4f6b8cbdfdd310369951",
+  "fonts/dm-sans-400-italic.woff2": "5da946c1525e99ad130ac74ad021cb4f85a8be57ee167969ce4573bff1d84f10",
+  "fonts/dm-sans-400.woff2": "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006",
+  "fonts/dm-sans-700.woff2": "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9",
+  "fonts/LIZENZEN.txt": "bceca67cc7d71c1a3da988ae8afe3f73327e46c28e155dd442c578b9223160fa",
+  "fonts/pacifico-400.woff2": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+  "icon-192.png": "5b4d993246fde82096c7c70db163f5f2035e8d7d2e402f99280b978041458c11",
+  "icon-512.png": "6de23e5c04e7d78c61baca50beba6baca19223e4df9bfe88f0128eb464a466c2",
+  "index.html": "aa2e50a2e1619001eeef182de4f5748f211344dde5eb4903d48e53a6a31dcf89",
+  "manifest.webmanifest": "5dc3ca63dbc7c23dc4e0197d662c4992d71cf33d4d209d24e538a20879e04e0f",
+  "print.js": "cc263d6e244f8ed3466f7c16e25917d1fd1e71b757293a6ee3c18f7ed17998d3",
+  "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "README.md": "c4b32cd7f5fb711413601a04095fb6d77d7b5c7128efecd1ea3ecc1eeeb7e0ea",
+  "styles.css": "0d8c7198d5f1c833215f04466bde3f0ba6a9bf44ae29670432ae4c5af8e8a727",
+  "sw.js": "565e403a32b8f68a929eabffdeab436ee8e98f2bcd81d0367699bb5d9d40aded"
+}
