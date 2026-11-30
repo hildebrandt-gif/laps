@@ -274,7 +274,7 @@ Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von 
 | Schätzlauf | Nur bei mehreren Runden |
 | Spendenlauf | Ja |
 
-Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken). Ein gesperrter Scan öffnet kein Fenster, das bestätigt werden muss: Es gibt einen Fehlerton und einen kurzen Hinweis („zu früh, nicht gezählt“) mit dem Knopf „Trotzdem zählen“; die Erfassung bleibt mit ihrem Zeitstempel in der Liste und lässt sich auch später noch bestätigen.
+Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken).
 
 *Sicherheitsnachfrage bei manueller Zeiterfassung* (Antippen, Nummer eintippen):
 
@@ -284,7 +284,17 @@ Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 
 | Über 400 bis einschließlich 1.000 m | 1:45 min/km |
 | Über 1.000 m | 2:00 min/km |
 
-Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grundsätzlich ohne Sicherheitsnachfrage. Diese Grenzen ersetzen die frühere Regel „schneller als 2:30 min/km“. Wie bisher zählt der Moment der Erfassung, nicht das spätere „Ja“. Nur einmal pro Runde: Wird die Nachfrage mit „Ja“ bestätigt (der Läufer war wirklich so schnell), werden weitere schnelle Erfassungen dieser Runde ohne Nachfrage angenommen. War es ein Fehler („Nein“), bleibt die Nachfrage für diese Runde aktiv.
+Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grundsätzlich ohne Sicherheitsnachfrage. Diese Grenzen ersetzen die frühere Regel „schneller als 2:30 min/km“. Wie bisher zählt der Moment der Erfassung, nicht das spätere „Ja“.
+
+*Gemeinsame Bedienlogik von Scansperre und Sicherheitsnachfrage* (möglichst gleiche Bedienung und Gestaltung):
+
+* Fehlerton und ein nicht blockierender Hinweis; kein Fenster, das die Erfassung aufhält. Andere Teilnehmer können jederzeit weiter erfasst werden.
+* Der ursprüngliche Erfassungszeitpunkt bleibt gespeichert.
+* Im Hinweis: „Trotzdem zählen“ bzw. bestätigen oder verwerfen. Eine Bestätigung gilt ausschließlich für die betreffende Erfassung; weitere zu frühe Scans werden weiterhin gesperrt, weitere ungewöhnlich schnelle manuelle Erfassungen lösen weiterhin eine Nachfrage aus (kein „nur einmal pro Runde“ mehr).
+* Mehrere offene Erfassungen lassen sich nachträglich einzeln bestätigen oder verwerfen.
+* Der Hinweis bietet direkt an, den jeweiligen Mechanismus bewusst auszuschalten (z. B. bei ungenau vermessener Strecke), ohne Umweg über die Einstellungen. Keine automatische Deaktivierung nach einer einzelnen Bestätigung.
+* Scansperre und Sicherheitsnachfrage bleiben unabhängig voneinander einstellbar. Der Doppelscanschutz von 5 Sekunden bleibt immer aktiv.
+* Das Verhalten wird durch automatisierte Tests abgesichert.
 
 *Übergeordnet:* Alle Grenzwerte werden automatisch berechnet, keine einstellbaren Tempogrenzen. Nur für das Format relevante Einstellungen anzeigen. Fehlerhafte Erfassungen können sofort zurückgenommen und nachträglich korrigiert werden. Gesperrte Erfassungen bleiben mit ihrem ursprünglichen Zeitstempel nachvollziehbar und können nachträglich bestätigt werden. Sicherheitsmechanismen unterbrechen nie die Erfassung anderer Teilnehmer. Die Grenzwerte werden durch automatisierte Tests abgesichert und in Praxistests überprüft. **Grundprinzip: Lieber eine fehlerhafte Erfassung nachträglich korrigieren, als einen gültigen Zieleinlauf unwiederbringlich verlieren.**
 
