@@ -284,7 +284,7 @@ Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 
 | Über 400 bis einschließlich 1.000 m | 1:45 min/km |
 | Über 1.000 m | 2:00 min/km |
 
-Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grundsätzlich ohne Sicherheitsnachfrage. Diese Grenzen ersetzen die frühere Regel „schneller als 2:30 min/km“. Wie bisher zählt der Moment der Erfassung, nicht das spätere „Ja“.
+Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grundsätzlich ohne Sicherheitsnachfrage. Diese Grenzen ersetzen die frühere Regel „schneller als 2:30 min/km“. Wie bisher zählt der Moment der Erfassung, nicht das spätere „Ja“. Nur einmal pro Runde: Wird die Nachfrage mit „Ja“ bestätigt (der Läufer war wirklich so schnell), werden weitere schnelle Erfassungen dieser Runde ohne Nachfrage angenommen. War es ein Fehler („Nein“), bleibt die Nachfrage für diese Runde aktiv.
 
 *Übergeordnet:* Alle Grenzwerte werden automatisch berechnet, keine einstellbaren Tempogrenzen. Nur für das Format relevante Einstellungen anzeigen. Fehlerhafte Erfassungen können sofort zurückgenommen und nachträglich korrigiert werden. Gesperrte Erfassungen bleiben mit ihrem ursprünglichen Zeitstempel nachvollziehbar und können nachträglich bestätigt werden. Sicherheitsmechanismen unterbrechen nie die Erfassung anderer Teilnehmer. Die Grenzwerte werden durch automatisierte Tests abgesichert und in Praxistests überprüft. **Grundprinzip: Lieber eine fehlerhafte Erfassung nachträglich korrigieren, als einen gültigen Zieleinlauf unwiederbringlich verlieren.**
 
