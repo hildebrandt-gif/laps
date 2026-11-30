@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Verbindung und Status</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0; padding: 92px 24px 0; display: flex; flex-direction: column; gap: 16px; opacity: 0.3">
+    <div style="height: 150px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; padding: 20px 26px; box-sizing: border-box"><span style="font-size: 92px; font-weight: 800; letter-spacing: -0.03em">08:48</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ghost}}" as="g" hint-placeholder-count="12">
+        <span style="height: 86px; border-radius: 16px; background: #1D1D20; border: 1px solid #34343A"></span>
+      </sc-for>
+    </div>
+  </div>
+  <a href="RaceControl.dc.html" aria-label="Schließen" style="position: absolute; inset: 0; background: rgba(0,0,0,0.55)"></a>
+
+  <section style="position: absolute; top: 80px; right: 24px; width: 440px; box-sizing: border-box; padding: 22px; border-radius: 24px; background: #151517; border: 1px solid #34343A; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">VERBINDUNG</span>
+      <a href="RaceControl.dc.html" aria-label="Schließen" style="width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 15px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    </div>
+    <div style="padding: 14px 16px; border-radius: 16px; background: rgba(241,197,78,0.08); border: 1px solid rgba(241,197,78,0.45); display: flex; flex-direction: column; gap: 4px">
+      <b style="font-size: 18px; color: #F1C54E">Kein Internet seit 2 Minuten</b>
+      <span style="font-size: 14.5px; line-height: 1.45; color: #E4E2DD">Das Rennen läuft ganz normal weiter. Alle Zeiten sind auf diesem iPad gespeichert.</span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+      <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 50px; border-bottom: 1px solid #222226">
+        <b style="font-size: 15px; color: {{r.c}}">{{r.i}}</b>
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15px">{{r.t}}</b><span style="font-size: 12.5px; color: #8D8C93">{{r.s}}</span></span>
+        <span style="font-size: 13.5px; font-weight: 700; color: {{r.c}}">{{r.v}}</span>
+      </div>
+    </sc-for>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px">
+      <a href="HelferEinladen.dc.html" style="height: 50px; box-sizing: border-box; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Helfer verwalten</a>
+      <button style="height: 50px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Erneut verbinden</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = '#7ED3A2', warn = '#F1C54E', off = '#8D8C93';
+    return {
+      ghost: Array.from({ length: 12 }, (_, i) => ({ i })),
+      rows: [
+        { i: '●', t: 'Zeitmessung', s: 'läuft offline, nichts geht verloren', v: 'ok', c: ok },
+        { i: '◌', t: 'Live-Link für Zuschauer', s: 'zeigt den Stand von 19:24 und holt dann auf', v: 'wartet', c: warn },
+        { i: '◌', t: 'Helfer-Handys', s: '2 Scans von Anna werden nachgeliefert', v: 'wartet', c: warn },
+        { i: '○', t: 'Sicherung', s: 'zuletzt 19:23 · sichert automatisch nach', v: 'später', c: off }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

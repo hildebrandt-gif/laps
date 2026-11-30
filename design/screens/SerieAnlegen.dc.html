@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Serienwertung einrichten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Serienwertung.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">‹ Zur Wertung</a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 900">Serienwertung einrichten</h1>
+    <span style="padding: 4px 9px; border-radius: 6px; background: rgba(241,197,78,0.12); color: #F1C54E; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em">VEREIN</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 24px 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF">Name der Serie
+        <input value="Lauftreff 2026" style="height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid #34343A; background: #151517; color: #F4F2ED; font: inherit; font-size: 20px; font-weight: 700">
+      </label>
+      <section style="flex: 1; padding: 14px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">WELCHE EVENTS ZÄHLEN · 6 VON 8</span>
+        <sc-for list="{{events}}" as="e" hint-placeholder-count="8">
+          <label style="display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; border-bottom: 1px solid #222226; cursor: pointer">
+            <input type="checkbox" defaultChecked="{{e.on}}" aria-label="{{e.n}}" style="width: 22px; height: 22px; accent-color: #FF5A2C">
+            <span style="display: flex; flex-direction: column"><b style="font-size: 15px; color: {{e.c}}">{{e.n}}</b><span style="font-size: 12.5px; color: #8D8C93">{{e.s}}</span></span>
+            <span style="font-size: 13px; color: #8D8C93">{{e.d}}</span>
+          </label>
+        </sc-for>
+      </section>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PUNKTE PRO PLATZ</span>
+        <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{points}}" as="p" hint-placeholder-count="8">
+            <div style="padding: 8px 0; border-radius: 10px; background: #1D1D20; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 11.5px; color: #8D8C93">{{p.pl}}.</span><b style="font-size: 19px; color: {{p.c}}">{{p.v}}</b></div>
+          </sc-for>
+        </div>
+        <span style="font-size: 13.5px; color: #A9A7AF">Danach und für alle, die ankommen: <b style="color: #F4F2ED">1 Punkt</b> fürs Mitmachen.</span>
+      </section>
+      <section style="padding: 14px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid #222226">
+            <span style="display: flex; flex-direction: column"><b style="font-size: 15.5px">{{o.t}}</b><span style="font-size: 12.5px; color: #8D8C93">{{o.s}}</span></span>
+            <span style="padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; background: {{o.bg}}; color: {{o.c}}">{{o.v}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="flex: 1; padding: 14px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">VORSCHAU</span>
+        <sc-for list="{{preview}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222226; font-size: 16px"><span><b style="display: inline-block; width: 26px; color: {{r.c}}">{{r.p}}</b>{{r.n}}</span><b>{{r.pts}} P.</b></div>
+        </sc-for>
+      </section>
+      <a href="Serienwertung.dc.html" style="height: 58px; flex: none; box-sizing: border-box; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Serie speichern</a>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ev = (n, s, d, on) => ({ n, s, d, on: !!on, c: on ? '#F4F2ED' : '#8D8C93' });
+    const pts = [10, 8, 6, 5, 4, 3, 2, 1];
+    return {
+      events: [ev('Frühlingslauf', 'Klassisches Rennen', '14.03.', 1), ev('Firmenlauf', 'Team-Staffel · Teamwertung', '15.05.', 0), ev('Firmenlauf Einzel', 'Klassisches Rennen', '15.05.', 1),
+        ev('Backyard im Juni', 'Last One Standing', '21.06.', 1), ev('Sommerfest', 'Pace Up', '19.07.', 1), ev('Lauftreff-Abend', 'Last One Standing', '19.09.', 1),
+        ev('Pace & Pizza Run 2026', 'Pace Up', '07.11.', 1), ev('Kinder-Triathlon', 'Etappen · nur Kinder', '20.09.', 0)],
+      points: pts.map((v, i) => ({ pl: i + 1, v, c: i < 3 ? '#F1C54E' : '#F4F2ED' })),
+      opts: [
+        { t: 'Streichresultat', s: 'schwächstes Event zählt nicht', v: '1 Event', bg: '#1D1D20', c: '#F4F2ED' },
+        { t: 'Kinder getrennt werten', s: 'eigene Tabelle für Kids', v: 'An', bg: '#F4F2ED', c: '#0B0B0C' },
+        { t: 'Bei Punktgleichheit', s: 'wer öfter dabei war', v: 'mehr Teilnahmen ▾', bg: '#1D1D20', c: '#F4F2ED' }
+      ],
+      preview: [{ p: '1', n: 'Andi', pts: 48, c: '#F1C54E' }, { p: '2', n: 'Michi', pts: 44, c: '#E4E2DD' }, { p: '3', n: 'Stefan', pts: 36, c: '#E4E2DD' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

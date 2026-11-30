@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Upgrade auf Verein</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; position: relative; overflow: hidden">
+  <a href="Assistent.dc.html" aria-label="Schließen" style="position: absolute; inset: 0; background: rgba(0,0,0,0.72)"></a>
+
+  <section style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 880px; box-sizing: border-box; padding: 30px 32px 26px; border-radius: 26px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 20px">
+    <a href="Assistent.dc.html" aria-label="Schließen" style="position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 18px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    <div>
+      <span style="padding: 4px 9px; border-radius: 6px; background: rgba(241,197,78,0.12); color: #F1C54E; font-size: 12px; font-weight: 800; letter-spacing: 0.12em">PRO-MODUS</span>
+      <h1 style="margin: 12px 0 0; font-size: 34px; font-weight: 900; letter-spacing: -0.01em">Team-Staffel gibt es im Vereins-Paket</h1>
+      <p style="margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: #A9A7AF">Alles, was du bisher angelegt hast, bleibt erhalten. Du kannst den Modus vorher kostenlos mit einem Testlauf ausprobieren.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{plans}}" as="p" hint-placeholder-count="3">
+        <div style="position: relative; padding: 18px 18px 16px; border-radius: 18px; background: {{p.bg}}; border: {{p.border}}; display: flex; flex-direction: column; gap: 6px">
+          <sc-if value="{{p.badge}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: -11px; left: 18px; padding: 3px 9px; border-radius: 6px; background: #FF5A2C; color: #160803; font-size: 11px; font-weight: 800; letter-spacing: 0.1em">{{p.badge}}</span></sc-if>
+          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">{{p.name}}</span>
+          <span style="font-size: 32px; font-weight: 900">{{p.price}}<span style="font-size: 15px; font-weight: 600; color: #8D8C93">{{p.per}}</span></span>
+          <span style="font-size: 13.5px; color: #A9A7AF; min-height: 38px">{{p.sub}}</span>
+          <div style="height: 1px; background: #2A2A2F; margin: 4px 0"></div>
+          <sc-for list="{{p.items}}" as="it" hint-placeholder-count="4">
+            <span style="display: flex; gap: 8px; font-size: 14px; line-height: 1.35; color: {{it.color}}"><b style="width: 16px; flex: none; color: {{it.mark}}">{{it.icon}}</b>{{it.text}}</span>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center">
+      <a href="AppAnmelden.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Vereins-Paket für 39 € / Jahr</a>
+      <a href="Staffel.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Erst testen (ohne Speichern)</a>
+      <span style="margin-left: auto; font-size: 13px; line-height: 1.4; color: #8D8C93; text-align: right">Bezahlt wird über den App Store.<br>Jährlich kündbar. Bereits gekauft? <a href="Einstellungen.dc.html" style="text-decoration: none">Wiederherstellen</a></span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const yes = text => ({ text, icon: '✓', mark: '#7ED3A2', color: '#E4E2DD' });
+    const no = text => ({ text, icon: '–', mark: '#55545B', color: '#6F6E75' });
+    return {
+      plans: [
+        { name: 'KOSTENLOS', price: '0 €', per: '', sub: 'Für den Lauftreff im Kleinen', bg: '#151517', border: '1px solid #2A2A2F', badge: '',
+          items: [yes('4 Spielmodi'), yes('bis 20 Teilnehmer'), yes('Urkunden mit Wasserzeichen'), no('Team-Staffel, Etappen'), no('Live-Link fürs Publikum')] },
+        { name: 'EVENT', price: '9 €', per: ' einmalig', sub: 'Ein Event ohne Grenzen, z. B. das Sommerfest', bg: '#151517', border: '1px solid #2A2A2F', badge: '',
+          items: [yes('alle Spielmodi'), yes('unbegrenzt Teilnehmer'), yes('Urkunden ohne Wasserzeichen'), yes('Live-Link für 1 Event'), no('Serienwertung')] },
+        { name: 'VEREIN', price: '39 €', per: ' / Jahr', sub: 'Für Vereine und Schulen, beliebig viele Events', bg: 'rgba(255,90,44,0.08)', border: '2px solid #FF5A2C', badge: 'EMPFOHLEN',
+          items: [yes('alles aus Event'), yes('beliebig viele Events'), yes('Vereinslogo auf Urkunden'), yes('Serienwertung über das Jahr'), yes('mehrere iPads und iPhones')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

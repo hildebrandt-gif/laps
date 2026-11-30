@@ -1,0 +1,903 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "AnmeldeCode.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Code eingeben",
+   "w": 1180,
+   "x": 1260,
+   "y": 5972
+  },
+  "AppAnmelden.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Anmelden per E-Mail-Code",
+   "w": 1180,
+   "x": 0,
+   "y": 5972
+  },
+  "Assistent.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Neues Event – 1 Wettkampfformat",
+   "w": 1180,
+   "x": 1260,
+   "y": 0
+  },
+  "AssistentPrognose.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Neues Event – 3 Teilnehmer mit Prognose (Schätzlauf)",
+   "w": 1180,
+   "x": 7560,
+   "y": 0
+  },
+  "AssistentStrecke.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Neues Event – 2 Strecke & Regeln: Last One Standing",
+   "w": 1180,
+   "x": 3780,
+   "y": 0
+  },
+  "AssistentTeilnehmer.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Neues Event – 3 Teilnehmer mit Wertungsgruppen",
+   "w": 1180,
+   "x": 5040,
+   "y": 0
+  },
+  "AssistentTest.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Neues Event – 4 Testlauf",
+   "w": 1180,
+   "x": 6300,
+   "y": 0
+  },
+  "AssistentZeitmessung.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Zeitmessung einstellen (zum Durchklicken)",
+   "w": 1180,
+   "x": 0,
+   "y": 9740
+  },
+  "Ausscheidung.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Ausscheidungsrennen live",
+   "w": 1180,
+   "x": 5430,
+   "y": 2180
+  },
+  "Countdown.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Start-Countdown",
+   "w": 1180,
+   "x": 1260,
+   "y": 3444
+  },
+  "Druck.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Urkunden & Druck",
+   "w": 1180,
+   "x": 1260,
+   "y": 940
+  },
+  "DruckQR.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · QR-Karten & Etiketten",
+   "w": 1180,
+   "x": 5040,
+   "y": 7236
+  },
+  "DruckStartnummern.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Startnummern drucken",
+   "w": 1180,
+   "x": 7560,
+   "y": 940
+  },
+  "Einstellungen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · App-Einstellungen & Lizenz (Zahnrad)",
+   "w": 1180,
+   "x": 5040,
+   "y": 940
+  },
+  "Ergebnis.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Ergebnis teilen",
+   "w": 390,
+   "x": 940,
+   "y": 2180
+  },
+  "ErsterStart.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Erster Start (leere App)",
+   "w": 1180,
+   "x": 0,
+   "y": 4708
+  },
+  "Etappen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Etappen / Triathlon live",
+   "w": 1180,
+   "x": 2910,
+   "y": 2180
+  },
+  "EtappenEinrichten.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Etappen festlegen (Triathlon)",
+   "w": 1180,
+   "x": 1260,
+   "y": 7236
+  },
+  "FehlerZuFrueh.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Hinweis: zu früh im Ziel",
+   "w": 1180,
+   "x": 2520,
+   "y": 4708
+  },
+  "HelferBeitreten.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Als Helfer beitreten",
+   "w": 390,
+   "x": 8820,
+   "y": 5972
+  },
+  "HelferEinladen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Helfer-Handys einladen",
+   "w": 1180,
+   "x": 6300,
+   "y": 5972
+  },
+  "HelferOffline.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Helfer ohne Netz",
+   "w": 390,
+   "x": 9760,
+   "y": 5972
+  },
+  "HelferScan.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Helfer scannt",
+   "w": 390,
+   "x": 9290,
+   "y": 5972
+  },
+  "Kauf.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Vereins-Paket bezahlen",
+   "w": 1180,
+   "x": 2520,
+   "y": 5972
+  },
+  "KaufErfolg.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Freigeschaltet",
+   "w": 1180,
+   "x": 3780,
+   "y": 5972
+  },
+  "Konto.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Konto & Sicherung",
+   "w": 1180,
+   "x": 5040,
+   "y": 5972
+  },
+  "Korrektur.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Korrekturmodus",
+   "w": 1180,
+   "x": 10080,
+   "y": 4708
+  },
+  "LaeuferDetail.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Läufer-Details & Korrektur",
+   "w": 1180,
+   "x": 2520,
+   "y": 3444
+  },
+  "Leaderboard.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Leaderboard live mit Wertungsgruppen",
+   "w": 1180,
+   "x": 2520,
+   "y": 0
+  },
+  "LiveBahnen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Schwimmen live nach Bahnen",
+   "w": 1180,
+   "x": 2520,
+   "y": 9740
+  },
+  "LiveEinzelstart.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Einzelstart live (Ski, MTB)",
+   "w": 1180,
+   "x": 1260,
+   "y": 9740
+  },
+  "LiveLink.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Live-Link für Zuschauer",
+   "w": 390,
+   "x": 0,
+   "y": 2180
+  },
+  "LiveNormal.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Klassisches Rennen live",
+   "w": 1180,
+   "x": 5040,
+   "y": 4708
+  },
+  "LiveNormalSonne.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Leaderboard im Sonnenmodus",
+   "w": 1180,
+   "x": 7560,
+   "y": 7236
+  },
+  "LivePaceRace.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Pace Race live",
+   "w": 1180,
+   "x": 6300,
+   "y": 4708
+  },
+  "LivePizza.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Pace Up live mit vorläufigen Plätzen",
+   "w": 1180,
+   "x": 7560,
+   "y": 4708
+  },
+  "Main.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Meine Events",
+   "w": 1180,
+   "x": 0,
+   "y": 0
+  },
+  "MiniRennen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Mini-Rennen zum Ausprobieren (echt interaktiv)",
+   "w": 1180,
+   "x": 0,
+   "y": 8476
+  },
+  "Nachmeldung.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Teilnehmer nachmelden",
+   "w": 1180,
+   "x": 1260,
+   "y": 4708
+  },
+  "PizzaErgebnis.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Pace Up – Endergebnis",
+   "w": 1180,
+   "x": 5040,
+   "y": 3444
+  },
+  "RaceControl.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Race Control (Nummer/Kamera als Fenster, Rennen beenden mit Rückfrage)",
+   "w": 1180,
+   "x": 0,
+   "y": 940
+  },
+  "RaceControlSonne.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Race Control im Sonnenmodus",
+   "w": 1180,
+   "x": 6300,
+   "y": 7236
+  },
+  "Regelkarte.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Regelkarte zum Aushängen",
+   "w": 1180,
+   "x": 3780,
+   "y": 7236
+  },
+  "RennenBereit.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Rennen bereit – mit Check-in",
+   "w": 1180,
+   "x": 0,
+   "y": 3444
+  },
+  "RundenPause.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Pause zwischen den Runden",
+   "w": 1180,
+   "x": 3780,
+   "y": 4708
+  },
+  "Scan.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "V1 · iPhone · Zieleingabe mit Kamera",
+   "w": 390,
+   "x": 470,
+   "y": 2180
+  },
+  "ScanFehler.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "V1 · iPhone · Hinweise beim Scannen",
+   "w": 390,
+   "x": 11340,
+   "y": 4708
+  },
+  "Schaetzlauf.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Schätzlauf – Auflösung",
+   "w": 1180,
+   "x": 4170,
+   "y": 2180
+  },
+  "SchaetzlaufLive.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Schätzlauf live mit verdeckter Uhr",
+   "w": 1180,
+   "x": 8820,
+   "y": 4708
+  },
+  "SerieAnlegen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Serienwertung einrichten",
+   "w": 1180,
+   "x": 2520,
+   "y": 7236
+  },
+  "Serienwertung.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Serienwertung über das Jahr",
+   "w": 1180,
+   "x": 6300,
+   "y": 3444
+  },
+  "Siegerehrung.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Siegerehrung",
+   "w": 1180,
+   "x": 3780,
+   "y": 940
+  },
+  "Spendenlauf.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Spendenlauf",
+   "w": 1180,
+   "x": 2520,
+   "y": 940
+  },
+  "Sponsoren.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Spendenlauf – Sponsoren & Abrechnung",
+   "w": 1180,
+   "x": 6300,
+   "y": 940
+  },
+  "Staffel.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Team-Staffel live",
+   "w": 1180,
+   "x": 1650,
+   "y": 2180
+  },
+  "Startnummer.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Startnummer eingeben",
+   "w": 1180,
+   "x": 8030,
+   "y": 3444
+  },
+  "TeamsEinrichten.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Teams zusammenstellen (Staffel)",
+   "w": 1180,
+   "x": 0,
+   "y": 7236
+  },
+  "Upgrade.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Upgrade auf Event / Verein",
+   "w": 1180,
+   "x": 3780,
+   "y": 3444
+  },
+  "VerbindungStatus.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "iPad · Verbindung & Offline-Status",
+   "w": 1180,
+   "x": 7560,
+   "y": 5972
+  },
+  "iPhoneEvents.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Meine Events",
+   "w": 390,
+   "x": 1260,
+   "y": 8476
+  },
+  "iPhoneNeuesEvent.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Neues Event – Spiel",
+   "w": 390,
+   "x": 1730,
+   "y": 8476
+  },
+  "iPhoneNummer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Startnummer eingeben",
+   "w": 390,
+   "x": 2670,
+   "y": 8476
+  },
+  "iPhoneRaceControl.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Race Control ohne iPad",
+   "w": 390,
+   "x": 7560,
+   "y": 3444
+  },
+  "iPhoneStand.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Stand & Urkunden",
+   "w": 390,
+   "x": 3140,
+   "y": 8476
+  },
+  "iPhoneTeilnehmer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 48,
+   "title": "iPhone · Neues Event – Teilnehmer",
+   "w": 390,
+   "x": 2200,
+   "y": 8476
+  },
+  "StreckeNormal.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Strecke & Regeln: Klassisches Rennen",
+   "w": 1180,
+   "x": 0,
+   "y": 11004
+  },
+  "StreckePizza.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Strecke & Regeln: Pace Up",
+   "w": 1180,
+   "x": 1260,
+   "y": 11004
+  },
+  "StreckeSchaetz.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Strecke & Regeln: Schätzlauf",
+   "w": 1180,
+   "x": 2520,
+   "y": 11004
+  },
+  "StreckeSpende.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 · iPad · Strecke & Regeln: Spendenlauf",
+   "w": 1180,
+   "x": 3780,
+   "y": 11004
+  },
+  "EventFertig.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Neues Event – fertig!",
+   "w": 1180,
+   "x": 8820,
+   "y": 0
+  },
+  "EventEinstellungen.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "V1 ★ iPad · Event-Einstellungen (nur dieses Event)",
+   "w": 1180,
+   "x": 8820,
+   "y": 940
+  },
+  "LapsStil.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "LAPS-Stil · Farben, Schrift, Bausteine",
+   "w": 1180,
+   "x": 5040,
+   "y": 11004
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-20T16:30:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "file": "Main.dc.html",
+  "view": "focused"
+ },
+ "noteOrder": [
+  "ipad",
+  "iphone",
+  "modes",
+  "klickpfade",
+  "neu",
+  "paket1",
+  "paket2",
+  "paket3",
+  "paket4",
+  "mini",
+  "zeitmessung",
+  "v1check",
+  "note-eskz4k",
+  "check2611",
+  "formate",
+  "formate_info",
+  "stil3011",
+  "einst3011"
+ ],
+ "notes": {
+  "ipad": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "iPad · Rennleitung",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "iphone": {
+   "kind": "title1",
+   "maxW": 1330,
+   "text": "iPhone · Zuschauer, Zieleingabe, Teilen",
+   "w": 240,
+   "x": 0,
+   "y": 1880
+  },
+  "klickpfade": {
+   "color": "orange",
+   "size": 24,
+   "text": "So klickst du durch\n\nAuf „iPad · Meine Events“ die Play-Taste drücken, dann:\n\n1. Neues Event → Wettkampfformat → Strecke & Regeln → Teilnehmer → Testlauf → Event speichern\n\n2. Event öffnen → Rennen bereit → Runde 1 starten → Countdown (auf die Zahl tippen) → Leaderboard (Zeile antippen = Läufer-Details) ↔ Race Control (Startnummer → Ziffernblock) → Rennen beenden → Siegerehrung → Urkunden drucken (dort: Startnummern drucken)\n\n3. Vorlage „Spendenlauf Schule“ → Runden zählen ↔ Sponsoren & Abrechnung\n\n4. Vergangene Events: Firmenlauf → Team-Staffel, Kinder-Triathlon → Etappen\n\n4b. Im Spielmodus-Schritt: Schätzlauf → Teilnehmer mit Prognose → Auflösung, Ausscheidungsrennen → Live-Ansicht. Zusatz-Optionen (Sprinterkönig, Strafrunde, feste Zeit) im Schritt „Strecke & Regeln“\n\n5. Pace Up Run 2026 → Ergebnis → Serie\n\n6. VEREIN oder Zahnrad → Einstellungen & Lizenz\n\niPhone: Live-Link teilen → Zuschauer-Ansicht → Favorit → Ergebnis teilen. Race Control → Kamera-Scan → Von Hand antippen = Race Control am iPhone.\n\nPaket 1 (unterste Reihe): Rennen bereit → + Nachmeldung. Race Control → „6 von 14 noch im Rennen ›“ = Pause → auf den Countdown tippen = Hinweis „zu früh“. Race Control → Korrekturmodus. Spielmodus Pace Up / Klassisches Rennen / Pace Race → Live-Ansicht. Schätzlauf → Prognosen → „So sieht der Lauf aus“. „Erster Start“ und „Hinweise beim Scannen“ direkt mit Play öffnen.\n\nPaket 2: Spielmodus → Team-Staffel (PRO) → Upgrade → Vereins-Paket → Anmelden → Code → Bezahlen → Freigeschaltet → Konto. Race Control → gelber Punkt „offline“ → Verbindung → Helfer verwalten → QR-Code antippen → iPhone: Beitreten → Scannen → „verbunden“ antippen = ohne Netz. Einstellungen → Konto & Sicherung / Helfer-Handys.\n\nPaket 3: Freigeschaltet → Team-Staffel einrichten → Teams. Serienwertung → Serie einrichten. Druck → QR-Karten / Etiketten / Regelkarte. „Etappen festlegen“ und die zwei Sonnenmodus-Screens direkt mit Play öffnen (☀ antippen = zurück zu dunkel).\n\nMini-Rennen (echt interaktiv): Erster Start → „Mit Beispiel-Event üben“. iPhone-Rennleitung: Meine Events → Neues Event → Teilnehmer → Race Control → Nummer / Tabelle.\n\nIn der Hinterhand (unterste Reihe, nicht im Ablauf verlinkt): Zeitmessung für jede Sportart – direkt mit Play öffnen.\n\nKnöpfe ohne Reaktion sind im Prototyp noch nicht verlinkt. Kommentare direkt an die Screens setzen.",
+   "w": 600,
+   "x": -640,
+   "y": 0
+  },
+  "mini": {
+   "color": "green",
+   "size": 24,
+   "text": "Mini-Rennen: mit Play öffnen und „Rennen starten“. Hier läuft wirklich eine Uhr: Kacheln antippen erfasst Zeiten, die Tabelle rechnet live, beim Zielschluss scheidet aus, wer nicht zurück ist. Tempo oben umschalten (10× = eine Runde pro Minute). Zu frühes Antippen löst die Nachfrage aus.",
+   "w": 420,
+   "x": 3700,
+   "y": 8476
+  },
+  "modes": {
+   "kind": "title1",
+   "maxW": 4960,
+   "text": "iPad · Weitere Spielmodi",
+   "w": 240,
+   "x": 1650,
+   "y": 1880
+  },
+  "neu": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Neu: Startablauf, Details, Upgrade, Wertungen",
+   "w": 240,
+   "x": 0,
+   "y": 3144
+  },
+  "note-eskz4k": {
+   "text": "Verschieben möglichkeit. also dass ich einen namen von unten z.b. stefan von nr. 08 auf nr. 2 ziehen kann und hier dann noch die nummern angepasst werden",
+   "w": 240,
+   "x": 3813,
+   "y": 699
+  },
+  "paket1": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Paket 1: Erster Start, Nachmeldung, Hinweise, Pause, Live-Ansichten, Korrektur",
+   "w": 240,
+   "x": 0,
+   "y": 4408
+  },
+  "paket2": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Paket 2: Konto, Kauf, Helfer-Handys, Online-Status",
+   "w": 240,
+   "x": 0,
+   "y": 5672
+  },
+  "paket3": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Paket 3: Sondermodi einrichten, Druckvorlagen, Sonnenmodus",
+   "w": 240,
+   "x": 0,
+   "y": 6936
+  },
+  "paket4": {
+   "kind": "title1",
+   "maxW": 3590,
+   "text": "Mini-Rennen und Rennleitung nur am iPhone",
+   "w": 240,
+   "x": 0,
+   "y": 8176
+  },
+  "v1check": {
+   "color": "green",
+   "size": 24,
+   "text": "Design-Check Version 1\n\nAlle Screens mit „V1“ im Namen kommen in die erste Version. Mit ★ markiert ist der Kernablauf – den bitte zuerst prüfen (20 Screens), in dieser Reihenfolge:\n\n1. Erster Start → Mini-Rennen\n2. Meine Events → Spielmodus → Teilnehmer → Strecke & Regeln → Testlauf\n3. Rennen bereit → Countdown → Race Control → Startnummer → Hinweis „zu früh“ → Pause → Korrektur → Leaderboard → Siegerehrung\n4. Druck → Startnummern\n5. Upgrade → Bezahlen\n\nMit „V1 ·“ markiert sind Varianten und Ergänzungen (Schätzlauf, Pace Up, Spendenlauf, Konto, QR-Karten, iPhone-Scan) – danach ansehen, wenn Zeit ist.\n\nOhne „V1“ = später. Dinge für später auf V1-Screens (z. B. Live-Link, Helfer-Handys, Offline-Punkt, weitere Spiele im Spielmodus) bitte ignorieren – die blende ich in der V1-Fassung aus.\n\nAnmerkungen direkt als Kommentar an den Screen setzen. Kleinigkeiten reichen: „zu klein“, „verstehe ich nicht“, „fehlt“.",
+   "w": 600,
+   "x": -640,
+   "y": 891
+  },
+  "zeitmessung": {
+   "kind": "title1",
+   "maxW": 3700,
+   "text": "In der Hinterhand: Zeitmessung für jede Sportart",
+   "w": 240,
+   "x": 0,
+   "y": 9440
+  },
+  "check2611": {
+   "x": -640,
+   "y": 2400,
+   "w": 600,
+   "size": 24,
+   "color": "orange",
+   "text": "Design-Check eingearbeitet (26.11.2026)\n\nNeu gezeichnet: Erster Start, Wettkampfformat, Strecke & Regeln (mit Check-in-Option), Teilnehmer mit Wertungsgruppen, Rennen bereit mit Check-in, Race Control (Nummer/Kamera als Fenster, Suche, Rennen beenden mit Rückfrage), Startnummer-Fenster, Leaderboard mit Wertungs-Auswahl.\n\nAlle übrigen Anmerkungen stehen als verbindliche Liste in design/AENDERUNGEN.md im GitHub-Repository."
+  },
+  "formate": {
+   "kind": "title1",
+   "maxW": 5000,
+   "text": "Einstellungen je Format (Strecke & Regeln) · Last One Standing steht oben im Assistenten",
+   "w": 240,
+   "x": 0,
+   "y": 10704
+  },
+  "formate_info": {
+   "x": -640,
+   "y": 11004,
+   "w": 600,
+   "size": 24,
+   "color": "orange",
+   "text": "Einstellungen je Format\n\nJedes Format zeigt im Assistenten nur das Nötige: Startnummer-Vorschau, Strecke, Wertung. Alles Weitere öffnet sich rechts über „Optionen“ in einem Seitenfenster und ist später auch in den Event-Einstellungen erreichbar.\n\nIm Schritt „Wettkampfformat“ führt jede Formatkarte zu ihrem Screen."
+  },
+  "stil3011": {
+   "x": -640,
+   "y": 11700,
+   "w": 600,
+   "size": 24,
+   "color": "orange",
+   "text": "Neuer LAPS-Stil (30.11.)\n\nZuerst am Anlegen eines Events umgesetzt: tiefes Schwarz, ein kräftiges Orange, kantige Sportschrift (Barlow Condensed) für Titel und Zahlen, eine Startnummer als Vorschau, die mitwächst. Ziel: Event anlegen soll Spaß machen.\n\nDie übrigen Screens bekommen den Stil später schrittweise. Bausteine siehe „LAPS-Stil“."
+  },
+  "einst3011": {
+   "x": 10080,
+   "y": 940,
+   "w": 520,
+   "size": 24,
+   "color": "orange",
+   "text": "Einstellungen getrennt (30.11.)\n\nIm Event: „Einstellungen“ betrifft nur dieses Event – Format, Eventdaten mit „Einladung teilen“, Teilnehmer, Zieleingabe, Hell/Dunkel, Optionen, als Vorlage speichern, duplizieren, zurücksetzen, löschen.\n\nAllgemeines (Standards für neue Events, Scanner koppeln, Konto, Abo) nur über das Zahnrad in „Meine Events“."
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Assistent.dc.html",
+  "Leaderboard.dc.html",
+  "AssistentStrecke.dc.html",
+  "AssistentTeilnehmer.dc.html",
+  "AssistentTest.dc.html",
+  "AssistentPrognose.dc.html",
+  "RaceControl.dc.html",
+  "Druck.dc.html",
+  "DruckStartnummern.dc.html",
+  "Spendenlauf.dc.html",
+  "Siegerehrung.dc.html",
+  "Einstellungen.dc.html",
+  "Sponsoren.dc.html",
+  "LiveLink.dc.html",
+  "Scan.dc.html",
+  "Ergebnis.dc.html",
+  "Staffel.dc.html",
+  "Etappen.dc.html",
+  "Schaetzlauf.dc.html",
+  "Ausscheidung.dc.html",
+  "RennenBereit.dc.html",
+  "Countdown.dc.html",
+  "LaeuferDetail.dc.html",
+  "Upgrade.dc.html",
+  "PizzaErgebnis.dc.html",
+  "Serienwertung.dc.html",
+  "iPhoneRaceControl.dc.html",
+  "Startnummer.dc.html",
+  "ErsterStart.dc.html",
+  "Nachmeldung.dc.html",
+  "FehlerZuFrueh.dc.html",
+  "RundenPause.dc.html",
+  "LiveNormal.dc.html",
+  "LivePaceRace.dc.html",
+  "LivePizza.dc.html",
+  "SchaetzlaufLive.dc.html",
+  "Korrektur.dc.html",
+  "ScanFehler.dc.html",
+  "AppAnmelden.dc.html",
+  "AnmeldeCode.dc.html",
+  "Kauf.dc.html",
+  "KaufErfolg.dc.html",
+  "Konto.dc.html",
+  "HelferEinladen.dc.html",
+  "VerbindungStatus.dc.html",
+  "HelferBeitreten.dc.html",
+  "HelferScan.dc.html",
+  "HelferOffline.dc.html",
+  "TeamsEinrichten.dc.html",
+  "EtappenEinrichten.dc.html",
+  "SerieAnlegen.dc.html",
+  "Regelkarte.dc.html",
+  "DruckQR.dc.html",
+  "RaceControlSonne.dc.html",
+  "LiveNormalSonne.dc.html",
+  "MiniRennen.dc.html",
+  "iPhoneEvents.dc.html",
+  "iPhoneNeuesEvent.dc.html",
+  "iPhoneTeilnehmer.dc.html",
+  "iPhoneNummer.dc.html",
+  "iPhoneStand.dc.html",
+  "AssistentZeitmessung.dc.html",
+  "LiveEinzelstart.dc.html",
+  "LiveBahnen.dc.html",
+  "StreckeNormal.dc.html",
+  "StreckePizza.dc.html",
+  "StreckeSchaetz.dc.html",
+  "StreckeSpende.dc.html",
+  "EventFertig.dc.html",
+  "EventEinstellungen.dc.html",
+  "LapsStil.dc.html"
+ ],
+ "pages": [],
+ "title": "Pace & Pizza App – Design iPad & iPhone"
+}

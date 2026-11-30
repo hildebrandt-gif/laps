@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Team-Staffel live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ FIRMENLAUF</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Teams</span>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center">Einzelzeiten</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(179,157,255,0.55); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #B39DFF"></span>Noch <b style="font-weight: 800">18:24</b> von 60:00</span>
+  </header>
+
+  <div style="height: 54px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; color: #8D8C93">Team-Staffel · 4 Teams · abwechselnd je eine Runde · 1,2 km · <b style="color: #F4F2ED">jede Runde unter 6:00</b>, sonst zählt sie nicht</span>
+    <span style="font-size: 14px; color: #8D8C93">Antippen = Wechsel</span>
+  </div>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{teams}}" as="t" hint-placeholder-count="4">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 10px; min-height: 0">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="font-size: 30px; font-weight: 900; color: {{t.rankColor}}">{{t.rank}}</span>
+          <span style="flex: 1; font-size: 22px; font-weight: 900">{{t.name}}</span>
+          <span style="font-size: 36px; font-weight: 900">{{t.laps}}<span style="font-size: 14px; font-weight: 700; color: #8D8C93"> Runden</span></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #1D1D20">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; color: #8D8C93">Auf der Strecke: <b style="color: #F4F2ED; font-size: 16px">{{t.runner}}</b> · {{t.time}}</span>
+            <span style="height: 6px; border-radius: 999px; background: #0B0B0C; overflow: hidden"><span style="display: block; width: {{t.progress}}; height: 100%; background: {{t.barColor}}"></span></span>
+          </span>
+          <button style="height: 52px; padding: 0 18px; border-radius: 12px; border: 0; background: #B39DFF; color: #120B24; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Wechsel ✓</button>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{t.members}}" as="m" hint-placeholder-count="4">
+            <span style="padding: 6px 10px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: {{m.bg}}; color: {{m.color}}">{{m.name}} · {{m.n}}</span>
+          </sc-for>
+        </div>
+        <div style="margin-top: auto; display: flex; gap: 6px; font-size: 13px; color: #8D8C93; align-items: center">
+          <span>Letzte Runden:</span>
+          <sc-for list="{{t.last}}" as="l" hint-placeholder-count="3">
+            <span style="padding: 4px 8px; border-radius: 7px; font-weight: 700; background: {{l.bg}}; color: {{l.color}}">{{l.t}}</span>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const medal = ['#F1C54E', '#CDD2D9', '#D9925A', '#8D8C93'];
+    const m = (name, n, on) => ({ name, n, bg: on ? 'rgba(179,157,255,0.18)' : '#1D1D20', color: on ? '#D9CFFF' : '#C9C7CF' });
+    const ok = t => ({ t: t + ' ✓', bg: 'rgba(126,211,162,0.12)', color: '#7ED3A2' });
+    const bad = t => ({ t: t + ' ✕', bg: 'rgba(255,90,44,0.13)', color: '#FF7A52' });
+    const team = (rank, name, laps, runner, time, progress, members, last) => ({
+      rank, name, laps, runner, time, progress, members, last,
+      rankColor: medal[rank - 1], border: rank === 1 ? 'rgba(241,197,78,0.45)' : '#2A2A2F',
+      barColor: parseFloat(progress) > 85 ? '#FF5A2C' : '#B39DFF'
+    });
+    return {
+      teams: [
+        team(1, 'Werkstatt', 16, 'Jana', '03:41', '61%', [m('Jana', 4, true), m('Tom', 4), m('Ali', 4), m('Mia', 4)], [ok('5:12'), ok('5:48'), ok('5:31')]),
+        team(2, 'Vertrieb', 15, 'Ralf', '05:12', '87%', [m('Ralf', 4, true), m('Eva', 4), m('Sven', 4), m('Ina', 3)], [ok('5:40'), bad('6:07'), ok('5:55')]),
+        team(3, 'Buchhaltung', 14, 'Sabine', '02:05', '35%', [m('Sabine', 4, true), m('Uwe', 4), m('Petra', 3), m('Jan', 3)], [ok('5:58'), ok('5:44'), bad('6:21')]),
+        team(4, 'Azubis', 13, 'Luca', '04:20', '72%', [m('Luca', 4, true), m('Nele', 3), m('Kemal', 3), m('Sophie', 3)], [bad('6:02'), ok('5:21'), ok('5:09')])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

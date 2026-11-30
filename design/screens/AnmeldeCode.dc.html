@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anmeldecode eingeben</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; position: relative; overflow: hidden">
+  <a href="Upgrade.dc.html" aria-label="Schließen" style="position: absolute; inset: 0; background: rgba(0,0,0,0.72)"></a>
+  <section style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 600px; box-sizing: border-box; padding: 30px 32px; border-radius: 26px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 18px">
+    <a href="AppAnmelden.dc.html" style="align-self: flex-start; font-size: 14.5px; font-weight: 700; text-decoration: none">‹ andere E-Mail</a>
+    <h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 900">Schau in dein Postfach</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A9A7AF">Wir haben einen Code an <b style="color: #F4F2ED">verein@beispiel.de</b> geschickt. Das geht auch auf einem anderen Gerät – nur der Code zählt.</p>
+    <div role="group" aria-label="6-stelliger Code" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{digits}}" as="d" hint-placeholder-count="6">
+        <input aria-label="{{d.label}}" value="{{d.v}}" style="height: 76px; box-sizing: border-box; border-radius: 14px; border: {{d.border}}; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 34px; font-weight: 900; text-align: center">
+      </sc-for>
+    </div>
+    <a href="Kauf.dc.html" style="height: 58px; box-sizing: border-box; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Anmelden und weiter zur Zahlung</a>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #8D8C93">
+      <span>Kein Code da? Spam-Ordner prüfen.</span>
+      <button style="border: 0; background: transparent; color: #FF7A52; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 0">Neu schicken (0:42)</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = ['4', '8', '1', '9', '', ''];
+    return { digits: v.map((x, i) => ({ v: x, label: 'Ziffer ' + (i + 1), border: i === 4 ? '2px solid #FF5A2C' : '1px solid #34343A' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Meine Events am iPhone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 58px 16px 26px; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 21px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+    <a href="Konto.dc.html" aria-label="Konto" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a>
+  </div>
+  <a href="iPhoneNeuesEvent.dc.html" style="height: 60px; box-sizing: border-box; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">+ Neues Event</a>
+
+  <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">HEUTE</span>
+  <a href="iPhoneRaceControl.dc.html" style="padding: 16px; border-radius: 18px; background: #151517; border: 1px solid rgba(255,90,44,0.5); color: #F4F2ED; text-decoration: none; display: flex; flex-direction: column; gap: 6px">
+    <span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 18px">Lauftreff-Abend</b><span style="padding: 4px 9px; border-radius: 999px; background: rgba(255,90,44,0.14); color: #FF9A7A; font-size: 12px; font-weight: 800">● LÄUFT</span></span>
+    <span style="font-size: 13.5px; color: #8D8C93">Last One Standing · Runde 6 · 11 im Rennen</span>
+    <span style="margin-top: 4px; font-size: 14.5px; font-weight: 700; color: #FF7A52">Zur Rennleitung ›</span>
+  </a>
+
+  <span style="margin-top: 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">VERGANGEN</span>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{past}}" as="e" hint-placeholder-count="4">
+      <a href="{{e.href}}" style="min-height: 64px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F; color: #F4F2ED; text-decoration: none; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: {{e.dot}}"></span>
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15.5px">{{e.n}}</b><span style="font-size: 12.5px; color: #8D8C93">{{e.s}}</span></span>
+        <span style="font-size: 18px; color: #55555C">›</span>
+      </a>
+    </sc-for>
+  </div>
+  <span style="margin-top: auto; text-align: center; font-size: 12.5px; color: #8D8C93">● Online · alles gesichert</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      past: [
+        { n: 'Pace & Pizza Run 2026', s: '07.11. · Sieg Andi · 47:00', dot: '#FF5A2C', href: 'iPhoneStand.dc.html' },
+        { n: 'Firmenlauf', s: '15.10. · Team-Staffel', dot: '#B39DFF', href: 'iPhoneStand.dc.html' },
+        { n: 'Kinder-Triathlon', s: '20.09. · Etappen', dot: '#5ED3C4', href: 'iPhoneStand.dc.html' },
+        { n: 'Spendenlauf 3a und 3b', s: '10.07. · 1.236 € erlaufen', dot: '#7ED3A2', href: 'iPhoneStand.dc.html' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

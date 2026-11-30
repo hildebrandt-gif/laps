@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Live-Link für Zuschauer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 54px 18px 22px; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 14px">
+
+  <header style="display: flex; flex-direction: column; gap: 4px">
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA<span style="margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(126,211,162,0.12); color: #7ED3A2; letter-spacing: 0.1em"><span style="width: 7px; height: 7px; border-radius: 50%; background: #7ED3A2"></span>LIVE</span></span>
+    <h1 style="margin: 4px 0 0; font-size: 30px; font-weight: 900; letter-spacing: -0.01em">Lauftreff-Abend</h1>
+    <span style="font-size: 15px; color: #8D8C93">Last One Standing · Takt 10:00</span>
+  </header>
+
+  <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid rgba(255,90,44,0.5)">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">RUNDE 6 · ZIELSCHLUSS IN</div>
+        <div style="margin-top: 2px; font-size: 48px; line-height: 1; font-weight: 900; color: #FF5A2C">01:12</div>
+      </div>
+      <div style="text-align: right; font-size: 14px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 22px">6</b> von 14<br>noch im Rennen</div>
+    </div>
+    <div style="margin-top: 12px; height: 6px; border-radius: 999px; background: #1D1D20; overflow: hidden"><div style="width: 88%; height: 100%; background: #FF5A2C"></div></div>
+  </section>
+
+  <a href="Ergebnis.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #1D1D20; border: 1px solid #34343A; color: #F4F2ED; text-decoration: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#F1C54E" aria-hidden="true"><path d="M12 2l3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21.1l1.6-7L2 9.3l7-.7z"></path></svg>
+    <span style="flex: 1; display: flex; flex-direction: column">
+      <span style="font-size: 16px; font-weight: 800">Michi · Platz 2</span>
+      <span style="font-size: 13.5px; color: #7ED3A2">✓ Runde 6 in 08:21 · Puffer 1:39</span>
+    </span>
+    <span style="font-size: 12.5px; color: #8D8C93">Favorit ›</span>
+  </a>
+
+  <section style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+    <div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 54px 86px; gap: 8px; padding: 0 6px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #8D8C93; border-bottom: 1px solid #2A2A2F">
+      <span>PL.</span><span>NAME</span><span style="text-align: right">RD.</span><span style="text-align: right">RUNDE 6</span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 54px 86px; gap: 8px; align-items: center; height: 48px; padding: 0 6px; border-bottom: 1px solid #2A2A2F; opacity: {{r.op}}">
+        <span style="font-size: 20px; font-weight: 900; color: {{r.rc}}">{{r.rank}}</span>
+        <span style="font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+        <span style="text-align: right; font-size: 17px; font-weight: 800">{{r.laps}}</span>
+        <span style="text-align: right; font-size: 14.5px; font-weight: 700; color: {{r.sc}}">{{r.status}}</span>
+      </div>
+    </sc-for>
+    <button style="margin-top: 8px; height: 46px; border-radius: 12px; border: 1px solid #2A2A2F; background: transparent; color: #C9C7CF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">8 ausgeschieden anzeigen</button>
+  </section>
+
+  <footer style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid #2A2A2F">
+    <span style="font-size: 13px; color: #8D8C93">Gemessen mit LAPS</span>
+    <a href="#" style="font-size: 14.5px; font-weight: 700">Eigenes Event starten ›</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const medal = ['#F1C54E', '#CDD2D9', '#D9925A'];
+    const r = (rank, name, laps, status, done, out) => ({ rank, name, laps, status, op: out ? 0.5 : 1, rc: rank <= 3 && !out ? medal[rank - 1] : '#F4F2ED', sc: done ? '#7ED3A2' : '#8D8C93' });
+    return {
+      rows: [
+        r(1, 'Andi', 5, '✓ 08:10', true),
+        r(2, 'Michi', 5, '✓ 08:21', true),
+        r(3, 'Stefan', 5, '✓ 08:39', true),
+        r(4, 'Lena', 5, '✓ 08:47', true),
+        r(5, 'Kai', 5, 'unterwegs', false),
+        r(6, 'Sebastian', 5, 'unterwegs', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

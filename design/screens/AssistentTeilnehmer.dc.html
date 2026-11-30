@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neues Event – Teilnehmer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <header style="height: 76px; flex: none; box-sizing: border-box; padding: 0 32px; display: grid; grid-template-columns: 240px 1fr 240px; align-items: center; border-bottom: 1px solid #222226">
+    <a href="Main.dc.html" aria-label="Zu Meine Events" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px; color: #F4F2ED"><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="display: block; width: 18px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 13px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 8px; height: 3px; border-radius: 2px; background: #FF5A2C"></span></span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #8D8C93">NEUES EVENT</span></span></span></a>
+    <nav aria-label="Schritte" style="display: flex; justify-content: center; gap: 24px"><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Format</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Strecke &amp; Regeln</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #F4F2ED"><span style="display: block; height: 4px; border-radius: 4px; background: #FF5A2C"></span>3 · Teilnehmer</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>4 · Testlauf</span></nav>
+    <a href="Main.dc.html" style="justify-self: end; font-size: 15px; font-weight: 600; color: #8D8C93; text-decoration: none">Abbrechen</a>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 24px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px">
+    <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+      <div>
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">SCHRITT 3 · TEILNEHMER</span><h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 46px; line-height: 0.95; letter-spacing: 0.005em; margin-top: 8px">Wer läuft mit?</h1>
+        <p style="margin: 6px 0 0; font-size: 16px; color: #8D8C93"><b style="color: #F4F2ED">14 Teilnehmer</b>. Startnummern werden automatisch vergeben. Reihenfolge ändern: Griff ⋮⋮ gedrückt halten und ziehen.</p>
+      </div>
+      <div style="border-radius: 18px; background: #141416; overflow: hidden">
+        <div style="display: grid; grid-template-columns: {{cols}}; gap: 12px; align-items: center; height: 40px; padding: 0 16px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; color: #8D8C93; border-bottom: 1px solid #222226">
+          <span></span><span>NR.</span><span>NAME</span>
+          <sc-if value="{{groupsOn}}" hint-placeholder-val="{{true}}"><span>WERTUNGSGRUPPE</span></sc-if>
+          <sc-if value="{{groupsOn}}" hint-placeholder-val="{{true}}"><span>KIDS</span></sc-if><span></span>
+        </div>
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: {{cols}}; gap: 12px; align-items: center; height: 50px; padding: 0 16px; border-bottom: 1px solid #222226">
+            <button aria-label="{{p.dragLabel}}" style="width: 28px; height: 40px; border: 0; background: transparent; color: #55555C; font-size: 18px; letter-spacing: -3px; cursor: grab; padding: 0">⋮⋮</button>
+            <span style="font-size: 17px; font-weight: 800; color: #C9C7CF">{{p.bib}}</span>
+            <span style="font-size: 18px; font-weight: 700">{{p.name}}</span>
+            <sc-if value="{{groupsOn}}" hint-placeholder-val="{{true}}">
+              <span style="justify-self: start; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #1D1D20; border: 1px solid {{p.gBorder}}; color: {{p.gColor}}; font-size: 14px; font-weight: 700">{{p.group}} <span style="color: #8D8C93">▾</span></span>
+            </sc-if>
+            <sc-if value="{{groupsOn}}" hint-placeholder-val="{{true}}">
+              <button style="height: 38px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{p.kidBg}}; color: {{p.kidColor}}; border: 1px solid {{p.kidBorder}}">Kind</button>
+            </sc-if>
+            <button aria-label="Entfernen" style="width: 40px; height: 38px; border-radius: 10px; border: 1px solid #2A2A2F; background: transparent; color: #8D8C93; font-size: 15px; cursor: pointer">✕</button>
+          </div>
+        </sc-for>
+        <div style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; color: #8D8C93; border-bottom: 1px solid #222226">7 weitere anzeigen ▾</div>
+        <label style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px">
+          <span aria-hidden="true" style="width: 34px; height: 34px; flex: none; border-radius: 10px; background: #FF5A2C; color: #160803; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center">+</span>
+          <input aria-label="Person hinzufügen" placeholder="Name eintippen und Enter – bekommt Nr. 15" style="flex: 1; min-width: 0; height: 42px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1px solid #34343A; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 16.5px">
+        </label>
+      </div>
+    </section>
+
+    <aside style="align-self: start; display: flex; flex-direction: column; gap: 14px">
+      <div style="position: relative">
+        <button onClick="{{toggleAdd}}" aria-expanded="{{addOpenStr}}" style="width: 100%; height: 58px; border-radius: 16px; border: 1px solid {{addBorder}}; background: #151517; color: #F4F2ED; font: inherit; font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer"><span style="font-size: 22px; color: #FF5A2C">+</span> Mehrere hinzufügen</button>
+        <sc-if value="{{addOpen}}" hint-placeholder-val="{{false}}">
+          <div style="position: absolute; left: 0; right: 0; top: 64px; z-index: 5; padding: 6px; border-radius: 16px; background: #1D1D20; border: 1px solid #34343A; box-shadow: 0 16px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{adds}}" as="a" hint-placeholder-count="4">
+              <button onClick="{{a.pick}}" style="display: flex; flex-direction: column; gap: 2px; min-height: 58px; justify-content: center; padding: 0 14px; border-radius: 12px; border: 0; background: transparent; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer">
+                <span style="font-size: 16px; font-weight: 700">{{a.name}}</span>
+                <span style="font-size: 13px; color: #8D8C93">{{a.sub}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <section style="padding: 18px 20px; border-radius: 22px; background: #141416; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15.5px">Wertungsgruppen</b><span style="font-size: 12.5px; color: #8D8C93">z. B. Kinder, Damen, Herren</span></span>
+          <button role="switch" aria-checked="{{groupsOnStr}}" aria-label="Wertungsgruppen" onClick="{{toggleGroups}}" style="width: 54px; height: 32px; flex: none; border-radius: 999px; border: 0; background: {{swBg}}; position: relative; cursor: pointer"><span style="position: absolute; top: 4px; left: {{swKnob}}; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        <sc-if value="{{groupsOn}}" hint-placeholder-val="{{true}}">
+          <sc-for list="{{groupList}}" as="g" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px">
+              <span style="padding: 5px 9px; border-radius: 8px; background: #1D1D20; border: 1px solid {{g.border}}; color: {{g.color}}; font-size: 13.5px; font-weight: 700">{{g.t}}</span>
+              <span style="font-size: 14px; color: #8D8C93">{{g.n}} Personen</span>
+            </div>
+          </sc-for>
+          <button style="height: 42px; border-radius: 12px; border: 1px dashed #55555C; background: transparent; color: #C9C7CF; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer">+ Neue Gruppe</button>
+        </sc-if>
+        <span style="font-size: 12.5px; line-height: 1.45; color: #8D8C93">{{groupHint}}</span>
+      </section>
+      <section style="padding: 16px 20px; border-radius: 22px; background: #141416; display: flex; align-items: center; gap: 14px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><b style="font-size: 15.5px">Startnummern beim Verschieben anpassen</b><span style="font-size: 12.5px; line-height: 1.4; color: #8D8C93">Sind die Startnummern schon gedruckt, fragt die App vorher nach – sonst passen die QR-Codes nicht mehr.</span></span>
+        <button role="switch" aria-checked="true" aria-label="Startnummern beim Verschieben anpassen" style="width: 54px; height: 32px; flex: none; border-radius: 999px; border: 0; background: #FF5A2C; position: relative; cursor: pointer"><span style="position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span></button>
+      </section>
+    </aside>
+  </main>
+
+  <footer style="height: 88px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #222226">
+    <a href="AssistentStrecke.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 24px; border-radius: 16px; border: 1px solid #26262B; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
+    <span></span>
+    <a href="AssistentTest.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; text-decoration: none">Weiter: Testlauf
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </footer>
+  <sc-if value="{{fromOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; z-index: 20; background: rgba(5,5,6,0.72); display: flex; align-items: center; justify-content: center">
+      <div role="dialog" aria-label="Teilnehmer aus Event übernehmen" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #141416; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">MEHRERE HINZUFÜGEN</span>
+          <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 36px; line-height: 1; text-transform: uppercase">Aus Event übernehmen</span>
+        </div>
+        <div role="radiogroup" aria-label="Event" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{evs}}" as="e" hint-placeholder-count="3">
+            <button role="radio" aria-checked="{{e.on}}" onClick="{{e.pick}}" style="min-height: 66px; padding: 0 18px; border-radius: 16px; border: 2px solid {{e.border}}; background: #1C1C20; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 14px">
+              <span aria-hidden="true" style="width: 18px; height: 18px; flex: none; border-radius: 50%; box-sizing: border-box; border: 5px solid {{e.dot}}"></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 16.5px">{{e.name}}</b><span style="font-size: 13px; color: #8D8C93">{{e.sub}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-size: 13.5px; line-height: 1.45; color: #C9C7CF">{{takeNote}} Wer schon in der Liste steht, wird nicht doppelt angelegt.</span>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{closeFrom}}" style="height: 56px; padding: 0 22px; border-radius: 16px; border: 1px solid #26262B; background: transparent; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Abbrechen</button>
+          <button onClick="{{closeFrom}}" style="height: 56px; padding: 0 24px; border-radius: 16px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 16.5px; font-weight: 800; cursor: pointer">{{takeLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = !!(this.state && this.state.on);
+    const addOpen = !!(this.state && this.state.add);
+    const fromOpen = !!(this.state && this.state.from);
+    const evSel = (this.state && this.state.ev) || 0;
+    const EVS = [
+      { name: 'Pace & Pizza Run 2026', sub: '07.11.2026 · 16 Teilnehmer · Gruppen: Damen, Herren', n: 16, note: 'Übernommen werden Namen, Reihenfolge, Startnummern, Wertungsgruppen und „Kind“. Zeiten und Ergebnisse bleiben im alten Event.' },
+      { name: 'Lauftreff-Abend Oktober', sub: '16.10.2026 · 12 Teilnehmer · 3 Kinder', n: 12, note: 'Übernommen werden Namen, Reihenfolge, Startnummern und „Kind“. Zeiten und Ergebnisse bleiben im alten Event.' },
+      { name: 'Sommer-Spendenlauf', sub: '19.07.2026 · 31 Teilnehmer', n: 31, note: 'Übernommen werden Namen, Reihenfolge und Startnummern. Zeiten, Runden und Sponsoren bleiben im alten Event.' }
+    ];
+    const step = (n, label, state) => ({ n, label, bg: state === 'on' ? 'rgba(255,90,44,0.13)' : 'transparent', border: state === 'on' ? 'rgba(255,90,44,0.5)' : '#2A2A2F', color: state === 'off' ? '#8D8C93' : '#F4F2ED', numBg: state === 'on' ? '#FF5A2C' : state === 'done' ? '#7ED3A2' : '#1D1D20', numColor: state === 'off' ? '#8D8C93' : '#160803' });
+    const COL = { Damen: '#F28FB0', Herren: '#6EA8FE', Jugend: '#5ED3C4' };
+    const p = (bib, name, group, kid) => ({ bib, name, dragLabel: name + ' verschieben',
+      group: group || 'keine', gColor: group ? COL[group] : '#8D8C93', gBorder: group ? COL[group] + '66' : '#2A2A2F',
+      kidBg: kid ? '#F4F2ED' : '#1D1D20', kidColor: kid ? '#0B0B0C' : '#8D8C93', kidBorder: kid ? '#F4F2ED' : '#34343A' });
+    return {
+      groupsOn: on, groupsOnStr: on ? 'true' : 'false', toggleGroups: () => this.setState({ on: !on }),
+      addOpen, addOpenStr: addOpen ? 'true' : 'false', addBorder: addOpen ? '#FF5A2C' : '#34343A', toggleAdd: () => this.setState({ add: !addOpen }),
+      swBg: on ? '#FF5A2C' : '#34343A', swKnob: on ? '26px' : '4px',
+      cols: on ? '28px 52px minmax(0, 1fr) 150px 84px 40px' : '28px 52px minmax(0, 1fr) 40px',
+      groupHint: on ? 'Kinder über „Kind“ markieren. Jede Person ist in höchstens einer Gruppe; jede Gruppe bekommt eine eigene Wertung, die Gesamtwertung enthält immer alle.' : 'Aus: nur Gesamtwertung. Markierungen gehen beim Ausschalten nicht verloren.',
+      steps: [step('✓', 'Format', 'done'), step('✓', 'Strecke & Regeln', 'done'), step(3, 'Teilnehmer', 'on'), step(4, 'Testlauf', 'off')],
+      people: [
+        p('01', 'Clara', 'Damen'), p('02', 'Stefan', 'Herren'), p('03', 'Kai', 'Herren'), p('04', 'Lars', 'Jugend'),
+        p('05', 'Emilia', '', true), p('06', 'Andi', 'Herren'), p('07', 'Lena', 'Damen')
+      ],
+      groupList: [{ t: 'Damen', n: 5, color: COL.Damen, border: COL.Damen + '66' }, { t: 'Herren', n: 6, color: COL.Herren, border: COL.Herren + '66' }, { t: 'Jugend', n: 2, color: COL.Jugend, border: COL.Jugend + '66' }],
+      adds: [
+        { name: 'Aus Event übernehmen', sub: 'Teilnehmer eines früheren Events, mit Gruppen', pick: () => this.setState({ add: false, from: true }) },
+        { name: 'Namensliste einfügen', sub: 'Eine Person pro Zeile, z. B. aus Forms', pick: () => this.setState({ add: false }) },
+        { name: 'Excel- oder CSV-Datei', sub: 'Mit Spalten für Gruppe und Kind', pick: () => this.setState({ add: false }) },
+        { name: 'Stammliste Lauftreff', sub: '23 gespeicherte Personen', pick: () => this.setState({ add: false }) }
+      ],
+      fromOpen, closeFrom: () => this.setState({ from: false }),
+      evs: EVS.map((e, i) => ({ name: e.name, sub: e.sub, on: i === evSel ? 'true' : 'false', border: i === evSel ? '#FF5A2C' : 'transparent', dot: i === evSel ? '#FF5A2C' : '#34343A', pick: () => this.setState({ ev: i }) })),
+      takeLabel: EVS[evSel].n + ' Teilnehmer übernehmen', takeNote: EVS[evSel].note
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pace Race live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ BAHNABEND</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <a href="Leaderboard.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Leaderboard</a>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Race Control</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(242,143,176,0.55); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #F28FB0"></span>Runde 5 · Zielschluss <b style="font-weight: 800">00:58</b></span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 24px 16px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 16px">
+    <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+      <div style="padding: 20px 22px; border-radius: 22px; background: #151517; border: 1px solid rgba(242,143,176,0.45)">
+        <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PACE RACE · RUNDE 5 · LIMIT 4:00</div>
+        <div style="margin-top: 6px; font-size: 84px; line-height: 1; font-weight: 800; letter-spacing: -0.03em">03:02</div>
+        <div style="margin-top: 12px; height: 8px; border-radius: 999px; background: #1D1D20; overflow: hidden"><div style="width: 76%; height: 100%; background: #F28FB0"></div></div>
+        <div style="margin-top: 8px; font-size: 14px; color: #8D8C93">1 km pro Runde · Limit wird jede Runde 15 s kürzer</div>
+      </div>
+      <div style="flex: 1; padding: 18px 20px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">DAS LIMIT SCHRUMPFT</span>
+        <div style="margin-top: 14px; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
+              <span style="font-size: 12.5px; font-weight: 800; color: {{s.c}}">{{s.lim}}</span>
+              <span style="width: 100%; height: {{s.h}}; border-radius: 8px 8px 3px 3px; background: {{s.bg}}; border: {{s.border}}; box-sizing: border-box"></span>
+              <span style="font-size: 12px; color: #8D8C93">R{{s.r}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">NOCH IM RENNEN · 5 · ANTIPPEN BEI ZIELEINLAUF</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{alive}}" as="p" hint-placeholder-count="5">
+          <button style="height: 98px; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; text-align: left; font: inherit; color: #F4F2ED; cursor: pointer; background: {{p.bg}}; border: {{p.border}}; display: flex; flex-direction: column">
+            <span style="font-size: 13px; font-weight: 800; color: #8D8C93">{{p.bib}}</span>
+            <b style="font-size: 22px; font-weight: 800">{{p.name}}</b>
+            <span style="margin-top: auto; font-size: 14px; font-weight: 700; color: {{p.c}}">{{p.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="margin-top: 6px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">AUSGESCHIEDEN</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{out}}" as="o" hint-placeholder-count="5">
+          <span style="padding: 9px 12px; border-radius: 10px; border: 1px solid #2A2A2F; font-size: 14.5px; color: #8D8C93"><b style="color: #C9C7CF">{{o.name}}</b> · R{{o.r}}</span>
+        </sc-for>
+      </div>
+      <div style="margin-top: auto; display: flex; gap: 10px">
+        <a href="Startnummer.dc.html" style="height: 54px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 2px solid #FF5A2C; background: rgba(255,90,44,0.13); color: #F4F2ED; font-size: 16px; font-weight: 800; display: flex; align-items: center; text-decoration: none">123 Startnummer</a>
+        <a href="Scan.dc.html" style="height: 54px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Kamera-Scan</a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const lims = ['5:00', '4:45', '4:30', '4:15', '4:00', '3:45', '3:30'];
+    return {
+      steps: lims.map((lim, i) => ({ r: i + 1, lim, h: (92 - i * 9) + '%',
+        bg: i === 4 ? '#F28FB0' : i < 4 ? 'rgba(242,143,176,0.25)' : 'transparent',
+        border: i > 4 ? '1.5px dashed #55545B' : '0', c: i === 4 ? '#F28FB0' : i < 4 ? '#C9C7CF' : '#8D8C93' })),
+      alive: [
+        { bib: '05', name: 'Andi', sub: '✓ 3:31 · Puffer 0:29', c: '#7ED3A2', bg: 'transparent', border: '1px solid #2A2A2F' },
+        { bib: '16', name: 'Michi', sub: '✓ 3:44 · Puffer 0:16', c: '#7ED3A2', bg: 'transparent', border: '1px solid #2A2A2F' },
+        { bib: '08', name: 'Stefan', sub: 'unterwegs', c: '#C9C7CF', bg: '#1D1D20', border: '1px solid #34343A' },
+        { bib: '06', name: 'Lena', sub: 'unterwegs', c: '#C9C7CF', bg: '#1D1D20', border: '1px solid #34343A' },
+        { bib: '02', name: 'Kai', sub: 'unterwegs · wird knapp', c: '#FF7B87', bg: '#1D1D20', border: '1px solid rgba(255,77,94,0.55)' }
+      ],
+      out: [['Sebastian', 4], ['Clara', 4], ['Katja', 3], ['Lars', 3], ['Bernhard', 2]].map(([name, r]) => ({ name, r }))
+    };
+  }
+}
+</script>
+</body>
+</html>

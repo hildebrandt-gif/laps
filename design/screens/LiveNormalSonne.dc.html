@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard im Sonnenmodus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C42D00}a:hover{color:#9E2400}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; position: relative; background: #FFFFFF; color: #000000; font-family: Inter, system-ui, sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #BDBAB2">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #000000; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #C42D00">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #3B3A37">‹ SONNTAGSLAUF</span>
+    </a>
+    <a href="LiveNormal.dc.html" aria-label="Sonnenmodus aus" style="position: absolute; left: 214px; top: 22px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: #000000; color: #FFFFFF; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-decoration: none">☀ SONNE</a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #F1F0EC; border: 1px solid #BDBAB2">
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #E6E4DE; box-shadow: inset 0 0 0 1px #BDBAB2; color: #000000; font-size: 15px; font-weight: 600; display: flex; align-items: center">Leaderboard</span>
+      <a href="RaceControl.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #3B3A37; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Race Control</a>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #3B3A37; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #F1F0EC; border: 1px solid rgba(31,95,191,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #1F5FBF"></span>Rennzeit <b style="font-weight: 800">41:47</b></span>
+  </header>
+
+  <div style="height: 54px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; color: #3B3A37">Klassisches Rennen · 5 Runden à 2,19 km · <b style="color: #000000">Plätze ändern sich bei jedem Zieleinlauf</b></span>
+    <span style="font-size: 14px; color: #3B3A37">2 von 10 im Ziel</span>
+  </div>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px 14px; display: flex; flex-direction: column; gap: 12px">
+    <section style="flex: 1; min-height: 0; border-radius: 20px; background: #F1F0EC; border: 1px solid #BDBAB2; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) repeat(5, 92px) 80px 110px; column-gap: 8px; padding: 11px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: #3B3A37; border-bottom: 1px solid #BDBAB2">
+        <span>PL.</span><span>NAME</span><span>R1</span><span>R2</span><span>R3</span><span>R4</span><span>R5</span><span style="text-align: right">RUNDEN</span><span style="text-align: right">GESAMT</span>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+        <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) repeat(5, 92px) 80px 110px; column-gap: 8px; align-items: center; height: 47px; padding: 0 16px; border-bottom: 1px solid #D6D3CB; background: {{r.bg}}">
+          <span style="display: flex; align-items: center; gap: 4px"><b style="font-size: 18px; font-weight: 900; color: {{r.posColor}}">{{r.pos}}</b><span style="font-size: 11px; font-weight: 800; color: {{r.mvColor}}">{{r.mv}}</span></span>
+          <span style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 17px">{{r.name}}</b><span style="font-size: 12px; color: #3B3A37">{{r.bib}}</span></span>
+          <sc-for list="{{r.laps}}" as="l" hint-placeholder-count="5">
+            <span style="font-size: 15px; font-weight: {{l.w}}; color: {{l.c}}">{{l.t}}</span>
+          </sc-for>
+          <span style="text-align: right; font-size: 15px; font-weight: 700; color: {{r.cntColor}}">{{r.cnt}}</span>
+          <b style="text-align: right; font-size: 17px; font-weight: 800">{{r.total}}</b>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; gap: 10px; align-items: center">
+      <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; color: #3B3A37">ZIEL-LEISTE</span>
+      <sc-for list="{{bar}}" as="b" hint-placeholder-count="6">
+        <button style="height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #8F8C84; background: #E6E4DE; color: #000000; font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer"><span style="color: #3B3A37; font-weight: 700">{{b.bib}}</span> {{b.name}}</button>
+      </sc-for>
+      <a href="Startnummer.dc.html" style="margin-left: auto; height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 2px solid #C42D00; background: rgba(196,45,0,0.13); color: #000000; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; text-decoration: none">123</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sec = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
+    const fmt = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+    const data = [
+      ['Andi', '05', ['8:02', '8:05', '7:58', '8:01', '7:49'], 0], ['Michi', '16', ['8:20', '8:12', '8:15', '8:09', '8:01'], 0],
+      ['Stefan', '08', ['8:31', '8:28', '8:40', '8:33'], 1], ['Lena', '06', ['8:45', '8:51', '8:42', '8:49'], -1],
+      ['Kai', '02', ['9:02', '8:58', '9:10', '9:05'], 0], ['Sebastian', '14', ['9:20', '9:15', '9:31', '9:28'], 0],
+      ['Clara', '01', ['9:44', '9:52', '9:48', '9:50'], 1], ['Katja', '13', ['9:41', '10:02', '9:58', '9:55'], -1],
+      ['Lars', '03', ['10:10', '10:05', '10:20'], 0], ['Bernhard', '07', ['10:30', '10:41', '10:38'], 0]
+    ];
+    const rows = data.map(([name, bib, laps, mv], i) => {
+      const total = laps.reduce((a, t) => a + sec(t), 0), done = laps.length === 5;
+      const cells = [0, 1, 2, 3, 4].map(k => k < laps.length ? { t: laps[k], c: '#111111', w: 600 } : k === laps.length ? { t: 'unterwegs', c: '#1F5FBF', w: 700 } : { t: '', c: '#3B3A37', w: 500 });
+      return { name, bib, laps: cells, pos: i + 1, total: fmt(total), cnt: done ? '✓ Ziel' : laps.length + '/5', cntColor: done ? '#0B6B34' : '#2A2926',
+        mv: mv > 0 ? '▲' : mv < 0 ? '▼' : '', mvColor: mv > 0 ? '#0B6B34' : '#B3122B',
+        posColor: i === 0 ? '#A87400' : i < 3 ? '#111111' : '#3B3A37', bg: i === 0 ? 'rgba(168,116,0,0.07)' : 'transparent' };
+    });
+    return {
+      rows,
+      bar: [['08', 'Stefan'], ['06', 'Lena'], ['02', 'Kai'], ['14', 'Seb.'], ['01', 'Clara'], ['13', 'Katja']].map(([bib, name]) => ({ bib, name }))
+    };
+  }
+}
+</script>
+</body>
+</html>

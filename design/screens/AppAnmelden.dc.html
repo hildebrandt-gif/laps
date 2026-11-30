@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anmelden in der App</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; position: relative; overflow: hidden">
+  <a href="Upgrade.dc.html" aria-label="Schließen" style="position: absolute; inset: 0; background: rgba(0,0,0,0.72)"></a>
+  <section style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 860px; box-sizing: border-box; padding: 30px 32px; border-radius: 26px; background: #151517; border: 1px solid #2A2A2F; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 30px">
+    <a href="Upgrade.dc.html" aria-label="Schließen" style="position: absolute; top: 16px; right: 16px; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <span style="align-self: flex-start; padding: 4px 9px; border-radius: 6px; background: rgba(241,197,78,0.12); color: #F1C54E; font-size: 12px; font-weight: 800; letter-spacing: 0.12em">SCHRITT 1 VON 2 · VEREINS-PAKET</span>
+      <h1 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900">Kurz anmelden, damit der Kauf dir gehört</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A9A7AF">Kein Passwort. Wir schicken dir einen 6-stelligen Code per E-Mail – den tippst du hier ein.</p>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF">E-Mail-Adresse
+        <input type="email" value="verein@beispiel.de" style="height: 58px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #FF5A2C; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 19px; font-weight: 600">
+      </label>
+      <a href="AnmeldeCode.dc.html" style="height: 58px; box-sizing: border-box; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Code schicken</a>
+      <span style="font-size: 13px; line-height: 1.45; color: #8D8C93">Deine Events auf diesem iPad bleiben, wie sie sind. Teilnehmerdaten werden nur hochgeladen, wenn du die Sicherung einschaltest.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 30px">
+      <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">MIT KONTO</span>
+      <sc-for list="{{why}}" as="w" hint-placeholder-count="4">
+        <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #1D1D20">
+          <b style="color: #7ED3A2">✓</b>
+          <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">{{w.t}}</b><span style="font-size: 13px; line-height: 1.4; color: #A9A7AF">{{w.d}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      why: [
+        { t: 'Kauf auf allen Geräten', d: 'iPad, iPhone, Ersatz-iPad – einfach anmelden.' },
+        { t: 'Sicherung deiner Events', d: 'Nichts geht verloren, wenn das iPad weg ist.' },
+        { t: 'Live-Link und Helfer-Handys', d: 'Online-Funktionen sehen nur dein Event.' },
+        { t: 'Rechnungen an einem Ort', d: 'Für die Vereinskasse zum Herunterladen.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Regelkarte drucken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Pacifico&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Druck.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">‹ Druck</a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 900">Regelkarte zum Aushängen</h1>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px">
+    <section style="display: flex; justify-content: center; align-items: flex-start">
+      <div style="width: 470px; height: 665px; box-sizing: border-box; border-radius: 8px; background: #F6EFE1; color: #221C18; overflow: hidden; display: flex; flex-direction: column">
+        <div style="height: 30px; flex: none; background-color: #FBF7EE; background-image: repeating-linear-gradient(90deg, rgba(200,54,29,0.55) 0 12px, transparent 12px 24px), repeating-linear-gradient(0deg, transparent 0 12px, rgba(200,54,29,0.55) 12px 24px); border-bottom: 2px solid #C8361D"></div>
+        <div style="flex: 1; padding: 26px 34px 22px; display: flex; flex-direction: column; gap: 14px">
+          <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.26em; color: #C8361D">LAUFTREFF-ABEND · SO GEHT'S</span>
+          <span style="font-family: Anton, Impact, sans-serif; font-size: 52px; line-height: 0.95">LAST ONE<br>STANDING</span>
+          <span style="font-family: Pacifico, cursive; font-size: 20px; color: #C8361D">Wer hält am längsten durch?</span>
+          <ol style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{rules}}" as="r" hint-placeholder-count="3">
+              <li style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start">
+                <span style="width: 36px; height: 36px; border-radius: 50%; background: #221C18; color: #F6EFE1; font-family: Anton, Impact, sans-serif; font-size: 20px; display: flex; align-items: center; justify-content: center">{{r.n}}</span>
+                <span style="font-size: 16px; line-height: 1.4; font-weight: 600">{{r.t}}</span>
+              </li>
+            </sc-for>
+          </ol>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px">
+            <div style="padding: 10px 12px; border-radius: 6px; background: #221C18; color: #F6EFE1"><div style="font-size: 8px; font-weight: 700; letter-spacing: 0.16em">TAKT</div><div style="font-family: Anton, Impact, sans-serif; font-size: 30px">10:00</div></div>
+            <div style="padding: 10px 12px; border-radius: 6px; border: 1.5px solid #221C18"><div style="font-size: 8px; font-weight: 700; letter-spacing: 0.16em">EINE RUNDE</div><div style="font-family: Anton, Impact, sans-serif; font-size: 30px">2,19 KM</div></div>
+          </div>
+          <div style="margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px dashed #DCCFB8">
+            <span style="width: 64px; height: 64px; flex: none; border: 1.5px dashed #A99C88; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: #7A6E62; text-align: center">QR<br>LIVE-LINK</span>
+            <span style="font-size: 11px; line-height: 1.45; color: #7A6E62">Zwischenstand live aufs Handy: Code scannen. Wer aufgeben möchte, sagt der Rennleitung Bescheid.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 12px">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">INHALT</span>
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid #222226">
+            <span style="display: flex; flex-direction: column"><b style="font-size: 15px">{{o.t}}</b><span style="font-size: 12.5px; color: #8D8C93">{{o.s}}</span></span>
+            <span style="padding: 7px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 700; background: {{o.bg}}; color: {{o.c}}">{{o.v}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="padding: 14px 18px; border-radius: 18px; background: #151517; border: 1px solid #2A2A2F; font-size: 13.5px; line-height: 1.5; color: #A9A7AF">
+        Die Regeln kommen automatisch aus dem gewählten Spiel und den Einstellungen. Ändert sich der Takt, ändert sich auch die Karte.
+      </section>
+      <button style="margin-top: auto; height: 60px; border-radius: 16px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 17.5px; font-weight: 800; cursor: pointer">Regelkarte als PDF</button>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = (t, s, v) => ({ t, s, v: v || 'An', bg: '#F4F2ED', c: '#0B0B0C' });
+    return {
+      rules: [
+        { n: 1, t: 'Alle 10 Minuten startet eine neue Runde – für alle gleichzeitig.' },
+        { n: 2, t: 'Wer beim nächsten Start nicht zurück ist, scheidet aus.' },
+        { n: 3, t: 'Wer als Letzte oder Letzter übrig bleibt, gewinnt.' }
+      ],
+      opts: [on('Format', 'zum Aufhängen am Start', 'A4 ▾'), on('Design', 'passend zu den Urkunden', 'Pizzeria ▾'), on('QR-Code zum Live-Link', 'nur mit Live-Link'), on('Sprache', '', 'Deutsch ▾')]
+    };
+  }
+}
+</script>
+</body>
+</html>

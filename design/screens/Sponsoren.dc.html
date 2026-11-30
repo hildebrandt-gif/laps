@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spendenlauf – Sponsoren und Abrechnung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ SPENDENLAUF 3A UND 3B</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <a href="Spendenlauf.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Runden zählen</a>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Sponsoren &amp; Abrechnung</span>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid #2A2A2F; color: #7ED3A2; font-size: 15px; font-weight: 700">Lauf beendet · 412 Runden</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 24px; display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; gap: 18px">
+    <section style="display: flex; flex-direction: column; gap: 10px; min-height: 0">
+      <label style="display: flex; align-items: center; gap: 10px; height: 46px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #8D8C93; font-size: 15px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input aria-label="Kind suchen" placeholder="Kind suchen" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F4F2ED; font: inherit; font-size: 15px; outline: none">
+      </label>
+      <div style="flex: 1; min-height: 0; overflow: hidden; border-radius: 16px; background: #151517; border: 1px solid #2A2A2F">
+        <sc-for list="{{kids}}" as="k" hint-placeholder-count="10">
+          <div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #222226; background: {{k.bg}}; box-shadow: {{k.ring}}">
+            <b style="grid-row: span 2; font-size: 13px; color: #8D8C93">{{k.bib}}</b>
+            <span style="font-size: 16px; font-weight: 700">{{k.name}}</span>
+            <b style="font-size: 15px; font-weight: 800; color: #7ED3A2; text-align: right">{{k.sum}}</b>
+            <span style="font-size: 12.5px; color: #8D8C93">{{k.laps}} Runden · {{k.sponsors}}</span>
+            <span></span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding: 20px 22px; border-radius: 22px; background: #151517; border: 2px solid #7ED3A2; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 900">03 · Emilia</h1>
+        <span style="font-size: 16px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 22px">14</b> Runden · 5,6 km</span>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 190px 96px 96px 40px; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; color: #8D8C93; padding: 0 2px">
+        <span>SPONSOR</span><span>ART</span><span>BETRAG</span><span>HÖCHSTENS</span><span></span>
+      </div>
+      <sc-for list="{{sponsors}}" as="s" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 190px 96px 96px 40px; gap: 8px; align-items: center">
+          <input aria-label="Sponsor" value="{{s.name}}" style="height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid #2A2A2F; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 600">
+          <div style="display: flex; height: 46px; padding: 3px; box-sizing: border-box; border-radius: 12px; background: #0B0B0C; border: 1px solid #2A2A2F">
+            <span style="flex: 1; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 700; background: {{s.perBg}}; color: {{s.perColor}}">pro Runde</span>
+            <span style="flex: 1; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 700; background: {{s.fixBg}}; color: {{s.fixColor}}">fest</span>
+          </div>
+          <input aria-label="Betrag" value="{{s.amount}}" style="height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid #2A2A2F; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 700; text-align: right">
+          <input aria-label="Höchstbetrag" value="{{s.cap}}" placeholder="–" style="height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid #2A2A2F; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 700; text-align: right">
+          <button aria-label="Sponsor entfernen" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: transparent; color: #8D8C93; font-size: 15px; cursor: pointer">✕</button>
+        </div>
+      </sc-for>
+      <button style="align-self: flex-start; height: 46px; padding: 0 16px; border-radius: 12px; border: 1px dashed #55555C; background: transparent; color: #C9C7CF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Sponsor hinzufügen</button>
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #2A2A2F">
+        <sc-for list="{{calc}}" as="c" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; font-size: 15.5px"><span style="color: #8D8C93">{{c.k}}</span><b style="font-weight: 700">{{c.v}}</b></div>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: 900"><span>Summe Emilia</span><span style="color: #7ED3A2">31,00 €</span></div>
+      </div>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 14px">
+      <section style="padding: 18px 20px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">ABRECHNUNG</h2>
+        <div style="font-size: 40px; font-weight: 900; color: #7ED3A2">1.236 €</div>
+        <div style="font-size: 14.5px; color: #8D8C93">41 Kinder · 96 Sponsoren · 412 Runden</div>
+        <div style="height: 10px; border-radius: 999px; background: #1D1D20; overflow: hidden"><div style="width: 100%; height: 100%; background: #7ED3A2"></div></div>
+        <div style="font-size: 13.5px; color: #7ED3A2; font-weight: 700">Ziel 1.000 € erreicht</div>
+      </section>
+      <sc-for list="{{exports}}" as="x" hint-placeholder-count="3">
+        <button style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px 16px; border-radius: 16px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 16px; font-weight: 800">{{x.name}}</span>
+          <span style="font-size: 13px; color: #8D8C93">{{x.sub}}</span>
+        </button>
+      </sc-for>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const k = (bib, name, laps, sponsors, sum, sel) => ({ bib, name, laps, sponsors, sum, bg: sel ? 'rgba(126,211,162,0.10)' : 'transparent', ring: sel ? 'inset 3px 0 0 #7ED3A2' : 'none' });
+    const per = (name, amount, cap) => ({ name, amount, cap, perBg: '#F4F2ED', perColor: '#0B0B0C', fixBg: 'transparent', fixColor: '#8D8C93' });
+    const fix = (name, amount) => ({ name, amount, cap: '', perBg: 'transparent', perColor: '#8D8C93', fixBg: '#F4F2ED', fixColor: '#0B0B0C' });
+    return {
+      kids: [
+        k('01', 'Mia', 12, '2 Sponsoren', '24,00 €'), k('02', 'Noah', 15, '3 Sponsoren', '37,50 €'), k('03', 'Emilia', 14, '3 Sponsoren', '31,00 €', true),
+        k('04', 'Ben', 11, '1 Sponsor', '11,00 €'), k('05', 'Lina', 16, '4 Sponsoren', '52,00 €'), k('06', 'Paul', 13, '2 Sponsoren', '26,00 €'),
+        k('07', 'Ella', 9, '2 Sponsoren', '18,00 €'), k('08', 'Finn', 17, '3 Sponsoren', '44,50 €'), k('09', 'Ida', 12, '2 Sponsoren', '22,00 €'),
+        k('10', 'Leon', 14, '1 Sponsor', '14,00 €')
+      ],
+      sponsors: [per('Oma Hilde', '1,00 €', ''), per('Bäckerei am Markt', '0,50 €', '10,00 €'), fix('Papa', '10,00 €')],
+      calc: [
+        { k: 'Oma Hilde · 14 × 1,00 €', v: '14,00 €' },
+        { k: 'Bäckerei am Markt · 14 × 0,50 €, höchstens 10 €', v: '7,00 €' },
+        { k: 'Papa · fester Betrag', v: '10,00 €' }
+      ],
+      exports: [
+        { name: 'Abrechnung pro Kind (PDF)', sub: 'Ein Blatt pro Kind mit allen Sponsoren und Beträgen' },
+        { name: 'Spendenliste für die Schule', sub: 'Tabelle mit allen Sponsoren (CSV)' },
+        { name: 'Dankes-Urkunden (41)', sub: 'Mit Runden und erlaufenem Betrag' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

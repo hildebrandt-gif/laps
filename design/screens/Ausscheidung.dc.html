@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ausscheidungsrennen live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ VEREINSMEISTERSCHAFT</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Rennen</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(255,77,94,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF4D5E"></span>Runde 6 · <b style="font-weight: 800">06:48</b></span>
+  </header>
+
+  <div style="height: 54px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; color: #8D8C93">Ausscheidungsrennen · 1,2 km pro Runde · <b style="color: #F4F2ED">wer als Letzter über die Linie kommt, scheidet aus</b></span>
+    <span style="font-size: 14px; color: #8D8C93">6 von 10 im Rennen</span>
+  </div>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px">
+    <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+      <div style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F">
+        <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">ZIELEINLAUF RUNDE 6 · SICHER WEITER</div>
+        <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{inn}}" as="p" hint-placeholder-count="4">
+            <div style="padding: 10px 14px; border-radius: 14px; background: rgba(126,211,162,0.08); border: 1px solid rgba(126,211,162,0.3); display: flex; flex-direction: column; gap: 2px">
+              <span style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #7ED3A2">{{p.place}}<span style="color: #8D8C93; font-weight: 700">{{p.t}}</span></span>
+              <span style="font-size: 20px; font-weight: 800">{{p.name}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-height: 0; padding: 18px; border-radius: 20px; background: rgba(255,77,94,0.06); border: 1px solid rgba(255,77,94,0.4); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #FF7B87">NOCH UNTERWEGS · EINER FLIEGT RAUS</span>
+          <span style="font-size: 14px; color: #8D8C93">Antippen bei Zieleinlauf</span>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <sc-for list="{{out}}" as="p" hint-placeholder-count="2">
+            <button style="border-radius: 20px; border: 2px solid #FF4D5E; background: #1A1012; color: #F4F2ED; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+              <span style="font-size: 16px; font-weight: 800; color: #FF7B87">{{p.bib}}</span>
+              <span style="font-size: 44px; font-weight: 900">{{p.name}}</span>
+              <span style="font-size: 14px; color: #C9C7CF">{{p.hint}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-size: 13.5px; color: #C9C7CF">Kommt einer der beiden ins Ziel, ist der andere automatisch raus. Die nächste Runde läuft ohne Pause weiter.</span>
+      </div>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F">
+        <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">AUSGESCHIEDEN</div>
+        <sc-for list="{{gone}}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #222226; font-size: 16px">
+            <span><b style="color: #8D8C93; font-size: 13px; font-weight: 800; letter-spacing: 0.08em">R{{g.r}}</b>&nbsp; {{g.name}}</span>
+            <span style="font-size: 13.5px; color: #8D8C93">Platz {{g.place}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="padding: 14px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">SCHONRUNDE</span>
+        <span style="font-size: 14px; line-height: 1.4; color: #C9C7CF">In Runde 1 scheidet niemand aus, zum Einlaufen.</span>
+      </section>
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+        <a href="Scan.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Kamera-Scan</a>
+        <button style="height: 52px; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer">Rückgängig</button>
+      </div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      inn: [['1.', 'Andi', '4:12'], ['2.', 'Stefan', '4:19'], ['3.', 'Michi', '4:21'], ['4.', 'Lena', '4:33']].map(([place, name, t]) => ({ place, name, t })),
+      out: [{ bib: '02', name: 'Kai', hint: 'in Sichtweite' }, { bib: '14', name: 'Sebastian', hint: 'ca. 10 m dahinter' }],
+      gone: [[5, 'Clara', 7], [4, 'Lars', 8], [3, 'Katja', 9], [2, 'Bernhard', 10]].map(([r, name, place]) => ({ r, name, place }))
+    };
+  }
+}
+</script>
+</body>
+</html>

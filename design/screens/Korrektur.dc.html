@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Korrekturmodus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ LAUFTREFF-ABEND</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <a href="Leaderboard.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Leaderboard</a>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Race Control</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; padding: 9px 14px; border-radius: 999px; background: rgba(241,197,78,0.12); border: 1px solid rgba(241,197,78,0.6); color: #F1C54E; font-size: 15px; font-weight: 800">Korrekturmodus</span>
+  </header>
+
+  <div style="flex: none; margin: 14px 24px 0; padding: 12px 16px; border-radius: 14px; background: rgba(241,197,78,0.08); border: 1px solid rgba(241,197,78,0.45); display: flex; align-items: center; gap: 14px">
+    <span style="flex: 1; font-size: 15px; line-height: 1.4; color: #F4F2ED">Antippen öffnet jetzt die Korrektur – es werden <b>keine</b> Zielzeiten erfasst. Das Rennen läuft im Hintergrund weiter.</span>
+    <a href="RaceControl.dc.html" style="height: 46px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; background: #F1C54E; color: #1A1406; font-size: 15px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Korrekturmodus beenden</a>
+  </div>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 14px 24px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px">
+    <section style="min-height: 0; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; overflow: hidden; display: flex; flex-direction: column">
+      <div style="padding: 12px 16px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93; border-bottom: 1px solid #2A2A2F">ALLE ZIELEINLÄUFE · NEUESTE ZUERST</div>
+      <sc-for list="{{log}}" as="l" hint-placeholder-count="9">
+        <button style="display: grid; grid-template-columns: 70px 44px minmax(0, 1fr) 96px 90px; gap: 10px; align-items: center; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222226; background: {{l.bg}}; box-shadow: {{l.ring}}; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: #8D8C93">RUNDE {{l.r}}</span>
+          <b style="font-size: 15px; color: #8D8C93">{{l.bib}}</b>
+          <b style="font-size: 17px">{{l.name}}</b>
+          <span style="font-size: 16px; font-weight: 700">{{l.t}}</span>
+          <span style="font-size: 13px; color: #8D8C93">{{l.src}}</span>
+        </button>
+      </sc-for>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <section style="padding: 18px 20px; border-radius: 20px; background: #151517; border: 2px solid #F1C54E; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #F1C54E">AUSGEWÄHLT</span>
+        <div style="display: flex; align-items: baseline; gap: 10px"><b style="font-size: 26px; font-weight: 900">Lena</b><span style="font-size: 14px; color: #8D8C93">06 · Runde 6 · per Antippen</span></div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: #C9C7CF">Zeit dieser Runde
+          <input value="08:47" style="height: 54px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid #34343A; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 22px; font-weight: 800">
+        </label>
+        <button style="height: 50px; border-radius: 12px; border: 0; background: #F4F2ED; color: #0B0B0C; font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer">Zeit speichern</button>
+      </section>
+      <section style="padding: 14px 16px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">WEITERE KORREKTUREN</span>
+        <sc-for list="{{fixes}}" as="f" hint-placeholder-count="4">
+          <button style="min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid {{f.border}}; background: #1D1D20; color: {{f.c}}; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center"><span>{{f.t}}</span><span style="font-size: 12.5px; font-weight: 500; color: #8D8C93">{{f.s}}</span></button>
+        </sc-for>
+      </section>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const e = (r, bib, name, t, src, sel) => ({ r, bib, name, t, src, bg: sel ? 'rgba(241,197,78,0.08)' : 'transparent', ring: sel ? 'inset 3px 0 0 #F1C54E' : 'none' });
+    return {
+      log: [e(6, '06', 'Lena', '08:47', 'Antippen', true), e(6, '08', 'Stefan', '08:39', 'Scan'), e(6, '16', 'Michi', '08:21', 'Nummer'), e(6, '05', 'Andi', '08:10', 'Scan'),
+        e(5, '02', 'Kai', '09:41', 'Antippen'), e(5, '14', 'Sebastian', '09:33', 'Scan'), e(5, '06', 'Lena', '08:52', 'Scan'), e(5, '08', 'Stefan', '08:44', 'Scan'), e(5, '16', 'Michi', '08:30', 'Nummer')],
+      fixes: [
+        { t: 'Auf andere Person umbuchen', s: 'z. B. Kachel daneben erwischt', c: '#F4F2ED', border: '#34343A' },
+        { t: 'Zieleinlauf löschen', s: 'Lena gilt dann wieder als unterwegs', c: '#F4F2ED', border: '#34343A' },
+        { t: 'Wieder ins Rennen holen', s: 'falls jemand zu Unrecht ausgeschieden ist', c: '#F4F2ED', border: '#34343A' },
+        { t: 'Aufgabe eintragen', s: 'Läufer hört freiwillig auf', c: '#FF7B87', border: 'rgba(255,77,94,0.45)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

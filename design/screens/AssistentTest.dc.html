@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neues Event – Testlauf</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 76px; flex: none; box-sizing: border-box; padding: 0 32px; display: grid; grid-template-columns: 240px 1fr 240px; align-items: center; border-bottom: 1px solid #222226">
+    <a href="Main.dc.html" aria-label="Zu Meine Events" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px; color: #F4F2ED"><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="display: block; width: 18px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 13px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 8px; height: 3px; border-radius: 2px; background: #FF5A2C"></span></span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #8D8C93">NEUES EVENT</span></span></span></a>
+    <nav aria-label="Schritte" style="display: flex; justify-content: center; gap: 24px"><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Format</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Strecke &amp; Regeln</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Teilnehmer</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #F4F2ED"><span style="display: block; height: 4px; border-radius: 4px; background: #FF5A2C"></span>4 · Testlauf</span></nav>
+    <a href="Main.dc.html" style="justify-self: end; font-size: 15px; font-weight: 600; color: #8D8C93; text-decoration: none">Abbrechen</a>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 24px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px">
+    <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
+      <div>
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">SCHRITT 4 · TESTLAUF</span><h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 46px; line-height: 0.95; letter-spacing: 0.005em; margin-top: 8px">Alles bereit? Kurzer Test vor dem Start.</h1>
+        <p style="margin: 6px 0 0; font-size: 16px; color: #8D8C93">Nichts davon ist Pflicht – aber jeder Punkt erspart Stress am Renntag.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 16px; min-height: 76px; box-sizing: border-box; padding: 12px 16px; border-radius: 18px; background: #141416">
+            <span style="width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; background: {{c.dotBg}}; color: {{c.dotColor}}; border: 2px solid {{c.dotBorder}}">{{c.mark}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 17.5px; font-weight: 800">{{c.name}}</span>
+              <span style="font-size: 14px; color: {{c.subColor}}">{{c.sub}}</span>
+            </span>
+            <a href="{{c.href}}" style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; border: 0; background: #1C1C20; color: #F4F2ED; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none">{{c.action}}</a>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="align-self: start; padding: 22px; border-radius: 22px; background: #151517; border: 1px solid rgba(255,90,44,0.5); display: flex; flex-direction: column; gap: 14px">
+      <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #FF5A2C">ZUSAMMENFASSUNG</div>
+      <h2 style="margin: 0; font-size: 28px; font-weight: 900">Lauftreff-Abend</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #222226; font-size: 15px"><span style="color: #8D8C93">{{f.k}}</span><b style="font-weight: 700; text-align: right">{{f.v}}</b></div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #8D8C93">Bis zum Start lässt sich alles noch ändern. Danach nur noch Zeiten korrigieren.</p>
+    </aside>
+  </main>
+
+  <footer style="height: 88px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #222226">
+    <a href="AssistentTeilnehmer.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 24px; border-radius: 16px; border: 1px solid #26262B; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
+    <span style="font-size: 13.5px; color: #8D8C93">Alles freiwillig – du kannst auch direkt speichern.</span>
+    <a href="EventFertig.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; text-decoration: none">Event speichern
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const step = (n, label, state) => ({ n, label, bg: state === 'on' ? 'rgba(255,90,44,0.13)' : 'transparent', border: state === 'on' ? 'rgba(255,90,44,0.5)' : '#2A2A2F', color: state === 'off' ? '#8D8C93' : '#F4F2ED', numBg: state === 'on' ? '#FF5A2C' : state === 'done' ? '#7ED3A2' : '#1D1D20', numColor: state === 'off' ? '#8D8C93' : '#160803' });
+    const done = (name, sub, action, href) => ({ name, sub, action, href, mark: '✓', dotBg: 'rgba(126,211,162,0.15)', dotColor: '#7ED3A2', dotBorder: '#7ED3A2', subColor: '#7ED3A2' });
+    const open = (name, sub, action, href) => ({ name, sub, action, href, mark: '', dotBg: 'transparent', dotColor: '#8D8C93', dotBorder: '#55555C', subColor: '#8D8C93' });
+    return {
+      steps: [step('✓', 'Format', 'done'), step('✓', 'Strecke & Regeln', 'done'), step('✓', 'Teilnehmer', 'done'), step(4, 'Testlauf', 'on')],
+      checks: [
+        done('Töne testen', 'Countdown und Schiffshorn gehört', '▶ Nochmal', '#'),
+        done('Zieleingabe testen', 'Antippen ✓ · Startnummer ✓ · Bluetooth-Scanner: zuletzt PP07 · Bernhard', 'Kamera testen', 'Scan.dc.html'),
+        open('Testlauf im Zeitraffer', 'Ein ganzes Rennen in 2 Minuten mit Testdaten', 'Testlauf starten', 'Leaderboard.dc.html'),
+        open('QR-Codes drucken', '14 Etiketten 30 × 20 mm und die Start-Karte', 'Drucken', 'Druck.dc.html'),
+        open('iPad vorbereiten', 'Automatische Sperre aus · Akku über 50 %', 'Anleitung', '#')
+      ],
+      facts: [
+        { k: 'Format', v: 'Last One Standing' },
+        { k: 'Startabstand', v: '10:00 · automatisch' },
+        { k: 'Runde', v: '2,19 km' },
+        { k: 'Start', v: 'Fr, 4. Dez · 18:30' },
+        { k: 'Teilnehmer', v: '14 · 3 Kinder · 3 Gruppen' },
+        { k: 'Check-in', v: 'aus' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

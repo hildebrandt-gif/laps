@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rennen bereit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ LAUFTREFF-ABEND</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <a href="Leaderboard.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Leaderboard</a>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Race Control</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid #2A2A2F; color: #C9C7CF; font-size: 15px; font-weight: 600">Startbereit · geplant 18:30</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px">
+      <section style="padding: 22px 26px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">LAST ONE STANDING · RUNDE 1 · STARTABSTAND 10:00</div>
+        <div style="display: flex; align-items: baseline; gap: 18px"><span style="font-size: 64px; line-height: 1; font-weight: 900; letter-spacing: 0.01em">CHECK-IN</span><span style="font-size: 30px; font-weight: 900; color: {{ciColor}}">{{ciCount}} von 14</span></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px">
+          <span style="padding: 7px 12px; border-radius: 999px; background: rgba(241,197,78,0.12); color: #F1C54E; font-size: 14px; font-weight: 700">{{ciChip}}</span>
+          <span style="padding: 7px 12px; border-radius: 999px; background: rgba(126,211,162,0.12); color: #7ED3A2; font-size: 14px; font-weight: 700">✓ Töne an</span>
+          <span style="padding: 7px 12px; border-radius: 999px; background: rgba(126,211,162,0.12); color: #7ED3A2; font-size: 14px; font-weight: 700">✓ Scanner verbunden</span>
+        </div>
+      </section>
+      <a href="Countdown.dc.html" style="border-radius: 22px; background: #FF5A2C; color: #160803; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; min-height: 150px">
+        <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.22em">RUNDE 1</span>
+        <span style="font-size: 38px; font-weight: 900; letter-spacing: 0.06em">STARTEN</span>
+        <span style="font-size: 13px; font-weight: 700; opacity: 0.8">Countdown ab 10 · Töne ab 3</span>
+      </a>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span style="font-size: 15px; color: #8D8C93">Zum Einchecken: Person antippen, Startnummer eingeben oder QR-Code scannen. Der Bluetooth-Scanner ist automatisch aktiv.</span>
+      <a href="Startnummer.dc.html" style="flex: none; height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 2px solid #FF5A2C; background: rgba(255,90,44,0.13); color: #F4F2ED; font-size: 15px; font-weight: 800; display: flex; align-items: center; text-decoration: none">123 Nummer / Kamera</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{runners}}" as="p" hint-placeholder-count="14">
+        <button onClick="{{p.toggle}}" aria-pressed="{{p.on}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; height: 84px; box-sizing: border-box; padding: 10px 14px; border-radius: 16px; background: {{p.bg}}; border: 1px solid {{p.border}}; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 800; color: #8D8C93">{{p.bib}}</span>
+          <span style="font-size: 20px; font-weight: 800; color: {{p.nameC}}">{{p.name}}</span>
+          <span style="margin-top: auto; font-size: 12.5px; font-weight: 700; color: {{p.subC}}">{{p.sub}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <span style="font-size: 13.5px; color: #8D8C93">Start ist trotzdem möglich: Wer beim Start nicht eingecheckt ist, gilt als „nicht angetreten“ und blockiert keine Runde. Ohne Check-in gibt es pro Person den Knopf „nicht angetreten“.</span>
+
+    <div style="margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 12px; align-items: stretch">
+      <section style="padding: 14px 18px; border-radius: 18px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">ANSAGE VOR DEM START</span>
+        <span style="font-size: 16px; line-height: 1.45">„Alle 10 Minuten startet eine neue Runde. Wer beim nächsten Start nicht zurück ist, scheidet aus. Wer zuletzt übrig ist, gewinnt.“</span>
+      </section>
+      <a href="Nachmeldung.dc.html" style="padding: 0 20px; border-radius: 16px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">+ Nachmeldung</a>
+      <button style="padding: 0 20px; border-radius: 16px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Regeln zeigen</button>
+      <button style="padding: 0 20px; border-radius: 16px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">▶ Ansage vorlesen</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+const IN0 = ['01', '02', '03', '05', '06', '08', '11', '13', '16'];
+class Component extends DCLogic {
+  renderVals() {
+    const inSet = (this.state && this.state.inn) || IN0;
+    const list = [['01', 'Clara'], ['02', 'Kai'], ['03', 'Lars'], ['04', 'Emilia'], ['05', 'Andi'], ['06', 'Lena'], ['07', 'Bernhard'], ['08', 'Stefan'], ['09', 'Leopold'], ['10', 'Greta'], ['11', 'Hannah'], ['13', 'Katja'], ['14', 'Sebastian'], ['16', 'Michi']];
+    const n = inSet.length;
+    return {
+      ciCount: n, ciColor: n === 14 ? '#7ED3A2' : '#F1C54E',
+      ciChip: n === 14 ? '✓ alle eingecheckt' : (14 - n) + ' fehlen noch',
+      runners: list.map(([bib, name]) => {
+        const on = inSet.includes(bib);
+        return { bib, name, on: on ? 'true' : 'false',
+          toggle: () => this.setState({ inn: on ? inSet.filter(b => b !== bib) : inSet.concat(bib) }),
+          bg: on ? 'rgba(126,211,162,0.08)' : '#1D1D20', border: on ? 'rgba(126,211,162,0.5)' : '#34343A',
+          nameC: on ? '#F4F2ED' : '#C9C7CF', sub: on ? '✓ eingecheckt' : 'antippen zum Einchecken', subC: on ? '#7ED3A2' : '#8D8C93' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

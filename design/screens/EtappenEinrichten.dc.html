@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Etappen festlegen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Abbrechen</a>
+    <span style="font-size: 15px; font-weight: 700; color: #8D8C93">Neues Event · Etappen · Kinder-Triathlon</span>
+    <span style="margin-left: auto; font-size: 14px; color: #8D8C93">Schritt 3 von 4 · Etappen</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 20px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px">
+    <section style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between">
+        <div>
+          <h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.01em">Etappen festlegen</h1>
+          <p style="margin: 4px 0 0; font-size: 15px; color: #8D8C93">Reihenfolge per Griff ziehen. Wechselzeiten werden automatisch gemessen.</p>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+            <button style="height: 42px; padding: 0 12px; border-radius: 999px; border: {{p.border}}; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">{{p.t}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{legs}}" as="l" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) 170px 44px; gap: 12px; align-items: center; min-height: {{l.h}}; padding: 0 14px; border-radius: 16px; background: {{l.bg}}; border: {{l.border}}">
+            <span aria-hidden="true" style="color: #55555C; font-size: 18px; letter-spacing: -2px">⋮⋮</span>
+            <span style="width: 40px; height: 40px; border-radius: 12px; background: {{l.iconBg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #0B0B0C">{{l.n}}</span>
+            <span style="display: flex; flex-direction: column"><b style="font-size: {{l.size}}">{{l.t}}</b><span style="font-size: 12.5px; color: #8D8C93">{{l.s}}</span></span>
+            <span style="font-size: 14px; font-weight: 600; color: #C9C7CF">{{l.cap}}</span>
+            <button aria-label="{{l.edit}}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: transparent; color: #C9C7CF; cursor: pointer; display: {{l.btn}}; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+          </div>
+        </sc-for>
+      </div>
+      <button style="align-self: flex-start; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px dashed #55555C; background: transparent; color: #C9C7CF; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer">+ Etappe hinzufügen</button>
+    </section>
+
+    <aside style="align-self: start; display: flex; flex-direction: column; gap: 12px">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">WELLENSTART</span>
+        <sc-for list="{{waves}}" as="w" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 64px; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #1D1D20">
+            <b style="font-size: 15px">{{w.n}}</b><span style="font-size: 14px; color: #C9C7CF">{{w.c}}</span><b style="font-size: 15px; text-align: right">{{w.t}}</b>
+          </div>
+        </sc-for>
+      </section>
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">WERTUNG</span>
+        <sc-for list="{{scoring}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; align-items: center; min-height: 46px; border-bottom: 1px solid #222226">
+            <span style="font-size: 15px; font-weight: 600">{{s.t}}</span>
+            <span style="padding: 6px 10px; border-radius: 9px; font-size: 13px; font-weight: 700; background: {{s.bg}}; color: {{s.c}}">{{s.v}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="padding: 14px 18px; border-radius: 18px; background: rgba(110,168,254,0.07); border: 1px solid rgba(110,168,254,0.35); font-size: 13.5px; line-height: 1.5; color: #C9C7CF">
+        <b style="color: #F4F2ED">Ein Gerät:</b> iPad im Wechselbereich erfasst Ausstieg, Rad-Rückkehr und Ziel. Schwimmzeiten aus dem Hallenbad trägst du nachher ein.
+      </section>
+    </aside>
+  </main>
+
+  <footer style="height: 84px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; border-top: 1px solid #2A2A2F">
+    <a href="Assistent.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
+    <a href="Etappen.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 26px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Speichern · so sieht es live aus</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const leg = (n, t, s, cap, c) => ({ n, t, s, cap, iconBg: c, h: '72px', size: '18px', bg: '#151517', border: '1px solid #2A2A2F', btn: 'flex', edit: t + ' bearbeiten' });
+    const swap = (t, s) => ({ n: '⇄', t, s, cap: 'automatisch', iconBg: '#34343A', h: '50px', size: '15px', bg: 'transparent', border: '1px dashed #34343A', btn: 'none', edit: t });
+    const on = (t, v) => ({ t, v, bg: '#F4F2ED', c: '#0B0B0C' });
+    return {
+      presets: [{ t: 'Triathlon', border: '2px solid #FF5A2C' }, { t: 'Duathlon', border: '1px solid #34343A' }, { t: 'Swim & Run', border: '1px solid #34343A' }],
+      legs: [
+        leg('1', 'Schwimmen 100 m', '4 Bahnen à 25 m · Zeit wird nachgetragen', 'Hallenbad', '#6EC8FF'),
+        swap('Wechsel 1', 'vom Ausstieg bis zum Rad'),
+        leg('2', 'Rad 2 km', '4 Runden à 500 m · jede Runde antippen', '4 Runden', '#F1C54E'),
+        swap('Wechsel 2', 'Rad abstellen, Helm ab'),
+        leg('3', 'Lauf 400 m', '1 Runde · Ziel = Gesamtzeit', '1 Runde', '#7ED3A2')
+      ],
+      waves: [{ n: 'Welle 1', c: 'U8', t: '9:00' }, { n: 'Welle 2', c: 'U10', t: '9:15' }, { n: 'Welle 3', c: 'U12', t: '9:30' }],
+      scoring: [on('Gesamtzeit', 'An'), on('Platz pro Disziplin', 'An'), on('Altersklassen', 'U8 · U10 · U12'), { t: 'Staffel zu dritt', v: 'Aus', bg: '#1D1D20', c: '#8D8C93' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

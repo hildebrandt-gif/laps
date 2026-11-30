@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Konto und Sicherung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Einstellungen.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">‹ Einstellungen</a>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 900">Konto &amp; Sicherung</h1>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(126,211,162,0.5); font-size: 14.5px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #7ED3A2"></span>Online · alles gesichert</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <section style="padding: 20px 22px; border-radius: 22px; background: #151517; border: 1px solid rgba(241,197,78,0.45); display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #F1C54E">DEIN PLAN</span>
+        <span style="font-size: 30px; font-weight: 900">Verein</span>
+        <span style="font-size: 15px; color: #A9A7AF">verlängert sich am 23.11.2027 · 39 € / Jahr</span>
+        <div style="display: flex; gap: 10px; margin-top: 8px">
+          <button style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer">Rechnungen</button>
+          <button style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer">Abo verwalten</button>
+        </div>
+      </section>
+      <section style="padding: 16px 20px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">ANGEMELDETE GERÄTE</span>
+        <sc-for list="{{devices}}" as="d" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; justify-content: space-between; min-height: 54px; border-bottom: 1px solid #222226">
+            <span style="display: flex; flex-direction: column"><b style="font-size: 15.5px">{{d.n}}</b><span style="font-size: 12.5px; color: #8D8C93">{{d.s}}</span></span>
+            <span style="font-size: 13.5px; font-weight: 700; color: {{d.c}}">{{d.st}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="padding: 16px 20px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15.5px">verein@beispiel.de</b><span style="font-size: 12.5px; color: #8D8C93">Anmeldung per E-Mail-Code</span></span>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: transparent; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer">Abmelden</button>
+      </section>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <section style="padding: 20px 22px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px">Automatisch sichern</b><span style="font-size: 13px; color: #8D8C93">nach jedem Zieleinlauf, sobald Internet da ist</span></span>
+          <button role="switch" aria-checked="true" aria-label="Automatisch sichern" style="width: 58px; height: 34px; flex: none; border-radius: 999px; border: 0; background: #FF5A2C; position: relative; cursor: pointer"><span style="position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        <div style="padding: 12px 14px; border-radius: 14px; background: #1D1D20; display: flex; justify-content: space-between; font-size: 14.5px"><span style="color: #A9A7AF">Letzte Sicherung</span><b>heute, 13:42</b></div>
+        <span style="font-size: 13px; line-height: 1.45; color: #8D8C93">Gesichert werden Events, Teilnehmer und Zeiten – verschlüsselt auf Servern in der EU. Ohne Sicherung bleibt alles nur auf diesem iPad.</span>
+      </section>
+      <section style="flex: 1; padding: 16px 20px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">GESICHERTE EVENTS</span>
+        <sc-for list="{{events}}" as="e" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid #222226">
+            <span style="display: flex; flex-direction: column"><b style="font-size: 15px">{{e.n}}</b><span style="font-size: 12.5px; color: #8D8C93">{{e.s}}</span></span>
+            <button style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #34343A; background: transparent; color: #F4F2ED; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">Wiederherstellen</button>
+          </div>
+        </sc-for>
+      </section>
+      <button style="height: 48px; border-radius: 12px; border: 1px solid rgba(255,77,94,0.45); background: transparent; color: #FF7B87; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer">Konto und alle gesicherten Daten löschen</button>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      devices: [
+        { n: 'iPad Rennleitung', s: 'dieses Gerät', st: '● online', c: '#7ED3A2' },
+        { n: 'iPhone Michi', s: 'zuletzt vor 2 Tagen', st: 'offline', c: '#8D8C93' },
+        { n: 'iPad Jugendtraining', s: 'zuletzt am 15.11.', st: 'offline', c: '#8D8C93' }
+      ],
+      events: [
+        { n: 'Lauftreff-Abend', s: '04.12.2026 · 14 Läufer' },
+        { n: 'Pace & Pizza Run 2026', s: '07.11.2026 · 16 Läufer' },
+        { n: 'Firmenlauf', s: '15.10.2026 · 4 Teams' },
+        { n: 'Kinder-Triathlon', s: '20.09.2026 · 22 Kinder' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

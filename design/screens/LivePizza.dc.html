@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pace Up live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ PIZZA-LAUF FRÜHLING</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center">Leaderboard</span>
+      <a href="RaceControl.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Race Control</a>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 3 läuft · <b style="font-weight: 800">09:12</b></span>
+  </header>
+
+  <div style="flex: none; margin: 14px 24px 0; padding: 12px 16px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F; display: flex; align-items: center; gap: 16px">
+    <span style="padding: 4px 9px; border-radius: 7px; background: #1D1D20; color: #A9A7AF; font-size: 12px; font-weight: 800; letter-spacing: 0.1em">~ VORLÄUFIG</span>
+    <span style="flex: 1; font-size: 15px; line-height: 1.4; color: #C9C7CF">Plätze mit ~ sind vorläufig. Die Strafen für Runde 3 stehen erst fest, wenn alle im Ziel sind – dann kann sich die Reihenfolge noch ändern.</span>
+    <span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600">Vorläufige Plätze
+      <button role="switch" aria-checked="true" aria-label="Vorläufige Plätze anzeigen" style="width: 54px; height: 32px; border-radius: 999px; border: 0; background: #FF5A2C; position: relative; cursor: pointer"><span style="position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span></button>
+    </span>
+  </div>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 12px 24px 16px">
+    <section style="height: 100%; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 62px minmax(0, 1fr) 120px 120px 150px 90px 110px; column-gap: 10px; padding: 11px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93; border-bottom: 1px solid #2A2A2F">
+        <span>PL.</span><span>NAME</span><span>RUNDE 1</span><span>RUNDE 2</span><span>RUNDE 3 · LÄUFT</span><span style="text-align: right">STRAFE</span><span style="text-align: right">GESAMT</span>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="11">
+        <div style="display: grid; grid-template-columns: 62px minmax(0, 1fr) 120px 120px 150px 90px 110px; column-gap: 10px; align-items: center; height: 49px; padding: 0 16px; border-bottom: 1px solid #222226; background: {{r.bg}}">
+          <b style="font-size: 18px; font-weight: 900; color: {{r.posColor}}">{{r.pos}}</b>
+          <span style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 17px">{{r.name}}</b><span style="font-size: 12px; color: #8D8C93">{{r.bib}}</span></span>
+          <span style="font-size: 15px; color: #E4E2DD">{{r.l1}}</span>
+          <span style="font-size: 15px; color: {{r.l2c}}">{{r.l2}}</span>
+          <span style="font-size: 15px; font-weight: 700; color: {{r.l3c}}">{{r.l3}}</span>
+          <span style="text-align: right; font-size: 15px; font-weight: 700; color: {{r.penC}}">{{r.pen}}</span>
+          <b style="text-align: right; font-size: 17px; font-weight: 800; color: {{r.totC}}">{{r.total}}</b>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sec = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
+    const fmt = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+    // name, bib, R1, R2, R3 (oder null = unterwegs), Strafe bisher (s)
+    const data = [
+      ['Andi', '05', '9:40', '9:31', '9:22', 0], ['Stefan', '08', '9:55', '9:49', '9:51', 0], ['Michi', '16', '9:48', '9:52', '9:41', 14],
+      ['Lena', '06', '10:05', '9:58', null, 0], ['Kai', '02', '10:01', '10:06', '9:59', 21], ['Sebastian', '14', '10:20', '10:12', null, 0],
+      ['Clara', '01', '10:40', '10:35', null, 0], ['Lars', '03', '10:31', '10:44', null, 26], ['Katja', '13', '10:52', '10:47', null, 0],
+      ['Bernhard', '07', '11:10', '11:05', null, 0], ['Hannah', '11', '11:20', '11:28', null, 18]
+    ];
+    const rows = data.map(([name, bib, l1, l2, l3, pen]) => {
+      const t = sec(l1) + sec(l2) + (l3 ? sec(l3) : 0) + pen, slower2 = sec(l2) >= sec(l1), slower3 = l3 && sec(l3) >= sec(l2);
+      return { name, bib, l1, l2: l2 + (slower2 ? ' ✗' : ' ✓'), l2c: slower2 ? '#FF7B87' : '#7ED3A2',
+        l3: l3 ? l3 + (slower3 ? ' ✗' : ' ✓') : 'unterwegs', l3c: !l3 ? '#8D8C93' : slower3 ? '#FF7B87' : '#7ED3A2',
+        pen: pen ? '+' + fmt(pen) : '–', penC: pen ? '#FF7B87' : '#55545B', done: !!l3, t };
+    }).sort((a, b) => (b.done - a.done) || (a.t - b.t)).map((r, i) => ({ ...r,
+      pos: '~' + (i + 1), total: fmt(r.t) + (r.done ? '' : ' +'), totC: r.done ? '#F4F2ED' : '#A9A7AF',
+      posColor: i === 0 ? '#F1C54E' : '#A9A7AF', bg: i === 0 ? 'rgba(241,197,78,0.06)' : 'transparent' }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

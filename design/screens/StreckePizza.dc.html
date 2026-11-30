@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Strecke und Regeln – Pace Up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <header style="height: 76px; flex: none; box-sizing: border-box; padding: 0 32px; display: grid; grid-template-columns: 240px 1fr 240px; align-items: center; border-bottom: 1px solid #222226">
+    <a href="Main.dc.html" aria-label="Zu Meine Events" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px; color: #F4F2ED"><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="display: block; width: 18px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 13px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 8px; height: 3px; border-radius: 2px; background: #FF5A2C"></span></span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #8D8C93">NEUES EVENT</span></span></span></a>
+    <nav aria-label="Schritte" style="display: flex; justify-content: center; gap: 24px"><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #C9C7CF"><span style="display: block; height: 4px; border-radius: 4px; background: #7ED3A2"></span>✓ Format</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #F4F2ED"><span style="display: block; height: 4px; border-radius: 4px; background: #FF5A2C"></span>2 · Strecke &amp; Regeln</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>3 · Teilnehmer</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>4 · Testlauf</span></nav>
+    <a href="Main.dc.html" style="justify-self: end; font-size: 15px; font-weight: 600; color: #8D8C93; text-decoration: none">Abbrechen</a>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 22px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 28px">
+    <div style="min-height: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">SCHRITT 2 · STRECKE &amp; REGELN</span>
+        <div style="display: flex; align-items: baseline; gap: 14px">
+          <h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 46px; line-height: 0.95; letter-spacing: 0.005em; display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; background: {{dot}}"></span>{{title}}</h1>
+          <a href="Assistent.dc.html" style="font-size: 14px; font-weight: 700; text-decoration: none">Format ändern</a>
+        </div>
+      </div>
+      <section style="background: #141416; border-radius: 24px; padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">EVENT</span>
+        <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) 140px 92px minmax(0, 1fr); gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Eventname<input value="{{evName}}" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600; font-weight: 700"></label>
+          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Datum<input value="04.12.2026" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
+          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Start<input value="18:30" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
+          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Ort (für Urkunden)<input value="{{evPlace}}" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
+        </div>
+        <div style="height: 1px; background: #222226; margin: 4px 0"></div>
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">STRECKE &amp; WERTUNG</span>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-if value="{{r.isSeg}}" hint-placeholder-val="{{true}}">
+              <div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 14px">
+                <span style="font-size: 15px; font-weight: 700">{{r.label}}</span>
+                <div role="radiogroup" aria-label="{{r.label}}" style="display: grid; grid-template-columns: {{r.cols}}; gap: 4px; padding: 4px; border-radius: 16px; background: #1C1C20">
+                  <sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3">
+                    <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height: 42px; border-radius: 12px; border: 0; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{o.t}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <span style="font-size: 12.5px; line-height: 1.4; color: #8D8C93; padding-left: 194px">{{r.expl}}</span>
+            </sc-if>
+            <sc-if value="{{r.isGrid}}" hint-placeholder-val="{{false}}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="2">
+                  <div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+                    <span style="font-size: 13px; font-weight: 600; color: #8D8C93">{{f.label}}</span>
+                    <sc-if value="{{f.isStepper}}" hint-placeholder-val="{{true}}">
+                      <div style="display: flex; align-items: center; height: 54px; border-radius: 14px; background: #1C1C20; overflow: hidden">
+                        <button aria-label="{{f.label}} verringern" onClick="{{f.dec}}" style="width: 54px; height: 100%; border: 0; background: transparent; color: #F4F2ED; font: inherit; font-size: 24px; cursor: pointer">−</button>
+                        <span style="flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px"><input aria-label="{{f.label}}" value="{{f.value}}" style="width: 110px; border: 0; background: transparent; color: #F4F2ED; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 32px; font-weight: 800; text-align: right; outline: none"><span style="width: 56px; font-size: 14px; font-weight: 600; color: #8D8C93">{{f.unit}}</span></span>
+                        <button aria-label="{{f.label}} erhöhen" onClick="{{f.inc}}" style="width: 54px; height: 100%; border: 0; background: transparent; color: #F4F2ED; font: inherit; font-size: 24px; cursor: pointer">+</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{f.isText}}" hint-placeholder-val="{{false}}">
+                      <input aria-label="{{f.label}}" value="{{f.value}}" style="height: 54px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600">
+                    </sc-if>
+                    <sc-if value="{{f.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size: 12.5px; line-height: 1.4; color: #8D8C93">{{f.hint}}</span></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.isNote}}" hint-placeholder-val="{{false}}">
+              <span style="font-size: 13.5px; line-height: 1.45; color: #C9C7CF">{{r.text}}</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <aside style="min-height: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 18px">
+      <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">SO SIEHT DEIN RENNEN AUS</span>
+      <div aria-label="Vorschau der Startnummer" style="position: relative; box-sizing: border-box; padding: 14px 18px 16px; border-radius: 18px; background: #F4F2ED; color: #141012; overflow: hidden; transform: rotate(-2deg); box-shadow: 0 24px 60px rgba(0,0,0,0.45)">
+  <span aria-hidden="true" style="position: absolute; top: 9px; left: 9px; width: 10px; height: 10px; border-radius: 50%; background: #0B0B0C"></span>
+  <span aria-hidden="true" style="position: absolute; top: 9px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #0B0B0C"></span>
+  <span aria-hidden="true" style="position: absolute; bottom: 9px; left: 9px; width: 10px; height: 10px; border-radius: 50%; background: #0B0B0C"></span>
+  <span aria-hidden="true" style="position: absolute; bottom: 9px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #0B0B0C"></span>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 11px; border-radius: 9px; background: {{dot}}; color: #141012">
+    <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{evName}}</span>
+    <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 13px">LAPS</span>
+  </div>
+  <div style="font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 103px; line-height: 1; text-align: center; letter-spacing: 0.02em; margin-top: 5px">001</div>
+  <div style="font-size: 12px; font-weight: 700; text-align: center; color: #3A3336">{{bibLine}}</div>
+</div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 26px; text-transform: uppercase; line-height: 1">{{sumBig}} <span style="font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; text-transform: none; color: #8D8C93">{{sumLabel}}</span></span>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C9C7CF">{{sumText}}</p>
+        <sc-if value="{{hasFact}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; font-weight: 700; color: #F4F2ED">{{sumFact}}</span></sc-if>
+      </div>
+      <button onClick="{{openMore}}" style="margin-top: auto; margin-bottom: 18px; min-height: 64px; padding: 10px 18px; border-radius: 18px; border: 0; background: #141416; color: #F4F2ED; font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer">
+        <span style="display: flex; flex-direction: column; gap: 3px"><b style="font-size: 16px">Optionen</b><span style="font-size: 13px; color: #8D8C93">{{optPreview}}</span></span>
+        <span aria-hidden="true" style="font-size: 22px; color: #8D8C93">›</span>
+      </button>
+    </aside>
+  </main>
+  <footer style="height: 88px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #222226">
+    <a href="Assistent.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 24px; border-radius: 16px; border: 1px solid #26262B; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
+    <span></span>
+    <a href="AssistentTeilnehmer.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; text-decoration: none">Weiter: Teilnehmer
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </footer>
+
+  <sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}">
+    <button onClick="{{closeMore}}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.55); cursor: pointer"></button>
+    <section role="dialog" aria-label="Optionen" style="position: absolute; top: 0; right: 0; bottom: 0; width: 460px; box-sizing: border-box; padding: 26px 28px; background: #141416; box-shadow: -24px 0 60px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px">
+        <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 32px; text-transform: uppercase">Optionen</h2>
+        <button onClick="{{closeMore}}" aria-label="Schließen" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; cursor: pointer">✕</button>
+      </div>
+      <span style="font-size: 13.5px; line-height: 1.45; color: #8D8C93; margin-bottom: 6px">Voreingestellt nach deinen Standards (Zahnrad in „Meine Events“). Änderungen hier gelten nur für dieses Event.</span>
+      <sc-for list="{{allOptions}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 66px; border-bottom: 1px solid #222226">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15.5px; font-weight: 700">{{t.name}}</span><span style="font-size: 12.5px; line-height: 1.35; color: #8D8C93">{{t.sub}}</span></span>
+          <button role="switch" aria-checked="{{t.on}}" aria-label="{{t.name}}" onClick="{{t.toggle}}" style="width: 54px; height: 32px; flex: none; border-radius: 999px; border: 0; background: {{t.bg}}; position: relative; cursor: pointer"><span style="position: absolute; top: 4px; left: {{t.knob}}; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+      </sc-for>
+      <sc-for list="{{moreInfo}}" as="m" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; border-bottom: 1px solid #222226">
+          <span style="font-size: 15px; font-weight: 700">{{m.name}}</span>
+          <span style="max-width: 220px; text-align: right; font-size: 14px; font-weight: 600; color: #C9C7CF">{{m.value}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+
+const CFG = {"place": "Bad Wörishofen, Sonnenbüchl", "id": "pizza", "title": "Pace Up", "dot": "#FF5A2C", "event": "Pace & Pizza Run", "next": ["AssistentTeilnehmer.dc.html", "Teilnehmer"], "state": {"lap": 2190, "count": 4}, "options": [["prov", "Vorläufiger Platz während der Runde", "grau mit „Strafen folgen“, endgültig nach Rundenende", true], ["checkin", "Check-in vor dem Start", "Jeder wird vorher einmal eingecheckt. Wer fehlt, gilt als „nicht angetreten“.", false]], "more": [["prec", "Präzisionswertung", "zweite Wertung: wer seine Runden am gleichmäßigsten steigert", true], ["cd", "Start-Countdown", "ab 10 Sekunden, Töne ab 3, dann Schiffshorn", true], ["snd", "Töne", "Kasse im Ziel, Trompete, Tarantella", true], ["ask", "Sicherheitsnachfrage", "„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten, nur beim Antippen und Eintippen", true]], "moreInfo": [["Bei Gleichstand", "gleicher Platz (1, 1, 3)"]]};
+const num = (n, d) => n.toFixed(d).replace('.', ',');
+const dist = m => m >= 1000 ? num(m / 1000, m % 1000 === 0 ? 0 : (m % 100 === 0 ? 1 : 2)) + ' km' : m + ' m';
+const kmTxt = k => num(k, Number.isInteger(k) ? 0 : (Math.round(k * 10) === k * 10 ? 1 : 2));
+const eur = e => num(e, 2) + ' €';
+const pace = (min, k) => { const s = Math.round(min * 60 / k); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const F = {
+  dist: { label: 'Länge der Strecke', unit: 'km', step: 0.5, min: 0.5, fmt: kmTxt },
+  lap: { label: 'Länge einer Runde', unit: 'm', step: 50, min: 50, fmt: v => String(v) },
+  count: { label: 'Anzahl Runden', unit: 'Runden', step: 1, min: 1, fmt: v => String(v) },
+  dur: { label: 'Laufzeit', unit: 'min', step: 5, min: 5, fmt: v => String(v) },
+  gap: { label: 'Zeit pro Runde (Startabstand)', unit: 'min', step: 1, min: 2, fmt: v => String(v) },
+  tt: { label: 'Zielzeit für alle', unit: 'min', step: 1, min: 1, fmt: v => String(v) },
+  eur: { label: 'Vorschlag pro Runde', unit: '€', step: 0.5, min: 0.5, fmt: v => num(v, 2) }
+};
+class Component extends DCLogic {
+  v() {
+    const d = Object.assign({ more: false }, CFG.state);
+    CFG.options.concat(CFG.more).forEach(([k, , , on]) => { if (d[k] === undefined) d[k] = on; });
+    return Object.assign(d, this.state || {});
+  }
+  renderVals() {
+    const s = this.v(), set = o => () => this.setState(o);
+    const step = (n, label, st) => ({ n, label, bg: st === 'on' ? 'rgba(255,90,44,0.13)' : 'transparent', border: st === 'on' ? 'rgba(255,90,44,0.5)' : '#2A2A2F', color: st === 'off' ? '#8D8C93' : '#F4F2ED', numBg: st === 'on' ? '#FF5A2C' : st === 'done' ? '#7ED3A2' : '#1D1D20', numColor: st === 'off' ? '#8D8C93' : '#160803' });
+    const seg = (label, key, opts, expl) => ({ isSeg: true, isGrid: false, isNote: false, label, cols: 'repeat(' + opts.length + ', minmax(0, 1fr))', expl: expl[s[key]] || '',
+      opts: opts.map(([v, t]) => ({ t, on: s[key] === v ? 'true' : 'false', pick: set({ [key]: v }), bg: s[key] === v ? '#2A2A2F' : 'transparent', color: s[key] === v ? '#F4F2ED' : '#8D8C93' })) });
+    const fld = (key, hint, label) => { const d = F[key]; const r = x => Math.round(x * 100) / 100;
+      return { isStepper: true, isText: false, label: label || d.label, unit: d.unit, value: d.fmt(s[key]), hint: hint || '', hasHint: !!hint,
+        dec: set({ [key]: r(Math.max(d.min, s[key] - d.step)) }), inc: set({ [key]: r(s[key] + d.step) }) }; };
+    const txt = (label, value, hint) => ({ isStepper: false, isText: true, label, value, hint, hasHint: !!hint, unit: '' });
+    const grid = fields => ({ isSeg: false, isGrid: true, isNote: false, fields });
+    const note = text => ({ isSeg: false, isGrid: false, isNote: true, text });
+    let rows = [], big = '', label = '', text = '', fact = '';
+    const total = s.lap * s.count;
+
+    if (CFG.id === 'normal') {
+      rows.push(seg('Wie wird gewertet?', 'wert', [['strecke', 'Strecke'], ['runden', 'Feste Rundenzahl'], ['zeit', 'Feste Zeit']], {
+        strecke: 'Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.',
+        runden: 'Alle laufen gleich viele Runden. Jede Zieldurchfahrt wird erfasst, die App zählt mit.',
+        zeit: 'Gelaufen wird eine feste Zeit. Wer die meisten Runden schafft, gewinnt.' }));
+      if (s.wert === 'strecke') { rows.push(grid([fld('dist')])); big = kmTxt(s.dist) + ' km'; label = 'Strecke'; text = 'Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.'; }
+      else if (s.wert === 'runden') { rows.push(grid([fld('lap'), fld('count')])); big = dist(total); label = 'Gesamtstrecke'; text = s.count + ' Runden à ' + dist(s.lap) + '. Wer zuerst alle Runden schafft, gewinnt.'; }
+      else { rows.push(grid([fld('lap'), fld('dur', 'danach zählt die letzte vollständige Runde')])); big = s.dur + ' min'; label = 'Laufzeit'; text = 'Runden à ' + dist(s.lap) + '. Die meisten Runden gewinnen; bei Gleichstand, wer früher dort war.'; }
+    }
+    if (CFG.id === 'pizza') {
+      rows.push(grid([fld('lap'), fld('count', 'Runde 1 ist die Ausgangsrunde ohne Strafe')]));
+      rows.push(note('Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.'));
+      big = dist(total); label = 'Gesamtstrecke';
+      text = s.count + ' Runden à ' + dist(s.lap) + '. Jede Runde muss schneller sein als die eigene davor – sonst Strafe: langsamste Zeit der Runde minus eigene Zeit. Die kleinste Gesamtzeit gewinnt.';
+    }
+    if (CFG.id === 'los') {
+      rows.push(grid([fld('lap'), fld('gap', 'alle ' + s.gap + ' Minuten startet eine neue Runde')]));
+      rows.push(note('Wer beim nächsten Start nicht zurück ist, scheidet aus. Das Rennen endet, wenn höchstens eine Person übrig ist.'));
+      big = s.gap + ':00'; label = 'pro Runde';
+      text = 'Alle ' + s.gap + ' Minuten startet eine Runde à ' + dist(s.lap) + '. Wer zuletzt übrig ist, gewinnt.';
+      fact = 'Nötig: schneller als ' + pace(s.gap, s.lap / 1000) + ' min/km';
+    }
+    if (CFG.id === 'schaetz') {
+      rows.push(seg('Was wird gelaufen?', 'course', [['strecke', 'Eine Strecke'], ['runden', 'Runden']], { strecke: 'Von Start bis Ziel, einmal im Ziel erfassen.', runden: 'Zum Beispiel auf dem Sportplatz. Die App zählt die Runden.' }));
+      rows.push(grid(s.course === 'strecke' ? [fld('dist')] : [fld('lap'), fld('count')]));
+      rows.push(seg('Welche Zielzeit?', 'target', [['eigen', 'Jeder schätzt selbst'], ['gleich', 'Gleich für alle']], { eigen: 'Die Schätzungen trägst du im nächsten Schritt bei den Teilnehmern ein.', gleich: '„Punktlandung“ – gut für Schulklassen.' }));
+      if (s.target === 'gleich') rows.push(grid([fld('tt')]));
+      big = s.course === 'strecke' ? kmTxt(s.dist) + ' km' : dist(total); label = 'Strecke';
+      text = s.target === 'eigen' ? 'Jeder schätzt vorher seine Zeit und läuft ohne Uhr. Wer am nächsten an seiner Schätzung liegt, gewinnt – egal wie schnell.' : 'Alle versuchen, ohne Uhr genau ' + s.tt + ':00 zu treffen. Wer am nächsten dran ist, gewinnt.';
+    }
+    if (CFG.id === 'spende') {
+      rows.push(grid([fld('lap'), fld('dur', 'Runden zählen bis zum Schlusssignal')]));
+      rows.push(grid([fld('eur', 'Sponsoren können auch einen eigenen Betrag oder Festbetrag eintragen'), txt('Wofür wird gesammelt?', 'Neuer Spielplatz', 'steht auf Abrechnung und Dankes-Urkunde')]));
+      const laps = Math.floor(s.dur / (7 * s.lap / 1000));
+      big = s.dur + ' min'; label = 'Laufzeit';
+      text = 'Alle laufen Runden à ' + dist(s.lap) + ', bis das Schlusssignal kommt. Gezählt werden nur Runden.';
+      fact = 'Beispiel: ' + laps + ' Runden × ' + eur(s.eur) + ' = ' + eur(laps * s.eur) + ' pro Sponsor';
+    }
+
+    const sw = ([k, name, sub], i, arr) => ({ name, sub, on: s[k] ? 'true' : 'false', bg: s[k] ? '#FF5A2C' : '#34343A', knob: s[k] ? '26px' : '4px', toggle: set({ [k]: !s[k] }), line: i < arr.length - 1 ? '1px solid #2A2A2F' : '0' });
+    const SHORT = { prov: 'Vorläufiger Platz', prec: 'Präzisionswertung', auto: 'Auto-Start', hide: 'Uhr verdeckt', checkin: 'Check-in', cd: 'Countdown', snd: 'Töne', ask: 'Nachfrage', bell: 'Glocke', times: 'Zeiten' };
+    const optAll = CFG.options.concat(CFG.more);
+    const preview = optAll.slice(0, 2).map(([k, n]) => (SHORT[k] || n) + (s[k] ? ' an' : ' aus')).join(' · ') + (optAll.length > 2 ? ' · +' + (optAll.length - 2 + CFG.moreInfo.length) : '');
+    return {
+      bibLine: CFG.title + ' · ' + big, optPreview: preview,
+      steps: [step('✓', 'Format', 'done'), step(2, 'Strecke & Regeln', 'on'), step(3, 'Teilnehmer', 'off'), step(4, 'Testlauf', 'off')],
+      title: CFG.title, dot: CFG.dot, evName: CFG.event, evPlace: CFG.place,
+      rows, sumBig: big, sumLabel: label, sumText: text, sumFact: fact, hasFact: !!fact,
+      options: CFG.options.map(sw), more: CFG.more.map(sw), allOptions: CFG.options.concat(CFG.more).map(sw),
+      moreInfo: CFG.moreInfo.map(([name, value]) => ({ name, value })),
+      moreCount: CFG.more.length + CFG.moreInfo.length,
+      moreOpen: s.more, openMore: set({ more: true }), closeMore: set({ more: false })
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neues Event – Zeitmessung einstellen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A2A2F">
+    <a href="Main.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2A2F; background: #151517; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Abbrechen</a>
+    <span style="font-size: 15px; font-weight: 700; color: #8D8C93">Neues Event · Zeitmessung · Schritt 3 von 4: Strecke &amp; Regeln</span>
+    <span style="width: 110px"></span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 18px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px">
+    <section style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93; margin-right: 4px">VORLAGEN</span>
+        <sc-for list="{{presets}}" as="p" hint-placeholder-count="4">
+          <button onClick="{{p.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{p.t}}</button>
+        </sc-for>
+      </div>
+
+      <sc-for list="{{questions}}" as="q" hint-placeholder-count="3">
+        <section style="padding: 14px 16px; border-radius: 18px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; font-weight: 800">{{q.title}}</span>
+          <div role="radiogroup" aria-label="{{q.title}}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{q.opts}}" as="o" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 62px; padding: 8px 12px; border-radius: 12px; border: {{o.border}}; background: {{o.bg}}; color: #F4F2ED; font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+                <b style="font-size: 15px">{{o.t}}</b><span style="font-size: 12.5px; line-height: 1.35; color: #A9A7AF">{{o.s}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+    </section>
+
+    <aside style="align-self: start; display: flex; flex-direction: column; gap: 12px">
+      <section style="padding: 16px 18px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">EINSTELLUNGEN</span>
+        <sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 13.5px; font-weight: 600; color: #8D8C93">{{f.label}}</span>
+            <div style="display: flex; align-items: center; height: 50px; border: 1px solid #2A2A2F; border-radius: 12px; overflow: hidden">
+              <button aria-label="weniger" style="width: 52px; height: 100%; border: 0; background: #1D1D20; color: #F4F2ED; font-size: 22px; cursor: pointer">−</button>
+              <b style="flex: 1; text-align: center; font-size: 20px; font-weight: 800">{{f.v}}</b>
+              <button aria-label="mehr" style="width: 52px; height: 100%; border: 0; background: #1D1D20; color: #F4F2ED; font-size: 22px; cursor: pointer">+</button>
+            </div>
+            <span style="font-size: 12.5px; color: #8D8C93">{{f.hint}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{showRunsMode}}" hint-placeholder-val="{{false}}">
+          <div role="radiogroup" aria-label="Wertung der Durchgänge" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+            <sc-for list="{{runsModes}}" as="m" hint-placeholder-count="2">
+              <button role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="height: 46px; border-radius: 12px; border: {{m.border}}; background: {{m.bg}}; color: #F4F2ED; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{m.t}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </section>
+      <sc-if value="{{needsHelper}}" hint-placeholder-val="{{false}}">
+        <section style="padding: 12px 16px; border-radius: 16px; background: rgba(241,197,78,0.08); border: 1px solid rgba(241,197,78,0.45); font-size: 13.5px; line-height: 1.45; color: #E4E2DD">
+          <b style="color: #F1C54E">Start und Ziel weit auseinander?</b> Dann erfasst ein Helfer-Handy am Start die echte Startzeit <span style="padding: 1px 6px; border-radius: 5px; background: rgba(241,197,78,0.15); color: #F1C54E; font-size: 11px; font-weight: 800">VEREIN</span>. Mit einem Gerät gelten die geplanten Startzeiten.
+        </section>
+      </sc-if>
+      <section style="padding: 14px 16px; border-radius: 16px; background: #1D1D20; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">SO WIRD GEMESSEN</span>
+        <span style="font-size: 15px; line-height: 1.45; font-weight: 600">{{summary}}</span>
+        <span style="font-size: 12.5px; color: #8D8C93">Zeiten auf Zehntel genau – für Vereinsrennen, nicht als Ersatz für eine Lichtschranke.</span>
+      </section>
+      <a href="{{liveHref}}" style="font-size: 14.5px; font-weight: 700; text-decoration: none">So sieht es live aus ›</a>
+    </aside>
+  </main>
+
+  <footer style="height: 84px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; border-top: 1px solid #2A2A2F">
+    <a href="Assistent.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
+    <a href="AssistentTest.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 26px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Weiter: Testlauf</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+const DEF = { start: 'mass', goal: 'laps', unit: 'Runde', runs: 1, runsMode: 'sum' };
+class Component extends DCLogic {
+  v() { return Object.assign({}, DEF, this.state || {}); }
+  renderVals() {
+    const s = this.v(), set = o => () => this.setState(o);
+    const opt = (key, val, t, sub) => ({ t, s: sub, on: s[key] === val ? 'true' : 'false', pick: set({ [key]: val }),
+      border: s[key] === val ? '2px solid #FF5A2C' : '1px solid #2A2A2F', bg: s[key] === val ? 'rgba(255,90,44,0.10)' : '#1D1D20' });
+    const unitPl = { Runde: 'Runden', Bahn: 'Bahnen', Durchgang: 'Durchgänge' }[s.unit];
+    const questions = [
+      { title: '1 · Wie wird gestartet?', opts: [opt('start', 'mass', 'Gemeinsam', 'ein Startsignal für alle'), opt('start', 'single', 'Einzeln', 'eigene Startzeit, z. B. alle 30 s'), opt('start', 'wave', 'In Wellen', 'Gruppen nacheinander')] },
+      { title: '2 · Was wird gewertet?', opts: [opt('goal', 'laps', 'Schnellste Zeit', 'für eine feste Zahl ' + unitPl), opt('goal', 'time', 'Meiste ' + unitPl, 'in einer festen Zeit'), opt('goal', 'once', 'Nur eine Zeit', 'Start bis Ziel, ohne Runden')] },
+      { title: '3 · Was wird gezählt?', opts: [opt('unit', 'Runde', 'Runden', 'Laufen, Rad, Inline'), opt('unit', 'Bahn', 'Bahnen', 'Schwimmen, Rudern'), opt('unit', 'Durchgang', 'Durchgänge', 'Ski, MTB-Abfahrt, Sprint')] }
+    ];
+    const fields = [];
+    if (s.goal === 'laps') fields.push({ label: 'Anzahl ' + unitPl, v: s.unit === 'Bahn' ? '10' : '5', hint: 'wer zuerst fertig ist, gewinnt' });
+    if (s.goal === 'time') fields.push({ label: 'Dauer', v: '30:00', hint: 'danach zählt die letzte volle ' + s.unit });
+    if (s.goal !== 'once') fields.push({ label: 'Länge pro ' + s.unit + ' (optional)', v: s.unit === 'Bahn' ? '25 m' : s.unit === 'Runde' ? '2,19 km' : '–', hint: 'ohne Länge keine Pace, sonst alles gleich' });
+    if (s.start === 'single') fields.push({ label: 'Startabstand', v: '0:30', hint: 'Startliste wird automatisch erstellt' });
+    if (s.start === 'wave') fields.push({ label: 'Abstand zwischen den Wellen', v: '5:00', hint: 'z. B. nach Altersklassen' });
+    fields.push({ label: 'Durchgänge pro Person', v: String(s.runs), hint: s.runs > 1 ? 'z. B. zwei Läufe beim Skirennen' : 'mehr als 1 = Wertung über alle Läufe' });
+    const runsModes = [['sum', 'Summe zählt'], ['best', 'Bester zählt']].map(([k, t]) => ({ t, on: s.runsMode === k ? 'true' : 'false', pick: set({ runsMode: k }),
+      border: s.runsMode === k ? '2px solid #FF5A2C' : '1px solid #2A2A2F', bg: s.runsMode === k ? 'rgba(255,90,44,0.10)' : '#1D1D20' }));
+    const startTxt = { mass: 'Massenstart', single: 'Einzelstart alle 0:30', wave: 'Wellenstart' }[s.start];
+    const goalTxt = s.goal === 'laps' ? 'schnellste Zeit für ' + (s.unit === 'Bahn' ? '10 ' : '5 ') + unitPl : s.goal === 'time' ? 'meiste ' + unitPl + ' in 30:00' : 'eine Zeit von Start bis Ziel';
+    const runsTxt = s.runs > 1 ? ' · ' + s.runs + ' Durchgänge, ' + (s.runsMode === 'sum' ? 'Summe' : 'bester') + ' zählt' : '';
+    return {
+      questions, fields, runsModes, showRunsMode: s.runs > 1, needsHelper: s.start === 'single',
+      summary: startTxt + ' · ' + goalTxt + runsTxt,
+      liveHref: s.start === 'single' ? 'LiveEinzelstart.dc.html' : s.unit === 'Bahn' ? 'LiveBahnen.dc.html' : 'LiveNormal.dc.html',
+      presets: [
+        { t: 'Laufen · 5 Runden', pick: set({ start: 'mass', goal: 'laps', unit: 'Runde', runs: 1 }) },
+        { t: 'Schwimmen · 10 Bahnen', pick: set({ start: 'mass', goal: 'laps', unit: 'Bahn', runs: 1 }) },
+        { t: 'Ski · 2 Durchgänge', pick: set({ start: 'single', goal: 'once', unit: 'Durchgang', runs: 2, runsMode: 'sum' }) },
+        { t: 'MTB-Abfahrt', pick: set({ start: 'single', goal: 'once', unit: 'Durchgang', runs: 2, runsMode: 'best' }) },
+        { t: 'Stundenlauf', pick: set({ start: 'mass', goal: 'time', unit: 'Runde', runs: 1 }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Startnummer eingeben</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; position: relative; overflow: hidden">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; padding: 92px 24px 0; display: flex; flex-direction: column; gap: 16px; opacity: 0.3">
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px">
+      <div style="height: 160px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F; padding: 20px 26px; box-sizing: border-box"><span style="font-size: 92px; font-weight: 800; letter-spacing: -0.03em">08:48</span></div>
+      <div style="height: 160px; border-radius: 22px; background: #151517; border: 1px solid #2A2A2F"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ghost}}" as="g" hint-placeholder-count="12">
+        <span style="height: 86px; border-radius: 16px; background: #1D1D20; border: 1px solid #34343A"></span>
+      </sc-for>
+    </div>
+  </div>
+  <a href="RaceControl.dc.html" aria-label="Schließen" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6)"></a>
+
+  <section style="position: absolute; top: 20px; right: 20px; bottom: 20px; width: 470px; box-sizing: border-box; padding: 22px 24px; border-radius: 26px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div role="tablist" style="flex: 1; margin-right: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #0B0B0C; border: 1px solid #2A2A2F">
+        <span role="tab" aria-selected="true" style="height: 40px; border-radius: 10px; background: #2A2A2F; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center">123 Nummer</span>
+        <a href="Scan.dc.html" role="tab" aria-selected="false" style="height: 40px; border-radius: 10px; color: #F4F2ED; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Kamera</a>
+      </div>
+      <a href="RaceControl.dc.html" aria-label="Schließen" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid #2A2A2F; background: #1D1D20; color: #F4F2ED; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none">✕</a>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 18px; background: #0B0B0C; border: 2px solid #7ED3A2">
+      <span style="font-size: 64px; line-height: 1; font-weight: 900; letter-spacing: 0.04em">16</span>
+      <span style="display: flex; flex-direction: column; gap: 3px">
+        <b style="font-size: 24px; font-weight: 900">Michi</b>
+        <span style="font-size: 14px; color: #C9C7CF">unterwegs in Runde 6</span>
+      </span>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #8D8C93">
+      <span>Zeit zählt beim Tipp auf den grünen Knopf</span><b style="color: #F4F2ED; font-size: 16px">läuft: 08:47</b>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+        <button aria-label="{{k.label}}" style="border-radius: 16px; border: 1px solid #34343A; background: {{k.bg}}; color: {{k.color}}; font: inherit; font-size: {{k.size}}; font-weight: 800; cursor: pointer">{{k.t}}</button>
+      </sc-for>
+    </div>
+
+    <div style="flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px">
+      <a href="RaceControl.dc.html" style="height: 64px; box-sizing: border-box; padding: 0 16px; border-radius: 18px; border: 1px solid #34343A; color: #C9C7CF; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Erfassung verwerfen</a>
+      <a href="RaceControl.dc.html" style="height: 64px; box-sizing: border-box; border-radius: 18px; background: #7ED3A2; color: #08150E; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none">✓ Michi im Ziel</a>
+    </div>
+    <span style="text-align: center; font-size: 12.5px; line-height: 1.4; color: #8D8C93">Nummer schon eintippen, wenn der Läufer kommt, und an der Ziellinie grün drücken. Verwerfen oder Schließen speichert nichts. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const k = (t, opts = {}) => ({ t, label: opts.label || t, bg: opts.bg || '#1D1D20', color: opts.color || '#F4F2ED', size: opts.size || '30px' });
+    return {
+      ghost: Array.from({ length: 12 }, (_, i) => ({ i })),
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(n => k(n)).concat([
+        k('', { label: 'leer', bg: 'transparent' }),
+        k('0'),
+        k('⌫', { label: 'Letzte Ziffer löschen', bg: 'transparent', color: '#C9C7CF', size: '26px' })
+      ])
+    };
+  }
+}
+</script>
+</body>
+</html>
