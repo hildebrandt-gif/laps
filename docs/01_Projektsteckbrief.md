@@ -59,7 +59,7 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Pace & Pizza | Option „vorläufiger Platz“ während der Runde (grau, „Strafen folgen“). Endgültig erst nach Rundenende, weil die Strafe von der langsamsten Zeit abhängt. |
 | Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. |
 | Teilnehmerliste | Reihenfolge per Griff verschiebbar, Startnummern passen sich an. Sind Startnummern schon gedruckt, fragt die App vorher. Hinzufügen per Namensliste, einzeln, Excel-/CSV-Datei oder Stammliste (Excel/CSV und Stammliste ab Version 1, nicht in der Beta). |
-| Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur die Einstellungen des gewählten Formats. „Wettkampfformat“ statt „Spiel“. |
+| Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur Fragen und Optionen des gewählten Formats, mit Vorschlagswerten und Live-Zusammenfassung. Countdown, Töne, Nachfrage und Check-in sind Standards unter „Einstellungen“, pro Event änderbar. „Wettkampfformat“ statt „Spiel“. |
 | Wertungsgruppen | Pro Event an- und ausschaltbar. Vorerst höchstens eine Gruppe pro Person (z. B. Damen, Herren, Jugend), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Der Knopf „Kind“ (Kids-Wertung) bleibt zusätzlich. Kein eigenes Geschlechtsfeld. Version 1, nicht in der Beta. |
 | Check-in | Option „Check-in vor dem Start“: jeder einmal antippen, Nummer oder QR. Wer fehlt, gilt als nicht angetreten und blockiert keine Runde. Version 1, nicht in der Beta; dort Knopf „nicht angetreten“. |
 | Freischaltung | Beta ohne Bezahlschranke und ohne „PRO“-Hinweise. Eine zentrale Freischalt-Liste legt später fest, was kostenpflichtig ist; Entscheidung über Preise und Umfang nach der Beta. |
@@ -76,7 +76,7 @@ Version 1 übernimmt die bewährte Rennlogik aus App 2.1 in eine neu aufgebaute 
 
 | Bereich | In Version 1 | Später |
 | --- | --- | --- |
-| Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Erster Start mit Mini-Rennen, Assistent in 4 Schritten, Rennen bereit mit Check-in, Countdown, Pause zwischen Runden, Siegerehrung | – |
 | Wertung | Gesamtwertung, Sonderwertungen der Formate, Wertungsgruppen | – |

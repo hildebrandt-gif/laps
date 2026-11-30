@@ -186,7 +186,7 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 
 | Bereich | V1 | Später |
 | --- | --- | --- |
-| Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten | Regelkarte, weitere Designs, Vereinslogo |
