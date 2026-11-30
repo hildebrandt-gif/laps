@@ -197,6 +197,34 @@ describe('Speichern nach jeder Eingabe und Neustart', () => {
     expect(wertung(alsRennen(await daten(id))).zeilen.map(z => [z.teilnehmer.name, z.gesamt])).toEqual([['Anna Muster', 300], ['Ben', 330], ['Kim', 420]]);
   });
 
+  it('Eingaben im selben Augenblick überholen sich nicht: alle werden gespeichert, in der Reihenfolge der Eingabe', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Zieleinlauf im Pulk' }, T0 - 1000);
+    const leute = await Promise.all(Array.from({ length: 12 }, (_, i) => sp.teilnehmerHinzufuegen(event.id, { vorname: 'Person ' + (i + 1) })));
+    expect(leute.map(p => p.startnummer)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1))); // keine doppelte Startnummer
+    await sp.eingabe(event.id, { art: 'start', zeit: T0 });
+    // zwölf Zieleinläufe gleichzeitig abgeschickt, ohne aufeinander zu warten
+    const ergebnisse = await Promise.all(leute.map((p, i) => sp.eingabe(event.id, { art: 'erfassung', teilnehmer: p.id, quelle: 'rennleitung', zeit: t('5:00') + i })));
+    expect(ergebnisse.every(e => e.ok)).toBe(true);
+    const d = await daten(event.id);
+    expect(d.protokoll.map(e => e.nr)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(d.protokoll.slice(1).map(e => 'teilnehmer' in e && e.teilnehmer)).toEqual(leute.map(p => p.id));
+    expect(status(alsRennen(d)).phase).toBe('beendet');
+  });
+
+  it('gleichzeitige Änderungen am Event überschreiben sich nicht', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Alt' });
+    await Promise.all([
+      sp.eventAendern(event.id, { name: 'Neu' }),
+      sp.eventAendern(event.id, { datum: '2027-01-16' }),
+      sp.eventAendern(event.id, { ort: 'Sportplatz' }),
+      sp.regelnAendern(event.id, { runden: 4 }),
+      sp.regelnAendern(event.id, { rundenKm: 0.4 })
+    ]);
+    const d = await daten(event.id);
+    expect(d.event).toMatchObject({ name: 'Neu', datum: '2027-01-16', ort: 'Sportplatz' });
+    expect(d.lauf.regeln).toMatchObject({ runden: 4, rundenKm: 0.4 });
+  });
+
   it('eine abgelehnte Eingabe der Rennleitung wird nicht gespeichert; eine abgelehnte Erfassung schon', async () => {
     const { id, a } = await rennen();
     expect((await sp.eingabe(id, { art: 'ende', zeit: T0 })).ok).toBe(false);

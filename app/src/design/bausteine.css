@@ -1,0 +1,97 @@
+/* Grundbausteine. Alle Farben über Bedeutungen (farben.css), alle Maße über basis.css. */
+
+/* ---------- Logo ---------- */
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; min-height: var(--touch); }
+.logo-streifen { display: flex; flex-direction: column; gap: 3px; }
+.logo-streifen span { display: block; height: 3px; border-radius: 2px; background: var(--akzent); }
+.logo-streifen span:nth-child(1) { width: 18px; } .logo-streifen span:nth-child(2) { width: 13px; } .logo-streifen span:nth-child(3) { width: 8px; }
+.logo-text { display: flex; flex-direction: column; gap: 3px; }
+.logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
+.logo-zusatz { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: var(--text-leise); text-transform: uppercase; }
+
+/* ---------- Knopf ---------- */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 58px; padding: 0 28px; border-radius: var(--ecke-knopf); border: 1px solid transparent;
+  font-size: 17px; font-weight: 800; text-decoration: none; cursor: pointer; white-space: nowrap;
+  background: var(--akzent); color: var(--auf-akzent);
+}
+.knopf:active { transform: translateY(1px); filter: brightness(0.94); }
+.knopf[disabled] { opacity: 0.45; cursor: default; transform: none; filter: none; }
+.knopf.neben { background: transparent; border-color: var(--linie-stark); color: var(--text); font-size: 16px; font-weight: 600; padding: 0 24px; }
+.knopf.leise { background: transparent; color: var(--text-leise); font-size: 15px; font-weight: 600; padding: 0 12px; min-height: var(--touch); }
+.knopf.gefahr { background: var(--gefahr); color: var(--auf-gefahr); }
+.knopf.klein { min-height: var(--touch); padding: 0 18px; font-size: 15px; border-radius: var(--ecke-feld); }
+.knopf.breit { width: 100%; }
+
+/* ---------- Karte ---------- */
+.karte { background: var(--flaeche); border-radius: var(--ecke-karte); padding: 22px 24px; display: flex; flex-direction: column; gap: var(--a2); min-width: 0; }
+:root[data-thema='sonne'] .karte { border: 1px solid var(--linie); }
+
+/* ---------- Feld ---------- */
+.feld { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-leise); }
+.feld input, .feld select {
+  height: 50px; width: 100%; padding: 0 14px; border-radius: var(--ecke-feld); border: 1px solid var(--feld);
+  background: var(--feld); color: var(--text); font-size: 17px; font-weight: 600; min-width: 0;
+}
+:root[data-thema='sonne'] .feld input, :root[data-thema='sonne'] .feld select { border-color: var(--linie); }
+.feld input::placeholder { color: var(--text-leise); font-weight: 500; }
+.feld input:focus-visible { outline-offset: 0; }
+
+/* ---------- Auswahl (eine von wenigen Möglichkeiten) ---------- */
+.auswahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--ecke-knopf); background: var(--feld); }
+.auswahl button { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 14px; font-weight: 700; cursor: pointer; padding: 0 10px; }
+.auswahl button[aria-pressed='true'] { background: var(--feld-aktiv); color: var(--text); }
+.auswahl.gross button { min-height: var(--touch); font-size: 15px; }
+
+/* ---------- Zähler (− Wert +) ---------- */
+.zaehler { display: flex; align-items: center; height: 54px; border-radius: var(--ecke-feld); background: var(--feld); }
+.zaehler button { width: 54px; height: 54px; border: 0; background: transparent; font-size: 24px; cursor: pointer; color: var(--text); border-radius: var(--ecke-feld); }
+.zaehler button[disabled] { opacity: 0.35; }
+.zaehler-wert { flex: 1; text-align: center; font-family: var(--schrift-titel); font-size: 32px; font-weight: 800; line-height: 1; }
+.zaehler-wert small { font-family: var(--schrift); font-size: 14px; font-weight: 500; color: var(--text-leise); }
+
+/* ---------- Reiter ---------- */
+.reiter { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--ecke-feld); background: var(--flaeche); border: 1px solid var(--linie); max-width: 100%; overflow-x: auto; }
+.reiter button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; color: var(--text-leise); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.reiter button[aria-selected='true'] { background: var(--feld-aktiv); color: var(--text); font-weight: 700; }
+
+/* ---------- Schrittleiste ---------- */
+.schritte { display: flex; justify-content: center; gap: var(--a3); list-style: none; margin: 0; padding: 0; }
+.schritte li { display: flex; flex-direction: column; gap: 8px; flex: 1; max-width: 160px; font-size: 14px; font-weight: 700; color: var(--text-leise); min-width: 0; }
+.schritte li::before { content: ''; display: block; height: 4px; border-radius: 4px; background: var(--linie-stark); }
+.schritte li[aria-current='step'], .schritte li.erledigt { color: var(--text); }
+.schritte li[aria-current='step']::before { background: var(--akzent); }
+.schritte li.erledigt::before { background: var(--erfolg); }
+.schritte li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Marke (Status, Format) ---------- */
+.marke { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--feld); color: var(--text-weich); font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.marke::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--marke-farbe, var(--text-leise)); flex: none; }
+.marke.erfolg { --marke-farbe: var(--erfolg); }
+.marke.akzent { --marke-farbe: var(--akzent); }
+.marke.gold { --marke-farbe: var(--gold); }
+.marke.gefahr { --marke-farbe: var(--gefahr); }
+.marke.ohne-punkt::before { display: none; }
+
+/* ---------- Dialog (Rückfrage) ---------- */
+.dialog-grund { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--a2); background: rgba(0, 0, 0, 0.6); }
+.dialog { width: min(480px, 100%); background: var(--flaeche); border-radius: var(--ecke-karte); padding: var(--a3); display: flex; flex-direction: column; gap: var(--a2); box-shadow: var(--schatten); border: 1px solid var(--linie); }
+.dialog h2 { font-family: var(--schrift-titel); font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; }
+.dialog-knoepfe { display: flex; flex-wrap: wrap; gap: var(--a1); justify-content: flex-end; margin-top: var(--a1); }
+.dialog-knoepfe .knopf { flex: 1 1 140px; }
+
+/* ---------- Meldung (kurzer Hinweis am unteren Rand, hält nichts auf) ---------- */
+.meldungen { position: fixed; left: 0; right: 0; bottom: calc(var(--a2) + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: var(--a1); padding: 0 var(--a2); pointer-events: none; }
+.meldung { pointer-events: auto; max-width: 560px; padding: 14px 20px; border-radius: var(--ecke-knopf); background: var(--text); color: var(--grund); font-size: 15px; font-weight: 700; box-shadow: var(--schatten); }
+.meldung.fehler { background: var(--gefahr); color: var(--auf-gefahr); }
+
+/* ---------- Startnummer (wiederkehrendes Motiv) ---------- */
+.startnummer { position: relative; padding: 9px 12px 11px; border-radius: 12px; background: #F4F2ED; color: #141012; overflow: hidden; box-shadow: var(--schatten); width: 100%; max-width: 260px; }
+.startnummer::before, .startnummer::after { content: ''; position: absolute; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: #0B0B0C; }
+.startnummer::before { left: 6px; } .startnummer::after { right: 6px; }
+.startnummer-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 7px; margin: 0 8px; border-radius: 6px; background: var(--startnummer-farbe, var(--event-farbe)); color: #141012; font-family: var(--schrift-titel); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
+.startnummer-kopf span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.startnummer-kopf span:last-child { font-style: italic; font-weight: 900; font-size: 11px; }
+.startnummer-zahl { font-family: var(--schrift-titel); font-weight: 900; font-size: 84px; line-height: 1; text-align: center; letter-spacing: 0.02em; margin-top: 3px; }
+.startnummer-fuss { font-size: 10px; font-weight: 700; text-align: center; color: #3A3336; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -28,7 +28,8 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - `docs/02_Produktkonzept.md`: Funktionsdetails und Regeln der Wettkampfformate.
 - `docs/05_Entscheidungen_technische_Grundlage.md`: verbindliche Vorgaben für Datenmodell und Regeln (Event und Lauf, Person und Teilnahme, Startnummern und QR-Format, Teilnehmerdaten, Status, Gleichstand und Zeitgenauigkeit, zentrale Texte). Vor dem Grundgerüst lesen.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
-- `tests/`: automatisierte Tests der Rennlogik von 2.1 (`npm test`, läuft auch bei jedem Push auf GitHub). `docs/rennlogik-2.1.md` beschreibt die festgehaltenen Regeln und sammelt die Fragen an Michi.
+- `app/`: die neue App. `src/rennlogik` (Regeln ohne Oberfläche, Formate als Bausteine), `src/daten` (Datenmodell, Speicher, Sicherung), `src/design` (Design-System), `src/texte` (alle nutzerseitigen Texte), `src/ansichten` (Screens), `src/freischaltung` (zentrale Freischalt-Liste).
+- `tests/`: Tests der Rennlogik (`npm test`): dieselben Testfälle für 2.1 und die neue Logik über zwei Treiber (`tests/treiber/`), neue Regeln in `tests/neu/`. `e2e/`: Browser-Tests der neuen App (`npm run e2e`). Beides läuft bei jedem Push auf GitHub. `docs/rennlogik-2.1.md` beschreibt die Regeln von 2.1; die Abweichungen der neuen App stehen in `PLAN.md` (Paket 1) und `docs/05`.
 - `docs/technikvorschlag.md`: freigegebene Technikwahl für den Neuaufbau, mit Begründung.
 - `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 

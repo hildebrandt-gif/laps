@@ -1,6 +1,6 @@
 # PLAN.md · LAPS by THISDAY
 
-Stand: 30.11.2026 · Paket 0 am 30.11.2026 abgenommen und in `main` zusammengeführt · Aktuelles Paket: **1 (Plan in Abstimmung)**
+Stand: 30.11.2026 · Paket 0 abgenommen und in `main` · Aktuelles Paket: **1 – umgesetzt, wartet auf Michis Prüfpunkt** (Branch `claude/wizardly-johnson-8gp10s`; in `main` liegt bisher nur das leere Gerüst aus 1.1)
 
 Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
 
@@ -27,9 +27,42 @@ Ziel: Das Verhalten der bewährten App 2.1 wird durch automatisierte Tests festg
 
 **Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** Sie stehen vollständig in `docs/05` („Abgleich mit App 2.1“ und „Entscheidungen nach Paket 0“): Kinder-Strafen bei Pace Up getrennt mit Ersatzstrafe, außer Wertung ohne Einfluss auf Strafen, Kids-Wertung wie Gesamtwertung, Last One Standing nur nach Runden, drei Sicherheitsmechanismen statt der festen Grenzen von 2.1 (2 Minuten Rückfrage, 1 Minute Scansperre), QR-Inhalt `LAPS016` (alte Codes weiter lesen), Laufrichtung nur als Option. Die Tests in `tests/` halten das Verhalten von 2.1 fest; die neuen Regeln bekommen in Paket 1 eigene Tests.
 
+## Paket 1 · Neues Grundgerüst
+
+Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-System und App-Rahmen –, noch ohne Rennleitung. Plan am 30.11.2026 freigegeben.
+
+- [x] **1.1 Gerüst und Auslieferung:** neue App in `app/` (TypeScript, React, Vite), eine `package.json` im Stamm, `vercel.json` für das zweite Vercel-Projekt. GitHub prüft bei jedem Push Typen, Tests, Build und Browser-Tests. Das leere Gerüst ist in `main`. **Offen bei Michi:** Vercel-Projekt `laps-app` anlegen (Anleitung im Chat vom 30.11.).
+- [x] **1.2 Datenmodell und Speicher** (`app/src/daten/`): Event und Lauf, Person und Teilnahme, Protokoll nach `docs/05`; IndexedDB; alle Schreibvorgänge strikt nacheinander; Sicherung mit vollständiger Prüfung; beschädigte Daten werden gemeldet und bleiben unangetastet; Löschen und Anonymisieren.
+- [x] **1.3 Rennlogik** (`app/src/rennlogik/`): Pace Up, Klassisches Rennen, Last One Standing als austauschbare Bausteine ohne Oberfläche. Stand und Wertung werden immer aus dem Protokoll berechnet (jede Eingabe ein Eintrag mit Zeitpunkt, Quelle, Kennung). Schutz vor Fehlerfassungen nach `docs/05` (Doppelscanschutz, Scansperre, Sicherheitsnachfrage, offene Erfassungen).
+- [x] **1.4 Design-System** (`app/src/design/`): Farben als Bedeutungen, dunkel und Sonnenmodus, Formatfarben, Eventfarbe, Schriften in der App, Grundbausteine, Seite „Bausteine“.
+- [x] **1.5 App-Rahmen und Offline:** „Meine Events“ (anlegen, öffnen, löschen), einfache Event-Seite (Name, Datum, Ort, Format, Teilnehmer, Sicherung), zentrale Texte (`app/src/texte/`), Freischalt-Liste (alles frei), installierbar und offline; eine neue Version wird nie von selbst mitten in der Nutzung übernommen.
+
+**Fertig, wenn:** alle übernommenen Testfälle bei der neuen Logik dieselben Ergebnisse liefern · die Abweichungen von 2.1 vollständig aufgelistet und getestet sind · die App im Flugmodus startet und ein angelegtes Event nach dem Schließen wieder da ist · Michi auf iPad und Smartphone geprüft hat.
+
+**Stand 30.11.2026:** `npm test` führt 489 Tests aus, `npm run e2e` 68 Browser-Tests (iPad quer und hoch, Smartphone, Desktop; auch offline), alle grün.
+
+- **Dieselben Testfälle für beide Apps:** 129 Testfälle aus Paket 0 laufen unverändert gegen 2.1 und gegen die neue Logik (`tests/treiber/alle.js`, zweiter Treiber `tests/treiber/neu.ts`). 54 Fälle gelten nur für 2.1: die Bedienoberfläche von 2.1 und die bewussten Abweichungen unten.
+- **Neue Regeln mit eigenen Tests** (`itNeu` in den gemeinsamen Dateien, `tests/neu/`):
+
+| Abweichung von 2.1 | Entscheidung in `docs/05` | Test |
+| --- | --- | --- |
+| Kinder und Erwachsene bei der Strafe getrennt; Ersatzstrafe 30 s/km bei nur einer gewerteten Person je Gruppe | Abgleich, Nr. 2 | `pace-up.test.js` „neue Regeln“ |
+| Außer Wertung: kein Einfluss auf Strafen, keine Strafe, keine Gesamtzeit; spätere Statuswechsel ändern alte Runden nicht | Nr. 2, 3 | `pace-up.test.js` „neue Regeln“ |
+| Fehlende Zeit in früherer Runde wird gemeldet; Präzisionswertung nimmt die wirklich letzte Runde | Nr. 10 | `pace-up.test.js` „neue Regeln“ |
+| Kids-Wertung mit denselben Kriterien wie die Gesamtwertung | Nr. 4 | `neu/kids-wertung.test.ts` |
+| Last One Standing: nur Runden zählen, Gleichstand teilt den Platz, die Letzte gewinnt allein | Nr. 5, 6 | `last-one-standing.test.js` |
+| Last One Standing: nach Rundenstart + Limit kein Zieleinlauf mehr | Nr. 14 | `ganze-sekunden.test.js` |
+| Doppelscanschutz, Scansperre, Sicherheitsnachfrage, offene Erfassungen statt 2 Minuten / 1 Minute | Nr. 7, 9 | `neu/schutz.test.ts` |
+| QR-Inhalt `LAPS016`, alte Codes weiter lesbar | Abgleich | `allgemein.test.js` |
+| Nachgetragene Durchfahrt steht im Protokoll; jede Eingabe ist ein Eintrag | Nr. 13 | `klassisches-rennen.test.js`, `neu/protokoll.test.ts` |
+| Beschädigter Speicher und Sicherungen: melden, vollständig prüfen, nichts überschreiben | Nr. 11, 12 | `neu/speicher.test.ts` |
+
+- **Noch nicht übertragen, kommt mit der jeweiligen Oberfläche:** Start mit Countdown und Start im Takt (Uhr der App), Namensliste einfügen, CSV-Export, Urkunden. Pace Race läuft technisch als Last One Standing mit kürzer werdendem Limit mit, wird aber nicht angeboten.
+- **Bewusst nicht gebaut:** Zehntelsekunden (V1), Geschlecht und Wertungsgruppen (Paket 3), Laufrichtung als sichtbare Option (die Regel ist übertragen, Standard aus).
+- **Bekannt:** `npm audit` meldet vier mittlere Hinweise in Bau-Werkzeugen des Offline-Bausteins (`workbox-build`). Sie laufen nur beim Bauen, nicht in der ausgelieferten App.
+
 ## Ausblick (Design-Check der ★-Screens erledigt, Änderungen in `design/AENDERUNGEN.md`)
 
-1. **Neues Grundgerüst:** Vercel-Projekt „laps“ (Root Directory derzeit `app-2.1`). App 2.1 muss als Ausweich-App erreichbar bleiben, wenn die neue App übernimmt: als Unterseite (z. B. `/2.1`) oder als zweites Vercel-Projekt (kostet keine festen Gebühren; Michi kurz informieren). Freigegebene Technik, Datenmodell nach `docs/05_Entscheidungen_technische_Grundlage.md` (Event/Lauf, Person/Teilnahme, zentrale Texte, ohne Code für spätere Funktionen), Design-System (responsive), mehrere Events, lokaler Speicher, Offline; Rennlogik aus 2.1 übertragen, bis dieselben Tests bestehen. Zentrale Freischalt-Liste anlegen (in der Beta ist alles frei, keine „PRO“-Hinweise).
 2. **Kernablauf als Beta:** Erster Start mit Mini-Rennen, Assistent (Format → Strecke & Regeln → Teilnehmer → Testlauf), Rennen bereit mit „nicht angetreten“ und „Regeln zeigen“, Race Control mit Nummer/Kamera-Fenster, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken (austauschbare Vorlagen), Export, Sicherung und Wiederherstellung, Beta-Kennzeichnung und „Feedback senden“, Sonnenmodus; Formate zunächst Klassisches Rennen und Pace Up. Alle Punkte aus `design/AENDERUNGEN.md` mit „Beta“.
 3. **Weitere V1-Formate und Funktionen:** Last One Standing, Schätzlauf, Spendenlauf, Check-in vor dem Start, Wertungsgruppen, QR-Karten und Etiketten. Alle Punkte aus `design/AENDERUNGEN.md` mit „V1“.
 4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten).

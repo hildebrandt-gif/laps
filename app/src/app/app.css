@@ -1,0 +1,63 @@
+/* Aufbau der Seiten. Ein Layout, das sich dem Platz anpasst: Smartphone, iPad und Desktop, hoch und quer. */
+
+.kopf {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--a2);
+  min-height: 76px; padding: 10px var(--rand); padding-top: calc(10px + env(safe-area-inset-top));
+  background: var(--grund); border-bottom: 1px solid var(--linie);
+}
+.kopf-rechts { display: flex; align-items: center; gap: var(--a1); min-width: 0; }
+.thema-knopf {
+  min-height: var(--touch); padding: 0 14px; border-radius: 999px; border: 1px solid var(--linie-stark);
+  background: transparent; color: var(--text); font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+}
+
+.seite {
+  width: 100%; max-width: 1180px; margin: 0 auto;
+  padding: var(--a3) var(--rand) calc(var(--a4) + env(safe-area-inset-bottom));
+  padding-left: max(var(--rand), env(safe-area-inset-left)); padding-right: max(var(--rand), env(safe-area-inset-right));
+  display: flex; flex-direction: column; gap: var(--a3);
+}
+.seite.schmal { max-width: 720px; padding-top: 15vh; }
+.seitenkopf { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--a2); flex-wrap: wrap; }
+.seitenkopf > div { display: flex; flex-direction: column; gap: var(--a1); min-width: 0; }
+.zeile { display: flex; align-items: center; gap: var(--a1); flex-wrap: wrap; }
+.zeile.auseinander { justify-content: space-between; }
+.fuss { display: flex; justify-content: space-between; gap: var(--a2); flex-wrap: wrap; font-size: 13px; color: var(--text-leise); padding-top: var(--a2); }
+.fuss a { min-height: var(--touch); display: inline-flex; align-items: center; }
+
+/* ---------- Meine Events ---------- */
+.eventliste { display: grid; gap: var(--a2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.eventkarte { position: relative; gap: 14px; padding-top: 26px; overflow: hidden; }
+.eventkarte::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--format-farbe, var(--akzent)); }
+.eventkarte h2 { overflow-wrap: anywhere; }
+.eventkarte .knopf { margin-top: auto; }
+.format-zeile { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.format-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--format-farbe, var(--text-leise)); }
+
+.leer { align-items: flex-start; padding: clamp(24px, 5vw, 48px); gap: var(--a3); }
+.leer p { max-width: 560px; }
+
+/* ---------- Event-Seite ---------- */
+.spalten { display: grid; gap: var(--a2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.felder { display: grid; gap: var(--a2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.felder .breit { grid-column: 1 / -1; }
+.teilnehmer-neu { display: grid; gap: var(--a1); grid-template-columns: 1fr 1fr; align-items: end; }
+.teilnehmer-neu .zeile { grid-column: 1 / -1; justify-content: space-between; }
+@media (max-width: 480px) { .teilnehmer-neu { grid-template-columns: 1fr; } }
+.haken { display: inline-flex; align-items: center; gap: 10px; min-height: var(--touch); font-size: 15px; font-weight: 600; cursor: pointer; }
+.haken input { width: 24px; height: 24px; accent-color: var(--akzent); }
+.teilnehmerliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.teilnehmerliste li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 6px 4px 12px; border-radius: var(--ecke-feld); background: var(--feld); }
+.teilnehmer-nr { font-family: var(--schrift-titel); font-weight: 900; font-size: 26px; line-height: 1; min-width: 44px; }
+.teilnehmer-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.symbolknopf { width: var(--touch); height: var(--touch); flex: none; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 20px; cursor: pointer; }
+.symbolknopf[disabled] { opacity: 0.3; }
+
+.update-leiste { display: flex; align-items: center; justify-content: space-between; gap: var(--a2); flex-wrap: wrap; padding: 10px var(--rand); background: var(--flaeche); border-bottom: 1px solid var(--linie); font-size: 14.5px; font-weight: 600; }
+
+/* ---------- Bausteine ---------- */
+.muster { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.muster div { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
+.muster span.flaeche { height: 64px; border-radius: 16px; border: 1px solid var(--linie-stark); }
+.muster small { font-size: 12px; font-weight: 500; color: var(--text-leise); }

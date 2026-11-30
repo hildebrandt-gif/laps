@@ -57,6 +57,17 @@ export async function oeffneSpeicher(name = 'laps') {
     }
   });
 
+  /*
+    Alle Schreibvorgänge laufen strikt nacheinander. So kann keine Eingabe eine andere überholen oder
+    überschreiben – auch nicht, wenn zwei Zieleinläufe im selben Augenblick angetippt werden.
+  */
+  let schlange: Promise<unknown> = Promise.resolve();
+  function nacheinander<T>(arbeit: () => Promise<T>): Promise<T> {
+    const lauf = schlange.then(arbeit, arbeit);
+    schlange = lauf.catch(() => undefined);
+    return lauf;
+  }
+
   /** Liest alles zu einem Event, ungeprüft. */
   async function roh(eventId: string): Promise<EventDaten | null> {
     const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll']);
@@ -123,72 +134,82 @@ export async function oeffneSpeicher(name = 'laps') {
 
     /** Neues Event mit seinem einen Lauf. Ohne Angabe: Klassisches Rennen mit sinnvollen Voreinstellungen. */
     async eventAnlegen(angaben: { name: string; format?: FormatId; datum?: string; ort?: string }, jetzt = Date.now()): Promise<EventDaten> {
-      const name = angaben.name.trim();
-      if (!name) throw new SpeicherProblem('name-fehlt');
-      const event: Event = { id: neueId(), name, datum: angaben.datum ?? '', ort: angaben.ort ?? '', erstelltAm: jetzt, geaendertAm: jetzt };
-      const lauf: Lauf = { id: neueId(), eventId: event.id, regeln: standardRegeln(angaben.format ?? 'klassisch') };
-      const tx = db.transaction(['events', 'laeufe'], 'readwrite');
-      await Promise.all([tx.objectStore('events').put(event), tx.objectStore('laeufe').put(lauf), tx.done]);
-      return { event, lauf, personen: [], teilnahmen: [], protokoll: [] };
+      return nacheinander(async () => {
+        const name = angaben.name.trim();
+        if (!name) throw new SpeicherProblem('name-fehlt');
+        const event: Event = { id: neueId(), name, datum: angaben.datum ?? '', ort: angaben.ort ?? '', erstelltAm: jetzt, geaendertAm: jetzt };
+        const lauf: Lauf = { id: neueId(), eventId: event.id, regeln: standardRegeln(angaben.format ?? 'klassisch') };
+        const tx = db.transaction(['events', 'laeufe'], 'readwrite');
+        await Promise.all([tx.objectStore('events').put(event), tx.objectStore('laeufe').put(lauf), tx.done]);
+        return { event, lauf, personen: [], teilnahmen: [], protokoll: [] };
+      });
     },
 
     laden,
 
     async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort'>>, jetzt = Date.now()): Promise<Event> {
-      const e = await db.get('events', eventId);
-      if (!e) throw new SpeicherProblem('nicht-gefunden');
-      const neu: Event = { ...e, ...aenderung, geaendertAm: jetzt };
-      if (!neu.name.trim()) throw new SpeicherProblem('name-fehlt');
-      await db.put('events', neu);
-      return neu;
+      return nacheinander(async () => {
+        const e = await db.get('events', eventId);
+        if (!e) throw new SpeicherProblem('nicht-gefunden');
+        const neu: Event = { ...e, ...aenderung, geaendertAm: jetzt };
+        if (!neu.name.trim()) throw new SpeicherProblem('name-fehlt');
+        await db.put('events', neu);
+        return neu;
+      });
     },
 
     /** Regeln ändern. Das Format lässt sich nur bis zum Start wechseln. */
     async regelnAendern(eventId: string, aenderung: Partial<Regeln>, jetzt = Date.now()): Promise<Lauf> {
-      const d = await geprueft(eventId);
-      if (aenderung.format && aenderung.format !== d.lauf.regeln.format && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
-      const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...aenderung } };
-      if (pruefeEventDaten({ ...d, lauf }).length) throw new SpeicherProblem('ungueltig');
-      await db.put('laeufe', lauf);
-      await beruehrt(eventId, jetzt);
-      return lauf;
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        if (aenderung.format && aenderung.format !== d.lauf.regeln.format && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...aenderung } };
+        if (pruefeEventDaten({ ...d, lauf }).length) throw new SpeicherProblem('ungueltig');
+        await db.put('laeufe', lauf);
+        await beruehrt(eventId, jetzt);
+        return lauf;
+      });
     },
 
     /** Löscht ein Event mit Lauf, Teilnahmen und Protokoll – und Personen, die sonst nirgends mehr teilnehmen. */
-    eventLoeschen,
+    eventLoeschen: (eventId: string) => nacheinander(() => eventLoeschen(eventId)),
 
     /* ---------- Teilnehmer ---------- */
 
     /** Trägt eine Person direkt im Event ein. Die Startnummer wird fortlaufend vergeben, wenn keine angegeben ist. */
     async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string }, jetzt = Date.now()): Promise<Teilnahme> {
-      const vorname = angaben.vorname.trim();
-      if (!vorname) throw new SpeicherProblem('name-fehlt');
-      const d = await geprueft(eventId);
-      const nummern = d.teilnahmen.map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n));
-      const person: Person = { id: neueId(), vorname, nachname: (angaben.nachname ?? '').trim() };
-      const teilnahme: Teilnahme = {
-        id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
-        reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
-        startnummer: angaben.startnummer ?? String(nummern.length ? Math.max(...nummern) + 1 : 1),
-        vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind
-      };
-      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
-      await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
-      await beruehrt(eventId, jetzt);
-      return teilnahme;
+      return nacheinander(async () => {
+        const vorname = angaben.vorname.trim();
+        if (!vorname) throw new SpeicherProblem('name-fehlt');
+        const d = await geprueft(eventId);
+        const nummern = d.teilnahmen.map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n));
+        const person: Person = { id: neueId(), vorname, nachname: (angaben.nachname ?? '').trim() };
+        const teilnahme: Teilnahme = {
+          id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
+          reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
+          startnummer: angaben.startnummer ?? String(nummern.length ? Math.max(...nummern) + 1 : 1),
+          vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind
+        };
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
+        await beruehrt(eventId, jetzt);
+        return teilnahme;
+      });
     },
 
     /** Entfernt eine Teilnahme. Nach dem Start bleibt die Teilnehmerliste bestehen (dann: anonymisieren). */
     async teilnehmerEntfernen(teilnahmeId: string, jetzt = Date.now()): Promise<void> {
-      const t = await db.get('teilnahmen', teilnahmeId);
-      if (!t) throw new SpeicherProblem('nicht-gefunden');
-      const d = await geprueft(t.eventId);
-      if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
-      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
-      await tx.objectStore('teilnahmen').delete(teilnahmeId);
-      if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
-      await tx.done;
-      await beruehrt(t.eventId, jetzt);
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const d = await geprueft(t.eventId);
+        if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        await tx.objectStore('teilnahmen').delete(teilnahmeId);
+        if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
+        await tx.done;
+        await beruehrt(t.eventId, jetzt);
+      });
     },
 
     /**
@@ -196,12 +217,14 @@ export async function oeffneSpeicher(name = 'laps') {
      * Zeiten, Plätze und Startnummern bleiben, damit Ergebnisse stimmen.
      */
     async personAnonymisieren(personId: string): Promise<void> {
-      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
-      const p = await tx.objectStore('personen').get(personId);
-      if (!p) throw new SpeicherProblem('nicht-gefunden');
-      await tx.objectStore('personen').put({ id: p.id, vorname: '', nachname: '', anonymisiert: true });
-      for (const t of await tx.objectStore('teilnahmen').index('personId').getAll(personId)) await tx.objectStore('teilnahmen').put({ ...t, vorname: '', nachname: '' });
-      await tx.done;
+      return nacheinander(async () => {
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        const p = await tx.objectStore('personen').get(personId);
+        if (!p) throw new SpeicherProblem('nicht-gefunden');
+        await tx.objectStore('personen').put({ id: p.id, vorname: '', nachname: '', anonymisiert: true });
+        for (const t of await tx.objectStore('teilnahmen').index('personId').getAll(personId)) await tx.objectStore('teilnahmen').put({ ...t, vorname: '', nachname: '' });
+        await tx.done;
+      });
     },
 
     /* ---------- Rennen ---------- */
@@ -211,14 +234,16 @@ export async function oeffneSpeicher(name = 'laps') {
      * Zurück kommt das Ergebnis der Rennlogik; gespeichert ist es, sobald diese Funktion fertig ist.
      */
     async eingabe(eventId: string, kommando: Kommando): Promise<Ausgang> {
-      const d = await geprueft(eventId);
-      const a = ausfuehren(alsRennen(d), kommando, neueId);
-      if (a.eintrag) {
-        const nr = d.protokoll.length ? d.protokoll[d.protokoll.length - 1]!.nr + 1 : 1;
-        await db.put('protokoll', { ...a.eintrag, laufId: d.lauf.id, nr });
-        await beruehrt(eventId, Math.max(kommando.zeit, d.event.geaendertAm));
-      }
-      return a;
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        const a = ausfuehren(alsRennen(d), kommando, neueId);
+        if (a.eintrag) {
+          const nr = d.protokoll.length ? d.protokoll[d.protokoll.length - 1]!.nr + 1 : 1;
+          await db.put('protokoll', { ...a.eintrag, laufId: d.lauf.id, nr });
+          await beruehrt(eventId, Math.max(kommando.zeit, d.event.geaendertAm));
+        }
+        return a;
+      });
     },
 
     /* ---------- Sicherung ---------- */
@@ -234,21 +259,23 @@ export async function oeffneSpeicher(name = 'laps') {
      * ersetzen = true überschrieben (die Oberfläche fragt vorher nach).
      */
     async sicherungLaden(s: unknown, { ersetzen = false } = {}): Promise<string> {
-      const befunde = pruefeSicherung(s);
-      if (befunde.length) throw new SpeicherProblem('ungueltig', befunde);
-      const d = s as Sicherung;
-      if (await db.get('events', d.event.id)) {
-        if (!ersetzen) throw new SpeicherProblem('existiert-schon');
-        await eventLoeschen(d.event.id);
-      }
-      const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll'], 'readwrite');
-      await tx.objectStore('events').put(d.event);
-      await tx.objectStore('laeufe').put(d.lauf);
-      for (const p of d.personen) await tx.objectStore('personen').put(p);
-      for (const t of d.teilnahmen) await tx.objectStore('teilnahmen').put(t);
-      for (const e of d.protokoll) await tx.objectStore('protokoll').put(e);
-      await tx.done;
-      return d.event.id;
+      return nacheinander(async () => {
+        const befunde = pruefeSicherung(s);
+        if (befunde.length) throw new SpeicherProblem('ungueltig', befunde);
+        const d = s as Sicherung;
+        if (await db.get('events', d.event.id)) {
+          if (!ersetzen) throw new SpeicherProblem('existiert-schon');
+          await eventLoeschen(d.event.id);
+        }
+        const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll'], 'readwrite');
+        await tx.objectStore('events').put(d.event);
+        await tx.objectStore('laeufe').put(d.lauf);
+        for (const p of d.personen) await tx.objectStore('personen').put(p);
+        for (const t of d.teilnahmen) await tx.objectStore('teilnahmen').put(t);
+        for (const e of d.protokoll) await tx.objectStore('protokoll').put(e);
+        await tx.done;
+        return d.event.id;
+      });
     },
 
     /* ---------- App-Einstellungen dieses Geräts ---------- */

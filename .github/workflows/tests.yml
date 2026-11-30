@@ -1,5 +1,6 @@
-# Prüft bei jedem Push: Typen, alle Tests (npm test) und den Build der neuen App.
-# Grünes Häkchen am Commit = Rennlogik-Tests bestanden, app-2.1/ unverändert, neue App baut.
+# Prüft bei jedem Push: Typen, alle Tests (npm test), den Build der neuen App und die Browser-Tests (npm run e2e).
+# Grünes Häkchen am Commit = Rennlogik-Tests bestanden, app-2.1/ unverändert, neue App baut und läuft
+# in iPad-, Smartphone- und Desktop-Größe, auch ohne Internet.
 name: Tests
 
 on:
@@ -17,7 +18,7 @@ jobs:
   tests:
     name: Tests und Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,3 +29,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Browser für die Browser-Tests
+        run: npx playwright install --with-deps chromium
+      - run: npm run e2e
