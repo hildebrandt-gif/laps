@@ -33,7 +33,7 @@ Am ehesten zahlen Gruppen, die Sportwettkämpfe veranstalten und dabei keine Tec
 
 Die Grundlage für ein Bezahlprodukt steht schon und hat ein echtes Rennen mit 16 Läufern überstanden.
 
-- **Vier Wettkampfformate:** Pace & Pizza, Normales Rennen, Last One Standing (Auto-Start im Takt), Pace Race (schrumpfendes Limit)
+- **Vier Wettkampfformate:** Pace & Pizza (neu: Pace Up), Normales Rennen (neu: Klassisches Rennen), Last One Standing (Auto-Start im Takt), Pace Race (schrumpfendes Limit)
 - **Zieleingabe:** Antippen, Ziel-Leiste im Leaderboard, Bluetooth-QR-Scanner, Korrektur, Aufgeben, Schutz vor Doppelerfassung
 - **Wertung live:** Leaderboard, Präzisionswertung, Kids-Wertung
 - **Töne:** Countdown, Schiffshorn, Kasse, Trompete, Glocke, Tarantella
@@ -55,9 +55,9 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen; „Aus Event übernehmen“ (Teilnehmer eines früheren Events 1 : 1 mit Startnummern, Wertungsgruppen und „Kind“) | Pro |
 | QR-Scan mit der iPad-Kamera | Kein Bluetooth-Scanner nötig | Pro |
 | Startnummer eintippen | Großer Ziffernblock in Race Control: Nummer tippen, die App zeigt „16 · Michi“ zur Kontrolle, Vertipper mit Rückgängig korrigieren; die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf, damit man die Nummer schon eintippen kann, wenn der Läufer kommt, und an der Linie bestätigt. Auch am iPhone. Für alle, die Namen nicht kennen, ohne Scanner und QR-Karten | Kostenlos |
-| Vorläufiger Platz bei Pace & Pizza | Option: Schon während der Runde wird nach jedem Scan ein vorläufiger Platz angezeigt, grau und mit Hinweis „Strafen folgen“. Endgültig wird er erst, wenn die Runde abgeschlossen ist, weil die Strafe von der langsamsten Zeit der Runde abhängt | Kostenlos |
+| Vorläufiger Platz bei Pace Up | Option: Schon während der Runde wird nach jedem Scan ein vorläufiger Platz angezeigt, grau und mit Hinweis „Strafen folgen“. Endgültig wird er erst, wenn die Runde abgeschlossen ist, weil die Strafe von der langsamsten Zeit der Runde abhängt | Kostenlos |
 | Nachfrage bei zu schnellen Runden | „Wirklich im Ziel?“, wenn eine Runde schneller wäre als 2:30 min/km – die Grenze wird aus der Rundenlänge berechnet (2,19 km → 5:28, 400 m → 1:00). Nur einmal pro Runde: Nach „Ja“ werden weitere frühe Einläufe dieser Runde direkt erfasst. Gezählt wird immer der Moment der Erfassung (Antippen, Scan oder grüner Knopf bei der Nummerneingabe), nicht das spätere „Ja“ auf die Nachfrage. Standardmäßig in allen Modi an; in „Strecke & Regeln“ abschaltbar. Unmöglich frühe QR-Scans werden immer gesperrt | Kostenlos |
-| Englisch | Zweite Sprache für einen größeren Markt | Kostenlos |
+| Englisch | Zweite Sprache für einen größeren Markt. Alle Texte werden von Anfang an zentral verwaltet; die Übersetzung selbst kommt später | Kostenlos |
 | Rechtliches | Impressum, Datenschutzhinweis, Hinweis zu Kinderdaten – von Fachleuten prüfen lassen | – |
 
 ## Neue Funktionen
@@ -67,12 +67,12 @@ Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren 
 | Funktion | So funktioniert es | Stufe |
 | --- | --- | --- |
 | Spendenlauf | Kinder laufen Runden, Sponsoren zahlen pro Runde; die App zählt mit und erstellt eine Abrechnung pro Kind und eine Dankes-Urkunde | Verein/Schule |
-| In der Hinterhand: Zeitmessung für jede Sportart | „Normales Rennen“ wird zu „Zeitmessung“ mit drei Fragen: Start (gemeinsam, einzeln mit Startabstand, in Wellen) · Wertung (schnellste Zeit für X Runden/Bahnen, meiste Runden/Bahnen in fester Zeit, nur eine Zeit Start–Ziel) · Zähleinheit (Runden, Bahnen, Durchgänge). Strecke optional, ohne Strecke keine Pace. Mehrere Durchgänge mit Summe oder Bestzeit (Ski, MTB-Abfahrt). Schwimmen mit einer Kachel pro Bahn zum Antippen bei jeder Wende. Zeiten auf Zehntel – für Vereinsrennen, kein Ersatz für Lichtschranken. Einzelstart mit Start und Ziel an verschiedenen Orten nutzt ein Helfer-Handy am Start. Positionierung: Zeitmessung und Wettkampfmanagement bilden gemeinsam den Kern, besondere Wettkampfformate bleiben das Aushängeschild. Eine kostenlose allgemeine Zeitmessung könnte später als Türöffner für Vereine aller Sportarten dienen (Preismodell offen) | noch nicht eingeplant – erst nach den Tests entscheiden |
+| In der Hinterhand: Zeitmessung für jede Sportart | „Klassisches Rennen“ wird zu „Zeitmessung“ mit drei Fragen: Start (gemeinsam, einzeln mit Startabstand, in Wellen) · Wertung (schnellste Zeit für X Runden/Bahnen, meiste Runden/Bahnen in fester Zeit, nur eine Zeit Start–Ziel) · Zähleinheit (Runden, Bahnen, Durchgänge). Strecke optional, ohne Strecke keine Pace. Mehrere Durchgänge mit Summe oder Bestzeit (Ski, MTB-Abfahrt). Schwimmen mit einer Kachel pro Bahn zum Antippen bei jeder Wende. Zeiten auf Zehntel – für Vereinsrennen, kein Ersatz für Lichtschranken. Einzelstart mit Start und Ziel an verschiedenen Orten nutzt ein Helfer-Handy am Start. Positionierung: Zeitmessung und Wettkampfmanagement bilden gemeinsam den Kern, besondere Wettkampfformate bleiben das Aushängeschild. Eine kostenlose allgemeine Zeitmessung könnte später als Türöffner für Vereine aller Sportarten dienen (Preismodell offen) | noch nicht eingeplant – erst nach den Tests entscheiden |
 | Team-Staffel | Teams laufen abwechselnd Runden innerhalb einer Gesamtzeit, jede Runde muss in Zeit X geschafft sein; Wertung pro Team | Pro |
 | Schätzlauf (Prognoselauf) | Alle geben vorher ihre Zielzeit ab und laufen ohne Uhr; während des Laufs ist die Zeit auf dem iPad verdeckt. Bei der Auflösung gewinnt, wer am nächsten an der eigenen Prognose liegt – auch Langsame und Kinder haben echte Chancen. Zwei Varianten: eigene Prognose pro Person (Standard, wird im Teilnehmer-Schritt eingetragen) oder gleiche Zielzeit für alle („Punktlandung“, z. B. für Schulklassen); gewertet wird immer der Abstand zur Zielzeit | Pro |
 | Ausscheidungsrennen („Letzter fliegt raus“) | Wer am Ende einer Runde als Letzter ankommt, scheidet aus; kein Zeitlimit, nur die Reihenfolge. Optional eine Schonrunde zum Einlaufen. Sehr spannend für Zuschauer, eher für fitte Gruppen | Pro |
-| Zusatz-Optionen für bestehende Modi | Sprinterkönig: Sonderpreis und Urkunde für die schnellste Einzelrunde, in jedem Modus. Strafrunde mit Station: z. B. Wurfstation, daneben = eine Strafrunde (für Kinder). Feste Zeit statt fester Rundenzahl: „meiste Runden in 30 Minuten“ – beim Normalen Rennen und bei der Team-Staffel | Kostenlos (Sprinterkönig), sonst Pro |
-| Zeitlimit mit Auto-Start für alle Rundenmodi | Optional auch bei Pace & Pizza und Normalem Rennen: Start alle X Minuten, festes oder schrumpfendes Limit, wer zu langsam ist, scheidet automatisch aus | Pro |
+| Zusatz-Optionen für bestehende Modi | Sprinterkönig: Sonderpreis und Urkunde für die schnellste Einzelrunde, in jedem Modus. Strafrunde mit Station: z. B. Wurfstation, daneben = eine Strafrunde (für Kinder). Feste Zeit statt fester Rundenzahl: „meiste Runden in 30 Minuten“ – beim Klassischen Rennen und bei der Team-Staffel | Kostenlos (Sprinterkönig), sonst Pro |
+| Zeitlimit mit Auto-Start für alle Rundenmodi | Optional auch bei Pace Up und Klassischem Rennen: Start alle X Minuten, festes oder schrumpfendes Limit, wer zu langsam ist, scheidet automatisch aus | Pro |
 | Serien- und Saisonwertung | Punkte über mehrere Termine, z. B. für einen monatlichen Lauftreff | Verein/Schule |
 | Zuschauer-Ansicht und Ansagen | Großes Leaderboard für Fernseher oder Beamer (AirPlay); Sprachansagen wie „Noch 1 Minute bis zum Start“ | Pro |
 | Live-Leaderboard per Link | Alle sehen den Stand live auf dem Smartphone (Details im nächsten Abschnitt) | Pro |
@@ -86,7 +86,7 @@ Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren 
 
 Der Handicap-Lauf ist bewusst gestrichen.
 
-Im Assistenten werden die Modi in zwei Gruppen gezeigt – „Für alle“ (Pace & Pizza, Normales Rennen, Schätzlauf, Spendenlauf) und „Wettkampf“ (Last One Standing, Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen) –, damit die Auswahl trotz weiterer Wettkampfformate übersichtlich bleibt. Verfolgungsrennen mit versetztem Start und reine Zufallsspiele kommen bewusst nicht in die App.
+Im Assistenten werden die Modi in zwei Gruppen gezeigt – „Für alle“ (Pace Up, Klassisches Rennen, Schätzlauf, Spendenlauf) und „Wettkampf“ (Last One Standing, Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen) –, damit die Auswahl trotz weiterer Wettkampfformate übersichtlich bleibt. Verfolgungsrennen mit versetztem Start und reine Zufallsspiele kommen bewusst nicht in die App.
 
 ## Etappen-Modus (Triathlon)
 
@@ -136,7 +136,7 @@ Die folgende Tabelle enthält die ursprüngliche langfristige Paketstruktur als 
 
 | Stufe | Inhalt | Preis (Annahme) |
 | --- | --- | --- |
-| Kostenlos | Normales Rennen bis ca. 12 Teilnehmer, Antippen, Urkunde mit kleinem App-Hinweis, Zwischenstand teilen, CSV | 0 € |
+| Kostenlos | Klassisches Rennen bis ca. 12 Teilnehmer, Antippen, Urkunde mit kleinem App-Hinweis, Zwischenstand teilen, CSV | 0 € |
 | Event-Pass | Alle Modi für ein Event, unbegrenzte Teilnehmer, QR, Urkunden ohne Hinweis | 5–9 € pro Event |
 | Pro | Alles dauerhaft, eigenes Logo, Archiv, Altersklassen, Live-Link, Kamera-Scan | 29–49 € pro Jahr |
 | Verein/Schule | Pro plus Spendenlauf-Abrechnung, Serienwertung, mehrere Geräte | 79–149 € pro Jahr |
@@ -187,7 +187,7 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 
 | Bereich | V1 | Später |
 | --- | --- | --- |
-| Wettkampfformate | Pace & Pizza, Last One Standing, Schätzlauf, Spendenlauf, Normales Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
@@ -219,10 +219,10 @@ Zusammen etwa 33–48 Arbeitsblöcke. Im Kalender: Phase 2 und 3 rund 2–4 Mona
 
 - Welche Gruppen testen zuerst: Running Wörishofen, eine Schule, ein Verein?
 - Event-Pass oder Jahresabo – was wählen die Testgruppen lieber?
-- Marke: Die App läuft langfristig unter dem Dach von THISDAY, aber mit eigenem Namen. Arbeitstitel: „LAPS by THISDAY“; „Pace & Pizza“ bleibt der Name des Signature-Spiels. Offen: Markenprüfung (DPMA, EUIPO), Domain und App-Store-Name prüfen.
+- Marke: Die App läuft langfristig unter dem Dach von THISDAY, aber mit eigenem Namen. Arbeitstitel: „LAPS by THISDAY“; das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“), der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Offen: Markenprüfung (DPMA, EUIPO), Domain und App-Store-Name prüfen.
 - Wer prüft Datenschutz, Impressum und Nutzungsbedingungen?
 - Abweichungen zwischen Prototyp, Konzept und Steckbrief klären: Teilnehmerlimits (12 bzw. 20 in unterschiedlichen Screens/Dokumenten), Tarife, Paddle statt App-Store-Zahlung in V1, Netlify als bisheriges Hosting und Vercel als geplantes Ziel.
-- Pace & Pizza: Seite 26 des Design-PDF nennt eine pauschale 30-Sekunden-Strafe, der Steckbrief beschreibt die Strafe als abhängig von der langsamsten Rundenzeit. Mit Michi und Claude anhand der bestehenden Rennregeln abgleichen; keine eigenständige Änderung der Wertungslogik.
+- Pace Up: Seite 26 des Design-PDF nennt eine pauschale 30-Sekunden-Strafe, der Steckbrief beschreibt die Strafe als abhängig von der langsamsten Rundenzeit. Mit Michi und Claude anhand der bestehenden Rennregeln abgleichen; keine eigenständige Änderung der Wertungslogik.
 - Genauigkeit, Erfassungsdurchsatz und unterstützte Teilnehmerzahl bei dichten Zieleinläufen unter realen Bedingungen bestimmen. Anzeige von Zehntelsekunden nicht mit Messgenauigkeit gleichsetzen.
 - Testgruppen sollen einfache Rennen ohne persönliche Betreuung einrichten und durchführen. Beobachten: Einrichtungszeit, Fehler, Datenverlust, Hilfebedarf, tatsächliche Kaufentscheidungen und Wiederholungsabsicht.
 - Technische und rechtliche Aussagen zu Plattformen, Anbietern, Gebühren und Zahlungen stammen aus dem bisherigen Konzept und wurden in dieser strategischen Revision nicht neu verifiziert.

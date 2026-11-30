@@ -1,6 +1,6 @@
 # CLAUDE.md | LAPS by THISDAY
 
-Stand: 25.11.2026 · Schlanke Arbeitsfassung
+Stand: 30.11.2026 · Schlanke Arbeitsfassung · Formatnamen: Pace Up (in 2.1 „Pace & Pizza“, Modus `pizza`), Klassisches Rennen (in 2.1 „Normales Rennen“)
 
 ## Auftrag
 
@@ -25,6 +25,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - `PLAN.md`: Arbeitspakete in Reihenfolge, jeweils mit „fertig, wenn …“, und aktueller Stand. Hier hältst du den Fortschritt fest.
 - `docs/01_Projektsteckbrief.md`: Entscheidungen und V1-Umfang (gilt bei Widersprüchen für den Produktumfang).
 - `docs/02_Produktkonzept.md`: Funktionsdetails und Regeln der Wettkampfformate.
+- `docs/03_Datengrundlage.md`: verbindliche Entscheidungen zum Datenmodell (Event/Lauf, Person/Teilnahme, Startnummern, Status, Gleichstand, Texte). Offene Abgleiche mit 2.1 am Ende vor der Umsetzung klären.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
 - `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 
@@ -36,7 +37,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von LAPS. En
 - Zeitmessung und Datenintegrität haben Vorrang. Zeitpunkte statt Timer-Ticks verwenden, nach jeder relevanten Eingabe speichern, Doppelerfassung verhindern, Korrektur und Wiederherstellung ermöglichen. Kritische Mess- und Wertungslogik automatisiert testen.
 - Kein Overengineering: Baue nur, was das aktuelle Paket braucht. Bereite Erweiterbarkeit durch die Datenablage vor (jede Erfassung als Rohdaten-Eintrag mit Zeitpunkt, Quelle und eindeutiger Kennung, Ergebnisse immer daraus berechnet; Modi als austauschbare Bausteine), nicht durch Code für spätere Funktionen. Kein Gerüst für Mehrgerätebetrieb, Synchronisation, Etappen, Kontrollpunkte oder Live-Link, bevor das jeweilige Paket freigegeben ist.
 - Zugangsdaten nie in Code, Browser-Bundle oder Logs offenlegen. Test- und Produktionsdaten trennen; keine echten Teilnehmerdaten als Testdaten. Supabase-Zugriffsregeln (RLS) und serverseitige Zahlungsfreischaltung bei deren Umsetzung absichern und testen. Datenschutz, insbesondere bei Kindern, beachten.
-- Maximale Einfachheit bei optionaler Flexibilität: Der einfachste Fall (Normales Rennen, Namen eintragen, starten, im Ziel antippen, Ergebnis) funktioniert ohne jede Einstellung, mit sinnvollen Voreinstellungen. Erweiterte Optionen erscheinen nur, wenn sie für das gewählte Format relevant sind oder ausdrücklich eingeschaltet wurden; unter „Einstellungen“ bleiben sie auffindbar. LAPS darf im Hintergrund komplex sein, darf sich aber nie komplex anfühlen. Prüfe jede neue Funktion und Option: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? Wenn nicht, sprich es an, statt sie einzubauen.
+- Maximale Einfachheit bei optionaler Flexibilität: Der einfachste Fall (Klassisches Rennen, Namen eintragen, starten, im Ziel antippen, Ergebnis) funktioniert ohne jede Einstellung, mit sinnvollen Voreinstellungen. Erweiterte Optionen erscheinen nur, wenn sie für das gewählte Format relevant sind oder ausdrücklich eingeschaltet wurden; unter „Einstellungen“ bleiben sie auffindbar. LAPS darf im Hintergrund komplex sein, darf sich aber nie komplex anfühlen. Prüfe jede neue Funktion und Option: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? Wenn nicht, sprich es an, statt sie einzubauen.
 - Bestehendes Design-System und bestätigte V1-Screens beachten. Große Touchflächen, Sonnenmodus und klare Statusanzeigen. Keine späteren Funktionen versehentlich als verfügbar darstellen.
 - Responsive: Die App passt sich an iPad, Smartphone und Desktop an, in Hoch- und Querformat. Das iPad ist das Hauptgerät der Rennleitung, die Designs liegen für iPad und teilweise für iPhone vor; fehlende Ansichten leitest du aus dem Design-System und den vorhandenen iPhone-Screens ab. Race Control muss auch auf dem Smartphone mit einer Hand sicher bedienbar sein.
 
