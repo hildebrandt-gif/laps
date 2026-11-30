@@ -1,0 +1,177 @@
+/*
+  Klassisches Rennen (in App 2.1: „Normales Rennen“)
+  --------------------------------------------------
+  Ein gemeinsamer Start, alle Runden am Stück. Jede Zieldurchfahrt zählt eine Runde.
+  Aus 2.1 übernommen. Abweichung (docs/05, Entscheidung 13): Auch nachgetragene Durchfahrten stehen
+  in der Reihenfolge der Durchfahrten.
+*/
+import { finde, nachStartnummer } from '../gemeinsam';
+import { sek } from '../zeit';
+import { fehler } from '../typen';
+import type { Abschnitt, Format, Kontext, Status, Wertung, Zeile, Zustand } from '../typen';
+
+const durchfahrten = (z: Zustand, id: string): number[] => z.durchfahrten[id] ?? [];
+
+function status(z: Zustand, k: Kontext): Status {
+  if (z.start === null) return { phase: 'bereit', naechste: 0 };
+  const L = k.regeln.runden;
+  const aktive = k.teilnehmer.map(p => p.id).filter(id => z.raus[id] === undefined);
+  const imZiel = aktive.filter(id => durchfahrten(z, id).length >= L);
+  const vollstaendig = imZiel.length === aktive.length;
+  return { phase: z.beendet || vollstaendig ? 'beendet' : 'laeuft', runde: 0, aktive, imZiel, vollstaendig };
+}
+
+function zurueck(z: Zustand, id: string) {
+  const sp = z.durchfahrten[id];
+  if (!sp || !sp.length) return fehler('nichts-zurueckzunehmen');
+  sp.pop();
+  const i = z.folge.lastIndexOf(id);
+  if (i >= 0) z.folge.splice(i, 1);
+  return { ok: true as const, teilnehmer: id };
+}
+
+function wertung(z: Zustand, k: Kontext): Wertung {
+  const L = k.regeln.runden;
+  const zeilen: Zeile[] = k.teilnehmer.map(p => {
+    const sp = durchfahrten(z, p.id);
+    const abschnitte: Abschnitt[] = [];
+    let vorher = 0;
+    for (let i = 0; i < sp.length && i < L; i++) {
+      const kum = sek(sp[i]!), s = kum - vorher; // Rundenzeit = Differenz der abgerundeten Zwischenzeiten
+      abschnitte.push({ zustand: 'final', sek: s, kumuliert: kum });
+      vorher = kum;
+    }
+    const runden = abschnitte.length;
+    const aufgegeben = z.raus[p.id] !== undefined;
+    const zeiten = abschnitte.map(a => a.sek!);
+    return {
+      teilnehmer: p, abschnitte, runden, gesamt: runden ? abschnitte[runden - 1]!.kumuliert! : 0, imZiel: runden >= L,
+      status: aufgegeben ? 'raus' : 'gewertet', platz: null, rueckstand: 0, strafen: 0,
+      beste: zeiten.length ? Math.min(...zeiten) : null
+    };
+  });
+  // Position im Rennen: mehr Runden vorne, bei gleich vielen zählt, wer die Runde früher beendet hat
+  const raus = (r: Zeile) => (r.status === 'raus' ? 1 : 0);
+  const besser = (a: Zeile, b: Zeile) => a.runden > b.runden || (a.runden === b.runden && a.gesamt! < b.gesamt!);
+  zeilen.sort((a, b) => (raus(a) - raus(b)) || (b.runden - a.runden) || (a.gesamt! - b.gesamt!) || nachStartnummer(a.teilnehmer, b.teilnehmer));
+  const gewertete = zeilen.filter(r => r.status === 'gewertet' && r.runden > 0);
+  for (const r of gewertete) r.platz = 1 + gewertete.filter(o => besser(o, r)).length;
+  const erste = gewertete.find(r => r.imZiel);
+  for (const r of gewertete) if (erste && r.imZiel) r.rueckstand = r.gesamt! - erste.gesamt!;
+  return { zeilen, abgeschlossen: Math.max(0, ...zeilen.map(r => r.runden)) };
+}
+
+export const klassisch: Format = {
+  status,
+  wertung,
+
+  starten(z, k, zeit) {
+    const st = status(z, k);
+    if (st.phase === 'laeuft') return fehler('laeuft-bereits');
+    if (st.phase === 'beendet') return fehler('beendet');
+    if (!k.teilnehmer.length) return fehler('keine-teilnehmer');
+    if (k.teilnehmer.every(p => z.raus[p.id] !== undefined)) return fehler('keine-aktiven');
+    z.start = zeit;
+    z.durchfahrten = {};
+    z.folge = [];
+    return { ok: true, runde: 0 };
+  },
+
+  startZurueck(z) {
+    if (z.start === null) return fehler('nicht-gestartet');
+    if (z.folge.length) return fehler('schon-erfassungen');
+    z.start = null;
+    return { ok: true };
+  },
+
+  zaehlen(z, k, id, zeit, nachtraeglich) {
+    if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
+    const st = status(z, k);
+    if (st.phase === 'bereit') return fehler('nicht-gestartet');
+    if (st.phase === 'beendet') return fehler('beendet');
+    if (z.raus[id] !== undefined) return fehler('aufgegeben');
+    const L = k.regeln.runden;
+    const sp = (z.durchfahrten[id] ??= []);
+    if (sp.length >= L) return fehler('im-ziel');
+    const ms = zeit - z.start!;
+    const vorher = sp.length ? sp[sp.length - 1]! : 0;
+    if (ms <= vorher) {
+      // Eine nachträglich bestätigte Erfassung kann vor bereits gezählten Durchfahrten liegen: an der richtigen Stelle einsortieren
+      if (!nachtraeglich || ms <= 0 || sp.includes(ms)) return fehler('ungueltige-zeit');
+      sp.push(ms);
+      sp.sort((a, b) => a - b);
+      z.folge.push(id);
+      const i = sp.indexOf(ms);
+      return { ok: true, runde: i, sek: sek(ms) - (i ? sek(sp[i - 1]!) : 0), gesamt: sek(ms), imZiel: sp.length >= L };
+    }
+    sp.push(ms);
+    z.folge.push(id);
+    return { ok: true, runde: sp.length - 1, sek: sek(ms) - sek(vorher), gesamt: sek(ms), imZiel: sp.length >= L };
+  },
+
+  letzteZurueck(z) {
+    if (!z.folge.length) return fehler('nichts-zurueckzunehmen');
+    return zurueck(z, z.folge[z.folge.length - 1]!);
+  },
+
+  zurueck: (z, _k, id) => zurueck(z, id),
+
+  // Korrektur: Rundenzeit i ändern (spätere Durchfahrten verschieben sich mit) oder eine fehlende Runde am Ende nachtragen
+  zeitSetzen(z, k, id, i, s) {
+    if (z.start === null) return fehler('nicht-gestartet');
+    if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
+    const sp = (z.durchfahrten[id] ??= []);
+    if (s == null) {
+      if (i !== sp.length - 1) return fehler('nur-letzte-runde');
+      const r = zurueck(z, id);
+      return r.ok ? { ok: true } : r;
+    }
+    if (!(s > 0)) return fehler('ungueltige-zeit');
+    if (i > sp.length || i >= k.regeln.runden) return fehler('reihenfolge');
+    const vorherMs = i ? sp[i - 1]! : 0;
+    if (i === sp.length) {
+      sp.push((sek(vorherMs) + s) * 1000);
+      z.folge.push(id);
+      return { ok: true };
+    }
+    const delta = (s - (sek(sp[i]!) - sek(vorherMs))) * 1000;
+    for (let n = i; n < sp.length; n++) sp[n]! += delta;
+    return { ok: true };
+  },
+
+  raus(z, k, id, an) {
+    if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
+    const st = status(z, k);
+    if (an) {
+      if (z.raus[id] !== undefined) return fehler('schon-raus');
+      if (st.phase === 'beendet') return fehler('beendet');
+      const gelaufen = durchfahrten(z, id).length;
+      if (z.start !== null && gelaufen >= k.regeln.runden) return fehler('im-ziel');
+      z.raus[id] = gelaufen;
+      return { ok: true, runde: gelaufen };
+    }
+    const r = z.raus[id];
+    if (r === undefined) return fehler('nicht-raus');
+    if (z.beendet) return fehler('zu-spaet');
+    delete z.raus[id];
+    return { ok: true, runde: r, versehen: true };
+  },
+
+  kannRausZurueck: (z, _k, id) => z.raus[id] !== undefined && !z.beendet,
+
+  zielschluss: () => fehler('falsches-format'),
+
+  beenden(z, k) {
+    const st = status(z, k);
+    if (st.phase === 'bereit') return fehler('nicht-gestartet');
+    if (st.phase === 'beendet') return fehler('beendet');
+    z.beendet = true;
+    return { ok: true };
+  },
+
+  bezug(z, k, id) {
+    if (status(z, k).phase !== 'laeuft') return null;
+    const sp = durchfahrten(z, id);
+    return z.start! + (sp.length ? sp[sp.length - 1]! : 0);
+  }
+};

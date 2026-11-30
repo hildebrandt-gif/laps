@@ -4,7 +4,10 @@
   (9:40,999 gilt als 9:40). Diese Datei hält fest, wo überall abgerundet wird und was daraus folgt.
 */
 import { describe, it, expect, afterEach } from 'vitest';
-import { openApp, t, ms, T0 } from './treiber/app21.js';
+import { t, ms, T0 } from './hilfen/zeit.js';
+import { fuerTreiber } from './treiber/alle.js';
+
+fuerTreiber(({ openApp, it21, itNeu, describe21, describeNeu }) => {
 
 let app;
 afterEach(() => app && app.close());
@@ -24,7 +27,7 @@ describe('Ganze Sekunden · Grundregel', () => {
     open({ mode: 'pizza', participants: ['Anna'] });
     app.start(R1);
     expect(app.finish('Anna', R1 + 580999)).toMatchObject({ ok: true, sec: 580 });
-    expect(app.state.race.rounds[0].finishes.PAP001).toBe(580999);
+    expect(app.roundData(1).finishes.Anna).toBe(580999);
   });
 
   it('Anzeige mm:ss, ab einer Stunde h:mm:ss', () => {
@@ -74,7 +77,7 @@ describe('Ganze Sekunden · Pace Up', () => {
     open({ mode: 'pizza', laps: 1, participants: ['Anna'] });
     app.round(R1, { Anna: '9:40.7' });
     app.setLapTime('Anna', 1, '9:41');
-    expect(app.state.race.rounds[0].finishes.PAP001).toBe(581000);
+    expect(app.roundData(1).finishes.Anna).toBe(581000);
   });
 });
 
@@ -107,13 +110,13 @@ describe('Ganze Sekunden · Klassisches Rennen', () => {
     expect(row.total).toBe(901);
   });
 
-  it('die 2-Minuten-Rückfrage rechnet mit abgerundeten Zwischenzeiten: nach 1:59,1 kommt keine Rückfrage mehr', async () => {
+  it21('die 2-Minuten-Rückfrage rechnet mit abgerundeten Zwischenzeiten: nach 1:59,1 kommt keine Rückfrage mehr', async () => {
     open({ mode: 'race', laps: 3, participants: ['Anna'] });
     app.start(T0);
     app.finish('Anna', t('5:00.9'));
     await app.tap('Anna', t('7:00.0')); // tatsächlich 119,1 s später; gerechnet 420 − 300 = 120
     expect(app.dialog()).toBe(null);
-    expect(app.state.race.splits.PAP001).toEqual([300900, 420000]);
+    expect(app.splits().Anna).toEqual([300900, 420000]);
   });
 
   it('Korrektur einer Rundenzeit verschiebt um ganze Sekunden; die Bruchteile der Zwischenzeiten bleiben', () => {
@@ -122,7 +125,7 @@ describe('Ganze Sekunden · Klassisches Rennen', () => {
     app.finish('Anna', t('5:00.4'));
     app.finish('Anna', t('10:05.7'));
     app.setLapTime('Anna', 1, '4:50');
-    expect(app.state.race.splits.PAP001).toEqual([290400, 595700]);
+    expect(app.splits().Anna).toEqual([290400, 595700]);
   });
 
   it('eine nachgetragene Durchfahrt wird als volle Sekunde gespeichert: abgerundete vorige Zwischenzeit + Rundenzeit', () => {
@@ -130,12 +133,20 @@ describe('Ganze Sekunden · Klassisches Rennen', () => {
     app.start(T0);
     app.finish('Anna', t('5:00.9'));
     app.setLapTime('Anna', 2, '5:00');
-    expect(app.state.race.splits.PAP001).toEqual([300900, 600000]);
+    expect(app.splits().Anna).toEqual([300900, 600000]);
   });
 });
 
 describe('Ganze Sekunden · Last One Standing und Pace Race', () => {
-  it('bis 0,999 s über dem Limit zählt noch als „im Limit“ (15:00,999 → 15:00), solange der Zielschluss nicht ausgelöst ist', () => {
+  itNeu('nach Rundenstart + Limit wird kein Zieleinlauf mehr angenommen, auch nicht eine Tausendstelsekunde später (docs/05, Entscheidung 14)', () => {
+    open({ mode: 'los', limitSec: 900, participants: ['Anna', 'Ben', 'Cem'] });
+    app.start(R1);
+    expect(app.finish('Anna', R1 + 900000)).toMatchObject({ ok: true, sec: 900 }); // genau im Limit zählt
+    expect(app.finish('Ben', R1 + 900001)).toEqual({ ok: false, grund: 'limit-ueberschritten' });
+    expect(app.finish('Cem', R1 + 900999)).toEqual({ ok: false, grund: 'limit-ueberschritten' });
+  });
+
+  it21('bis 0,999 s über dem Limit zählt noch als „im Limit“ (15:00,999 → 15:00), solange der Zielschluss nicht ausgelöst ist', () => {
     open({ mode: 'los', limitSec: 900, participants: ['Anna', 'Ben'] });
     app.start(R1);
     expect(app.finish('Anna', R1 + 900999)).toMatchObject({ ok: true, sec: 900 });
@@ -150,7 +161,14 @@ describe('Ganze Sekunden · Last One Standing und Pace Race', () => {
     expect(app.closeRound(R1 + 900000)).toBe(true);
   });
 
-  it('Gesamtzeit = Summe der abgerundeten Rundenzeiten; gleiche Summe = gleicher Platz', () => {
+  itNeu('die angezeigte Gesamtzeit ist die Summe der abgerundeten Rundenzeiten (für den Platz zählen nur die Runden)', () => {
+    open({ mode: 'los', limitSec: 900, participants: ['Anna', 'Ben', 'Cem'] });
+    app.round(R1, { Anna: '12:00.9', Ben: '12:00.1', Cem: '14:00' });
+    app.round(R1 + 900000, { Anna: '12:30.9', Ben: '12:30.1', Cem: '14:10' });
+    expect(app.standings().rows.map(r => [r.name, r.total])).toEqual([['Anna', 1470], ['Ben', 1470], ['Cem', 1690]]);
+  });
+
+  it21('Gesamtzeit = Summe der abgerundeten Rundenzeiten; gleiche Summe = gleicher Platz', () => {
     open({ mode: 'los', limitSec: 900, participants: ['Anna', 'Ben', 'Cem'] });
     app.round(R1, { Anna: '12:00.9', Ben: '12:00.1', Cem: '14:00' });
     app.closeRound(R1 + 900000);
@@ -169,4 +187,5 @@ describe('Ganze Sekunden · Pace (min/km)', () => {
     expect(pace(0, 2.1)).toBe('–');
     expect(pace(600, 0)).toBe('–');
   });
+});
 });

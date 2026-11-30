@@ -4,7 +4,10 @@
   Zeiten in den Erwartungen sind ganze Sekunden (9:40 = 580).
 */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { openApp, t, ms } from './treiber/app21.js';
+import { t, ms } from './hilfen/zeit.js';
+import { fuerTreiber } from './treiber/alle.js';
+
+fuerTreiber(({ openApp, it21, itNeu, describe21, describeNeu }) => {
 
 let app;
 afterEach(() => app && app.close());
@@ -24,41 +27,41 @@ describe('Pace Up · Rundenstart und Zieleinlauf', () => {
     expect(app.status()).toEqual({ phase: 'ready', next: 1 });
     expect(app.start(R1)).toMatchObject({ ok: true });
     expect(app.status()).toMatchObject({ phase: 'running', round: 1, active: ['Anna', 'Ben', 'Cem'], finished: [] });
-    expect(app.state.race.rounds[0].start).toBe(R1); // gespeichert wird der Zeitpunkt des Starts
+    expect(app.roundData(1).start).toBe(R1); // gespeichert wird der Zeitpunkt des Starts
   });
 
   it('eine laufende Runde kann nicht noch einmal gestartet werden', () => {
     app.start(R1);
-    expect(app.start(R1 + 5000)).toEqual({ ok: false, msg: 'Die Runde läuft bereits.' });
-    expect(app.state.race.rounds).toHaveLength(1);
+    expect(app.start(R1 + 5000)).toEqual({ ok: false, grund: 'laeuft-bereits' });
+    expect(app.roundCount()).toBe(1);
   });
 
   it('ohne Teilnehmer lässt sich keine Runde starten', () => {
     pizza([]);
-    expect(app.start(R1)).toEqual({ ok: false, msg: 'Keine Teilnehmer angelegt.' });
+    expect(app.start(R1)).toEqual({ ok: false, grund: 'keine-teilnehmer' });
   });
 
   it('Zieleinlauf: gespeichert wird die Zeit seit dem Rundenstart, im Moment der Erfassung', () => {
     app.start(R1);
     expect(app.finish('Anna', R1 + ms('9:40'))).toMatchObject({ ok: true, sec: 580 });
-    expect(app.state.race.rounds[0].finishes).toEqual({ PAP001: 580000 });
-    expect(app.state.race.rounds[0].order).toEqual(['PAP001']);
+    expect(app.roundData(1).finishes).toEqual({ Anna: 580000 });
+    expect(app.roundData(1).order).toEqual(['Anna']);
   });
 
   it('Zieleinlauf ohne laufende Runde wird abgelehnt', () => {
-    expect(app.finish('Anna', R1)).toEqual({ ok: false, msg: 'Keine laufende Runde – zuerst Runde starten.' });
+    expect(app.finish('Anna', R1)).toEqual({ ok: false, grund: 'keine-runde' });
   });
 
-  it('unbekannte Person wird abgelehnt; Kleinschreibung und Leerzeichen bei der ID sind egal', () => {
+  it21('unbekannte Person wird abgelehnt; Kleinschreibung und Leerzeichen bei der ID sind egal', () => {
     app.start(R1);
-    expect(app.finish('PAP999', R1 + 600000)).toEqual({ ok: false, msg: 'Unbekannte Teilnehmer-ID: PAP999' });
+    expect(app.finish('PAP999', R1 + 600000)).toEqual({ ok: false, grund: 'unbekannt' });
     expect(app.finish(' pap002 ', R1 + 600000)).toMatchObject({ ok: true, sec: 600 });
   });
 
   it('ein Zieleinlauf im selben Augenblick wie der Start (oder davor) ist ungültig', () => {
     app.start(R1);
-    expect(app.finish('Anna', R1)).toEqual({ ok: false, msg: 'Ungültige Zeit.' });
-    expect(app.finish('Anna', R1 - 1)).toEqual({ ok: false, msg: 'Ungültige Zeit.' });
+    expect(app.finish('Anna', R1)).toEqual({ ok: false, grund: 'ungueltige-zeit' });
+    expect(app.finish('Anna', R1 - 1)).toEqual({ ok: false, grund: 'ungueltige-zeit' });
   });
 
   it('sind alle im Ziel, ist die Runde vollständig (Pause); nach der letzten Runde ist das Rennen beendet', () => {
@@ -69,16 +72,16 @@ describe('Pace Up · Rundenstart und Zieleinlauf', () => {
     app.round(R2, { Anna: '9:30', Ben: '9:50', Cem: '10:20' });
     app.round(R3, { Anna: '9:20', Ben: '9:40', Cem: '10:10' });
     expect(app.status()).toMatchObject({ phase: 'finished', round: 3 });
-    expect(app.start(R4)).toEqual({ ok: false, msg: 'Alle Runden sind absolviert.' });
+    expect(app.start(R4)).toEqual({ ok: false, grund: 'beendet' });
   });
 
   it('„Start zurücknehmen“ geht nur, solange niemand im Ziel ist', () => {
-    expect(app.cancelStart()).toEqual({ ok: false, msg: 'Keine Runde gestartet.' });
+    expect(app.cancelStart()).toEqual({ ok: false, grund: 'nicht-gestartet' });
     app.start(R1);
     expect(app.cancelStart()).toEqual({ ok: true });
     expect(app.status()).toEqual({ phase: 'ready', next: 1 });
     app.round(R1, { Anna: '9:40' });
-    expect(app.cancelStart()).toEqual({ ok: false, msg: 'Es gibt bereits Zieleinläufe in dieser Runde.' });
+    expect(app.cancelStart()).toEqual({ ok: false, grund: 'schon-erfassungen' });
   });
 });
 
@@ -253,7 +256,7 @@ describe('Pace Up · Fertig, Pause und Wiedereinstieg („außer Wertung“)', (
   it('wer auf „Fertig“ steht, kann nicht mehr erfasst werden', () => {
     app.setDnf('Cem', true);
     app.start(R2);
-    expect(app.finish('Cem', R2 + ms('10:00'))).toEqual({ ok: false, msg: 'Cem ist auf „Fertig“ gesetzt.' });
+    expect(app.finish('Cem', R2 + ms('10:00'))).toEqual({ ok: false, grund: 'fertig' });
   });
 
   it('„Fertig“ als Versehen zurücknehmen geht nur in der Runde, in der es gesetzt wurde, und ohne Zeit darin', () => {
@@ -270,7 +273,7 @@ describe('Pace Up · Fertig, Pause und Wiedereinstieg („außer Wertung“)', (
     app.round(R3, { Anna: '9:20', Ben: '9:40' });
     app.start(R4);
     expect(app.canUndoDnf('Cem')).toBe(false);
-    expect(app.setDnf('Cem', false, 'undo')).toEqual({ ok: false, msg: 'Das geht nur in der Runde, in der „Fertig“ gesetzt wurde.' });
+    expect(app.setDnf('Cem', false, 'undo')).toEqual({ ok: false, grund: 'zu-spaet' });
   });
 
   it('„Weiterlaufen“, bevor eine Runde verpasst wurde: bleibt regulär in der Wertung', () => {
@@ -280,7 +283,7 @@ describe('Pace Up · Fertig, Pause und Wiedereinstieg („außer Wertung“)', (
     expect(app.standings().by.Cem).toMatchObject({ status: 'ranked', rank: 3 });
   });
 
-  it('Wiedereinstieg nach einer ausgesetzten Runde: „außer Wertung“, Zeiten bleiben sichtbar', () => {
+  it21('Wiedereinstieg nach einer ausgesetzten Runde: „außer Wertung“, Zeiten bleiben sichtbar', () => {
     app.setDnf('Cem', true);
     app.round(R2, { Anna: '9:30', Ben: '9:50' });
     expect(app.setDnf('Cem', false)).toMatchObject({ ok: true });
@@ -299,7 +302,7 @@ describe('Pace Up · Fertig, Pause und Wiedereinstieg („außer Wertung“)', (
     expect(app.standings().by.Cem.laps[2]).toMatchObject({ sec: 629, check: 'ok' });
   });
 
-  it('wer außer Wertung mitläuft, zählt bei der langsamsten Zeit der Runde mit und bekommt selbst Strafen', () => {
+  it21('wer außer Wertung mitläuft, zählt bei der langsamsten Zeit der Runde mit und bekommt selbst Strafen', () => {
     app.setDnf('Cem', true);
     app.round(R2, { Anna: '9:30', Ben: '9:50' });
     app.setDnf('Cem', false);
@@ -330,29 +333,29 @@ describe('Pace Up · Fertig, Pause und Wiedereinstieg („außer Wertung“)', (
     app.round(R2, { Anna: '9:30', Ben: '9:50' });
     app.round(R3, { Anna: '9:20', Ben: '9:40' });
     app.start(R4);
-    expect(app.setDnf('Cem', false)).toEqual({ ok: false, msg: 'Es ist keine Runde mehr übrig.' });
+    expect(app.setDnf('Cem', false)).toEqual({ ok: false, grund: 'keine-runde-uebrig' });
   });
 
   it('„Fertig“ geht nicht doppelt, nicht nach Rennende und nicht nach der letzten eigenen Runde', () => {
     app.setDnf('Cem', true);
-    expect(app.setDnf('Cem', true)).toEqual({ ok: false, msg: 'Ist bereits auf „Fertig“ gesetzt.' });
-    expect(app.setDnf('Anna', false)).toEqual({ ok: false, msg: 'Ist nicht auf „Fertig“ gesetzt.' });
+    expect(app.setDnf('Cem', true)).toEqual({ ok: false, grund: 'schon-raus' });
+    expect(app.setDnf('Anna', false)).toEqual({ ok: false, grund: 'nicht-raus' });
     app.round(R2, { Anna: '9:30', Ben: '9:50' });
     app.round(R3, { Anna: '9:20', Ben: '9:40' });
     app.start(R4);
     app.finish('Anna', R4 + ms('9:10'));
-    expect(app.setDnf('Anna', true)).toEqual({ ok: false, msg: 'Hat bereits alle Runden beendet.' });
+    expect(app.setDnf('Anna', true)).toEqual({ ok: false, grund: 'im-ziel' });
     app.finish('Ben', R4 + ms('9:30'));
-    expect(app.setDnf('Ben', true)).toEqual({ ok: false, msg: 'Das Rennen ist bereits beendet.' });
+    expect(app.setDnf('Ben', true)).toEqual({ ok: false, grund: 'beendet' });
   });
 
   it('stehen alle auf „Fertig“, lässt sich keine Runde starten', () => {
     for (const n of ['Anna', 'Ben', 'Cem']) app.setDnf(n, true);
-    expect(app.start(R2)).toEqual({ ok: false, msg: 'Keine aktiven Teilnehmer.' });
+    expect(app.start(R2)).toEqual({ ok: false, grund: 'keine-aktiven' });
   });
 });
 
-describe('Pace Up · Kinder', () => {
+describe21('Pace Up · Kinder', () => {
   /*
     Runde 1               Runde 2
     Anna  9:40 (580)       9:45 (585) nicht schneller → 910 − 585 = 325
@@ -476,7 +479,7 @@ describe('Pace Up · Korrektur einer Rundenzeit', () => {
     expect(app.finish('Cem', R2 + ms('10:10'))).toMatchObject({ ok: true }); // danach neu erfassbar
   });
 
-  it('wird die Zeit einer früheren, längst abgeschlossenen Runde gelöscht, zählt diese Runde für niemanden mehr', () => {
+  it21('wird die Zeit einer früheren, längst abgeschlossenen Runde gelöscht, zählt diese Runde für niemanden mehr', () => {
     app.round(R3, { Anna: '9:20', Ben: '9:50', Cem: '10:25' });
     expect(app.standings().by.Anna.total).toBe(580 + 570 + 560);
     app.setLapTime('Cem', 1, null);
@@ -497,25 +500,191 @@ describe('Pace Up · Korrektur einer Rundenzeit', () => {
   it('eine fehlende Zeit kann von Hand nachgetragen werden (zählt in ganzen Sekunden)', () => {
     app.start(R3);
     expect(app.setLapTime('Anna', 3, '9:20')).toEqual({ ok: true });
-    expect(app.state.race.rounds[2].finishes.PAP001).toBe(560000);
+    expect(app.roundData(3).finishes.Anna).toBe(560000);
     expect(app.status().finished).toEqual(['Anna']);
   });
 
   it('abgelehnt: Runde noch nicht gestartet, Zeit 0, Person in dieser Runde nicht mitgelaufen', () => {
-    expect(app.setLapTime('Anna', 3, '9:20')).toEqual({ ok: false, msg: 'Diese Runde wurde noch nicht gestartet.' });
-    expect(app.setLapTime('Anna', 2, 0)).toEqual({ ok: false, msg: 'Ungültige Zeit.' });
+    expect(app.setLapTime('Anna', 3, '9:20')).toEqual({ ok: false, grund: 'runde-nicht-gestartet' });
+    expect(app.setLapTime('Anna', 2, 0)).toEqual({ ok: false, grund: 'ungueltige-zeit' });
     app.setDnf('Cem', true);
     app.start(R3);
-    expect(app.setLapTime('Cem', 3, '10:00')).toEqual({ ok: false, msg: 'Teilnehmer ist in dieser Runde nicht mitgelaufen.' });
+    expect(app.setLapTime('Cem', 3, '10:00')).toEqual({ ok: false, grund: 'nicht-mitgelaufen' });
   });
 });
 
 describe('Pace Up · Laufrichtung', () => {
   it('ungerade Startnummer läuft Runde 1 im Uhrzeigersinn, gerade dagegen; nach jeder Runde wird getauscht', () => {
     pizza([{ name: 'Anna', bib: 1 }, { name: 'Ben', bib: 2 }, { name: 'Cem', bib: '' }]);
-    const dir = (who, round) => app.fn.direction(app.fn.findP(app.state, app.id(who)), round - 1);
+    const dir = (who, round) => app.direction(who, round);
     expect([dir('Anna', 1), dir('Anna', 2), dir('Anna', 3)]).toEqual(['cw', 'ccw', 'cw']);
     expect([dir('Ben', 1), dir('Ben', 2), dir('Ben', 3)]).toEqual(['ccw', 'cw', 'ccw']);
     expect(dir('Cem', 1)).toBe(null); // ohne Startnummer keine Richtung
   });
+});
+
+describeNeu('Pace Up · neue Regeln (docs/05, Entscheidungen 2, 3 und 10)', () => {
+  const kid = name => ({ name, kid: true });
+
+  describe('Kinder und Erwachsene getrennt', () => {
+    /*
+      Runde 1               Runde 2
+      Anna  9:40 (580)       9:45 (585) nicht schneller → langsamste Erwachsenenzeit 590 − 585 = 5
+      Ben  10:00 (600)       9:50 (590) schneller
+      Kim  14:00 (840) Kind 14:10 (850) nicht schneller → langsamste Kinderzeit 910 − 850 = 60
+      Lia  15:00 (900) Kind 15:10 (910) nicht schneller, selbst langsamstes Kind → 0
+    */
+    beforeEach(() => {
+      pizza(['Anna', 'Ben', kid('Kim'), kid('Lia')], { laps: 2 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00', Kim: '14:00', Lia: '15:00' });
+      app.round(R2, { Anna: '9:45', Ben: '9:50', Kim: '14:10', Lia: '15:10' });
+    });
+
+    it('die Strafe der Erwachsenen misst sich an der langsamsten Erwachsenenzeit: Kinder erhöhen sie nicht', () => {
+      expect(app.standings().by.Anna.laps[1]).toMatchObject({ check: 'bad', penalty: 5 }); // in 2.1 wären es 910 − 585 = 325
+    });
+
+    it('die Strafe der Kinder misst sich an der langsamsten Kinderzeit', () => {
+      expect(app.standings().by.Kim.laps[1]).toMatchObject({ check: 'bad', penalty: 60 });
+      expect(app.standings().by.Lia.laps[1]).toMatchObject({ check: 'bad', penalty: 0 });
+    });
+
+    it('Kinder stehen weiter mit allen in der Gesamtwertung', () => {
+      expect(app.standings().rows.map(r => [r.name, r.total, r.rank])).toEqual([['Anna', 1170, 1], ['Ben', 1190, 2], ['Kim', 1750, 3], ['Lia', 1810, 4]]);
+    });
+  });
+
+  describe('Ersatzstrafe bei nur einer gewerteten Person in der Gruppe: 30 Sekunden pro Kilometer Rundenlänge', () => {
+    it('ein einziges Kind: nicht schneller → Ersatzstrafe (2,1 km → 63 s)', () => {
+      pizza(['Anna', 'Ben', kid('Kim')], { laps: 2 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00', Kim: '14:00' });
+      app.round(R2, { Anna: '9:30', Ben: '9:50', Kim: '14:10' });
+      expect(app.standings().by.Kim.laps[1]).toMatchObject({ check: 'bad', penalty: 63 });
+      expect(app.standings().by.Kim.total).toBe(840 + 850 + 63);
+    });
+
+    it('ein einziger Erwachsener unter Kindern bekommt ebenfalls die Ersatzstrafe', () => {
+      pizza(['Anna', kid('Kim'), kid('Lia')], { laps: 2 });
+      app.round(R1, { Anna: '9:40', Kim: '14:00', Lia: '15:00' });
+      app.round(R2, { Anna: '9:40', Kim: '13:50', Lia: '14:50' });
+      expect(app.standings().by.Anna.laps[1]).toMatchObject({ check: 'bad', penalty: 63 });
+    });
+
+    it('auf ganze Sekunden gerundet: 2,19 km → 66 s, 400 m → 12 s', () => {
+      pizza(['Anna'], { laps: 2, distanceKm: 2.19 });
+      app.round(R1, { Anna: '9:40' });
+      app.round(R2, { Anna: '9:40' });
+      expect(app.standings().by.Anna.laps[1].penalty).toBe(66);
+      pizza(['Anna'], { laps: 2, distanceKm: 0.4 });
+      app.round(R1, { Anna: '2:00' });
+      app.round(R2, { Anna: '2:05' });
+      expect(app.standings().by.Anna.laps[1].penalty).toBe(12);
+    });
+
+    it('wer schneller wird, bekommt auch allein keine Strafe', () => {
+      pizza(['Anna'], { laps: 2 });
+      app.round(R1, { Anna: '9:40' });
+      app.round(R2, { Anna: '9:39' });
+      expect(app.standings().by.Anna).toMatchObject({ penalty: 0, total: 1159 });
+    });
+
+    it('ab zwei Gewerteten in der Gruppe gilt wieder: langsamste Zeit − eigene Zeit (die Langsamste selbst: 0)', () => {
+      pizza(['Anna', 'Ben'], { laps: 2 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00' });
+      app.round(R2, { Anna: '9:45', Ben: '10:05' });
+      expect(app.standings().by.Anna.laps[1].penalty).toBe(20);
+      expect(app.standings().by.Ben.laps[1].penalty).toBe(0);
+    });
+
+    it('läuft die einzige andere Person außer Wertung, gilt für die verbleibende die Ersatzstrafe', () => {
+      pizza(['Anna', 'Ben'], { laps: 3 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00' });
+      app.setDnf('Ben', true);
+      app.round(R2, { Anna: '9:30' });
+      app.setDnf('Ben', false); // Ben steigt wieder ein: außer Wertung
+      app.round(R3, { Anna: '9:35', Ben: '11:00' });
+      expect(app.standings().by.Anna.laps[2]).toMatchObject({ check: 'bad', penalty: 63 }); // nicht 660 − 575
+    });
+  });
+
+  describe('außer Wertung', () => {
+    beforeEach(() => {
+      pizza(['Anna', 'Ben', 'Cem'], { laps: 4 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00', Cem: '10:30' });
+      app.setDnf('Cem', true);
+      app.round(R2, { Anna: '9:30', Ben: '9:50' });
+      app.setDnf('Cem', false);
+      app.round(R3, { Anna: '9:20', Ben: '9:55', Cem: '10:40' });
+      app.round(R4, { Anna: '9:25', Ben: '9:40', Cem: '10:45' });
+    });
+
+    it('wer außer Wertung mitläuft, beeinflusst die Strafen der Gewerteten nicht', () => {
+      const S = app.standings();
+      expect(S.by.Ben.laps[2]).toMatchObject({ check: 'bad', penalty: 0 });   // Ben ist der langsamste Gewertete (595); in 2.1: 640 − 595 = 45
+      expect(S.by.Anna.laps[3]).toMatchObject({ check: 'bad', penalty: 15 }); // 580 (Ben) − 565; in 2.1: 645 − 565 = 80
+    });
+
+    it('Zeiten und „schneller / nicht schneller“ bleiben sichtbar, aber ohne Strafzeit, Gesamtzeit und Platz', () => {
+      const cem = app.standings().by.Cem;
+      expect(cem).toMatchObject({ status: 'aw', rank: null, total: null, penalty: 0, done: 3 });
+      expect(cem.laps.map(l => [l.state, l.sec ?? null, l.check ?? null, l.penalty ?? null])).toEqual([
+        ['final', 630, null, 0], ['pause', null, null, null], ['final', 640, 'bad', 0], ['final', 645, 'bad', 0]
+      ]);
+      expect(cem.laps[0].aw).toBeUndefined(); // Runde 1 lief Cem noch regulär
+      expect(cem.laps[2].aw).toBe(true);
+      expect(app.standings().order).toEqual(['Anna', 'Ben', 'Cem']);
+      expect(app.precision().by.Cem.eligible).toBe(false);
+    });
+  });
+
+  describe('spätere Statuswechsel ändern abgeschlossene Runden nicht', () => {
+    beforeEach(() => {
+      pizza(['Anna', 'Ben', 'Cem'], { laps: 4 });
+      app.round(R1, { Anna: '9:40', Ben: '10:00', Cem: '10:30' });
+      app.round(R2, { Anna: '9:30', Ben: '10:05', Cem: '10:20' }); // Ben nicht schneller: 620 (Cem) − 605 = 15
+    });
+
+    it('gibt jemand später auf, zählen seine früheren Runden weiter für die langsamste Zeit', () => {
+      expect(app.standings().by.Ben.laps[1].penalty).toBe(15);
+      app.setDnf('Cem', true);
+      app.round(R3, { Anna: '9:20', Ben: '9:50' });
+      expect(app.standings().by.Ben.laps[1].penalty).toBe(15);
+    });
+
+    it('läuft jemand später außer Wertung, bleiben die Strafen der Runden davor unverändert; ab dem Wiedereinstieg zählt die Person nicht mehr', () => {
+      app.setDnf('Cem', true);
+      app.round(R3, { Anna: '9:20', Ben: '9:50' });
+      app.setDnf('Cem', false);
+      app.round(R4, { Anna: '9:25', Ben: '9:40', Cem: '10:45' });
+      const S = app.standings();
+      expect(S.by.Ben.laps[1].penalty).toBe(15);  // Runde 2: Cem lief damals regulär
+      expect(S.by.Anna.laps[3].penalty).toBe(15); // Runde 4: 580 (Ben) − 565, Cems 645 zählen nicht
+    });
+  });
+
+  describe('fehlende Zeit in einer früheren Runde', () => {
+    it('die Runde wird als unvollständig gemeldet; die Präzisionswertung nimmt weiter die wirklich letzte Runde', () => {
+      pizza(['Anna', 'Ben', 'Cem']);
+      app.round(R1, { Anna: '9:40', Ben: '10:00', Cem: '10:30' });
+      app.round(R2, { Anna: '9:30', Ben: '10:05', Cem: '10:20' });
+      app.round(R3, { Anna: '9:20', Ben: '9:50', Cem: '10:25' });
+      expect(app.standings().gaps).toEqual([]);
+      app.setLapTime('Cem', 1, null);
+      const S = app.standings();
+      expect(S.gaps).toEqual([1]);                          // Runde 1 ist unvollständig – darauf weist die App hin
+      expect(S.by.Anna).toMatchObject({ total: 570 + 560 }); // wie in 2.1 zählt die Runde bis dahin für niemanden
+      expect(app.precision().by.Anna).toMatchObject({ first: 580, last: 560 }); // in 2.1 fälschlich Runde 2
+      app.setLapTime('Cem', 1, '10:30');
+      expect(app.standings().gaps).toEqual([]);
+      expect(app.standings().by.Anna.total).toBe(580 + 570 + 560);
+    });
+  });
+
+  describe('Laufrichtung', () => {
+    it('ist voreingestellt ausgeschaltet (alle laufen in dieselbe Richtung)', () => {
+      pizza(['Anna']);
+      expect(app.rennen.regeln.laufrichtung).toBe(false);
+    });
+  });
+});
 });

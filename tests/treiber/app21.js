@@ -27,19 +27,8 @@ import FakeTimers from '@sinonjs/fake-timers';
 export const APP_DIR = process.env.LAPS_APP21_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../app-2.1');
 export const STORAGE_KEY = 'pace-pizza-run-2026';
 
-// Fester Bezugszeitpunkt aller Tests: Samstag, 7.11.2026, 10:00:00 Uhr deutscher Zeit (09:00 UTC).
-export const T0 = Date.UTC(2026, 10, 7, 9, 0, 0);
-
-// '9:40' → 580000 · '1:02:30' → 3750000 · '9:40.9' → 580900 (Millisekunden)
-export function ms(text) {
-  if (typeof text === 'number') return text;
-  const parts = String(text).split(':').map(Number);
-  if (parts.some(Number.isNaN)) throw new Error('Ungültige Zeitangabe im Test: ' + text);
-  return Math.round(parts.reduce((acc, p) => acc * 60 + p, 0) * 1000);
-}
-
-// Zeitpunkt „so lange nach dem Bezugszeitpunkt“: t('9:40') = T0 + 9 min 40 s
-export const t = text => T0 + ms(text);
+export { T0, ms, t } from '../hilfen/zeit.js';
+import { T0, ms } from '../hilfen/zeit.js';
 
 const html = fs.readFileSync(path.join(APP_DIR, 'index.html'), 'utf8');
 const scripts = ['qrcode.js', 'print.js', 'app.js'].map(name => {
@@ -47,8 +36,71 @@ const scripts = ['qrcode.js', 'print.js', 'app.js'].map(name => {
   return new vm.Script(fs.readFileSync(filename, 'utf8'), { filename });
 });
 
-// Ergebnisse aus dem simulierten Browser in einfache Daten umwandeln (ohne Verweise in die App hinein)
-const plain = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+/*
+  Meldungen von 2.1 → neutrale Gründe. Die Tests vergleichen Gründe statt Texte, damit dieselben
+  Testfälle für die neue App gelten (dort liegen die Texte zentral). Jede Meldung von 2.1 steht hier
+  wörtlich; eine unbekannte Meldung lässt den Test scheitern.
+*/
+const N = '.+'; // Name der Person
+const GRUENDE = [
+  [/^Das Rennen läuft bereits\.$/, 'laeuft-bereits'],
+  [/^Die Runde läuft bereits\.$/, 'laeuft-bereits'],
+  [/^Alle Runden sind absolviert\.$/, 'beendet'],
+  [/^Das Rennen ist beendet\.$/, 'beendet'],
+  [/^Das Rennen ist bereits beendet\.$/, 'beendet'],
+  [/^Keine Teilnehmer angelegt\.$/, 'keine-teilnehmer'],
+  [/^Keine aktiven Teilnehmer\.$/, 'keine-aktiven'],
+  [/^Das Rennen wurde noch nicht gestartet\.$/, 'nicht-gestartet'],
+  [/^Das Rennen ist noch nicht gestartet\.$/, 'nicht-gestartet'],
+  [/^Keine Runde gestartet\.$/, 'nicht-gestartet'],
+  [/^Es gibt bereits Zieldurchfahrten\.$/, 'schon-erfassungen'],
+  [/^Es gibt bereits Zieleinläufe in dieser Runde\.$/, 'schon-erfassungen'],
+  [/^Unbekannte Teilnehmer-ID: .*$/, 'unbekannt'],
+  [/^Unbekannter Teilnehmer\.$/, 'unbekannt'],
+  [/^Keine laufende Runde – zuerst Runde starten\.$/, 'keine-runde'],
+  [new RegExp(`^${N} hat aufgegeben\\.$`), 'aufgegeben'],
+  [new RegExp(`^${N} ist bereits ausgeschieden\\.$`), 'ausgeschieden'],
+  [/^Ist bereits ausgeschieden\.$/, 'ausgeschieden'],
+  [new RegExp(`^${N} ist auf „Fertig“ gesetzt\\.$`), 'fertig'],
+  [new RegExp(`^${N} ist in dieser Runde bereits erfasst\\.$`), 'schon-erfasst'],
+  [/^Ungültige Zeit\.$/, 'ungueltige-zeit'],
+  [new RegExp(`^${N}: Zeitlimit [0-9:]+ überschritten – ausgeschieden\\.$`), 'limit-ueberschritten'],
+  [/^Nichts rückgängig zu machen\.$/, 'nichts-zurueckzunehmen'],
+  [/^Keine Zieldurchfahrt zum Zurücknehmen\.$/, 'nichts-zurueckzunehmen'],
+  [/^Dieser Zieleinlauf ist nicht in der aktuellen Runde\.$/, 'nicht-in-runde'],
+  [/^Diese Runde wurde noch nicht gestartet\.$/, 'runde-nicht-gestartet'],
+  [/^Teilnehmer war in dieser Runde nicht mehr im Rennen\.$/, 'nicht-mitgelaufen'],
+  [/^Teilnehmer ist in dieser Runde nicht mitgelaufen\.$/, 'nicht-mitgelaufen'],
+  [/^Ist bereits auf „Fertig“ gesetzt\.$/, 'schon-raus'],
+  [/^Hat bereits aufgegeben\.$/, 'schon-raus'],
+  [/^Hat bereits alle Runden beendet\.$/, 'im-ziel'],
+  [/^Ist bereits im Ziel\.$/, 'im-ziel'],
+  [new RegExp(`^${N} ist bereits im Ziel\\.$`), 'im-ziel'],
+  [/^Ist nicht auf „Fertig“ gesetzt\.$/, 'nicht-raus'],
+  [/^Hat nicht aufgegeben\.$/, 'nicht-raus'],
+  [/^Das geht nur in der Runde, in der „Fertig“ gesetzt wurde\.$/, 'zu-spaet'],
+  [/^Das lässt sich nicht mehr zurücknehmen\.$/, 'zu-spaet'],
+  [/^Es ist keine Runde mehr übrig\.$/, 'keine-runde-uebrig'],
+  [/^Nur die letzte gelaufene Runde kann gelöscht werden\.$/, 'nur-letzte-runde'],
+  [/^Bitte die Runden der Reihe nach eintragen\.$/, 'reihenfolge'],
+  [/^Nicht in diesem Modus\.$/, 'falsches-format'],
+  [/^Der Modus lässt sich erst nach „Event zurücksetzen“ ändern\.$/, 'schon-gestartet'],
+  [/^Unbekannter Modus\.$/, 'unbekanntes-format'],
+  [/^abgebrochen$/, 'abgebrochen']
+];
+export function grundVon(msg) {
+  const hit = GRUENDE.find(([re]) => re.test(msg));
+  return hit ? hit[1] : 'UNBEKANNTE MELDUNG VON 2.1: ' + msg;
+}
+
+// Ergebnisse aus dem simulierten Browser in einfache Daten umwandeln (ohne Verweise in die App hinein).
+// Fehlschläge werden zu { ok: false, grund } – der genaue Text von 2.1 steht in der Tabelle oben.
+const plain = v => {
+  if (v === undefined) return undefined;
+  const d = JSON.parse(JSON.stringify(v));
+  if (d && d.ok === false && typeof d.msg === 'string') return { ok: false, grund: grundVon(d.msg) };
+  return d;
+};
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 function lapView(lap) {
@@ -139,6 +191,27 @@ export function openApp({ storage = null, now = T0 } = {}) {
     limitFor: round => win.limitFor(inner.state, round - 1),
     // Last One Standing / Pace Race: Zielschluss prüfen wie die App alle 250 ms (true = Runde wurde jetzt geschlossen)
     closeRound: at => win.closeRoundIfDue(at),
+
+    /* ---------- Rohdaten, unabhängig vom inneren Aufbau der App ---------- */
+
+    // Runde n (1 = erste) der Runden-Formate: Start, Zeiten je Name in Millisekunden, Reihenfolge der Erfassung
+    roundData(n) {
+      const r = inner.state.race.rounds[n - 1];
+      if (!r) return undefined;
+      const out = { start: r.start, finishes: Object.fromEntries(Object.entries(r.finishes).map(([id, v]) => [app.name(id), v])), order: Array.from(r.order, app.name) };
+      if (r.limit !== undefined) out.limit = r.limit;
+      if (r.closed !== undefined) out.closed = r.closed;
+      return out;
+    },
+    roundCount: () => inner.state.race.rounds.length,
+    // Klassisches Rennen: Startzeitpunkt, Zwischenzeiten je Name (ms seit dem Start), Reihenfolge der Durchfahrten
+    raceStart: () => inner.state.race.start,
+    splits: () => Object.fromEntries(Object.entries(inner.state.race.splits || {}).map(([id, v]) => [app.name(id), Array.from(v)])),
+    crossingLog: () => Array.from(inner.state.race.log || [], app.name),
+    // Einstellung während des Rennens ändern (z. B. limitSec)
+    changeSettings(settings) { Object.assign(inner.state.settings, settings); return app; },
+    // Pace Up: Laufrichtung einer Person in Runde n ('cw' im Uhrzeigersinn, 'ccw' dagegen, null ohne Startnummer)
+    direction: (who, n) => win.direction(inner.findP(inner.state, app.id(who)), n - 1),
 
     // Eine ganze Runde: Start und Zieleinläufe. times: { Anna: '9:40', Ben: '10:02' } (Zeit seit Rundenstart).
     round(startAt, times = {}) {
