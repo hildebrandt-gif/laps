@@ -17,7 +17,7 @@ Privates Projekt, technisch getrennt von THISDAY.
 | `tests/` | Tests der Rennlogik: dieselben Testfälle für App 2.1 und die neue App, dazu die neuen Regeln (`tests/neu/`) |
 | `e2e/` | Browser-Tests der neuen App (iPad, Smartphone, Desktop, offline) |
 
-Vercel: Das Projekt „laps“ liefert `app-2.1/` aus, ein zweites Projekt die neue App (`vercel.json`).
+Vercel: Das Projekt „laps“ liefert `app-2.1/` aus, ein zweites Projekt mit Root Directory `app` die neue App (`app/vercel.json`). Im Repository-Stamm darf keine `vercel.json` liegen.
 
 ## Befehle
 
