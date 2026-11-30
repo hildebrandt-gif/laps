@@ -1,6 +1,6 @@
-# LAPS · Datengrundlage (Entscheidungen zur technischen Grundlage)
+# LAPS | Entscheidungen zur technischen Grundlage
 
-Stand: 30.11.2026 · von Michi entschieden. Gilt für den Neuaufbau ab Paket 1. Offene Punkte am Ende (Abgleich mit App 2.1) vor der Umsetzung klären.
+Stand: 30.11.2026 · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -37,7 +37,7 @@ Folgende Regeln gelten:
 * Automatisch vergebene Startnummern können beim Verschieben angepasst werden.
 * Fest zugewiesene Startnummern bleiben unverändert.
 * Bereits gedruckte Startnummern werden nur nach ausdrücklicher Bestätigung geändert.
-* QR-Codes erhalten eine eindeutige LAPS Kennzeichnung, beispielsweise `LAPS:016`.
+* QR-Codes erhalten eine eindeutige LAPS-Kennzeichnung: `LAPS016` (nur Buchstaben und Ziffern, ohne Doppelpunkt, weil Bluetooth-Scanner wie eine US-Tastatur tippen und Sonderzeichen auf deutschen Tastaturen falsch ankommen können).
 * Die Nummer muss einem Teilnehmer des aktuell ausgewählten Events und Laufs zugeordnet sein.
 
 Gedruckte Startnummern und QR-Armbänder sollen wiederverwendbar bleiben. Das Risiko einer falschen Zuordnung alter Startnummern muss bei der Bedienung berücksichtigt werden. Bei wiederverwendbaren QR-Codes kann die App nicht automatisch erkennen, für welches Event sie ursprünglich ausgegeben wurden.
@@ -69,7 +69,7 @@ Eine gemeinsame Teamwertung mit zusammengefassten Leistungen mehrerer Teilnehmer
 
 Kinder sind grundsätzlich reguläre Teilnehmer und erscheinen zusätzlich in einer Kinderwertung, sofern das Wettkampfformat eine Rangliste vorsieht.
 
-Bei Pace Up erhalten Kinder eigene Strafzeiten, beeinflussen durch ihre Zeiten jedoch nicht die Strafzeiten anderer Teilnehmer.
+Bei Pace Up erhalten Kinder eigene Strafzeiten, beeinflussen durch ihre Zeiten jedoch nicht die Strafzeiten anderer Teilnehmer. Die Strafe der Kinder misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit.
 
 Bei den übrigen V1-Formaten gelten für Kinder dieselben Wettkampfregeln wie für alle anderen Teilnehmer.
 
@@ -141,6 +141,7 @@ Folgende Status sollen berücksichtigt werden:
 | Aufgegeben (DNF) | Manuell | Keine Platzierung |
 | Nicht angetreten (DNS) | Manuell | Keine Platzierung |
 | Disqualifiziert (DSQ) | Manuell | Keine Platzierung |
+| Außer Wertung (a. W.) | Nur Pace Up: nach ausgesetzter Runde | Keine Platzierung, Zeiten sichtbar |
 
 Die Status gelten pro Lauf und müssen nachvollziehbar korrigierbar sein.
 
@@ -158,7 +159,7 @@ Der Status „Pausiert“ kennzeichnet eine vorübergehende Unterbrechung der Ak
 * Eine Pause darf keinen sportlichen Vorteil erzeugen.
 * Der Status wird nur bei Wettkampfformaten angeboten, bei denen er einen konkreten organisatorischen Mehrwert bietet, beispielsweise bei einem Spendenlauf oder einem Rennen mit fester Dauer.
 
-Bei Pace Up, Last One Standing und klassischen Distanzrennen ist keine individuelle Pausenfunktion vorgesehen. Reguläre Erholungspausen zwischen Runden ergeben sich aus dem jeweiligen Wettkampfablauf.
+Bei Last One Standing und klassischen Distanzrennen ist keine individuelle Pausenfunktion vorgesehen. Ausnahme Pace Up (wie in 2.1): Eine Person kann Runden aussetzen und wieder einsteigen; sie steht danach „außer Wertung“ (a. W.), ihre Zeiten bleiben sichtbar. Die Funktion liegt unauffällig im Menü der Person. Reguläre Erholungspausen zwischen Runden ergeben sich aus dem jeweiligen Wettkampfablauf.
 
 Der Status soll technisch berücksichtigt werden, aber nicht pauschal in jedem Wettkampfformat sichtbar sein. Die konkrete Bedienung wird erst umgesetzt, wenn sie im jeweiligen Arbeitspaket benötigt wird.
 
@@ -196,7 +197,7 @@ Alle nutzerseitigen Texte werden von Anfang an zentral verwaltet. Dazu gehören 
 
 Datumsformate, Zahlenformate und Einheiten sollen später sprachabhängig dargestellt werden können.
 
-Eigennamen von Formaten wie Pace Up bleiben unverändert.
+Eigennamen wie Pace Up bleiben unverändert.
 
 Die technische Grundlage wird jetzt geschaffen. Die englische Übersetzung selbst bleibt zunächst auf der Liste für später.
 
@@ -230,18 +231,17 @@ LAPS soll langfristig umfangreiche Sportveranstaltungen unterstützen können, o
 
 **Einfachheit als Standard. Flexibilität bei Bedarf.**
 
-## Abgleich mit App 2.1 (offen, vor der Umsetzung klären)
+## Abgleich mit App 2.1 (entschieden am 30.11.2026)
 
-Geprüft am 30.11.2026 im Code von App 2.1. Die Tests aus Paket 0 halten das Verhalten von 2.1 fest; die neue App weicht nur nach Michis Entscheidung ab.
-
-| Punkt | App 2.1 | Entscheidung oben | Stand |
-| --- | --- | --- | --- |
-| Kinder bei Pace Up | Kinder zählen bei der „langsamsten Zeit der Runde“ mit und erhöhen so die Strafen aller anderen. Eigene Kids-Wertung (Urkunden). | Kinder beeinflussen die Strafen anderer nicht und bekommen eigene Strafzeiten. | Offen: Woran bemisst sich die Strafe der Kinder? |
-| Pause bei Pace Up | Eine Person kann Runden aussetzen und wieder einsteigen; sie ist danach „außer Wertung“ (a. W.), ihre Zeiten bleiben sichtbar. | Keine individuelle Pause bei Pace Up und Last One Standing. | Offen: streichen (nur Aufgeben) oder wie 2.1 behalten? „Außer Wertung“ fehlt in der Statusliste. |
-| QR-Code-Inhalt | `PP07` (Startnummer), `PAP003` (interne ID), `PPSTART` (Startkarte). | `LAPS:016` | Offen: Bluetooth-Scanner tippen wie eine US-Tastatur; auf einem iPad mit deutscher Tastatur kann der Doppelpunkt falsch ankommen. Vorschlag `LAPS016` (nur Buchstaben ohne Y/Z und Ziffern). Alte `PP…`-Codes weiter lesen ist einfach. |
-| Gleicher Platz | Gleiche Gesamtzeit = gleicher Platz, danach wird übersprungen (1, 1, 3). | gleich | passt |
-| Zeitauflösung | Gewertet und angezeigt in ganzen Sekunden (abgerundet). | gleich, intern Millisekunden | passt |
-| Geschlecht | Kein Feld. Steckbrief bisher: „kein eigenes Geschlechtsfeld“. | Optionales Feld, eigene Wertung nur, wenn Angaben vorhanden. | Neu entschieden; Bedienung im Teilnehmer-Schritt noch festlegen (siehe design/AENDERUNGEN.md). |
+| Punkt | App 2.1 | Entscheidung |
+| --- | --- | --- |
+| Kinder bei Pace Up | Kinder zählen bei der langsamsten Zeit der Runde mit und erhöhen so die Strafen aller. | Getrennt: Kinder an der langsamsten Kinderzeit, Erwachsene an der langsamsten Erwachsenenzeit. Bewusste Abweichung. |
+| Aussetzen bei Pace Up | Runde aussetzen, wieder einsteigen, danach „außer Wertung“. | Bleibt wie in 2.1, unauffällig im Menü der Person. |
+| QR-Inhalt | `PP07` (Startnummer), `PAP003` (interne ID), `PPSTART`. | Neu `LAPS016`; die alten Codes werden weiter gelesen. |
+| Gleichstand | Gleiche Wertung = gleicher Platz (1, 1, 3). | Wie 2.1. |
+| Zeit | Wertung und Anzeige in ganzen Sekunden (abgerundet). | Wie 2.1, intern Millisekunden. |
+| Geschlecht | Kein Feld. | Optionales Feld; Spalte erscheint, sobald „Wertungsgruppen“ eingeschaltet ist (weiblich, männlich, divers, keine Angabe). |
+| Last One Standing | Wertung nach gelaufenen Runden und Ausscheidezeitpunkt. | Per Tests aus 2.1 festhalten und übernehmen. |
 
 ## Weiteres Vorgehen
 

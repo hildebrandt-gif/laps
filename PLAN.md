@@ -21,7 +21,7 @@ Ziel: Das Verhalten der bewährten App 2.1 wird durch automatisierte Tests festg
 
 **Fertig, wenn:** alle Tests mit einem Befehl grün laufen und alle vier Modi abdecken · `app-2.1/` unverändert ist · `docs/rennlogik-2.1.md` und der Technikvorschlag vorliegen · Michi eine kurze Zusammenfassung mit den offenen Fragen bekommen hat.
 
-**Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** In der neuen App gilt die „Nachfrage bei zu schnellen Runden“ laut Steckbrief (schneller als 2:30 min/km, aus der Rundenlänge berechnet, nur einmal pro Runde, Zeit vom ersten Antippen). 2.1 fragt beim Normalen (künftig Klassischen) Rennen bei erneuter Durchfahrt innerhalb von 2 Minuten nach. Die Tests halten das Verhalten von 2.1 fest; die neue Regel bekommt in Paket 1 eigene Tests.
+**Bekannte, gewollte Unterschiede zur neuen App (nicht in 2.1 ändern):** In der neuen App gilt die „Nachfrage bei zu schnellen Runden“ laut Steckbrief (schneller als 2:30 min/km, aus der Rundenlänge berechnet, nur einmal pro Runde, Zeit vom ersten Antippen). 2.1 fragt beim Normalen (künftig Klassischen) Rennen bei erneuter Durchfahrt innerhalb von 2 Minuten nach. Ebenso entschieden (siehe `docs/05`, „Abgleich mit App 2.1“): Kinder-Strafen bei Pace Up getrennt von den Erwachsenen (in 2.1 zählen Kinder bei der langsamsten Zeit mit), QR-Inhalt `LAPS016` statt `PP07` (alte Codes weiter lesen). Die Tests halten das Verhalten von 2.1 fest; die neuen Regeln bekommen in Paket 1 eigene Tests.
 
 ## Ausblick (Design-Check der ★-Screens erledigt, Änderungen in `design/AENDERUNGEN.md`)
 

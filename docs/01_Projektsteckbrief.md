@@ -1,8 +1,8 @@
 # LAPS by THISDAY – Projekt-Steckbrief
 
-Stand: 30.11.2026 · Revision 2.4 · Neuaufbau, Geräte, Design-Check, LAPS-Stil, Einstellungen getrennt, Datengrundlage, Formatnamen
+Stand: 30.11.2026 · Revision 2.5 · Formatnamen Pace Up und Klassisches Rennen, Abgleich mit App 2.1 entschieden · Technische Grundlage (Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte), Zeitplan
 
-Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung. Technische Entscheidungen und V1-Umfang bleiben bestehen.
+Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung und die Entscheidungen zur technischen Grundlage vom 30.11.2026 (Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`). Technische Entscheidungen und V1-Umfang bleiben bestehen.
 
 ## Kurzfassung
 
@@ -22,6 +22,7 @@ LAPS by THISDAY ist eine offline nutzbare Anwendung für **Zeitmessung und Wettk
 - **Kern:** läuft offline, Antippen, Startnummer eintippen oder QR-Scan, Urkunden und Startnummern zum Drucken.
 - **Ursprung:** Die App lief beim PACE & PIZZA RUN 2026 (7.11.2026) mit 16 Läufern.
 - **Geschäft:** Freemium als Web-App, später zusätzlich App Store. Langfristig unter dem Dach von THISDAY, technisch getrennt.
+- **Zeitplan:** kostenlose Beta im Januar 2027, erste Bezahlversion im Februar 2027.
 - **Inhaber:** Michi, kein Informatiker – jede Einrichtung wird Schritt für Schritt erklärt.
 
 ## Stand und Links
@@ -30,9 +31,9 @@ Es gibt eine funktionierende App (Version 2.1), einen klickbaren Prototyp der n�
 
 | Was | Stand | Link |
 | --- | --- | --- |
-| App Version 2.1 | Offline-Web-App fürs iPad (Vanilla JS, Speicherung im Browser, läuft ohne Netz). Modi: Pace & Pizza (neu: Pace Up), Normales Rennen (neu: Klassisches Rennen), Last One Standing, Pace Race. Urkunden als PDF (Pizzeria-Design), QR-Karten (8 pro A4), QR-Etiketten 30 × 20 mm, Bluetooth-Scanner, Töne, Sonnenmodus, Backup, CSV. Veröffentlicht über Netlify Drop. | [Test-Version](https://claude.ai/artifact/8frwYUQU9Sut5vtS93XnHA) |
+| App Version 2.1 | Offline-Web-App fürs iPad (Vanilla JS, Speicherung im Browser, läuft ohne Netz). Modi: Pace & Pizza (heute Pace Up), Normales Rennen (heute Klassisches Rennen), Last One Standing, Pace Race. Urkunden als PDF (Pizzeria-Design), QR-Karten (8 pro A4), QR-Etiketten 30 × 20 mm, Bluetooth-Scanner, Töne, Sonnenmodus, Backup, CSV. Veröffentlicht über Netlify Drop. | [Test-Version](https://claude.ai/artifact/8frwYUQU9Sut5vtS93XnHA) |
 | Prototyp | 65 Screens iPad und iPhone, klickbar; „Mini-Rennen“ echt interaktiv. Screens für Version 1 sind mit „V1“ markiert, der Kernablauf mit „V1 ★“. | [Design iPad & iPhone](https://claude.ai/artifact/Qiu7TyPdjP1HqiqpW9ePTV) |
-| Webseite | Startseite (Desktop + Smartphone) und optionale Anmeldung, Look wie die App, Name noch „Pace & Pizza“. | [Webseite](https://claude.ai/artifact/85QoBkVdkAoXCx6bd8k12p) |
+| Webseite | Startseite (Desktop + Smartphone) und optionale Anmeldung, Look wie die App, Name noch „Pace & Pizza“ (wird LAPS). | [Webseite](https://claude.ai/artifact/85QoBkVdkAoXCx6bd8k12p) |
 | Konzept | Alle Funktionen mit Stufe, Freemium, Fahrplan, Aufwand, Web-App vs. App Store. | [Konzept für die Bezahl-Version](https://claude.ai/artifact/4T1vpbSkP6MT6nkmFnt8q2) |
 
 **Design-Grundwerte:** dunkel #0B0B0C, Flächen #141416 / #1C1C20 / #26262B, Linien #222226, Text #F4F2ED, gedämpft #8D8C93, Akzent #FF5A2C, Erfolg #7ED3A2, Gold #F1C54E, Gefahr #FF4D5E. Schrift Barlow Condensed (Titel, Zahlen) und Inter (Text). iPad 1180 × 820, iPhone 390 × 844; die App passt sich zusätzlich an Desktop an. Sonnenmodus hell mit starkem Kontrast.
@@ -43,33 +44,37 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 
 | Thema | Entscheidung |
 | --- | --- |
-| Grundprinzip | Maximale Einfachheit bei optionaler Flexibilität. Der einfachste Fall funktioniert ohne Einstellungen; erweiterte Funktionen erscheinen nur, wenn sie relevant sind oder eingeschaltet wurden. Jede neue Funktion muss drei Fragen bestehen: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? LAPS darf im Hintergrund komplex sein, aber sich nie komplex anfühlen. |
-| Name und Positionierung | Arbeitstitel „LAPS by THISDAY“, Produktkategorie „Race Timing & Management“ (Zeitmessung und Wettkampfmanagement). Das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“); der PACE & PIZZA RUN bleibt der Name des Ursprungs-Events. Das bisherige „Normale Rennen“ heißt „Klassisches Rennen“. Claim-Vorschlag: „Race day for everyone.“ Markenprüfung und endgültiger Claim offen. |
+| Grundprinzip | Maximale Einfachheit bei optionaler Flexibilität. Der einfachste Fall funktioniert ohne Einstellungen; erweiterte Funktionen erscheinen nur, wenn sie relevant sind oder eingeschaltet wurden. Jede neue Funktion muss drei Fragen bestehen: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? LAPS darf im Hintergrund komplex sein, aber sich nie komplex anfühlen. Konkret: ohne Wertungsgruppen, Kinder oder Geschlechtsangaben keine entsprechende Auswahl oder Wertung; nur formatspezifisch relevante Einstellungen und Status; keine Pflicht-Stammliste; keine Einstellung für Entscheidungen, die LAPS sinnvoll selbst treffen kann. Ein Rennen unter Freunden braucht nur Namen und Rennregeln. Einfachheit als Standard, Flexibilität bei Bedarf. |
+| Name und Positionierung | Arbeitstitel „LAPS by THISDAY“, Produktkategorie „Race Timing & Management“ (Zeitmessung und Wettkampfmanagement). Das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“); der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Das „Normale Rennen“ heißt jetzt „Klassisches Rennen“. Claim-Vorschlag: „Race day for everyone.“ Markenprüfung und endgültiger Claim offen. |
 | Marke und Technik | Unter dem Dach von THISDAY, aber technisch getrennt: eigenes GitHub-Projekt, eigene Datenbank, eigene Konten. |
 | Plattform | Zuerst Web-App (offline nutzbar), später dieselbe App per Capacitor zusätzlich im App Store. |
 | Konten | Optional. Kostenlos und offline ohne Konto. Konto nur für Kauf, Sicherung und Online-Funktionen. Anmeldung per 6-stelligem E-Mail-Code, kein Passwort. Teilnehmer, vor allem Kinder, haben nie ein Konto. |
 | Zahlung | Paddle (tritt als Verkäufer auf, übernimmt Mehrwertsteuer und Rechnungen). Lemon Squeezy schließt im März 2027. |
 | Preise | Bisherige Annahme: Kostenlos 0 € · Event 9 € einmalig · Verein 39 € pro Jahr. V1 weiterhin mit einem Bezahl-Paket; endgültige Preise und Aufteilung offen. Konzept und Prototyp enthalten abweichende Annahmen. Neue langfristige Preishypothese (19 €/Event, 79 €/Club/Jahr, 149 €/Organisation/Jahr) nur nach Tests diskutieren; keine Freigabe zur Umsetzung. |
+| Zeitplan | Kostenlose Beta im Januar 2027, erste Bezahlversion im Februar 2027. Die technische Grundlage (Event und Lauf, Personen, zentrale Texte) darf diesen Plan nicht verzögern. |
 | Technischer Aufbau | Neuaufbau mit zukunftsfähiger Struktur statt Ausbau von App 2.1. Die Mess- und Wertungslogik aus 2.1 wird übernommen: erst Tests, die das Verhalten von 2.1 festhalten, dann neues Grundgerüst, dann Logik übertragen, bis dieselben Tests bestehen. App 2.1 bleibt als Referenz und Ausweich-App für Testrennen. Technikwahl schlägt Claude Code im Plan vor, Michi gibt frei. |
-| Geräte | Responsive: Die App passt sich an iPad, Smartphone und Desktop an. iPad ist das Hauptgerät der Rennleitung; fehlende Ansichten werden aus dem Design-System und den vorhandenen iPhone-Screens abgeleitet. |
-| Design-System | Alle Farben, Schriften, Abstände zentral; Farben nach Bedeutung benannt; Sonnenmodus und Vereinsfarbe als Themen. Keine festen Farbwerte im Code. Eigener LAPS-Stil: tiefes Schwarz, Orange als Akzent, je Format eine Kennfarbe, Barlow Condensed für Titel und Zahlen, Inter für Text, Startnummer als Motiv (siehe design/AENDERUNGEN.md). |
-| Einstellungen | Zwei Ebenen: App-Einstellungen nur über das Zahnrad in „Meine Events“ (Standards für neue Events, Scanner, Sonnenmodus, Konto, Abo). Event-Einstellungen in der Event-Leiste betreffen nur dieses Event (Format, Eventdaten, Logo & Farbe, Teilnehmer, Zieleingabe, Optionen inkl. Sonnenmodus, als Vorlage speichern, zurücksetzen, löschen; kein Duplizieren, dafür Vorlage plus „Aus Event übernehmen“). Vorlagen enthalten Format, Strecke und Optionen ohne Teilnehmer und erscheinen im Assistenten unter „Aus Vorlage starten“ (Version 1). |
+| Events und Läufe | Die Datenstruktur trennt von Anfang an Event (Name, Datum, Ort, Teilnehmerliste, eindeutige Startnummern) und Lauf (Format, Strecke, Regeln, Teilnehmer, Status, Zeitmessung, Ergebnisse, Siegerehrung). Eine Person kann später an mehreren Läufen eines Events teilnehmen und behält ihre Startnummer. In Version 1 genau ein Lauf pro Event; der Nutzer merkt von der zusätzlichen Ebene nichts. „+ Lauf“, Verwaltung mehrerer Läufe und laufübergreifende Spendenabrechnung, Einladung und Vorlagen kommen später. |
+| Personen und Teilnahme | Dauerhaft gespeicherte Personen sind technisch getrennt von ihrer Teilnahme. Wettkampfrelevante Angaben (Startnummer, Geschlecht, Kind, Wertungsgruppe; formatspezifisch z. B. die Prognose im Schätzlauf) werden pro Teilnahme gespeichert, damit alte Ergebnisse und Urkunden unverändert bleiben. Stammdaten dienen nur als Vorschlag. Eine Stammliste ist nicht verpflichtend; Teilnehmer lassen sich direkt im Event anlegen. Löschen und Anonymisieren wird berücksichtigt; die rechtlichen Anforderungen klärt die Kanzlei. |
+| Teilnehmerdaten | Vorname (Pflicht), Nachname, Startnummer (automatisch, von Hand änderbar), Geschlecht, Kind, Wertungsgruppe (höchstens eine). Alles außer dem Vornamen ist optional; Geschlecht, Kind und Wertungsgruppe sind voneinander unabhängig. Optionale Angaben dürfen die schnelle Eingabe von Namen nicht bremsen. In Version 1 keine E-Mail-Adressen, Telefonnummern, Geburtsdaten, Adressen oder freien Notizen. Kontaktdaten erst mit einer späteren Online-Anmeldung (Liste „später“). |
+| Einstellungen | Zwei Ebenen: App-Einstellungen nur über das Zahnrad in „Meine Events“ (Standards für neue Events, Scanner, Sonnenmodus, Konto, Abo). Event-Einstellungen in der Event-Leiste betreffen nur dieses Event (Format, Eventdaten, Logo & Farbe, Teilnehmer, Zieleingabe, Optionen inkl. Sonnenmodus, als Vorlage speichern, zurücksetzen, löschen; kein Duplizieren, dafür Vorlage plus „Aus Event übernehmen“). Vorlagen enthalten Format, Strecke und Optionen ohne Teilnehmer und erscheinen im Assistenten unter „Aus Vorlage starten“ (Version 1). Technisch gehören Format, Strecke und Regeln zum Lauf; in Version 1 erscheinen sie trotzdem in den Event-Einstellungen, weil jedes Event genau einen Lauf hat. |
 | Logo und Farbe pro Event | In den Event-Einstellungen: Logo hochladen und eine von 6 Eventfarben wählen (Standard: LAPS-Orange, kein Logo). Gilt für Startnummern, Urkunden, Einladung und Siegerehrung; Race Control bleibt in LAPS-Farben. Ein Vereinsprofil für alle Events kommt später. Version 1. |
 | Einladung teilen | Nach dem Anlegen und in den Event-Einstellungen: ein Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü (WhatsApp & Co.). Ohne QR-Code. Version 1. |
 | Strecke | Rundenlänge wird abgefragt. Keine GPX-Strecke. |
-| Datengrundlage | Entschieden am 30.11.2026, Details in `docs/05_Entscheidungen_technische_Grundlage.md`: Event und Lauf getrennt (V1: ein Lauf pro Event, unsichtbar); Personen getrennt von ihrer Teilnahme, wettkampfrelevante Angaben pro Teilnahme gespeichert; Startnummern pro Event, QR-Codes mit LAPS-Kennung; Teilnehmerfelder Vorname (Pflicht), Nachname, Startnummer, Geschlecht, Kind, eine Wertungsgruppe; keine Kontaktdaten in V1; Status pro Lauf (bereit, im Rennen, pausiert, im Ziel, ausgeschieden, DNF, DNS, DSQ); gleicher Platz bei Gleichstand (1, 1, 3), Wertung in ganzen Sekunden; alle Texte zentral für spätere Übersetzung. Offene Abgleiche mit App 2.1 stehen am Ende der Datei. |
-| Zeitplan | Kostenlose Beta im Januar 2027, erste Bezahlversion im Februar 2027. |
 | Startnummer eintippen | Ziffernblock in Race Control und am iPhone. Die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf: Nummer schon eintippen, wenn der Läufer kommt, an der Linie bestätigen. Kostenlos. |
 | Nachfrage bei zu schnellen Runden | „Wirklich im Ziel?“ wenn schneller als 2:30 min/km (aus der Rundenlänge berechnet: 2,19 km → 5:28). Nur einmal pro Runde, danach werden frühe Einläufe direkt erfasst. In allen Modi standardmäßig an, abschaltbar. Es zählt der Moment der Erfassung (Antippen der Person, Scan oder grüner Knopf bei der Nummerneingabe), nicht das spätere „Ja“ auf die Nachfrage. Unmöglich frühe QR-Scans werden immer gesperrt. |
-| Pace Up | Option „vorläufiger Platz“ während der Runde (grau, „Strafen folgen“). Endgültig erst nach Rundenende, weil die Strafe von der langsamsten Zeit abhängt. |
-| Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. |
-| Teilnehmerliste | Reihenfolge per Griff verschiebbar, Startnummern passen sich an. Sind Startnummern schon gedruckt, fragt die App vorher. Hinzufügen einzeln, per Namensliste, Excel-/CSV-Datei, Stammliste oder „Aus Event übernehmen“ (Teilnehmer eines früheren Events 1 : 1 mit Startnummern, Wertungsgruppen und „Kind“; Excel/CSV, Stammliste und Übernahme ab Version 1, nicht in der Beta). |
+| Pace Up | Option „vorläufiger Platz“ während der Runde (grau, „Strafen folgen“). Endgültig erst nach Rundenende, weil die Strafe von der langsamsten Zeit abhängt. Kinder bekommen eigene Strafzeiten: Ihre Strafe misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit; Kinder beeinflussen die Strafen der anderen nicht (bewusste Abweichung von 2.1, entschieden am 30.11.2026). Ausnahme Pace Up (wie in 2.1): Eine Person kann Runden aussetzen und wieder einsteigen; sie steht danach „außer Wertung“ (a. W.), ihre Zeiten bleiben sichtbar. Die Funktion liegt unauffällig im Menü der Person. |
+| Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. Die Prognose gehört zur Laufteilnahme. |
+| Spendenlauf | Mehrere Sponsoren pro Teilnehmer, je Sponsor: Name (optional), Betrag pro Runde oder Festbetrag, optionaler Höchstbetrag. Keine Adressen oder Kontaktdaten der Sponsoren. Die Spendenabrechnung pro Kind bleibt Kern des Formats. |
+| Teilnehmerliste | Reihenfolge per Griff verschiebbar. Automatisch vergebene Startnummern passen sich an, fest zugewiesene bleiben unverändert, bereits gedruckte werden nur nach ausdrücklicher Bestätigung geändert. Hinzufügen einzeln, per Namensliste, Excel-/CSV-Datei, Stammliste oder „Aus Event übernehmen“ (Teilnehmer eines früheren Events 1 : 1 mit Startnummern, Wertungsgruppen und „Kind“; Excel/CSV, Stammliste und Übernahme ab Version 1, nicht in der Beta). |
 | Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur Fragen und Optionen des gewählten Formats, mit Vorschlagswerten und Live-Zusammenfassung. Countdown, Töne, Nachfrage und Check-in sind Standards in den App-Einstellungen und im Screen über den Knopf „Optionen“ pro Event änderbar. „Wettkampfformat“ statt „Spiel“. |
-| Wertungsgruppen | Pro Event an- und ausschaltbar. Vorerst höchstens eine Gruppe pro Person (frei definierbar, z. B. Jugend, Altersklasse, Schulklasse), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Der Knopf „Kind“ (Kids-Wertung) bleibt zusätzlich. Geschlecht ist ein eigenes, optionales Feld (unabhängig von Kind und Gruppe); eine Geschlechterwertung erscheint nur, wenn Angaben vorhanden sind. Version 1, nicht in der Beta. |
+| Wertungsgruppen | Pro Event an- und ausschaltbar, vom Veranstalter frei benannt. Höchstens eine Gruppe pro Person (z. B. Altersklasse, Schulklasse), jede mit eigener Wertung. Auswahl im Leaderboard per Dropdown, „Gesamt“ zeigt alle regulär gewerteten Teilnehmer. „Kind“ (Kids-Wertung) und Geschlecht kommen unabhängig davon dazu; jede Wertung erscheint nur, wenn es Angaben dafür gibt. Kinder sind reguläre Teilnehmer und erscheinen zusätzlich in der Kids-Wertung, wenn das Format eine Rangliste hat. Teamwertung (zusammengefasste Leistungen) später. Version 1, nicht in der Beta. Am 30.11.2026 geändert: Statt „kein eigenes Geschlechtsfeld“ gibt es jetzt ein optionales Geschlecht. Geschlecht im Teilnehmer-Schritt als Spalte, sobald „Wertungsgruppen“ eingeschaltet ist (weiblich, männlich, divers, keine Angabe); im Leaderboard erscheinen „Damen“, „Herren“ bzw. „Divers“ nur, wenn es Angaben gibt. |
+| Teilnehmerstatus | Bereit, Im Rennen und Im Ziel automatisch; Ausgeschieden durch die Formatregeln (Platz gemäß Format); Aufgegeben (DNF), Nicht angetreten (DNS) und Disqualifiziert (DSQ) von Hand und ohne Platz – sie bleiben in der vollständigen Ergebnisübersicht und im Export sichtbar, aber nicht in der Siegerehrung. Der DSQ-Grund ist nur für die Rennleitung sichtbar. Status gelten pro Lauf und sind nachvollziehbar korrigierbar. „Pausiert“ (einzelner Teilnehmer, Zeit läuft weiter, kein Vorteil) nur in Formaten mit echtem Nutzen wie Spendenlauf oder fester Dauer, nicht bei Pace Up (dort gilt „außer Wertung“ wie in 2.1), Last One Standing und Distanzrennen; technisch vorgesehen, Bedienung erst im passenden Arbeitspaket. Die Pause eines einzelnen Teilnehmers wird nie mit der Rennpause der Rennleitung verwechselt. |
+| Gleichstand und Zeitgenauigkeit | Gleicher Wert, gleicher Platz; der nächste Platz wird übersprungen (1, 1, 3). Zeitstempel intern in Millisekunden, das ist nicht die Messgenauigkeit. Anzeige und Wertung standardmäßig auf ganze Sekunden, immer in derselben Genauigkeit. Je Format: Klassisches Rennen gleiche Zeit; feste Dauer zuerst Runden, dann früherer Abschluss der letzten gültigen Runde; Schätzlauf gleiche Abweichung von der Prognose; Pace Up gleiche Wertungszeit inklusive Strafen; Last One Standing wie in 2.1. Keine Einstellung für Gleichstandsverfahren. |
+| Texte und Sprache | Alle Texte zentral an einer Stelle, auch Fehlermeldungen, Urkunden, Startnummern, Einladung und Hinweise. Datums-, Zahlen- und Einheitenformat später sprachabhängig darstellbar. Eigennamen wie Pace Up bleiben. Die englische Übersetzung selbst kommt später. |
 | Check-in | Option „Check-in vor dem Start“: jeder einmal antippen, Nummer oder QR. Wer fehlt, gilt als nicht angetreten und blockiert keine Runde. Version 1, nicht in der Beta; dort Knopf „nicht angetreten“. |
 | Freischaltung | Beta ohne Bezahlschranke und ohne „PRO“-Hinweise. Eine zentrale Freischalt-Liste legt später fest, was kostenpflichtig ist; Entscheidung über Preise und Umfang nach der Beta. |
 | Urkunden und Startnummern | Designs als austauschbare Vorlagen, beim Drucken wählbar. Die aktuellen Designs sind nicht final. |
-| Startnummern | A5 quer (2 pro A4), A6 für Kinder, A4. QR-Code 5 × 5 cm, hohe Fehlerkorrektur, mattes Papier. |
+| Startnummern | Grundsätzlich pro Event vergeben; perspektivisch kann eine feste Nummer aus der Stammliste übernommen werden. A5 quer (2 pro A4), A6 für Kinder, A4. QR-Code 5 × 5 cm, hohe Fehlerkorrektur, mattes Papier. Der QR-Code enthält eine LAPS-Kennung und die Nummer (z. B. `LAPS016` (nur Buchstaben und Ziffern, ohne Doppelpunkt, weil Bluetooth-Scanner wie eine US-Tastatur tippen und Sonderzeichen auf deutschen Tastaturen falsch ankommen können)), damit gedruckte Startnummern und QR-Armbänder wiederverwendbar bleiben; die Nummer muss im gewählten Event und Lauf vergeben sein. Die App kann nicht erkennen, für welches Event ein wiederverwendeter Code ursprünglich gedruckt wurde – das Risiko falscher Zuordnung wird in der Bedienung berücksichtigt. Die Codes aus App 2.1 (`PP07`, `PAP003`, `PPSTART`) werden weiter gelesen. |
 | Weitere Geräte | Helfer-Handys statt mehrerer Bluetooth-Scanner (später, Verein). |
 | Bewusst nicht | Handicap-Lauf, Verfolgungsrennen, reine Zufallsspiele, Pflicht-Konten, Online-Anmeldung mit Bezahlung, Profi-Chip-Zeitmessung. |
 | In der Hinterhand | Zeitmessung für jede Sportart (Schwimmen, Ski, MTB) – erst nach den Tests entscheiden. |
@@ -82,17 +87,18 @@ Version 1 übernimmt die bewährte Rennlogik aus App 2.1 in eine neu aufgebaute 
 | Bereich | In Version 1 | Später |
 | --- | --- | --- |
 | Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Events und Läufe | Ein Lauf pro Event; Datenstruktur Event/Lauf und Person/Teilnahme im Hintergrund | „+ Lauf“, mehrere Läufe pro Event, Serienwertung |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Erster Start mit Mini-Rennen, Assistent in 4 Schritten, Rennen bereit mit Check-in, Countdown, Pause zwischen Runden, Siegerehrung | – |
-| Wertung | Gesamtwertung, Sonderwertungen der Formate, Wertungsgruppen | – |
+| Wertung | Gesamtwertung, Sonderwertungen der Formate, Wertungsgruppen, Kids-Wertung, Geschlecht (optional), Teilnehmerstatus | Teamwertung |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
 | Konto und Zahlung | Anmeldung per E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes für Testgruppen | Event-Pass und Abo-Varianten nach Testergebnis |
-| Online | Sicherung | Live-Link für Zuschauer, Serienwertung |
-| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event (Startnummern, Urkunden, Einladung, Siegerehrung) | Vereinsprofil |
+| Online | Sicherung | Live-Link für Zuschauer, Serienwertung, Online-Anmeldung per Einladungslink |
+| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event (Startnummern, Urkunden, Einladung, Siegerehrung); alle Texte zentral | Vereinsprofil, Englisch |
 
 Im Prototyp sind 38 Screens als „V1“ markiert, 20 davon als Kernablauf „V1 ★“. Elemente für später auf V1-Screens (Live-Link, Helfer, Offline-Punkt, weitere Spiele) werden in der V1-Fassung ausgeblendet.
 
-**Aufwand:** etwa 2–4 Wochen programmieren, 6–8 Wochen bis zum Verkaufsstart, weil Rechtstexte, Zahlungsanbieter und Tests bei echten Läufen parallel laufen.
+**Aufwand:** etwa 2–4 Wochen programmieren, 6–8 Wochen bis zum Verkaufsstart, weil Rechtstexte, Zahlungsanbieter und Tests bei echten Läufen parallel laufen. Ziel: Beta im Januar 2027, Bezahlversion im Februar 2027.
 
 ## Technik und Einrichtung
 
@@ -129,6 +135,7 @@ Im Claude-Projekt wird geplant, in Claude Code gebaut; für alles, was gebaut wi
 - CLAUDE.md mit Regeln und Entscheidungen (aus diesem Steckbrief)
 - die Design-Dateien des Prototyps (HTML mit genauen Farben, Größen, Texten) und die Liste der V1-Screens
 - das Konzept als Textdatei
+- die Entscheidungen zur technischen Grundlage (`05_LAPS_Entscheidungen_technische_Grundlage.md`)
 - PLAN.md mit Arbeitspaketen in Reihenfolge, jedes mit „fertig, wenn …“
 
 **Bauen in Paketen mit Prüfpunkten:** 0. App 2.1 als Referenz ins Repository und auf Vercel, Tests auf ihre Rennlogik → 1. Neues Grundgerüst mit Design-System (responsive), Rennlogik übertragen → 2. Spiele und Druck → 3. Konto und Zahlung → 4. Webseite. Nach jedem Paket testet Michi auf dem iPad.
@@ -146,14 +153,16 @@ Im Claude-Projekt wird geplant, in Claude Code gebaut; für alles, was gebaut wi
 Als Nächstes steht der Design-Check der V1-Screens an; alles mit Wartezeit läuft parallel.
 
 - [x] Design-Check der 20 Screens „V1 ★“ (26.11.2026), eingearbeitet; Änderungsliste in `design/AENDERUNGEN.md`
+- [x] Entscheidungen zur technischen Grundlage (30.11.2026): Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte
 - [ ] Design-Check der übrigen V1-Screens (Schätzlauf, Spendenlauf, Konto, Druck)
 - [ ] Prototyp von 2–3 Leuten aus dem Lauftreff auf dem iPad testen lassen, vor allem das Mini-Rennen
 - [ ] Preise mit Testgruppen prüfen und Konzept, Upgrade-Screen, Einstellungen und Webseite angleichen
 - [ ] Prototyp-Texte auf Wettkampfformate, Zeitmessung und Wettkampfmanagement umstellen; bestehendes Design beibehalten
-- [ ] Abweichungen zwischen PDF, Konzept und Steckbrief klären (Teilnehmerlimits, Zahlungsweg, Pace-&-Pizza-Strafregel, Umfang des Bezahl-Pakets)
+- [ ] Abweichungen zwischen PDF, Konzept und Steckbrief klären (Teilnehmerlimits, Zahlungsweg, Pace-Up-Strafregel, Umfang des Bezahl-Pakets)
+- [x] Abgleich mit App 2.1 entschieden (30.11.2026): Kinder-Strafen bei Pace Up getrennt, „außer Wertung“ bei Pace Up bleibt, QR-Inhalt `LAPS016`; Gleichstand (1, 1, 3) und ganze Sekunden wie in 2.1. Last One Standing: Logik aus 2.1 per Tests festhalten
 - [ ] Belastbarkeit der Zeitmessung unter realistischen Zielankünften, Scanfehlern, Offline-Betrieb und App-Neustart testen
 - [ ] Markenprüfung „LAPS“ (DPMA, EUIPO), Domain und App-Store-Name prüfen
-- [ ] Kanzlei für Impressum, Datenschutz, AGB, Widerrufsbelehrung und Kinderdaten anfragen
+- [ ] Kanzlei für Impressum, Datenschutz, AGB, Widerrufsbelehrung und Kinderdaten anfragen; dazu Löschen und Anonymisieren, Geschlecht als Angabe und Sponsorennamen beim Spendenlauf
 - [ ] Verkäuferkonto bei Paddle anlegen und Gebühren auf der Paddle-Seite prüfen
 - [ ] GitHub-Repository, Supabase-Projekt und Vercel-Projekt anlegen (mit Anleitung)
 - [ ] Testgruppen anfragen: Running Wörishofen, eine Schule, ein Verein; insgesamt 3 bis 5 unabhängige Gruppen anstreben, Selbstbedienung und Zahlungsbereitschaft dokumentieren

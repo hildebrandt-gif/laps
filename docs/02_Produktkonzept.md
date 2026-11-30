@@ -1,6 +1,6 @@
 # LAPS by THISDAY · Produktkonzept und Geschäftsmodell
 
-Stand: 30.11.2026 · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
+Stand: 30.11.2026 · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
@@ -16,6 +16,7 @@ LAPS ist eine Anwendung für **Zeitmessung und Wettkampfmanagement (Race Timing 
 - **Freemium:** kostenlos ausprobieren, bezahlen für alle Modi, eigenes Branding, Live-Link und Vereinsfunktionen.
 - **Bezahl-Gründe:** eigenständige Zeitmessung und Organisation, weniger manueller Aufwand sowie besondere Wettkampfformate; Spendenlauf und Abrechnung sind eine besonders interessante, noch zu validierende Zahlungshypothese.
 - **Erst testen, dann bauen:** 3 bis 5 Gruppen nutzen das heutige Paket, bevor Bezahlfunktionen entstehen.
+- **Zeitplan:** kostenlose Beta im Januar 2027, erste Bezahlversion im Februar 2027.
 
 ## Zielgruppen und Bezahl-Gründe
 
@@ -33,7 +34,7 @@ Am ehesten zahlen Gruppen, die Sportwettkämpfe veranstalten und dabei keine Tec
 
 Die Grundlage für ein Bezahlprodukt steht schon und hat ein echtes Rennen mit 16 Läufern überstanden.
 
-- **Vier Wettkampfformate:** Pace & Pizza (neu: Pace Up), Normales Rennen (neu: Klassisches Rennen), Last One Standing (Auto-Start im Takt), Pace Race (schrumpfendes Limit)
+- **Vier Wettkampfformate:** Pace & Pizza (heute Pace Up), Normales Rennen (heute Klassisches Rennen), Last One Standing (Auto-Start im Takt), Pace Race (schrumpfendes Limit)
 - **Zieleingabe:** Antippen, Ziel-Leiste im Leaderboard, Bluetooth-QR-Scanner, Korrektur, Aufgeben, Schutz vor Doppelerfassung
 - **Wertung live:** Leaderboard, Präzisionswertung, Kids-Wertung
 - **Töne:** Countdown, Schiffshorn, Kasse, Trompete, Glocke, Tarantella
@@ -51,13 +52,13 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | Eigenes Branding | Eventname, Logo und Eventfarbe pro Event (Event-Einstellungen) auf Startnummern, Urkunden, Einladung und Siegerehrung statt fest „PACE & PIZZA“; Race Control bleibt in LAPS-Farben. Vereinsprofil für alle Events später | Pro |
 | Event-Archiv | Mehrere Events speichern, später öffnen; „Als Vorlage speichern“ (Format, Strecke, Optionen ohne Teilnehmer) und im Assistenten „Aus Vorlage starten“. Kein „Event duplizieren“ | Pro |
 | Datensicherheit | Backup-Erinnerung nach dem Rennen, ausführlicher Rückgängig-Verlauf | Kostenlos |
-| Wertungsgruppen zusätzlich zu „Kind“ | Pro Event an- und ausschaltbar; vorerst eine Gruppe pro Person (Altersklasse, Schulklasse, Damen/Herren), jede mit eigener Wertung; Auswahl im Leaderboard, Gesamtwertung immer mit allen. Mehrere Gruppen pro Person später, falls gewünscht | V1 |
+| Wertungsgruppen zusätzlich zu „Kind“ und Geschlecht | Pro Event an- und ausschaltbar, vom Veranstalter frei benannt; höchstens eine Gruppe pro Person (Altersklasse, Schulklasse), jede mit eigener Wertung; Auswahl im Leaderboard per Dropdown, Gesamtwertung immer mit allen regulär gewerteten. Geschlecht ist eine optionale, unabhängige Angabe; Kids-, Geschlechter- und Gruppenwertung erscheinen nur, wenn es Angaben dafür gibt. Mehrere Gruppen pro Person später, falls gewünscht | V1 |
 | Teilnehmer-Import | Aus Excel, CSV oder Forms; feste Liste für wiederkehrende Gruppen; „Aus Event übernehmen“ (Teilnehmer eines früheren Events 1 : 1 mit Startnummern, Wertungsgruppen und „Kind“) | Pro |
 | QR-Scan mit der iPad-Kamera | Kein Bluetooth-Scanner nötig | Pro |
 | Startnummer eintippen | Großer Ziffernblock in Race Control: Nummer tippen, die App zeigt „16 · Michi“ zur Kontrolle, Vertipper mit Rückgängig korrigieren; die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf, damit man die Nummer schon eintippen kann, wenn der Läufer kommt, und an der Linie bestätigt. Auch am iPhone. Für alle, die Namen nicht kennen, ohne Scanner und QR-Karten | Kostenlos |
 | Vorläufiger Platz bei Pace Up | Option: Schon während der Runde wird nach jedem Scan ein vorläufiger Platz angezeigt, grau und mit Hinweis „Strafen folgen“. Endgültig wird er erst, wenn die Runde abgeschlossen ist, weil die Strafe von der langsamsten Zeit der Runde abhängt | Kostenlos |
 | Nachfrage bei zu schnellen Runden | „Wirklich im Ziel?“, wenn eine Runde schneller wäre als 2:30 min/km – die Grenze wird aus der Rundenlänge berechnet (2,19 km → 5:28, 400 m → 1:00). Nur einmal pro Runde: Nach „Ja“ werden weitere frühe Einläufe dieser Runde direkt erfasst. Gezählt wird immer der Moment der Erfassung (Antippen, Scan oder grüner Knopf bei der Nummerneingabe), nicht das spätere „Ja“ auf die Nachfrage. Standardmäßig in allen Modi an; in „Strecke & Regeln“ abschaltbar. Unmöglich frühe QR-Scans werden immer gesperrt | Kostenlos |
-| Englisch | Zweite Sprache für einen größeren Markt. Alle Texte werden von Anfang an zentral verwaltet; die Übersetzung selbst kommt später | Kostenlos |
+| Englisch | Zweite Sprache für einen größeren Markt. Alle Texte liegen ab Version 1 zentral an einer Stelle; die Übersetzung selbst kommt später | Kostenlos |
 | Rechtliches | Impressum, Datenschutzhinweis, Hinweis zu Kinderdaten – von Fachleuten prüfen lassen | – |
 
 ## Neue Funktionen
@@ -66,21 +67,21 @@ Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren 
 
 | Funktion | So funktioniert es | Stufe |
 | --- | --- | --- |
-| Spendenlauf | Kinder laufen Runden, Sponsoren zahlen pro Runde; die App zählt mit und erstellt eine Abrechnung pro Kind und eine Dankes-Urkunde | Verein/Schule |
+| Spendenlauf | Kinder laufen Runden; pro Kind mehrere Sponsoren, je Sponsor Betrag pro Runde oder Festbetrag und optional ein Höchstbetrag (Sponsorname optional, keine Adressen oder Kontaktdaten). Die App zählt mit und erstellt eine Abrechnung pro Kind und eine Dankes-Urkunde | Verein/Schule |
 | In der Hinterhand: Zeitmessung für jede Sportart | „Klassisches Rennen“ wird zu „Zeitmessung“ mit drei Fragen: Start (gemeinsam, einzeln mit Startabstand, in Wellen) · Wertung (schnellste Zeit für X Runden/Bahnen, meiste Runden/Bahnen in fester Zeit, nur eine Zeit Start–Ziel) · Zähleinheit (Runden, Bahnen, Durchgänge). Strecke optional, ohne Strecke keine Pace. Mehrere Durchgänge mit Summe oder Bestzeit (Ski, MTB-Abfahrt). Schwimmen mit einer Kachel pro Bahn zum Antippen bei jeder Wende. Zeiten auf Zehntel – für Vereinsrennen, kein Ersatz für Lichtschranken. Einzelstart mit Start und Ziel an verschiedenen Orten nutzt ein Helfer-Handy am Start. Positionierung: Zeitmessung und Wettkampfmanagement bilden gemeinsam den Kern, besondere Wettkampfformate bleiben das Aushängeschild. Eine kostenlose allgemeine Zeitmessung könnte später als Türöffner für Vereine aller Sportarten dienen (Preismodell offen) | noch nicht eingeplant – erst nach den Tests entscheiden |
 | Team-Staffel | Teams laufen abwechselnd Runden innerhalb einer Gesamtzeit, jede Runde muss in Zeit X geschafft sein; Wertung pro Team | Pro |
 | Schätzlauf (Prognoselauf) | Alle geben vorher ihre Zielzeit ab und laufen ohne Uhr; während des Laufs ist die Zeit auf dem iPad verdeckt. Bei der Auflösung gewinnt, wer am nächsten an der eigenen Prognose liegt – auch Langsame und Kinder haben echte Chancen. Zwei Varianten: eigene Prognose pro Person (Standard, wird im Teilnehmer-Schritt eingetragen) oder gleiche Zielzeit für alle („Punktlandung“, z. B. für Schulklassen); gewertet wird immer der Abstand zur Zielzeit | Pro |
 | Ausscheidungsrennen („Letzter fliegt raus“) | Wer am Ende einer Runde als Letzter ankommt, scheidet aus; kein Zeitlimit, nur die Reihenfolge. Optional eine Schonrunde zum Einlaufen. Sehr spannend für Zuschauer, eher für fitte Gruppen | Pro |
 | Zusatz-Optionen für bestehende Modi | Sprinterkönig: Sonderpreis und Urkunde für die schnellste Einzelrunde, in jedem Modus. Strafrunde mit Station: z. B. Wurfstation, daneben = eine Strafrunde (für Kinder). Feste Zeit statt fester Rundenzahl: „meiste Runden in 30 Minuten“ – beim Klassischen Rennen und bei der Team-Staffel | Kostenlos (Sprinterkönig), sonst Pro |
 | Zeitlimit mit Auto-Start für alle Rundenmodi | Optional auch bei Pace Up und Klassischem Rennen: Start alle X Minuten, festes oder schrumpfendes Limit, wer zu langsam ist, scheidet automatisch aus | Pro |
-| Serien- und Saisonwertung | Punkte über mehrere Termine, z. B. für einen monatlichen Lauftreff | Verein/Schule |
+| Serien- und Saisonwertung | Punkte über mehrere Termine, z. B. für einen monatlichen Lauftreff. Grundlage ist die Trennung von Person und Teilnahme ab Version 1 | Verein/Schule |
 | Zuschauer-Ansicht und Ansagen | Großes Leaderboard für Fernseher oder Beamer (AirPlay); Sprachansagen wie „Noch 1 Minute bis zum Start“ | Pro |
 | Live-Leaderboard per Link | Alle sehen den Stand live auf dem Smartphone (Details im nächsten Abschnitt) | Pro |
 | Helfer-Handys als Scanner | Bei größeren Events scannen Helfer mit der eigenen Handykamera oder tippen Startnummern ein; Zugang per QR-Code am iPad, kein Kauf von Scannern nötig. Braucht Internet und den Server vom Live-Link, daher zusammen mit „Etappen mit mehreren Geräten“ in Phase 4 | Verein/Schule |
 | Einladung teilen | Nach dem Anlegen und in den Event-Einstellungen: Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü; ohne QR-Code | V1 |
 | Zwischenstand teilen | Ergebnisbild nach jeder Runde und pro Person für WhatsApp oder Instagram, offline erzeugt | Kostenlos |
 | Mehr Druck | Mehrere Urkunden-Designs, Startnummern mit QR-Code, Aufkleber, Armbänder | Pro |
-| Startnummern zum Anstecken | Wie bei echten Läufen: Eventname und Datum, große Startnummer, Vorname und QR-Code, mit Markierungen für die Sicherheitsnadeln. Format A5 quer (2 pro A4), A6 für Kinder oder A4. QR-Code standardmäßig 5 × 5 cm (wählbar 4–6 cm) mit hoher Fehlerkorrektur, damit er auch geknittert und im Vorbeilaufen lesbar bleibt. Papier-Tipp: matt, ab 160 g/m², bei Regen wetterfest oder matt laminiert | Kostenlos (schlicht), Pro (Pizzeria-Design, Logo, Sponsor) |
+| Startnummern zum Anstecken | Wie bei echten Läufen: Eventname und Datum, große Startnummer, Vorname und QR-Code, mit Markierungen für die Sicherheitsnadeln. Format A5 quer (2 pro A4), A6 für Kinder oder A4. QR-Code standardmäßig 5 × 5 cm (wählbar 4–6 cm) mit hoher Fehlerkorrektur, damit er auch geknittert und im Vorbeilaufen lesbar bleibt. Der QR-Code enthält nur LAPS-Kennung und Nummer (z. B. `LAPS016`; die Codes aus 2.1 werden weiter gelesen), damit Startnummern wiederverwendbar bleiben. Papier-Tipp: matt, ab 160 g/m², bei Regen wetterfest oder matt laminiert | Kostenlos (schlicht), Pro (Pizzeria-Design, Logo, Sponsor) |
 | Verbindung zu THISDAY | Aus dem Ergebnis entsteht mit einem Tipp eine Memory Page oder ein Clip-Gutschein | alle Stufen |
 | Strecke als GPX-Datei (später) | GPX-Import liest Rundenlänge und Höhenmeter aus; Streckenlinie auf Urkunde (offline) und Live-Link; bei Etappen jede Teilstrecke einzeln. FIT optional. Für den Start reicht die eingetippte Rundenlänge. Aufwand ca. 2–3 Arbeitsblöcke, mit Karte im Live-Link mehr | Pro |
 
@@ -179,7 +180,7 @@ In der Testphase bleibt es die Web-App; später kommt dieselbe App per Capacitor
 Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber wenig zusätzlichen Umsatz.
 
 - Pflicht-Konten oder Cloud-Zwang
-- Online-Anmeldung mit Bezahlung für Events
+- Online-Anmeldung mit Bezahlung für Events (eine reine Zu-/Absage per Einladungslink ohne Bezahlung steht auf der Liste „später“)
 - Profi-Chip-Zeitmessung für offizielle Wettkämpfe
 - Handicap-Lauf
 
@@ -188,18 +189,21 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 | Bereich | V1 | Später |
 | --- | --- | --- |
 | Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Events und Läufe | Ein Lauf pro Event; Datenstruktur Event/Lauf und Person/Teilnahme im Hintergrund | „+ Lauf“, mehrere Läufe pro Event, Serienwertung |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
 | Konto und Zahlung | E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes | Weitere Tarifvarianten nach Tests |
-| Online | Sicherung | Live-Link für Zuschauer, Serienwertung |
-| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event | Vereinsprofil |
+| Online | Sicherung | Live-Link für Zuschauer, Serienwertung, Online-Anmeldung per Einladungslink |
+| Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event; alle Texte zentral | Vereinsprofil, Englisch |
 
 Die bestehende App 2.1 enthält bereits Pace Race; der Modus ist laut aktuellem Steckbrief dennoch nicht Teil der neuen V1. Dieser Umfang bleibt unverändert. Die allgemeine sportartübergreifende Zeitmessung bleibt eine Option für später.
 
+Die Regeln zu Teilnehmerdaten, Status, Gleichstand und Zeitgenauigkeit stehen im Steckbrief und ausführlich in `05_LAPS_Entscheidungen_technische_Grundlage.md`.
+
 ## Fahrplan und offene Fragen
 
-Die folgenden Phasen und Aufwandsannahmen stammen aus der ursprünglichen Planung. Sie sind als historische Schätzung zu verstehen, nicht als verbindlicher neuer Zeitplan; der aktuelle Steckbrief und die GitHub-Planungsdateien bestimmen die Umsetzung. Jeder Ausbau soll von der Validierung abhängen.
+Die folgenden Phasen und Aufwandsannahmen stammen aus der ursprünglichen Planung. Sie sind als historische Schätzung zu verstehen, nicht als verbindlicher neuer Zeitplan; der aktuelle Steckbrief und die GitHub-Planungsdateien bestimmen die Umsetzung. Jeder Ausbau soll von der Validierung abhängen. Aktuelles Ziel: kostenlose Beta im Januar 2027, erste Bezahlversion im Februar 2027.
 
 (Der ursprüngliche eingebettete Fahrplan ist im Markdown-Export nicht enthalten; die Phasenübersicht unten ist erhalten.)
 
@@ -220,9 +224,9 @@ Zusammen etwa 33–48 Arbeitsblöcke. Im Kalender: Phase 2 und 3 rund 2–4 Mona
 - Welche Gruppen testen zuerst: Running Wörishofen, eine Schule, ein Verein?
 - Event-Pass oder Jahresabo – was wählen die Testgruppen lieber?
 - Marke: Die App läuft langfristig unter dem Dach von THISDAY, aber mit eigenem Namen. Arbeitstitel: „LAPS by THISDAY“; das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“), der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Offen: Markenprüfung (DPMA, EUIPO), Domain und App-Store-Name prüfen.
-- Wer prüft Datenschutz, Impressum und Nutzungsbedingungen?
+- Wer prüft Datenschutz, Impressum und Nutzungsbedingungen? Dazu: Löschen und Anonymisieren von Personen, Geschlecht als Angabe, Sponsorennamen beim Spendenlauf.
 - Abweichungen zwischen Prototyp, Konzept und Steckbrief klären: Teilnehmerlimits (12 bzw. 20 in unterschiedlichen Screens/Dokumenten), Tarife, Paddle statt App-Store-Zahlung in V1, Netlify als bisheriges Hosting und Vercel als geplantes Ziel.
-- Pace Up: Seite 26 des Design-PDF nennt eine pauschale 30-Sekunden-Strafe, der Steckbrief beschreibt die Strafe als abhängig von der langsamsten Rundenzeit. Mit Michi und Claude anhand der bestehenden Rennregeln abgleichen; keine eigenständige Änderung der Wertungslogik.
-- Genauigkeit, Erfassungsdurchsatz und unterstützte Teilnehmerzahl bei dichten Zieleinläufen unter realen Bedingungen bestimmen. Anzeige von Zehntelsekunden nicht mit Messgenauigkeit gleichsetzen.
+- Pace Up: Es gilt die Strafregel aus App 2.1 (langsamste Zeit der Runde − eigene Zeit, wenn man nicht schneller war als in der eigenen Vorrunde); die pauschalen 30 Sekunden aus dem Design-PDF und einem alten Prototyp-Screen sind überholt. Kinder werden getrennt gerechnet: Kinder bekommen eigene Strafzeiten: Ihre Strafe misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit; Kinder beeinflussen die Strafen der anderen nicht (bewusste Abweichung von 2.1, entschieden am 30.11.2026).
+- Genauigkeit, Erfassungsdurchsatz und unterstützte Teilnehmerzahl bei dichten Zieleinläufen unter realen Bedingungen bestimmen. Anzeige von Zehntelsekunden nicht mit Messgenauigkeit gleichsetzen; Standard für Anzeige und Wertung sind ganze Sekunden.
 - Testgruppen sollen einfache Rennen ohne persönliche Betreuung einrichten und durchführen. Beobachten: Einrichtungszeit, Fehler, Datenverlust, Hilfebedarf, tatsächliche Kaufentscheidungen und Wiederholungsabsicht.
 - Technische und rechtliche Aussagen zu Plattformen, Anbietern, Gebühren und Zahlungen stammen aus dem bisherigen Konzept und wurden in dieser strategischen Revision nicht neu verifiziert.
