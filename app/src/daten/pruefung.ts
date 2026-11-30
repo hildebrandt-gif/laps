@@ -1,0 +1,103 @@
+/*
+  Prüfung gespeicherter Daten
+  ---------------------------
+  Eine Sicherung oder ein gespeichertes Event wird vollständig geprüft, bevor die App damit arbeitet
+  (docs/05, Entscheidungen 11 und 12): Aufbau, Wertebereiche und ob Teilnehmer, Lauf und Protokoll
+  zusammenpassen. Widersprüchliche Daten werden mit einer Liste von Befunden abgelehnt, nie stillschweigend
+  „repariert“.
+*/
+import { FORMATE, zustand } from '../rennlogik';
+import type { Regeln } from '../rennlogik';
+import { DATEN_VERSION } from './typen';
+import type { EventDaten, Sicherung } from './typen';
+
+export type Befund =
+  | 'kein-objekt' | 'keine-laps-sicherung' | 'version-zu-neu' | 'version-unbekannt'
+  | 'event' | 'lauf' | 'regeln' | 'personen' | 'teilnahmen' | 'protokoll'
+  | 'doppelte-kennung' | 'verweis' | 'nicht-berechenbar';
+
+const istObjekt = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const istText = (v: unknown): v is string => typeof v === 'string';
+const istKennung = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const istZahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const istZeit = (v: unknown): v is number => istZahl(v) && v >= 0;
+
+function regelnGueltig(r: unknown): r is Regeln {
+  if (!istObjekt(r)) return false;
+  return istText(r.format) && r.format in FORMATE
+    && Number.isInteger(r.runden) && (r.runden as number) >= 1 && (r.runden as number) <= 999
+    && istZahl(r.rundenKm) && r.rundenKm >= 0 && r.rundenKm < 1000
+    && istZahl(r.limitSek) && r.limitSek >= 0 && istZahl(r.limitSchritt) && r.limitSchritt >= 0
+    && typeof r.autoStart === 'boolean' && typeof r.scansperre === 'boolean' && typeof r.nachfrage === 'boolean' && typeof r.laufrichtung === 'boolean';
+}
+
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende']);
+const QUELLEN = new Set(['tippen', 'nummer', 'scan', 'rennleitung', 'automatik']);
+
+/** Prüft die Daten eines Events. Leere Liste = alles in Ordnung. */
+export function pruefeEventDaten(d: unknown): Befund[] {
+  const befunde = new Set<Befund>();
+  if (!istObjekt(d)) return ['kein-objekt'];
+  const { event, lauf, personen, teilnahmen, protokoll } = d;
+
+  if (!istObjekt(event) || !istKennung(event.id) || !istText(event.name) || !istText(event.datum) || !istText(event.ort)
+    || !istZeit(event.erstelltAm) || !istZeit(event.geaendertAm) || !/^(\d{4}-\d{2}-\d{2})?$/.test(event.datum as string)) befunde.add('event');
+  if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
+  else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
+  if (!Array.isArray(personen) || !personen.every(p => istObjekt(p) && istKennung(p.id) && istText(p.vorname) && istText(p.nachname))) befunde.add('personen');
+  if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
+    && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean')) befunde.add('teilnahmen');
+  if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
+    && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
+  if (befunde.size) return [...befunde];
+
+  const D = d as unknown as EventDaten;
+  // Jede Kennung nur einmal
+  const doppelt = (ids: string[]) => new Set(ids).size !== ids.length;
+  if (doppelt(D.personen.map(p => p.id)) || doppelt(D.teilnahmen.map(t => t.id)) || doppelt(D.protokoll.map(e => e.id)) || doppelt(D.protokoll.map(e => String(e.nr)))) befunde.add('doppelte-kennung');
+  // Alles gehört zu diesem Event und diesem Lauf
+  const personIds = new Set(D.personen.map(p => p.id)), teilnahmeIds = new Set(D.teilnahmen.map(t => t.id)), eintragIds = new Set(D.protokoll.map(e => e.id));
+  if (D.lauf.eventId !== D.event.id) befunde.add('verweis');
+  if (D.teilnahmen.some(t => t.eventId !== D.event.id || t.laufId !== D.lauf.id || !personIds.has(t.personId))) befunde.add('verweis');
+  for (const e of D.protokoll) {
+    if (e.laufId !== D.lauf.id) befunde.add('verweis');
+    if ('teilnehmer' in e && !teilnahmeIds.has(e.teilnehmer)) befunde.add('verweis');
+    if (e.art === 'entscheidung' && !eintragIds.has(e.erfassung)) befunde.add('verweis');
+    if (e.art === 'zeit' && !(Number.isInteger(e.runde) && e.runde >= 0 && (e.sek === null || (istZahl(e.sek) && e.sek > 0)))) befunde.add('protokoll');
+    if (e.art === 'raus' && typeof e.an !== 'boolean') befunde.add('protokoll');
+    if (e.art === 'erfassung' && e.zustand !== undefined && !['gueltig', 'offen', 'abgelehnt'].includes(e.zustand)) befunde.add('protokoll');
+  }
+  if (befunde.size) return [...befunde];
+
+  // Lässt sich der Stand aus dem Protokoll berechnen?
+  try { zustand(alsRennen(D)); } catch { befunde.add('nicht-berechenbar'); }
+  return [...befunde];
+}
+
+/** Prüft eine Sicherungsdatei (bereits als Daten eingelesen). */
+export function pruefeSicherung(d: unknown): Befund[] {
+  if (!istObjekt(d)) return ['kein-objekt'];
+  if (d.art !== 'laps-sicherung') return ['keine-laps-sicherung'];
+  if (!Number.isInteger(d.version) || (d.version as number) < 1) return ['version-unbekannt'];
+  if ((d.version as number) > DATEN_VERSION) return ['version-zu-neu'];
+  return pruefeEventDaten(d);
+}
+
+/** Liest den Text einer Sicherungsdatei. */
+export function leseSicherung(text: string): { ok: true; sicherung: Sicherung } | { ok: false; befunde: Befund[] } {
+  let d: unknown;
+  try { d = JSON.parse(text); } catch { return { ok: false, befunde: ['kein-objekt'] }; }
+  const befunde = pruefeSicherung(d);
+  return befunde.length ? { ok: false, befunde } : { ok: true, sicherung: d as Sicherung };
+}
+
+/** Die Daten eines Events in der Form, die die Rennlogik braucht. */
+export function alsRennen(d: EventDaten) {
+  return {
+    regeln: d.lauf.regeln,
+    teilnehmer: [...d.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(t => ({
+      id: t.id, name: [t.vorname, t.nachname].filter(Boolean).join(' '), startnummer: t.startnummer, kind: t.kind
+    })),
+    protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)
+  };
+}

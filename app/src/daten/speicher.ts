@@ -1,0 +1,266 @@
+/*
+  Lokaler Speicher (IndexedDB)
+  ----------------------------
+  Alles liegt auf dem Gerät und funktioniert ohne Internet. Jede Eingabe wird sofort als einzelner
+  Eintrag gespeichert. Der Speicher liegt hinter dieser einen Datei; die übrige App kennt IndexedDB nicht.
+*/
+import { openDB } from 'idb';
+import type { DBSchema, IDBPDatabase } from 'idb';
+import { ausfuehren, standardRegeln, status } from '../rennlogik';
+import type { Ausgang, FormatId, Kommando, Phase, Regeln } from '../rennlogik';
+import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
+import type { Befund } from './pruefung';
+import { DATEN_VERSION } from './typen';
+import type { Event, EventDaten, Lauf, Person, ProtokollEintrag, Sicherung, Teilnahme } from './typen';
+
+interface Schema extends DBSchema {
+  events: { key: string; value: Event };
+  laeufe: { key: string; value: Lauf; indexes: { eventId: string } };
+  personen: { key: string; value: Person };
+  teilnahmen: { key: string; value: Teilnahme; indexes: { eventId: string; personId: string } };
+  protokoll: { key: string; value: ProtokollEintrag; indexes: { laufId: string } };
+  einstellungen: { key: string; value: unknown };
+}
+
+export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt';
+export class SpeicherProblem extends Error {
+  constructor(public grund: SpeicherFehler, public befunde: Befund[] = []) { super(grund); }
+}
+
+/** Kurzfassung eines Events für „Meine Events“. */
+export interface EventUebersicht {
+  event: Event;
+  format: FormatId;
+  teilnehmer: number;
+  kinder: number;
+  /** In Vorbereitung (noch niemand eingetragen), startbereit, läuft, abgeschlossen – oder nicht lesbar. */
+  stand: 'in-vorbereitung' | 'startbereit' | 'laeuft' | 'abgeschlossen' | 'nicht-lesbar';
+  phase?: Phase;
+}
+
+export type Geladen = { ok: true; daten: EventDaten } | { ok: false; befunde: Befund[]; roh: unknown };
+
+const neueId = (): string => crypto.randomUUID();
+
+export async function oeffneSpeicher(name = 'laps') {
+  const db: IDBPDatabase<Schema> = await openDB<Schema>(name, DATEN_VERSION, {
+    upgrade(d) {
+      // Version 1: erster Aufbau. Spätere Versionen stellen hier ältere Stände um.
+      d.createObjectStore('events', { keyPath: 'id' });
+      d.createObjectStore('laeufe', { keyPath: 'id' }).createIndex('eventId', 'eventId');
+      d.createObjectStore('personen', { keyPath: 'id' });
+      const t = d.createObjectStore('teilnahmen', { keyPath: 'id' });
+      t.createIndex('eventId', 'eventId');
+      t.createIndex('personId', 'personId');
+      d.createObjectStore('protokoll', { keyPath: 'id' }).createIndex('laufId', 'laufId');
+      d.createObjectStore('einstellungen');
+    }
+  });
+
+  /** Liest alles zu einem Event, ungeprüft. */
+  async function roh(eventId: string): Promise<EventDaten | null> {
+    const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll']);
+    const event = await tx.objectStore('events').get(eventId);
+    if (!event) return null;
+    const lauf = (await tx.objectStore('laeufe').index('eventId').getAll(eventId))[0]!;
+    const teilnahmen = (await tx.objectStore('teilnahmen').index('eventId').getAll(eventId)).sort((a, b) => a.reihenfolge - b.reihenfolge);
+    const personen: Person[] = [];
+    for (const id of new Set(teilnahmen.map(t => t.personId))) { const p = await tx.objectStore('personen').get(id); if (p) personen.push(p); }
+    const protokoll = lauf ? (await tx.objectStore('protokoll').index('laufId').getAll(lauf.id)).sort((a, b) => a.nr - b.nr) : [];
+    return { event, lauf, personen, teilnahmen, protokoll };
+  }
+
+  async function laden(eventId: string): Promise<Geladen> {
+    const d = await roh(eventId);
+    if (!d) throw new SpeicherProblem('nicht-gefunden');
+    const befunde = pruefeEventDaten(d);
+    // Beschädigte Daten werden gemeldet und bleiben unangetastet liegen (docs/05, Entscheidung 11)
+    return befunde.length ? { ok: false, befunde, roh: d } : { ok: true, daten: d };
+  }
+
+  async function geprueft(eventId: string): Promise<EventDaten> {
+    const g = await laden(eventId);
+    if (!g.ok) throw new SpeicherProblem('ungueltig', g.befunde);
+    return g.daten;
+  }
+
+  async function beruehrt(eventId: string, jetzt: number) {
+    const e = await db.get('events', eventId);
+    if (e) await db.put('events', { ...e, geaendertAm: jetzt });
+  }
+
+  async function eventLoeschen(eventId: string): Promise<void> {
+    const d = await roh(eventId);
+    if (!d) return;
+    const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll'], 'readwrite');
+    for (const e of d.protokoll) await tx.objectStore('protokoll').delete(e.id);
+    for (const t of d.teilnahmen) await tx.objectStore('teilnahmen').delete(t.id);
+    for (const p of d.personen) if (!(await tx.objectStore('teilnahmen').index('personId').count(p.id))) await tx.objectStore('personen').delete(p.id);
+    if (d.lauf) await tx.objectStore('laeufe').delete(d.lauf.id);
+    await tx.objectStore('events').delete(eventId);
+    await tx.done;
+  }
+
+  return {
+    schliessen: () => db.close(),
+
+    /* ---------- Events ---------- */
+
+    /** Alle Events, zuletzt geänderte zuerst. */
+    async uebersicht(): Promise<EventUebersicht[]> {
+      const events = (await db.getAll('events')).sort((a, b) => b.geaendertAm - a.geaendertAm);
+      const liste: EventUebersicht[] = [];
+      for (const event of events) {
+        const g = await laden(event.id);
+        if (!g.ok) { liste.push({ event, format: 'klassisch', teilnehmer: 0, kinder: 0, stand: 'nicht-lesbar' }); continue; }
+        const d = g.daten;
+        const phase = status(alsRennen(d)).phase;
+        const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : d.teilnahmen.length ? 'startbereit' : 'in-vorbereitung';
+        liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase });
+      }
+      return liste;
+    },
+
+    /** Neues Event mit seinem einen Lauf. Ohne Angabe: Klassisches Rennen mit sinnvollen Voreinstellungen. */
+    async eventAnlegen(angaben: { name: string; format?: FormatId; datum?: string; ort?: string }, jetzt = Date.now()): Promise<EventDaten> {
+      const name = angaben.name.trim();
+      if (!name) throw new SpeicherProblem('name-fehlt');
+      const event: Event = { id: neueId(), name, datum: angaben.datum ?? '', ort: angaben.ort ?? '', erstelltAm: jetzt, geaendertAm: jetzt };
+      const lauf: Lauf = { id: neueId(), eventId: event.id, regeln: standardRegeln(angaben.format ?? 'klassisch') };
+      const tx = db.transaction(['events', 'laeufe'], 'readwrite');
+      await Promise.all([tx.objectStore('events').put(event), tx.objectStore('laeufe').put(lauf), tx.done]);
+      return { event, lauf, personen: [], teilnahmen: [], protokoll: [] };
+    },
+
+    laden,
+
+    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort'>>, jetzt = Date.now()): Promise<Event> {
+      const e = await db.get('events', eventId);
+      if (!e) throw new SpeicherProblem('nicht-gefunden');
+      const neu: Event = { ...e, ...aenderung, geaendertAm: jetzt };
+      if (!neu.name.trim()) throw new SpeicherProblem('name-fehlt');
+      await db.put('events', neu);
+      return neu;
+    },
+
+    /** Regeln ändern. Das Format lässt sich nur bis zum Start wechseln. */
+    async regelnAendern(eventId: string, aenderung: Partial<Regeln>, jetzt = Date.now()): Promise<Lauf> {
+      const d = await geprueft(eventId);
+      if (aenderung.format && aenderung.format !== d.lauf.regeln.format && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+      const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...aenderung } };
+      if (pruefeEventDaten({ ...d, lauf }).length) throw new SpeicherProblem('ungueltig');
+      await db.put('laeufe', lauf);
+      await beruehrt(eventId, jetzt);
+      return lauf;
+    },
+
+    /** Löscht ein Event mit Lauf, Teilnahmen und Protokoll – und Personen, die sonst nirgends mehr teilnehmen. */
+    eventLoeschen,
+
+    /* ---------- Teilnehmer ---------- */
+
+    /** Trägt eine Person direkt im Event ein. Die Startnummer wird fortlaufend vergeben, wenn keine angegeben ist. */
+    async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string }, jetzt = Date.now()): Promise<Teilnahme> {
+      const vorname = angaben.vorname.trim();
+      if (!vorname) throw new SpeicherProblem('name-fehlt');
+      const d = await geprueft(eventId);
+      const nummern = d.teilnahmen.map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n));
+      const person: Person = { id: neueId(), vorname, nachname: (angaben.nachname ?? '').trim() };
+      const teilnahme: Teilnahme = {
+        id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
+        reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
+        startnummer: angaben.startnummer ?? String(nummern.length ? Math.max(...nummern) + 1 : 1),
+        vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind
+      };
+      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+      await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
+      await beruehrt(eventId, jetzt);
+      return teilnahme;
+    },
+
+    /** Entfernt eine Teilnahme. Nach dem Start bleibt die Teilnehmerliste bestehen (dann: anonymisieren). */
+    async teilnehmerEntfernen(teilnahmeId: string, jetzt = Date.now()): Promise<void> {
+      const t = await db.get('teilnahmen', teilnahmeId);
+      if (!t) throw new SpeicherProblem('nicht-gefunden');
+      const d = await geprueft(t.eventId);
+      if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+      await tx.objectStore('teilnahmen').delete(teilnahmeId);
+      if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
+      await tx.done;
+      await beruehrt(t.eventId, jetzt);
+    },
+
+    /**
+     * Anonymisiert eine Person: Der Name verschwindet aus den Stammdaten und aus allen Teilnahmen.
+     * Zeiten, Plätze und Startnummern bleiben, damit Ergebnisse stimmen.
+     */
+    async personAnonymisieren(personId: string): Promise<void> {
+      const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+      const p = await tx.objectStore('personen').get(personId);
+      if (!p) throw new SpeicherProblem('nicht-gefunden');
+      await tx.objectStore('personen').put({ id: p.id, vorname: '', nachname: '', anonymisiert: true });
+      for (const t of await tx.objectStore('teilnahmen').index('personId').getAll(personId)) await tx.objectStore('teilnahmen').put({ ...t, vorname: '', nachname: '' });
+      await tx.done;
+    },
+
+    /* ---------- Rennen ---------- */
+
+    /**
+     * Führt eine Eingabe im Rennen aus und speichert den neuen Protokoll-Eintrag sofort.
+     * Zurück kommt das Ergebnis der Rennlogik; gespeichert ist es, sobald diese Funktion fertig ist.
+     */
+    async eingabe(eventId: string, kommando: Kommando): Promise<Ausgang> {
+      const d = await geprueft(eventId);
+      const a = ausfuehren(alsRennen(d), kommando, neueId);
+      if (a.eintrag) {
+        const nr = d.protokoll.length ? d.protokoll[d.protokoll.length - 1]!.nr + 1 : 1;
+        await db.put('protokoll', { ...a.eintrag, laufId: d.lauf.id, nr });
+        await beruehrt(eventId, Math.max(kommando.zeit, d.event.geaendertAm));
+      }
+      return a;
+    },
+
+    /* ---------- Sicherung ---------- */
+
+    /** Sicherung eines Events als Daten (wird als Datei gespeichert). */
+    async sicherung(eventId: string, jetzt = Date.now()): Promise<Sicherung> {
+      const d = await geprueft(eventId);
+      return { art: 'laps-sicherung', version: DATEN_VERSION, erstelltAm: jetzt, ...d };
+    },
+
+    /**
+     * Lädt eine geprüfte Sicherung. Gibt es das Event schon auf diesem Gerät, wird es nur mit
+     * ersetzen = true überschrieben (die Oberfläche fragt vorher nach).
+     */
+    async sicherungLaden(s: unknown, { ersetzen = false } = {}): Promise<string> {
+      const befunde = pruefeSicherung(s);
+      if (befunde.length) throw new SpeicherProblem('ungueltig', befunde);
+      const d = s as Sicherung;
+      if (await db.get('events', d.event.id)) {
+        if (!ersetzen) throw new SpeicherProblem('existiert-schon');
+        await eventLoeschen(d.event.id);
+      }
+      const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll'], 'readwrite');
+      await tx.objectStore('events').put(d.event);
+      await tx.objectStore('laeufe').put(d.lauf);
+      for (const p of d.personen) await tx.objectStore('personen').put(p);
+      for (const t of d.teilnahmen) await tx.objectStore('teilnahmen').put(t);
+      for (const e of d.protokoll) await tx.objectStore('protokoll').put(e);
+      await tx.done;
+      return d.event.id;
+    },
+
+    /* ---------- App-Einstellungen dieses Geräts ---------- */
+
+    async einstellung<T>(name: string, ersatz: T): Promise<T> {
+      const v = await db.get('einstellungen', name);
+      return v === undefined ? ersatz : (v as T);
+    },
+    async einstellungSetzen(name: string, wert: unknown): Promise<void> {
+      await db.put('einstellungen', wert, name);
+    }
+  };
+}
+
+export type Speicher = Awaited<ReturnType<typeof oeffneSpeicher>>;
