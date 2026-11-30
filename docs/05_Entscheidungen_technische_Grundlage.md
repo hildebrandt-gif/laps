@@ -177,7 +177,7 @@ Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der fo
 
 Intern werden Zeitstempel mit der verfügbaren Auflösung in Millisekunden gespeichert. Das bedeutet nicht, dass die tatsächliche Messgenauigkeit einer Millisekunde entspricht.
 
-Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Falls eine Einstellung für Zehntelsekunden angeboten wird, müssen Anzeige und Wertungsgenauigkeit übereinstimmen.
+Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Option „Zeiten auf Zehntelsekunden“ nur beim Klassischen Rennen, standardmäßig aus (für kurze Strecken wie Sprints); eingeschaltet gelten Zehntel für Anzeige, Wertung, Urkunden und Export gleichermaßen. Keine Hundertstel. Alle anderen Formate bleiben bei ganzen Sekunden. Version 1, nicht in der Beta.
 
 Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 
