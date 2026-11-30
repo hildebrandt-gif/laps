@@ -69,7 +69,7 @@ Eine gemeinsame Teamwertung mit zusammengefassten Leistungen mehrerer Teilnehmer
 
 Kinder sind grundsätzlich reguläre Teilnehmer und erscheinen zusätzlich in einer Kinderwertung, sofern das Wettkampfformat eine Rangliste vorsieht.
 
-Bei Pace Up erhalten Kinder eigene Strafzeiten, beeinflussen durch ihre Zeiten jedoch nicht die Strafzeiten anderer Teilnehmer. Die Strafe der Kinder misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit.
+Bei Pace Up erhalten Kinder eigene Strafzeiten, beeinflussen durch ihre Zeiten jedoch nicht die Strafzeiten anderer Teilnehmer. Die Strafe der Kinder misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit (Ersatzstrafe bei nur einer Person je Gruppe: siehe „Entscheidungen nach Paket 0“).
 
 Bei den übrigen V1-Formaten gelten für Kinder dieselben Wettkampfregeln wie für alle anderen Teilnehmer.
 
@@ -185,7 +185,7 @@ Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 * **Rennen mit fester Dauer:** Zuerst Rundenzahl, bei gleicher Rundenzahl zählt der frühere Abschluss der letzten gültigen Runde.
 * **Schätzlauf:** Gleiche absolute Abweichung von der Prognose ergibt gleichen Platz.
 * **Pace Up:** Gleiche Wertungszeit einschließlich Strafzeiten ergibt gleichen Platz.
-* **Last One Standing:** Bestehende Wertungslogik aus App 2.1 prüfen und übernehmen.
+* **Last One Standing:** Nur die Zahl gültig absolvierter Runden entscheidet; bei gleicher Rundenzahl derselbe Platz.
 
 Die bisherigen Regeln aus App 2.1 sollen durch automatisierte Tests dokumentiert werden. Bei Widersprüchen zu diesen Vorgaben bitte vor einer Änderung nachfragen.
 
@@ -241,7 +241,56 @@ LAPS soll langfristig umfangreiche Sportveranstaltungen unterstützen können, o
 | Gleichstand | Gleiche Wertung = gleicher Platz (1, 1, 3). | Wie 2.1. |
 | Zeit | Wertung und Anzeige in ganzen Sekunden (abgerundet). | Wie 2.1, intern Millisekunden. |
 | Geschlecht | Kein Feld. | Optionales Feld; Spalte erscheint, sobald „Wertungsgruppen“ eingeschaltet ist (weiblich, männlich, divers, keine Angabe). |
-| Last One Standing | Wertung nach gelaufenen Runden und Ausscheidezeitpunkt. | Per Tests aus 2.1 festhalten und übernehmen. |
+| Last One Standing | Wertung nach gelaufenen Runden, bei Gleichstand kleinere Gesamtzeit. | Nur Runden zählen, bei Gleichstand derselbe Platz. |
+
+## Entscheidungen nach Paket 0 (30.11.2026)
+
+Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von App 2.1 abweichen, ist das gewollt; die neuen Regeln bekommen in Paket 1 eigene Tests.
+
+**1 · Wertungsauflösung.** Es zählt die eingestellte Wertungsauflösung (Sekunden oder Zehntelsekunden). Anzeige und Wertungsberechnung verwenden dieselbe Rundungslogik. Pace Up wertet in ganzen Sekunden: 9:40,9 und 9:40,0 gelten als gleich, also „nicht schneller“.
+
+**2 · Strafzeit bei Pace Up.** Die dynamische Strafzeit (langsamste Zeit der Runde minus eigene Zeit) bleibt in V1 die Standardregel. Kinder und Erwachsene werden bei der Strafzeit getrennt betrachtet. Ist in einer der beiden Gruppen nur eine gewertete Person mit gültigen Vergleichszeiten vorhanden, gilt bei einer nicht gesteigerten Runde eine feste Ersatzstrafe von 30 Sekunden pro Kilometer Rundenlänge (auf ganze Sekunden gerundet; 2,19 km → 66 s). Eine frei einstellbare feste Strafzeit als Variante für alle steht auf der Liste „später“.
+
+**3 · Außer Wertung.** Teilnehmer außer Wertung beeinflussen keine Strafzeiten gewerteter Teilnehmer und erhalten selbst keine offizielle Platzierung. Zeiten und Runden werden trotzdem erfasst. (Abweichung von 2.1.)
+
+**4 · Kinderwertung.** Dieselben Wertungskriterien wie die Gesamtwertung, einschließlich formatspezifischer Ausnahmen. (Abweichung von 2.1.)
+
+**5 · Last One Standing, Aufgabe.** Wie in 2.1: Auch bei freiwilliger Aufgabe werden die gültig absolvierten Runden gewertet.
+
+**6 · Last One Standing, Gleichstand.** Ausschließlich die Anzahl gültig absolvierter Runden entscheidet. Bei gleicher Rundenzahl derselbe Platz (1, 1, 3). Die reine Laufzeit erzeugt keinen Vorteil. (Abweichung von 2.1, dort entscheidet die kleinere Gesamtzeit.)
+
+**7 · Drei unabhängige Sicherheitsmechanismen.**
+
+*Doppelscanschutz:* feste Sperre von 5 Sekunden pro Teilnehmer gegen versehentliche Mehrfacherfassung. Immer aktiv, nicht abschaltbar, unabhängig von Strecke und Format. Andere Teilnehmer können währenddessen erfasst werden.
+
+*Scansperre bei zu frühen Rundenerfassungen:* nur bei Formaten mit wiederholter Rundenerfassung.
+
+| Wettkampfformat | Zusätzliche Scansperre |
+|---|---|
+| Klassisches Rennen mit einmaligem Zieleinlauf | Nein |
+| Klassisches Rennen mit mehreren Runden | Ja |
+| Pace Up | Ja |
+| Last One Standing | Höchstens eine gültige Erfassung pro vorgegebener Runde |
+| Schätzlauf | Nur bei mehreren Runden |
+| Spendenlauf | Ja |
+
+Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken).
+
+*Sicherheitsnachfrage bei manueller Zeiterfassung* (Antippen, Nummer eintippen):
+
+| Strecken- bzw. Rundenlänge | Nachfrage bei Tempo unter |
+|---|---|
+| Bis einschließlich 400 m | 1:30 min/km |
+| Über 400 bis einschließlich 1.000 m | 1:45 min/km |
+| Über 1.000 m | 2:00 min/km |
+
+Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grundsätzlich ohne Sicherheitsnachfrage. Diese Grenzen ersetzen die frühere Regel „schneller als 2:30 min/km“. Wie bisher zählt der Moment der Erfassung, nicht das spätere „Ja“.
+
+*Übergeordnet:* Alle Grenzwerte werden automatisch berechnet, keine einstellbaren Tempogrenzen. Nur für das Format relevante Einstellungen anzeigen. Fehlerhafte Erfassungen können sofort zurückgenommen und nachträglich korrigiert werden. Gesperrte Erfassungen bleiben mit ihrem ursprünglichen Zeitstempel nachvollziehbar und können nachträglich bestätigt werden. Sicherheitsmechanismen unterbrechen nie die Erfassung anderer Teilnehmer. Die Grenzwerte werden durch automatisierte Tests abgesichert und in Praxistests überprüft. **Grundprinzip: Lieber eine fehlerhafte Erfassung nachträglich korrigieren, als einen gültigen Zieleinlauf unwiederbringlich verlieren.**
+
+**8 · Laufrichtung bei Pace Up.** Die Laufrichtung nach geraden und ungeraden Startnummern bleibt in V1 als optionale Einstellung für Pace Up erhalten, sofern sie ohne größeren Zusatzaufwand aus 2.1 übernommen werden kann (dort: ungerade beginnt im Uhrzeigersinn, gerade dagegen, nach jeder Runde Wechsel). Standardmäßig laufen alle in dieselbe Richtung; die alternative Laufrichtung muss ausdrücklich eingeschaltet werden.
+
+**9–14 · Auffälligkeiten in 2.1.** Die sechs Vorschläge aus `docs/rennlogik-2.1.md` sind bestätigt.
 
 ## Weiteres Vorgehen
 
