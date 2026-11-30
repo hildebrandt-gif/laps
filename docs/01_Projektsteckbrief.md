@@ -1,6 +1,6 @@
 # LAPS by THISDAY – Projekt-Steckbrief
 
-Stand: 26.11.2026 · Revision 2.2 · Neuaufbau, Geräte, Ergebnisse des Design-Checks
+Stand: 30.11.2026 · Revision 2.3 · Neuaufbau, Geräte, Design-Check, LAPS-Stil, Einstellungen getrennt
 
 Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung. Technische Entscheidungen und V1-Umfang bleiben bestehen.
 
@@ -35,7 +35,7 @@ Es gibt eine funktionierende App (Version 2.1), einen klickbaren Prototyp der n�
 | Webseite | Startseite (Desktop + Smartphone) und optionale Anmeldung, Look wie die App, Name noch „Pace & Pizza“. | [Webseite](https://claude.ai/artifact/85QoBkVdkAoXCx6bd8k12p) |
 | Konzept | Alle Funktionen mit Stufe, Freemium, Fahrplan, Aufwand, Web-App vs. App Store. | [Konzept für die Bezahl-Version](https://claude.ai/artifact/4T1vpbSkP6MT6nkmFnt8q2) |
 
-**Design-Grundwerte:** dunkel #0B0B0C, Flächen #151517 / #1D1D20, Linien #2A2A2F, Text #F4F2ED, gedämpft #8D8C93, Akzent #FF5A2C, Erfolg #7ED3A2, Gold #F1C54E, Gefahr #FF4D5E. Schrift Inter. iPad 1180 × 820, iPhone 390 × 844; die App passt sich zusätzlich an Desktop an. Sonnenmodus hell mit starkem Kontrast.
+**Design-Grundwerte:** dunkel #0B0B0C, Flächen #141416 / #1C1C20 / #26262B, Linien #222226, Text #F4F2ED, gedämpft #8D8C93, Akzent #FF5A2C, Erfolg #7ED3A2, Gold #F1C54E, Gefahr #FF4D5E. Schrift Barlow Condensed (Titel, Zahlen) und Inter (Text). iPad 1180 × 820, iPhone 390 × 844; die App passt sich zusätzlich an Desktop an. Sonnenmodus hell mit starkem Kontrast.
 
 ## Entscheidungen bisher
 
@@ -52,14 +52,15 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Preise | Bisherige Annahme: Kostenlos 0 € · Event 9 € einmalig · Verein 39 € pro Jahr. V1 weiterhin mit einem Bezahl-Paket; endgültige Preise und Aufteilung offen. Konzept und Prototyp enthalten abweichende Annahmen. Neue langfristige Preishypothese (19 €/Event, 79 €/Club/Jahr, 149 €/Organisation/Jahr) nur nach Tests diskutieren; keine Freigabe zur Umsetzung. |
 | Technischer Aufbau | Neuaufbau mit zukunftsfähiger Struktur statt Ausbau von App 2.1. Die Mess- und Wertungslogik aus 2.1 wird übernommen: erst Tests, die das Verhalten von 2.1 festhalten, dann neues Grundgerüst, dann Logik übertragen, bis dieselben Tests bestehen. App 2.1 bleibt als Referenz und Ausweich-App für Testrennen. Technikwahl schlägt Claude Code im Plan vor, Michi gibt frei. |
 | Geräte | Responsive: Die App passt sich an iPad, Smartphone und Desktop an. iPad ist das Hauptgerät der Rennleitung; fehlende Ansichten werden aus dem Design-System und den vorhandenen iPhone-Screens abgeleitet. |
-| Design-System | Alle Farben, Schriften, Abstände zentral; Farben nach Bedeutung benannt; Sonnenmodus und Vereinsfarbe als Themen. Keine festen Farbwerte im Code. |
+| Design-System | Alle Farben, Schriften, Abstände zentral; Farben nach Bedeutung benannt; Sonnenmodus und Vereinsfarbe als Themen. Keine festen Farbwerte im Code. Eigener LAPS-Stil: tiefes Schwarz, Orange als Akzent, je Format eine Kennfarbe, Barlow Condensed für Titel und Zahlen, Inter für Text, Startnummer als Motiv (siehe design/AENDERUNGEN.md). |
+| Einstellungen | Zwei Ebenen: App-Einstellungen nur über das Zahnrad in „Meine Events“ (Standards für neue Events, Scanner, Sonnenmodus, Konto, Abo). Event-Einstellungen in der Event-Leiste betreffen nur dieses Event (Eventdaten, Format, Teilnehmer, Optionen, duplizieren, zurücksetzen, löschen). |
 | Strecke | Rundenlänge wird abgefragt. Keine GPX-Strecke. |
 | Startnummer eintippen | Ziffernblock in Race Control und am iPhone. Die Zeit zählt beim Tipp auf den grünen Bestätigungsknopf: Nummer schon eintippen, wenn der Läufer kommt, an der Linie bestätigen. Kostenlos. |
 | Nachfrage bei zu schnellen Runden | „Wirklich im Ziel?“ wenn schneller als 2:30 min/km (aus der Rundenlänge berechnet: 2,19 km → 5:28). Nur einmal pro Runde, danach werden frühe Einläufe direkt erfasst. In allen Modi standardmäßig an, abschaltbar. Es zählt der Moment der Erfassung (Antippen der Person, Scan oder grüner Knopf bei der Nummerneingabe), nicht das spätere „Ja“ auf die Nachfrage. Unmöglich frühe QR-Scans werden immer gesperrt. |
 | Pace & Pizza | Option „vorläufiger Platz“ während der Runde (grau, „Strafen folgen“). Endgültig erst nach Rundenende, weil die Strafe von der langsamsten Zeit abhängt. |
 | Schätzlauf | Eigene Prognose pro Person (Standard) oder gleiche Zielzeit für alle. Uhr während des Laufs verdeckt. |
 | Teilnehmerliste | Reihenfolge per Griff verschiebbar, Startnummern passen sich an. Sind Startnummern schon gedruckt, fragt die App vorher. Hinzufügen per Namensliste, einzeln, Excel-/CSV-Datei oder Stammliste (Excel/CSV und Stammliste ab Version 1, nicht in der Beta). |
-| Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur Fragen und Optionen des gewählten Formats, mit Vorschlagswerten und Live-Zusammenfassung. Countdown, Töne, Nachfrage und Check-in sind Standards unter „Einstellungen“ und im Screen unter „Weitere Optionen“ bzw. als Schalter (Check-in) pro Event änderbar. „Wettkampfformat“ statt „Spiel“. |
+| Assistent | Reihenfolge: Format → Strecke & Regeln → Teilnehmer → Testlauf. In „Strecke & Regeln“ nur Fragen und Optionen des gewählten Formats, mit Vorschlagswerten und Live-Zusammenfassung. Countdown, Töne, Nachfrage und Check-in sind Standards in den App-Einstellungen und im Screen über den Knopf „Optionen“ pro Event änderbar. „Wettkampfformat“ statt „Spiel“. |
 | Wertungsgruppen | Pro Event an- und ausschaltbar. Vorerst höchstens eine Gruppe pro Person (z. B. Damen, Herren, Jugend), jede mit eigener Wertung; Auswahl im Leaderboard, „Gesamt“ zeigt immer alle. Der Knopf „Kind“ (Kids-Wertung) bleibt zusätzlich. Kein eigenes Geschlechtsfeld. Version 1, nicht in der Beta. |
 | Check-in | Option „Check-in vor dem Start“: jeder einmal antippen, Nummer oder QR. Wer fehlt, gilt als nicht angetreten und blockiert keine Runde. Version 1, nicht in der Beta; dort Knopf „nicht angetreten“. |
 | Freischaltung | Beta ohne Bezahlschranke und ohne „PRO“-Hinweise. Eine zentrale Freischalt-Liste legt später fest, was kostenpflichtig ist; Entscheidung über Preise und Umfang nach der Beta. |
