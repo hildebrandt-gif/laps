@@ -5,7 +5,7 @@ process.env.TZ = 'Europe/Berlin';
 
 export default defineConfig({
   test: {
-    include: ['tests/**/*.test.js'],
+    include: ['tests/**/*.test.{js,ts}'],
     environment: 'node',
     env: { TZ: 'Europe/Berlin' },
     testTimeout: 15000

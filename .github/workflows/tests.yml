@@ -1,5 +1,5 @@
-# Führt bei jedem Push alle Tests aus (npm test). Grünes Häkchen am Commit = Rennlogik-Tests bestanden
-# und app-2.1/ unverändert.
+# Prüft bei jedem Push: Typen, alle Tests (npm test) und den Build der neuen App.
+# Grünes Häkchen am Commit = Rennlogik-Tests bestanden, app-2.1/ unverändert, neue App baut.
 name: Tests
 
 on:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Rennlogik-Tests
+    name: Tests und Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,4 +25,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
+      - run: npm run build
