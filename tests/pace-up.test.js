@@ -476,6 +476,24 @@ describe('Pace Up · Korrektur einer Rundenzeit', () => {
     expect(app.finish('Cem', R2 + ms('10:10'))).toMatchObject({ ok: true }); // danach neu erfassbar
   });
 
+  it('wird die Zeit einer früheren, längst abgeschlossenen Runde gelöscht, zählt diese Runde für niemanden mehr', () => {
+    app.round(R3, { Anna: '9:20', Ben: '9:50', Cem: '10:25' });
+    expect(app.standings().by.Anna.total).toBe(580 + 570 + 560);
+    app.setLapTime('Cem', 1, null);
+    const S = app.standings();
+    expect(app.status().phase).toBe('finished');      // das Rennen gilt weiter als beendet
+    expect(S.completed).toBe(2);
+    expect(S.by.Anna).toMatchObject({ total: 570 + 560, done: 2, rank: 1 }); // Runde 1 fehlt bei allen in der Gesamtzeit
+    expect(S.by.Anna.laps[0].state).toBe('provisional');
+    expect(S.by.Cem.laps.map(l => l.state)).toEqual(['waiting', 'final', 'final']);
+    // Präzisionswertung: „letzte Runde“ ist dann Runde 2 statt Runde 3 (gezählt wird die Anzahl vollständiger Runden)
+    expect(app.precision().by.Anna).toMatchObject({ first: 580, last: 570 });
+    // wird die Zeit wieder eingetragen, stimmt alles wie zuvor
+    app.setLapTime('Cem', 1, '10:30');
+    expect(app.standings().by.Anna.total).toBe(580 + 570 + 560);
+    expect(app.precision().by.Anna).toMatchObject({ first: 580, last: 560 });
+  });
+
   it('eine fehlende Zeit kann von Hand nachgetragen werden (zählt in ganzen Sekunden)', () => {
     app.start(R3);
     expect(app.setLapTime('Anna', 3, '9:20')).toEqual({ ok: true });

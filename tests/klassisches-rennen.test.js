@@ -178,6 +178,13 @@ describe('Klassisches Rennen · Rückfrage und Sperre bei erneuter Durchfahrt ku
     expect(app.state.race.splits).toEqual({});
   });
 
+  it('Scans werden auch bei offener Rückfrage gezählt', async () => {
+    await app.tap('Anna', t('1:00'));
+    await app.scanKeys('PP02', t('3:00'));
+    expect(app.dialog().title).toBe('Anna: wirklich eine Runde?');
+    expect(app.state.race.splits).toEqual({ PAP002: [180000] });
+  });
+
   it('Scan in der ersten Minute nach der letzten eigenen Durchfahrt wird abgelehnt (keine Rückfrage)', async () => {
     await app.scanKeys('PP01', t('0:59'));
     expect(app.scanCard()).toEqual({ kind: 'err', title: '01 · Anna', text: 'Anna: zu früh – Runde erst 00:59 alt' });

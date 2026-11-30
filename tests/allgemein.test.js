@@ -197,6 +197,17 @@ describe('CSV-Export', () => {
     expect(rows[2]).toEqual(['1', 'Anna', '1', '1', '', '', '10:00', '4:46', '10:00', '10:00']);
   });
 
+  it('das Merkmal „Kind“ steht in keinem Export', () => {
+    const run = participants => {
+      open({ mode: 'pizza', laps: 1, distanceKm: 2.1, participants });
+      app.round(R1, { Anna: '9:40', Kim: '14:00' });
+      const text = app.csvText();
+      app.close();
+      return text;
+    };
+    expect(run(['Anna', { name: 'Kim', kid: true }])).toBe(run(['Anna', 'Kim']));
+  });
+
   it('Dateiformat: für Excel (Startzeichen, Semikolon, Windows-Zeilenenden); Namen mit Semikolon oder Anführungszeichen stehen in Anführungszeichen', () => {
     open({ mode: 'pizza', laps: 1, distanceKm: 2.1, participants: ['Muster; Anna', 'Ben "Blitz" Beispiel'] });
     app.round(R1, { 'Muster; Anna': '9:40', 'Ben "Blitz" Beispiel': '10:00' });
