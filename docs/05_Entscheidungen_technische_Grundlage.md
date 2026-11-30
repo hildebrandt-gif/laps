@@ -274,7 +274,7 @@ Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von 
 | Schätzlauf | Nur bei mehreren Runden |
 | Spendenlauf | Ja |
 
-Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken).
+Die Sperre greift bei einem rechnerischen Tempo unter 1:00 min/km (100 m: unter 6 s · 200 m: unter 12 s · 400 m: unter 24 s · 1.000 m: unter 60 s). Standardmäßig an, unabhängig von Doppelscanschutz und Sicherheitsnachfrage abschaltbar (wichtig bei ungenau vermessenen Strecken). Ein gesperrter Scan öffnet kein Fenster, das bestätigt werden muss: Es gibt einen Fehlerton und einen kurzen Hinweis („zu früh, nicht gezählt“) mit dem Knopf „Trotzdem zählen“; die Erfassung bleibt mit ihrem Zeitstempel in der Liste und lässt sich auch später noch bestätigen.
 
 *Sicherheitsnachfrage bei manueller Zeiterfassung* (Antippen, Nummer eintippen):
 
