@@ -30,6 +30,10 @@ Zuerst am Anlegen eines Events umgesetzt (`Assistent`, die fünf Strecke-Screens
 
 „Pace & Pizza“ heißt jetzt **„Pace Up“**, „Normales Rennen“ heißt **„Klassisches Rennen“** (überall in der App, auch Urkunden, Einladung und Export). Der PACE & PIZZA RUN bleibt als Eventname. Das Symbol von Pace Up ist ein steigender Pfeil statt der Pizza. Der alte Schriftzug „PACE & PIZZA“ oben in älteren Screens wird durch LAPS ersetzt, sobald der neue Stil dort ankommt.
 
+## Scansperre und Sicherheitsnachfrage (30.11.)
+
+Beide arbeiten gleich und sehen gleich aus (Regeln in `docs/05`, „Gemeinsame Bedienlogik“): Fehlerton und nicht blockierender Hinweis statt Fenster, mit „Trotzdem zählen“ bzw. bestätigen/verwerfen und der Möglichkeit, den Mechanismus direkt auszuschalten. Offene Erfassungen zählen noch nicht; Race Control zeigt einen Zähler „… offen“, der zur Liste führt. Die Screens `FehlerZuFrueh` und die Nachfrage in `RaceControl` zeigen noch das alte, blockierende Fenster und werden entsprechend angepasst.
+
 ## Pro Screen
 
 | Nr | Screen (Datei) | Änderung | Umfang |

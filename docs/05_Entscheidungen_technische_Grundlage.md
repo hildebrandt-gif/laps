@@ -292,6 +292,9 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 * Der ursprüngliche Erfassungszeitpunkt bleibt gespeichert.
 * Im Hinweis: „Trotzdem zählen“ bzw. bestätigen oder verwerfen. Eine Bestätigung gilt ausschließlich für die betreffende Erfassung; weitere zu frühe Scans werden weiterhin gesperrt, weitere ungewöhnlich schnelle manuelle Erfassungen lösen weiterhin eine Nachfrage aus (kein „nur einmal pro Runde“ mehr).
 * Mehrere offene Erfassungen lassen sich nachträglich einzeln bestätigen oder verwerfen.
+* Offene Erfassungen zählen noch nicht: Die Person bleibt „unterwegs“, bis bestätigt oder verworfen wird. Bei Bestätigung gilt der ursprüngliche Erfassungszeitpunkt.
+* Offene Erfassungen sind immer sichtbar: Race Control zeigt einen deutlichen Zähler (z. B. „2 offen“), der zur Liste führt.
+* Eine Runde oder ein Rennen lässt sich nicht abschließen, solange Erfassungen offen sind; die App fragt nach, statt ohne diese Zeiten zu werten.
 * Der Hinweis bietet direkt an, den jeweiligen Mechanismus bewusst auszuschalten (z. B. bei ungenau vermessener Strecke), ohne Umweg über die Einstellungen. Keine automatische Deaktivierung nach einer einzelnen Bestätigung.
 * Scansperre und Sicherheitsnachfrage bleiben unabhängig voneinander einstellbar. Der Doppelscanschutz von 5 Sekunden bleibt immer aktiv.
 * Das Verhalten wird durch automatisierte Tests abgesichert.
