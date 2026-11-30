@@ -8,46 +8,46 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
 </style>
 </helmet>
 <div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
-  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #222226">
     <a href="Main.dc.html" style="display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
-      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span>
       <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ MINI-RENNEN · ZUM AUSPROBIEREN</span>
     </a>
-    <div role="radiogroup" aria-label="Geschwindigkeit der Simulation" style="margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
+    <div role="radiogroup" aria-label="Geschwindigkeit der Simulation" style="margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: #141416">
       <span style="padding: 0 10px; font-size: 13px; font-weight: 700; color: #8D8C93">Tempo</span>
       <sc-for list="{{speeds}}" as="v" hint-placeholder-count="3">
         <button role="radio" aria-checked="{{v.on}}" onClick="{{v.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: {{v.bg}}; color: {{v.c}}; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer">{{v.t}}</button>
       </sc-for>
     </div>
-    <button onClick="{{reset}}" style="height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Neu starten</button>
+    <button onClick="{{reset}}" style="height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Neu starten</button>
   </header>
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 18px 24px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px">
     <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
-      <div style="padding: 18px 24px; border-radius: 22px; background: #151517; border: 1px solid {{statusBorder}}">
+      <div style="padding: 18px 24px; border-radius: 24px; background: #141416; border: 1px solid {{statusBorder}}">
         <div style="display: flex; justify-content: space-between; align-items: baseline">
           <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">{{roundLabel}}</span>
           <span style="font-size: 15px; color: {{remainColor}}; font-weight: 700">{{earlyNote}}{{remainLabel}}</span>
         </div>
         <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
-          <span style="font-size: 84px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em">{{clock}}</span>
+          <span style="font-size: 84px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; font-family: 'Barlow Condensed', Inter, sans-serif">{{clock}}</span>
           <span style="padding-bottom: 12px; font-size: 16px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 22px">{{inCount}}</b> von {{aliveCount}} zurück</span>
         </div>
-        <div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #1D1D20; overflow: hidden"><div style="width: {{progress}}; height: 100%; background: {{barColor}}"></div></div>
+        <div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #1C1C20; overflow: hidden"><div style="width: {{progress}}; height: 100%; background: {{barColor}}"></div></div>
       </div>
 
       <sc-if value="{{hasPending}}" hint-placeholder-val="{{false}}">
-        <div role="alertdialog" aria-label="Zu früh im Ziel?" style="padding: 12px 16px; border-radius: 16px; background: rgba(241,197,78,0.10); border: 1px solid rgba(241,197,78,0.6); display: flex; align-items: center; gap: 12px">
-          <span style="flex: 1; font-size: 15.5px; line-height: 1.4"><b style="color: #F1C54E">{{pendingName}} wirklich im Ziel?</b> Angetippt bei {{pendingTime}} – das wäre ungewöhnlich schnell. Bei „Ja“ zählt {{pendingTime}}, und die App fragt in dieser Runde nicht noch mal.</span>
+        <div role="status" aria-label="Zu früh im Ziel?" style="padding: 12px 16px; border-radius: 16px; background: rgba(241,197,78,0.10); border: 1px solid rgba(241,197,78,0.6); display: flex; align-items: center; gap: 12px">
+          <span style="flex: 1; font-size: 15.5px; line-height: 1.4"><b style="color: #F1C54E">{{pendingName}} wirklich im Ziel?</b> Angetippt bei {{pendingTime}} – das wäre ungewöhnlich schnell. Bei „Ja“ zählt {{pendingTime}}. Du kannst währenddessen andere weiter antippen.</span>
           <button onClick="{{cancel}}" style="height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: #F4F2ED; color: #0B0B0C; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Nein</button>
-          <button onClick="{{confirm}}" style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Ja, mit {{pendingTime}}</button>
+          <button onClick="{{confirm}}" style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Ja, mit {{pendingTime}}</button>
         </div>
       </sc-if>
 
@@ -64,14 +64,14 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">ZULETZT</span>
         <sc-for list="{{log}}" as="l" hint-placeholder-count="4">
-          <span style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: #1D1D20; border: 1px solid #2A2A2F; display: flex; align-items: center; gap: 8px; font-size: 15px"><b>{{l.n}}</b><span style="color: #8D8C93">{{l.t}}</span></span>
+          <span style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: #1C1C20; display: flex; align-items: center; gap: 8px; font-size: 15px"><b>{{l.n}}</b><span style="color: #8D8C93">{{l.t}}</span></span>
         </sc-for>
-        <button onClick="{{undo}}" style="margin-left: auto; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">↶ Rückgängig</button>
+        <button onClick="{{undo}}" style="margin-left: auto; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">↶ Rückgängig</button>
       </div>
     </section>
 
     <aside style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
-      <section style="flex: 1; min-height: 0; padding: 14px 16px; border-radius: 20px; background: #151517; border: 1px solid #2A2A2F; display: flex; flex-direction: column">
+      <section style="flex: 1; min-height: 0; padding: 14px 16px; border-radius: 24px; background: #141416; display: flex; flex-direction: column">
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">STAND · LIVE</span>
         <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
           <div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #222226; opacity: {{r.op}}">
@@ -81,7 +81,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
           </div>
         </sc-for>
       </section>
-      <section style="padding: 12px 16px; border-radius: 18px; background: #151517; border: 1px solid #2A2A2F; font-size: 13.5px; line-height: 1.5; color: #A9A7AF">
+      <section style="padding: 12px 16px; border-radius: 18px; background: #141416; font-size: 13.5px; line-height: 1.5; color: #A9A7AF">
         Last One Standing · Takt 10:00. Kachel antippen = im Ziel. Wer beim Zielschluss nicht zurück ist, scheidet aus.
       </section>
     </aside>
@@ -89,9 +89,9 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 
   <sc-if value="{{isReady}}" hint-placeholder-val="{{false}}">
     <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center">
-      <section style="width: 560px; box-sizing: border-box; padding: 30px; border-radius: 26px; background: #151517; border: 1px solid #34343A; display: flex; flex-direction: column; gap: 14px">
+      <section style="width: 560px; box-sizing: border-box; padding: 30px; border-radius: 26px; background: #141416; border: 1px solid #26262B; display: flex; flex-direction: column; gap: 14px">
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #FF9A7A">ZUM AUSPROBIEREN</span>
-        <h1 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900">Ein Mini-Rennen mit 8 Läufern</h1>
+        <h1 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase">Ein Mini-Rennen mit 8 Läufern</h1>
         <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C9C7CF">Last One Standing mit Takt 10:00. Die Zeit läuft schneller als echt – bei „10×“ dauert eine Runde eine Minute. Tippe die Läufer an, wenn sie „ins Ziel kommen“, und lass ruhig mal jemanden zu spät sein.</p>
         <button onClick="{{start}}" style="height: 62px; border-radius: 16px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 19px; font-weight: 900; cursor: pointer">Rennen starten</button>
       </section>
@@ -100,13 +100,13 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 
   <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
     <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center">
-      <section style="width: 560px; box-sizing: border-box; padding: 32px; border-radius: 26px; background: #151517; border: 1px solid rgba(241,197,78,0.6); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <section style="width: 560px; box-sizing: border-box; padding: 32px; border-radius: 26px; background: #141416; border: 1px solid rgba(241,197,78,0.6); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
         <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.2em; color: #F1C54E">LAST ONE STANDING</span>
-        <span style="font-size: 56px; line-height: 1; font-weight: 900">{{winnerName}}</span>
+        <span style="font-size: 56px; line-height: 1; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif">{{winnerName}}</span>
         <span style="font-size: 17px; color: #C9C7CF">{{winnerInfo}}</span>
         <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px">
           <button onClick="{{reset}}" style="height: 56px; border-radius: 14px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer">Noch mal</button>
-          <a href="Siegerehrung.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 14px; border: 1px solid #34343A; background: #1D1D20; color: #F4F2ED; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Zur Siegerehrung</a>
+          <a href="Siegerehrung.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Zur Siegerehrung</a>
         </div>
       </section>
     </div>
@@ -115,7 +115,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 const LIMIT = 600; // Takt 10:00 in Sekunden
-const EARLY = 328; // schneller als 2:30 min/km bei 2,19 km = Nachfrage
+const EARLY = 263; // schneller als 2:00 min/km bei 2,19 km = Nachfrage
 const RUNNERS = [
   { id: '05', name: 'Andi' }, { id: '16', name: 'Michi' }, { id: '08', name: 'Stefan' }, { id: '06', name: 'Lena' },
   { id: '02', name: 'Kai' }, { id: '14', name: 'Sebastian' }, { id: '01', name: 'Clara' }, { id: '04', name: 'Emilia', kid: true }
@@ -151,7 +151,7 @@ class Component extends DCLogic {
     const s = this.st();
     if (s.phase !== 'running' || s.out[id] !== undefined || s.fin[id] !== undefined) return;
     const e = this.elapsed();
-    if (e < EARLY && s.earlyOk !== s.round && s.pending !== id) { this.setState({ pending: id, pendingSec: e }); return; } // Zeit vom ersten Antippen merken
+    if (e < EARLY && s.pending !== id) { this.setState({ pending: id, pendingSec: e }); return; } // Zeit vom ersten Antippen merken
     this.record(id, e);
   }
   record(id, e) {
@@ -200,8 +200,8 @@ class Component extends DCLogic {
         sub: isOut ? 'raus in Runde ' + s.out[r.id] : done ? '✓ ' + fmt(s.fin[r.id]) + ' · Puffer ' + fmt(LIMIT - s.fin[r.id]) : running ? (late ? 'wird knapp!' : 'unterwegs') : 'bereit',
         subC: isOut ? '#8D8C93' : done ? '#7ED3A2' : late ? '#FF7B87' : '#C9C7CF',
         nameC: done ? '#A9A7AF' : '#F4F2ED',
-        bg: done || isOut ? 'transparent' : '#1D1D20',
-        border: pend ? '2px solid #F1C54E' : late ? '1px solid rgba(255,77,94,0.6)' : done ? '1px solid #2A2A2F' : '1px solid #34343A',
+        bg: done || isOut ? 'transparent' : '#1C1C20',
+        border: pend ? '2px solid #F1C54E' : late ? '1px solid rgba(255,77,94,0.6)' : done ? '1px solid #222226' : '1px solid #26262B',
         op: isOut ? 0.35 : 1
       };
     });
@@ -225,7 +225,7 @@ class Component extends DCLogic {
       roundLabel: running ? 'RUNDE ' + s.round + ' · LIMIT 10:00' : s.phase === 'done' ? 'RENNEN BEENDET' : 'BEREIT',
       clock: fmt(e),
       remainLabel: !running ? '' : allBack ? 'Alle zurück · Runde ' + (s.round + 1) + ' in ' + fmt(left) : 'Zielschluss in ' + fmt(left),
-      earlyNote: running && s.earlyOk === s.round ? 'Frühe Einläufe bestätigt · ' : '',
+      earlyNote: '',
       remainColor: allBack ? '#7ED3A2' : left < 60 ? '#FF7B87' : '#FF9A7A',
       statusBorder: allBack ? 'rgba(126,211,162,0.5)' : 'rgba(255,90,44,0.5)',
       barColor: allBack ? '#7ED3A2' : '#FF5A2C',

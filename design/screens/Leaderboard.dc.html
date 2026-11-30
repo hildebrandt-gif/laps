@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
@@ -16,27 +16,27 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 </helmet>
 <div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
 
-  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #2A2A2F">
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #222226">
     <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
-      <span style="font-size: 22px; font-weight: 900; letter-spacing: 0.03em">PACE <span style="color: #FF5A2C">&amp;</span> PIZZA</span>
+      <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span>
       <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ LAUFTREFF-ABEND</span>
     </a>
-    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #151517; border: 1px solid #2A2A2F">
-      <button style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #1D1D20; box-shadow: inset 0 0 0 1px #2A2A2F; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600">Leaderboard</button>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #141416">
+      <button style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #1C1C20; box-shadow: inset 0 0 0 1px #222226; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600">Leaderboard</button>
       <a href="RaceControl.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Race Control</a>
       <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
     </nav>
     <div style="justify-self: end; display: flex; align-items: center; gap: 10px">
-      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #151517; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 6 · Zielschluss <b style="font-weight: 800">01:12</b></span>
+      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 6 · Zielschluss <b style="font-weight: 800">01:12</b></span>
     </div>
   </header>
 
   <div style="height: 58px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
     <span style="font-size: 16px; color: #8D8C93">Last One Standing · <b style="color: #F4F2ED">6</b> von 14 noch im Rennen · Startabstand 10:00</span>
     <div style="position: relative">
-      <button onClick="{{toggleMenu}}" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: #151517; border: 1px solid {{menuBorder}}; color: #F4F2ED; font: inherit; font-size: 15px; cursor: pointer"><span style="color: #8D8C93; font-weight: 600">Wertung</span><b style="font-weight: 800">{{group}}</b><span style="color: #8D8C93">▾</span></button>
+      <button onClick="{{toggleMenu}}" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: #141416; border: 1px solid {{menuBorder}}; color: #F4F2ED; font: inherit; font-size: 15px; cursor: pointer"><span style="color: #8D8C93; font-weight: 600">Wertung</span><b style="font-weight: 800">{{group}}</b><span style="color: #8D8C93">▾</span></button>
       <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
-        <div role="listbox" style="position: absolute; right: 0; top: 50px; z-index: 5; width: 240px; padding: 6px; border-radius: 14px; background: #1D1D20; border: 1px solid #34343A; box-shadow: 0 16px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 2px">
+        <div role="listbox" style="position: absolute; right: 0; top: 50px; z-index: 5; width: 240px; padding: 6px; border-radius: 14px; background: #1C1C20; border: 1px solid #26262B; box-shadow: 0 16px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 2px">
           <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
             <button role="option" aria-selected="{{g.on}}" onClick="{{g.pick}}" style="display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: {{g.bg}}; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left">{{g.t}}<span style="font-size: 13px; color: #8D8C93; font-weight: 600">{{g.n}}</span></button>
           </sc-for>
@@ -46,7 +46,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
   </div>
 
   <div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px">
-    <div style="display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 100px 130px; column-gap: 10px; align-items: center; height: 38px; padding: 0 14px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; color: #8D8C93; border-bottom: 1px solid #2A2A2F">
+    <div style="display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 100px 130px; column-gap: 10px; align-items: center; height: 38px; padding: 0 14px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; color: #8D8C93; border-bottom: 1px solid #222226">
       <span>PL.</span><span>TEILNEHMER</span>
       <span>RUNDE 4<span style="display: block; font-size: 10px; margin-top: 2px">LIMIT 10:00</span></span>
       <span>RUNDE 5<span style="display: block; font-size: 10px; margin-top: 2px">LIMIT 10:00</span></span>
@@ -54,7 +54,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="text-align: right">RUNDEN</span><span style="text-align: right">GESAMT</span>
     </div>
     <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
-      <a href="LaeuferDetail.dc.html" style="color: #F4F2ED; text-decoration: none; display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 100px 130px; column-gap: 10px; align-items: center; height: 49px; padding: 0 14px; border-bottom: 1px solid #2A2A2F; background: {{r.bg}}; opacity: {{r.op}}">
+      <a href="LaeuferDetail.dc.html" style="color: #F4F2ED; text-decoration: none; display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 100px 130px; column-gap: 10px; align-items: center; height: 49px; padding: 0 14px; border-bottom: 1px solid #222226; background: {{r.bg}}; opacity: {{r.op}}">
         <span style="font-size: 26px; font-weight: 900; color: {{r.rankColor}}">{{r.rank}}</span>
         <span style="display: flex; flex-direction: column; min-width: 0">
           <span style="font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
@@ -75,10 +75,10 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     </sc-for>
   </div>
 
-  <footer style="flex: none; box-sizing: border-box; padding: 10px 24px 14px; border-top: 1px solid #2A2A2F; background: rgba(11,11,12,0.96); display: flex; flex-direction: column; gap: 8px">
+  <footer style="flex: none; box-sizing: border-box; padding: 10px 24px 14px; border-top: 1px solid #222226; background: rgba(11,11,12,0.96); display: flex; flex-direction: column; gap: 8px">
     <div style="display: flex; align-items: center; justify-content: space-between">
       <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #8D8C93"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 6 · <b style="color: #F4F2ED; font-weight: 800">08:48</b> · <b style="color: #F4F2ED">4</b> von 6 im Ziel · Zielschluss <b style="color: #FF5A2C; font-weight: 800">01:12</b></span>
-      <button style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px 0 14px; border-radius: 11px; border: 1px solid #7ED3A2; background: #1D1D20; color: #F4F2ED; font: inherit; font-size: 15px; cursor: pointer"><b>Lena</b><span style="color: #8D8C93; font-weight: 600">08:47</span><span style="padding-left: 10px; border-left: 1px solid #2A2A2F; color: #FF5A2C; font-size: 18px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
+      <button style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px 0 14px; border-radius: 11px; border: 1px solid #7ED3A2; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; cursor: pointer"><b>Lena</b><span style="color: #8D8C93; font-weight: 600">08:47</span><span style="padding-left: 10px; border-left: 1px solid #222226; color: #FF5A2C; font-size: 18px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
     </div>
     <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
       <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
@@ -120,21 +120,21 @@ class Component extends DCLogic {
       const [name, sub, cells, laps, total, best, , outRow] = d;
       const rank = i + 1;
       return { rank, name, sub, cells, laps, total, best: best ? 'beste ' + best : '',
-        rankColor: !outRow && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: !outRow && rank <= 3 ? '#151517' : 'transparent', op: outRow ? 0.55 : 1 };
+        rankColor: !outRow && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: !outRow && rank <= 3 ? '#141416' : 'transparent', op: outRow ? 0.55 : 1 };
     };
     const names = ['Gesamt', 'Kinder', 'Damen', 'Herren', 'Jugend'];
     return {
-      group: st.group, menuOpen: st.menu, menuBorder: st.menu ? '#FF5A2C' : '#2A2A2F',
+      group: st.group, menuOpen: st.menu, menuBorder: st.menu ? '#FF5A2C' : '#222226',
       toggleMenu: () => this.setState({ menu: !st.menu }),
       groups: names.map(t => ({ t, n: t === 'Gesamt' ? 'alle ' + data.length : data.filter(d => d[6].includes(t)).length + ' Pers.', on: st.group === t ? 'true' : 'false', bg: st.group === t ? 'rgba(255,90,44,0.13)' : 'transparent', pick: () => this.setState({ group: t, menu: false }) })),
       rows: shown.map((d, i) => row(i, d)),
       chips: [
-        { bib: '02', name: 'Kai', mark: '', bg: '#1D1D20', border: '#34343A', color: '#F4F2ED' },
-        { bib: '05', name: 'Andi', mark: '✓', bg: 'transparent', border: '#2A2A2F', color: '#8D8C93' },
-        { bib: '06', name: 'Lena', mark: '✓', bg: 'transparent', border: '#2A2A2F', color: '#8D8C93' },
-        { bib: '08', name: 'Stefan', mark: '✓', bg: 'transparent', border: '#2A2A2F', color: '#8D8C93' },
-        { bib: '14', name: 'Sebastian', mark: '', bg: '#1D1D20', border: '#34343A', color: '#F4F2ED' },
-        { bib: '16', name: 'Michi', mark: '✓', bg: 'transparent', border: '#2A2A2F', color: '#8D8C93' }
+        { bib: '02', name: 'Kai', mark: '', bg: '#1C1C20', border: '#26262B', color: '#F4F2ED' },
+        { bib: '05', name: 'Andi', mark: '✓', bg: 'transparent', border: '#222226', color: '#8D8C93' },
+        { bib: '06', name: 'Lena', mark: '✓', bg: 'transparent', border: '#222226', color: '#8D8C93' },
+        { bib: '08', name: 'Stefan', mark: '✓', bg: 'transparent', border: '#222226', color: '#8D8C93' },
+        { bib: '14', name: 'Sebastian', mark: '', bg: '#1C1C20', border: '#26262B', color: '#F4F2ED' },
+        { bib: '16', name: 'Michi', mark: '✓', bg: 'transparent', border: '#222226', color: '#8D8C93' }
       ]
     };
   }

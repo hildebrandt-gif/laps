@@ -22,7 +22,7 @@ Zuerst am Anlegen eines Events umgesetzt (`Assistent`, die fünf Strecke-Screens
 - Farben: Grund #0B0B0C, Flächen #141416 / #1C1C20 / #26262B, Linien #222226, Text #F4F2ED, gedämpft #8D8C93, Akzent Orange #FF5A2C, Erfolg #7ED3A2. Jedes Format hat eine eigene Kennfarbe (Pace Up Orange, Klassisch Blau #6EA8FE, Last One Standing Gold #F1C54E, Schätzlauf Lila #C49BFF, Spendenlauf Grün #7ED3A2).
 - Schrift: Barlow Condensed (kantig, Großbuchstaben) für Titel, Zahlen und Startnummern; Inter für Text.
 - Wenige große Flächen statt vieler gleicher Kästen; ein klarer Hauptknopf pro Screen; Schrittleiste oben.
-- Startnummer als wiederkehrendes Motiv (Vorschau im Assistenten, wächst mit den Eingaben).
+- Startnummer als wiederkehrendes Motiv (Vorschau im Assistenten, wächst mit den Eingaben). Die Vorschau zeigt **immer auch den QR-Code** neben der Nummer und einen Namen; solange noch kein Teilnehmer eingetragen ist, steht dort „Max Mustermann“.
 - Abschluss-Screen `EventFertig`: fertige Startnummer, Zusammenfassung, „Zum Start“, **„Einladung teilen“** (Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü; ohne QR-Code) und „Startnummern drucken“. (V1)
 - Die übrigen Screens übernehmen den Stil später schrittweise; bis dahin gelten sie inhaltlich.
 
@@ -32,13 +32,13 @@ Zuerst am Anlegen eines Events umgesetzt (`Assistent`, die fünf Strecke-Screens
 
 ## Scansperre und Sicherheitsnachfrage (30.11.)
 
-Beide arbeiten gleich und sehen gleich aus (Regeln in `docs/05`, „Gemeinsame Bedienlogik“): Fehlerton und nicht blockierender Hinweis statt Fenster, mit „Trotzdem zählen“ bzw. bestätigen/verwerfen und der Möglichkeit, den Mechanismus direkt auszuschalten. Offene Erfassungen zählen noch nicht; Race Control zeigt einen Zähler „… offen“, der zur Liste führt. Die Screens `FehlerZuFrueh` und die Nachfrage in `RaceControl` zeigen noch das alte, blockierende Fenster und werden entsprechend angepasst.
+Beide arbeiten gleich und sehen gleich aus (Regeln in `docs/05`, „Gemeinsame Bedienlogik“): Fehlerton und nicht blockierender Hinweis statt Fenster, mit „Trotzdem zählen“ bzw. bestätigen/verwerfen und der Möglichkeit, den Mechanismus direkt auszuschalten. Offene Erfassungen zählen noch nicht; Race Control zeigt einen Zähler „… offen“, der zur Liste führt. `FehlerZuFrueh` und `ScanFehler` zeigen den neuen Hinweis (unten rechts, Race Control bleibt bedienbar, Zähler „1 offen“).
 
 ## Pro Screen
 
 | Nr | Screen (Datei) | Änderung | Umfang |
 | --- | --- | --- | --- |
-| 1 | Meine Events (`Main`) | „Alle Events“ statt „Vergangene Events“: geplante, laufende und abgeschlossene Events. Status direkt auf der Karte: „In Vorbereitung“, „Startbereit“, „Läuft“, „Abgeschlossen“. Knopf passend: „Vorbereitung fortsetzen“, „Zum Start“, „Zur Rennleitung“, „Ergebnis“. „Als Vorlage speichern“ über das Menü der Karte (V1). | Beta |
+| 1 | Meine Events (`Main`) ✎ | Aufbau wie im Screen: oben das nächste Event groß mit „Zum Start“, daneben „Vorlagen“ (ab V1); darunter „Alle Events“ als Karten. Kein Live-Link, keine Serienwertung, „BETA“ statt „VEREIN“. „Alle Events“ statt „Vergangene Events“: geplante, laufende und abgeschlossene Events. Status direkt auf der Karte: „In Vorbereitung“, „Startbereit“, „Läuft“, „Abgeschlossen“. Knopf passend: „Vorbereitung fortsetzen“, „Zum Start“, „Zur Rennleitung“, „Ergebnis“. „Als Vorlage speichern“ über das Menü der Karte (V1). | Beta |
 | 2 | Neues Event – Format (`Assistent`) ✎ | Titel „Welches Wettkampfformat?“. Gruppen „Für alle/Wettkampf“ entfernen. Nur die Grundregel des Formats erklären; Takt, automatischer Start und alle Einstellungen erst in „Strecke & Regeln“. „So sieht ein laufendes Rennen aus“ bleibt. Oben rechts **„Aus Vorlage starten“** (nur wenn Vorlagen gespeichert sind): übernimmt Format, Strecke und Optionen, keine Teilnehmer. | Beta · V1 (Vorlagen) |
 | – | Reihenfolge des Assistenten ✎ | Neu für alle Formate: **1 Format → 2 Strecke & Regeln → 3 Teilnehmer → 4 Testlauf.** Grund: Prognosen beim Schätzlauf brauchen die feststehende Strecke. | Beta |
 | 3 | Leaderboard live (`Leaderboard`) ✎ | Rundenzahl erst nach einem gültigen Zieleinlauf erhöhen (nicht während einer offenen Rückfrage). Auswahlmenü „Wertung“: Gesamt, Kinder und die Wertungsgruppen (siehe Nr. 4); „Gesamt“ zeigt immer alle. | Beta (Rundenzahl) · V1 (Gruppen-Menü) |
