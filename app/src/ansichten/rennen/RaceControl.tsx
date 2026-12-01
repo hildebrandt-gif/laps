@@ -133,6 +133,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
           </div>
         </div>
         <button type="button" className="rl-knopf" onClick={() => setNachmeldung(true)}>{t.rennen.bereit.nachmeldung}</button>
+        <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
         {klassisch && <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>}
       </div>
 

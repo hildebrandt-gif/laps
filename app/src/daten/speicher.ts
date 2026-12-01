@@ -6,8 +6,8 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, nachmelden, standardRegeln, status, wertung } from '../rennlogik';
-import type { Ausgang, FormatId, Kommando, Phase, Regeln } from '../rennlogik';
+import { ausfuehren, nachmelden, standardRegeln, status, wertung, zustand } from '../rennlogik';
+import type { Ausgang, FormatId, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
 import { DATEN_VERSION, STANDARD_OPTIONEN } from './typen';
@@ -42,6 +42,8 @@ export interface EventUebersicht {
   regeln?: Regeln;
   /** Abgeschlossen: wer gewonnen hat (bei geteiltem ersten Platz alle), mit Gesamtzeit in Sekunden und Rundenzahl. */
   sieg?: { namen: string[]; gesamt: number | null; runden: number };
+  /** Läuft: Angaben für „Läuft gerade“ – Beginn des Rennens bzw. der laufenden Runde, Runde (1 = erste), Pause zwischen zwei Runden, wer noch unterwegs ist. */
+  live?: { beginn: number | null; runde?: number; pause: boolean; unterwegs: number; von: number; endeUm?: number };
 }
 
 /** Standards für neue Events (App-Einstellungen). */
@@ -49,6 +51,22 @@ export interface Standards { countdown: boolean; toene: boolean; nachfrage: bool
 export const STANDARDS: Standards = { countdown: true, toene: true, nachfrage: true, scansperre: true };
 
 export type Geladen = { ok: true; daten: EventDaten } | { ok: false; befunde: Befund[]; roh: unknown };
+
+/** Angaben zum laufenden Rennen für „Meine Events“. Aus dem Protokoll berechnet, nie gespeichert. */
+function liveVon(rennen: Rennen, st: Status): NonNullable<EventUebersicht['live']> {
+  const z = zustand(rennen);
+  const paceUp = rennen.regeln.format !== 'klassisch';
+  const runde = z.runden[z.runden.length - 1];
+  const aktive = st.aktive?.length ?? 0;
+  return {
+    beginn: paceUp ? runde?.start ?? null : z.start,
+    ...(paceUp ? { runde: (st.runde ?? 0) + 1 } : {}),
+    pause: st.phase === 'pause',
+    unterwegs: Math.max(0, aktive - (st.imZiel?.length ?? 0)),
+    von: aktive,
+    ...(st.endeUm !== undefined ? { endeUm: st.endeUm } : {})
+  };
+}
 
 /** Wer hat gewonnen? Aus der Wertung berechnet, nie gespeichert. */
 function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg'> {
@@ -155,11 +173,13 @@ export async function oeffneSpeicher(name = 'laps') {
         const g = await laden(event.id);
         if (!g.ok) { liste.push({ event, format: 'klassisch', teilnehmer: 0, kinder: 0, stand: 'nicht-lesbar' }); continue; }
         const d = g.daten;
-        const phase = status(alsRennen(d)).phase;
+        const rennen = alsRennen(d);
+        const st = status(rennen);
+        const phase = st.phase;
         const offen = event.vorbereitung !== undefined || !d.teilnahmen.length; // ohne Teilnehmer geht es bei Schritt 3 weiter
         const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : offen ? 'in-vorbereitung' : 'startbereit';
         liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase, regeln: d.lauf.regeln,
-          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}), ...(stand === 'abgeschlossen' ? siegVon(d) : {}) });
+          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}), ...(stand === 'abgeschlossen' ? siegVon(d) : {}), ...(stand === 'laeuft' ? { live: liveVon(rennen, st) } : {}) });
       }
       return liste;
     },

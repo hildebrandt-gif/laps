@@ -89,7 +89,12 @@ export type Kommando =
    * Korrektur: Der tatsächliche Zeitpunkt einer nicht gezählten Erfassung wird richtiggestellt (neueZeit),
    * danach wird sie gewertet, wenn sie damit gültig ist. Der ursprüngliche Zeitpunkt bleibt im Protokoll.
    */
-  | { art: 'erfassung-zeit'; erfassung: string; neueZeit: number; zeit: number; quelle?: Quelle };
+  | { art: 'erfassung-zeit'; erfassung: string; neueZeit: number; zeit: number; quelle?: Quelle }
+  /**
+   * Korrektur: Ein gezählter Zieleinlauf gehört zu einer anderen Person (z. B. Kachel daneben erwischt).
+   * runde ist 0 für die erste Runde bzw. Durchfahrt. Hat die Zielperson dort schon eine Zeit, braucht es ersetzen.
+   */
+  | { art: 'umbuchen'; von: string; nach: string; runde: number; ersetzen?: boolean; zeit: number; quelle?: Quelle };
 
 /** Ein gespeicherter Protokoll-Eintrag: das Kommando mit Kennung, Quelle und dem, was bei der Eingabe feststand. */
 export type Eintrag = Kommando & {
@@ -125,6 +130,8 @@ export interface ErfassungsStand {
   grund?: Grund;
   /** Der ursprünglich erfasste Zeitpunkt, falls er im Korrekturmodus richtiggestellt wurde. */
   urspruenglich?: number;
+  /** Für wen ursprünglich erfasst wurde, falls der Zieleinlauf umgebucht wurde. */
+  umgebuchtVon?: string;
 }
 
 export interface Zustand {

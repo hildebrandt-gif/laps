@@ -35,7 +35,7 @@ function regelnGueltig(r: unknown): r is Regeln {
     && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400));
 }
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit']);
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
 const QUELLEN = new Set(['tippen', 'nummer', 'scan', 'rennleitung', 'automatik']);
 
 /** Prüft die Daten eines Events. Leere Liste = alles in Ordnung. */
@@ -74,6 +74,8 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     if (e.art === 'zeit' && !(Number.isInteger(e.runde) && e.runde >= 0 && (e.sek === null || (istZahl(e.sek) && e.sek > 0)))) befunde.add('protokoll');
     if ((e.art === 'raus' || e.art === 'nicht-angetreten') && typeof e.an !== 'boolean') befunde.add('protokoll');
     if (e.art === 'erfassung-zeit' && !eintragIds.has(e.erfassung)) befunde.add('verweis');
+    if (e.art === 'umbuchen' && (!teilnahmeIds.has(e.von) || !teilnahmeIds.has(e.nach))) befunde.add('verweis');
+    if (e.art === 'umbuchen' && !(Number.isInteger(e.runde) && e.runde >= 0)) befunde.add('protokoll');
     if (e.art === 'erfassung-zeit' && !istZahl(e.neueZeit)) befunde.add('protokoll');
     if (e.art === 'erfassung' && e.zustand !== undefined && !['gueltig', 'offen', 'abgelehnt'].includes(e.zustand)) befunde.add('protokoll');
   }

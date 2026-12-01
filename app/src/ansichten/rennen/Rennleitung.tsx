@@ -5,6 +5,7 @@
 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/kontext';
+import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
 import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
@@ -15,12 +16,13 @@ import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { findeNummer, fmtZeit, leseScan, rundenSoll, wertung, wertungsart, zustand } from '../../rennlogik';
+import { findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Countdown } from './Countdown';
 import { EventRahmen } from './EventRahmen';
 import { Hinweiskarte } from './Hinweiskarte';
+import { Korrektur } from './Korrektur';
 import { Nummernfenster } from './Nummernfenster';
 import { RaceControl } from './RaceControl';
 import { RennenBeendet } from './RennenBeendet';
@@ -59,6 +61,8 @@ export interface Leitstand {
   starte: () => void;
   ton: (ton: Ton) => void;
   oeffneNummer: () => void;
+  /** Korrekturmodus einschalten: Zeiten ändern, umbuchen, löschen – das Rennen läuft dabei weiter. */
+  oeffneKorrektur: () => void;
 }
 
 function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise<void> }) {
@@ -71,6 +75,15 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
   const jetzt = useUhr(laeuft || st.phase === 'pause');
   const [countdown, setCountdown] = useState(false);
   const [nummer, setNummer] = useState(false);
+  const [korrekturAn, setKorrektur] = useState(false);
+  const korrektur = korrekturAn && st.phase !== 'bereit';
+  // Nach einem Absturz oder Neuladen mitten im Rennen: deutlicher Hinweis, dass nichts verloren ist
+  const [weiter, setWeiter] = useState(() => istNeustart() && (st.phase === 'laeuft' || st.phase === 'pause'));
+  useEffect(() => {
+    if (!weiter) return;
+    const zeit = setTimeout(() => setWeiter(false), 15000);
+    return () => clearTimeout(zeit);
+  }, [weiter]);
 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);
 
@@ -137,26 +150,41 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
     else { ton('bonk'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setNummer(true) };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setNummer(true), oeffneKorrektur: () => setKorrektur(true) };
   const m = tx.marke;
+  // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
+  const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  const laufzeit = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
+  const u = tx.korrektur.uhr;
   const rechts = (
     <>
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
-      {optionen.scanner && laeuft && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
+      {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && <span className="el-marke akzent"><span />{regeln.format === 'pace-up' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {laeuft && !korrektur && <span className="el-marke akzent"><span />{regeln.format === 'pace-up' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {laeuft && korrektur && <span className="el-marke akzent" role="timer"><span />{regeln.format === 'pace-up' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
       {st.phase === 'beendet' && <span className="el-marke">{m.beendet}</span>}
+      {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}
+      {korrektur && st.offen.length === 0 && <span className="el-marke kr-marke-oben">{tx.korrektur.marke}</span>}
     </>
   );
 
   return (
     <EventRahmen id={s.id} name={daten.event.name} reiter="race-control" rechts={rechts}>
       {st.phase === 'bereit' && <RennenBereit leit={leit} speicher={speicher} />}
-      {laeuft && <RaceControl leit={leit} />}
-      {st.phase === 'pause' && <RundenPause leit={leit} />}
-      {st.phase === 'beendet' && <RennenBeendet leit={leit} />}
-      {laeuft && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
+      {weiter && (
+        <div className="rl-weiter" role="status">
+          <span><b>{tx.weiter.titel}</b> {tx.weiter.text}</span>
+          <button type="button" aria-label={tx.weiter.schliessen} onClick={() => setWeiter(false)}>✕</button>
+        </div>
+      )}
+      {korrektur && <Korrektur leit={leit} onEnde={() => setKorrektur(false)} />}
+      {laeuft && !korrektur && <RaceControl leit={leit} />}
+      {st.phase === 'pause' && !korrektur && <RundenPause leit={leit} />}
+      {st.phase === 'beendet' && !korrektur && <RennenBeendet leit={leit} />}
+      {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
+      {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
       {laeuft && nummer && <Nummernfenster leit={leit} onSchliessen={() => setNummer(false)} />}
       {countdown && <Countdown leit={leit} onStart={() => void starteJetzt()} onEnde={() => setCountdown(false)} />}
     </EventRahmen>

@@ -2,7 +2,7 @@
   Rennansichten. Maße aus design/screens (RaceControl, RennenBereit, Countdown, Startnummer, FehlerZuFrueh,
   RundenPause, Nachmeldung; iPad quer 1180 × 820). Schmaler rücken die Bereiche untereinander.
   Vorsilben: el Event-Leiste · rl gemeinsam · rb Rennen bereit · cd Countdown · rc Race Control · nf Nummernfenster ·
-  hk Hinweiskarte · rp Rundenpause · nm Nachmeldung
+  hk Hinweiskarte · rp Rundenpause · nm Nachmeldung · kr Korrekturmodus
 */
 :root {
   --rl-gold-weich: rgba(241, 197, 78, 0.14);
@@ -16,6 +16,9 @@
   --rl-auf-erfolg: #08150E;
   --rl-tief: #0B0B0C;
   --rl-schleier: rgba(0, 0, 0, 0.5);
+  --kr-gold-flaeche: rgba(241, 197, 78, 0.08);
+  --kr-gold-rand: rgba(241, 197, 78, 0.45);
+  --kr-auf-gold: #1A1406;
 }
 :root[data-thema='sonne'] {
   --rl-gold-weich: rgba(168, 116, 0, 0.14);
@@ -29,6 +32,9 @@
   --rl-auf-erfolg: #FFFFFF;
   --rl-tief: #FFFFFF;
   --rl-schleier: rgba(0, 0, 0, 0.35);
+  --kr-gold-flaeche: rgba(168, 116, 0, 0.08);
+  --kr-gold-rand: rgba(168, 116, 0, 0.55);
+  --kr-auf-gold: #FFFFFF;
 }
 
 /* ---------- Event-Leiste ---------- */
@@ -63,6 +69,10 @@
 .rl-suche.dunkel { flex: none; max-width: none; background: var(--rl-tief); }
 .rl-suche input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15.5px; outline: none; }
 .rl-suche:focus-within { outline: 3px solid var(--akzent); }
+.rl-weiter { flex: none; margin: 14px 24px 0; padding: 6px 8px 6px 16px; border-radius: 14px; background: var(--rl-erfolg-flaeche); border: 1px solid var(--rl-erfolg-rand); display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4; }
+.rl-weiter span { flex: 1; min-width: 0; }
+.rl-weiter b { color: var(--erfolg); }
+.rl-weiter button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
 .rl-schleier { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
 
 /* ---------- Rennen bereit ---------- */
@@ -297,7 +307,68 @@
 .nm-liste button { width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: var(--text-leise); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .nm-mehr { min-height: 44px; border: 0; background: transparent; color: var(--text-leise); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 
-:root[data-thema='sonne'] :is(.rb-stand, .rb-ansage, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter) { border: 1px solid var(--linie); }
+/* ---------- Korrekturmodus (design/screens/Korrektur) ---------- */
+.el-marke.kr-marke-oben { background: var(--rl-gold-weich); border: 1px solid var(--rl-gold-rand); color: var(--gold); font-weight: 800; }
+.kr { flex: 1; min-height: 0; padding: 14px 24px 16px; display: flex; flex-direction: column; gap: 14px; }
+.kr-banner { flex: none; padding: 12px 16px; border-radius: 14px; background: var(--kr-gold-flaeche); border: 1px solid var(--kr-gold-rand); display: flex; align-items: center; gap: 14px; }
+.kr-banner > span { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
+.kr-banner .rl-knopf { min-height: 46px; height: 46px; border-radius: 12px; font-size: 15px; gap: 8px; }
+.kr-nummer b { color: var(--text-leise); font-weight: 800; }
+.kr-beenden { height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--gold); color: var(--kr-auf-gold); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.kr-spalten { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
+.kr-verlauf { min-height: 0; max-height: calc(100dvh - 190px); border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
+.kr-verlauf-kopf { flex: none; min-height: 44px; padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--linie); font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
+.kr-person { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; white-space: nowrap; }
+.kr-zeilen { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.kr-zeile { flex: none; display: grid; grid-template-columns: 70px 44px minmax(0, 1fr) 96px 90px; gap: 10px; align-items: center; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kr-zeile.gewaehlt { background: var(--kr-gold-flaeche); box-shadow: inset 3px 0 0 var(--gold); }
+.kr-runde { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
+.kr-nr { font-size: 15px; color: var(--text-leise); }
+.kr-name { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kr-zeit { font-size: 16px; font-weight: 700; }
+.kr-quelle { font-size: 13px; color: var(--text-leise); }
+/* Was nicht zählt, steht im selben Verlauf – zurückhaltend, offene Erfassungen in Gold */
+.kr-zeile.ohne .kr-name, .kr-zeile.ohne .kr-zeit { color: var(--text-leise); font-weight: 600; }
+.kr-zeile.ohne .kr-runde { font-size: 10.5px; letter-spacing: 0.02em; line-height: 1.2; white-space: normal; hyphens: manual; }
+.kr-zeile.ohne.offen .kr-runde, .kr-zeile.ohne.offen .kr-zeit { color: var(--gold); }
+.kr-zeile.ohne.offen .kr-name { color: var(--text); font-weight: 700; }
+.kr-leer { margin: 0; padding: 18px 16px; font-size: 15px; color: var(--text-leise); }
+.kr-seite { align-self: start; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kr-nichts { margin: 0; padding: 18px 20px; border-radius: 24px; border: 1px dashed var(--linie-stark); font-size: 15px; line-height: 1.5; color: var(--text-leise); }
+.kr-karte { padding: 18px 20px; border-radius: 24px; background: var(--flaeche); border: 2px solid var(--gold); display: flex; flex-direction: column; gap: 12px; }
+.kr-karte-kopf { display: flex; align-items: center; justify-content: space-between; min-height: 18px; }
+.kr-marke { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
+.kr-karte .kr-marke { color: var(--gold); }
+.kr-zu { display: none; width: 44px; height: 44px; margin: -13px -10px -13px 0; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+.kr-zu.immer { display: block; margin: 0; flex: none; }
+.kr-wer { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.kr-wer b { font-size: 26px; font-weight: 900; }
+.kr-wer span { font-size: 14px; color: var(--text-leise); }
+.kr-warum { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
+.kr-zeitfeld { display: flex; flex-direction: column; gap: 12px; }
+.kr-zeitfeld label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-weich); }
+.kr-zeitfeld input { height: 54px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--rl-tief); color: var(--text); font: inherit; font-size: 22px; font-weight: 800; min-width: 0; }
+.kr-zeitfeld input:focus { outline: 3px solid var(--akzent); }
+.kr-zeitfeld input[aria-invalid='true'] { border-color: var(--gefahr); }
+.kr-fehler { font-size: 14px; color: var(--rl-gefahr-text); }
+.kr-klein { font-size: 13px; line-height: 1.45; color: var(--text-leise); }
+.kr-speichern { height: 50px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--text); color: var(--grund); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+.kr-zwei { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.kr-zwei .rl-knopf { border-radius: 12px; }
+.kr-weitere { padding: 14px 16px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 8px; }
+.kr-weitere .kr-marke { font-size: 12px; }
+.kr-weitere button { min-height: 50px; padding: 6px 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+.kr-weitere button span + span { font-size: 12.5px; font-weight: 500; color: var(--text-leise); }
+.kr-weitere button.rot { color: var(--rl-gefahr-text); border-color: var(--rl-gefahr-rand); }
+.kr-wahl { width: min(520px, 100%); max-height: min(680px, calc(100dvh - 32px)); padding: 22px 22px 16px; border-radius: 26px; background: var(--flaeche); border: 1px solid var(--linie-stark); display: flex; flex-direction: column; gap: 12px; }
+.kr-wahl-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kr-wahl-kopf h2 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.2; }
+.kr-wahl-liste { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.kr-wahl-liste button { flex: none; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.kr-wahl-liste button span { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
+.rb-knoepfe, .rp-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
+
+:root[data-thema='sonne'] :is(.rb-stand, .rb-ansage, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
 :root[data-thema='sonne'] .rc-kachel.raus, :root[data-thema='sonne'] .rb-kachel.fehlt { opacity: 0.6; }
 
 /* ---------- Schmaler: iPad hoch ---------- */
@@ -306,6 +377,7 @@
   .el-reiter { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
   .el-reiter a, .el-reiter span { flex: 1; justify-content: center; padding: 0 8px; }
   .rb, .rc { padding-left: 16px; padding-right: 16px; }
+  .rl-weiter { margin: 12px 16px 0; }
   .rb-oben, .rc-oben { grid-template-columns: minmax(0, 1fr) 260px; }
   .rb-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rc-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -313,6 +385,14 @@
   .rp-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .nf { top: calc(124px + env(safe-area-inset-top)); }
   .hk.links { left: 16px; width: min(520px, calc(100vw - 32px)); bottom: auto; top: calc(124px + env(safe-area-inset-top)); }
+  /* Korrekturmodus: Die Auswahl erscheint als Blatt von unten, der Verlauf bleibt darüber sichtbar. */
+  .kr { padding-left: 16px; padding-right: 16px; }
+  .kr-spalten { grid-template-columns: 1fr; }
+  .kr-verlauf { max-height: none; }
+  .kr-seite:not(.offen) { display: none; }
+  .kr-seite.offen { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 72dvh; overflow-y: auto; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--grund); border-top: 1px solid var(--linie-stark); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5); }
+  .kr-zu { display: block; }
+  .kr:has(.kr-seite.offen) .kr-zeilen { padding-bottom: 60dvh; }
 }
 /* ---------- Smartphone: mit einer Hand bedienbar ---------- */
 @media (max-width: 640px) {
@@ -361,4 +441,15 @@
   .nm { grid-template-columns: 1fr; border-radius: 0; padding: 22px 16px; min-height: 100dvh; align-content: start; }
   .nm-knoepfe > * { flex: 1 1 100%; }
   .cd-titel { font-size: 15px; }
+  .kr { padding: 12px; gap: 10px; }
+  .rl-weiter { margin: 10px 12px 0; font-size: 14px; }
+  .kr-marke-oben { display: none; }
+  .kr-banner { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .kr-banner > span { flex: 1 1 100%; font-size: 14px; }
+  .kr-banner .rl-knopf, .kr-beenden { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 14.5px; }
+  .kr-banner .kr-nummer { flex: 0.7 1 0; }
+  .kr-zeile { grid-template-columns: 62px 30px minmax(0, 1fr) 54px; gap: 8px; padding: 0 12px; }
+  .kr-quelle { display: none; }
+  .kr-runde { font-size: 12px; letter-spacing: 0.04em; }
+  .kr-seite.offen { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
 }

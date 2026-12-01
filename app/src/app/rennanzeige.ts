@@ -4,7 +4,7 @@
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
 import { fmtZeit, rundenSoll, sek, wertungsart } from '../rennlogik';
-import type { ErfassungsStand, Regeln, Teilnehmer, Zeile } from '../rennlogik';
+import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
@@ -112,3 +112,65 @@ export function nochUnterwegs(s: RennenSicht): Teilnehmer[] {
 
 /** Zeile der Wertung zu einer Person. */
 export const zeileVon = (s: RennenSicht, id: string): Zeile | undefined => s.W.zeilen.find(r => r.teilnehmer.id === id);
+
+/* ---------- Korrekturmodus ---------- */
+
+/**
+ * Eine Zeile im Erfassungsverlauf des Korrekturmodus: entweder ein gezählter Zieleinlauf, so wie er jetzt gilt
+ * (also auch nach Korrekturen), oder eine Erfassung, die nicht zählt (offen, abgelehnt, verworfen, zurückgenommen).
+ * Nichts geht verloren: Was nicht zählt, lässt sich von hier aus nachträglich werten.
+ */
+export type VerlaufZeile = {
+  schluessel: string;
+  teilnehmer: Teilnehmer;
+  zeitpunkt: number;
+  /** Rundenzeit in ganzen Sekunden; bei nicht gezählten Erfassungen die Zeit, die die Runde gehabt hätte */
+  sek: number;
+  /** Erfassungsweg; null, wenn die Zeit von Hand eingetragen oder korrigiert wurde */
+  quelle: Quelle | null;
+} & ({ art: 'einlauf'; /** 0 = erste Runde bzw. Durchfahrt */ runde: number } | { art: 'erfassung'; erfassung: ErfassungsStand });
+
+const zaehlt = (e: ErfassungsStand): boolean => e.zustand === 'gueltig' || e.zustand === 'bestaetigt';
+
+/** Erfassungsverlauf, neueste zuerst. Grundlage der Zieleinläufe ist der aktuelle Stand, nicht die Liste der Erfassungen. */
+export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
+  const { z } = s;
+  const klassisch = s.rennen.regeln.format === 'klassisch';
+  const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
+  const quelle = (id: string, zeitpunkt: number) => z.erfassungen.find(e => e.teilnehmer === id && e.zeit === zeitpunkt && zaehlt(e))?.quelle ?? null;
+  const liste: VerlaufZeile[] = [];
+  const einlauf = (p: Teilnehmer, runde: number, sekunden: number, zeitpunkt: number) =>
+    liste.push({ art: 'einlauf', schluessel: `${p.id}/${runde}`, teilnehmer: p, runde, sek: sekunden, zeitpunkt, quelle: quelle(p.id, zeitpunkt) });
+
+  if (klassisch) {
+    if (z.start === null) return [];
+    for (const [id, sp] of Object.entries(z.durchfahrten)) {
+      const p = wer.get(id);
+      if (p) sp.forEach((ms, i) => einlauf(p, i, sek(ms) - (i ? sek(sp[i - 1]!) : 0), z.start! + ms));
+    }
+  } else {
+    z.runden.forEach((runde, r) => {
+      for (const [id, ms] of Object.entries(runde.zeiten)) {
+        const p = wer.get(id);
+        if (p) einlauf(p, r, sek(ms), runde.start + ms);
+      }
+    });
+  }
+
+  for (const e of z.erfassungen) {
+    // „gerade erst erfasst“ ist nur der zweite Tipp auf dieselbe Person – kein verlorener Zieleinlauf
+    if (zaehlt(e) || e.grund === 'doppelt') continue;
+    const p = wer.get(e.teilnehmer);
+    if (!p) continue;
+    let beginn: number | null = null;
+    if (klassisch) {
+      const davor = (z.durchfahrten[e.teilnehmer] ?? []).filter(ms => z.start! + ms < e.zeit);
+      beginn = z.start! + (davor.length ? Math.floor(davor[davor.length - 1]! / 1000) * 1000 : 0);
+    } else {
+      for (const runde of z.runden) if (runde.start <= e.zeit) beginn = runde.start;
+    }
+    if (beginn === null || e.zeit < beginn) continue;
+    liste.push({ art: 'erfassung', schluessel: e.id, teilnehmer: p, erfassung: e, sek: sek(e.zeit - beginn), zeitpunkt: e.zeit, quelle: e.quelle });
+  }
+  return liste.sort((a, b) => b.zeitpunkt - a.zeitpunkt || a.teilnehmer.name.localeCompare(b.teilnehmer.name, 'de'));
+}

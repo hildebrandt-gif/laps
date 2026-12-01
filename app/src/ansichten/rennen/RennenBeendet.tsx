@@ -15,7 +15,10 @@ export function RennenBeendet({ leit }: { leit: Leitstand }) {
         <div className="rl-zeile">{kopfZeile(s.rennen.regeln, s.st.runde)}</div>
         <div className="rb-titel"><span>{tx.titel}</span></div>
         <p className="rb-text">{tx.text}</p>
-        <div><a className="rl-knopf" href={wegZu.eventStand(s.id)}>{tx.zumStand}</a></div>
+        <div className="rb-knoepfe">
+          <a className="rl-knopf" href={wegZu.eventStand(s.id)}>{tx.zumStand}</a>
+          <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{t.rennen.korrektur.oeffnen}</button>
+        </div>
       </section>
     </main>
   );

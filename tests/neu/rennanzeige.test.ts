@@ -1,9 +1,9 @@
 /*
   Was Race Control anzeigt, aus dem Stand des Rennens berechnet (app/src/app/rennanzeige.ts):
-  Zeile über der Uhr, Stand der Kacheln, „Zuletzt im Ziel“, Angaben zu offenen Erfassungen.
+  Zeile über der Uhr, Stand der Kacheln, „Zuletzt im Ziel“, Angaben zu offenen Erfassungen, Erfassungsverlauf im Korrekturmodus.
 */
 import { describe, it, expect } from 'vitest';
-import { kachelStand, kopfZeile, nochUnterwegs, offeneAngaben, zuletztImZiel } from '../../app/src/app/rennanzeige';
+import { kachelStand, kopfZeile, korrekturVerlauf, nochUnterwegs, offeneAngaben, zuletztImZiel } from '../../app/src/app/rennanzeige';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { standardRegeln, status, wertung, zustand } from '../../app/src/rennlogik';
 import { openApp } from '../treiber/neu';
@@ -137,5 +137,65 @@ describe('Offene Erfassung', () => {
     const s = sicht(mitSchutz);
     expect(s.st.offen[0]).toMatchObject({ grund: 'scansperre' });
     expect(offeneAngaben(s, s.st.offen[0]!)).toEqual({ seitSek: 50, runde: 1 });
+  });
+});
+
+describe('Erfassungsverlauf im Korrekturmodus', () => {
+  const zeilen = (app: App) => korrekturVerlauf(sicht(app)).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek} ${v.quelle ?? 'korrektur'}`);
+
+  it('Klassisches Rennen: alle Zieldurchfahrten mit ihrer Rundenzeit, neueste zuerst, mit dem Erfassungsweg', () => {
+    const app = neu({ mode: 'race', laps: 3, wertungsart: 'runden', participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    app.capture('Anna', 'tippen', t('2:00'));
+    app.capture('Ben', 'scan', t('2:10'));
+    app.capture('Anna', 'nummer', t('4:05'));
+    expect(zeilen(app)).toEqual(['R2 Anna 125 nummer', 'R1 Ben 130 scan', 'R1 Anna 120 tippen']);
+  });
+
+  it('Pace Up: Zieleinläufe aller Runden; eine korrigierte Zeit steht mit ihrem neuen Wert da', () => {
+    const app = neu({ mode: 'pizza', laps: 3, participants: ['Anna', 'Ben'] });
+    app.round(T0, { Anna: '10:00', Ben: '11:00' });
+    app.start(t('15:00'));
+    app.capture('Ben', 'tippen', t('15:00') + 590_000);
+    app.setLapTime('Anna', 1, '9:30');
+    expect(zeilen(app)).toEqual(['R2 Ben 590 tippen', 'R1 Ben 660 rennleitung', 'R1 Anna 570 korrektur']);
+  });
+
+  it('was nicht zählt, steht im selben Verlauf: offen, abgelehnt, verworfen, zurückgenommen – nur der Doppeltipp nicht', () => {
+    const app = openApp().setup({ mode: 'race', laps: 3, wertungsart: 'runden', distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'], scansperre: true, nachfrage: true });
+    app.start(T0);
+    app.capture('Anna', 'scan', t('0:40'));       // Scansperre: offen
+    app.capture('Ben', 'tippen', t('5:00'));
+    app.capture('Ben', 'tippen', t('5:02'));      // Doppeltipp: kein verlorener Zieleinlauf
+    app.capture('Cleo', 'tippen', t('6:00'));
+    app.undo('Cleo');                             // zurückgenommen
+    app.setDnf('Cleo', true);
+    app.capture('Cleo', 'tippen', t('7:00'));     // aufgegeben: abgelehnt
+    expect(zeilen(app)).toEqual(['abgelehnt Cleo 420 tippen', 'zurueckgenommen Cleo 360 tippen', 'R1 Ben 300 tippen', 'offen Anna 40 scan']);
+    const offen = korrekturVerlauf(sicht(app)).find(v => v.art === 'erfassung' && v.erfassung.zustand === 'offen')!;
+    app.decide(offen.schluessel, 'verworfen');
+    expect(zeilen(app)).toContain('verworfen Anna 40 scan');
+  });
+
+  it('eine nachträglich gewertete Erfassung wird zum Zieleinlauf; umgebuchte Zieleinläufe stehen bei der neuen Person', () => {
+    const app = openApp().setup({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna', 'Ben'], scansperre: false, nachfrage: true });
+    app.start(T0);
+    app.capture('Anna', 'tippen', t('0:41'));     // Sicherheitsnachfrage: offen
+    const offen = korrekturVerlauf(sicht(app))[0]!;
+    app.decide(offen.schluessel, 'bestaetigt');
+    expect(zeilen(app)).toEqual(['R1 Anna 41 tippen']);
+    app.rebook('Anna', 'Ben', 1);
+    expect(zeilen(app)).toEqual(['R1 Ben 41 tippen']);
+  });
+
+  it('feste Zeit: die zu spät erfasste Runde steht als „abgelehnt“ da und wird nach der Richtigstellung zum Zieleinlauf', () => {
+    const app = neu({ mode: 'race', wertungsart: 'zeit', dauerSec: 600, participants: ['Anna'] });
+    app.start(T0);
+    app.capture('Anna', 'tippen', t('5:00'));
+    app.capture('Anna', 'tippen', t('10:04'));
+    const v = korrekturVerlauf(sicht(app))[0]!;
+    expect(v).toMatchObject({ art: 'erfassung', sek: 304, erfassung: { zustand: 'abgelehnt', grund: 'zeit-abgelaufen' } });
+    app.fixCaptureTime(v.schluessel, t('9:58'));
+    expect(zeilen(app)).toEqual(['R2 Anna 298 tippen', 'R1 Anna 300 tippen']);
   });
 });

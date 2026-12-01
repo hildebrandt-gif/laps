@@ -12,7 +12,7 @@ import type { Leitstand } from './Rennleitung';
 const tx = t.rennen.pause;
 
 export function RundenPause({ leit }: { leit: Leitstand }) {
-  const { s, jetzt, starte } = leit;
+  const { s, jetzt, starte, oeffneKorrektur } = leit;
   const { st, z } = s;
   const r = st.runde ?? 0;              // abgeschlossene Runde (0 = erste)
   const naechste = (st.naechste ?? r + 1) + 1;
@@ -60,6 +60,7 @@ export function RundenPause({ leit }: { leit: Leitstand }) {
             );
           })}
         </div>
+        <div className="rp-knoepfe"><button type="button" className="rl-knopf" onClick={oeffneKorrektur}>{t.rennen.korrektur.oeffnen}</button></div>
       </section>
 
       <aside className="rp-seite">

@@ -5,6 +5,8 @@
   Gibt es noch kein Event, erscheint „Erster Start“.
 */
 import { useCallback, useEffect, useState } from 'react';
+import { istNeustart, NEUSTART_STUNDEN, reicheNeustartWeiter } from '../app/neustart';
+import { useUhr } from '../app/useRennen';
 import type { CSSProperties } from 'react';
 import { abstand, kurzesDatum, tageBis } from '../app/datum';
 import { useApp } from '../app/kontext';
@@ -13,7 +15,7 @@ import { useSicherungLaden } from '../app/sicherungLaden';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
 import { sortiere, streckeText, waehleHeld } from '../app/uebersicht';
-import { fmtZeit, wertungsart } from '../rennlogik';
+import { fmtZeit, sek, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { ErsterStart } from './ErsterStart';
@@ -37,8 +39,18 @@ export function MeineEvents() {
   const lade = useCallback(() => { void speicher.uebersicht().then(setListe); }, [speicher]);
   useEffect(lade, [lade]);
   const sicherung = useSicherungLaden(lade);
+  const laufende = (liste ?? []).filter(u => u.stand === 'laeuft');
+  const uhr = useUhr(laufende.length > 0);
 
-  if (!liste) return null;
+  // Nach einem Absturz oder Neuladen mitten im Rennen: direkt zurück in Race Control (dort steht „Rennen läuft weiter“).
+  const zurueckZu = istNeustart() && laufende.length === 1 && Date.now() - laufende[0]!.event.geaendertAm < NEUSTART_STUNDEN * 3_600_000 ? laufende[0]!.event.id : null;
+  useEffect(() => {
+    if (!zurueckZu) return;
+    reicheNeustartWeiter();
+    window.location.replace(wegZu.event(zurueckZu));
+  }, [zurueckZu]);
+
+  if (!liste || zurueckZu) return null;
   // Leere App: Erster Start
   if (liste.length === 0) return <>{sicherung.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} /></>;
 
@@ -69,7 +81,7 @@ export function MeineEvents() {
 
       <main className="me-inhalt">
         <div className="me-oben">
-          {held && <Held u={held} jetzt={jetzt} />}
+          {held && <Held u={held} jetzt={jetzt} uhr={uhr} />}
           <section className="me-seite" aria-label={t.meineEvents.kostenlos.titel}>
             <h2 className="me-marke">{t.meineEvents.kostenlos.titel}</h2>
             <p className="me-seite-kopf">{t.meineEvents.kostenlos.kopf}</p>
@@ -100,10 +112,11 @@ function FormatMarke({ format, klein }: { format: FormatId; klein?: boolean }) {
 }
 
 /** Oben groß: das nächste Event bzw. das laufende Rennen. */
-function Held({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
+function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number }) {
   const h = t.meineEvents.held;
   const laeuft = u.stand === 'laeuft';
-  const marke = laeuft ? h.laeuft : u.stand === 'in-vorbereitung' ? h.vorbereitung(u.schritt ?? 3) : `${h.naechstes} · ${wann(u, jetzt)}`;
+  const live = laeuft ? u.live : undefined;
+  const marke = live ? (live.runde === undefined ? h.laeuft : live.pause ? h.laeuftPause(live.runde) : h.laeuftRunde(live.runde)) : u.stand === 'in-vorbereitung' ? h.vorbereitung(u.schritt ?? 3) : `${h.naechstes} · ${wann(u, jetzt)}`;
   const tag = kurzesDatum(u.event.datum, jetzt);
   const wannText = [tag, u.event.startzeit].filter(Boolean).join(' · ') || t.meineEvents.datumOffen;
   const strecke = u.regeln ? streckeText(u.regeln) : '';
@@ -115,9 +128,23 @@ function Held({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
       </div>
       <h1 className="me-held-titel">{u.event.name}</h1>
       <div className="me-held-angaben">
-        <div><div className="me-angabe-titel">{h.wann}</div><div className="me-angabe-wert">{wannText}</div></div>
-        <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>
-        <div><div className="me-angabe-titel">{h.dabei}</div><div className="me-angabe-wert">{u.teilnehmer ? h.dabeiText(u.teilnehmer, u.kinder) : h.niemand}</div></div>
+        {live ? (
+          <>
+            {live.pause
+              ? <div><div className="me-angabe-titel">{h.naechste}</div><div className="me-angabe-wert">{h.vonHand((live.runde ?? 0) + 1)}</div></div>
+              : <div><div className="me-angabe-titel">{live.runde === undefined ? h.rennzeit : h.rundenzeit}</div><div className="me-angabe-wert" role="timer">{fmtZeit(Math.max(0, sek(uhr - (live.beginn ?? uhr))))}</div></div>}
+            {live.endeUm !== undefined
+              ? <div><div className="me-angabe-titel">{h.noch}</div><div className="me-angabe-wert">{fmtZeit(Math.max(0, Math.ceil((live.endeUm - uhr) / 1000)))}</div></div>
+              : <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>}
+            <div><div className="me-angabe-titel">{h.unterwegs}</div><div className="me-angabe-wert">{h.unterwegsText(live.unterwegs, live.von)}</div></div>
+          </>
+        ) : (
+          <>
+            <div><div className="me-angabe-titel">{h.wann}</div><div className="me-angabe-wert">{wannText}</div></div>
+            <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>
+            <div><div className="me-angabe-titel">{h.dabei}</div><div className="me-angabe-wert">{u.teilnehmer ? h.dabeiText(u.teilnehmer, u.kinder) : h.niemand}</div></div>
+          </>
+        )}
       </div>
       {laeuft ? (
         <div className="me-held-knoepfe">

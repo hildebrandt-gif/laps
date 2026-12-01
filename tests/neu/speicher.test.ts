@@ -59,6 +59,27 @@ describe('Event und Lauf', () => {
     expect(await stand()).toBe('abgeschlossen');
   });
 
+  it('läuft: Die Übersicht nennt Beginn, Runde, Pause und wer noch unterwegs ist (für „Läuft gerade“)', async () => {
+    const { id, a, b } = await rennen();
+    const live = async () => (await sp.uebersicht())[0]!.live;
+    expect(await live()).toBeUndefined(); // startbereit
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    expect(await live()).toEqual({ beginn: T0, pause: false, unterwegs: 3, von: 3 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('5:00') });
+    expect(await live()).toMatchObject({ unterwegs: 2, von: 3 });
+    await sp.eingabe(id, { art: 'raus', teilnehmer: b.id, an: true, zeit: t('5:10') });
+    expect(await live()).toMatchObject({ unterwegs: 1, von: 2 });
+
+    // Pace Up: die laufende Runde; zwischen zwei Runden „Pause“
+    sp.schliessen();
+    sp = await oeffneSpeicher('laps-live-' + ++nr);
+    const p = await rennen('pace-up');
+    await sp.eingabe(p.id, { art: 'start', zeit: T0 });
+    expect(await live()).toEqual({ beginn: T0, runde: 1, pause: false, unterwegs: 3, von: 3 });
+    for (const x of [p.a, p.b, p.k]) await sp.eingabe(p.id, { art: 'erfassung', teilnehmer: x.id, quelle: 'rennleitung', zeit: t('5:00') });
+    expect(await live()).toMatchObject({ runde: 1, pause: true, unterwegs: 0 });
+  });
+
   it('ein Event braucht einen Namen', async () => {
     expect(await problem(sp.eventAnlegen({ name: '   ' }))).toBe('name-fehlt');
   });

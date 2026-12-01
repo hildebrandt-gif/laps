@@ -229,7 +229,7 @@ export function openApp() {
     // Offene Erfassungen: [{ name, zeit, grund, id }]
     open: () => statusVon(rennen).offen.map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, grund: e.grund, id: e.id })),
     // Erfassungsverlauf: alle Erfassungen mit Zustand
-    log: () => erfassungsverlauf(rennen).map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, quelle: e.quelle, zustand: e.zustand, ...(e.grund ? { grund: e.grund } : {}), ...(e.urspruenglich !== undefined ? { urspruenglich: e.urspruenglich } : {}) })),
+    log: () => erfassungsverlauf(rennen).map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, quelle: e.quelle, zustand: e.zustand, ...(e.grund ? { grund: e.grund } : {}), ...(e.urspruenglich !== undefined ? { urspruenglich: e.urspruenglich } : {}), ...(e.umgebuchtVon ? { umgebuchtVon: name(e.umgebuchtVon) } : {}) })),
     // Neu berechnen nur aus dem Protokoll (so, als wäre die App geschlossen und wieder geöffnet worden)
     /* ---------- Neue Regeln aus Paket 2: nicht angetreten, Nachmeldung, Korrektur des Erfassungszeitpunkts, Nummerneingabe ---------- */
 
@@ -250,6 +250,11 @@ export function openApp() {
     // Korrekturmodus: tatsächlichen Zeitpunkt einer nicht gezählten Erfassung richtigstellen und werten
     fixCaptureTime(erfassung: string, at: number) {
       const a = run({ art: 'erfassung-zeit', erfassung, neueZeit: at, zeit: 0 });
+      return a.ok ? { ok: true } : fail(a);
+    },
+    // Korrekturmodus: einen gezählten Zieleinlauf auf eine andere Person umbuchen
+    rebook(von: string, nach: string, round: number, ersetzen = false) {
+      const a = run({ art: 'umbuchen', von: id(von), nach: id(nach), runde: round - 1, ersetzen, zeit: 0 });
       return a.ok ? { ok: true } : fail(a);
     },
     // Nummerneingabe: Status der getippten Nummer vor dem Bestätigen

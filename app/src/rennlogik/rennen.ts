@@ -10,7 +10,7 @@
 */
 import { FORMATE } from './formate';
 import { finde, leererZustand, nachStartnummer, rundenSoll } from './gemeinsam';
-import { pruefe } from './schutz';
+import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
@@ -180,6 +180,51 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       const r = einsteigen(z, voll, id);
       if (r.ok) delete z.spaeter[id];
       return r;
+    }
+    case 'umbuchen': {
+      const { von, nach, runde: r } = e;
+      if (von === nach || !finde(k.teilnehmer, von) || !finde(k.teilnehmer, nach)) return fehler('unbekannt');
+      let zeitpunkt: number;
+      if (voll.regeln.format === 'klassisch') {
+        if (z.start === null) return fehler('nicht-gestartet');
+        const a = z.durchfahrten[von] ?? [];
+        const ms = a[r];
+        if (ms === undefined) return fehler('nicht-in-runde');
+        if (z.raus[nach] !== undefined) return fehler('aufgegeben');
+        const b = (z.durchfahrten[nach] ??= []);
+        // Keine doppelte Runde: Hat die Zielperson fast zur selben Zeit schon eine Durchfahrt, wird nachgefragt.
+        const nah = b.findIndex(x => Math.abs(x - ms) < DOPPELSCHUTZ_MS);
+        if (nah >= 0 && !e.ersetzen) return fehler('schon-erfasst');
+        if (b.length - (nah >= 0 ? 1 : 0) >= rundenSoll(voll.regeln)) return fehler('im-ziel');
+        if (nah >= 0) { b.splice(nah, 1); const i = z.folge.lastIndexOf(nach); if (i >= 0) z.folge.splice(i, 1); }
+        a.splice(r, 1);
+        const i = z.folge.lastIndexOf(von);
+        if (i >= 0) z.folge.splice(i, 1);
+        b.push(ms);
+        b.sort((x, y) => x - y);
+        z.folge.push(nach);
+        zeitpunkt = z.start + ms;
+      } else {
+        const runde = z.runden[r];
+        if (!runde) return fehler('runde-nicht-gestartet');
+        const ms = runde.zeiten[von];
+        if (ms === undefined) return fehler('nicht-in-runde');
+        if (runde.zeiten[nach] !== undefined && !e.ersetzen) return fehler('schon-erfasst');
+        const probe = f.zeitSetzen(z, k, nach, r, ms / 1000); // prüft, ob die Zielperson in dieser Runde mitläuft
+        if (!probe.ok) return probe;
+        runde.zeiten[nach] = ms; // auf die Millisekunde derselbe Zeitpunkt
+        delete runde.zeiten[von];
+        runde.reihenfolge = [...new Set(runde.reihenfolge.map(x => (x === von ? nach : x)))];
+        zeitpunkt = runde.start + ms;
+      }
+      // Im Erfassungsverlauf gehört die Erfassung jetzt zur anderen Person; für wen ursprünglich erfasst wurde, bleibt stehen.
+      for (let i = z.erfassungen.length - 1; i >= 0; i--) {
+        const x = z.erfassungen[i]!;
+        if (x.teilnehmer === von && x.zeit === zeitpunkt && (x.zustand === 'gueltig' || x.zustand === 'bestaetigt')) { x.umgebuchtVon ??= von; x.teilnehmer = nach; break; }
+      }
+      raeumeAuf(z, voll, von);
+      raeumeAuf(z, voll, nach);
+      return { ok: true, runde: r };
     }
     case 'erfassung-zeit': {
       const stand = z.erfassungen.find(x => x.id === e.erfassung);

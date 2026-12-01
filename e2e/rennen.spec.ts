@@ -1,7 +1,7 @@
 /*
   Browser-Tests des Rennablaufs (Paket 2.3): Rennen bereit, Countdown, Race Control mit Antippen und
   Nummerneingabe, Hinweis bei ungewöhnlich schnellen Zeiten, Zurücknehmen, Pause zwischen den Runden,
-  Nachmelden, Rennende, Neuladen mitten im Rennen. Nur erfundene Namen.
+  Nachmelden, Rennende, Neuladen mitten im Rennen, Korrekturmodus. Nur erfundene Namen.
   Wo Zeit vergehen muss (Countdown, Doppelscanschutz, Laufzeit), stellt der Test die Uhr des Browsers vor.
 */
 import { test, expect } from '@playwright/test';
@@ -209,16 +209,33 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await fenster.getByRole('button', { name: 'Schließen' }).click();
     await expect(kachel(page, 'Dana')).toContainText('unterwegs');
 
+    await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0); // nur nach einem Neustart
     await page.reload();
     await expect(uhr(page)).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Rennen läuft weiter.' })).toContainText('Alle Zeiten sind gespeichert');
     await expect(kachel(page, 'Anna')).toContainText('✓');
     await expect(kachel(page, 'Dana')).toContainText('unterwegs');
+    await pruefeAnsicht(page);
+    await page.getByRole('button', { name: 'Hinweis schließen' }).click();
+    await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0);
+
+    // App neu geöffnet (Startseite): direkt zurück in Race Control, mit dem Hinweis
+    await page.goto('/');
+    await expect(uhr(page)).toBeVisible();
+    await expect(page.getByText('Rennen läuft weiter.')).toBeVisible();
+
+    // Wer selbst zu „Meine Events“ wechselt, bleibt dort: Das laufende Rennen steht oben
     await zuMeineEvents(page);
     await expect(karte(page, 'Sonntagslauf')).toContainText('Läuft');
+    const held = page.getByRole('region', { name: 'Sonntagslauf' });
+    await expect(held).toContainText('Läuft gerade');
+    await expect(held.getByRole('timer')).toHaveText(/\d\d:\d\d/);
+    await expect(held).toContainText('2 von 3'); // unterwegs
     await expect(page.getByRole('link', { name: 'Zur Rennleitung' })).toBeVisible();
     await pruefeAnsicht(page);
     await page.getByRole('link', { name: 'Zur Rennleitung' }).click();
     await expect(uhr(page)).toBeVisible();
+    await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0);
   });
 
   test('feste Zeit: Runden zählen, mit Ablauf der Laufzeit endet das Rennen', async ({ page }) => {
@@ -287,6 +304,196 @@ test.describe('Race Control · Pace Up', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Dana hinzufügen' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(kachel(page, 'Dana')).toContainText('setzt aus'); // läuft Runde 1 nicht mit und blockiert sie nicht
+  });
+});
+
+test.describe('Korrekturmodus', () => {
+  const zeile = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
+  const korrekturAn = async (page: Page) => {
+    await page.getByRole('button', { name: 'Korrekturmodus: aus' }).click();
+    await expect(page.getByText('Antippen öffnet jetzt die Korrektur.')).toBeVisible();
+  };
+
+  test('Kachel daneben erwischt: Zeit ändern und auf die richtige Person umbuchen; das Rennen läuft sichtbar weiter', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Anna').click(); // im Ziel war aber Ben
+    await korrekturAn(page);
+    // Stand und Uhr bleiben in der oberen Leiste sichtbar und laufen weiter
+    const leiste = page.getByRole('banner');
+    await expect(leiste.getByRole('timer')).toContainText('Rennzeit 10:0');
+    // auf dem Smartphone steht der Modus nur im Hinweis darunter (Platz in der Leiste)
+    if ((page.viewportSize()?.width ?? 0) > 640) await expect(leiste.getByText('Korrekturmodus', { exact: true })).toBeVisible();
+    await page.clock.fastForward(5000);
+    await expect(leiste.getByRole('timer')).toContainText('Rennzeit 10:05');
+    await pruefeAnsicht(page);
+
+    await zeile(page, /Anna/).click();
+    await expect(page.getByText('01 · Ziel · per Antippen')).toBeVisible();
+    await expect(page.getByLabel('Zielzeit')).toHaveValue('10:00');
+    await page.getByLabel('Zielzeit').fill('abc');
+    await page.getByRole('button', { name: 'Zeit speichern' }).click();
+    await expect(page.getByRole('alert')).toContainText('Bitte eine Zeit wie 8:47 eingeben.');
+    await page.getByLabel('Zielzeit').fill('9:58');
+    await page.getByRole('button', { name: 'Zeit speichern' }).click();
+    await expect(zeile(page, /Anna/)).toContainText('09:58');
+    await expect(zeile(page, /Anna/)).toContainText('Korrektur');
+    await pruefeAnsicht(page);
+
+    await page.getByRole('button', { name: /Auf andere Person umbuchen/ }).click();
+    const wahl = page.getByRole('dialog', { name: 'Zieleinlauf von Anna umbuchen auf …' });
+    await expect(wahl.getByRole('button', { name: /Anna/ })).toHaveCount(0);
+    await pruefeAnsicht(page);
+    await wahl.getByRole('button', { name: /Ben/ }).click();
+    await expect(page.getByText('Zieleinlauf von Anna auf Ben umgebucht')).toBeVisible();
+    await expect(zeile(page, /Ben/)).toContainText('09:58');
+    await expect(zeile(page, /Anna/)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await expect(kachel(page, 'Ben')).toContainText('✓ 09:58');
+    await expect(kachel(page, 'Anna')).toContainText('unterwegs');
+  });
+
+  test('im Korrekturmodus wird weiter erfasst; Zieleinlauf löschen, Aufgabe eintragen und zurücknehmen, nicht angetreten', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'], aus: ['Start-Countdown'] });
+    await starten(page);
+    await page.clock.fastForward(8000);
+    await korrekturAn(page);
+    await expect(page.getByText('Noch kein Zieleinlauf.')).toBeVisible();
+
+    // Nummerneingabe bleibt erreichbar: Die Erfassung ist ungewöhnlich schnell und steht als „offen“ im Verlauf
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await fenster.getByRole('button', { name: 'Ziffer 1' }).click();
+    await fenster.getByRole('button', { name: '✓ Anna im Ziel' }).click();
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(page.getByRole('banner').getByText('1 offen')).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Offene Erfassung' })).toHaveCount(0); // die Karte würde die Korrektur verdecken
+    await zeile(page, /offen.*Anna/).click();
+    await expect(page.getByText('Die Erfassung wurde zurückgehalten und zählt noch nicht.')).toBeVisible();
+    await pruefeAnsicht(page);
+    await page.getByRole('button', { name: 'Trotzdem zählen' }).click();
+    await expect(zeile(page, /Ziel.*Anna/)).toContainText('00:08');
+    await expect(page.getByRole('banner').getByText('1 offen')).toHaveCount(0);
+
+    await zeile(page, /Anna/).click();
+    await page.getByRole('button', { name: /Zieleinlauf löschen/ }).click();
+    await expect(page.getByText('Zieleinlauf von Anna gelöscht')).toBeVisible();
+    await expect(zeile(page, /Ziel.*Anna/)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Person wählen' }).click();
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
+    await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
+    await expect(page.getByText('Aufgabe von Cleo eingetragen')).toBeVisible();
+    await expect(page.getByText('03 · aufgegeben')).toBeVisible();
+    await page.getByRole('button', { name: /Wieder ins Rennen holen/ }).click();
+    await expect(page.getByText('03 · unterwegs')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Person wählen' }).click();
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByLabel('Name oder Nummer suchen').fill('dan');
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Dana/ }).click();
+    await page.getByRole('button', { name: /^Nicht angetreten/ }).click();
+    await expect(page.getByText('04 · nicht angetreten')).toBeVisible();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await expect(kachel(page, 'Dana')).toContainText('nicht angetreten');
+    await expect(kachel(page, 'Cleo')).toContainText('unterwegs');
+    await expect(kachel(page, 'Anna')).toContainText('unterwegs');
+  });
+
+  test('Pace Up: Beim Umbuchen wird nachgefragt, wenn die Zielperson in der Runde schon eine Zeit hat', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(30000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(10000);
+    await kachel(page, 'Ben').click();
+    await korrekturAn(page);
+    await expect(page.getByRole('banner').getByRole('timer')).toContainText('Runde 1 · 00:4');
+    await zeile(page, /Ben/).click();
+    await expect(page.getByLabel('Zeit dieser Runde')).toHaveValue('00:40');
+    await page.getByRole('button', { name: /Auf andere Person umbuchen/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Anna/ }).click();
+    const frage = page.getByRole('alertdialog');
+    await expect(frage).toContainText('Anna hat für diese Runde schon eine Erfassung.');
+    await frage.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(zeile(page, /Ben/)).toContainText('00:40'); // nichts geändert
+
+    await page.getByRole('button', { name: /Auf andere Person umbuchen/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Anna/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Ersetzen' }).click();
+    await expect(page.getByText('Zieleinlauf von Ben auf Anna umgebucht')).toBeVisible();
+    await expect(zeile(page, /Anna/)).toHaveCount(1);
+    await expect(zeile(page, /Anna/)).toContainText('00:40');
+    await expect(zeile(page, /Ben/)).toHaveCount(0);
+
+    // Ben läuft nicht mehr mit: Er wird in dieser Runde nicht mehr erwartet
+    await page.getByRole('button', { name: 'Person wählen' }).click();
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Ben/ }).click();
+    await page.getByRole('button', { name: /Läuft nicht mehr mit/ }).click();
+    await expect(page.getByText('Ben läuft nicht mehr mit')).toBeVisible();
+    await page.getByRole('button', { name: /Wieder ins Rennen holen/ }).click(); // war ein Versehen
+    await expect(page.getByText('Ben ist wieder im Rennen')).toBeVisible();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await expect(kachel(page, 'Ben')).toContainText('unterwegs');
+    await expect(kachel(page, 'Anna')).toContainText('✓ 00:40');
+  });
+
+  test('Pace Up: In der Pause lässt sich eine Rundenzeit korrigieren; Strafen und Stand werden neu berechnet', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], strecke: p => rundenSetzen(p, 3) });
+    await starten(page);
+    await page.clock.fastForward(30000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(10000);
+    await kachel(page, 'Ben').click();
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await expect(page.getByText('Antippen öffnet die Korrektur.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Startnummer/ })).toHaveCount(0); // in der Pause wird nichts erfasst
+    await zeile(page, /Ben/).click();
+    await page.getByLabel('Zeit dieser Runde').fill('0:25');
+    await page.getByRole('button', { name: 'Zeit speichern' }).click();
+    await expect(page.getByText('Zeit von Ben gespeichert')).toBeVisible();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+    await expect(page.getByText('R1: 00:25')).toBeVisible();
+  });
+
+  test('feste Zeit: Eine nach dem Ablauf fehlende Runde wird mit der Rennzeit nachgetragen – aber nur, wenn sie vor dem Ablauf lag', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Stundenlauf', {
+      teilnehmer: ['Anna', 'Ben'],
+      strecke: async p => {
+        await p.getByRole('radio', { name: 'Feste Zeit' }).click();
+        await p.getByRole('textbox', { name: 'Laufzeit' }).fill('1');
+        await p.getByRole('textbox', { name: 'Laufzeit' }).press('Enter');
+        await expect(p.getByRole('textbox', { name: 'Laufzeit' })).toHaveValue('1');
+      }
+    });
+    await starten(page);
+    await page.clock.fastForward(10000);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('1 Runde');
+    await page.clock.fastForward(60000);
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await page.getByRole('button', { name: 'Person wählen' }).click();
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Anna/ }).click();
+    const feld = page.getByLabel('Runde 2 nachtragen · Rennzeit beim Zieleinlauf');
+    await feld.fill('1:03'); // tatsächlich nach dem Ablauf: bleibt ungültig
+    await page.getByRole('button', { name: 'Zeit nachtragen' }).click();
+    await expect(page.getByText('Dieser Zeitpunkt liegt nach dem Ablauf der Laufzeit. Die Runde bleibt ungültig.')).toBeVisible();
+    await feld.fill('0:58'); // versehentlich zu spät erfasst, tatsächlich vor dem Ablauf im Ziel
+    await page.getByRole('button', { name: 'Zeit nachtragen' }).click();
+    await expect(page.getByText('Zeit für Anna nachgetragen')).toBeVisible();
+    await expect(zeile(page, /Runde 2.*Anna/)).toContainText('00:48');
+    await zuMeineEvents(page);
+    await expect(karte(page, 'Stundenlauf')).toContainText('Anna · 2 Runden');
   });
 });
 
