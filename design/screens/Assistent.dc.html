@@ -14,7 +14,7 @@ body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
 </style>
 </helmet>
-<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
+<div style="position: relative; width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
   <header style="height: 76px; flex: none; box-sizing: border-box; padding: 0 32px; display: grid; grid-template-columns: 240px 1fr 240px; align-items: center; border-bottom: 1px solid #222226">
     <a href="Main.dc.html" aria-label="Zu Meine Events" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px; color: #F4F2ED"><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="display: block; width: 18px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 13px; height: 3px; border-radius: 2px; background: #FF5A2C"></span><span style="display: block; width: 8px; height: 3px; border-radius: 2px; background: #FF5A2C"></span></span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #8D8C93">NEUES EVENT</span></span></span></a>
     <nav aria-label="Schritte" style="display: flex; justify-content: center; gap: 24px"><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #F4F2ED"><span style="display: block; height: 4px; border-radius: 4px; background: #FF5A2C"></span>1 · Format</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>2 · Strecke &amp; Regeln</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>3 · Teilnehmer</span><span style="display: flex; flex-direction: column; gap: 8px; min-width: 120px; font-size: 14px; font-weight: 700; color: #8D8C93"><span style="display: block; height: 4px; border-radius: 4px; background: #26262B"></span>4 · Testlauf</span></nav>
@@ -53,7 +53,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
           <span style="flex: 1; padding: 14px 22px 16px; display: flex; flex-direction: column; gap: 6px">
             <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase">{{f.name}}</span>
             <span style="font-size: 14.5px; line-height: 1.4; color: #C9C7CF">{{f.claim}}</span>
-            <span style="margin-top: auto; font-size: 12.5px; font-weight: 600; color: #8D8C93">{{f.tags}}</span>
+            <span style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 12.5px; font-weight: 600; color: #8D8C93">{{f.tags}}</span><span role="button" aria-label="{{f.infoLabel}}" onClick="{{f.info}}" style="flex: none; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #34343A; font-size: 12.5px; font-weight: 700; color: #C9C7CF"><span style="width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">i</span>Regeln</span></span>
           </span>
         </button>
       </sc-for>
@@ -77,10 +77,58 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
     </a>
   </footer>
+  <sc-if value="{{infoOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.66); display: flex; align-items: center; justify-content: center">
+      <section role="dialog" aria-label="Regeln" style="position: relative; width: 760px; max-height: 720px; box-sizing: border-box; padding: 28px 32px; border-radius: 26px; background: #141416; display: flex; flex-direction: column; gap: 16px">
+        <button aria-label="Schließen" onClick="{{closeInfo}}" style="position: absolute; top: 18px; right: 18px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; cursor: pointer">✕</button>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{infoColor}}"></span>SO FUNKTIONIERT’S</span>
+          <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 38px; line-height: 1; text-transform: uppercase">{{infoName}}</h2>
+          <span style="font-size: 16.5px; line-height: 1.45; color: #C9C7CF">{{infoLead}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{infoSteps}}" as="p" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-radius: 14px; background: #1C1C20"><b style="font-size: 14.5px">{{p.t}}</b><span style="font-size: 14.5px; line-height: 1.45; color: #C9C7CF">{{p.d}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+          <span style="font-size: 13px; color: #8D8C93">Dieselbe Anleitung findest du später unter „Regeln zeigen“.</span>
+          <button onClick="{{pickInfo}}" style="height: 54px; padding: 0 24px; border-radius: 14px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Dieses Format wählen</button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 const FORMATS = [{"id": "pizza", "name": "Pace Up", "color": "#FF5A2C", "href": "StreckePizza.dc.html", "claim": "Jede Runde schneller als die davor – sonst gibt’s Strafe.", "tags": "Runden · Strafen · unser Klassiker", "icon": "<path d=\"M14 50 L40 8 L66 50 Z\" stroke-linejoin=\"round\"></path><path d=\"M20 40 Q40 32 60 40\"></path><circle cx=\"34\" cy=\"30\" r=\"3.5\"></circle><circle cx=\"46\" cy=\"38\" r=\"3.5\"></circle><circle cx=\"41\" cy=\"22\" r=\"3\"></circle><path d=\"M2 20h8M0 30h7M4 40h6\"></path>"}, {"id": "normal", "name": "Klassisches Rennen", "color": "#6EA8FE", "href": "StreckeNormal.dc.html", "claim": "Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.", "tags": "Strecke · Runden · feste Zeit", "icon": "<path d=\"M16 56V8\"></path><path d=\"M16 10h40v24H16\"></path><path d=\"M16 10h10v8H16zM36 10h10v8H36zM26 18h10v8H26zM46 18h10v8H46zM16 26h10v8H16zM36 26h10v8H36z\" fill=\"currentColor\" stroke=\"none\"></path>"}, {"id": "los", "name": "Last One Standing", "color": "#F1C54E", "href": "AssistentStrecke.dc.html", "claim": "Alle 10 Minuten eine neue Runde. Wer zu spät ist, fliegt.", "tags": "Startabstand · Ausscheiden · für Fitte", "icon": "<circle cx=\"40\" cy=\"32\" r=\"22\"></circle><path d=\"M40 32V18M40 32l9 7\"></path><path d=\"M34 6h12M40 6v4\"></path><path d=\"M58 14l4-4\"></path>"}, {"id": "schaetz", "name": "Schätzlauf", "color": "#C49BFF", "href": "StreckeSchaetz.dc.html", "claim": "Zielzeit schätzen, ohne Uhr laufen. Tempo ist egal.", "tags": "Präzision · für alle Tempos", "icon": "<circle cx=\"40\" cy=\"32\" r=\"22\"></circle><path d=\"M34 6h12M40 6v4\"></path><path d=\"M33 27a7 7 0 1 1 9 6.7c-1.3.5-2 1.6-2 3V39\"></path><circle cx=\"40\" cy=\"45\" r=\"1.8\" fill=\"currentColor\"></circle>"}, {"id": "spende", "name": "Spendenlauf", "color": "#7ED3A2", "href": "StreckeSpende.dc.html", "claim": "Runden sammeln für einen guten Zweck – mit Abrechnung.", "tags": "Runden zählen · Sponsoren · Schulen", "icon": "<path d=\"M40 54S14 38 14 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 16-26 32-26 32z\" stroke-linejoin=\"round\"></path><path d=\"M33 30l5 5 10-11\"></path>"}];
+const RULES = {
+  pizza: { lead: 'Alle laufen dieselbe Runde mehrmals. Jede Runde muss schneller sein als die eigene davor.', steps: [
+    ['Ablauf', 'Alle starten jede Runde gemeinsam. Zwischen den Runden ist Pause, die nächste Runde startest du von Hand.'],
+    ['Strafzeit', 'Wer eine Runde nicht schneller läuft als die eigene davor, bekommt Strafzeit: die langsamste Zeit der Runde minus die eigene. Kinder und Erwachsene werden getrennt verglichen.'],
+    ['Wertung', 'Alle Rundenzeiten plus Strafzeiten. Die kleinste Gesamtzeit gewinnt. Wer langsam anfängt und sich steigert, hat echte Chancen.'],
+    ['Gut für', 'Lauftreffs und gemischte Gruppen: Es zählt die Steigerung, nicht das Grundtempo.']] },
+  normal: { lead: 'Ein gemeinsamer Start, und wer zuerst im Ziel ist, gewinnt. Drei Arten, wie gewertet wird:', steps: [
+    ['Strecke', 'Eine Distanz von Start bis Ziel, zum Beispiel 100 m oder 5 km. Jede Person wird im Ziel einmal erfasst.'],
+    ['Feste Rundenzahl', 'Alle laufen dieselbe Zahl an Runden. Jede Runde wird erfasst, die kleinste Gesamtzeit gewinnt.'],
+    ['Feste Zeit', 'Alle laufen zum Beispiel 30 Minuten. Die meisten Runden gewinnen; bei Gleichstand, wer die letzte Runde früher beendet hat.'],
+    ['Gut für', 'Vereinslauf, Sportfest, Sprint, Bestzeit-Abend.']] },
+  los: { lead: 'Alle laufen im festen Takt eine Runde nach der anderen. Wer zu spät zurück ist, scheidet aus.', steps: [
+    ['Ablauf', 'Zum Beispiel alle 10 Minuten startet eine neue Runde. Wer vorher zurück ist, hat Pause bis zum nächsten Start.'],
+    ['Ausscheiden', 'Wer beim nächsten Start nicht im Ziel ist oder aufgibt, ist raus. Seine gelaufenen Runden zählen.'],
+    ['Wertung', 'Wer als Letzte oder Letzter übrig bleibt, gewinnt. Dahinter zählt nur die Zahl der Runden; gleiche Rundenzahl ist derselbe Platz.'],
+    ['Gut für', 'Fitte Gruppen, die sich messen wollen, ohne dass das Tempo entscheidet.']] },
+  schaetz: { lead: 'Alle schätzen vorher ihre Zeit und laufen ohne Uhr. Wer seiner Schätzung am nächsten kommt, gewinnt.', steps: [
+    ['Ablauf', 'Jede Person gibt vor dem Start ihre Prognose ab. Während des Laufs ist die Zeit verdeckt.'],
+    ['Wertung', 'Es zählt der Abstand zur eigenen Prognose, egal ob zu schnell oder zu langsam.'],
+    ['Variante', 'Statt eigener Prognosen eine gemeinsame Zielzeit für alle („Punktlandung“).'],
+    ['Gut für', 'Familien, Schulklassen und alle Tempos: Gefühl schlägt Geschwindigkeit.']] },
+  spende: { lead: 'Alle sammeln in einer festen Zeit möglichst viele Runden. Sponsoren zahlen pro Runde oder einen festen Betrag.', steps: [
+    ['Ablauf', 'Start, laufen bis zum Schlusssignal. Jede Runde wird gezählt, Pausen sind jederzeit möglich.'],
+    ['Sponsoren', 'Pro Person mehrere Sponsoren, je mit Betrag pro Runde oder Festbetrag und auf Wunsch einem Höchstbetrag.'],
+    ['Ergebnis', 'Rundenzahl und Spendensumme pro Person und insgesamt, mit Abrechnung und Dankes-Urkunde.'],
+    ['Gut für', 'Schulen und Vereine, die für einen guten Zweck laufen.']] }
+};
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
@@ -94,9 +142,11 @@ class Component extends DCLogic {
       formats: list.map((f, i) => ({
         name: f.name, claim: f.claim, tags: f.tags, color: f.color, iconSlot: '', is_pizza: f.id === 'pizza', is_normal: f.id === 'normal', is_los: f.id === 'los', is_schaetz: f.id === 'schaetz', is_spende: f.id === 'spende',
         span: beta ? 3 : (i < 3 ? 2 : 3), on: f.id === sel ? 'true' : 'false', pick: () => this.setState({ sel: f.id }),
-        border: f.id === sel ? f.color : 'transparent', tint: f.color + '1F',
+        border: f.id === sel ? f.color : 'transparent', tint: f.color + '1F', infoLabel: 'Regeln zu ' + f.name, info: () => this.setState({ info: f.id }),
         check: f.id === sel ? '✓' : '', checkBg: f.id === sel ? f.color : 'transparent'
       })),
+      infoOpen: !!st.info, infoName: (FORMATS.find(f => f.id === st.info) || cur).name, infoColor: (FORMATS.find(f => f.id === st.info) || cur).color, infoLead: (RULES[st.info] || RULES.pizza).lead,
+      infoSteps: (RULES[st.info] || RULES.pizza).steps.map(([t, d]) => ({ t, d })), closeInfo: () => this.setState({ info: undefined }), pickInfo: () => this.setState({ sel: st.info, info: undefined }),
       beta, soon: FORMATS.filter(f => !(f.id === 'pizza' || f.id === 'normal')).map(f => ({ name: f.name, color: f.color })),
       stands: [['beta', 'Beta'], ['v1', 'Version 1']].map(([k, t]) => { const a = (k === 'beta') === beta; return { t, on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#34343A', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ stand: k, sel: undefined }) }; }),
       tplOpen, tplOpenStr: tplOpen ? 'true' : 'false', tplBorder: tplOpen ? '#FF5A2C' : '#26262B', toggleTpl: () => this.setState({ tpl: !tplOpen }),
