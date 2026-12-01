@@ -40,7 +40,8 @@
 .sr-wahl { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 8px; }
 .sr-wahl-frage { font-size: 15px; font-weight: 700; }
 .sr-wahl-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--feld); }
-.sr-wahl-knoepfe button { min-height: 42px; padding: 2px 6px; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+.sr-wahl-knoepfe button { position: relative; min-height: 42px; padding: 2px 6px; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+.sr-wahl-knoepfe button::after { content: ''; position: absolute; inset: -4px 0; }  /* Touchfläche über die ganze Höhe des Umschalters */
 .sr-wahl-knoepfe button[aria-checked='true'] { background: var(--linie-2); color: var(--text); }
 .sr-wahl-text { grid-column: 2; font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
 
@@ -55,7 +56,7 @@
 .sr-zahl-feld button[disabled] { color: var(--text-matt); cursor: default; }
 .sr-zahl-feld button:focus-visible { outline-offset: -3px; border-radius: 14px; }
 .sr-zahl-wert { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
-.sr-zahl-wert input { width: 110px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--schrift-titel); font-size: 32px; font-weight: 800; line-height: 1.2; text-align: right; outline: none; }
+.sr-zahl-wert input { height: 54px; width: 110px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--schrift-titel); font-size: 32px; font-weight: 800; line-height: 1.2; text-align: right; outline: none; }
 .sr-zahl-einheit { flex: none; width: 56px; font-size: 14px; font-weight: 600; color: var(--text-leise); }
 .sr-zahl-hinweis { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
 .sr-hinweis { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-weich); }

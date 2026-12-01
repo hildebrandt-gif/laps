@@ -49,7 +49,7 @@
 .tn-zeile.gezogen .tn-griff { cursor: grabbing; color: var(--text); }
 
 .tn-weitere {
-  display: flex; align-items: center; justify-content: center; width: 100%; height: 41px; min-height: 0; padding: 0; border: 0; border-bottom: 1px solid var(--linie);
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--linie);
   background: transparent; color: var(--text-leise); font-size: 14.5px; font-weight: 600; cursor: pointer;
 }
 .tn-weitere:focus-visible { outline-offset: -3px; }
@@ -62,7 +62,7 @@
 }
 .tn-plus::after { content: ''; position: absolute; inset: -6px; }
 .tn-neu input {
-  flex: 1; min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linie-3); background: var(--grund); color: var(--text);
+  flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linie-3); background: var(--grund); color: var(--text); /* Entwurf: 42 px; 44 px als kleinste Touchfläche */
   font-size: 16.5px; text-overflow: ellipsis;
 }
 .tn-neu input::placeholder, .tn-fenster textarea::placeholder { color: var(--text-leise); opacity: 1; }
