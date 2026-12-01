@@ -102,3 +102,21 @@ export const inTagen = (page: Page, n: number) => page.evaluate(tage => {
 export const scanne = (page: Page, code: string) => page.evaluate(text => {
   for (const key of [...text, 'Enter']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 }, code);
+
+/**
+ * Merkt sich, welche Töne die App auslöst – in der Reihenfolge des Auslösens, mit dem Abstand zum letzten Tipp in
+ * Millisekunden. Vor dem Öffnen der App aufrufen. (Ob der Ton auf dem Gerät zu hören ist, zeigt nur der Gerätetest.)
+ */
+export async function merkeToene(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __toene: { ton: string; ms: number }[]; __lapsTon: (ton: string) => void };
+    let tipp = 0;
+    w.__toene = [];
+    window.addEventListener('click', () => { tipp = performance.now(); }, true);
+    w.__lapsTon = ton => w.__toene.push({ ton, ms: Math.round(performance.now() - tipp) });
+  });
+}
+type TonFenster = { __toene: { ton: string; ms: number }[] };
+export const toene = (page: Page) => page.evaluate(() => (window as unknown as TonFenster).__toene.map(x => x.ton));
+export const tonAbstaende = (page: Page) => page.evaluate(() => (window as unknown as TonFenster).__toene.map(x => x.ms));
+export const toeneLeeren = (page: Page) => page.evaluate(() => { (window as unknown as TonFenster).__toene.length = 0; });

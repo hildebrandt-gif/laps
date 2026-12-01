@@ -4,6 +4,7 @@
   Die Karte unten rechts hält nichts auf, blendet sich nicht von selbst aus und bietet „Verwerfen“ und
   „Trotzdem zählen“. Die Erfassung behält ihren Zeitpunkt und zählt erst nach der Bestätigung.
 */
+import { useEffect, useState } from 'react';
 import { useApp } from '../../app/kontext';
 import { offeneAngaben } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
@@ -19,6 +20,9 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
   const { speicher } = useApp();
   const melde = useMeldung();
   const e = s.st.offen[0];
+  // „Nicht mehr nachfragen“ bzw. „Scansperre ausschalten“: Das Häkchen ist sofort sichtbar, es wirkt ab dem Schließen der Karte.
+  const [aus, setAus] = useState(false);
+  useEffect(() => setAus(false), [e?.id]);
   if (!e) return null;
   const p = s.rennen.teilnehmer.find(x => x.id === e.teilnehmer);
   const name = p?.name ?? '';
@@ -27,13 +31,14 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
   const text = tx.text(fmtZeit(angaben.seitSek), angaben.runde);
 
   async function entscheide(ergebnis: 'bestaetigt' | 'verworfen') {
+    const abschalten = aus;
     const a = await s.eingabe({ art: 'entscheidung', erfassung: e!.id, ergebnis });
+    if (abschalten) {
+      await speicher.regelnAendern(s.id, e!.grund === 'scansperre' ? { scansperre: false } : { nachfrage: false });
+      await s.neuLaden();
+    }
     if (a.ok) melde(ergebnis === 'verworfen' ? tx.verworfen(name) : tx.gezaehlt(name));
     else melde(tx.nichtMoeglich(name, t.rennen.grund[a.grund] ?? t.rennen.grundSonst), true);
-  }
-  async function schalteAus() {
-    await speicher.regelnAendern(s.id, e!.grund === 'scansperre' ? { scansperre: false } : { nachfrage: false });
-    await s.neuLaden();
   }
 
   return (
@@ -49,11 +54,12 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
         <span>{tx.festgehalten(uhrzeit(e.zeit))}</span>
       </div>
       <div className="hk-knoepfe">
-        <button type="button" className="rl-knopf" onClick={() => void entscheide('verworfen')}>{tx.verwerfen}</button>
         <button type="button" className="hk-zaehlen" onClick={() => void entscheide('bestaetigt')}>{tx.zaehlen}</button>
+        <button type="button" className="rl-knopf" onClick={() => void entscheide('verworfen')}>{tx.verwerfen}</button>
       </div>
       <span className="hk-klein">{tx.nur(name)}{s.st.offen.length > 1 ? ' ' + tx.weitere(s.st.offen.length - 1) : ''}</span>
-      <button type="button" className="hk-aus" onClick={() => void schalteAus()}>{sorte.aus}</button>
+      <label className="hk-aus"><input type="checkbox" checked={aus} onChange={ev => setAus(ev.target.checked)} />{sorte.aus}</label>
+      {aus && <span className="hk-klein hk-aus-text" role="status">{tx.ausgeschaltet}</span>}
     </section>
   );
 }

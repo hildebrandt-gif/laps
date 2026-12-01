@@ -62,6 +62,15 @@ function zusammenfassung({ event, lauf, teilnahmen }: EventDaten): [string, stri
   ];
 }
 
+/** Hörprobe im Testlauf: Countdown (3, 2, 1) und Startsignal, etwas schneller als im Rennen. */
+function spieleProbe(): boolean {
+  const geht = spieleTon('countdown');
+  spieleTon('countdown', 0.5);
+  spieleTon('countdown', 1);
+  spieleTon('start', 1.5);
+  return geht;
+}
+
 export function AssistentTestlauf({ daten }: SchrittProps) {
   const { speicher } = useApp();
   const melde = useMeldung();
@@ -73,6 +82,7 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   const [ton, setTon] = useState<'offen' | 'gespielt' | 'stumm'>('offen');
 
   const [anleitung, setAnleitung] = useState(false);
+  const [vorbereitet, setVorbereitet] = useState(false);
   // Der Bluetooth-Scanner ist standardmäßig aus; nur wenn er für das Event eingeschaltet ist, hört die App auf ihn.
   const mitScanner = optionenVon(daten.lauf).scanner;
 
@@ -95,7 +105,7 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
       text: ton === 'gespielt' ? tt.ton.erledigt : ton === 'stumm' ? tt.ton.stumm : tt.ton.offen,
       erledigt: ton === 'gespielt',
       aktion: (
-        <button type="button" className="test-aktion" onClick={() => setTon(spieleTon('test') ? 'gespielt' : 'stumm')}>
+        <button type="button" className="test-aktion" onClick={() => setTon(spieleProbe() ? 'gespielt' : 'stumm')}>
           {ton === 'gespielt' ? tt.ton.nochmal : tt.ton.abspielen}
         </button>
       )
@@ -127,9 +137,8 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
     {
       id: 'geraet',
       name: tt.geraet.name,
-      text: tt.geraet.text,
-      erledigt: false,
-      hinweis: true,
+      text: vorbereitet ? tt.geraet.erledigt : tt.geraet.text,
+      erledigt: vorbereitet,
       aktion: <button type="button" className="test-aktion" onClick={() => setAnleitung(true)}>{tt.geraet.knopf}</button>
     }
   ];
@@ -186,7 +195,7 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
         </aside>
       </div>
       {anleitung && (
-        <Dialog titel={tt.geraet.name} onSchliessen={() => setAnleitung(false)} knoepfe={<Knopf onClick={() => setAnleitung(false)}>{tt.geraet.verstanden}</Knopf>}>
+        <Dialog titel={tt.geraet.name} onSchliessen={() => setAnleitung(false)} knoepfe={<Knopf onClick={() => { setVorbereitet(true); setAnleitung(false); }}>{tt.geraet.verstanden}</Knopf>}>
           <ol className="test-anleitung">{tt.geraet.schritte.map(schritt => <li key={schritt}>{schritt}</li>)}</ol>
         </Dialog>
       )}

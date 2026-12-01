@@ -42,3 +42,14 @@ export function waehleHeld(sortiert: EventUebersicht[], jetzt: Date): EventUeber
   // Geplante Events, deren Datum schon vorbei ist, rücken hinter die kommenden.
   return offen.find(u => (tageBis(u.event.datum, jetzt) ?? 0) >= 0) ?? offen[0];
 }
+
+/** Ein Rennen gilt als „wird gerade bedient“, wenn es gestartet und nicht beendet ist und zuletzt vor höchstens so vielen Stunden etwas eingegeben wurde. */
+export const AKTIV_STUNDEN = 12;
+
+/**
+ * Rennen, die gerade wirklich laufen. Ein vor Tagen gestartetes und nie beendetes (Test-)Rennen zählt nicht dazu:
+ * Es hält weder den Hinweis „Neue Version“ zurück, noch führt die App beim Öffnen dorthin.
+ */
+export function aktiveRennen(liste: EventUebersicht[], jetzt: number): EventUebersicht[] {
+  return liste.filter(u => u.stand === 'laeuft' && jetzt - u.event.geaendertAm < AKTIV_STUNDEN * 3_600_000);
+}

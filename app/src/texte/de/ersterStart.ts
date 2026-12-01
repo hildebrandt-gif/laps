@@ -69,19 +69,20 @@ export const ersterStart = {
     leaderboard: {
       marke: 'LEADERBOARD',
       titel: 'Jeder Zieleinlauf landet sofort im Leaderboard.',
-      bild: 'Beispielansicht: Leaderboard eines Pace-Up-Rennens mit Rundenzeiten und den Plätzen 1 bis 7',
-      stand: (format: string) => `${format} · nach Runde 3 von 4`,
-      legende: { schneller: 'schneller', strafe: 'Strafzeit' },
-      spalten: { platz: 'PL.', name: 'NAME', runde1: 'RUNDE 1', runde2: 'RUNDE 2', runde3: 'RUNDE 3', gesamt: 'GESAMT' },
-      /* Pace Up: Plätze nach Gesamtzeit einschließlich Strafen, bewusst ohne geteilte Plätze */
+      bild: 'Beispielansicht: Endstand eines Last-One-Standing-Rennens mit den Plätzen 1 bis 7',
+      stand: (format: string) => `${format} · Endstand`,
+      limit: { vor: 'Limit ', zeit: '10:00', nach: ' pro Runde' },
+      spalten: { platz: 'PL.', name: 'NAME', runden: ['RUNDE 5', 'RUNDE 6', 'RUNDE 7'], anzahl: 'RD.' },
+      raus: '✕ raus',
+      /* Last One Standing, Endstand: Jede Person ist in einer anderen Runde ausgeschieden – so gibt es keine geteilten Plätze. */
       zeilen: [
-        { name: 'Andi', nummer: '05', r1: '9:40', r2: '9:31', r2Schneller: true, r3: '9:22', r3Schneller: true, gesamt: '28:33' },
-        { name: 'Stefan', nummer: '08', r1: '9:55', r2: '9:49', r2Schneller: true, r3: '9:51', r3Schneller: false, gesamt: '29:35' },
-        { name: 'Lena', nummer: '06', r1: '10:05', r2: '9:58', r2Schneller: true, r3: '9:50', r3Schneller: true, gesamt: '29:53' },
-        { name: 'Michi', nummer: '16', r1: '9:48', r2: '9:52', r2Schneller: false, r3: '9:41', r3Schneller: true, gesamt: '30:41' },
-        { name: 'Sebastian', nummer: '14', r1: '10:30', r2: '10:22', r2Schneller: true, r3: '10:15', r3Schneller: true, gesamt: '31:07' },
-        { name: 'Kai', nummer: '02', r1: '10:01', r2: '10:06', r2Schneller: false, r3: '9:59', r3Schneller: true, gesamt: '31:12' },
-        { name: 'Clara', nummer: '01', r1: '10:40', r2: '10:35', r2Schneller: true, r3: '10:31', r3Schneller: true, gesamt: '31:46' }
+        { name: 'Andi', neben: '05', zeiten: ['08:05', '08:10', '09:04'], runden: 7 },
+        { name: 'Michi', neben: '16', zeiten: ['08:20', '08:21', '✕ raus'], runden: 6 },
+        { name: 'Stefan', neben: '08', zeiten: ['08:31', '✕ raus', ''], runden: 5 },
+        { name: 'Lena', neben: '06', zeiten: ['✕ raus', '', ''], runden: 4 },
+        { name: 'Kai', neben: 'raus in Runde 4', zeiten: ['', '', ''], runden: 3 },
+        { name: 'Sebastian', neben: 'raus in Runde 3', zeiten: ['', '', ''], runden: 2 },
+        { name: 'Clara', neben: 'raus in Runde 2', zeiten: ['', '', ''], runden: 1 }
       ]
     },
 

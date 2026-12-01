@@ -188,25 +188,23 @@ function ErfassungBild() {
 
 function LeaderboardBild() {
   const l = tt.leaderboard;
-  const zeit = (text: string, schneller: boolean) => <span className={schneller ? 'schneller' : 'strafe'}>{text} {schneller ? '✓' : '✗'}</span>;
   return (
     <div className="es-board">
       <div className="es-board-stand">
-        <span><span className="es-board-punkt" />{l.stand(t.formate['pace-up'].name)}</span>
-        <span><i className="schneller">✓</i> {l.legende.schneller} · <i className="strafe">✗</i> {l.legende.strafe}</span>
+        <span><span className="es-board-punkt" />{l.stand(t.formate['last-one-standing'].name)}</span>
+        <span>{l.limit.vor}<b>{l.limit.zeit}</b>{l.limit.nach}</span>
       </div>
       <div className="es-board-zeile es-board-titel">
-        <span>{l.spalten.platz}</span><span>{l.spalten.name}</span><span className="r1">{l.spalten.runde1}</span>
-        <span>{l.spalten.runde2}</span><span>{l.spalten.runde3}</span><span className="gesamt">{l.spalten.gesamt}</span>
+        <span>{l.spalten.platz}</span><span>{l.spalten.name}</span>
+        {l.spalten.runden.map((r, i) => <span key={r} className={i === 0 ? 'r1' : ''}>{r}</span>)}
+        <span className="gesamt">{l.spalten.anzahl}</span>
       </div>
       {l.zeilen.map((z, i) => (
-        <div key={z.nummer} className={'es-board-zeile' + (i === 0 ? ' erster' : i < 3 ? ' vorn' : '')}>
+        <div key={z.name} className={'es-board-zeile' + (i === 0 ? ' erster' : i < 3 ? ' vorn' : '') + (i >= 4 ? ' matt' : '')}>
           <b className="platz">{i + 1}</b>
-          <span className="name"><b>{z.name}</b><span>{z.nummer}</span></span>
-          <span className="r1">{z.r1}</span>
-          {zeit(z.r2, z.r2Schneller)}
-          {zeit(z.r3, z.r3Schneller)}
-          <b className="gesamt">{z.gesamt}</b>
+          <span className="name"><b>{z.name}</b><span>{z.neben}</span></span>
+          {z.zeiten.map((zeit, n) => <span key={n} className={(n === 0 ? 'r1 ' : '') + (zeit === l.raus ? 'strafe' : i === 0 && n === 2 ? 'schneller' : 'zeit')}>{zeit}</span>)}
+          <b className="gesamt">{z.runden}</b>
         </div>
       ))}
     </div>

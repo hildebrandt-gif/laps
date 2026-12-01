@@ -27,13 +27,13 @@ export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart:
       if (n === zuletzt) return;
       zuletzt = n;
       setRest(n);
-      if (n > 0 && n <= 3) ton('piep');
+      if (n > 0 && n <= 3) ton('countdown');
       if (n === 0 && !gestartet.current) {
         gestartet.current = true;
         start.current(); // jetzt wird der Startzeitpunkt festgehalten
         setTimeout(() => ende.current(), 1200);
       }
-    }, 50);
+    }, 20);
     return () => clearInterval(takt);
   }, [ton]);
 

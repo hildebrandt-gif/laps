@@ -5,7 +5,7 @@
   Gibt es noch kein Event, erscheint „Erster Start“.
 */
 import { useCallback, useEffect, useState } from 'react';
-import { istNeustart, NEUSTART_STUNDEN, reicheNeustartWeiter } from '../app/neustart';
+import { istNeustart, reicheNeustartWeiter } from '../app/neustart';
 import { useUhr } from '../app/useRennen';
 import type { CSSProperties } from 'react';
 import { abstand, kurzesDatum, tageBis } from '../app/datum';
@@ -14,7 +14,7 @@ import { useOfflineStand } from '../app/offline';
 import { useSicherungLaden } from '../app/sicherungLaden';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
-import { sortiere, streckeText, waehleHeld } from '../app/uebersicht';
+import { aktiveRennen, sortiere, streckeText, waehleHeld } from '../app/uebersicht';
 import { fmtZeit, sek, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
@@ -43,7 +43,8 @@ export function MeineEvents() {
   const uhr = useUhr(laufende.length > 0);
 
   // Nach einem Absturz oder Neuladen mitten im Rennen: direkt zurück in Race Control (dort steht „Rennen läuft weiter“).
-  const zurueckZu = istNeustart() && laufende.length === 1 && Date.now() - laufende[0]!.event.geaendertAm < NEUSTART_STUNDEN * 3_600_000 ? laufende[0]!.event.id : null;
+  const aktive = aktiveRennen(liste ?? [], Date.now());
+  const zurueckZu = istNeustart() && aktive.length === 1 ? aktive[0]!.event.id : null;
   useEffect(() => {
     if (!zurueckZu) return;
     reicheNeustartWeiter();

@@ -4,15 +4,18 @@
   von Hand, wenn alle bereit sind. Derselbe Aufbau: links der Abschluss der Runde und wer am Start steht,
   rechts die Strafen der Runde und der Stand.
 */
+import { useState } from 'react';
 import { zeileVon } from '../../app/rennanzeige';
 import { fmtZeit, nachStartnummer, sek } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { BeendenFrage } from './Beenden';
 import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.pause;
 
 export function RundenPause({ leit }: { leit: Leitstand }) {
   const { s, jetzt, starte, oeffneKorrektur } = leit;
+  const [beenden, setBeenden] = useState(false);
   const { st, z } = s;
   const r = st.runde ?? 0;              // abgeschlossene Runde (0 = erste)
   const naechste = (st.naechste ?? r + 1) + 1;
@@ -60,7 +63,10 @@ export function RundenPause({ leit }: { leit: Leitstand }) {
             );
           })}
         </div>
-        <div className="rp-knoepfe"><button type="button" className="rl-knopf" onClick={oeffneKorrektur}>{t.rennen.korrektur.oeffnen}</button></div>
+        <div className="rp-knoepfe">
+          <button type="button" className="rl-knopf" onClick={oeffneKorrektur}>{t.rennen.korrektur.oeffnen}</button>
+          <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{t.rennen.control.beenden}</button>
+        </div>
       </section>
 
       <aside className="rp-seite">
@@ -80,6 +86,7 @@ export function RundenPause({ leit }: { leit: Leitstand }) {
           ))}
         </section>
       </aside>
+      {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}
     </main>
   );
 }

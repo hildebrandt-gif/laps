@@ -1,7 +1,7 @@
 /*
   Abschluss des Assistenten „Neues Event“ (design/screens/EventFertig): erscheint nach „Event speichern“.
   Links die Zusammenfassung in einem Satz und die nächsten Schritte, rechts die fertige Startnummer mit Konfetti.
-  Kein „Abbrechen“ mehr (das Event ist gespeichert); das Schiffshorn ertönt nur bei eingeschalteten Tönen
+  Kein „Abbrechen“ mehr (das Event ist gespeichert); der kurze Dreiklang ertönt nur bei eingeschalteten Tönen
   (design/AENDERUNGEN.md, Design-Check 2). „Einladung teilen“ kommt mit V1.
 */
 import { useEffect } from 'react';
@@ -66,11 +66,11 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
   const format = lauf.regeln.format;
   const toene = optionenVon(lauf).toene;
 
-  // Schiffshorn einmal beim ersten Anzeigen. Lässt der Browser den Ton nicht zu, passiert einfach nichts.
+  // Ein kurzer Dreiklang einmal beim ersten Anzeigen (nur bei eingeschalteten Tönen). Lässt der Browser den Ton nicht zu, passiert einfach nichts.
   useEffect(() => {
     if (!toene || gehupt.has(id)) return;
     gehupt.add(id);
-    spieleTon('horn');
+    spieleTon('runde');
   }, [id, toene]);
 
   const liste = [...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge);

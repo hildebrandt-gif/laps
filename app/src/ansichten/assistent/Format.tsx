@@ -8,6 +8,7 @@ import { geheZu, wegZu } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { t } from '../../texte/de';
+import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
@@ -51,6 +52,7 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
   // Sperre gegen doppeltes Tippen: Es darf nie ein zweites Event entstehen.
   const laeuft = useRef(false);
   const [gesperrt, setGesperrt] = useState(false);
+  const [regeln, setRegeln] = useState<Wahl | null>(null);
 
   async function weiter() {
     if (laeuft.current) return;
@@ -86,19 +88,32 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
       </div>
       <div className="formatwahl" role="radiogroup" aria-label={t.assistent.format.auswahl}>
         {FORMATE.map(f => (
-          <button key={f} type="button" role="radio" aria-checked={f === wahl} className={'formatwahl-karte formatwahl-' + f} onClick={() => setWahl(f)}>
-            <span className="formatwahl-karte-kopf">
-              <Symbol format={f} />
-              <span className="formatwahl-haken" aria-hidden="true" />
-            </span>
-            <span className="formatwahl-karte-text">
-              <span className="formatwahl-name">{t.formate[f].name}</span>
-              <span className="formatwahl-regel">{t.formate[f].regel}</span>
-              <span className="formatwahl-stichworte">{t.assistent.format.stichworte[f]}</span>
-            </span>
-          </button>
+          <div key={f} className="formatwahl-feld">
+            <button type="button" role="radio" aria-checked={f === wahl} className={'formatwahl-karte formatwahl-' + f} onClick={() => setWahl(f)}>
+              <span className="formatwahl-karte-kopf">
+                <Symbol format={f} />
+                <span className="formatwahl-haken" aria-hidden="true" />
+              </span>
+              <span className="formatwahl-karte-text">
+                <span className="formatwahl-name">{t.formate[f].name}</span>
+                <span className="formatwahl-regel">{t.formate[f].regel}</span>
+                <span className="formatwahl-stichworte">{t.assistent.format.stichworte[f]}</span>
+              </span>
+            </button>
+            {/* liegt über der Kachel: öffnet die Anleitung, ohne das Format zu wählen */}
+            <RegelnKnopf format={f} className="formatwahl-regeln" onClick={() => setRegeln(f)} />
+          </div>
         ))}
+        {/* Beta: die übrigen Formate kommen mit der ersten Vollversion */}
+        <div className="formatwahl-folgen">
+          <span className="formatwahl-beta">{t.assistent.format.folgen.marke}</span>
+          <span className="formatwahl-folgen-text"><b>{t.assistent.format.folgen.titel}</b><span>{t.assistent.format.folgen.text}</span></span>
+          <span className="formatwahl-folgen-liste">
+            {t.assistent.format.folgen.formate.map(([name, kennung]) => <span key={kennung}><span style={{ background: `var(--format-${kennung})` }} aria-hidden="true" />{name}</span>)}
+          </span>
+        </div>
       </div>
+      {regeln && <FormatRegeln format={regeln} onSchliessen={() => setRegeln(null)} onWaehlen={() => { setWahl(regeln); setRegeln(null); }} />}
     </AssistentRahmen>
   );
 }

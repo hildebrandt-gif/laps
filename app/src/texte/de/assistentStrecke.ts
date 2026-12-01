@@ -88,10 +88,12 @@ export const assistentStrecke = {
       vorlaeufig: { name: 'Vorläufiger Platz während der Runde', text: 'grau mit „Strafen folgen“, endgültig nach Rundenende', kurz: 'Vorläufiger Platz' },
       praezision: { name: 'Präzisionswertung', text: 'zweite Wertung: wer seine Runden am gleichmäßigsten steigert', kurz: 'Präzisionswertung' },
       glocke: { name: 'Glocke zur letzten Runde', text: 'sobald die führende Person in die letzte Runde geht', kurz: 'Glocke' },
-      countdown: { name: 'Start-Countdown', text: 'ab 10 Sekunden, Töne ab 3, dann Schiffshorn', kurz: 'Countdown' },
-      toene: { name: 'Töne', text: 'Kasse im Ziel, Trompete, Tarantella', kurz: 'Töne' },
+      countdown: { name: 'Start-Countdown', text: 'ab 10 Sekunden, Töne ab 3, dann das Startsignal', kurz: 'Countdown' },
+      toene: { name: 'Töne', text: 'Countdown, Startsignal, Zieleinlauf, Hinweise', kurz: 'Töne' },
       nachfrage: { name: 'Sicherheitsnachfrage', text: '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten, nur beim Antippen und Eintippen', kurz: 'Nachfrage' },
-      scansperre: { name: 'Scansperre bei zu frühen Runden', text: 'Ein Scan wird zurückgehalten, wenn die Runde rechnerisch unmöglich schnell wäre. Er geht nicht verloren und lässt sich bestätigen.', kurz: 'Scansperre' }
+      scansperre: { name: 'Scansperre bei zu frühen Runden', text: 'Ein Scan wird zurückgehalten, wenn die Runde rechnerisch unmöglich schnell wäre. Er geht nicht verloren und lässt sich bestätigen.', kurz: 'Scansperre' },
+      // Im Entwurf: „Koppeln und testen in den App-Einstellungen“ – die kommen mit Teilpaket 2.6; bis dahin prüft der Testlauf den Scanner.
+      scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Geprüft wird er im Testlauf.', kurz: 'Bluetooth-Scanner' }
     },
     infos: [{ name: 'Bei Gleichstand', wert: 'gleicher Platz (1, 1, 3)' }]
   }

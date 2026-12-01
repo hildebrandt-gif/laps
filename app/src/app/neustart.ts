@@ -19,6 +19,3 @@ export const istNeustart = (): boolean => frisch;
 
 /** Die App leitet selbst zum laufenden Rennen weiter: Dort gilt der Neustart noch. */
 export function reicheNeustartWeiter(): void { frisch = true; weitergereicht = true; }
-
-/** Ein Rennen gilt nur dann als „läuft weiter“, wenn zuletzt vor höchstens so vielen Stunden etwas erfasst wurde. */
-export const NEUSTART_STUNDEN = 12;

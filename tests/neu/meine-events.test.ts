@@ -3,7 +3,7 @@
   oben groß steht das nächste Event, Strecke und Regeln in einer Zeile.
 */
 import { describe, it, expect } from 'vitest';
-import { sortiere, streckeText, waehleHeld } from '../../app/src/app/uebersicht';
+import { aktiveRennen, sortiere, streckeText, waehleHeld } from '../../app/src/app/uebersicht';
 import type { EventUebersicht } from '../../app/src/daten';
 import { standardRegeln } from '../../app/src/rennlogik';
 
@@ -65,5 +65,18 @@ describe('Strecke und Regeln in einer Zeile', () => {
   it('ohne Streckenlänge bleibt die Angabe leer', () => {
     expect(streckeText(k)).toBe('');
     expect(streckeText(p)).toBe('');
+  });
+});
+
+describe('Rennen, die gerade wirklich laufen', () => {
+  const STUNDE = 3_600_000;
+  const JETZT = HEUTE.getTime();
+  it('ein vor Tagen gestartetes, nie beendetes Rennen zählt nicht: Es hält weder den Hinweis „Neue Version“ zurück, noch führt die App dorthin', () => {
+    const liste = [
+      ev('Vergessen', 'laeuft', '2026-11-20', JETZT - 5 * 24 * STUNDE), ev('Jetzt', 'laeuft', '2026-12-01', JETZT - 10 * 60_000),
+      ev('Lange Nacht', 'laeuft', '2026-11-30', JETZT - 11 * STUNDE), ev('Geplant', 'startbereit', '2026-12-04', JETZT), ev('Fertig', 'abgeschlossen', '2026-12-01', JETZT)
+    ];
+    expect(namen(aktiveRennen(liste, JETZT))).toEqual(['Jetzt', 'Lange Nacht']);
+    expect(aktiveRennen([ev('Vergessen', 'laeuft', '', JETZT - 13 * STUNDE)], JETZT)).toEqual([]);
   });
 });

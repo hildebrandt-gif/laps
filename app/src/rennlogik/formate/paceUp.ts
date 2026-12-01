@@ -56,12 +56,14 @@ const max = (werte: number[]): number | null => (werte.length ? Math.max(...wert
 
 function status(z: Zustand, k: Kontext): Status {
   const n = z.runden.length;
-  if (n === 0) return { phase: 'bereit', naechste: 0 };
+  // Von Hand beendet, bevor eine Runde abgeschlossen war: Es gibt keine gewertete Runde.
+  if (n === 0) return z.beendet ? { phase: 'beendet', aktive: [], imZiel: [], vollstaendig: true } : { phase: 'bereit', naechste: 0 };
   const info = rundenInfo(z, k, n - 1);
   const gemeinsam = {
     runde: n - 1, aktive: info.aktive, imZiel: info.imZiel, vollstaendig: info.vollstaendig,
     langsamste: { erwachsene: max(info.basis.erwachsene), kinder: max(info.basis.kinder) }
   };
+  if (z.beendet) return { phase: 'beendet', ...gemeinsam };
   if (!info.vollstaendig) return { phase: 'laeuft', ...gemeinsam };
   if (n >= k.regeln.runden) return { phase: 'beendet', ...gemeinsam };
   return { phase: 'pause', naechste: n, ...gemeinsam };
@@ -214,6 +216,7 @@ export const paceUp: Format = {
 
     const ab = z.raus[id];
     if (ab === undefined) return fehler('nicht-raus');
+    if (z.beendet) return fehler('zu-spaet'); // von Hand beendet: Es startet keine Runde mehr
     const letzte = z.runden.length - 1;
 
     if (versehen) {
@@ -235,13 +238,37 @@ export const paceUp: Format = {
 
   kannRausZurueck(z, _k, id) {
     const ab = z.raus[id];
-    if (ab === undefined) return false;
+    if (ab === undefined || z.beendet) return false;
     const runde = z.runden[ab];
     return ab === z.runden.length - 1 && !!runde && runde.zeiten[id] === undefined;
   },
 
   zielschluss: () => fehler('falsches-format'),
-  beenden: () => fehler('falsches-format'),
+  /*
+    „Rennen beenden“ von Hand (docs/05, Entscheidungen vom 01.12.2026): Gewertet werden nur die abgeschlossenen
+    Runden. Eine laufende Runde zählt nicht – sie entfällt für alle, auch für die, die schon im Ziel waren.
+    Ihre Erfassungen bleiben im Protokoll und stehen im Erfassungsverlauf als „nicht gezählt“.
+  */
+  beenden(z, k) {
+    const st = status(z, k);
+    if (st.phase === 'bereit') return fehler('nicht-gestartet');
+    if (st.phase === 'beendet') return fehler('beendet');
+    if (st.phase === 'laeuft') {
+      const runde = z.runden.pop()!;
+      for (const e of z.erfassungen) {
+        if (e.zeit >= runde.start && (e.zustand === 'gueltig' || e.zustand === 'bestaetigt')) { e.zustand = 'abgelehnt'; e.grund = 'beendet'; }
+      }
+      // Wer erst in der entfallenen Runde aufgehört oder ausgesetzt hat, ist alle gewerteten Runden mitgelaufen.
+      const n = z.runden.length;
+      for (const [id, ab] of Object.entries(z.raus)) if (ab >= n) delete z.raus[id];
+      for (const [id, liste] of Object.entries(z.pausen)) {
+        const bleibt = liste.filter(r => r < n);
+        if (bleibt.length) z.pausen[id] = bleibt; else delete z.pausen[id];
+      }
+    }
+    z.beendet = true;
+    return { ok: true };
+  },
 
   bezug(z, k, id) {
     const st = status(z, k);

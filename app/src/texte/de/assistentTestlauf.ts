@@ -28,8 +28,8 @@ export const assistentTestlauf = {
   },
   ton: {
     name: 'Töne testen',
-    offen: 'Testton abspielen und die Lautstärke prüfen.',
-    erledigt: 'Testton abgespielt',
+    offen: 'Countdown und Startsignal abspielen und die Lautstärke prüfen.',
+    erledigt: 'Countdown und Startsignal gehört',
     stumm: 'Dieses Gerät kann gerade keinen Ton abspielen.',
     abspielen: '▶ Abspielen',
     nochmal: '▶ Nochmal'
@@ -38,6 +38,7 @@ export const assistentTestlauf = {
   geraet: {
     name: 'iPad vorbereiten',
     text: 'Hinweis: Automatische Sperre aus · Akku über 50 %',
+    erledigt: 'Anleitung gelesen · Automatische Sperre aus, Akku über 50 %',
     knopf: 'Anleitung',
     verstanden: 'Verstanden',
     schritte: [

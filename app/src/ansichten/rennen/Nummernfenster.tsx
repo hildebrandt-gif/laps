@@ -38,6 +38,9 @@ export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchl
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Wer gerade in einem Feld tippt (z. B. in der Suche neben der angedockten Nummerneingabe), meint dieses Feld.
+      const ziel = e.target as HTMLElement | null;
+      if (ziel && (ziel.tagName === 'INPUT' || ziel.tagName === 'TEXTAREA')) return;
       if (/^\d$/.test(e.key)) tippe(e.key);
       else if (e.key === 'Backspace') zurueck();
       else if (e.key === 'Enter') { e.preventDefault(); void bestaetige(); }

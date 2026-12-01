@@ -4,7 +4,7 @@
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
 import { test, expect } from '@playwright/test';
-import { ERSTER_START, inTagen, karte, legeEventAn, nameFeld, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
+import { ERSTER_START, inTagen, karte, legeEventAn, merkeToene, nameFeld, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
   test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('Erster Start', () => {
     await wische(300, 180);
     await wische(300, 180);
     await expect(page.getByText('4 / 5')).toBeVisible();
-    await expect(page.getByText('Pace Up · nach Runde 3 von 4')).toBeVisible();
+    await expect(page.getByText('Last One Standing · Endstand')).toBeVisible();
     await wische(180, 300);
     await expect(page.getByText('3 / 5')).toBeVisible();
     await wische(200, 215);          // zu kurz: kein Wischen
@@ -81,8 +81,31 @@ test.describe('Event anlegen im Assistenten', () => {
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet
     await expect(page.getByText('Aus Vorlage starten')).toHaveCount(0);
-    await expect(page.getByText(/Last One Standing|Schätzlauf|Spendenlauf/)).toHaveCount(0);
+    // Die übrigen Formate sind nicht wählbar, aber angekündigt
+    await expect(page.getByText('Weitere Wettkampfformate folgen')).toBeVisible();
+    for (const name of ['Last One Standing', 'Schätzlauf', 'Spendenlauf']) await expect(page.getByText(name, { exact: true })).toBeVisible();
     await pruefeAnsicht(page);
+  });
+
+  test('„Regeln“ auf jeder Formatkachel öffnet „So funktioniert’s“; „Dieses Format wählen“ wählt es', async ({ page }) => {
+    await start(page);
+    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('button', { name: 'Regeln zu Pace Up' }).click();
+    const fenster = page.getByRole('dialog', { name: 'Pace Up' });
+    await expect(fenster).toContainText('So funktioniert’s');
+    await expect(fenster).toContainText('Kinder und Erwachsene werden getrennt verglichen.');
+    for (const abschnitt of ['Ablauf', 'Strafzeit', 'Wertung', 'Gut für']) await expect(fenster.getByText(abschnitt, { exact: true })).toBeVisible();
+    await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked(); // Ansehen wählt noch nichts
+    await pruefeAnsicht(page);
+    await fenster.getByRole('button', { name: 'Dieses Format wählen' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /Pace Up/ })).toBeChecked();
+
+    await page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' }).click();
+    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Feste Rundenzahl');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /Pace Up/ })).toBeChecked();
   });
 
   test('Pace Up von Anfang bis Ende: Name, Datum, Ort, Start, Runden, Teilnehmer mit Kind – alles steht in der Zusammenfassung', async ({ page }) => {
@@ -164,8 +187,16 @@ test.describe('Event anlegen im Assistenten', () => {
   test('Optionen: nur was zum Format passt; Änderungen gelten für dieses Event und bleiben gespeichert', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Sprinttag', { bis: 2 });
+    // dieselbe Anleitung wie auf der Formatkachel, hier nur zum Nachlesen
+    await page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' }).click();
+    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Eine Distanz von Start bis Ziel');
+    await expect(page.getByRole('button', { name: 'Dieses Format wählen' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^Optionen/ }).click();
     const fenster = page.getByRole('dialog');
+    await expect(fenster.getByRole('switch', { name: 'Bluetooth-Scanner' })).not.toBeChecked(); // standardmäßig aus
+    await fenster.getByRole('switch', { name: 'Bluetooth-Scanner' }).click();
+    await expect(fenster.getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
     await expect(fenster.getByRole('switch', { name: 'Start-Countdown' })).toBeChecked();
     await expect(fenster.getByRole('switch', { name: 'Sicherheitsnachfrage' })).toBeChecked();
     // Eine Strecke mit einmaligem Zieleinlauf: keine Scansperre, keine Glocke, kein Check-in (kommt später)
@@ -185,6 +216,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await page.reload();
     await page.getByRole('button', { name: /^Optionen/ }).click();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Töne' })).not.toBeChecked();
+    await expect(page.getByRole('dialog').getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
   });
 
   test('ein leerer Eventname wird nicht gespeichert', async ({ page }) => {
@@ -310,6 +342,7 @@ test.describe('Teilnehmer im Assistenten', () => {
 
 test.describe('Testlauf', () => {
   test('Töne und Zieleingabe lassen sich ausprobieren, dazu der Hinweis „iPad vorbereiten“; nichts davon ist Pflicht', async ({ page }) => {
+    await merkeToene(page);
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
     await expect(page.getByText('Bis zum Start lässt sich alles noch ändern. Danach bleiben Nachmeldungen, Korrekturen und unkritische Einstellungen möglich.')).toBeVisible();
@@ -319,6 +352,12 @@ test.describe('Testlauf', () => {
     await page.getByRole('button', { name: 'Anleitung' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Automatische Sperre');
     await page.getByRole('button', { name: 'Verstanden' }).click();
+    await expect(page.getByText('Anleitung gelesen · Automatische Sperre aus, Akku über 50 %')).toBeVisible(); // abgehakt
+    await expect(page.getByRole('list', { name: 'Prüfungen' }).locator('.erledigt')).toHaveCount(2);
+    // Töne testen: Countdown (3, 2, 1) und Startsignal
+    await page.getByRole('button', { name: '▶ Abspielen' }).click();
+    await expect(page.getByText('Countdown und Startsignal gehört')).toBeVisible();
+    expect(await toene(page)).toEqual(['countdown', 'countdown', 'countdown', 'start']);
     for (const name of ['Kamera testen', 'Testlauf starten', 'Testlauf im Zeitraffer', 'QR-Codes drucken', 'Internet']) await expect(page.getByText(name)).toHaveCount(0);
     await pruefeAnsicht(page);
   });

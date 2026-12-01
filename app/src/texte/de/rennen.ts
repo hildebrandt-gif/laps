@@ -42,28 +42,13 @@ export const rennen = {
     keinStart: 'Zum Starten braucht es mindestens eine Person am Start.'
   },
 
-  /** Ein Satz für die Ansage vor dem Start und die Punkte unter „Regeln zeigen“ */
+  /** Ein Satz für die Ansage vor dem Start. Die ganze Anleitung („Regeln zeigen“) steht zentral in formatRegeln. */
   regeln: {
-    titel: (format: string) => `Regeln · ${format}`,
-    verstanden: 'Schließen',
     ansage: {
       strecke: '„Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.“',
       runden: (n: number) => `„Alle starten gemeinsam und laufen ${runden(n)}. Wer zuerst alle Runden geschafft hat, gewinnt.“`,
       zeit: (min: number) => `„Gelaufen wird ${min} Minuten. Wer die meisten Runden schafft, gewinnt.“`,
       paceUp: (n: number) => `„Wir laufen ${runden(n)}, jede Runde starten alle gemeinsam. Jede Runde muss schneller sein als die eigene davor – sonst gibt es Strafzeit.“`
-    },
-    punkte: {
-      strecke: ['Alle starten gemeinsam.', 'Im Ziel wird jede Person einmal erfasst.', 'Wer zuerst im Ziel ist, gewinnt.', 'Bei gleicher Zeit gibt es denselben Platz (1, 1, 3).'],
-      runden: (n: number) => ['Alle starten gemeinsam.', `Gelaufen werden ${runden(n)}; jede Zieldurchfahrt wird erfasst.`, 'Wer zuerst alle Runden geschafft hat, gewinnt.', 'Bei gleicher Zeit gibt es denselben Platz (1, 1, 3).'],
-      zeit: (min: number) => ['Alle starten gemeinsam.', `Gelaufen wird ${min} Minuten; jede Zieldurchfahrt zählt eine Runde.`, 'Eine Runde zählt nur, wenn sie vor Ablauf der Zeit im Ziel erfasst wird.', 'Die meisten Runden gewinnen. Bei gleich vielen Runden liegt vorn, wer die letzte Runde früher beendet hat.'],
-      paceUp: (n: number) => [
-        `Gelaufen werden ${runden(n)}. Jede Runde starten alle gemeinsam.`,
-        'Runde 1 ist die Ausgangsrunde ohne Strafe.',
-        'Ab Runde 2 muss jede Runde schneller sein als die eigene davor.',
-        'Wer nicht schneller ist, bekommt Strafzeit: langsamste Zeit der Runde minus eigene Zeit. Kinder und Erwachsene werden dabei getrennt betrachtet.',
-        'Gewertet wird die Laufzeit plus Strafen. Die kleinste Gesamtzeit gewinnt; gleiche Zeit = gleicher Platz.',
-        'Wer eine Runde aussetzt, läuft danach außer Wertung weiter.'
-      ]
     }
   },
 
@@ -116,7 +101,13 @@ export const rennen = {
     alleDa: 'Alle sind im Ziel.',
     weiter: 'Weiterlaufen lassen',
     beenden: 'Rennen beenden',
-    offen: 'Es gibt noch offene Erfassungen. Bitte erst bestätigen oder verwerfen – sonst würde ohne diese Zeiten gewertet.'
+    offen: 'Es gibt noch offene Erfassungen. Bitte erst bestätigen oder verwerfen – sonst würde ohne diese Zeiten gewertet.',
+    /* Pace Up: Gewertet werden nur die abgeschlossenen Runden */
+    rundeLaeuft: (runde: number) => `Runde ${runde} läuft noch und zählt dann nicht.`,
+    rundeLaeuftText: 'Das gilt auch für alle, die in dieser Runde schon im Ziel sind.',
+    gewertet: (n: number) => (n === 0 ? 'Es ist noch keine Runde abgeschlossen: Es gäbe keine Wertung.' : n === 1 ? 'Gewertet wird die eine abgeschlossene Runde.' : `Gewertet werden die ${n} abgeschlossenen Runden.`),
+    entfallen: (n: number) => (n === 1 ? 'Die letzte Runde entfällt.' : `Die restlichen ${n} Runden entfallen.`),
+    weiterPace: 'Weiterlaufen'
   },
 
   nummer: {
@@ -162,9 +153,10 @@ export const rennen = {
 
   hinweis: {
     bereich: 'Offene Erfassung',
-    nachfrage: { marke: 'Ungewöhnlich schnell', titel: (name: string) => `${name} war ungewöhnlich schnell zurück`, aus: 'Sicherheitsnachfrage für dieses Rennen ausschalten' },
+    nachfrage: { marke: 'Ungewöhnlich schnell', titel: (name: string) => `${name} war ungewöhnlich schnell zurück`, aus: 'Bei diesem Rennen nicht mehr nachfragen' },
     scansperre: { marke: 'Scan zurückgehalten', titel: (name: string) => `${name} wurde sehr früh gescannt`, aus: 'Scansperre für dieses Rennen ausschalten' },
     text: (seit: string, runde: number | null) => ({ vor: runde ? `Runde ${runde} läuft erst seit ` : 'Das Rennen läuft erst seit ', zeit: seit, nach: '. Die Erfassung zählt noch nicht. Du kannst währenddessen normal weiter erfassen.' }),
+    ausgeschaltet: 'Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.',
     festgehalten: (uhrzeit: string) => `festgehalten um ${uhrzeit}`,
     verwerfen: 'Verwerfen',
     zaehlen: 'Trotzdem zählen',

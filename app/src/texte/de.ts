@@ -11,6 +11,7 @@ import { assistentTeilnehmer } from './de/assistentTeilnehmer';
 import { assistentTestlauf } from './de/assistentTestlauf';
 import { ersterStart } from './de/ersterStart';
 import { eventFertig } from './de/eventFertig';
+import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
 import { rennen } from './de/rennen';
 
@@ -43,6 +44,7 @@ export const de = {
   ersterStart,
   meineEvents,
   rennen,
+  formatRegeln,
 
   events: {
     titel: 'Meine Events',

@@ -1,0 +1,44 @@
+// „So funktioniert’s“: die ganze Anleitung eines Formats in vier kurzen Abschnitten (design/screens/Assistent,
+// design/AENDERUNGEN.md „Rückmeldungen nach Teilpaket 2.3“). Eine Quelle für alle Stellen: Formatkachel,
+// „Strecke & Regeln“ und „Regeln zeigen“ in „Rennen bereit“.
+import type { FormatId } from '../../rennlogik';
+
+interface Anleitung { kurz: string; abschnitte: readonly { titel: string; text: string }[] }
+
+export const formatRegeln = {
+  marke: 'So funktioniert’s',
+  knopf: 'Regeln',
+  knopfZu: (format: string) => `Regeln zu ${format}`,
+  schliessen: 'Schließen',
+  spaeter: 'Dieselbe Anleitung findest du später unter „Regeln zeigen“.',
+  waehlen: 'Dieses Format wählen',
+  formate: {
+    'pace-up': {
+      kurz: 'Alle laufen dieselbe Runde mehrmals. Jede Runde muss schneller sein als die eigene davor.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Alle starten jede Runde gemeinsam. Zwischen den Runden ist Pause, die nächste Runde startest du von Hand.' },
+        { titel: 'Strafzeit', text: 'Wer eine Runde nicht schneller läuft als die eigene davor, bekommt Strafzeit: die langsamste Zeit der Runde minus die eigene. Kinder und Erwachsene werden getrennt verglichen.' },
+        { titel: 'Wertung', text: 'Alle Rundenzeiten plus Strafzeiten. Die kleinste Gesamtzeit gewinnt. Wer langsam anfängt und sich steigert, hat echte Chancen.' },
+        { titel: 'Gut für', text: 'Lauftreffs und gemischte Gruppen: Es zählt die Steigerung, nicht das Grundtempo.' }
+      ]
+    },
+    klassisch: {
+      kurz: 'Ein gemeinsamer Start, und wer zuerst im Ziel ist, gewinnt. Drei Arten, wie gewertet wird:',
+      abschnitte: [
+        { titel: 'Strecke', text: 'Eine Distanz von Start bis Ziel, zum Beispiel 100 m oder 5 km. Jede Person wird im Ziel einmal erfasst.' },
+        { titel: 'Feste Rundenzahl', text: 'Alle laufen dieselbe Zahl an Runden. Jede Runde wird erfasst, die kleinste Gesamtzeit gewinnt.' },
+        { titel: 'Feste Zeit', text: 'Alle laufen zum Beispiel 30 Minuten. Die meisten Runden gewinnen; bei Gleichstand, wer die letzte Runde früher beendet hat.' },
+        { titel: 'Gut für', text: 'Vereinslauf, Sportfest, Sprint, Bestzeit-Abend.' }
+      ]
+    },
+    'last-one-standing': {
+      kurz: 'Alle laufen im festen Takt eine Runde nach der anderen. Wer zu spät zurück ist, scheidet aus.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Zum Beispiel alle 10 Minuten startet eine neue Runde. Wer vorher zurück ist, hat Pause bis zum nächsten Start.' },
+        { titel: 'Ausscheiden', text: 'Wer beim nächsten Start nicht im Ziel ist oder aufgibt, ist raus. Seine gelaufenen Runden zählen.' },
+        { titel: 'Wertung', text: 'Wer als Letzte oder Letzter übrig bleibt, gewinnt. Dahinter zählt nur die Zahl der Runden; gleiche Rundenzahl ist derselbe Platz.' },
+        { titel: 'Gut für', text: 'Fitte Gruppen, die sich messen wollen, ohne dass das Tempo entscheidet.' }
+      ]
+    }
+  } satisfies Record<FormatId, Anleitung>
+} as const;

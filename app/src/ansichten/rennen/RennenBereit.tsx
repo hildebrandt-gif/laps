@@ -7,10 +7,10 @@
 import { useState } from 'react';
 import { kopfZeile } from '../../app/rennanzeige';
 import type { Speicher } from '../../daten';
-import { Dialog, Knopf } from '../../design/bausteine';
 import { wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { FormatRegeln } from '../FormatRegeln';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
 
@@ -24,20 +24,6 @@ export function ansage(regeln: Regeln): string {
   const art = wertungsart(regeln);
   return art === 'zeit' ? tr.ansage.zeit(Math.round((regeln.dauerSek ?? 0) / 60)) : art === 'runden' ? tr.ansage.runden(regeln.runden) : tr.ansage.strecke;
 }
-export function regelPunkte(regeln: Regeln): readonly string[] {
-  if (regeln.format === 'pace-up') return tr.punkte.paceUp(regeln.runden);
-  const art = wertungsart(regeln);
-  return art === 'zeit' ? tr.punkte.zeit(Math.round((regeln.dauerSek ?? 0) / 60)) : art === 'runden' ? tr.punkte.runden(regeln.runden) : tr.punkte.strecke;
-}
-
-export function RegelnFenster({ regeln, onSchliessen }: { regeln: Regeln; onSchliessen: () => void }) {
-  return (
-    <Dialog titel={tr.titel(t.formate[regeln.format].name)} onSchliessen={onSchliessen} knoepfe={<Knopf onClick={onSchliessen}>{tr.verstanden}</Knopf>}>
-      <ul className="rb-regeln">{regelPunkte(regeln).map(p => <li key={p}>{p}</li>)}</ul>
-    </Dialog>
-  );
-}
-
 export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) {
   const { s, starte } = leit;
   const regeln = s.rennen.regeln;
@@ -105,7 +91,7 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
         <button type="button" className="rl-knopf" onClick={() => setRegelnOffen(true)}>{tx.regelnZeigen}</button>
       </div>
 
-      {regelnOffen && <RegelnFenster regeln={regeln} onSchliessen={() => setRegelnOffen(false)} />}
+      {regelnOffen && <FormatRegeln format={regeln.format} onSchliessen={() => setRegelnOffen(false)} />}
       {nachmeldung && <Nachmeldung leit={leit} onSchliessen={() => setNachmeldung(false)} />}
     </main>
   );

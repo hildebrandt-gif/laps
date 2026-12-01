@@ -15,6 +15,7 @@ import { StartnummerKarte } from '../../design/StartnummerKarte';
 import { hatScansperre, wertungsart } from '../../rennlogik';
 import type { Regeln, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
 import './strecke.css';
@@ -257,6 +258,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const aktuell = useRef(stand);
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
+  const [regelnOffen, setRegelnOffen] = useState(false);
   const schliesseOptionen = useRef(() => setOptionenOffen(false)).current;
 
   const speichere = async (aktion: () => Promise<unknown>) => {
@@ -337,7 +339,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const schalter: Schalter[] = [
     ...(paceUp ? [option('vorlaeufig'), option('praezision')] : stand.art === 'runden' ? [option('glocke')] : []),
     option('countdown'), option('toene'), schutz('nachfrage'),
-    ...(hatScansperre(regelnJetzt) ? [schutz('scansperre')] : [])
+    ...(hatScansperre(regelnJetzt) ? [schutz('scansperre')] : []),
+    option('scanner')
   ];
   const kurz = (s: Schalter) => (s.an ? tx.optionen.an : tx.optionen.aus)(tx.optionen.schalter[s.name].kurz);
   const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + tx.optionen.infos.length)] : [])].join(' · ');
@@ -361,6 +364,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <div className="sr-titelzeile">
               <h1 className="schritt-titel"><span className="sr-punkt" style={{ background: `var(--format-${format})` }} aria-hidden="true" />{t.formate[format].name}</h1>
               <a href={wegZu.anlegen(id, 1)}>{tx.formatAendern}</a>
+              <RegelnKnopf format={format} onClick={() => setRegelnOffen(true)} />
             </div>
           </div>
 
@@ -419,6 +423,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
         </aside>
       </div>
       {optionenOffen && <OptionenFenster schalter={schalter} onSchliessen={schliesseOptionen} />}
+      {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
     </AssistentRahmen>
   );
 }

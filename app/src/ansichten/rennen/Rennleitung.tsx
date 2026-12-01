@@ -16,7 +16,7 @@ import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Countdown } from './Countdown';
@@ -86,40 +86,50 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
   }, [weiter]);
 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);
+  /** Ton nach einem Zieleinlauf, der unmittelbar davor erklang: kurz warten, damit sich die Töne nicht überlagern. */
+  const letzterZielton = useRef(0);
+  const tonDanach = useCallback((name: Ton, abstand: number) => {
+    const warte = Math.max(0, abstand - (performance.now() - letzterZielton.current));
+    if (warte) setTimeout(() => ton(name), warte); else ton(name);
+  }, [ton]);
 
   const erfasse = useCallback(async (teilnehmer: string, quelle: Quelle): Promise<Ausgang> => {
-    const a = await s.eingabe({ art: 'erfassung', teilnehmer, quelle });
+    const zeit = Date.now();
+    // Der Ton kommt sofort zur Eingabe, nicht erst nach dem Speichern: Was die Erfassung ergibt, steht mit
+    // derselben Rechnung und demselben Zeitpunkt schon vorher fest.
+    const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
+    ton(vorab.ok ? 'ziel' : 'hinweis');
+    if (vorab.ok) letzterZielton.current = performance.now();
+    const a = await s.eingabe({ art: 'erfassung', teilnehmer, quelle, zeit });
     const p = s.rennen.teilnehmer.find(x => x.id === teilnehmer);
     const name = p?.name ?? '';
     if (a.ok) {
       const c = tx.control;
       if (regeln.format === 'pace-up') {
-        const abschnitt = wertung(a.rennen).zeilen.find(r => r.teilnehmer.id === teilnehmer)?.abschnitte[a.runde ?? 0];
-        ton(abschnitt?.vergleich === 'nicht-schneller' ? 'trompete' : 'kasse');
         melde(c.erfasst(name, c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek))));
       } else {
-        ton('kasse');
         const soll = rundenSoll(regeln);
         // Glocke, wenn die führende Person in die letzte Runde geht (wie in App 2.1)
         const anderswo = Object.entries(zustand(a.rennen).durchfahrten).some(([wer, sp]) => wer !== teilnehmer && sp.length >= soll - 1);
         const letzteRunde = Number.isFinite(soll) && soll > 1 && a.runde === soll - 2;
-        if (letzteRunde && !anderswo && optionen.glocke) setTimeout(() => ton('glocke'), 700);
+        if (letzteRunde && !anderswo && optionen.glocke) tonDanach('glocke', 450);
         const text = a.imZiel ? c.erfasstZiel(fmtZeit(a.gesamt)) : wertungsart(regeln) === 'strecke' ? c.erfasstZiel(fmtZeit(a.gesamt)) : c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek)) + (letzteRunde ? ' · ' + c.letzteRunde : '');
         melde(c.erfasst(name, text));
       }
-    } else {
-      ton('bonk');
+    } else if (!a.offen) {
       // Offene Erfassungen zeigt die Hinweiskarte; alles andere wird kurz gemeldet. Nichts geht verloren: Der Eintrag steht im Verlauf.
-      if (!a.offen) melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
+      melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
     }
     return a;
-  }, [s, regeln, optionen.glocke, ton, melde]);
+  }, [s, regeln, optionen.glocke, ton, tonDanach, melde]);
 
   // Start: Der Zeitpunkt ist der Moment, in dem der Countdown bei 0 ankommt (bzw. der Tipp ohne Countdown).
+  // Das Startsignal erklingt in diesem Moment, gespeichert wird gleich danach.
   const starteJetzt = useCallback(async () => {
-    const a = await s.eingabe({ art: 'start' });
-    if (a.ok) ton('horn');
-    else melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
+    const zeit = Date.now();
+    ton('start');
+    const a = await s.eingabe({ art: 'start', zeit });
+    if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
   }, [s, ton, melde]);
   const starte = useCallback(() => {
     if (!s.rennen.teilnehmer.some(p => !s.z.dns[p.id])) { melde(tx.bereit.keinStart, true); return; }
@@ -132,22 +142,25 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
     if (!laeuft || st.endeUm === undefined || jetzt < st.endeUm || st.offen.length) return;
     if (beendetBei.current === st.endeUm) return;
     beendetBei.current = st.endeUm;
-    void s.eingabe({ art: 'ende', zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (a.ok) ton('horn'); else beendetBei.current = null; });
-  }, [laeuft, st.endeUm, st.offen.length, jetzt, s, ton]);
+    void s.eingabe({ art: 'ende', zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (!a.ok) beendetBei.current = null; });
+  }, [laeuft, st.endeUm, st.offen.length, jetzt, s]);
 
-  // Pace Up: Nach der letzten Runde das Finale (wie in App 2.1)
+  // Runde abgeschlossen (Pace Up) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
   const vorher = useRef(st.phase);
   useEffect(() => {
-    if (vorher.current !== 'beendet' && vorher.current !== 'bereit' && st.phase === 'beendet' && regeln.format === 'pace-up') setTimeout(() => ton('finale'), 900);
+    const war = vorher.current;
     vorher.current = st.phase;
-  }, [st.phase, regeln.format, ton]);
+    if (war === st.phase || war === 'bereit') return;
+    if (st.phase === 'beendet') tonDanach('ende', 450);
+    else if (st.phase === 'pause' && war === 'laeuft') tonDanach('runde', 450);
+  }, [st.phase, tonDanach]);
 
   // Bluetooth-Scanner: nur wenn für das Event eingeschaltet und das Rennen läuft
   useScanner(optionen.scanner && laeuft, roh => {
     const code = leseScan(roh);
     const p = code?.art === 'startnummer' ? findeNummer(s.rennen.teilnehmer, code.nummer) : undefined;
     if (p) void erfasse(p.id, 'scan');
-    else { ton('bonk'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
+    else { ton('hinweis'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
   const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setNummer(true), oeffneKorrektur: () => setKorrektur(true) };

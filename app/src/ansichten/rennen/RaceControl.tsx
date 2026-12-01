@@ -7,11 +7,12 @@
   den Angaben des jeweiligen Formats (kein Zielschluss).
 */
 import { useMemo, useState } from 'react';
-import { kachelStand, kopfZeile, nochUnterwegs, zuletztImZiel } from '../../app/rennanzeige';
+import { kachelStand, kopfZeile, zuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
 import { useMeldung } from '../../design/bausteine';
 import { fmtZeit, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { BeendenFrage } from './Beenden';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
 
@@ -57,15 +58,6 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
     if (a.ok) melde(tx.zurueckgenommen(name));
     else melde(t.rennen.nichtGezaehlt(name, t.rennen.grund[a.grund] ?? t.rennen.grundSonst), true);
   }
-
-  async function beende() {
-    const a = await s.eingabe({ art: 'ende' });
-    setBeenden(false);
-    if (!a.ok) melde(a.grund === 'offene-erfassungen' ? t.rennen.ende.offen : t.rennen.grund[a.grund] ?? t.rennen.grundSonst, true);
-  }
-
-  const unterwegs = nochUnterwegs(s);
-  const e = t.rennen.ende;
 
   return (
     <main className="rc">
@@ -134,25 +126,10 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
         </div>
         <button type="button" className="rl-knopf" onClick={() => setNachmeldung(true)}>{t.rennen.bereit.nachmeldung}</button>
         <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
-        {klassisch && <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>}
+        <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>
       </div>
 
-      {beenden && (
-        <div className="rl-schleier">
-          <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="rc-frage-titel">
-            <h2 id="rc-frage-titel">{e.titel}</h2>
-            <p>
-              {st.offen.length > 0 ? e.offen : unterwegs.length === 0 ? e.alleDa : (
-                <><b>{e.unterwegs(unterwegs.length)}</b> {unterwegs.slice(0, 6).map(p => `${p.name} (${p.startnummer.padStart(2, '0')})`).join(', ')}{unterwegs.length > 6 ? ' …' : ''}. {e.folge}</>
-              )}
-            </p>
-            <div>
-              <button type="button" className="rl-knopf" onClick={() => setBeenden(false)}>{e.weiter}</button>
-              <button type="button" className="rc-frage-ja" disabled={st.offen.length > 0} onClick={() => void beende()}>{e.beenden}</button>
-            </div>
-          </section>
-        </div>
-      )}
+      {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}
       {nachmeldung && <Nachmeldung leit={leit} onSchliessen={() => setNachmeldung(false)} />}
     </main>
   );

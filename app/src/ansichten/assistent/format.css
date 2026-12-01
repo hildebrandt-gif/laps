@@ -41,3 +41,25 @@
   .formatwahl-karte-text { padding: 14px 18px 16px; }
   .formatwahl-stichworte { margin-top: 0; }
 }
+
+/* „ⓘ Regeln“ unten rechts auf jeder Kachel; die Kachel selbst bleibt als Ganzes wählbar */
+.formatwahl-feld { grid-column: span 3; position: relative; display: flex; }
+.formatwahl-feld .formatwahl-karte { flex: 1; width: 100%; }
+.formatwahl-regeln { position: absolute; right: 22px; bottom: 14px; }
+.formatwahl-stichworte { padding-right: 96px; }
+
+/* Beta: „Weitere Wettkampfformate folgen“ */
+.formatwahl-folgen { grid-column: 1 / -1; padding: 18px 22px; border-radius: 20px; border: 1px dashed var(--linie-3); display: flex; align-items: center; gap: 18px; }
+.formatwahl-beta { flex: none; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--blau-rand); color: var(--blau); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.formatwahl-folgen-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.formatwahl-folgen-text b { font-size: 16.5px; }
+.formatwahl-folgen-text span { font-size: 14px; color: var(--text-weich); }
+.formatwahl-folgen-liste { display: flex; gap: 8px; flex-wrap: wrap; }
+.formatwahl-folgen-liste > span { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 13px; border-radius: 999px; background: var(--flaeche); font-size: 14px; font-weight: 700; color: var(--text-weich); white-space: nowrap; }
+.formatwahl-folgen-liste > span > span { width: 8px; height: 8px; border-radius: 50%; }
+:root[data-thema='sonne'] .formatwahl-folgen-liste > span { border: 1px solid var(--linie); }
+@media (max-width: 1000px) { .formatwahl-folgen { flex-wrap: wrap; } .formatwahl-folgen-liste { flex: 1 1 100%; } }
+@media (max-width: 640px) {
+  .formatwahl-feld { grid-column: 1 / -1; }
+  .formatwahl-regeln { right: 18px; bottom: 14px; }
+}

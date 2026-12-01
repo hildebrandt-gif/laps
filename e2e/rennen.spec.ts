@@ -6,7 +6,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { karte, legeEventAn, pruefeAnsicht, scanne, start, trageEin, zuMeineEvents } from './hilfen';
+import { karte, legeEventAn, merkeToene, pruefeAnsicht, scanne, start, toene, toeneLeeren, tonAbstaende, trageEin, zuMeineEvents } from './hilfen';
 
 interface Aufbau {
   format?: 'Klassisches Rennen' | 'Pace Up';
@@ -62,8 +62,13 @@ test.describe('Rennen bereit', () => {
 
     await expect(page.getByText('„Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.“')).toBeVisible();
     await page.getByRole('button', { name: 'Regeln zeigen' }).click();
-    await expect(page.getByRole('alertdialog')).toContainText('Bei gleicher Zeit gibt es denselben Platz (1, 1, 3).');
-    await page.getByRole('button', { name: 'Schließen' }).click();
+    // dieselbe Anleitung wie auf der Formatkachel („So funktioniert’s“)
+    const regeln = page.getByRole('dialog', { name: 'Klassisches Rennen' });
+    await expect(regeln).toContainText('Eine Distanz von Start bis Ziel, zum Beispiel 100 m oder 5 km.');
+    await expect(regeln.getByRole('button', { name: 'Dieses Format wählen' })).toHaveCount(0);
+    await pruefeAnsicht(page);
+    await regeln.getByRole('button', { name: 'Schließen' }).last().click();
+    await expect(regeln).toHaveCount(0);
     await expect(page.getByText('Ansage vorlesen')).toHaveCount(0);
     await pruefeAnsicht(page);
   });
@@ -120,7 +125,8 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await page.clock.install();
     await page.clock.fastForward(6000); // Doppelscanschutz: 5 Sekunden pro Person
     await kachel(page, 'Ben').click();
-    await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('button', { name: 'Sicherheitsnachfrage für dieses Rennen ausschalten' }).click();
+    await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('checkbox', { name: 'Bei diesem Rennen nicht mehr nachfragen' }).click();
+    await expect(page.getByText('Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.')).toBeVisible(); // wirkt ab dem Schließen der Karte
     await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('button', { name: 'Trotzdem zählen' }).click();
     // alle im Ziel: Das Rennen ist beendet
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
@@ -413,6 +419,16 @@ test.describe('Korrekturmodus', () => {
     await kachel(page, 'Ben').click();
     await korrekturAn(page);
     await expect(page.getByRole('banner').getByRole('timer')).toContainText('Runde 1 · 00:4');
+    // Suche über der Liste: filtert sofort nach Name oder Nummer
+    const suche = page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByLabel('Name oder Nummer suchen');
+    await suche.fill('ann');
+    await expect(zeile(page, /Ben/)).toHaveCount(0);
+    await expect(zeile(page, /Anna/)).toHaveCount(1);
+    await suche.fill('02');
+    await expect(zeile(page, /Ben/)).toHaveCount(1);
+    await suche.fill('xyz');
+    await expect(page.getByText('Niemand gefunden.')).toBeVisible();
+    await suche.fill('');
     await zeile(page, /Ben/).click();
     await expect(page.getByLabel('Zeit dieser Runde')).toHaveValue('00:40');
     await page.getByRole('button', { name: /Auf andere Person umbuchen/ }).click();
@@ -494,6 +510,162 @@ test.describe('Korrekturmodus', () => {
     await expect(zeile(page, /Runde 2.*Anna/)).toContainText('00:48');
     await zuMeineEvents(page);
     await expect(karte(page, 'Stundenlauf')).toContainText('Anna · 2 Runden');
+  });
+});
+
+test.describe('Töne', () => {
+  test('jede Aktion hat ihren Ton: Countdown, Startsignal, Zieleinlauf, Hinweis, Runde abgeschlossen, Rennende', async ({ page }) => {
+    await merkeToene(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Sicherheitsnachfrage'], strecke: p => rundenSetzen(p, 2) });
+    await toeneLeeren(page);
+    await starten(page);
+    await page.clock.runFor(11500); // Countdown ab 10, Töne bei 3, 2, 1, Startsignal bei 0
+    await page.clock.runFor(30000);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('✓');
+    await kachel(page, 'Anna').click(); // schon im Ziel: Hinweis
+    await page.clock.runFor(6000);
+    await kachel(page, 'Ben').click();
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+    await page.clock.runFor(600);
+    await starten(page);
+    await page.clock.runFor(11500);
+    await page.clock.runFor(20000);
+    await kachel(page, 'Anna').click();
+    await page.clock.runFor(6000);
+    await kachel(page, 'Ben').click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await page.clock.runFor(600);
+    expect(await toene(page)).toEqual([
+      'countdown', 'countdown', 'countdown', 'start', 'ziel', 'hinweis', 'ziel', 'runde',
+      'countdown', 'countdown', 'countdown', 'start', 'ziel', 'ziel', 'ende'
+    ]);
+  });
+
+  test('der Ton kommt sofort beim Tipp, nicht erst nach dem Speichern', async ({ page }) => {
+    await merkeToene(page);
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await toeneLeeren(page);
+    await starten(page);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('✓');
+    await kachel(page, 'Ben').click();
+    await expect(kachel(page, 'Ben')).toContainText('✓');
+    expect(await toene(page)).toEqual(['start', 'ziel', 'ziel']);
+    for (const ms of await tonAbstaende(page)) expect(ms).toBeLessThan(50); // Richtwert aus design/AENDERUNGEN.md
+  });
+
+  test('ohne die Option „Töne“ bleibt es still', async ({ page }) => {
+    await merkeToene(page);
+    await bisRennenBereit(page, 'Stiller Lauf', { teilnehmer: ['Dana'], aus: ['Start-Countdown', 'Sicherheitsnachfrage', 'Töne'] });
+    await toeneLeeren(page);
+    await starten(page);
+    await kachel(page, 'Dana').click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    expect(await toene(page)).toEqual([]);
+  });
+});
+
+test.describe('Race Control auf dem iPad', () => {
+  test('im Querformat dockt die Nummerneingabe rechts an: Kacheln, Suche und Filter bleiben bedienbar', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) <= 1000, 'schmal bleibt es beim überlagernden Fenster bzw. Blatt von unten');
+    const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil', 'Finn', 'Gina', 'Hanna', 'Ida', 'Jan', 'Kim', 'Lea'];
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: namen });
+    await starten(page);
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await expect(fenster).toBeVisible();
+    const links = (await fenster.boundingBox())!.x;
+    const rechteKante = async (teil: ReturnType<typeof kachel>) => { const b = (await teil.boundingBox())!; return b.x + b.width; };
+    for (const name of namen) expect(await rechteKante(kachel(page, name))).toBeLessThanOrEqual(links);
+    expect(await rechteKante(uhr(page))).toBeLessThanOrEqual(links); // die Rennzeit bleibt sichtbar
+    expect((await kachel(page, 'Anna').boundingBox())!.height).toBeGreaterThanOrEqual(80); // Kacheln bleiben gleich groß
+    await pruefeAnsicht(page);
+
+    // Antippen, Suchen und Filtern gehen weiter, während die Nummerneingabe offen ist
+    await kachel(page, 'Lea').click();
+    await expect(kachel(page, 'Lea')).toContainText('✓');
+    await page.getByRole('main').getByLabel('Name oder Nummer suchen').fill('12'); // Ziffern in der Suche landen nicht in der Nummerneingabe
+    await expect(kachel(page, 'Lea')).toBeVisible();
+    await expect(kachel(page, 'Anna')).toHaveCount(0);
+    await expect(fenster).toContainText('Nummer eintippen');
+    await page.getByRole('main').getByLabel('Name oder Nummer suchen').fill('');
+    await page.getByRole('button', { name: /^Unterwegs 11/ }).click();
+    await expect(kachel(page, 'Lea')).toHaveCount(0);
+    await fenster.getByRole('button', { name: 'Ziffer 3' }).click();
+    await fenster.getByRole('button', { name: '✓ Cleo im Ziel' }).click();
+    await expect(kachel(page, 'Cleo')).toHaveCount(0); // im Ziel, also nicht mehr unter „Unterwegs“
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(page.getByRole('button', { name: /^Unterwegs 10/ })).toBeVisible();
+  });
+});
+
+test.describe('Pace Up · Rennen beenden', () => {
+  test('mit Rückfrage: Eine laufende Runde zählt nicht, gewertet werden die abgeschlossenen Runden', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], strecke: p => rundenSetzen(p, 4) });
+    await starten(page);
+    await page.clock.fastForward(30000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(10000);
+    await kachel(page, 'Ben').click();
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+
+    // in der Pause
+    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    const frage = page.getByRole('alertdialog');
+    await expect(frage).toContainText('Gewertet wird die eine abgeschlossene Runde. Die restlichen 3 Runden entfallen.');
+    await pruefeAnsicht(page);
+    await frage.getByRole('button', { name: 'Weiterlaufen' }).click();
+
+    // während Runde 2: Sie zählt dann nicht – auch nicht für Ben, der schon im Ziel ist
+    await starten(page);
+    await page.clock.fastForward(20000);
+    await kachel(page, 'Ben').click();
+    await expect(kachel(page, 'Ben')).toContainText('✓');
+    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(frage).toContainText('Runde 2 läuft noch und zählt dann nicht.');
+    await expect(frage).toContainText('Gewertet wird die eine abgeschlossene Runde.');
+    await frage.getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await zuMeineEvents(page);
+    await expect(karte(page, 'Pace-Abend')).toContainText('Abgeschlossen · Sieg');
+    await expect(karte(page, 'Pace-Abend')).toContainText('Anna · 00:30');
+  });
+});
+
+test.describe('Neue Version der App', () => {
+  test('der Hinweis erscheint ohne Neuladen, sobald die App wieder nach vorn kommt – aber nicht, solange ein Rennen läuft', async ({ page, context, baseURL }) => {
+    await start(page);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
+    await starten(page);
+    await expect(uhr(page)).toBeVisible();
+
+    // Auf dem Server liegt eine neue Fassung (der Testserver liefert sie mit diesem Cookie aus).
+    // Die App fragt selbst nach, wenn sie wieder in den Vordergrund kommt – ohne Neuladen.
+    await context.addCookies([{ name: 'laps-test-neue-fassung', value: '1', url: baseURL! }]);
+    // (während die Seite neu lädt, gibt es kurz keine Antwort)
+    const wartet = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting)).catch(() => null);
+    const hinweis = page.getByText('Eine neue Version von LAPS ist bereit.');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect.poll(wartet).toBe(true);
+    await expect(hinweis).toHaveCount(0); // das Rennen läuft: kein Hinweis
+
+    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await zuMeineEvents(page);
+    await expect(hinweis).toBeVisible();
+    await pruefeAnsicht(page);
+
+    // Antippen lädt die neue Fassung; danach ist der Hinweis weg und nichts wartet mehr
+    await page.getByRole('button', { name: 'Jetzt aktualisieren' }).click();
+    await expect.poll(wartet).toBe(false);
+    await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
+    await expect(hinweis).toHaveCount(0);
+    await expect(karte(page, 'Sonntagslauf')).toContainText('Abgeschlossen');
   });
 });
 

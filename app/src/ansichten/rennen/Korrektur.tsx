@@ -36,8 +36,11 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const [wahl, setWahl] = useState<Wahl | null>(null);
   const [fenster, setFenster] = useState<null | 'person' | 'umbuchen'>(null);
   const [ersetzen, setErsetzen] = useState<Teilnehmer | null>(null);
+  const [suche, setSuche] = useState('');
 
   const verlauf = useMemo(() => korrekturVerlauf(s), [s]);
+  const q = suche.trim().toLowerCase();
+  const sichtbar = q ? verlauf.filter(v => v.teilnehmer.name.toLowerCase().includes(q) || nr(v.teilnehmer).includes(q)) : verlauf;
   const einlauf = wahl?.art === 'einlauf' ? verlauf.find(v => v.art === 'einlauf' && v.teilnehmer.id === wahl.teilnehmer && v.runde === wahl.runde) : undefined;
   const erfassung = wahl?.art === 'erfassung' ? verlauf.find(v => v.art === 'erfassung' && v.schluessel === wahl.id) : undefined;
   // Gibt es den gewählten Zieleinlauf nicht mehr (gelöscht, umgebucht), bleibt die Person gewählt.
@@ -114,11 +117,17 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
         <section className="kr-verlauf" aria-label={tx.alle}>
           <div className="kr-verlauf-kopf">
             <span>{tx.alle}</span>
-            <button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button>
+            <label className="kr-suche">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+              <input aria-label={tx.personSuchen} placeholder={tx.personSuchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
+            </label>
           </div>
+          {/* für alle, die noch keinen Zieleinlauf haben (Zeit nachtragen, Aufgabe, nicht angetreten) */}
+          <div className="kr-person-zeile"><button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button></div>
           <div className="kr-zeilen">
             {verlauf.length === 0 && <p className="kr-leer">{tx.keine}</p>}
-            {verlauf.map(v => {
+            {verlauf.length > 0 && sichtbar.length === 0 && <p className="kr-leer">{t.rennen.control.nichtsGefunden}</p>}
+            {sichtbar.map(v => {
               const gewaehlt = v.art === 'einlauf' ? einlauf === v : erfassung === v;
               return (
                 <button key={v.schluessel} type="button" aria-pressed={gewaehlt}
