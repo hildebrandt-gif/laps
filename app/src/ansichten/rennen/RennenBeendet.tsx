@@ -1,0 +1,22 @@
+/*
+  Rennende. Leaderboard, Siegerehrung und Urkunden kommen mit Teilpaket 2.4; bis dahin steht hier der Hinweis.
+*/
+import { kopfZeile } from '../../app/rennanzeige';
+import { wegZu } from '../../app/weg';
+import { t } from '../../texte/de';
+import type { Leitstand } from './Rennleitung';
+
+export function RennenBeendet({ leit }: { leit: Leitstand }) {
+  const { s } = leit;
+  const tx = t.rennen.beendet;
+  return (
+    <main className="rb">
+      <section className="rb-stand">
+        <div className="rl-zeile">{kopfZeile(s.rennen.regeln, s.st.runde)}</div>
+        <div className="rb-titel"><span>{tx.titel}</span></div>
+        <p className="rb-text">{tx.text}</p>
+        <div><a className="rl-knopf" href={wegZu.eventStand(s.id)}>{tx.zumStand}</a></div>
+      </section>
+    </main>
+  );
+}

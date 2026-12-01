@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, standardRegeln, status, wertung } from '../rennlogik';
+import { ausfuehren, nachmelden, standardRegeln, status, wertung } from '../rennlogik';
 import type { Ausgang, FormatId, Kommando, Phase, Regeln } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -396,6 +396,40 @@ export async function oeffneSpeicher(name = 'laps') {
           await beruehrt(eventId, Math.max(kommando.zeit, d.event.geaendertAm));
         }
         return a;
+      });
+    },
+
+    /**
+     * Meldet eine Person nach. Vor dem Start ist das eine gewöhnliche Anmeldung; im laufenden Rennen wird die
+     * Nachmeldung zugleich im Protokoll festgehalten (Regeln: docs/05, „Nachmelden im laufenden Rennen“).
+     * Person, Teilnahme und Protokoll-Eintrag werden gemeinsam gespeichert – oder gar nicht, wenn die Regeln es nicht zulassen.
+     */
+    async nachmelden(eventId: string, angaben: { name: string; kind?: boolean; startnummer?: string }, zeit = Date.now()): Promise<Ausgang & { teilnahme?: Teilnahme }> {
+      return nacheinander(async () => {
+        const vorname = angaben.name.trim();
+        if (!vorname) throw new SpeicherProblem('name-fehlt');
+        const d = await geprueft(eventId);
+        const nummern = d.teilnahmen.map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n));
+        // Eine von Hand gewählte Startnummer muss im Event frei sein und gilt als fest.
+        const wunsch = angaben.startnummer?.trim();
+        if (wunsch !== undefined && (!/^\d{1,4}$/.test(wunsch) || parseInt(wunsch, 10) < 1)) throw new SpeicherProblem('nummer-ungueltig');
+        if (wunsch !== undefined && nummern.includes(parseInt(wunsch, 10))) throw new SpeicherProblem('nummer-vergeben');
+        const person: Person = { id: neueId(), vorname, nachname: '' };
+        const teilnahme: Teilnahme = {
+          id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
+          reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
+          startnummer: wunsch !== undefined ? String(parseInt(wunsch, 10)) : String(nummern.length ? Math.max(...nummern) + 1 : 1),
+          ...(wunsch !== undefined ? { nummerFest: true } : {}), vorname, nachname: '', kind: !!angaben.kind
+        };
+        const a = nachmelden(alsRennen(d), { id: teilnahme.id, name: vorname, startnummer: teilnahme.startnummer, kind: teilnahme.kind }, zeit, neueId);
+        if (!a.ok) return a;
+        const tx = db.transaction(['personen', 'teilnahmen', 'protokoll'], 'readwrite');
+        await tx.objectStore('personen').put(person);
+        await tx.objectStore('teilnahmen').put(teilnahme);
+        if (a.eintrag) await tx.objectStore('protokoll').put({ ...a.eintrag, laufId: d.lauf.id, nr: d.protokoll.length ? d.protokoll[d.protokoll.length - 1]!.nr + 1 : 1 });
+        await tx.done;
+        await beruehrt(eventId, Math.max(zeit, d.event.geaendertAm));
+        return { ...a, teilnahme };
       });
     },
 

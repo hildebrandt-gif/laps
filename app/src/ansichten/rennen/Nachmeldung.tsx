@@ -1,0 +1,140 @@
+/*
+  Teilnehmer nachmelden (design/screens/Nachmeldung, design/AENDERUNGEN.md, docs/05 „Teilnehmer nachmelden“).
+  Das Fenster zeigt nur, was im Event eingeschaltet ist: „Name“ und die Startnummer; mit „Wertungsgruppen“ zusätzlich
+  die Kids-Wertung. Zweiter Knopf „Hinzufügen & nächste Person“. Ob und wie jemand im laufenden Rennen einsteigt,
+  regelt die Rennlogik (Klassisch: Zeit ab gemeinsamem Start · Pace Up: außer Wertung ab der nächsten Runde).
+*/
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useApp } from '../../app/kontext';
+import { SpeicherProblem } from '../../daten';
+import { useMeldung } from '../../design/bausteine';
+import { nachmeldenMoeglich } from '../../rennlogik';
+import { t } from '../../texte/de';
+import type { Leitstand } from './Rennleitung';
+
+const tx = t.rennen.nachmeldung;
+const SICHTBAR = 9;
+
+export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchliessen: () => void }) {
+  const { speicher } = useApp();
+  const melde = useMeldung();
+  const { s } = leit;
+  const event = s.daten.event;
+  const regeln = s.rennen.regeln;
+  const [name, setName] = useState('');
+  const [kind, setKind] = useState(false);
+  const [nummer, setNummer] = useState<string | null>(null); // null = automatisch die nächste freie
+  const [suche, setSuche] = useState('');
+  const [alleZeigen, setAlleZeigen] = useState(false);
+  const [bearbeite, setBearbeite] = useState<{ id: string; name: string } | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const nameFeld = useRef<HTMLInputElement>(null);
+  useEffect(() => { nameFeld.current?.focus(); }, []);
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onSchliessen(); };
+    document.addEventListener('keydown', taste);
+    return () => document.removeEventListener('keydown', taste);
+  }, [onSchliessen]);
+
+  const teilnahmen = s.daten.teilnahmen;
+  const naechste = String(Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1);
+  const moeglich = nachmeldenMoeglich(s.rennen);
+  const gestartet = s.st.phase !== 'bereit';
+  const hinweis = !moeglich.ok ? tx.gesperrt[moeglich.grund] ?? tx.fehler.sonst
+    : regeln.format === 'last-one-standing' ? tx.hinweis.los
+    : !gestartet ? null
+    : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1) : tx.hinweis.klassisch;
+
+  async function hinzufuegen(e: FormEvent | null, weiter: boolean) {
+    e?.preventDefault();
+    if (laeuft || !moeglich.ok) return;
+    if (!name.trim()) { melde(tx.fehler['name-fehlt'], true); nameFeld.current?.focus(); return; }
+    setLaeuft(true);
+    try {
+      const a = await speicher.nachmelden(event.id, { name, kind, ...(nummer !== null ? { startnummer: nummer } : {}) });
+      if (!a.ok) { melde(tx.gesperrt[a.grund] ?? tx.fehler.sonst, true); return; }
+      await s.neuLaden();
+      melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
+      if (weiter) { setName(''); setKind(false); setNummer(null); nameFeld.current?.focus(); } else onSchliessen();
+    } catch (fehler) {
+      const grund = fehler instanceof SpeicherProblem ? fehler.grund : '';
+      melde(grund in tx.fehler ? tx.fehler[grund as keyof typeof tx.fehler] : tx.fehler.sonst, true);
+    } finally { setLaeuft(false); }
+  }
+
+  async function benenne() {
+    if (!bearbeite) return;
+    const neu = bearbeite.name.trim();
+    const alt = teilnahmen.find(x => x.id === bearbeite.id);
+    setBearbeite(null);
+    if (!neu || !alt || neu === alt.vorname) return;
+    await speicher.teilnehmerAendern(bearbeite.id, { name: neu });
+    await s.neuLaden();
+  }
+
+  const q = suche.trim().toLowerCase();
+  const gefiltert = q ? s.rennen.teilnehmer.filter(p => p.name.toLowerCase().includes(q) || p.startnummer.padStart(2, '0').includes(q)) : s.rennen.teilnehmer;
+  const liste = alleZeigen || q ? gefiltert : gefiltert.slice(0, SICHTBAR);
+
+  return (
+    <div className="nm-grund" onClick={e => { if (e.target === e.currentTarget) onSchliessen(); }}>
+      <section className="nm" role="dialog" aria-modal="true" aria-labelledby="nm-titel">
+        <button type="button" className="nm-zu" aria-label={t.app.schliessen} onClick={onSchliessen}>✕</button>
+        <form className="nm-links" onSubmit={e => void hinzufuegen(e, false)}>
+          <span className="rl-marke">{tx.marke}</span>
+          <h2 id="nm-titel">{tx.titel}</h2>
+          <label className="nm-feld">{tx.name}
+            <input ref={nameFeld} value={name} onChange={e => setName(e.target.value)} autoComplete="off" autoCorrect="off" enterKeyHint="done" disabled={!moeglich.ok} />
+          </label>
+          <div className="nm-nummer">
+            <span>
+              <span className="nm-nummer-titel">{tx.startnummer}</span>
+              {nummer === null
+                ? <b>{naechste}</b>
+                : <input aria-label={tx.nummerFeld} value={nummer} inputMode="numeric" maxLength={4} autoFocus onChange={e => setNummer(e.target.value.replace(/\D/g, ''))} />}
+            </span>
+            {nummer === null && <button type="button" onClick={() => setNummer(naechste)}>{tx.aendern}</button>}
+          </div>
+          {event.wertungsgruppen && (
+            <div className="nm-wahl" role="group" aria-label={tx.kids}>
+              <span>{tx.kids}</span>
+              <div>
+                <button type="button" aria-pressed={!kind} onClick={() => setKind(false)}>{tx.keinKind}</button>
+                <button type="button" aria-pressed={kind} onClick={() => setKind(true)}>{tx.kind}</button>
+              </div>
+            </div>
+          )}
+          <div className="nm-knoepfe">
+            <button type="submit" className="nm-haupt" disabled={laeuft || !moeglich.ok}>{tx.hinzufuegen(name.trim())}</button>
+            <button type="button" className="rl-knopf" disabled={laeuft || !moeglich.ok} onClick={() => void hinzufuegen(null, true)}>{tx.naechste}</button>
+          </div>
+          {hinweis && <p className="nm-hinweis">{hinweis}</p>}
+        </form>
+
+        <div className="nm-rechts">
+          <span className="rl-marke">{tx.angemeldet(s.rennen.teilnehmer.length)}</span>
+          <label className="rl-suche dunkel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={e => setSuche(e.target.value)} autoComplete="off" />
+          </label>
+          <ul className="nm-liste">
+            {liste.map(p => (
+              <li key={p.id}>
+                <span className="nr">{p.startnummer.padStart(2, '0')}</span>
+                {bearbeite?.id === p.id
+                  ? <input aria-label={tx.nameVon(p.name)} value={bearbeite.name} autoFocus onChange={e => setBearbeite({ id: p.id, name: e.target.value })}
+                      onBlur={() => void benenne()} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); setBearbeite(null); } }} />
+                  : <b>{p.name}</b>}
+                <button type="button" aria-label={tx.bearbeiten(p.name)} onClick={() => setBearbeite({ id: p.id, name: p.name })}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3l4 4L8 20H4v-4L17 3z" /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!alleZeigen && !q && gefiltert.length > SICHTBAR && <button type="button" className="nm-mehr" onClick={() => setAlleZeigen(true)}>{tx.weitere(gefiltert.length - SICHTBAR)}</button>}
+        </div>
+      </section>
+    </div>
+  );
+}

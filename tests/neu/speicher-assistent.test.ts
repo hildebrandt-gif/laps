@@ -148,3 +148,33 @@ describe('Teilnehmerliste', () => {
     expect(nummeriere([t('5'), t('1', true), t('4')]).map(x => x.startnummer)).toEqual(['2', '1', '3']);
   });
 });
+
+describe('Nachmelden im Speicher', () => {
+  it('vor dem Start: gewöhnliche Anmeldung mit der nächsten freien Startnummer, kein Protokoll-Eintrag', async () => {
+    const { id } = await mitNamen(['Anna', 'Ben']);
+    const a = await sp.nachmelden(id, { name: ' Dana ', kind: true }, T0);
+    expect(a).toMatchObject({ ok: true, teilnahme: { startnummer: '3', vorname: 'Dana', kind: true } });
+    expect((await daten(id)).protokoll).toHaveLength(0);
+  });
+
+  it('im laufenden Rennen: Person, Teilnahme und Protokoll-Eintrag werden gemeinsam gespeichert', async () => {
+    const { id } = await mitNamen(['Anna', 'Ben']);
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    const a = await sp.nachmelden(id, { name: 'Dana' }, T0 + 60_000);
+    expect(a).toMatchObject({ ok: true, runde: 1 }); // Pace Up: Einstieg ab der nächsten Runde (Index 1), außer Wertung
+    const d = await daten(id);
+    expect(d.teilnahmen.map(t => t.vorname)).toEqual(['Anna', 'Ben', 'Dana']);
+    expect(d.protokoll.at(-1)).toMatchObject({ art: 'nachmeldung', teilnehmer: a.teilnahme!.id, nr: 2 });
+  });
+
+  it('lassen die Regeln es nicht zu, wird nichts gespeichert', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Kurz', format: 'klassisch' }, T0);
+    const [anna] = await sp.teilnehmerMehrere(event.id, [{ name: 'Anna' }]);
+    await sp.eingabe(event.id, { art: 'start', zeit: T0 });
+    await sp.eingabe(event.id, { art: 'erfassung', teilnehmer: anna!.id, zeit: T0 + 600_000, quelle: 'tippen' });
+    const a = await sp.nachmelden(event.id, { name: 'Dana' }, T0 + 700_000); // das Rennen ist beendet
+    expect(a).toMatchObject({ ok: false, grund: 'beendet' });
+    expect((await daten(event.id)).teilnahmen).toHaveLength(1);
+    expect(await problem(sp.nachmelden(event.id, { name: '  ' }))).toBe('name-fehlt');
+  });
+});

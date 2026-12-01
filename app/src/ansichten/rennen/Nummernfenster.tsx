@@ -1,0 +1,88 @@
+/*
+  Startnummer eingeben (design/screens/Startnummer und RaceControl, design/AENDERUNGEN.md Nr. 29 und Design-Check 2):
+  überlagerndes Fenster, die Läuferliste bleibt dahinter sichtbar. Das Feld ist beim Öffnen leer. Die Anzeige nennt
+  den Status der Nummer; gezählt wird nur, wer im Rennen ist. Die Zeit zählt beim Tipp auf den grünen Knopf.
+  „Eingabe löschen“ leert nur das Feld; das Fenster schließt allein über ✕ und bleibt nach einer Erfassung bereit.
+*/
+import { useCallback, useEffect, useState } from 'react';
+import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek } from '../../rennlogik';
+import { t } from '../../texte/de';
+import type { Leitstand } from './Rennleitung';
+
+const tx = t.rennen.nummer;
+const TASTEN = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchliessen: () => void }) {
+  const { s, jetzt, erfasse } = leit;
+  const [nummer, setNummer] = useState('');
+  const [zuletzt, setZuletzt] = useState<string | null>(null);
+  const stellen = nummernStellen(s.rennen.teilnehmer);
+  const regeln = s.rennen.regeln;
+
+  const tippe = useCallback((ziffer: string) => { setNummer(n => (n + ziffer).slice(-stellen)); setZuletzt(null); }, [stellen]);
+  const zurueck = useCallback(() => { setNummer(n => n.slice(0, -1)); setZuletzt(null); }, []);
+
+  const pruefung = nummer ? pruefeNummer(s.rennen, nummer, jetzt) : null;
+  const person = pruefung?.teilnehmer;
+  const zaehlbar = !!pruefung?.zaehlbar && !!person;
+
+  const bestaetige = useCallback(async () => {
+    if (!zaehlbar || !person) return;
+    const name = person.name;
+    setNummer('');
+    const a = await erfasse(person.id, 'nummer'); // der Zeitpunkt ist dieser Moment, nicht der erste Ziffern-Tipp
+    setZuletzt(a.ok ? tx.erfasst(name, fmtZeit(regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)) : null);
+  }, [zaehlbar, person, erfasse, regeln.format]);
+
+  // Bedienung auch mit einer Tastatur
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^\d$/.test(e.key)) tippe(e.key);
+      else if (e.key === 'Backspace') zurueck();
+      else if (e.key === 'Enter') { e.preventDefault(); void bestaetige(); }
+      else if (e.key === 'Escape') onSchliessen();
+    };
+    document.addEventListener('keydown', taste);
+    return () => document.removeEventListener('keydown', taste);
+  }, [tippe, zurueck, bestaetige, onSchliessen]);
+
+  // Anzeige: leer, passende Person oder Hinweis, warum nicht gezählt wird
+  let wer: string, sub: string, art = '';
+  if (!nummer) { wer = zuletzt ?? tx.leer; sub = zuletzt ? tx.bereit : tx.leerText; art = zuletzt ? 'erfasst' : 'leer'; }
+  else if (!person) { wer = tx.unbekannt; sub = tx.unbekanntText; art = 'unbekannt'; }
+  else if (zaehlbar) {
+    wer = person.name; art = 'bereit';
+    const runde = regeln.format === 'klassisch' ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
+    sub = runde ? tx.unterwegsRunde(runde) : tx.unterwegs;
+  } else { wer = person.name; sub = t.rennen.grund[pruefung!.grund!] ?? t.rennen.grundSonst; art = 'hinweis'; }
+
+  const klassisch = regeln.format === 'klassisch';
+  const beginn = klassisch ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
+
+  return (
+    <section className="nf" role="dialog" aria-label={tx.fenster}>
+      <div className="nf-kopf">
+        <span className="nf-titel">{tx.titel}</span>
+        <button type="button" className="nf-zu" aria-label={tx.schliessen} onClick={onSchliessen}>✕</button>
+      </div>
+      <div className={'nf-anzeige ' + art} aria-live="polite">
+        <span className="nf-nummer">{nummer || '–'}</span>
+        <span className="nf-wer"><b>{wer}</b><span>{sub}</span></span>
+      </div>
+      <div className="nf-zeit"><span>{tx.zeitHinweis}</span><b>{tx.laeuft(laeuft)}</b></div>
+      <div className="nf-tasten">
+        {TASTEN.map(z => <button key={z} type="button" aria-label={tx.taste(z)} onClick={() => tippe(z)}>{z}</button>)}
+        <span aria-hidden="true" />
+        <button type="button" aria-label={tx.taste('0')} onClick={() => tippe('0')}>0</button>
+        <button type="button" className="leise" aria-label={tx.zurueck} onClick={zurueck}>⌫</button>
+      </div>
+      <div className="nf-knoepfe">
+        <button type="button" className="nf-loeschen" onClick={() => { setNummer(''); setZuletzt(null); }}>{tx.loeschen}</button>
+        <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
+      </div>
+      <span className="nf-fuss">{tx.fuss}</span>
+    </section>
+  );
+}

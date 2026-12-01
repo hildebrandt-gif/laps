@@ -1,0 +1,104 @@
+// Gemeinsame Helfer der Browser-Tests: App öffnen, Event im Assistenten anlegen, Ansicht prüfen.
+import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+export const ERSTER_START = 'Dein eigener Wettkampftag. In wenigen Schritten.';
+
+/** App öffnen: leer zeigt sie „Erster Start“, sonst „Meine Events“. */
+export async function start(page: Page) {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: ERSTER_START }).or(page.getByRole('heading', { name: 'Alle Events' }))).toBeVisible();
+}
+
+export type Person = string | { name: string; kind: true };
+export interface Angaben { format?: 'Klassisches Rennen' | 'Pace Up'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
+
+export const nameFeld = (page: Page) => page.getByLabel('Person hinzufügen');
+export const zeilen = (page: Page) => page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
+export const karte = (page: Page, name: string) => page.locator('.me-karte', { has: page.getByRole('heading', { name, exact: true }) });
+
+export async function trageEin(page: Page, name: string) {
+  await nameFeld(page).fill(name);
+  await nameFeld(page).press('Enter');
+  await expect(nameFeld(page)).toHaveValue('');
+  await expect(zeilen(page).filter({ hasText: name })).toHaveCount(1); // gespeichert und in der Liste
+}
+
+/** Geht durch den Assistenten: Format → Strecke & Regeln → Teilnehmer → Testlauf → „Dein Rennen steht!“ (oder nur bis zum Schritt „bis“). */
+export async function legeEventAn(page: Page, name?: string, { format, teilnehmer = [], bis }: Angaben = {}) {
+  await page.getByRole('link', { name: /^(Neues Event|Erstes Event anlegen)$/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
+  if (format) await page.getByRole('radio', { name: new RegExp(format) }).click();
+  await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();
+  await expect(page.getByLabel('Eventname')).toBeVisible();
+  if (name) { await page.getByLabel('Eventname').fill(name); await page.getByLabel('Eventname').blur(); }
+  if (bis === 2) return;
+  await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
+  await expect(page.getByRole('heading', { name: 'Wer läuft mit?' })).toBeVisible();
+  for (const p of teilnehmer) await trageEin(page, typeof p === 'string' ? p : p.name);
+  const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
+  if (kinder.length) {
+    await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
+    for (const k of kinder) await page.getByRole('button', { name: `${k.name}: Kind` }).click();
+  }
+  if (bis === 3) return;
+  await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
+  await expect(page.getByRole('heading', { name: 'Alles bereit? Kurzer Test vor dem Start.' })).toBeVisible();
+  if (bis === 4) return;
+  await page.getByRole('button', { name: 'Event speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Dein Rennen steht!' })).toBeVisible();
+}
+
+export const zuMeineEvents = async (page: Page) => {
+  await page.goto('/#/');
+  await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
+};
+
+/** Vom Abschluss-Screen über „Zum Start“ und den Reiter „Einstellungen“ zur Seite des Events (Angaben, Teilnehmer, Sicherung). */
+export const zumEvent = async (page: Page, name: string) => {
+  await page.getByRole('link', { name: /Zum Start/ }).click();
+  await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+};
+
+/** Keine Seite darf seitlich über den Bildschirm hinausragen. */
+export async function ohneSeitlichesScrollen(page: Page) {
+  const ueber = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(ueber, 'Seite ragt seitlich über den Bildschirm hinaus').toBeLessThanOrEqual(0);
+}
+
+/**
+ * Alle Knöpfe und Verweise müssen groß genug zum Antippen sein. Gemessen wird die Tippfläche: Wo der Entwurf
+ * einen Knopf kleiner zeichnet, vergrößert ein unsichtbarer Rand (::before / ::after) die Fläche auf mindestens 44 px.
+ */
+export async function touchflaechenGrossGenug(page: Page) {
+  const zuKlein = await page.evaluate(() => {
+    const zugabe = (el: HTMLElement) => Math.max(0, ...['::before', '::after'].map(teil => {
+      const s = getComputedStyle(el, teil);
+      if (s.content === 'none' || s.position !== 'absolute') return 0;
+      return -(parseFloat(s.top) || 0) - (parseFloat(s.bottom) || 0);
+    }));
+    return [...document.querySelectorAll<HTMLElement>('button, a, input:not([type=hidden]):not([hidden]):not([type=checkbox]), label.haken')] // Haken: gemessen wird die ganze Zeile
+      .filter(el => el.offsetParent !== null)
+      .map(el => ({ text: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30), h: Math.round(el.getBoundingClientRect().height + zugabe(el)) }))
+      .filter(x => x.h < 44);
+  });
+  expect(zuKlein, 'zu kleine Touchflächen').toEqual([]);
+}
+
+export const pruefeAnsicht = async (page: Page) => { await ohneSeitlichesScrollen(page); await touchflaechenGrossGenug(page); };
+
+/** Datum in n Tagen als JJJJ-MM-TT (Ortszeit des Test-Browsers). */
+export const inTagen = (page: Page, n: number) => page.evaluate(tage => {
+  const d = new Date(); d.setDate(d.getDate() + tage);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}, n);
+
+
+/**
+ * Ein Scan des Bluetooth-Scanners: Er tippt den Code wie eine Tastatur in wenigen Millisekunden und schließt mit Enter.
+ * Die Tasten kommen hier in einem Zug, damit der Test nicht von der Auslastung des Rechners abhängt.
+ */
+export const scanne = (page: Page, code: string) => page.evaluate(text => {
+  for (const key of [...text, 'Enter']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}, code);

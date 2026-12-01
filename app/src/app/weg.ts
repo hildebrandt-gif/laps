@@ -10,7 +10,9 @@ export type Weg =
   /** Assistent für ein angelegtes Event: 1 Format · 2 Strecke & Regeln · 3 Teilnehmer · 4 Testlauf */
   | { seite: 'anlegen'; id: string; schritt: Schritt }
   | { seite: 'fertig'; id: string }
+  /** Rennleitung des Events: Rennen bereit, Race Control, Pause, Rennende */
   | { seite: 'event'; id: string }
+  | { seite: 'event-stand'; id: string }
   | { seite: 'event-einstellungen'; id: string }
   | { seite: 'bausteine' };
 
@@ -22,6 +24,7 @@ export function leseWeg(hash: string): Weg {
     if (teile[2] === 'anlegen') { const n = Number(teile[3]); return { seite: 'anlegen', id, schritt: (n >= 1 && n <= 4 ? n : 2) as Schritt }; }
     if (teile[2] === 'fertig') return { seite: 'fertig', id };
     if (teile[2] === 'einstellungen') return { seite: 'event-einstellungen', id };
+    if (teile[2] === 'stand') return { seite: 'event-stand', id };
     return { seite: 'event', id };
   }
   if (teile[0] === 'bausteine') return { seite: 'bausteine' };
@@ -36,6 +39,7 @@ export const wegZu = {
   fertig: (id: string) => event(id) + '/fertig',
   event,
   eventEinstellungen: (id: string) => event(id) + '/einstellungen',
+  eventStand: (id: string) => event(id) + '/stand',
   bausteine: '#/bausteine'
 };
 

@@ -12,6 +12,7 @@ import { assistentTestlauf } from './de/assistentTestlauf';
 import { ersterStart } from './de/ersterStart';
 import { eventFertig } from './de/eventFertig';
 import { meineEvents } from './de/meineEvents';
+import { rennen } from './de/rennen';
 
 export const de = {
   app: {
@@ -41,6 +42,7 @@ export const de = {
   assistent: { ...assistent, format: assistentFormat, strecke: assistentStrecke, teilnehmer: assistentTeilnehmer, testlauf: assistentTestlauf, fertig: eventFertig },
   ersterStart,
   meineEvents,
+  rennen,
 
   events: {
     titel: 'Meine Events',
@@ -92,7 +94,7 @@ export const de = {
     formatGesperrt: 'Das Rennen hat begonnen. Das Format lässt sich nicht mehr wechseln.',
     folgt: {
       titel: 'So geht es weiter',
-      text: 'Rennen bereit, Race Control, Leaderboard und Siegerehrung kommen mit dem nächsten Teilpaket. Bis dahin kannst du hier Angaben und Teilnehmer ändern und die Sicherung ausprobieren.'
+      text: 'Die Event-Einstellungen im neuen Aussehen, Leaderboard, Siegerehrung und Urkunden kommen mit den nächsten Teilpaketen. Bis dahin kannst du hier Angaben und Teilnehmer ändern und die Sicherung speichern.'
     },
     teilnehmerName: 'Name',
     kind: 'Kind',

@@ -4,98 +4,7 @@
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
-
-const ERSTER_START = 'Dein eigener Wettkampftag. In wenigen Schritten.';
-
-/** App öffnen: leer zeigt sie „Erster Start“, sonst „Meine Events“. */
-async function start(page: Page) {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: ERSTER_START }).or(page.getByRole('heading', { name: 'Alle Events' }))).toBeVisible();
-}
-
-type Person = string | { name: string; kind: true };
-interface Angaben { format?: 'Klassisches Rennen' | 'Pace Up'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
-
-const nameFeld = (page: Page) => page.getByLabel('Person hinzufügen');
-const zeilen = (page: Page) => page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
-const karte = (page: Page, name: string) => page.locator('.me-karte', { has: page.getByRole('heading', { name, exact: true }) });
-
-async function trageEin(page: Page, name: string) {
-  await nameFeld(page).fill(name);
-  await nameFeld(page).press('Enter');
-  await expect(nameFeld(page)).toHaveValue('');
-  await expect(zeilen(page).filter({ hasText: name })).toHaveCount(1); // gespeichert und in der Liste
-}
-
-/** Geht durch den Assistenten: Format → Strecke & Regeln → Teilnehmer → Testlauf → „Dein Rennen steht!“ (oder nur bis zum Schritt „bis“). */
-async function legeEventAn(page: Page, name?: string, { format, teilnehmer = [], bis }: Angaben = {}) {
-  await page.getByRole('link', { name: /^(Neues Event|Erstes Event anlegen)$/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-  if (format) await page.getByRole('radio', { name: new RegExp(format) }).click();
-  await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();
-  await expect(page.getByLabel('Eventname')).toBeVisible();
-  if (name) { await page.getByLabel('Eventname').fill(name); await page.getByLabel('Eventname').blur(); }
-  if (bis === 2) return;
-  await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
-  await expect(page.getByRole('heading', { name: 'Wer läuft mit?' })).toBeVisible();
-  for (const p of teilnehmer) await trageEin(page, typeof p === 'string' ? p : p.name);
-  const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
-  if (kinder.length) {
-    await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
-    for (const k of kinder) await page.getByRole('button', { name: `${k.name}: Kind` }).click();
-  }
-  if (bis === 3) return;
-  await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
-  await expect(page.getByRole('heading', { name: 'Alles bereit? Kurzer Test vor dem Start.' })).toBeVisible();
-  if (bis === 4) return;
-  await page.getByRole('button', { name: 'Event speichern' }).click();
-  await expect(page.getByRole('heading', { name: 'Dein Rennen steht!' })).toBeVisible();
-}
-
-const zuMeineEvents = async (page: Page) => {
-  await page.goto('/#/');
-  await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
-};
-
-/** Vom Abschluss-Screen zur Seite des Events (Angaben, Teilnehmer, Sicherung). */
-const zumEvent = async (page: Page, name: string) => {
-  await page.getByRole('link', { name: /Zum Start/ }).click();
-  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
-};
-
-/** Keine Seite darf seitlich über den Bildschirm hinausragen. */
-async function ohneSeitlichesScrollen(page: Page) {
-  const ueber = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(ueber, 'Seite ragt seitlich über den Bildschirm hinaus').toBeLessThanOrEqual(0);
-}
-
-/**
- * Alle Knöpfe und Verweise müssen groß genug zum Antippen sein. Gemessen wird die Tippfläche: Wo der Entwurf
- * einen Knopf kleiner zeichnet, vergrößert ein unsichtbarer Rand (::before / ::after) die Fläche auf mindestens 44 px.
- */
-async function touchflaechenGrossGenug(page: Page) {
-  const zuKlein = await page.evaluate(() => {
-    const zugabe = (el: HTMLElement) => Math.max(0, ...['::before', '::after'].map(teil => {
-      const s = getComputedStyle(el, teil);
-      if (s.content === 'none' || s.position !== 'absolute') return 0;
-      return -(parseFloat(s.top) || 0) - (parseFloat(s.bottom) || 0);
-    }));
-    return [...document.querySelectorAll<HTMLElement>('button, a, input:not([type=hidden]):not([hidden]):not([type=checkbox]), label.haken')] // Haken: gemessen wird die ganze Zeile
-      .filter(el => el.offsetParent !== null)
-      .map(el => ({ text: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30), h: Math.round(el.getBoundingClientRect().height + zugabe(el)) }))
-      .filter(x => x.h < 44);
-  });
-  expect(zuKlein, 'zu kleine Touchflächen').toEqual([]);
-}
-
-const pruefeAnsicht = async (page: Page) => { await ohneSeitlichesScrollen(page); await touchflaechenGrossGenug(page); };
-
-/** Datum in n Tagen als JJJJ-MM-TT (Ortszeit des Test-Browsers). */
-const inTagen = (page: Page, n: number) => page.evaluate(tage => {
-  const d = new Date(); d.setDate(d.getDate() + tage);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}, n);
+import { ERSTER_START, inTagen, karte, legeEventAn, nameFeld, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
   test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
@@ -418,8 +327,7 @@ test.describe('Testlauf', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
     await expect(page.getByText('Bluetooth-Scanner testen')).toHaveCount(0);
-    await page.keyboard.type('LAPS001');
-    await page.keyboard.press('Enter');
+    await scanne(page, 'LAPS001');
     await expect(page.getByText(/Zuletzt gescannt/)).toHaveCount(0);
   });
 
@@ -433,8 +341,7 @@ test.describe('Testlauf', () => {
     await page.goto(page.url().replace(/#.*/, '') + page.url().match(/#\/event\/[^/]+/)![0] + '/anlegen/4');
     await expect(page.getByText('Bluetooth-Scanner testen')).toBeVisible();
     // Der Bluetooth-Scanner tippt wie eine Tastatur: Code der Startnummer und Enter
-    await page.keyboard.type('LAPS001');
-    await page.keyboard.press('Enter');
+    await scanne(page, 'LAPS001');
     await expect(page.getByText('Zuletzt gescannt: LAPS001 · Startnummer 1 · Anna')).toBeVisible();
     await pruefeAnsicht(page);
   });
@@ -520,8 +427,8 @@ test.describe('Seite des Events', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Lauftreff-Abend');
-    await expect(page.getByText('kommen mit dem nächsten Teilpaket')).toBeVisible();
-    for (const name of ['Race Control', 'Leaderboard', 'Rennen starten', 'Urkunden', 'PRO', 'Upgrade']) await expect(page.getByRole('button', { name })).toHaveCount(0);
+    await expect(page.getByText('kommen mit den nächsten Teilpaketen')).toBeVisible();
+    for (const name of ['Urkunden', 'Siegerehrung', 'PRO', 'Upgrade']) await expect(page.getByRole('button', { name })).toHaveCount(0);
   });
 });
 
