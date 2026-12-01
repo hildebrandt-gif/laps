@@ -51,7 +51,7 @@ Die bestehenden QR-Codes aus App 2.1 sollen weiterhin unterstützt werden, sofer
 | Feld | Vorgabe |
 |---|---|
 | Vorname | Pflicht. Standardmäßig als ein einziges Feld „Name“ angezeigt (siehe „Entscheidungen vom 01.12.2026“) |
-| Nachname | Optional. Nur sichtbar, wenn im Event „Vorname und Nachname getrennt“ eingeschaltet ist |
+| Nachname | Nur sichtbar, wenn im Event „Vorname und Nachname getrennt“ eingeschaltet ist; dann Pflicht für neue Einträge. Sonst leer |
 | Startnummer | Automatisch, manuell änderbar |
 | Geschlecht | Optional |
 | Kind | Optionale Checkbox |
@@ -309,19 +309,19 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 
 ## Entscheidungen vom 01.12.2026
 
-**Name: ein Feld oder getrennt.** Die Datenablage bleibt wie oben (Vorname Pflicht, Nachname optional); entschieden ist, was sichtbar ist.
+**Name: ein Feld oder getrennt.** Die Datenablage bleibt bei zwei Feldern (Vorname, Nachname); entschieden ist, was sichtbar und was Pflicht ist.
 
 * Standard ist ein einziges Pflichtfeld **„Name“**. Was dort eingetippt wird, steht vollständig im Feld Vorname; der Nachname bleibt leer.
 * In den Event-Einstellungen unter „Teilnehmer“ gibt es den Schalter **„Vorname und Nachname getrennt“**, standardmäßig aus. Er gilt für dieses Event und wird mit „Als Vorlage speichern“ übernommen. Kein Standard in den App-Einstellungen (Liste „später“), keine Frage im Assistenten.
-* Ist der Schalter an, zeigen Teilnehmerliste, Nachmeldung, Import und Stammliste zwei Felder: „Vorname“ (Pflicht) und „Nachname“ (optional).
+* Ist der Schalter an, zeigen Teilnehmerliste, Nachmeldung, Import und Stammliste zwei Felder: „Vorname“ und „Nachname“, **beide Pflicht** für neue Einträge von Hand (bestätigt am 01.12.2026). Teilnehmer, die schon vorher angelegt oder ohne Nachnamen importiert wurden, bleiben gültig; ihr Nachname lässt sich ergänzen, blockiert aber nichts.
 * Leaderboard, Race Control, Urkunden, Startnummern, Einladung und Siegerehrung zeigen immer den vollen Namen (Vorname und Nachname zusammengesetzt). Diese Ansichten kennen den Schalter nicht.
 * Export: bei ausgeschaltetem Schalter eine Spalte „Name“, bei eingeschaltetem „Vorname“ und „Nachname“. Import: eine Namensspalte landet in „Name“; hat die Datei getrennte Spalten, werden beide Felder gefüllt und der Schalter schaltet sich mit einem Hinweis ein.
-* Wechsel ohne Verlust: Beim Einschalten wird nichts automatisch aufgeteilt; vorhandene Namen bleiben vollständig im Feld Vorname und gültig, der Nachname lässt sich von Hand ergänzen. Beim Ausschalten werden, falls Nachnamen eingetragen sind, nach einer Rückfrage Vorname und Nachname zu einem Namen zusammengefügt. Abgeschlossene Events bleiben unverändert.
+* Wechsel ohne Verlust: Beim Einschalten wird nichts automatisch aufgeteilt; vorhandene Namen bleiben vollständig im Feld Vorname und gültig, auch ohne Nachnamen; der Nachname lässt sich von Hand ergänzen. Beim Ausschalten werden, falls Nachnamen eingetragen sind, nach einer Rückfrage Vorname und Nachname zu einem Namen zusammengefügt. Abgeschlossene Events bleiben unverändert.
 * Einordnung: ein Feld „Name“ in der Beta, der Schalter in V1. Wird der Aufwand deutlich größer als ein Arbeitsblock, vor der Umsetzung melden.
 
 **Teilnehmer nachmelden.** Das Fenster zeigt nur, was im Event eingeschaltet ist: standardmäßig „Name“ und die Startnummer; mit „Vorname und Nachname getrennt“ beide Namensfelder; mit „Wertungsgruppen“ zusätzlich Geschlecht, Kind und Wertungsgruppe. Teilnehmer, die vor dem Einschalten einer Option angelegt wurden, bleiben gültig. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus. Der zweite Knopf heißt „Hinzufügen & nächste Person“.
 
-**Nachmelden bei Last One Standing.** Nachmelden ist nur bis zum Start der ersten Runde möglich. Danach ist „Nachmelden“ bei diesem Format gesperrt, mit dem Hinweis „Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.“ Es gibt bei Last One Standing kein Mitlaufen „außer Wertung“ (der Status bleibt auf Pace Up beschränkt). *Vorschlag von Claude, Bestätigung durch Michi steht noch aus.*
+**Nachmelden bei Last One Standing.** Nachmelden ist nur bis zum Start der ersten Runde möglich. Danach ist „Nachmelden“ bei diesem Format gesperrt, mit dem Hinweis „Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.“ Es gibt bei Last One Standing kein Mitlaufen „außer Wertung“ (der Status bleibt auf Pace Up beschränkt). Von Michi bestätigt am 01.12.2026.
 
 ## Weiteres Vorgehen
 
