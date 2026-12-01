@@ -22,15 +22,45 @@ export interface Event {
   /** Datum als JJJJ-MM-TT oder leer. */
   datum: string;
   ort: string;
+  /** Geplante Startzeit als HH:MM oder leer. Nur zur Anzeige; gemessen wird ab dem tatsächlichen Start. */
+  startzeit?: string;
+  /** Solange das Event im Assistenten angelegt wird: der Schritt, bei dem es weitergeht (2–4). Fehlt nach dem Speichern. */
+  vorbereitung?: number;
+  /** Schalter „Wertungsgruppen“ in der Teilnehmerliste (in der Beta blendet er nur „Kind“ ein). Standard: aus. */
+  wertungsgruppen?: boolean;
+  /** Schalter „Startnummern beim Verschieben anpassen“. Standard: an. */
+  nummernAnpassen?: boolean;
   erstelltAm: number;
   geaendertAm: number;
 }
+
+/**
+ * Optionen eines Laufs, die den Ablauf betreffen, nicht die Wertung (die steht in den Regeln).
+ * Voreingestellt nach den Standards der App-Einstellungen, änderbar pro Event.
+ */
+export interface Optionen {
+  /** Start-Countdown ab 10 Sekunden. */
+  countdown: boolean;
+  toene: boolean;
+  /** Pace Up: vorläufiger Platz während der Runde. */
+  vorlaeufig: boolean;
+  /** Pace Up: Präzisionswertung als zweite Wertung. */
+  praezision: boolean;
+  /** Klassisches Rennen: Glocke zur letzten Runde. */
+  glocke: boolean;
+}
+
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true };
 
 export interface Lauf {
   id: string;
   eventId: string;
   regeln: Regeln;
+  /** Fehlt bei Events aus Paket 1: dann gelten die Standards. */
+  optionen?: Optionen;
 }
+
+export const optionenVon = (lauf: Lauf): Optionen => ({ ...STANDARD_OPTIONEN, ...lauf.optionen });
 
 export interface Person {
   id: string;
@@ -47,6 +77,8 @@ export interface Teilnahme {
   /** Position in der Teilnehmerliste. */
   reihenfolge: number;
   startnummer: string;
+  /** Die Startnummer wurde von Hand festgelegt und passt sich beim Verschieben nicht an. */
+  nummerFest?: boolean;
   vorname: string;
   nachname: string;
   kind: boolean;

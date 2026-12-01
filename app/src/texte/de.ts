@@ -4,6 +4,14 @@
   als zweite Datei mit denselben Schlüsseln.
 */
 import type { FormatId } from '../rennlogik';
+import { assistent } from './de/assistent';
+import { assistentFormat } from './de/assistentFormat';
+import { assistentStrecke } from './de/assistentStrecke';
+import { assistentTeilnehmer } from './de/assistentTeilnehmer';
+import { assistentTestlauf } from './de/assistentTestlauf';
+import { ersterStart } from './de/ersterStart';
+import { eventFertig } from './de/eventFertig';
+import { meineEvents } from './de/meineEvents';
 
 export const de = {
   app: {
@@ -28,6 +36,11 @@ export const de = {
     klassisch: { name: 'Klassisches Rennen', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
     'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' }
   } satisfies Record<FormatId, { name: string; regel: string }>,
+
+  /* Bereiche mit vielen Texten liegen als eigene Dateien im Ordner de/ */
+  assistent: { ...assistent, format: assistentFormat, strecke: assistentStrecke, teilnehmer: assistentTeilnehmer, testlauf: assistentTestlauf, fertig: eventFertig },
+  ersterStart,
+  meineEvents,
 
   events: {
     titel: 'Meine Events',

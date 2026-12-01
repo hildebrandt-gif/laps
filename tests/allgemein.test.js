@@ -130,7 +130,7 @@ describe('Teilnehmerliste', () => {
     expect(app.fn.nextBib(app.state)).toBe('13');
   });
 
-  it21('eingefügte Namensliste: eine Person pro Zeile, Nummerierung und Aufzählungszeichen werden entfernt', () => {
+  it('eingefügte Namensliste: eine Person pro Zeile, Nummerierung und Aufzählungszeichen werden entfernt', () => {
     open({});
     expect(Array.from(app.fn.parseNameList('1. Anna Muster\n2) Ben Beispiel\n- Cem Test\n\n  Dana  \nEla Probe\tela@example.org\nFin;x'))).toEqual(
       ['Anna Muster', 'Ben Beispiel', 'Cem Test', 'Dana', 'Ela Probe', 'Fin']

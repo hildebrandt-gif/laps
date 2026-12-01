@@ -1,0 +1,25 @@
+/*
+  Startnummer-Karte. Alle Maße hängen an der Breite der Karte: 1 Einheit (--e) = 1 px bei 330 px Breite,
+  so wie im Entwurf (StreckeNormal 330 px, EventFertig 430 px). Papierfarben bleiben in beiden Farbmodi gleich.
+*/
+.snk { container-type: inline-size; width: 100%; }
+.snk-karte {
+  --e: calc(100cqw / 330);
+  position: relative; padding: calc(14 * var(--e)) calc(18 * var(--e)) calc(16 * var(--e)); border-radius: calc(18 * var(--e));
+  background: var(--papier); color: var(--tinte); overflow: hidden; transform: rotate(var(--snk-neigung, -2deg)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.snk-loch { position: absolute; width: calc(10 * var(--e)); height: calc(10 * var(--e)); border-radius: 50%; background: #0B0B0C; }
+.snk-loch.ol { top: calc(9 * var(--e)); left: calc(9 * var(--e)); } .snk-loch.or { top: calc(9 * var(--e)); right: calc(9 * var(--e)); }
+.snk-loch.ul { bottom: calc(9 * var(--e)); left: calc(9 * var(--e)); } .snk-loch.ur { bottom: calc(9 * var(--e)); right: calc(9 * var(--e)); }
+.snk-band {
+  display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); padding: calc(5 * var(--e)) calc(11 * var(--e));
+  border-radius: calc(9 * var(--e)); background: var(--snk-farbe, var(--event-farbe)); color: var(--tinte); font-family: var(--schrift-titel);
+}
+.snk-band span:first-child { font-weight: 800; font-size: calc(17 * var(--e)); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.snk-band span:last-child { font-style: italic; font-weight: 900; font-size: calc(13 * var(--e)); }
+.snk-mitte { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--e)); margin-top: calc(5 * var(--e)); }
+.snk-zahl { font-family: var(--schrift-titel); font-weight: 900; font-size: calc(103 * var(--e)); line-height: 1; letter-spacing: 0.02em; }
+.snk-karte.lang .snk-zahl { font-size: calc(82 * var(--e)); }
+.snk-qr { flex: none; width: calc(72 * var(--e)); height: calc(72 * var(--e)); border-radius: calc(4 * var(--e)); background: #FFFFFF; overflow: hidden; display: block; line-height: 0; }
+.snk-name { font-family: var(--schrift-titel); font-weight: 800; font-size: calc(22 * var(--e)); line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; margin-top: calc(4 * var(--e)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.snk-zeile { font-size: calc(12 * var(--e)); font-weight: 700; text-align: center; color: var(--tinte-weich); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

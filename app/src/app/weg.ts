@@ -2,18 +2,40 @@
 // und funktioniert genauso offline und später in der App-Store-Hülle.
 import { useEffect, useState } from 'react';
 
-export type Weg = { seite: 'events' } | { seite: 'event'; id: string } | { seite: 'bausteine' };
+export type Schritt = 1 | 2 | 3 | 4;
+export type Weg =
+  | { seite: 'events' }
+  /** Assistent, Schritt 1, bevor es ein Event gibt */
+  | { seite: 'neu' }
+  /** Assistent für ein angelegtes Event: 1 Format · 2 Strecke & Regeln · 3 Teilnehmer · 4 Testlauf */
+  | { seite: 'anlegen'; id: string; schritt: Schritt }
+  | { seite: 'fertig'; id: string }
+  | { seite: 'event'; id: string }
+  | { seite: 'event-einstellungen'; id: string }
+  | { seite: 'bausteine' };
 
 export function leseWeg(hash: string): Weg {
   const teile = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  if (teile[0] === 'event' && teile[1]) return { seite: 'event', id: decodeURIComponent(teile[1]) };
+  if (teile[0] === 'neu') return { seite: 'neu' };
+  if (teile[0] === 'event' && teile[1]) {
+    const id = decodeURIComponent(teile[1]);
+    if (teile[2] === 'anlegen') { const n = Number(teile[3]); return { seite: 'anlegen', id, schritt: (n >= 1 && n <= 4 ? n : 2) as Schritt }; }
+    if (teile[2] === 'fertig') return { seite: 'fertig', id };
+    if (teile[2] === 'einstellungen') return { seite: 'event-einstellungen', id };
+    return { seite: 'event', id };
+  }
   if (teile[0] === 'bausteine') return { seite: 'bausteine' };
   return { seite: 'events' };
 }
 
+const event = (id: string) => '#/event/' + encodeURIComponent(id);
 export const wegZu = {
   events: '#/',
-  event: (id: string) => '#/event/' + encodeURIComponent(id),
+  neu: '#/neu',
+  anlegen: (id: string, schritt: Schritt) => `${event(id)}/anlegen/${schritt}`,
+  fertig: (id: string) => event(id) + '/fertig',
+  event,
+  eventEinstellungen: (id: string) => event(id) + '/einstellungen',
   bausteine: '#/bausteine'
 };
 

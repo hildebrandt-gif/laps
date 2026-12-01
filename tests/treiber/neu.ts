@@ -9,7 +9,7 @@
   decide(), open(), log(), kids().
 */
 import {
-  ausfuehren, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, nachmelden, nachmeldenMoeglich,
+  ausfuehren, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
   nummernStellen, parseZeit, platzwechsel, praezision, pruefeNummer, sek, standardRegeln, status as statusVon, wertung, zustand
 } from '../../app/src/rennlogik';
 import type { Abschnitt, Ausgang, Kommando, Quelle, Regeln, Rennen, Teilnehmer, Wertungsart, Zeile } from '../../app/src/rennlogik';
@@ -211,7 +211,7 @@ export function openApp() {
       return d === null ? null : d === 'uhrzeigersinn' ? 'cw' : 'ccw';
     },
 
-    fn: { toSec: sek, fmtTime: fmtZeit, fmtPace, parseTime: parseZeit },
+    fn: { toSec: sek, fmtTime: fmtZeit, fmtPace, parseTime: parseZeit, parseNameList: leseNamensliste },
 
     /* ---------- Neue Regeln: Erfassung mit Quelle, offene Erfassungen ---------- */
 

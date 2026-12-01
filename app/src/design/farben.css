@@ -14,13 +14,28 @@
   --feld-aktiv: #26262B;     /* gewählter Eintrag, gedrückt */
   --linie: #222226;
   --linie-stark: #26262B;
+  --linie-2: #2A2A2F;        /* Trennlinien in Listen und Seitenfenstern, gewählter Umschalter */
+  --linie-3: #34343A;        /* gestrichelte Ränder, ausgeschaltete Schalter */
+  --linie-4: #44444A;        /* deutlicher Rand auf dunklem Grund */
+  --flaeche-tief: #1D1D20;   /* Nummernkreise, ruhige Flächen in Karten */
 
   --text: #F4F2ED;
   --text-weich: #C9C7CF;     /* Fließtext auf Flächen */
   --text-leise: #8D8C93;     /* Beschriftungen */
+  --text-hell: #FFFFFF;      /* größte Zahlen (Countdown) */
+  --text-matt: #55555C;      /* Griffe, deaktivierte Zeichen */
 
   --akzent: #FF5A2C;         /* die eine Hauptaktion pro Screen */
   --auf-akzent: #160803;     /* Text auf Akzentfläche */
+  --akzent-weich: rgba(255, 90, 44, 0.13);  /* getönte Fläche hinter Gewähltem */
+  --akzent-rand: rgba(255, 90, 44, 0.5);
+  --akzent-text: #FF7A52;    /* Verweise im Text */
+  --blau: #6EA8FE;           /* Hinweise, Beta-Kennzeichen */
+  --blau-weich: rgba(110, 168, 254, 0.08);
+  --blau-rand: rgba(110, 168, 254, 0.5);
+  --erfolg-weich: rgba(126, 211, 162, 0.15);
+  --erfolg-rand: rgba(126, 211, 162, 0.4);
+  --schleier: rgba(5, 5, 6, 0.72);  /* hinter Fenstern */
   --erfolg: #7ED3A2;
   --gold: #F1C54E;
   --gefahr: #FF4D5E;
@@ -30,6 +45,13 @@
   --format-pace-up: #FF5A2C;
   --format-klassisch: #6EA8FE;
   --format-last-one-standing: #F1C54E;
+  --format-schaetzlauf: #C49BFF;
+  --format-spendenlauf: #7ED3A2;
+
+  /* Papier: Startnummer und Urkunde sehen in beiden Farbmodi gleich aus (wie gedruckt) */
+  --papier: #F4F2ED;
+  --tinte: #141012;
+  --tinte-weich: #3A3336;
 
   /* Eventfarbe: gilt nur für Startnummern, Urkunden, Einladung und Siegerehrung – Race Control bleibt in LAPS-Farben */
   --event-farbe: var(--akzent);
@@ -46,13 +68,28 @@
   --feld-aktiv: #D6D3CB;
   --linie: #BDBAB2;
   --linie-stark: #8F8C84;
+  --linie-2: #A9A69E;
+  --linie-3: #8F8C84;
+  --linie-4: #6B6861;
+  --flaeche-tief: #E0DED8;
 
   --text: #000000;
   --text-weich: #2A2926;
   --text-leise: #3B3A37;
+  --text-hell: #000000;
+  --text-matt: #6B6861;
 
   --akzent: #C42D00;
   --auf-akzent: #FFFFFF;
+  --akzent-weich: rgba(196, 45, 0, 0.10);
+  --akzent-rand: rgba(196, 45, 0, 0.6);
+  --akzent-text: #A32500;
+  --blau: #1F5FBF;
+  --blau-weich: rgba(31, 95, 191, 0.08);
+  --blau-rand: rgba(31, 95, 191, 0.6);
+  --erfolg-weich: rgba(11, 107, 52, 0.10);
+  --erfolg-rand: rgba(11, 107, 52, 0.5);
+  --schleier: rgba(0, 0, 0, 0.45);
   --erfolg: #0B6B34;
   --gold: #A87400;
   --gefahr: #B3122B;
@@ -61,6 +98,8 @@
   --format-pace-up: #C42D00;
   --format-klassisch: #1F5FBF;
   --format-last-one-standing: #A87400;
+  --format-schaetzlauf: #6B3FC0;
+  --format-spendenlauf: #0B6B34;
 
   --schatten: 0 12px 32px rgba(0, 0, 0, 0.18);
 }

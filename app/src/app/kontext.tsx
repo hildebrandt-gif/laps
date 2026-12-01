@@ -41,6 +41,8 @@ export function AppRahmen({ children }: { children: ReactNode }) {
         zeigeThema(gemerkt);
         setzeThema(gemerkt);
         setSpeicher(s);
+        // Nur während der Entwicklung: Zugriff für Probeläufe im Browser (nicht in der ausgelieferten App)
+        if (import.meta.env.DEV) (window as unknown as { __laps?: unknown }).__laps = { speicher: s };
         // Das Gerät bitten, den Speicher dauerhaft zu behalten (wird sonst bei Platzmangel gelöscht)
         navigator.storage?.persist?.().catch(() => {});
       })

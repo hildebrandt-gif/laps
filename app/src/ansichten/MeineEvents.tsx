@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Kopf } from '../app/Kopf';
 import { useApp } from '../app/kontext';
-import { geheZu, wegZu } from '../app/weg';
-import { leseSicherung, SpeicherProblem } from '../daten';
-import type { EventUebersicht, Sicherung } from '../daten';
-import { Auswahl, Dialog, Feld, Karte, Knopf, KnopfLink, Marke, useMeldung } from '../design/bausteine';
+import { useOfflineStand } from '../app/offline';
+import { useSicherungLaden } from '../app/sicherungLaden';
+import { wegZu } from '../app/weg';
+import type { EventUebersicht } from '../daten';
+import { Karte, Knopf, KnopfLink, Marke } from '../design/bausteine';
+import { ErsterStart } from './ErsterStart';
 import { istFrei } from '../freischaltung';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
@@ -25,48 +27,21 @@ export function datumText(iso: string): string {
 
 export function MeineEvents() {
   const { speicher } = useApp();
-  const melde = useMeldung();
   const [liste, setListe] = useState<EventUebersicht[] | null>(null);
-  const [neu, setNeu] = useState(false);
-  const [ersetzen, setErsetzen] = useState<Sicherung | null>(null);
-  const dateiFeld = useRef<HTMLInputElement>(null);
+  const offline = useOfflineStand();
 
   const lade = useCallback(() => { speicher.uebersicht().then(setListe); }, [speicher]);
   useEffect(lade, [lade]);
+  const sicherung = useSicherungLaden(lade);
 
-  async function sicherungGewaehlt(datei: File | undefined) {
-    if (!datei) return;
-    const gelesen = leseSicherung(await datei.text());
-    if (!gelesen.ok) {
-      const grund = gelesen.befunde[0]!;
-      melde(grund in t.sicherung.fehler ? t.sicherung.fehler[grund as keyof typeof t.sicherung.fehler] : t.sicherung.fehler.sonst, true);
-      return;
-    }
-    await ladeSicherung(gelesen.sicherung, false);
-  }
+  // Leere App: Erster Start
+  if (liste && liste.length === 0) return <>{sicherung.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} /></>;
 
-  async function ladeSicherung(s: Sicherung, ueberschreiben: boolean) {
-    try {
-      await speicher.sicherungLaden(s, { ersetzen: ueberschreiben });
-      setErsetzen(null);
-      melde(t.sicherung.geladen(s.event.name));
-      lade();
-    } catch (e) {
-      if (e instanceof SpeicherProblem && e.grund === 'existiert-schon') setErsetzen(s); // erst nachfragen
-      else melde(t.sicherung.fehler.sonst, true);
-    }
-  }
-
-  const sicherungKnopf = (
-    <>
-      <Knopf art="neben" onClick={() => dateiFeld.current?.click()}>{t.events.sicherungLaden}</Knopf>
-      <input ref={dateiFeld} type="file" accept=".json,application/json" hidden onChange={e => { void sicherungGewaehlt(e.target.files?.[0]); e.target.value = ''; }} />
-    </>
-  );
+  const sicherungKnopf = <Knopf art="neben" onClick={sicherung.oeffnen}>{t.events.sicherungLaden}</Knopf>;
 
   return (
     <>
-      <Kopf>{istFrei('event-anlegen') && <Knopf klein onClick={() => setNeu(true)}>{t.events.neu}</Knopf>}</Kopf>
+      <Kopf>{istFrei('event-anlegen') && <KnopfLink klein href={wegZu.neu}>{t.events.neu}</KnopfLink>}</Kopf>
       <main className="seite">
         <div className="seitenkopf">
           <div>
@@ -74,17 +49,6 @@ export function MeineEvents() {
             <h1 className="t-titel">{t.events.titel}</h1>
           </div>
         </div>
-
-        {liste && liste.length === 0 && (
-          <Karte className="leer">
-            <h2 className="t-titel">{t.events.leer.titel}</h2>
-            <p className="t-text">{t.events.leer.text}</p>
-            <div className="zeile">
-              <Knopf onClick={() => setNeu(true)}>{t.events.leer.knopf}</Knopf>
-              {sicherungKnopf}
-            </div>
-          </Karte>
-        )}
 
         {liste && liste.length > 0 && (
           <>
@@ -114,49 +78,7 @@ export function MeineEvents() {
         </footer>
       </main>
 
-      {neu && <NeuesEvent onSchliessen={() => setNeu(false)} />}
-      {ersetzen && (
-        <Dialog titel={t.sicherung.ersetzen.titel} onSchliessen={() => setErsetzen(null)} knoepfe={
-          <>
-            <Knopf art="neben" onClick={() => setErsetzen(null)}>{t.app.abbrechen}</Knopf>
-            <Knopf art="gefahr" onClick={() => void ladeSicherung(ersetzen, true)}>{t.sicherung.ersetzen.ja}</Knopf>
-          </>
-        }>{t.sicherung.ersetzen.text(ersetzen.event.name)}</Dialog>
-      )}
+      {sicherung.teile}
     </>
-  );
-}
-
-/** Ein Event entsteht mit Name und Wettkampfformat. Ohne Auswahl: Klassisches Rennen. */
-function NeuesEvent({ onSchliessen }: { onSchliessen: () => void }) {
-  const { speicher } = useApp();
-  const melde = useMeldung();
-  const [name, setName] = useState('');
-  const [format, setFormat] = useState<FormatId>('klassisch');
-
-  async function anlegen(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) { melde(t.neuesEvent.nameFehlt, true); return; }
-    const d = await speicher.eventAnlegen({ name, format });
-    onSchliessen();
-    geheZu(wegZu.event(d.event.id));
-  }
-
-  return (
-    <Dialog titel={t.neuesEvent.titel} onSchliessen={onSchliessen} knoepfe={
-      <>
-        <Knopf art="neben" onClick={onSchliessen}>{t.app.abbrechen}</Knopf>
-        <Knopf type="submit" form="neues-event">{t.neuesEvent.anlegen}</Knopf>
-      </>
-    }>
-      <form id="neues-event" onSubmit={anlegen} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Feld titel={t.neuesEvent.name} wert={name} onAendern={setName} placeholder={t.neuesEvent.namePlatzhalter} autoFocus enterKeyHint="done" />
-        <div className="feld">
-          {t.neuesEvent.format}
-          <Auswahl titel={t.neuesEvent.format} wert={format} onWahl={setFormat} gross moeglich={FORMATE.map(f => ({ wert: f, text: t.formate[f].name }))} />
-        </div>
-        <p className="t-klein" style={formatFarbe(format)}><b style={{ color: 'var(--format-farbe)' }}>{t.formate[format].name}:</b> {t.formate[format].regel}</p>
-      </form>
-    </Dialog>
   );
 }

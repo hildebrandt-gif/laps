@@ -10,8 +10,8 @@ import { ausfuehren, standardRegeln, status } from '../rennlogik';
 import type { Ausgang, FormatId, Kommando, Phase, Regeln } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
-import { DATEN_VERSION } from './typen';
-import type { Event, EventDaten, Lauf, Person, ProtokollEintrag, Sicherung, Teilnahme } from './typen';
+import { DATEN_VERSION, STANDARD_OPTIONEN } from './typen';
+import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, Teilnahme } from './typen';
 
 interface Schema extends DBSchema {
   events: { key: string; value: Event };
@@ -22,7 +22,7 @@ interface Schema extends DBSchema {
   einstellungen: { key: string; value: unknown };
 }
 
-export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt';
+export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig';
 export class SpeicherProblem extends Error {
   constructor(public grund: SpeicherFehler, public befunde: Befund[] = []) { super(grund); }
 }
@@ -36,11 +36,33 @@ export interface EventUebersicht {
   /** In Vorbereitung (noch niemand eingetragen), startbereit, läuft, abgeschlossen – oder nicht lesbar. */
   stand: 'in-vorbereitung' | 'startbereit' | 'laeuft' | 'abgeschlossen' | 'nicht-lesbar';
   phase?: Phase;
+  /** In Vorbereitung: der Schritt des Assistenten, bei dem es weitergeht (2–4). */
+  schritt?: number;
+  /** Regeln des Laufs (für die Angaben auf der Karte). */
+  regeln?: Regeln;
 }
+
+/** Standards für neue Events (App-Einstellungen). */
+export interface Standards { countdown: boolean; toene: boolean; nachfrage: boolean; scansperre: boolean }
+export const STANDARDS: Standards = { countdown: true, toene: true, nachfrage: true, scansperre: true };
 
 export type Geladen = { ok: true; daten: EventDaten } | { ok: false; befunde: Befund[]; roh: unknown };
 
 const neueId = (): string => crypto.randomUUID();
+
+/**
+ * Startnummern nach der Reihenfolge der Liste: Automatisch vergebene Nummern laufen von oben nach unten
+ * aufsteigend durch, von Hand festgelegte bleiben, wie sie sind, und werden übersprungen.
+ */
+export function nummeriere<T extends { startnummer: string; nummerFest?: boolean }>(inReihenfolge: T[]): T[] {
+  const fest = new Set(inReihenfolge.filter(t => t.nummerFest).map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n)));
+  let n = 0;
+  return inReihenfolge.map(t => {
+    if (t.nummerFest) return t;
+    do n++; while (fest.has(n));
+    return t.startnummer === String(n) ? t : { ...t, startnummer: String(n) };
+  });
+}
 
 export async function oeffneSpeicher(name = 'laps') {
   const db: IDBPDatabase<Schema> = await openDB<Schema>(name, DATEN_VERSION, {
@@ -126,19 +148,30 @@ export async function oeffneSpeicher(name = 'laps') {
         if (!g.ok) { liste.push({ event, format: 'klassisch', teilnehmer: 0, kinder: 0, stand: 'nicht-lesbar' }); continue; }
         const d = g.daten;
         const phase = status(alsRennen(d)).phase;
-        const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : d.teilnahmen.length ? 'startbereit' : 'in-vorbereitung';
-        liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase });
+        const offen = event.vorbereitung !== undefined || !d.teilnahmen.length; // ohne Teilnehmer geht es bei Schritt 3 weiter
+        const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : offen ? 'in-vorbereitung' : 'startbereit';
+        liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase, regeln: d.lauf.regeln,
+          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}) });
       }
       return liste;
     },
 
     /** Neues Event mit seinem einen Lauf. Ohne Angabe: Klassisches Rennen mit sinnvollen Voreinstellungen. */
-    async eventAnlegen(angaben: { name: string; format?: FormatId; datum?: string; ort?: string }, jetzt = Date.now()): Promise<EventDaten> {
+    async eventAnlegen(angaben: { name: string; format?: FormatId; datum?: string; ort?: string; startzeit?: string; vorbereitung?: number }, jetzt = Date.now()): Promise<EventDaten> {
       return nacheinander(async () => {
         const name = angaben.name.trim();
         if (!name) throw new SpeicherProblem('name-fehlt');
-        const event: Event = { id: neueId(), name, datum: angaben.datum ?? '', ort: angaben.ort ?? '', erstelltAm: jetzt, geaendertAm: jetzt };
-        const lauf: Lauf = { id: neueId(), eventId: event.id, regeln: standardRegeln(angaben.format ?? 'klassisch') };
+        // Die Standards der App-Einstellungen gelten für neue Events; danach gehören sie zum Event.
+        const st = { ...STANDARDS, ...((await db.get('einstellungen', 'standards')) as Partial<Standards> | undefined) };
+        const event: Event = {
+          id: neueId(), name, datum: angaben.datum ?? '', ort: angaben.ort ?? '', erstelltAm: jetzt, geaendertAm: jetzt,
+          ...(angaben.startzeit ? { startzeit: angaben.startzeit } : {}), ...(angaben.vorbereitung ? { vorbereitung: angaben.vorbereitung } : {})
+        };
+        const lauf: Lauf = {
+          id: neueId(), eventId: event.id,
+          regeln: { ...standardRegeln(angaben.format ?? 'klassisch'), nachfrage: st.nachfrage, scansperre: st.scansperre },
+          optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
+        };
         const tx = db.transaction(['events', 'laeufe'], 'readwrite');
         await Promise.all([tx.objectStore('events').put(event), tx.objectStore('laeufe').put(lauf), tx.done]);
         return { event, lauf, personen: [], teilnahmen: [], protokoll: [] };
@@ -147,12 +180,17 @@ export async function oeffneSpeicher(name = 'laps') {
 
     laden,
 
-    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort'>>, jetzt = Date.now()): Promise<Event> {
+    /** Angaben des Events ändern. vorbereitung: null = der Assistent ist abgeschlossen. */
+    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort' | 'startzeit' | 'wertungsgruppen' | 'nummernAnpassen'>> & { vorbereitung?: number | null }, jetzt = Date.now()): Promise<Event> {
       return nacheinander(async () => {
         const e = await db.get('events', eventId);
         if (!e) throw new SpeicherProblem('nicht-gefunden');
-        const neu: Event = { ...e, ...aenderung, geaendertAm: jetzt };
+        const { vorbereitung, ...rest } = aenderung;
+        const neu: Event = { ...e, ...rest, geaendertAm: jetzt };
+        if (vorbereitung === null) delete neu.vorbereitung;
+        else if (vorbereitung !== undefined) neu.vorbereitung = vorbereitung;
         if (!neu.name.trim()) throw new SpeicherProblem('name-fehlt');
+        if (pruefeEventDaten({ event: neu, lauf: { id: 'x', eventId: neu.id, regeln: standardRegeln() }, personen: [], teilnahmen: [], protokoll: [] }).length) throw new SpeicherProblem('ungueltig');
         await db.put('events', neu);
         return neu;
       });
@@ -165,6 +203,33 @@ export async function oeffneSpeicher(name = 'laps') {
         if (aenderung.format && aenderung.format !== d.lauf.regeln.format && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
         const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...aenderung } };
         if (pruefeEventDaten({ ...d, lauf }).length) throw new SpeicherProblem('ungueltig');
+        await db.put('laeufe', lauf);
+        await beruehrt(eventId, jetzt);
+        return lauf;
+      });
+    },
+
+    /**
+     * Format wechseln (nur bis zum Start): Die Regeln beginnen mit den Voreinstellungen des neuen Formats,
+     * Sicherheitsnachfrage und Scansperre bleiben, wie sie eingestellt waren.
+     */
+    async formatWechseln(eventId: string, format: FormatId, jetzt = Date.now()): Promise<Lauf> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        if (format === d.lauf.regeln.format) return d.lauf;
+        if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        const lauf: Lauf = { ...d.lauf, regeln: { ...standardRegeln(format), nachfrage: d.lauf.regeln.nachfrage, scansperre: d.lauf.regeln.scansperre } };
+        await db.put('laeufe', lauf);
+        await beruehrt(eventId, jetzt);
+        return lauf;
+      });
+    },
+
+    /** Optionen des Laufs ändern (Countdown, Töne, Extras des Formats). */
+    async optionenAendern(eventId: string, aenderung: Partial<Optionen>, jetzt = Date.now()): Promise<Lauf> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        const lauf: Lauf = { ...d.lauf, optionen: { ...STANDARD_OPTIONEN, ...d.lauf.optionen, ...aenderung } };
         await db.put('laeufe', lauf);
         await beruehrt(eventId, jetzt);
         return lauf;
@@ -194,6 +259,86 @@ export async function oeffneSpeicher(name = 'laps') {
         await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
         await beruehrt(eventId, jetzt);
         return teilnahme;
+      });
+    },
+
+    /** Trägt mehrere Personen auf einmal ein (Namensliste einfügen). Leere Namen werden übergangen. */
+    async teilnehmerMehrere(eventId: string, liste: { name: string; kind?: boolean }[], jetzt = Date.now()): Promise<Teilnahme[]> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        let naechste = Math.max(0, ...d.teilnahmen.map(t => parseInt(t.startnummer, 10)).filter(n => !Number.isNaN(n)));
+        let reihenfolge = d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) : -1;
+        const neu: Teilnahme[] = [];
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        for (const e of liste) {
+          const vorname = e.name.trim();
+          if (!vorname) continue;
+          const person: Person = { id: neueId(), vorname, nachname: '' };
+          const teilnahme: Teilnahme = { id: neueId(), eventId, laufId: d.lauf.id, personId: person.id, reihenfolge: ++reihenfolge, startnummer: String(++naechste), vorname, nachname: '', kind: !!e.kind };
+          await tx.objectStore('personen').put(person);
+          await tx.objectStore('teilnahmen').put(teilnahme);
+          neu.push(teilnahme);
+        }
+        await tx.done;
+        if (neu.length) await beruehrt(eventId, jetzt);
+        return neu;
+      });
+    },
+
+    /**
+     * Name, „Kind“ oder Startnummer einer Teilnahme ändern. Ein eingetippter Name steht vollständig im Feld Vorname
+     * (docs/05, Entscheidungen vom 01.12.2026). Eine von Hand gesetzte Startnummer gilt als fest; sie muss im Event frei sein.
+     * Namen und Nummern lassen sich auch während des Rennens ändern (die Oberfläche fragt bei Nummern nach).
+     */
+    async teilnehmerAendern(teilnahmeId: string, aenderung: { name?: string; kind?: boolean; startnummer?: string }, jetzt = Date.now()): Promise<Teilnahme> {
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const neu: Teilnahme = { ...t };
+        if (aenderung.name !== undefined) {
+          const name = aenderung.name.trim();
+          if (!name) throw new SpeicherProblem('name-fehlt');
+          neu.vorname = name; neu.nachname = '';
+        }
+        if (aenderung.kind !== undefined) neu.kind = aenderung.kind;
+        if (aenderung.startnummer !== undefined && aenderung.startnummer.trim() !== t.startnummer) {
+          const nr = aenderung.startnummer.trim();
+          if (!/^\d{1,4}$/.test(nr) || parseInt(nr, 10) < 1) throw new SpeicherProblem('nummer-ungueltig');
+          const andere = await db.getAllFromIndex('teilnahmen', 'eventId', t.eventId);
+          if (andere.some(a => a.id !== t.id && parseInt(a.startnummer, 10) === parseInt(nr, 10))) throw new SpeicherProblem('nummer-vergeben');
+          neu.startnummer = String(parseInt(nr, 10)); neu.nummerFest = true;
+        }
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        await tx.objectStore('teilnahmen').put(neu);
+        if (aenderung.name !== undefined) {
+          const p = await tx.objectStore('personen').get(t.personId);
+          if (p && !p.anonymisiert) await tx.objectStore('personen').put({ ...p, vorname: neu.vorname, nachname: neu.nachname });
+        }
+        await tx.done;
+        await beruehrt(t.eventId, jetzt);
+        return neu;
+      });
+    },
+
+    /**
+     * Verschiebt eine Teilnahme an eine andere Stelle der Liste (nur vor dem Start). Ist „Startnummern beim Verschieben
+     * anpassen“ an, laufen die automatisch vergebenen Nummern danach wieder von oben nach unten durch; feste bleiben.
+     */
+    async teilnehmerVerschieben(teilnahmeId: string, zielStelle: number, jetzt = Date.now()): Promise<Teilnahme[]> {
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const d = await geprueft(t.eventId);
+        if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        const liste = d.teilnahmen.filter(x => x.id !== teilnahmeId);
+        liste.splice(Math.max(0, Math.min(liste.length, zielStelle)), 0, d.teilnahmen.find(x => x.id === teilnahmeId)!);
+        let neu = liste.map((x, i) => (x.reihenfolge === i ? x : { ...x, reihenfolge: i }));
+        if (d.event.nummernAnpassen !== false) neu = nummeriere(neu);
+        const tx = db.transaction('teilnahmen', 'readwrite');
+        for (const x of neu) await tx.store.put(x);
+        await tx.done;
+        await beruehrt(t.eventId, jetzt);
+        return neu;
       });
     },
 

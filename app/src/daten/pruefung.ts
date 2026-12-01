@@ -21,6 +21,8 @@ const istText = (v: unknown): v is string => typeof v === 'string';
 const istKennung = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const istZahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const istZeit = (v: unknown): v is number => istZahl(v) && v >= 0;
+/** Ja/Nein-Angabe, die fehlen darf. */
+const istOptional = (v: unknown): boolean => v === undefined || typeof v === 'boolean';
 
 function regelnGueltig(r: unknown): r is Regeln {
   if (!istObjekt(r)) return false;
@@ -43,12 +45,16 @@ export function pruefeEventDaten(d: unknown): Befund[] {
   const { event, lauf, personen, teilnahmen, protokoll } = d;
 
   if (!istObjekt(event) || !istKennung(event.id) || !istText(event.name) || !istText(event.datum) || !istText(event.ort)
-    || !istZeit(event.erstelltAm) || !istZeit(event.geaendertAm) || !/^(\d{4}-\d{2}-\d{2})?$/.test(event.datum as string)) befunde.add('event');
+    || !istZeit(event.erstelltAm) || !istZeit(event.geaendertAm) || !/^(\d{4}-\d{2}-\d{2})?$/.test(event.datum as string)
+    || !(event.startzeit === undefined || (istText(event.startzeit) && /^(\d{2}:\d{2})?$/.test(event.startzeit)))
+    || !(event.vorbereitung === undefined || (Number.isInteger(event.vorbereitung) && (event.vorbereitung as number) >= 1 && (event.vorbereitung as number) <= 4))
+    || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen)) befunde.add('event');
   if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
   else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
+  else if (!(lauf.optionen === undefined || (istObjekt(lauf.optionen) && Object.values(lauf.optionen).every(v => typeof v === 'boolean')))) befunde.add('lauf');
   if (!Array.isArray(personen) || !personen.every(p => istObjekt(p) && istKennung(p.id) && istText(p.vorname) && istText(p.nachname))) befunde.add('personen');
   if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
-    && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean')) befunde.add('teilnahmen');
+    && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest))) befunde.add('teilnahmen');
   if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
     && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
   if (befunde.size) return [...befunde];
