@@ -1,3 +1,15 @@
 // Assistent, Schritt 1: Wettkampfformat wählen (design/screens/Assistent)
+// Name und Grundregel der Formate stehen zentral unter t.formate.
 export const assistentFormat = {
+  marke: 'Schritt 1 · Format',
+  titel: 'Welches Wettkampfformat?',
+  text: 'Wähl ein Format. Strecke, Runden und alles Weitere kommen im nächsten Schritt.',
+  auswahl: 'Wettkampfformat',
+  /** Stichworte unter der Grundregel */
+  stichworte: {
+    klassisch: 'Strecke · Runden · feste Zeit',
+    'pace-up': 'Runden · Strafen · unser Klassiker'
+  },
+  gewaehlt: (format: string) => `Gewählt: ${format}`,
+  fehler: 'Das Format ließ sich nicht speichern. Bitte noch einmal versuchen.'
 } as const;

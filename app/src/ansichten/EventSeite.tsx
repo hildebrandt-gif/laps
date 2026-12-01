@@ -11,7 +11,8 @@ import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { formatFarbe } from './MeineEvents';
 
-const FORMATE: FormatId[] = ['klassisch', 'pace-up', 'last-one-standing'];
+// Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
+const BETA_FORMATE: FormatId[] = ['klassisch', 'pace-up'];
 
 export function EventSeite({ id }: { id: string }) {
   const { speicher } = useApp();
@@ -120,8 +121,8 @@ export function EventSeite({ id }: { id: string }) {
             <span className="t-marke" style={{ marginTop: 8 }}>{t.event.abschnitt.format}</span>
             {gestartet
               ? <p className="t-klein">{t.event.formatGesperrt}</p>
-              : <Auswahl titel={t.event.abschnitt.format} wert={format} gross moeglich={FORMATE.map(f => ({ wert: f, text: t.formate[f].name }))}
-                  onWahl={f => void speicher.regelnAendern(id, { format: f }).then(lade)} />}
+              : <Auswahl titel={t.event.abschnitt.format} wert={format} gross moeglich={[...new Set([...BETA_FORMATE, format])].map(f => ({ wert: f, text: t.formate[f].name }))}
+                  onWahl={f => void speicher.formatWechseln(id, f).then(lade)} />}
             <p className="t-text">{t.formate[format].regel}</p>
           </Karte>
 

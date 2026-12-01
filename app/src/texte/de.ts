@@ -90,7 +90,7 @@ export const de = {
     formatGesperrt: 'Das Rennen hat begonnen. Das Format lässt sich nicht mehr wechseln.',
     folgt: {
       titel: 'So geht es weiter',
-      text: 'Strecke und Regeln, Rennleitung, Leaderboard und Siegerehrung kommen mit dem nächsten Arbeitspaket. Hier kannst du schon Events anlegen, Teilnehmer eintragen und die Sicherung ausprobieren.'
+      text: 'Rennen bereit, Race Control, Leaderboard und Siegerehrung kommen mit dem nächsten Teilpaket. Bis dahin kannst du hier Angaben und Teilnehmer ändern und die Sicherung ausprobieren.'
     },
     teilnehmerName: 'Name',
     kind: 'Kind',

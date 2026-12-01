@@ -1,0 +1,43 @@
+/*
+  Assistent, Schritt 1: Wettkampfformat. Maße aus design/screens/Assistent.dc.html (iPad quer, 1180 × 820).
+  Jede Karte trägt die Kennfarbe ihres Formats: getönter Kopf, Symbol, Rand und Haken der gewählten Karte.
+*/
+.formatwahl-kopf { display: flex; flex-direction: column; gap: 8px; }
+.formatwahl-kopf .schritt-marke { line-height: 15px; }
+
+.formatwahl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+
+.formatwahl-karte {
+  grid-column: span 3; min-height: 216px; padding: 0; border-radius: 24px; border: 2px solid transparent;
+  background: var(--flaeche); color: var(--text); text-align: left; cursor: pointer; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.formatwahl-klassisch { --kennfarbe: var(--format-klassisch); }
+.formatwahl-pace-up { --kennfarbe: var(--format-pace-up); }
+.formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
+
+.formatwahl-karte-kopf {
+  height: 92px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+  background: color-mix(in srgb, var(--kennfarbe) 12%, transparent); color: var(--kennfarbe);
+}
+.formatwahl-karte-kopf svg { display: block; flex: none; }
+.formatwahl-haken {
+  width: 30px; height: 30px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: var(--auf-akzent); font-size: 16px; font-weight: 900; line-height: 1;
+}
+.formatwahl-karte[aria-checked='true'] .formatwahl-haken { background: var(--kennfarbe); }
+.formatwahl-karte[aria-checked='true'] .formatwahl-haken::after { content: '✓'; }
+
+.formatwahl-karte-text { flex: 1; padding: 14px 22px 16px; display: flex; flex-direction: column; gap: 6px; }
+.formatwahl-name { font-family: var(--schrift-titel); font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.formatwahl-regel { font-size: 14.5px; line-height: 1.4; color: var(--text-weich); }
+.formatwahl-stichworte { margin-top: auto; font-size: 12.5px; line-height: 15px; font-weight: 600; color: var(--text-leise); }
+
+/* Smartphone: Karten untereinander */
+@media (max-width: 640px) {
+  .formatwahl { gap: 12px; }
+  .formatwahl-karte { grid-column: 1 / -1; min-height: 0; }
+  .formatwahl-karte-kopf { height: 80px; padding: 0 18px; }
+  .formatwahl-karte-text { padding: 14px 18px 16px; }
+  .formatwahl-stichworte { margin-top: 0; }
+}

@@ -1,84 +1,172 @@
+/*
+  Meine Events (design/screens/Main, design/AENDERUNGEN.md Nr. 1 und Design-Check 2):
+  oben das nächste Event groß, darunter „Alle Events“ als Karten mit Status und passendem Knopf.
+  Laufende Rennen stehen immer zuerst. Datumsangaben wie „in 3 Tagen“ werden berechnet.
+  Gibt es noch kein Event, erscheint „Erster Start“.
+*/
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Kopf } from '../app/Kopf';
+import { abstand, kurzesDatum, tageBis } from '../app/datum';
 import { useApp } from '../app/kontext';
 import { useOfflineStand } from '../app/offline';
 import { useSicherungLaden } from '../app/sicherungLaden';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
-import { Karte, Knopf, KnopfLink, Marke } from '../design/bausteine';
-import { ErsterStart } from './ErsterStart';
-import { istFrei } from '../freischaltung';
+import { sortiere, streckeText, waehleHeld } from '../app/uebersicht';
+import { fmtZeit, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
+import { ErsterStart } from './ErsterStart';
+import './meine-events.css';
 
-const FORMATE: FormatId[] = ['klassisch', 'pace-up', 'last-one-standing'];
-const STAND_FARBE = { 'in-vorbereitung': undefined, startbereit: 'gold', laeuft: 'akzent', abgeschlossen: 'erfolg', 'nicht-lesbar': 'gefahr' } as const;
+const FEEDBACK_ADRESSE = 'team@thisdaylab.com'; // vorläufig, bis der Name feststeht (design/AENDERUNGEN.md)
 
 export function formatFarbe(format: FormatId): CSSProperties {
   return { '--format-farbe': `var(--format-${format})` } as CSSProperties;
 }
 
-export function datumText(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) return t.events.ohneDatum;
-  return new Date(+m[1]!, +m[2]! - 1, +m[3]!).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+function wann(u: EventUebersicht, jetzt: Date): string {
+  const tage = tageBis(u.event.datum, jetzt);
+  return tage === null ? t.meineEvents.datumOffen : t.meineEvents.abstand(abstand(tage));
 }
 
 export function MeineEvents() {
-  const { speicher } = useApp();
+  const { speicher, thema, setThema } = useApp();
   const [liste, setListe] = useState<EventUebersicht[] | null>(null);
   const offline = useOfflineStand();
-
-  const lade = useCallback(() => { speicher.uebersicht().then(setListe); }, [speicher]);
+  const lade = useCallback(() => { void speicher.uebersicht().then(setListe); }, [speicher]);
   useEffect(lade, [lade]);
   const sicherung = useSicherungLaden(lade);
 
+  if (!liste) return null;
   // Leere App: Erster Start
-  if (liste && liste.length === 0) return <>{sicherung.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} /></>;
+  if (liste.length === 0) return <>{sicherung.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} /></>;
 
-  const sicherungKnopf = <Knopf art="neben" onClick={sicherung.oeffnen}>{t.events.sicherungLaden}</Knopf>;
+  const jetzt = new Date();
+  const sortiert = sortiere(liste);
+  const held = waehleHeld(sortiert, jetzt);
+  const sonne = thema === 'sonne';
 
   return (
-    <>
-      <Kopf>{istFrei('event-anlegen') && <KnopfLink klein href={wegZu.neu}>{t.events.neu}</KnopfLink>}</Kopf>
-      <main className="seite">
-        <div className="seitenkopf">
-          <div>
-            <span className="t-marke akzent">{t.events.marke}</span>
-            <h1 className="t-titel">{t.events.titel}</h1>
-          </div>
+    <div className="me">
+      <header className="me-kopf">
+        <div className="me-logo">
+          <span className="me-logo-name">{t.app.name}</span>
+          <span className="me-logo-zusatz">{t.meineEvents.untertitel}</span>
+        </div>
+        <div className="me-kopf-rechts">
+          <span className="me-beta">{t.meineEvents.beta}</span>
+          {/* Sonnenmodus: bis die App-Einstellungen (Zahnrad) da sind, direkt hier */}
+          <button type="button" className="me-sonne" aria-pressed={sonne} aria-label={sonne ? t.app.sonnenmodus.aus : t.app.sonnenmodus.an} onClick={() => setThema(sonne ? 'dunkel' : 'sonne')}>
+            {sonne ? t.app.sonnenmodus.kurzAus : t.app.sonnenmodus.kurzAn}
+          </button>
+          <a className="me-neu" href={wegZu.neu}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            {t.meineEvents.neuesEvent}
+          </a>
+        </div>
+      </header>
+
+      <main className="me-inhalt">
+        <div className="me-oben">
+          {held && <Held u={held} jetzt={jetzt} />}
+          <section className="me-seite" aria-label={t.meineEvents.kostenlos.titel}>
+            <h2 className="me-marke">{t.meineEvents.kostenlos.titel}</h2>
+            <p className="me-seite-kopf">{t.meineEvents.kostenlos.kopf}</p>
+            <p className="me-seite-text">{t.meineEvents.kostenlos.text}</p>
+            <a className="me-knopf" href={`mailto:${FEEDBACK_ADRESSE}?subject=${encodeURIComponent(t.meineEvents.kostenlos.betreff)}`}>{t.meineEvents.kostenlos.feedback}</a>
+          </section>
         </div>
 
-        {liste && liste.length > 0 && (
-          <>
-            <div className="eventliste">
-              {liste.map(u => (
-                <Karte key={u.event.id} className="eventkarte" style={formatFarbe(u.format)}>
-                  <div className="format-zeile">
-                    <span className="format-name">{u.stand === 'nicht-lesbar' ? '' : t.formate[u.format].name}</span>
-                    <Marke farbe={STAND_FARBE[u.stand]}>{t.events.stand[u.stand]}</Marke>
-                  </div>
-                  <h2 className="t-abschnitt">{u.event.name}</h2>
-                  <p className="t-klein">
-                    {datumText(u.event.datum)}
-                    {u.stand !== 'nicht-lesbar' && <> · {t.events.teilnehmer(u.teilnehmer)}{u.kinder > 0 && <> · {t.events.kinder(u.kinder)}</>}</>}
-                  </p>
-                  <KnopfLink art="neben" klein breit href={wegZu.event(u.event.id)}>{t.events.oeffnen}</KnopfLink>
-                </Karte>
-              ))}
-            </div>
-            <div className="zeile">{sicherungKnopf}</div>
-          </>
-        )}
+        <section className="me-alle">
+          <h2 className="me-marke">{t.meineEvents.alle}</h2>
+          <div className="me-karten">
+            {sortiert.map(u => <Karte key={u.event.id} u={u} jetzt={jetzt} />)}
+          </div>
+        </section>
 
-        <footer className="fuss">
-          <span>{t.app.name} {t.app.zusatz} · {t.app.beta}</span>
-          <a href={wegZu.bausteine}>{t.events.bausteine}</a>
+        <footer className="me-fuss">
+          <button type="button" onClick={sicherung.oeffnen}>{t.meineEvents.fuss.sicherungLaden}</button>
+          {import.meta.env.DEV && <a href={wegZu.bausteine}>{t.meineEvents.fuss.bausteine}</a>}
         </footer>
       </main>
-
       {sicherung.teile}
-    </>
+    </div>
+  );
+}
+
+function FormatMarke({ format, klein }: { format: FormatId; klein?: boolean }) {
+  return <span className={'me-format' + (klein ? ' klein' : '')} style={formatFarbe(format)}><span aria-hidden="true" />{t.formate[format].name}</span>;
+}
+
+/** Oben groß: das nächste Event bzw. das laufende Rennen. */
+function Held({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
+  const h = t.meineEvents.held;
+  const laeuft = u.stand === 'laeuft';
+  const marke = laeuft ? h.laeuft : u.stand === 'in-vorbereitung' ? h.vorbereitung(u.schritt ?? 3) : `${h.naechstes} · ${wann(u, jetzt)}`;
+  const tag = kurzesDatum(u.event.datum, jetzt);
+  const wannText = [tag, u.event.startzeit].filter(Boolean).join(' · ') || t.meineEvents.datumOffen;
+  const strecke = u.regeln ? streckeText(u.regeln) : '';
+  return (
+    <section className="me-held" aria-label={u.event.name}>
+      <div className="me-held-zeile">
+        <span className="me-held-marke">{marke}</span>
+        <FormatMarke format={u.format} />
+      </div>
+      <h1 className="me-held-titel">{u.event.name}</h1>
+      <div className="me-held-angaben">
+        <div><div className="me-angabe-titel">{h.wann}</div><div className="me-angabe-wert">{wannText}</div></div>
+        <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>
+        <div><div className="me-angabe-titel">{h.dabei}</div><div className="me-angabe-wert">{u.teilnehmer ? h.dabeiText(u.teilnehmer, u.kinder) : h.niemand}</div></div>
+      </div>
+      {laeuft ? (
+        <div className="me-held-knoepfe">
+          <a className="me-knopf gross" href={wegZu.event(u.event.id)}>{h.rennleitung}</a>
+        </div>
+      ) : (
+        <div className="me-held-knoepfe">
+          <a className="me-knopf hell" href={wegZu.event(u.event.id)}>{u.stand === 'in-vorbereitung' ? h.fortsetzen : h.zumStart}</a>
+          <a className="me-knopf" href={wegZu.eventEinstellungen(u.event.id)}>{h.einstellungen}</a>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Eine Karte in „Alle Events“: Format, Name, Angaben, Status und der passende Knopf. */
+function Karte({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
+  const k = t.meineEvents.karte;
+  const fertig = u.stand === 'abgeschlossen';
+  const teilnehmer = u.teilnehmer ? t.events.teilnehmer(u.teilnehmer) : k.keineTeilnehmer;
+  // Kommende Events zeigen das Datum, vergangene den Abstand („vor 3 Wochen“)
+  const tage = tageBis(u.event.datum, jetzt);
+  const datum = tage === null ? t.meineEvents.datumOffen : fertig && tage < 0 ? t.meineEvents.abstand(abstand(tage)) : kurzesDatum(u.event.datum, jetzt)!;
+
+  let titel: string, wert: string, knopf: string;
+  if (u.stand === 'nicht-lesbar') { titel = k.nichtLesbar; wert = k.nichtLesbarText; knopf = k.oeffnen; }
+  else if (u.stand === 'laeuft') { titel = k.laeuft; wert = k.laeuftJetzt; knopf = k.rennleitung; }
+  else if (u.stand === 'in-vorbereitung') { titel = k.vorbereitung; wert = k.schritt(u.schritt ?? 3); knopf = k.fortsetzen; }
+  else if (u.stand === 'startbereit') { titel = k.startbereit; wert = wann(u, jetzt); knopf = k.zumStart; }
+  else {
+    titel = u.sieg ? k.sieg : k.abgeschlossen;
+    const leistung = u.sieg ? (u.regeln && wertungsart(u.regeln) === 'zeit' && u.format === 'klassisch' ? k.runden(u.sieg.runden) : u.sieg.gesamt !== null ? fmtZeit(u.sieg.gesamt) : '') : '';
+    wert = u.sieg ? [u.sieg.namen.join(' & '), leistung].filter(Boolean).join(' · ') : k.ohneWertung;
+    knopf = k.ergebnis;
+  }
+
+  return (
+    <article className="me-karte">
+      {u.stand !== 'nicht-lesbar' && <FormatMarke format={u.format} klein />}
+      <h3>{u.event.name}</h3>
+      <div className="me-karte-angaben">{u.stand === 'nicht-lesbar' ? datum : `${datum} · ${teilnehmer}`}</div>
+      <div className="me-karte-stand">
+        <div className="me-karte-stand-titel">{titel}</div>
+        <div className="me-karte-stand-wert">{wert}</div>
+      </div>
+      <div className="me-karte-knoepfe">
+        <a className={'me-karte-knopf' + (u.stand === 'laeuft' ? ' stark' : '')} href={wegZu.event(u.event.id)}>{knopf}</a>
+        {u.stand !== 'nicht-lesbar' && <a className="me-karte-knopf" href={wegZu.eventEinstellungen(u.event.id)}>{k.einstellungen}</a>}
+      </div>
+    </article>
   );
 }

@@ -1,0 +1,76 @@
+/*
+  Assistent, Schritt 4: Testlauf. Maße aus design/screens/AssistentTest.dc.html (iPad quer, 1180 × 820).
+  Links Kopf und Prüfungen, rechts die Zusammenfassung; schmaler stehen beide untereinander.
+  Der Entwurf rechnet mit der natürlichen Zeilenhöhe der Schrift; sie steht hier in px, damit die Abstände stimmen.
+*/
+.test { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; margin-top: -2px; }
+.test-links { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.test-kopf .schritt-marke { display: block; line-height: 20px; }
+.test-kopf .schritt-titel { margin-top: 8px; }
+.test-text { margin: 6px 0 0; font-size: 16px; line-height: 20px; color: var(--text-leise); }
+
+/* Prüfungen */
+.test-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.test-punkt { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 12px 16px; border-radius: 18px; background: var(--flaeche); }
+.test-kreis {
+  width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 900; line-height: 1; border: 2px solid var(--text-matt); color: var(--text-leise);
+}
+.test-punkt.erledigt .test-kreis { background: var(--erfolg-weich); border-color: var(--erfolg); color: var(--erfolg); }
+.test-punkt.erledigt .test-kreis::after { content: '✓'; }
+.test-punkt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.test-name { font-size: 17.5px; font-weight: 800; line-height: 21px; }
+.test-sub { font-size: 14px; line-height: 17px; color: var(--text-leise); overflow-wrap: anywhere; }
+.test-punkt.erledigt .test-sub { color: var(--erfolg); }
+
+.test-aktion {
+  height: 48px; flex: none; padding: 0 18px; border-radius: 12px; border: 0; background: var(--feld); color: var(--text);
+  font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer;
+}
+.test-aktion:active { background: var(--feld-aktiv); }
+
+/* Anzeige ohne Bedienung (Scanner: wartet bzw. erkannte Startnummer) */
+.test-anzeige { flex: none; padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--text-leise); white-space: nowrap; }
+.test-anzeige.erkannt { font-family: var(--schrift-titel); font-size: 30px; font-weight: 900; line-height: 1; color: var(--text); }
+
+/* Probe-Läufer zum Antippen: Kachel wie in Race Control (design/screens/RaceControl), verkleinert */
+.test-laeufer {
+  flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px;
+  height: 52px; padding: 0 16px 0 12px; border-radius: 14px; border: 1px solid var(--linie-stark); background: var(--feld);
+  color: var(--text); text-align: left; cursor: pointer;
+}
+.test-laeufer:active { background: var(--feld-aktiv); }
+.test-laeufer .nr { font-family: var(--schrift-titel); font-size: 32px; font-weight: 900; line-height: 1; letter-spacing: 0.01em; }
+.test-laeufer .wer { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.test-laeufer .name { font-size: 14.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.test-laeufer .stand { font-size: 12px; font-weight: 700; line-height: 15px; color: var(--text-leise); white-space: nowrap; }
+.test-laeufer.im-ziel { background: transparent; border-color: var(--linie); box-shadow: inset 0 0 0 2px var(--erfolg); }
+.test-laeufer.im-ziel .stand { color: var(--erfolg); }
+
+/* Zusammenfassung */
+.test-zusammenfassung {
+  align-self: start; min-width: 0; padding: 22px; border-radius: 22px; background: var(--flaeche); border: 1px solid var(--akzent-rand);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.test-zusammenfassung-marke { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; line-height: 15px; text-transform: uppercase; color: var(--akzent); }
+.test-zusammenfassung h2 { margin: 0; font-size: 28px; font-weight: 900; line-height: 34px; overflow-wrap: anywhere; }
+.test-zeilen { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.test-zeilen > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--linie); font-size: 15px; line-height: 19px; }
+.test-zeilen dt { color: var(--text-leise); }
+.test-zeilen dd { margin: 0; font-weight: 700; text-align: right; }
+.test-zusammenfassung p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-leise); }
+
+/* iPad hoch und Smartphone: Zusammenfassung unter den Prüfungen */
+@media (max-width: 1000px) {
+  .test { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .test-zusammenfassung { align-self: stretch; }
+}
+/* Smartphone: Knopf bzw. Anzeige in eine eigene Zeile unter den Text */
+@media (max-width: 640px) {
+  .test-punkt { flex-wrap: wrap; gap: 12px; row-gap: 10px; }
+  .test-punkt-text { flex-basis: calc(100% - 48px); }
+  .test-aktion, .test-laeufer, .test-anzeige { margin-left: 48px; }
+  .test-anzeige { padding: 0; }
+  .test-anzeige:not(.erkannt) { display: none; }
+}

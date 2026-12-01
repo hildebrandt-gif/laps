@@ -1,6 +1,151 @@
+/*
+  Abschluss des Assistenten „Neues Event“ (design/screens/EventFertig): erscheint nach „Event speichern“.
+  Links die Zusammenfassung in einem Satz und die nächsten Schritte, rechts die fertige Startnummer mit Konfetti.
+  Kein „Abbrechen“ mehr (das Event ist gespeichert); das Schiffshorn ertönt nur bei eingeschalteten Tönen
+  (design/AENDERUNGEN.md, Design-Check 2). „Einladung teilen“ kommt mit V1.
+*/
+import { useEffect } from 'react';
+import type { CSSProperties } from 'react';
+import { leseDatum } from '../../app/datum';
+import { spieleTon } from '../../app/ton';
+import { wegZu } from '../../app/weg';
+import { anzeigeName, optionenVon } from '../../daten/typen';
 import type { EventDaten } from '../../daten';
+import { Logo } from '../../design/bausteine';
+import { StartnummerKarte } from '../../design/StartnummerKarte';
+import { wertungsart } from '../../rennlogik';
+import type { Regeln } from '../../rennlogik';
+import { t } from '../../texte/de';
+import { PfeilRechts } from './Rahmen';
+import './event-fertig.css';
 
-/** Platzhalter – wird durch den Screen nach design/screens ersetzt. */
+/** Der Druck der Startnummern kommt in einem späteren Teilpaket; bis dahin bleibt der Knopf ausgeblendet. */
+const DRUCK_VERFUEGBAR: boolean = false;
+
+/** Events, für die das Horn in dieser Sitzung schon ertönt ist – es soll nur beim ersten Anzeigen kommen. */
+const gehupt = new Set<string>();
+
+const tx = t.assistent.fertig;
+
+/** 2.19 → „2,19“ (höchstens zwei Stellen nach dem Komma) */
+const zahl = (n: number): string => String(Math.round(n * 100) / 100).replace('.', ',');
+/** Unter 1 km in Metern, sonst in Kilometern; ohne eingetragene Länge leer. */
+const laenge = (km: number): string => (km > 0 ? (km < 1 ? tx.meter(Math.round(km * 1000)) : tx.kilometer(zahl(km))) : '');
+
+/** Strecke und Regeln als Satzteil hinter dem Formatnamen, dazu die Regel in einem Satz. */
+function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
+  const runde = laenge(regeln.rundenKm);
+  if (regeln.format !== 'klassisch') return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
+  const art = wertungsart(regeln);
+  if (art === 'strecke') return { strecke: tx.strecke.strecke(runde), regel: tx.regel.strecke };
+  if (art === 'runden') return { strecke: tx.strecke.runden(regeln.runden, runde), regel: tx.regel.runden };
+  return { strecke: tx.strecke.zeit(zahl((regeln.dauerSek ?? 0) / 60), runde), regel: tx.regel.zeit };
+}
+
+/** „Freitag, 4. Dezember“ – mit Jahr, wenn es nicht das laufende ist. */
+function langesDatum(d: Date): string {
+  const teil = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('de-DE', o);
+  return tx.datum(teil({ weekday: 'long' }), d.getDate(), teil({ month: 'long' }), d.getFullYear() === new Date().getFullYear() ? undefined : d.getFullYear());
+}
+
+/* Konfetti wie gezeichnet: Lage und Größe in der Fläche von 540 × 560 px, Farbe als Bedeutung, Drehung in Grad. */
+const KONFETTI: [x: number, y: number, breite: number, hoehe: number, farbe: string, drehung: number][] = [
+  [40, 40, 10, 22, 'var(--akzent)', 20],
+  [420, 30, 8, 18, 'var(--gold)', -30],
+  [360, 470, 10, 22, 'var(--erfolg)', 45],
+  [20, 400, 8, 18, 'var(--blau)', -15],
+  [480, 230, 9, 20, 'var(--format-schaetzlauf)', 60],
+  [110, 520, 8, 16, 'var(--gold)', 10],
+  [250, 0, 8, 18, 'var(--erfolg)', -50],
+  [500, 520, 10, 10, 'var(--akzent)', 0]
+];
+
 export function EventFertig({ daten }: { daten: EventDaten }) {
-  return <main className="seite schmal"><h1 className="t-titel">{daten.event.name}</h1></main>;
+  const { event, lauf } = daten;
+  const id = event.id;
+  const format = lauf.regeln.format;
+  const toene = optionenVon(lauf).toene;
+
+  // Schiffshorn einmal beim ersten Anzeigen. Lässt der Browser den Ton nicht zu, passiert einfach nichts.
+  useEffect(() => {
+    if (!toene || gehupt.has(id)) return;
+    gehupt.add(id);
+    spieleTon('horn');
+  }, [id, toene]);
+
+  const liste = [...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  const erste = liste[0];
+  const kinder = liste.filter(p => p.kind).length;
+
+  const tag = leseDatum(event.datum);
+  const startzeit = event.startzeit ?? '';
+  const wannWo = [tag && langesDatum(tag), startzeit && (tag ? startzeit : tx.uhrzeit(startzeit)), event.ort.trim()].filter(Boolean).join(', ');
+  const { strecke, regel } = streckeUndRegel(lauf.regeln);
+  const artikel = liste.length > 0 ? tx.artikel[format] : '';
+
+  const karteDatum = tag ? tx.karte.datum(String(tag.getDate()).padStart(2, '0'), String(tag.getMonth() + 1).padStart(2, '0')) : '';
+
+  return (
+    <div className="assistent">
+      <header className="assistent-kopf">
+        <Logo zusatz={t.assistent.neuesEvent} href={wegZu.events} />
+        <nav className="assistent-schritte" aria-label={t.assistent.schritte.titel}>
+          {t.assistent.schritte.namen.map(name => (
+            <span key={name} className="erledigt">
+              <span className="balken" aria-hidden="true" />
+              <span className="name">{'✓ ' + name}</span>
+            </span>
+          ))}
+        </nav>
+        <span />
+      </header>
+
+      <main className="fertig">
+        <div className="fertig-text">
+          <span className="schritt-marke">{tx.marke}</span>
+          <h1 className="fertig-titel">{tx.titel[0]}<br />{tx.titel[1]}</h1>
+          <p className="fertig-satz">
+            {wannWo && wannWo + ' · '}{tx.wer(liste.length, kinder)} {artikel && artikel + ' '}<b>{t.formate[format].name}</b>{strecke && ' ' + strecke}. {regel}
+          </p>
+          <div className="fertig-knoepfe">
+            <a className="fertig-knopf haupt" href={wegZu.event(id)}>
+              <span><b>{tx.start.titel}</b><span>{tx.start.text}</span></span>
+              <PfeilRechts />
+            </a>
+            {DRUCK_VERFUEGBAR && (
+              /* Platzhalter: führt zum Event, bis es die Druckseite gibt. */
+              <a className="fertig-knopf" href={wegZu.event(id)}>
+                <span><b>{tx.drucken.titel}</b><span>{tx.drucken.text(liste.length)}</span></span>
+                <PfeilRechts />
+              </a>
+            )}
+            <a className="fertig-knopf" href={wegZu.events}>
+              <span><b>{tx.spaeter.titel}</b><span>{tx.spaeter.text}</span></span>
+              <PfeilRechts />
+            </a>
+          </div>
+        </div>
+
+        <div className="fertig-bild">
+          <div className="fertig-flaeche">
+            {KONFETTI.map(([x, y, breite, hoehe, farbe, drehung], i) => (
+              <span key={i} className="fertig-konfetti" aria-hidden="true"
+                style={{ left: x / 5.4 + '%', top: y / 5.6 + '%', width: breite, height: hoehe, background: farbe, transform: `rotate(${drehung}deg)` } as CSSProperties} />
+            ))}
+            <div className="fertig-karte">
+              <StartnummerKarte
+                nummer={erste ? erste.startnummer : tx.karte.beispielNummer}
+                name={erste ? anzeigeName(erste) : tx.karte.beispielName}
+                event={event.name}
+                zeile={[t.formate[format].name, karteDatum, startzeit].filter(Boolean).join(' · ')}
+                farbe={format === 'klassisch' ? 'var(--format-klassisch)' : 'var(--format-pace-up)'}
+                neigung={-5}
+                titel={tx.karte.titel}
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
 }

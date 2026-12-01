@@ -1,3 +1,59 @@
 // Assistent, Schritt 4: Testlauf (design/screens/AssistentTest)
 export const assistentTestlauf = {
+  marke: 'Schritt 4 · Testlauf',
+  titel: 'Alles bereit? Kurzer Test vor dem Start.',
+  text: 'Nichts davon ist Pflicht – aber jeder Punkt erspart Stress am Renntag.',
+  liste: 'Prüfungen',
+  erledigt: 'erledigt',
+  offen: 'noch offen',
+
+  antippen: {
+    name: 'Antippen testen',
+    offen: 'Tipp auf den Probe-Läufer – so erfasst du im Rennen jemanden im Ziel.',
+    erledigt: 'Probe-Läufer erfasst – genau so geht es im Rennen.',
+    /** Der Probe-Läufer: nur zum Ausprobieren, er steht nicht in der Teilnehmerliste. */
+    nummer: '16',
+    laeufer: 'Probe-Läufer',
+    unterwegs: 'unterwegs',
+    imZiel: '✓ im Ziel',
+    knopf: (nummer: string, name: string) => `${name} mit Startnummer ${nummer} antippen`
+  },
+  scanner: {
+    name: 'Bluetooth-Scanner testen',
+    offen: 'Scanner verbinden und den QR-Code einer Startnummer scannen.',
+    erkannt: (code: string, nummer: number, name?: string) => `Zuletzt gescannt: ${code} · Startnummer ${nummer}${name ? ' · ' + name : ''}`,
+    unbekannt: (code: string) => `„${code}“ ist kein Code einer Startnummer. Bitte den QR-Code einer Startnummer scannen.`,
+    wartet: 'Wartet auf Scan',
+    nummer: (nummer: number) => `Nr. ${nummer}`
+  },
+  ton: {
+    name: 'Töne testen',
+    offen: 'Testton abspielen und die Lautstärke prüfen.',
+    erledigt: 'Testton abgespielt',
+    stumm: 'Dieses Gerät kann gerade keinen Ton abspielen.',
+    abspielen: '▶ Abspielen',
+    nochmal: '▶ Nochmal'
+  },
+
+  zusammenfassung: 'Zusammenfassung',
+  zeile: { format: 'Format', strecke: 'Strecke', laufzeit: 'Laufzeit', runde: 'Runde', start: 'Start', teilnehmer: 'Teilnehmer' },
+  /** Streckenlänge: unter 1 km in Metern */
+  laenge: (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString('de-DE', { maximumFractionDigits: 2 })} km`),
+  rundenA: (runden: number, laenge: string) => (runden === 1 ? `1 Runde à ${laenge}` : `${runden} Runden à ${laenge}`),
+  dauer: (sek: number) => {
+    const min = Math.floor(sek / 60), rest = Math.round(sek % 60);
+    if (rest) return `${min}:${String(rest).padStart(2, '0')} min`;
+    return min === 1 ? '1 Minute' : `${min} Minuten`;
+  },
+  wochentage: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+  monate: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  datum: (wochentag: string, tag: number, monat: string) => `${wochentag}, ${tag}. ${monat}`,
+  datumOffen: 'Datum offen',
+  teilnehmer: (alle: number, kinder: number) =>
+    alle === 0 ? 'noch keine' : kinder === 0 ? `${alle}` : `${alle} · ${kinder === 1 ? '1 Kind' : kinder + ' Kinder'}`,
+  hinweis: 'Bis zum Start lässt sich alles noch ändern. Danach bleiben Nachmeldungen, Korrekturen und unkritische Einstellungen möglich.',
+
+  freiwillig: 'Alles freiwillig – du kannst auch direkt speichern.',
+  speichern: 'Event speichern',
+  fehler: 'Das Event ließ sich nicht speichern. Bitte noch einmal versuchen.'
 } as const;

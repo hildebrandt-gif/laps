@@ -1,0 +1,104 @@
+/*
+  Meine Events. Maße aus design/screens/Main.dc.html (iPad quer, 1180 × 820); schmaler rücken die Bereiche untereinander.
+*/
+.me { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grund); color: var(--text); }
+.me-kopf {
+  flex: none; min-height: 72px; padding: 0 32px; padding-top: env(safe-area-inset-top);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--linie);
+}
+.me-logo { display: flex; flex-direction: column; line-height: 1; }
+.me-logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
+.me-logo-zusatz { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
+.me-kopf-rechts { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.me-beta { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--blau-rand); color: var(--blau); font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.me-sonne {
+  height: 46px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--flaeche); color: var(--text);
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+}
+.me-neu {
+  height: 46px; padding: 0 20px; border-radius: 12px; background: var(--akzent); color: var(--auf-akzent);
+  font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap;
+}
+
+.me-inhalt { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 32px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 22px; }
+.me-oben { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+.me-oben > :only-child { grid-column: 1 / -1; }
+.me-marke { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
+
+/* Nächstes Event */
+.me-held { padding: 26px 28px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--akzent-rand); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.me-held-zeile { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.me-held-marke { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--akzent); text-transform: uppercase; }
+.me-held-titel { margin: 0; font-size: 44px; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em; font-family: var(--schrift-titel); text-transform: uppercase; overflow-wrap: anywhere; }
+.me-held-angaben { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.me-held-angaben > div { padding: 14px 16px; border-radius: 14px; background: var(--feld); min-width: 0; }
+.me-angabe-titel { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-leise); text-transform: uppercase; }
+.me-angabe-wert { margin-top: 6px; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.me-held-knoepfe { display: flex; gap: 10px; margin-top: auto; flex-wrap: wrap; }
+
+.me-format { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: var(--feld); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.me-format > span { width: 8px; height: 8px; border-radius: 50%; background: var(--format-farbe); }
+.me-format.klein { align-self: flex-start; gap: 7px; padding: 5px 10px; font-size: 12px; color: var(--text-weich); }
+.me-format.klein > span { width: 7px; height: 7px; }
+
+.me-knopf {
+  height: 54px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text);
+  font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap;
+}
+.me-knopf.hell { padding: 0 22px; border-color: var(--text); background: var(--text); color: var(--grund); font-weight: 800; }
+.me-knopf.gross { flex: 1; height: 62px; border-color: var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-size: 19px; font-weight: 800; }
+
+/* Bereich neben dem nächsten Event */
+.me-seite { padding: 22px 24px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.me-seite .me-marke { margin-bottom: 8px; }
+.me-seite-kopf { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.me-seite-text { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--text-weich); }
+.me-seite .me-knopf { margin-top: auto; align-self: flex-start; }
+
+/* Alle Events */
+.me-alle { display: flex; flex-direction: column; gap: 14px; }
+.me-karten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.me-karte { padding: 18px 18px 16px; border-radius: 18px; background: var(--flaeche); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.me-karte h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.me-karte-angaben { font-size: 13.5px; color: var(--text-leise); }
+.me-karte-stand { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linie); }
+.me-karte-stand-titel { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-leise); text-transform: uppercase; }
+.me-karte-stand-wert { margin-top: 4px; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+.me-karte-knoepfe { display: flex; gap: 8px; margin-top: 4px; }
+.me-karte-knopf {
+  flex: 1; height: 44px; border-radius: 11px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text);
+  font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none; min-width: 0; white-space: nowrap;
+}
+.me-karte-knopf.stark { border-color: var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-weight: 800; }
+
+.me-fuss { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: auto; }
+.me-fuss button, .me-fuss a { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-leise); font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; }
+
+:root[data-thema='sonne'] .me-held-angaben > div, :root[data-thema='sonne'] .me-seite, :root[data-thema='sonne'] .me-karte, :root[data-thema='sonne'] .me-sonne { border: 1px solid var(--linie); }
+
+@media (max-width: 1000px) {
+  .me-kopf { padding-left: 20px; padding-right: 20px; }
+  .me-inhalt { padding-left: 20px; padding-right: 20px; }
+  .me-oben { grid-template-columns: 1fr; }
+  .me-karten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .me-kopf { padding-left: 16px; padding-right: 16px; gap: 10px; }
+  .me-kopf-rechts { gap: 8px; }
+  .me-beta { padding: 6px 10px; font-size: 11.5px; }
+  .me-sonne { padding: 0 10px; }
+  .me-neu { padding: 0 14px; font-size: 15px; }
+  .me-inhalt { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); gap: 18px; }
+  .me-held { padding: 20px; }
+  .me-held-titel { font-size: 32px; hyphens: auto; }
+  .me-held-angaben { grid-template-columns: 1fr; gap: 8px; }
+  .me-held-angaben > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; }
+  .me-angabe-wert { margin-top: 0; text-align: right; }
+  .me-held-knoepfe .me-knopf { flex: 1; }
+  .me-karten { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .me-logo-zusatz { display: none; }
+  .me-sonne { font-size: 0; padding: 0 12px; }
+  .me-sonne::first-letter { font-size: 16px; }
+}

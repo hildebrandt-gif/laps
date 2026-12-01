@@ -1,0 +1,241 @@
+/*
+  Erster Start (design/screens/ErsterStart). Maße wie im Entwurf bei 1180 × 820.
+  Darunter eine Spalte; die beiden Papier-Tafeln (Startnummer, Urkunde) verkleinern sich mit der Kartenbreite.
+*/
+
+/* Eigene Bedeutungen dieses Screens */
+:root {
+  --es-schein: rgba(255, 90, 44, 0.16);          /* Lichtschein oben rechts */
+  --es-text-neben: #A9A7AF;                      /* Nebentext zwischen „weich“ und „leise“ */
+  --es-hinweis-rand: rgba(110, 168, 254, 0.35);
+  --es-gold-rand: rgba(241, 197, 78, 0.45);
+  --es-gold-weich: rgba(241, 197, 78, 0.14);
+  --es-erfolg-flaeche: rgba(126, 211, 162, 0.08);
+  /* Papier sieht in beiden Farbmodi gleich aus (wie gedruckt) */
+  --es-papier-band: #F1C54E;
+  --es-papier-linie: #D9D4C8;
+  --es-papier-leise: #6B645C;
+  --es-papier-spur: #E7E3D8;
+  --es-papier-weiss: #FFFFFF;
+}
+:root[data-thema='sonne'] {
+  --es-schein: rgba(196, 45, 0, 0.07);
+  --es-text-neben: #33322F;
+  --es-hinweis-rand: rgba(31, 95, 191, 0.6);
+  --es-gold-rand: rgba(168, 116, 0, 0.7);
+  --es-gold-weich: rgba(168, 116, 0, 0.12);
+  --es-erfolg-flaeche: rgba(11, 107, 52, 0.08);
+}
+
+/* ---------- Seite ---------- */
+.es {
+  min-height: 100dvh;
+  padding: 44px max(56px, calc((100vw - 1068px) / 2)) 32px;
+  background: radial-gradient(900px 520px at 85% 20%, var(--es-schein), transparent 60%), var(--grund);
+  display: grid; grid-template-columns: minmax(0, 1fr) 520px; grid-template-rows: 1fr auto; column-gap: 40px; row-gap: 22px;
+}
+.es p { margin: 0; }
+.es { line-height: normal; }  /* wie im Entwurf: Zeilenhöhe nur dort gesetzt, wo sie angegeben ist */
+
+/* ---------- Links: Einstieg ---------- */
+.es-links { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.es-kopf { display: flex; align-items: center; gap: 10px; }
+.es-logo { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 32px; letter-spacing: 0.02em; line-height: 1; }
+.es-beta { padding: 4px 9px; border-radius: 7px; border: 1px solid var(--blau-rand); color: var(--blau); font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; }
+.es-titel { margin: 4px 0 0; font-family: var(--schrift-titel); font-size: clamp(40px, 12.8vw, 50px); line-height: 1.02; font-weight: 900; letter-spacing: -0.01em; text-transform: uppercase; }
+.es-text { max-width: 520px; font-size: 18px; line-height: 1.5; color: var(--text-weich); }
+.es-neben { color: var(--es-text-neben); }
+.es-schritte { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.es-schritte li { display: flex; align-items: center; gap: 14px; font-size: 16.5px; line-height: 1.35; }
+.es-schritt-nr { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--feld); border: 1px solid var(--linie-stark); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.es-knoepfe { margin-top: 6px; display: flex; gap: 12px; flex-wrap: wrap; }
+.es-knopf {
+  height: 64px; padding: 0 24px; border-radius: 16px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text);
+  font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.es-knopf.haupt { padding: 0 30px; border-color: transparent; background: var(--akzent); color: var(--auf-akzent); font-size: 18px; font-weight: 800; }
+.es-knopf:active, .es-weiter:active { transform: translateY(1px); filter: brightness(0.94); }
+
+/* ---------- Rechts: Bildtafeln ---------- */
+.es-rechts { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.es-karte { container-type: inline-size; height: 548px; flex: none; border-radius: 26px; background: var(--flaeche); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; display: flex; flex-direction: column; }
+.es-karte-kopf { padding: 18px 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.es-marke { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--akzent); }
+.es-zaehler { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
+.es-karte-titel { margin: 6px 22px 0; font-size: 26px; line-height: 1.15; font-weight: 800; }
+/* 1 Einheit = 1 px im Entwurf; in schmalen Karten entsprechend kleiner (nur die Papier-Tafeln rechnen damit) */
+.es-bild { --e: min(1px, calc(100cqw / 520)); flex: 1; min-height: 0; margin: 14px 22px 22px; display: flex; flex-direction: column; }
+
+.es-blaettern { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.es-punkte { display: flex; }
+/* Sichtbar: Punkt 10 px, Abstand 8 px. Die Tippfläche ist höher und reicht bis zum Nachbarn. */
+.es-punkt { height: 44px; padding: 0 4px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; }
+.es-punkt:first-child { padding-left: 0; }
+.es-punkt span { width: 10px; height: 10px; border-radius: 999px; background: var(--linie-stark); }
+.es-punkt[aria-current] span { width: 28px; background: var(--akzent); }
+.es-weiter { height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+/* Drei Angaben unter einer Tafel */
+.es-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.es-drei span { min-height: 40px; padding: 2px 6px; border-radius: 12px; background: var(--feld); font-size: 14px; line-height: 1.2; font-weight: 700; text-align: center; display: flex; align-items: center; justify-content: center; }
+
+/* Tafel 1: Formate */
+.es-formate { flex: 1; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; }
+.es-format { flex: 1; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-radius: 14px; background: var(--feld); }
+.es-format-punkt { width: 12px; height: 12px; flex: none; border-radius: 50%; background: var(--es-farbe); }
+.es-format-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.es-format-text b { font-family: var(--schrift-titel); font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.1; }
+.es-format-text span { font-size: 14px; color: var(--es-text-neben); }
+
+/* Tafel 2: Startnummer */
+.es-papier { border-radius: calc(12 * var(--e)); background: var(--papier); color: var(--tinte); display: flex; flex-direction: column; overflow: hidden; }
+:root[data-thema='sonne'] .es-papier { border: 1px solid var(--es-papier-linie); }
+.es-nummer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.es-nummer .es-papier { flex: 1; min-height: 0; }
+.es-nummer .es-drei span { font-size: 13.5px; }
+.es-nummer-band { height: calc(46 * var(--e)); flex: none; padding: 0 calc(18 * var(--e)); background: var(--es-papier-band); display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); font-family: var(--schrift-titel); font-weight: 800; letter-spacing: 0.04em; }
+.es-nummer-event { display: flex; align-items: baseline; gap: calc(10 * var(--e)); min-width: 0; white-space: nowrap; }
+.es-nummer-event span:first-child { font-size: calc(24 * var(--e)); }
+.es-nummer-event span:last-child { font-family: var(--schrift); font-size: calc(11 * var(--e)); font-weight: 700; letter-spacing: 0.1em; }
+.es-nummer-logo { font-size: calc(22 * var(--e)); font-style: italic; font-weight: 900; }
+.es-nummer-mitte { flex: 1; min-height: 0; padding: 0 calc(22 * var(--e)); display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); }
+.es-nummer-links { display: flex; flex-direction: column; font-family: var(--schrift-titel); }
+.es-nummer-links b:first-child { font-size: calc(150 * var(--e)); font-weight: 900; line-height: 0.86; letter-spacing: 0.01em; }
+.es-nummer-links b:last-child { font-size: calc(30 * var(--e)); font-weight: 800; letter-spacing: 0.02em; }
+.es-nummer-rechts { display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--e)); font-size: calc(9.5 * var(--e)); font-weight: 800; letter-spacing: 0.16em; white-space: nowrap; }
+.es-nummer-qr { width: calc(122 * var(--e)); height: calc(122 * var(--e)); padding: calc(8 * var(--e)); border-radius: calc(8 * var(--e)); border: 1px solid var(--es-papier-linie); background: var(--es-papier-weiss); display: flex; line-height: 0; }
+.es-nummer-fuss { height: calc(28 * var(--e)); flex: none; padding: 0 calc(18 * var(--e)); background: var(--tinte); color: var(--papier); display: flex; align-items: center; font-size: calc(11 * var(--e)); font-weight: 700; white-space: nowrap; overflow: hidden; }
+
+/* Tafel 3: Zeiterfassung */
+.es-erfassung { flex: 1; min-height: 0; margin-top: 2px; display: flex; flex-direction: column; gap: 10px; }
+.es-rennzeit { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 18px; border-radius: 18px; background: var(--grund); border: 1px solid var(--akzent-rand); }
+.es-rennzeit span:first-child { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: var(--text-leise); }
+.es-rennzeit span:last-child { font-family: var(--schrift-titel); font-size: 46px; line-height: 1; font-weight: 800; }
+.es-kacheln { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.es-kachel { border-radius: 14px; background: var(--feld); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+.es-kachel b { font-family: var(--schrift-titel); font-size: 40px; font-weight: 900; line-height: 1; }
+.es-kachel span { font-size: 14px; font-weight: 700; }
+.es-kachel span:last-child { font-size: 12.5px; color: var(--text-leise); }
+.es-kachel.im-ziel { background: var(--es-erfolg-flaeche); border-color: var(--erfolg-rand); }
+.es-kachel.im-ziel b, .es-kachel.im-ziel span:last-child { color: var(--erfolg); }
+
+/* Tafel 4: Leaderboard */
+.es-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.es-board-stand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; border-radius: 12px; background: var(--grund); border: 1px solid var(--es-gold-rand); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.es-board-stand > span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.es-board-stand > span:last-child { color: var(--text-weich); }
+.es-board-stand b { color: var(--akzent); }
+.es-board-punkt { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--gold); }
+.es-board-zeile { flex: 1; min-height: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 58px 70px 34px; column-gap: 8px; align-items: center; padding: 0 12px; border-radius: 10px; white-space: nowrap; }
+.es-board-zeile.kopf { flex: none; padding-top: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--text-leise); }
+.es-board-zeile.kopf .aktuell { color: var(--akzent); }
+.es-board-zeile .runden { text-align: right; }
+.es-board-zeile .platz { font-family: var(--schrift-titel); font-size: 24px; font-weight: 900; line-height: 1; color: var(--text-weich); }
+.es-board-zeile .name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.es-board-zeile .name b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; }
+.es-board-zeile .name span { font-size: 11px; color: var(--text-leise); }
+.es-board-zeile:not(.kopf) .r4, .es-board-zeile .r5 { font-size: 13.5px; font-weight: 600; color: var(--text-weich); }
+.es-board-zeile .r6 { font-size: 13.5px; font-weight: 700; color: var(--text-leise); }
+.es-board-zeile b.runden { font-size: 17px; }
+.es-board-zeile.geschafft { background: var(--feld); }
+.es-board-zeile.geschafft .platz { color: var(--gold); }
+.es-board-zeile.geschafft .r6 { color: var(--erfolg); }
+.es-board-zeile.raus { opacity: 0.55; }
+.es-board-zeile.raus .r5 { color: var(--gefahr); }
+
+/* Tafel 5: Urkunde */
+.es-urkunde { flex: 1; min-height: 0; }
+.es-urkunde-band { height: calc(34 * var(--e)); flex: none; padding: 0 calc(18 * var(--e)); background: var(--es-papier-band); display: flex; align-items: center; justify-content: space-between; font-family: var(--schrift-titel); font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; }
+.es-urkunde-event { display: flex; align-items: baseline; gap: calc(10 * var(--e)); }
+.es-urkunde-event span:first-child { font-size: calc(17 * var(--e)); }
+.es-urkunde-event span:last-child { font-family: var(--schrift); font-size: calc(9 * var(--e)); letter-spacing: 0.2em; }
+.es-urkunde-logo { font-size: calc(17 * var(--e)); font-style: italic; font-weight: 900; }
+.es-urkunde-inhalt { flex: 1; min-height: 0; padding: calc(14 * var(--e)) calc(20 * var(--e)) calc(10 * var(--e)); display: flex; flex-direction: column; gap: calc(10 * var(--e)); }
+.es-urkunde-oben { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: calc(18 * var(--e)); }
+.es-urkunde-wer { display: flex; flex-direction: column; gap: calc(2 * var(--e)); }
+.es-urkunde-wer span:first-child { font-size: calc(9.5 * var(--e)); font-weight: 800; letter-spacing: 0.3em; color: var(--es-papier-leise); }
+.es-urkunde-wer b { font-family: var(--schrift-titel); font-size: calc(86 * var(--e)); font-weight: 900; line-height: 0.92; text-transform: uppercase; }
+.es-urkunde-wer span:last-child { margin-top: calc(4 * var(--e)); font-size: calc(11.5 * var(--e)); color: var(--es-papier-leise); }
+.es-urkunde-runden { display: flex; flex-direction: column; gap: calc(5 * var(--e)); }
+.es-urkunde-runden-titel { display: flex; align-items: center; gap: calc(8 * var(--e)); font-size: calc(9 * var(--e)); font-weight: 800; letter-spacing: 0.2em; white-space: nowrap; }
+.es-urkunde-runden-titel span { flex: 1; height: 1px; background: var(--tinte); }
+.es-urkunde-runde { display: grid; grid-template-columns: calc(20 * var(--e)) minmax(0, 1fr) calc(34 * var(--e)); align-items: center; gap: calc(8 * var(--e)); height: calc(19 * var(--e)); }
+.es-urkunde-runde b:first-child { font-family: var(--schrift-titel); font-size: calc(12 * var(--e)); font-weight: 800; }
+.es-urkunde-runde > span { height: calc(8 * var(--e)); border-radius: calc(4 * var(--e)); background: var(--es-papier-spur); display: flex; }
+.es-urkunde-runde > span span { border-radius: calc(4 * var(--e)); background: var(--tinte); }
+.es-urkunde-runde.beste > span span { background: var(--es-papier-band); }
+.es-urkunde-runde b:last-child { font-size: calc(10.5 * var(--e)); text-align: right; }
+.es-urkunde-unten { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: calc(14 * var(--e)); }
+.es-urkunde-platz { display: flex; align-items: flex-end; gap: calc(10 * var(--e)); }
+.es-urkunde-platz > span:first-child { display: flex; flex-direction: column; gap: calc(4 * var(--e)); }
+.es-urkunde-platz > span:first-child b { font-family: var(--schrift-titel); font-size: calc(98 * var(--e)); font-weight: 900; line-height: 0.78; }
+.es-urkunde-platz > span:first-child span { height: calc(6 * var(--e)); background: var(--es-papier-band); }
+.es-urkunde-platz > span:last-child { display: flex; flex-direction: column; padding-bottom: calc(8 * var(--e)); }
+.es-urkunde-platz > span:last-child b { font-family: var(--schrift-titel); font-size: calc(26 * var(--e)); font-weight: 800; line-height: 1; }
+.es-urkunde-platz > span:last-child span { font-size: calc(8.5 * var(--e)); font-weight: 800; letter-spacing: 0.18em; }
+.es-urkunde-werte { display: flex; gap: calc(16 * var(--e)); padding: calc(8 * var(--e)) 0 calc(6 * var(--e)); border-top: 1px solid var(--tinte); }
+.es-urkunde-werte > span { display: flex; flex-direction: column; gap: calc(2 * var(--e)); white-space: nowrap; }
+.es-urkunde-werte > span span:first-child { font-size: calc(7.5 * var(--e)); font-weight: 800; letter-spacing: 0.14em; }
+.es-urkunde-werte > span b { font-family: var(--schrift-titel); font-size: calc(28 * var(--e)); font-weight: 800; line-height: 1; }
+.es-urkunde-werte > span span:last-child { font-size: calc(8.5 * var(--e)); color: var(--es-papier-leise); }
+.es-urkunde-fuss { padding-top: calc(8 * var(--e)); border-top: 1px solid var(--es-papier-linie); display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--e)); font-size: calc(9 * var(--e)); color: var(--es-papier-leise); white-space: nowrap; }
+.es-urkunde-fuss > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.es-urkunde-fuss > span:last-child { display: inline-flex; align-items: center; gap: calc(5 * var(--e)); font-weight: 800; letter-spacing: 0.1em; color: var(--tinte); }
+.es-urkunde-fuss > span:last-child span { width: calc(11 * var(--e)); height: calc(11 * var(--e)); border-radius: 50%; border: calc(3 * var(--e)) solid currentColor; }
+
+/* ---------- Unten: Offline-Hinweis und „Kein Konto nötig“ ---------- */
+.es-unten { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.es-offline { padding: 16px 20px; border-radius: 18px; background: var(--blau-weich); border: 1px solid var(--es-hinweis-rand); display: flex; gap: 16px; align-items: center; }
+.es-offline svg { flex: none; color: var(--blau); }
+.es-offline-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.es-offline-kopf { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.es-offline-kopf b, .es-konto b { font-size: 16px; }
+.es-stand { padding: 3px 9px; border-radius: 999px; background: var(--feld); color: var(--text-weich); font-size: 12.5px; font-weight: 800; }
+.es-stand.bereit { background: var(--erfolg-weich); color: var(--erfolg); }
+.es-stand.fehler { background: var(--es-gold-weich); color: var(--gold); }
+.es-offline p { font-size: 14px; line-height: 1.45; color: var(--text-weich); }
+.es-konto { padding: 16px 20px; border-radius: 18px; background: var(--flaeche); display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.es-konto p { font-size: 14px; line-height: 1.45; color: var(--es-text-neben); }
+/* Tippfläche größer als der Text, ohne den Zeilenabstand zu ändern */
+.es-sicherung { padding: 13px 6px; margin: -13px -6px; border: 0; background: transparent; color: var(--text-weich); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+:root[data-thema='sonne'] .es-karte { box-shadow: var(--schatten); border: 1px solid var(--linie); }
+:root[data-thema='sonne'] .es-konto { border: 1px solid var(--linie); }
+
+/* ---------- Eine Spalte: iPad hoch und Smartphone ---------- */
+@media (max-width: 1000px) {
+  .es { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 36px var(--rand) 28px; row-gap: 28px; }
+  .es-text { max-width: 620px; }
+}
+@media (max-width: 680px) {
+  .es { padding-top: 24px; }
+  .es-unten { grid-template-columns: minmax(0, 1fr); }
+  .es-text { font-size: 17px; }
+}
+@media (max-width: 520px) {
+  .es-knopf { flex: 1 1 100%; }
+  .es-offline { align-items: flex-start; gap: 12px; padding: 16px; }
+  .es-konto { padding: 16px; }
+}
+
+/* Schmale Karte (Smartphone): feste Bildhöhe, damit „Weiter“ beim Blättern nicht springt */
+@container (max-width: 519px) {
+  .es-karte-kopf { padding: 16px 16px 0; }
+  .es-karte-titel { margin: 6px 16px 0; font-size: 21px; min-height: 2.3em; }
+  .es-bild { flex: none; height: 318px; margin: 12px 16px 16px; }
+  .es-format { gap: 12px; padding: 0 14px; }
+  .es-format-text b { font-size: 20px; }
+  .es-format-text span { font-size: 13px; line-height: 1.35; }
+  .es-drei span, .es-nummer .es-drei span { font-size: 12px; }
+  .es-rennzeit { padding: 10px 16px; }
+  .es-rennzeit span:last-child { font-size: 40px; }
+  .es-kachel b { font-size: 36px; }
+  .es-board-stand { padding: 8px 10px; font-size: 11px; }
+  .es-board-zeile { grid-template-columns: 24px minmax(0, 1fr) 52px 68px 22px; column-gap: 6px; padding: 0 10px; }
+  .es-board-zeile .r4 { display: none; }
+  .es-board-zeile.kopf { font-size: 9.5px; letter-spacing: 0.1em; }
+  .es-board-zeile .platz { font-size: 22px; }
+  .es-board-zeile .name b { font-size: 14.5px; }
+  .es-board-zeile:not(.kopf) .r5, .es-board-zeile .r6 { font-size: 12.5px; }
+  .es-board-zeile b.runden { font-size: 15.5px; }
+}

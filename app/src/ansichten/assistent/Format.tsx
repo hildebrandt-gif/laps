@@ -1,12 +1,104 @@
-import { wegZu } from '../../app/weg';
+/*
+  Assistent, Schritt 1: Wettkampfformat wählen (design/screens/Assistent, AENDERUNGEN Nr. 2).
+  Ohne Event (#/neu) legt „Weiter“ das Event an; mit Event („Format ändern“ aus Schritt 2) wechselt es das Format.
+*/
+import { useRef, useState } from 'react';
+import { useApp } from '../../app/kontext';
+import { geheZu, wegZu } from '../../app/weg';
 import type { EventDaten } from '../../daten';
+import { useMeldung } from '../../design/bausteine';
+import { t } from '../../texte/de';
 import { AssistentRahmen } from './Rahmen';
+import './format.css';
 
-/** Platzhalter – wird durch den Screen nach design/screens ersetzt. daten fehlt, solange noch kein Event angelegt ist. */
-export function AssistentFormat({ daten }: { daten?: EventDaten; neuLaden?: () => Promise<void> }) {
+/** Formate der Beta, das einfachste zuerst. */
+const FORMATE = ['klassisch', 'pace-up'] as const;
+type Wahl = (typeof FORMATE)[number];
+
+/** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
+function Symbol({ format }: { format: Wahl }) {
   return (
-    <AssistentRahmen schritt={1} zurueck={wegZu.events} weiter={{ text: 'Weiter', onClick: () => {} }}>
-      <p className="schritt-text">AssistentFormat {daten?.event.name}</p>
+    <svg width="80" height="60" viewBox="0 0 80 60" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+      {format === 'klassisch' ? (
+        <>
+          <path d="M16 56V8" />
+          <path d="M16 10h40v24H16" />
+          <path d="M16 10h10v8H16zM36 10h10v8H36zM26 18h10v8H26zM46 18h10v8H46zM16 26h10v8H16zM36 26h10v8H36z" fill="currentColor" stroke="none" />
+        </>
+      ) : (
+        <>
+          <path d="M12 50 L30 32 L42 42 L66 16" strokeLinejoin="round" />
+          <path d="M50 14h17v17" strokeLinejoin="round" />
+          <path d="M2 22h8M0 32h7M4 42h6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Heute als JJJJ-MM-TT in Ortszeit. */
+function heute(): string {
+  const d = new Date();
+  const zwei = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+}
+
+export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLaden?: () => Promise<void> }) {
+  const { speicher } = useApp();
+  const melde = useMeldung();
+  const bisher = daten?.lauf.regeln.format;
+  const [wahl, setWahl] = useState<Wahl>(FORMATE.find(f => f === bisher) ?? 'klassisch');
+  // Sperre gegen doppeltes Tippen: Es darf nie ein zweites Event entstehen.
+  const laeuft = useRef(false);
+  const [gesperrt, setGesperrt] = useState(false);
+
+  async function weiter() {
+    if (laeuft.current) return;
+    laeuft.current = true;
+    setGesperrt(true);
+    try {
+      let id = daten?.event.id;
+      if (!id) {
+        id = (await speicher.eventAnlegen({ name: t.assistent.ohneName, format: wahl, datum: heute(), vorbereitung: 2 })).event.id;
+      } else if (wahl !== bisher) {
+        await speicher.formatWechseln(id, wahl);
+        await neuLaden?.();
+      }
+      geheZu(wegZu.anlegen(id, 2));
+    } catch {
+      melde(t.assistent.format.fehler, true);
+      laeuft.current = false;
+      setGesperrt(false);
+    }
+  }
+
+  return (
+    <AssistentRahmen
+      schritt={1}
+      zurueck={wegZu.events}
+      hinweis={t.assistent.format.gewaehlt(t.formate[wahl].name)}
+      weiter={{ text: t.assistent.weiter(t.assistent.schritte.namen[1]), onClick: () => void weiter(), gesperrt }}
+    >
+      <div className="formatwahl-kopf">
+        <span className="schritt-marke">{t.assistent.format.marke}</span>
+        <h1 className="schritt-titel">{t.assistent.format.titel}</h1>
+        <p className="schritt-text">{t.assistent.format.text}</p>
+      </div>
+      <div className="formatwahl" role="radiogroup" aria-label={t.assistent.format.auswahl}>
+        {FORMATE.map(f => (
+          <button key={f} type="button" role="radio" aria-checked={f === wahl} className={'formatwahl-karte formatwahl-' + f} onClick={() => setWahl(f)}>
+            <span className="formatwahl-karte-kopf">
+              <Symbol format={f} />
+              <span className="formatwahl-haken" aria-hidden="true" />
+            </span>
+            <span className="formatwahl-karte-text">
+              <span className="formatwahl-name">{t.formate[f].name}</span>
+              <span className="formatwahl-regel">{t.formate[f].regel}</span>
+              <span className="formatwahl-stichworte">{t.assistent.format.stichworte[f]}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </AssistentRahmen>
   );
 }

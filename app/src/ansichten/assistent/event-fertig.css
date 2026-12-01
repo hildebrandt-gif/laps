@@ -1,0 +1,54 @@
+/*
+  Abschluss-Screen „Event fertig“. Maße aus design/screens/EventFertig.dc.html (iPad quer, 1180 × 820).
+  Die Kopfzeile nutzt die Klassen des Assistenten (assistent.css). Schmaler (iPad hoch, Smartphone)
+  steht die Startnummer über dem Text, damit „Zum Start“ ohne Scrollen erreichbar bleibt.
+*/
+:root { --fertig-auf-akzent-leise: #3A1A0C; }                      /* zweite Zeile auf dem Hauptknopf */
+:root[data-thema='sonne'] { --fertig-auf-akzent-leise: #FFE9E0; }
+
+.fertig {
+  flex: 1; min-height: 0; padding: 40px 48px;
+  display: grid; grid-template-columns: minmax(0, 1fr) min(540px, 50%); gap: 40px; align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.fertig-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.fertig-titel {
+  margin: 0; font-family: var(--schrift-titel); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(56px, 7.8vw, 92px); line-height: 0.9; letter-spacing: 0.005em;
+}
+.fertig-satz { margin: 0; font-size: 18px; line-height: 1.5; color: var(--text-weich); overflow-wrap: anywhere; }
+.fertig-satz b { color: var(--text); }
+
+.fertig-knoepfe { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.fertig-knopf {
+  min-height: 66px; padding: 12px 22px; border-radius: 18px; background: var(--flaeche); color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; text-decoration: none;
+}
+.fertig-knopf > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fertig-knopf b { font-size: 16px; font-weight: 800; }
+.fertig-knopf span span { font-size: 13.5px; color: var(--text-leise); }
+.fertig-knopf svg { flex: none; }
+.fertig-knopf.haupt { min-height: 78px; background: var(--akzent); color: var(--auf-akzent); }
+.fertig-knopf.haupt b { font-size: 19px; }
+.fertig-knopf.haupt span span { color: var(--fertig-auf-akzent-leise); }
+.fertig-knopf:active { transform: translateY(1px); filter: brightness(0.94); }
+
+/* Rechte Seite: Fläche von 540 × 560 px mit Konfetti, darin die Startnummer (430 px breit, −5° geneigt) */
+.fertig-bild { display: flex; justify-content: center; min-width: 0; }
+.fertig-flaeche { position: relative; width: 100%; max-width: 540px; aspect-ratio: 540 / 560; display: flex; align-items: center; justify-content: center; }
+.fertig-konfetti { position: absolute; border-radius: 2px; }
+.fertig-karte { width: 79.63%; }  /* 430 von 540 px */
+
+@media (max-width: 1000px) {
+  .fertig { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 32px 32px; align-content: start; }
+  .fertig-bild { order: -1; }
+  .fertig-flaeche { max-width: 440px; }
+  .fertig-titel { font-size: clamp(56px, 13vw, 92px); }
+}
+@media (max-width: 640px) {
+  .fertig { padding: 12px 16px 24px; gap: 12px; }
+  .fertig-flaeche { max-width: 320px; aspect-ratio: 540 / 440; }
+  .fertig-text { gap: 14px; }
+  .fertig-satz { font-size: 16px; }
+  .fertig-knoepfe { margin-top: 4px; }
+}

@@ -1,0 +1,151 @@
+/*
+  Assistent, Schritt 3 „Teilnehmer“. Maße aus design/screens/AssistentTeilnehmer.dc.html (iPad quer, 1180 × 820).
+  Schmaler stehen Liste und Schalter untereinander; „Mehrere hinzufügen“ rückt dann über die Liste.
+*/
+:root { --tn-schalter-knopf: #FFFFFF; }
+:root[data-thema='sonne'] { --tn-schalter-knopf: #FFFFFF; }
+
+.tn { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.tn-haupt { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tn-seite { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* Kopf */
+/* Zeilenhöhen wie im Entwurf (dort ohne Angabe, also die der Schrift) */
+.tn-kopf { font-size: 16px; line-height: normal; }
+.tn-kopf .schritt-titel { margin-top: 8px; }
+.tn-einleitung { margin: 6px 0 0; font-size: 16px; color: var(--text-leise); }
+.tn-einleitung b { color: var(--text); }
+.tn-griff-zeichen { letter-spacing: -3px; padding-right: 3px; }
+
+/* Liste */
+.tn-liste { border-radius: 18px; background: var(--flaeche); overflow: hidden; --tn-spalten: 28px 52px minmax(0, 1fr) 40px; }
+.tn-liste.mit-kind { --tn-spalten: 28px 52px minmax(0, 1fr) 84px 40px; }
+.tn-spalten, .tn-zeile { display: grid; grid-template-columns: var(--tn-spalten); gap: 12px; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--linie); }
+.tn-spalten { height: 41px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); }
+.tn-zeile { height: 51px; background: var(--flaeche); }
+.tn-nr { font-size: 17px; font-weight: 800; color: var(--text-weich); }
+.tn-name { font-size: 18px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Griff: sichtbar 28 px breit wie im Entwurf, die Tippfläche reicht über die ganze Zeilenhöhe */
+.tn-griff {
+  width: 44px; height: 50px; margin: 0 -8px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-matt);
+  font-size: 18px; letter-spacing: -3px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.tn-griff > span { display: block; padding-right: 3px; }
+.tn-griff:focus-visible { outline-offset: -3px; color: var(--text); }
+
+.tn-kind, .tn-weg { position: relative; height: 38px; border-radius: 10px; cursor: pointer; }
+/* Tippfläche über die ganze Zeilenhöhe */
+.tn-kind::after, .tn-weg::after { content: ''; position: absolute; inset: -6px -2px; }
+.tn-kind { font-size: 14px; font-weight: 700; background: var(--flaeche-tief); color: var(--text-leise); border: 1px solid var(--linie-3); }
+.tn-kind[aria-pressed='true'] { background: var(--text); color: var(--grund); border-color: var(--text); }
+.tn-weg { width: 40px; padding: 0; border: 1px solid var(--linie-2); background: transparent; color: var(--text-leise); font-size: 15px; }
+.tn-kind:active, .tn-weg:active { transform: translateY(1px); }
+
+/* Verschieben: Die gezogene Zeile wandert mit, die anderen weichen aus */
+.tn-liste.zieht { user-select: none; -webkit-user-select: none; }
+.tn-liste.zieht .tn-zeile { transition: transform 0.14s ease; }
+.tn-liste.zieht .tn-zeile.gezogen { transition: none; position: relative; z-index: 2; background: var(--feld-aktiv); border-bottom-color: transparent; box-shadow: var(--schatten); }
+.tn-zeile.gezogen .tn-griff { cursor: grabbing; color: var(--text); }
+
+.tn-weitere {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 41px; min-height: 0; padding: 0; border: 0; border-bottom: 1px solid var(--linie);
+  background: transparent; color: var(--text-leise); font-size: 14.5px; font-weight: 600; cursor: pointer;
+}
+.tn-weitere:focus-visible { outline-offset: -3px; }
+
+/* Neue Person */
+.tn-neu { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; scroll-margin-bottom: 104px; }
+.tn-plus {
+  position: relative; width: 34px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 10px; background: var(--akzent); color: var(--auf-akzent);
+  font-size: 22px; font-weight: 900; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.tn-plus::after { content: ''; position: absolute; inset: -6px; }
+.tn-neu input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linie-3); background: var(--grund); color: var(--text);
+  font-size: 16.5px; text-overflow: ellipsis;
+}
+.tn-neu input::placeholder, .tn-fenster textarea::placeholder { color: var(--text-leise); opacity: 1; }
+.tn-neu input:focus-visible { outline: 2px solid var(--akzent); outline-offset: -1px; }
+
+/* Rechte Spalte */
+.tn-mehrere {
+  width: 100%; height: 58px; border-radius: 16px; border: 1px solid var(--linie-3); background: var(--flaeche); color: var(--text);
+  font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+}
+.tn-mehrere > span { font-size: 22px; color: var(--akzent); }
+.tn-mehrere:active { transform: translateY(1px); }
+
+.tn-karte { border-radius: 22px; background: var(--flaeche); }
+.tn-gruppen { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.tn-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tn-nummern { padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+.tn-karte-titel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tn-karte-titel b { font-size: 15.5px; line-height: 1.21; }
+.tn-karte-titel span { font-size: 12.5px; line-height: 1.21; color: var(--text-leise); }
+.tn-nummern .tn-karte-titel { gap: 3px; }
+.tn-nummern .tn-karte-titel span { line-height: 1.4; }
+.tn-karte-text { font-size: 12.5px; line-height: 1.45; color: var(--text-leise); }
+
+.tn-schalter { position: relative; width: 54px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--linie-3); cursor: pointer; }
+.tn-schalter::after { content: ''; position: absolute; inset: -6px 0; }
+.tn-schalter > span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--tn-schalter-knopf); transition: left 0.12s ease; }
+.tn-schalter[aria-checked='true'] { background: var(--akzent); }
+.tn-schalter[aria-checked='true'] > span { left: 26px; }
+
+/* Fenster „Namensliste einfügen“ (Stil des Fensters „Aus Event übernehmen“ im Entwurf) */
+.tn-fenster-grund { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--schleier); }
+.tn-fenster {
+  width: min(600px, 100%); max-height: 100%; overflow-y: auto; padding: 28px; border-radius: 28px; background: var(--flaeche); box-shadow: var(--schatten);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.tn-fenster-kopf { display: flex; flex-direction: column; gap: 6px; }
+.tn-fenster-kopf .schritt-marke { line-height: 1.21; }
+.tn-fenster h2 { font-family: var(--schrift-titel); font-weight: 800; font-size: 36px; line-height: 1; text-transform: uppercase; }
+.tn-fenster textarea {
+  display: block; width: 100%; height: 232px; min-height: 120px; flex: none; resize: none; padding: 14px 18px; border-radius: 16px; border: 2px solid transparent;
+  background: var(--feld); color: var(--text); font-size: 16.5px; line-height: 1.5;
+}
+.tn-fenster textarea:focus-visible { outline: none; border-color: var(--akzent); }
+.tn-fenster-text { font-size: 13.5px; line-height: 1.45; color: var(--text-weich); }
+.tn-fenster-knoepfe { display: flex; justify-content: flex-end; gap: 10px; }
+.tn-fenster-knoepfe button { height: 56px; border-radius: 16px; cursor: pointer; white-space: nowrap; }
+.tn-fenster-neben { padding: 0 22px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text); font-size: 16px; font-weight: 600; }
+.tn-fenster-haupt { padding: 0 24px; border: 0; background: var(--akzent); color: var(--auf-akzent); font-size: 16.5px; font-weight: 800; }
+.tn-fenster-haupt[disabled] { opacity: 0.45; cursor: default; }
+.tn-fenster-knoepfe button:active:not([disabled]) { transform: translateY(1px); }
+
+/* iPad quer: Der Entwurf füllt die Höhe genau aus (oben 24 px, unten schließt die Liste kurz vor der Fußzeile). */
+@media (min-width: 1001px) {
+  .tn { margin: -2px 0 -18px; }
+}
+
+/* iPad hoch: eine Spalte; „Mehrere hinzufügen“ über der Liste, die beiden Schalter nebeneinander darunter */
+@media (max-width: 1000px) {
+  .tn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .tn-haupt, .tn-seite { display: contents; }
+  .tn-kopf, .tn-mehrere, .tn-liste { grid-column: 1 / -1; }
+  .tn-kopf { order: 1; }
+  .tn-mehrere { order: 2; }
+  .tn-liste { order: 3; }
+  .tn-karte { order: 4; align-self: stretch; }
+}
+
+/* Smartphone: alles untereinander, engere Spalten */
+@media (max-width: 640px) {
+  .tn { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tn-einleitung { font-size: 15px; }
+  .tn-liste { --tn-spalten: 28px 34px minmax(0, 1fr) 40px; }
+  .tn-liste.mit-kind { --tn-spalten: 28px 34px minmax(0, 1fr) 64px 40px; }
+  .tn-spalten, .tn-zeile { gap: 8px; padding: 0 12px; }
+  .tn-spalten { letter-spacing: 0.1em; }
+  .tn-griff { margin: 0 -8px 0 -10px; width: 46px; }
+  .tn-name { font-size: 17px; }
+  .tn-neu { gap: 10px; padding: 0 12px; }
+  .tn-neu input { height: 44px; }
+  .tn-mehrere { height: 54px; }
+  .tn-fenster { padding: 20px; border-radius: 24px; gap: 14px; }
+  .tn-fenster h2 { font-size: 30px; }
+  .tn-fenster textarea { height: 34dvh; }
+  .tn-fenster-knoepfe button { flex: 1; padding: 0 12px; }
+}

@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, standardRegeln, status } from '../rennlogik';
+import { ausfuehren, standardRegeln, status, wertung } from '../rennlogik';
 import type { Ausgang, FormatId, Kommando, Phase, Regeln } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -40,6 +40,8 @@ export interface EventUebersicht {
   schritt?: number;
   /** Regeln des Laufs (für die Angaben auf der Karte). */
   regeln?: Regeln;
+  /** Abgeschlossen: wer gewonnen hat (bei geteiltem ersten Platz alle), mit Gesamtzeit in Sekunden und Rundenzahl. */
+  sieg?: { namen: string[]; gesamt: number | null; runden: number };
 }
 
 /** Standards für neue Events (App-Einstellungen). */
@@ -47,6 +49,12 @@ export interface Standards { countdown: boolean; toene: boolean; nachfrage: bool
 export const STANDARDS: Standards = { countdown: true, toene: true, nachfrage: true, scansperre: true };
 
 export type Geladen = { ok: true; daten: EventDaten } | { ok: false; befunde: Befund[]; roh: unknown };
+
+/** Wer hat gewonnen? Aus der Wertung berechnet, nie gespeichert. */
+function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg'> {
+  const erste = wertung(alsRennen(d)).zeilen.filter(z => z.platz === 1);
+  return erste.length ? { sieg: { namen: erste.map(z => z.teilnehmer.name), gesamt: erste[0]!.gesamt, runden: erste[0]!.runden } } : {};
+}
 
 const neueId = (): string => crypto.randomUUID();
 
@@ -151,7 +159,7 @@ export async function oeffneSpeicher(name = 'laps') {
         const offen = event.vorbereitung !== undefined || !d.teilnahmen.length; // ohne Teilnehmer geht es bei Schritt 3 weiter
         const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : offen ? 'in-vorbereitung' : 'startbereit';
         liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase, regeln: d.lauf.regeln,
-          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}) });
+          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}), ...(stand === 'abgeschlossen' ? siegVon(d) : {}) });
       }
       return liste;
     },
