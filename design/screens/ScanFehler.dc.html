@@ -47,7 +47,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     </sc-for>
   </div>
 
-  <a href="Scan.dc.html" style="margin-top: auto; height: 58px; box-sizing: border-box; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Weiter scannen</a>
+  <a href="Scan.dc.html" style="margin-top: auto; height: 58px; box-sizing: border-box; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Zurück zur Kamera</a>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -59,7 +59,7 @@ class Component extends DCLogic {
       log: [
         { who: '02 · Kai', note: 'zu früh – offen, noch nicht gezählt', t: 'jetzt', icon: '!', color: '#F1C54E' },
         bad('16 · Michi', 'schon erfasst – nichts doppelt gezählt', '0:12'),
-        bad('Unbekannter Code', '„TICKET-2291“ gehört nicht zu diesem Event', '0:20'),
+        bad('Unbekannter oder ungültiger QR-Code', '„TICKET-2291“ · nichts gezählt', '0:20'),
         ok('06 · Lena', 'Runde 6 · 08:47', '0:31'),
         ok('16 · Michi', 'Runde 6 · 08:21', '0:42')
       ]

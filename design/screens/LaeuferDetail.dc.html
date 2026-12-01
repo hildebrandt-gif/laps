@@ -28,7 +28,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     <div>
       <div style="font-size: 38px; font-weight: 900; letter-spacing: 0.01em; font-family: 'Barlow Condensed', Inter, sans-serif">LENA</div>
       <div style="margin-top: 4px; font-size: 14px; color: #8D8C93; letter-spacing: 0.05em">Startnr. 06</div>
-      <div style="margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">PLATZ 4 · IM RENNEN</div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">PLATZ 1 (GETEILT) · IM RENNEN</div>
     </div>
     <div style="border-top: 1px solid #222226">
       <sc-for list="{{laps}}" as="l" hint-placeholder-count="6">
@@ -42,7 +42,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     </div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
       <div style="padding: 14px 16px; border-radius: 14px; background: #1C1C20"><div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">RUNDEN</div><div style="margin-top: 4px; font-size: 28px; font-weight: 900">5</div></div>
-      <div style="padding: 14px 16px; border-radius: 14px; background: #1C1C20"><div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">GESAMT</div><div style="margin-top: 4px; font-size: 28px; font-weight: 900">43:11</div></div>
+      <div style="padding: 14px 16px; border-radius: 14px; background: #1C1C20"><div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">GESAMT</div><div style="margin-top: 4px; font-size: 28px; font-weight: 900">43:23</div></div>
       <div style="padding: 14px 16px; border-radius: 14px; background: #1C1C20"><div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">KNAPPSTER PUFFER</div><div style="margin-top: 4px; font-size: 28px; font-weight: 900">1:08</div></div>
     </div>
     <div style="padding-top: 12px; border-top: 1px dashed #222226; display: flex; flex-direction: column; gap: 8px">
@@ -53,7 +53,6 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
         <button style="height: 50px; padding: 0 18px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Speichern</button>
       </div>
       <div style="display: flex; gap: 10px; margin-top: 6px">
-        <a href="Druck.dc.html" style="height: 50px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Urkunde als PDF</a>
         <button style="height: 50px; padding: 0 18px; border-radius: 12px; border: 1px solid rgba(255,90,44,0.5); background: rgba(255,90,44,0.13); color: #FF7A52; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Aufgeben</button>
       </div>
     </div>
@@ -67,7 +66,7 @@ class Component extends DCLogic {
     return {
       ghost: Array.from({ length: 10 }, (_, i) => ({ i })),
       laps: [ok(1, '08:30', '3:53', '1:30'), ok(2, '08:44', '3:59', '1:16'), ok(3, '08:36', '3:56', '1:24'), ok(4, '08:41', '3:58', '1:19'), ok(5, '08:52', '4:03', '1:08'),
-        { r: 6, t: '08:47', pace: '4:01', note: '✓ Puffer 1:13 · vorläufig', color: '#C9C7CF' }]
+        { r: 6, t: '08:47', pace: '4:01', note: 'vorläufig · noch nicht bestätigt', color: '#C9C7CF' }]
     };
   }
 }

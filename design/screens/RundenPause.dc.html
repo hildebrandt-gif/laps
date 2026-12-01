@@ -32,7 +32,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
       <div style="padding: 22px 28px; border-radius: 24px; background: #141416; border: 1px solid rgba(126,211,162,0.45); display: flex; align-items: center; gap: 28px">
         <div style="display: flex; flex-direction: column; gap: 4px">
-          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #7ED3A2">RUNDE 6 ABGESCHLOSSEN · ALLE ZURÜCK</span>
+          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #7ED3A2">RUNDE 6 ABGESCHLOSSEN</span>
           <span style="font-size: 16px; color: #C9C7CF">Runde 7 startet automatisch im Takt</span>
           <a href="FehlerZuFrueh.dc.html" aria-label="Weiter: Runde 7 läuft" style="margin-top: 6px; font-size: 132px; line-height: 0.95; font-weight: 900; letter-spacing: -0.03em; color: #F4F2ED; text-decoration: none; font-family: 'Barlow Condensed', Inter, sans-serif">01:12</a>
         </div>
@@ -65,7 +65,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     <aside style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
       <section style="padding: 16px 18px; border-radius: 24px; background: rgba(255,77,94,0.06); border: 1px solid rgba(255,77,94,0.35)">
         <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #FF7B87">IN RUNDE 6 AUSGESCHIEDEN</div>
-        <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 20px">Sebastian</b><span style="font-size: 14px; color: #C9C7CF">10:14 · 14 s zu spät</span></div>
+        <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 20px">Sebastian</b><span style="font-size: 14px; color: #C9C7CF">aufgegeben · 5 Runden zählen</span></div>
       </section>
       <section style="flex: 1; min-height: 0; padding: 16px 18px; border-radius: 24px; background: #141416; display: flex; flex-direction: column">
         <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">STAND NACH RUNDE 6</div>
@@ -83,8 +83,8 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 class Component extends DCLogic {
   renderVals() {
     return {
-      next: [['05', 'Andi', '08:10'], ['16', 'Michi', '08:21'], ['08', 'Stefan', '08:39'], ['06', 'Lena', '08:47'], ['02', 'Kai', '09:38']].map(([bib, name, t]) => ({ bib, name, t })),
-      table: [['1', 'Andi', '6 Rd. · 49:03'], ['1', 'Michi', '6 Rd. · 49:20'], ['1', 'Stefan', '6 Rd. · 50:12'], ['1', 'Lena', '6 Rd. · 51:30'], ['1', 'Kai', '6 Rd. · 53:41'], ['6', 'Sebastian', 'raus in R6'], ['7', 'Clara', 'raus in R5']]
+      next: [['05', 'Andi', '08:10'], ['16', 'Michi', '08:21'], ['08', 'Stefan', '08:39'], ['02', 'Kai', '08:45'], ['06', 'Lena', '08:47']].map(([bib, name, t]) => ({ bib, name, t })),
+      table: [['1', 'Andi', '6 Rd. · 49:03'], ['1', 'Michi', '6 Rd. · 49:20'], ['1', 'Stefan', '6 Rd. · 50:12'], ['1', 'Lena', '6 Rd. · 52:10'], ['1', 'Kai', '6 Rd. · 53:41'], ['6', 'Sebastian', '5 Rd. · aufgegeben'], ['7', 'Clara', '4 Rd. · raus in R5']]
         .map(([p, name, s], i) => ({ p, name, s, op: i > 4 ? 0.55 : 1 }))
     };
   }
