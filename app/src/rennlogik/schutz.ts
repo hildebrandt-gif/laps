@@ -27,7 +27,7 @@ export const SCANSPERRE_TEMPO = 60; // 1:00 min/km
 
 /** Gibt es in diesem Format die Scansperre? (Formate mit wiederholter Rundenerfassung) */
 export function hatScansperre(regeln: Regeln): boolean {
-  if (regeln.format === 'klassisch') return regeln.runden > 1; // einmaliger Zieleinlauf: nein
+  if (regeln.format === 'klassisch') return regeln.wertungsart === 'zeit' || regeln.runden > 1; // einmaliger Zieleinlauf: nein
   return true;
 }
 

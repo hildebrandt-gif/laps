@@ -106,7 +106,7 @@ function wertung(z: Zustand, k: Kontext): Wertung {
     return { teilnehmer: p, abschnitte, strafen, gesamt: st === 'ausser-wertung' ? null : gesamt, runden, status: st, platz: null, rueckstand: 0 };
   });
 
-  const ORD = { gewertet: 0, 'ausser-wertung': 1, raus: 2 } as const;
+  const ORD = { gewertet: 0, 'ausser-wertung': 1, raus: 2, 'nicht-angetreten': 3 } as const;
   zeilen.sort((a, b) => (ORD[a.status] - ORD[b.status]) || (b.runden - a.runden) || ((a.gesamt ?? 0) - (b.gesamt ?? 0)) || nachStartnummer(a.teilnehmer, b.teilnehmer));
 
   const gewertete = zeilen.filter(r => r.status === 'gewertet' && r.runden > 0);

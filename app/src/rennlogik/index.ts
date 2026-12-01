@@ -4,7 +4,7 @@ export * from './zeit';
 export * from './rennen';
 export * from './schutz';
 export * from './scan';
-export { limitFuer, nachStartnummer, KUERZESTES_LIMIT } from './gemeinsam';
+export { limitFuer, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
 export { FORMATE } from './formate';
 export { praezision, platzwechsel, laufrichtung, ersatzstrafe } from './formate/paceUp';
 export type { PraezisionsZeile } from './formate/paceUp';

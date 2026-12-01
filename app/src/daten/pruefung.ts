@@ -28,10 +28,12 @@ function regelnGueltig(r: unknown): r is Regeln {
     && Number.isInteger(r.runden) && (r.runden as number) >= 1 && (r.runden as number) <= 999
     && istZahl(r.rundenKm) && r.rundenKm >= 0 && r.rundenKm < 1000
     && istZahl(r.limitSek) && r.limitSek >= 0 && istZahl(r.limitSchritt) && r.limitSchritt >= 0
-    && typeof r.autoStart === 'boolean' && typeof r.scansperre === 'boolean' && typeof r.nachfrage === 'boolean' && typeof r.laufrichtung === 'boolean';
+    && typeof r.autoStart === 'boolean' && typeof r.scansperre === 'boolean' && typeof r.nachfrage === 'boolean' && typeof r.laufrichtung === 'boolean'
+    && (r.wertungsart === undefined || r.wertungsart === 'strecke' || r.wertungsart === 'runden' || r.wertungsart === 'zeit')
+    && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400));
 }
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende']);
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit']);
 const QUELLEN = new Set(['tippen', 'nummer', 'scan', 'rennleitung', 'automatik']);
 
 /** Prüft die Daten eines Events. Leere Liste = alles in Ordnung. */
@@ -64,7 +66,9 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     if ('teilnehmer' in e && !teilnahmeIds.has(e.teilnehmer)) befunde.add('verweis');
     if (e.art === 'entscheidung' && !eintragIds.has(e.erfassung)) befunde.add('verweis');
     if (e.art === 'zeit' && !(Number.isInteger(e.runde) && e.runde >= 0 && (e.sek === null || (istZahl(e.sek) && e.sek > 0)))) befunde.add('protokoll');
-    if (e.art === 'raus' && typeof e.an !== 'boolean') befunde.add('protokoll');
+    if ((e.art === 'raus' || e.art === 'nicht-angetreten') && typeof e.an !== 'boolean') befunde.add('protokoll');
+    if (e.art === 'erfassung-zeit' && !eintragIds.has(e.erfassung)) befunde.add('verweis');
+    if (e.art === 'erfassung-zeit' && !istZahl(e.neueZeit)) befunde.add('protokoll');
     if (e.art === 'erfassung' && e.zustand !== undefined && !['gueltig', 'offen', 'abgelehnt'].includes(e.zustand)) befunde.add('protokoll');
   }
   if (befunde.size) return [...befunde];

@@ -4,8 +4,15 @@
   Ein gemeinsamer Start, alle Runden am Stück. Jede Zieldurchfahrt zählt eine Runde.
   Aus 2.1 übernommen. Abweichung (docs/05, Entscheidung 13): Auch nachgetragene Durchfahrten stehen
   in der Reihenfolge der Durchfahrten.
+
+  Drei Wertungsarten (docs/05, Entscheidungen vom 01.12.2026):
+    Strecke          eine Distanz, einmal im Ziel erfassen (Rundenzahl 1)
+    feste Rundenzahl wie in 2.1
+    feste Zeit       die meisten Runden gewinnen; bei gleicher Rundenzahl liegt vorn, wer die letzte gültige
+                     Runde früher abgeschlossen hat. Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit
+                     erfasst wird. Spätere Erfassungen zählen nicht, stehen aber im Erfassungsverlauf.
 */
-import { finde, nachStartnummer } from '../gemeinsam';
+import { finde, laufzeitMs, nachStartnummer, rundenSoll } from '../gemeinsam';
 import { sek } from '../zeit';
 import { fehler } from '../typen';
 import type { Abschnitt, Format, Kontext, Status, Wertung, Zeile, Zustand } from '../typen';
@@ -14,11 +21,12 @@ const durchfahrten = (z: Zustand, id: string): number[] => z.durchfahrten[id] ??
 
 function status(z: Zustand, k: Kontext): Status {
   if (z.start === null) return { phase: 'bereit', naechste: 0 };
-  const L = k.regeln.runden;
+  const L = rundenSoll(k.regeln);
+  const D = laufzeitMs(k.regeln);
   const aktive = k.teilnehmer.map(p => p.id).filter(id => z.raus[id] === undefined);
   const imZiel = aktive.filter(id => durchfahrten(z, id).length >= L);
   const vollstaendig = imZiel.length === aktive.length;
-  return { phase: z.beendet || vollstaendig ? 'beendet' : 'laeuft', runde: 0, aktive, imZiel, vollstaendig };
+  return { phase: z.beendet || vollstaendig ? 'beendet' : 'laeuft', runde: 0, aktive, imZiel, vollstaendig, ...(D !== null ? { endeUm: z.start + D } : {}) };
 }
 
 function zurueck(z: Zustand, id: string) {
@@ -31,7 +39,7 @@ function zurueck(z: Zustand, id: string) {
 }
 
 function wertung(z: Zustand, k: Kontext): Wertung {
-  const L = k.regeln.runden;
+  const L = rundenSoll(k.regeln);
   const zeilen: Zeile[] = k.teilnehmer.map(p => {
     const sp = durchfahrten(z, p.id);
     const abschnitte: Abschnitt[] = [];
@@ -88,12 +96,16 @@ export const klassisch: Format = {
     if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
     const st = status(z, k);
     if (st.phase === 'bereit') return fehler('nicht-gestartet');
-    if (st.phase === 'beendet') return fehler('beendet');
+    const ms = zeit - z.start!;
+    // Feste Zeit: Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird.
+    const D = laufzeitMs(k.regeln);
+    if (D !== null && ms > D) return fehler('zeit-abgelaufen');
+    // Nach dem Rennende zählt nichts mehr – außer einer Erfassung, die nachträglich bestätigt oder richtiggestellt wird.
+    if (st.phase === 'beendet' && !nachtraeglich) return fehler('beendet');
     if (z.raus[id] !== undefined) return fehler('aufgegeben');
-    const L = k.regeln.runden;
+    const L = rundenSoll(k.regeln);
     const sp = (z.durchfahrten[id] ??= []);
     if (sp.length >= L) return fehler('im-ziel');
-    const ms = zeit - z.start!;
     const vorher = sp.length ? sp[sp.length - 1]! : 0;
     if (ms <= vorher) {
       // Eine nachträglich bestätigte Erfassung kann vor bereits gezählten Durchfahrten liegen: an der richtigen Stelle einsortieren
@@ -127,14 +139,17 @@ export const klassisch: Format = {
       return r.ok ? { ok: true } : r;
     }
     if (!(s > 0)) return fehler('ungueltige-zeit');
-    if (i > sp.length || i >= k.regeln.runden) return fehler('reihenfolge');
+    if (i > sp.length || i >= rundenSoll(k.regeln)) return fehler('reihenfolge');
     const vorherMs = i ? sp[i - 1]! : 0;
+    const D = laufzeitMs(k.regeln);
     if (i === sp.length) {
+      if (D !== null && (sek(vorherMs) + s) * 1000 > D) return fehler('zeit-abgelaufen');
       sp.push((sek(vorherMs) + s) * 1000);
       z.folge.push(id);
       return { ok: true };
     }
     const delta = (s - (sek(sp[i]!) - sek(vorherMs))) * 1000;
+    if (D !== null && sp[sp.length - 1]! + delta > D) return fehler('zeit-abgelaufen');
     for (let n = i; n < sp.length; n++) sp[n]! += delta;
     return { ok: true };
   },
@@ -146,7 +161,7 @@ export const klassisch: Format = {
       if (z.raus[id] !== undefined) return fehler('schon-raus');
       if (st.phase === 'beendet') return fehler('beendet');
       const gelaufen = durchfahrten(z, id).length;
-      if (z.start !== null && gelaufen >= k.regeln.runden) return fehler('im-ziel');
+      if (z.start !== null && gelaufen >= rundenSoll(k.regeln)) return fehler('im-ziel');
       z.raus[id] = gelaufen;
       return { ok: true, runde: gelaufen };
     }

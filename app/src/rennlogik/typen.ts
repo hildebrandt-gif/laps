@@ -30,7 +30,17 @@ export interface Regeln {
   nachfrage: boolean;
   /** Pace Up: Laufrichtung nach Startnummer anzeigen (docs/05, Entscheidung 8). */
   laufrichtung: boolean;
+  /**
+   * Klassisches Rennen: Wertungsart. 'strecke' = eine Distanz, einmal im Ziel erfassen (runden = 1) ·
+   * 'runden' = feste Rundenzahl · 'zeit' = feste Zeit, die meisten Runden gewinnen. Fehlt die Angabe,
+   * gilt die Rundenzahl (Events aus Paket 1).
+   */
+  wertungsart?: Wertungsart;
+  /** Klassisches Rennen mit fester Zeit: Laufzeit in Sekunden. */
+  dauerSek?: number;
 }
+
+export type Wertungsart = 'strecke' | 'runden' | 'zeit';
 
 export interface Teilnehmer {
   id: string;
@@ -70,7 +80,16 @@ export type Kommando =
   /** Last One Standing: Zielschluss der laufenden Runde. */
   | { art: 'zielschluss'; zeit: number; quelle?: Quelle }
   /** Rennen von Hand beenden. */
-  | { art: 'ende'; zeit: number; quelle?: Quelle };
+  | { art: 'ende'; zeit: number; quelle?: Quelle }
+  /** „Nicht angetreten“ setzen (an) oder zurücknehmen (aus). */
+  | { art: 'nicht-angetreten'; teilnehmer: string; an: boolean; zeit: number; quelle?: Quelle }
+  /** Eine Person wurde nach dem Start nachgemeldet (wird von nachmelden() geschrieben). */
+  | { art: 'nachmeldung'; teilnehmer: string; zeit: number; quelle?: Quelle }
+  /**
+   * Korrektur: Der tatsächliche Zeitpunkt einer nicht gezählten Erfassung wird richtiggestellt (neueZeit),
+   * danach wird sie gewertet, wenn sie damit gültig ist. Der ursprüngliche Zeitpunkt bleibt im Protokoll.
+   */
+  | { art: 'erfassung-zeit'; erfassung: string; neueZeit: number; zeit: number; quelle?: Quelle };
 
 /** Ein gespeicherter Protokoll-Eintrag: das Kommando mit Kennung, Quelle und dem, was bei der Eingabe feststand. */
 export type Eintrag = Kommando & {
@@ -104,6 +123,8 @@ export interface ErfassungsStand {
   quelle: Quelle;
   zustand: ErfassungsZustand | 'bestaetigt' | 'verworfen' | 'zurueckgenommen';
   grund?: Grund;
+  /** Der ursprünglich erfasste Zeitpunkt, falls er im Korrekturmodus richtiggestellt wurde. */
+  urspruenglich?: number;
 }
 
 export interface Zustand {
@@ -128,6 +149,10 @@ export interface Zustand {
   erfassungen: ErfassungsStand[];
   /** Zeitpunkt der letzten angenommenen oder offenen Erfassung je Teilnehmer (Doppelscanschutz). */
   letzte: Record<string, number>;
+  /** Nicht angetreten: Diese Personen laufen nicht mit und blockieren keine Runde. */
+  dns: Record<string, true>;
+  /** Nachgemeldete Personen, deren Nachmeldung im Protokoll noch nicht erreicht ist (nur beim Nachrechnen). */
+  spaeter: Record<string, true>;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -152,6 +177,8 @@ export interface Status {
   naechsterStartUm?: number | null;
   /** Pace Up: langsamste gewertete Zeit der Runde je Gruppe (Sekunden). */
   langsamste?: { erwachsene: number | null; kinder: number | null };
+  /** Klassisches Rennen mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft. */
+  endeUm?: number;
 }
 
 /* ---------- Wertung ---------- */
@@ -176,7 +203,7 @@ export interface Abschnitt {
 export interface Zeile {
   teilnehmer: Teilnehmer;
   platz: number | null;
-  status: 'gewertet' | 'ausser-wertung' | 'raus';
+  status: 'gewertet' | 'ausser-wertung' | 'raus' | 'nicht-angetreten';
   /** Gewertete (abgeschlossene) Runden. */
   runden: number;
   /** Gesamtzeit in Sekunden; null, wenn es keine gibt (außer Wertung). */
@@ -206,7 +233,7 @@ export type Grund =
   | 'unbekannt' | 'keine-runde' | 'aufgegeben' | 'ausgeschieden' | 'fertig' | 'schon-erfasst' | 'ungueltige-zeit'
   | 'limit-ueberschritten' | 'nichts-zurueckzunehmen' | 'nicht-in-runde' | 'runde-nicht-gestartet' | 'nicht-mitgelaufen'
   | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'nur-letzte-runde' | 'reihenfolge'
-  | 'falsches-format' | 'noch-nicht'
+  | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen'
   /* Schutz vor Fehlerfassungen */
   | 'doppelt' | 'scansperre' | 'nachfrage' | 'offene-erfassungen' | 'schon-entschieden';
 

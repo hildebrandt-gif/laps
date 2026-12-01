@@ -9,10 +9,10 @@
   Zeitpunkt im Protokoll und lassen sich nachträglich bestätigen.
 */
 import { FORMATE } from './formate';
-import { finde, leererZustand } from './gemeinsam';
+import { finde, leererZustand, nachStartnummer, rundenSoll } from './gemeinsam';
 import { pruefe } from './schutz';
 import { fehler } from './typen';
-import type { Eintrag, ErfassungsStand, Fehler, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
+import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
 export interface Rennen {
   regeln: Regeln;
@@ -31,19 +31,60 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     autoStart: true,
     scansperre: true,
     nachfrage: true,
-    laufrichtung: false
+    laufrichtung: false,
+    ...(format === 'klassisch' ? { wertungsart: 'strecke' as const, dauerSek: 1800 } : {})
   };
 }
 
 const kontext = (r: Rennen): Kontext => ({ regeln: r.regeln, teilnehmer: r.teilnehmer });
 const offene = (z: Zustand): ErfassungsStand[] => z.erfassungen.filter(e => e.zustand === 'offen');
 
+/**
+ * Wer für die Formate mitläuft: alle außer „nicht angetreten“ und außer Nachgemeldeten, deren Nachmeldung
+ * im Protokoll noch nicht erreicht ist. So blockiert niemand eine Runde, der gar nicht (oder noch nicht) dabei ist.
+ */
+function sicht(z: Zustand, k: Kontext): Kontext {
+  const teilnehmer = k.teilnehmer.filter(p => !z.dns[p.id] && !z.spaeter[p.id]);
+  return teilnehmer.length === k.teilnehmer.length ? k : { regeln: k.regeln, teilnehmer };
+}
+
+/** Erfassung zählen – mit der Prüfung, ob die Person überhaupt mitläuft. */
+function zaehle(z: Zustand, k: Kontext, id: string, zeit: number, nachtraeglich?: boolean) {
+  if (z.dns[id]) return fehler('nicht-angetreten');
+  if (z.spaeter[id]) return fehler('unbekannt');
+  return FORMATE[k.regeln.format].zaehlen(z, sicht(z, k), id, zeit, nachtraeglich);
+}
+
+/** Hat die Person schon eine gezählte Zeit? */
+const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeiten[id] !== undefined) || (z.durchfahrten[id]?.length ?? 0) > 0;
+
+/**
+ * Einstieg nach dem Start (Nachmeldung oder zurückgenommenes „nicht angetreten“), docs/05, Entscheidungen vom 01.12.2026:
+ *   Klassisches Rennen  jederzeit, die Zeit zählt ab dem gemeinsamen Start.
+ *   Pace Up             regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde
+ *                       „außer Wertung“ mit (die verpassten Runden gelten als ausgesetzt).
+ *   Last One Standing   nur bis zum Start der ersten Runde.
+ * Die Person ist beim Aufruf noch nicht in der Sicht der Formate.
+ */
+function einsteigen(z: Zustand, k: Kontext, id: string): Ergebnis<{ runde: number }> {
+  const st = FORMATE[k.regeln.format].status(z, sicht(z, k));
+  if (st.phase === 'bereit') return { ok: true, runde: 0 };
+  if (st.phase === 'beendet') return fehler('beendet');
+  if (k.regeln.format === 'last-one-standing') return fehler('zu-spaet');
+  if (k.regeln.format === 'pace-up') {
+    const n = z.runden.length; // schon gestartete Runden, einschließlich der laufenden
+    if (n >= k.regeln.runden) return fehler('keine-runde-uebrig');
+    z.pausen[id] = Array.from({ length: n }, (_, r) => r);
+    return { ok: true, runde: n };
+  }
+  return { ok: true, runde: 0 };
+}
+
 /** Offene Erfassungen einer Person verwerfen, die nicht mehr gezählt werden können (z. B. weil sie inzwischen im Ziel ist). */
 function raeumeAuf(z: Zustand, k: Kontext, id: string): void {
-  const f = FORMATE[k.regeln.format];
   for (const e of z.erfassungen) {
     if (e.zustand !== 'offen' || e.teilnehmer !== id) continue;
-    if (!f.zaehlen(structuredClone(z), k, id, e.zeit, true).ok) e.zustand = 'verworfen';
+    if (!zaehle(structuredClone(z), k, id, e.zeit, true).ok) e.zustand = 'verworfen';
   }
 }
 
@@ -59,8 +100,9 @@ function markiereZurueck(z: Zustand, id: string): void {
 type Details = { runde?: number; limit?: number; sek?: number; gesamt?: number; imZiel?: boolean; teilnehmer?: string; versehen?: boolean; ausgeschieden?: string[] };
 
 /** Wendet einen Protokoll-Eintrag auf den Stand an (verändert z). Dieselbe Funktion für neue Eingaben und für das Nachrechnen. */
-function anwenden(z: Zustand, k: Kontext, e: Eintrag): ({ ok: true } & Details) | Fehler {
-  const f = FORMATE[k.regeln.format];
+function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Details) | Fehler {
+  const f = FORMATE[voll.regeln.format];
+  const k = sicht(z, voll); // die Formate sehen nur, wer mitläuft
   switch (e.art) {
     case 'start':
       return f.starten(z, k, e.zeit, e.limit);
@@ -70,12 +112,12 @@ function anwenden(z: Zustand, k: Kontext, e: Eintrag): ({ ok: true } & Details) 
       const stand: ErfassungsStand = { id: e.id, teilnehmer: e.teilnehmer, zeit: e.zeit, quelle: e.quelle, zustand: e.zustand ?? 'gueltig', grund: e.grund };
       let r: ({ ok: true } & Details) | Fehler = { ok: true };
       if (stand.zustand === 'gueltig') {
-        r = f.zaehlen(z, k, e.teilnehmer, e.zeit);
+        r = zaehle(z, voll, e.teilnehmer, e.zeit);
         if (!r.ok) { stand.zustand = 'abgelehnt'; stand.grund = r.grund; }
       }
       z.erfassungen.push(stand);
       if (stand.zustand === 'gueltig' || stand.zustand === 'offen') z.letzte[e.teilnehmer] = e.zeit;
-      if (stand.zustand === 'gueltig') raeumeAuf(z, k, e.teilnehmer);
+      if (stand.zustand === 'gueltig') raeumeAuf(z, voll, e.teilnehmer);
       return r;
     }
     case 'entscheidung': {
@@ -87,10 +129,10 @@ function anwenden(z: Zustand, k: Kontext, e: Eintrag): ({ ok: true } & Details) 
         return { ok: true };
       }
       if (stand.zustand === 'gueltig' || stand.zustand === 'bestaetigt') return fehler('schon-entschieden');
-      const r = f.zaehlen(z, k, stand.teilnehmer, stand.zeit, true); // es gilt der ursprüngliche Erfassungszeitpunkt
+      const r = zaehle(z, voll, stand.teilnehmer, stand.zeit, true); // es gilt der ursprüngliche Erfassungszeitpunkt
       if (!r.ok) return r;
       stand.zustand = 'bestaetigt';
-      raeumeAuf(z, k, stand.teilnehmer);
+      raeumeAuf(z, voll, stand.teilnehmer);
       return r;
     }
     case 'letzte-zurueck': {
@@ -105,18 +147,54 @@ function anwenden(z: Zustand, k: Kontext, e: Eintrag): ({ ok: true } & Details) 
     }
     case 'zeit': {
       const r = f.zeitSetzen(z, k, e.teilnehmer, e.runde, e.sek);
-      if (r.ok) raeumeAuf(z, k, e.teilnehmer);
+      if (r.ok) raeumeAuf(z, voll, e.teilnehmer);
       return r;
     }
     case 'raus': {
       const r = f.raus(z, k, e.teilnehmer, e.an, e.versehen);
-      if (r.ok) raeumeAuf(z, k, e.teilnehmer);
+      if (r.ok) raeumeAuf(z, voll, e.teilnehmer);
       return r;
     }
     case 'zielschluss':
       return f.zielschluss(z, k, e.zeit);
     case 'ende':
       return f.beenden(z, k);
+    case 'nicht-angetreten': {
+      const id = e.teilnehmer;
+      if (!finde(voll.teilnehmer, id) || z.spaeter[id]) return fehler('unbekannt');
+      if (e.an) {
+        if (z.dns[id]) return fehler('nicht-angetreten');
+        if (hatZeiten(z, id)) return fehler('schon-erfasst'); // wer schon eine Zeit hat, ist angetreten
+        z.dns[id] = true;
+        for (const x of z.erfassungen) if (x.teilnehmer === id && x.zustand === 'offen') x.zustand = 'verworfen';
+        return { ok: true };
+      }
+      if (!z.dns[id]) return fehler('nicht-raus');
+      const r = einsteigen(z, voll, id);
+      if (r.ok) delete z.dns[id];
+      return r;
+    }
+    case 'nachmeldung': {
+      const id = e.teilnehmer;
+      if (!finde(voll.teilnehmer, id)) return fehler('unbekannt');
+      const r = einsteigen(z, voll, id);
+      if (r.ok) delete z.spaeter[id];
+      return r;
+    }
+    case 'erfassung-zeit': {
+      const stand = z.erfassungen.find(x => x.id === e.erfassung);
+      if (!stand) return fehler('unbekannt');
+      // Gezählte Zeiten werden über die Rundenzeit korrigiert (Kommando „zeit“), nicht hier.
+      if (stand.zustand === 'gueltig' || stand.zustand === 'bestaetigt') return fehler('schon-entschieden');
+      const r = zaehle(z, voll, stand.teilnehmer, e.neueZeit, true);
+      if (!r.ok) return r;
+      stand.urspruenglich ??= stand.zeit;
+      stand.zeit = e.neueZeit;
+      stand.zustand = 'bestaetigt';
+      z.letzte[stand.teilnehmer] = Math.max(z.letzte[stand.teilnehmer] ?? 0, e.neueZeit);
+      raeumeAuf(z, voll, stand.teilnehmer);
+      return r;
+    }
   }
 }
 
@@ -128,6 +206,8 @@ export function zustand(rennen: Rennen): Zustand {
   if (m && m.regeln === rennen.regeln && m.teilnehmer === rennen.teilnehmer) return m.z;
   const z = leererZustand();
   const k = kontext(rennen);
+  // Nachgemeldete Personen sind erst ab ihrer Nachmeldung dabei – vorher dürfen sie keine Runde offen halten.
+  for (const e of rennen.protokoll) if (e.art === 'nachmeldung') z.spaeter[e.teilnehmer] = true;
   for (const e of rennen.protokoll) anwenden(z, k, e);
   merkzettel.set(rennen.protokoll, { regeln: rennen.regeln, teilnehmer: rennen.teilnehmer, z });
   return z;
@@ -154,10 +234,10 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
     const id = eintrag.teilnehmer;
     if (!finde(k.teilnehmer, id)) return { ...fehler('unbekannt'), rennen };
     // 1. Würde das Format diese Erfassung überhaupt zählen? 2. Schutz vor Fehlerfassungen.
-    const probe = f.zaehlen(structuredClone(z), k, id, eintrag.zeit);
+    const probe = zaehle(structuredClone(z), k, id, eintrag.zeit);
     if (!probe.ok) { eintrag.zustand = 'abgelehnt'; eintrag.grund = probe.grund; }
     else {
-      const bezug = f.bezug(z, k, id);
+      const bezug = f.bezug(z, sicht(z, k), id);
       const letzte = z.letzte[id];
       const p = pruefe(k.regeln, eintrag.quelle, bezug === null ? null : eintrag.zeit - bezug, letzte === undefined ? null : eintrag.zeit - letzte);
       eintrag.zustand = p.zustand;
@@ -167,6 +247,8 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
 
   // Wer eine offene Erfassung hat, wird nicht auf „Fertig“ / „aufgegeben“ gesetzt, bevor darüber entschieden ist.
   if (eintrag.art === 'raus' && eintrag.an && offene(z).some(e => e.teilnehmer === eintrag.teilnehmer)) return { ...fehler('offene-erfassungen'), rennen };
+  // Nachmeldungen kommen über nachmelden(): Dort wird die Person zugleich in die Teilnehmerliste aufgenommen.
+  if (eintrag.art === 'nachmeldung') return { ...fehler('falsches-format'), rennen };
 
   const r = anwenden(z, k, eintrag);
   const geschrieben = (): Rennen => {
@@ -181,7 +263,7 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
   }
   if (!r.ok) return { ...r, rennen };
   // Eine Runde oder ein Rennen lässt sich nicht abschließen, solange Erfassungen offen sind.
-  if (offene(z).length && f.status(z, k).phase !== 'laeuft') return { ...fehler('offene-erfassungen'), rennen };
+  if (offene(z).length && f.status(z, sicht(z, k)).phase !== 'laeuft') return { ...fehler('offene-erfassungen'), rennen };
   if (eintrag.art === 'start' && r.limit !== undefined) eintrag.limit = r.limit;
   return { ...r, rennen: geschrieben(), eintrag };
 }
@@ -190,11 +272,17 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
 
 export function status(rennen: Rennen): Status & { offen: ErfassungsStand[] } {
   const z = zustand(rennen);
-  return { ...FORMATE[rennen.regeln.format].status(z, kontext(rennen)), offen: offene(z) };
+  return { ...FORMATE[rennen.regeln.format].status(z, sicht(z, kontext(rennen))), offen: offene(z) };
 }
 
+/** Wertung. Wer nicht angetreten ist, steht ohne Platz am Ende (sichtbar in Ergebnisübersicht und Export, nicht in der Siegerehrung). */
 export function wertung(rennen: Rennen): Wertung {
-  return FORMATE[rennen.regeln.format].wertung(zustand(rennen), kontext(rennen));
+  const z = zustand(rennen), k = kontext(rennen);
+  const W = FORMATE[rennen.regeln.format].wertung(z, sicht(z, k));
+  const dns = k.teilnehmer.filter(p => z.dns[p.id]).sort(nachStartnummer);
+  if (!dns.length) return W;
+  const zeilen: Zeile[] = dns.map(p => ({ teilnehmer: p, platz: null, status: 'nicht-angetreten', runden: 0, gesamt: null, strafen: 0, rueckstand: 0, abschnitte: [] }));
+  return { ...W, zeilen: [...W.zeilen, ...zeilen] };
 }
 
 /**
@@ -211,10 +299,71 @@ export const kidsWertung = (W: Wertung): Zeile[] => teilwertung(W, p => p.kind);
 
 /** Kann „Fertig“ bzw. „aufgegeben“ für diese Person noch zurückgenommen werden? */
 export function kannRausZurueck(rennen: Rennen, id: string): boolean {
-  return FORMATE[rennen.regeln.format].kannRausZurueck(zustand(rennen), kontext(rennen), id);
+  const z = zustand(rennen);
+  return !z.dns[id] && FORMATE[rennen.regeln.format].kannRausZurueck(z, sicht(z, kontext(rennen)), id);
 }
 
 /** Alle Erfassungen mit ihrem aktuellen Zustand, in der Reihenfolge der Eingabe (Erfassungsverlauf). */
 export function erfassungsverlauf(rennen: Rennen): ErfassungsStand[] {
   return zustand(rennen).erfassungen;
 }
+
+/* ---------- Nachmelden ---------- */
+
+/**
+ * Nimmt eine Person in das Rennen auf. Vor dem Start ist das eine gewöhnliche Anmeldung (kein Protokoll-Eintrag).
+ * Nach dem Start wird die Nachmeldung im Protokoll festgehalten; ob und wie die Person mitläuft, regelt einsteigen().
+ * Zurück kommt das Rennen mit der neuen Person; bei einem Fehler bleibt es unverändert.
+ */
+export function nachmelden(rennen: Rennen, person: Teilnehmer, zeit: number, neueId: () => string): Ausgang {
+  if (finde(rennen.teilnehmer, person.id)) return { ...fehler('schon-erfasst'), rennen };
+  const mit: Rennen = { ...rennen, teilnehmer: [...rennen.teilnehmer, person] };
+  if (status(rennen).phase === 'bereit') return { ok: true, runde: 0, rennen: mit };
+  const z = structuredClone(zustand(rennen));
+  z.spaeter[person.id] = true;
+  const eintrag: Eintrag = { art: 'nachmeldung', teilnehmer: person.id, zeit, id: neueId(), quelle: 'rennleitung' };
+  const r = anwenden(z, kontext(mit), eintrag);
+  if (!r.ok) return { ...r, rennen };
+  const protokoll = [...rennen.protokoll, eintrag];
+  merkzettel.set(protokoll, { regeln: mit.regeln, teilnehmer: mit.teilnehmer, z });
+  return { ...r, rennen: { ...mit, protokoll }, eintrag };
+}
+
+/** Darf jetzt noch nachgemeldet werden? (für den Knopf „Nachmelden“ und seinen Hinweis) */
+export function nachmeldenMoeglich(rennen: Rennen): { ok: true } | Fehler {
+  const st = status(rennen);
+  if (st.phase === 'bereit') return { ok: true };
+  if (st.phase === 'beendet') return fehler('beendet');
+  if (rennen.regeln.format === 'last-one-standing') return fehler('zu-spaet');
+  if (rennen.regeln.format === 'pace-up' && zustand(rennen).runden.length >= rennen.regeln.runden) return fehler('keine-runde-uebrig');
+  return { ok: true };
+}
+
+/* ---------- Nummerneingabe ---------- */
+
+/** Zahl der Stellen der Nummerneingabe: richtet sich nach der höchsten Startnummer des Events (bis vier Stellen). */
+export function nummernStellen(teilnehmer: Teilnehmer[]): number {
+  const laengen = teilnehmer.map(p => (/^\d+$/.test(p.startnummer) ? String(parseInt(p.startnummer, 10)).length : 0));
+  return Math.min(4, Math.max(1, ...laengen));
+}
+
+/** Person zu einer eingetippten oder gescannten Startnummer („7“, „07“ und „007“ meinen dieselbe). */
+export function findeNummer(teilnehmer: Teilnehmer[], nummer: string | number): Teilnehmer | undefined {
+  const n = typeof nummer === 'number' ? nummer : /^\d{1,4}$/.test(nummer.trim()) ? parseInt(nummer, 10) : NaN;
+  if (Number.isNaN(n)) return undefined;
+  return teilnehmer.find(p => /^\d+$/.test(p.startnummer) && parseInt(p.startnummer, 10) === n);
+}
+
+/**
+ * Status einer eingetippten Nummer, bevor bestätigt wird: Gezählt wird nur, wer im Rennen ist.
+ * Die Schutzmechanismen (Doppelscanschutz, Nachfrage) greifen erst bei der Erfassung selbst.
+ */
+export function pruefeNummer(rennen: Rennen, nummer: string | number, jetzt: number): { teilnehmer?: Teilnehmer; zaehlbar: boolean; grund?: Grund } {
+  const p = findeNummer(rennen.teilnehmer, nummer);
+  if (!p) return { zaehlbar: false, grund: 'unbekannt' };
+  const r = zaehle(structuredClone(zustand(rennen)), kontext(rennen), p.id, jetzt);
+  return r.ok ? { teilnehmer: p, zaehlbar: true } : { teilnehmer: p, zaehlbar: false, grund: r.grund };
+}
+
+/** Klassisches Rennen: Ist die Person im Ziel (alle Runden geschafft)? Bei fester Zeit ist niemand vor dem Ende im Ziel. */
+export const imZielKlassisch = (rennen: Rennen, id: string): boolean => (zustand(rennen).durchfahrten[id]?.length ?? 0) >= rundenSoll(rennen.regeln);
