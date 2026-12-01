@@ -24,8 +24,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 24px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px">
     <section style="display: flex; flex-direction: column; gap: 14px; min-height: 0">
-      <div>
-        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: #FF5A2C">SCHRITT 4 · TESTLAUF</span><h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 46px; line-height: 0.95; letter-spacing: 0.005em; margin-top: 8px">Alles bereit? Kurzer Test vor dem Start.</h1>
+      <div><h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 46px; line-height: 0.95; letter-spacing: 0.005em; margin-top: 8px">Alles bereit? Kurzer Test vor dem Start.</h1>
         <p style="margin: 6px 0 0; font-size: 16px; color: #8D8C93">Nichts davon ist Pflicht – aber jeder Punkt erspart Stress am Renntag.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px">
@@ -73,10 +72,8 @@ class Component extends DCLogic {
       steps: [step('✓', 'Format', 'done'), step('✓', 'Strecke & Regeln', 'done'), step('✓', 'Teilnehmer', 'done'), step(4, 'Testlauf', 'on')],
       checks: [
         done('Töne testen', 'Countdown und Schiffshorn gehört', '▶ Nochmal', '#'),
-        done('Zieleingabe testen', 'Antippen ✓ · Startnummer ✓ · Bluetooth-Scanner: zuletzt PP07 · Bernhard', 'Kamera testen', 'Scan.dc.html'),
-        open('Testlauf im Zeitraffer', 'Ein ganzes Rennen in 2 Minuten mit Testdaten', 'Testlauf starten', 'Leaderboard.dc.html'),
-        open('QR-Codes drucken', '14 Etiketten 30 × 20 mm und die Start-Karte', 'Drucken', 'Druck.dc.html'),
-        open('iPad vorbereiten', 'Automatische Sperre aus · Akku über 50 %', 'Anleitung', '#')
+        done('Zieleingabe testen', 'Antippen ✓ · Startnummer ✓', 'Nochmal testen', '#'),
+        open('iPad vorbereiten', 'Hinweis: Automatische Sperre aus · Akku über 50 %', 'Anleitung', '#')
       ],
       facts: [
         { k: 'Format', v: 'Last One Standing' },
