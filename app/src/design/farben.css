@@ -1,0 +1,66 @@
+/*
+  Farben als Bedeutungen
+  ----------------------
+  Der Code verwendet nur diese Namen, nie feste Farbwerte. Die Werte stammen aus design/AENDERUNGEN.md
+  und design/screens/LapsStil. Der Sonnenmodus setzt dieselben Namen auf helle, kontraststarke Werte
+  (design/screens/RaceControlSonne); die Screens selbst bleiben gleich.
+*/
+:root {
+  color-scheme: dark;
+
+  --grund: #0B0B0C;          /* Hintergrund der App */
+  --flaeche: #141416;        /* Karten und große Flächen */
+  --feld: #1C1C20;           /* Eingabefelder, Auswahl */
+  --feld-aktiv: #26262B;     /* gewählter Eintrag, gedrückt */
+  --linie: #222226;
+  --linie-stark: #26262B;
+
+  --text: #F4F2ED;
+  --text-weich: #C9C7CF;     /* Fließtext auf Flächen */
+  --text-leise: #8D8C93;     /* Beschriftungen */
+
+  --akzent: #FF5A2C;         /* die eine Hauptaktion pro Screen */
+  --auf-akzent: #160803;     /* Text auf Akzentfläche */
+  --erfolg: #7ED3A2;
+  --gold: #F1C54E;
+  --gefahr: #FF4D5E;
+  --auf-gefahr: #1A0306;
+
+  /* Kennfarbe je Wettkampfformat */
+  --format-pace-up: #FF5A2C;
+  --format-klassisch: #6EA8FE;
+  --format-last-one-standing: #F1C54E;
+
+  /* Eventfarbe: gilt nur für Startnummern, Urkunden, Einladung und Siegerehrung – Race Control bleibt in LAPS-Farben */
+  --event-farbe: var(--akzent);
+
+  --schatten: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-thema='sonne'] {
+  color-scheme: light;
+
+  --grund: #FFFFFF;
+  --flaeche: #F1F0EC;
+  --feld: #E6E4DE;
+  --feld-aktiv: #D6D3CB;
+  --linie: #BDBAB2;
+  --linie-stark: #8F8C84;
+
+  --text: #000000;
+  --text-weich: #2A2926;
+  --text-leise: #3B3A37;
+
+  --akzent: #C42D00;
+  --auf-akzent: #FFFFFF;
+  --erfolg: #0B6B34;
+  --gold: #A87400;
+  --gefahr: #B3122B;
+  --auf-gefahr: #FFFFFF;
+
+  --format-pace-up: #C42D00;
+  --format-klassisch: #1F5FBF;
+  --format-last-one-standing: #A87400;
+
+  --schatten: 0 12px 32px rgba(0, 0, 0, 0.18);
+}

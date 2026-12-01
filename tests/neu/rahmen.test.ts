@@ -1,0 +1,58 @@
+/*
+  Kleine Bausteine des App-Rahmens: Freischalt-Liste, Wege (Adressen der Ansichten), Dateinamen, QR-Inhalt.
+*/
+import { describe, it, expect, afterEach } from 'vitest';
+import { dateiName } from '../../app/src/app/datei';
+import { leseWeg, wegZu } from '../../app/src/app/weg';
+import { istFrei, setzeFreischaltung } from '../../app/src/freischaltung';
+import { leseScan, scanCodeFuer } from '../../app/src/rennlogik';
+import { de } from '../../app/src/texte/de';
+
+describe('Zentrale Freischalt-Liste', () => {
+  afterEach(() => setzeFreischaltung({}, false));
+
+  it('in der Beta ist alles frei – auch Funktionen, die niemand eingetragen hat', () => {
+    expect(istFrei('event-anlegen')).toBe(true);
+    expect(istFrei('irgendeine-spaetere-funktion')).toBe(true);
+  });
+
+  it('später genügt ein Eintrag an dieser einen Stelle, um eine Funktion an ein Paket zu binden', () => {
+    setzeFreischaltung({ 'qr-kamera': 'bezahlt' }, false);
+    expect(istFrei('qr-kamera')).toBe(false);
+    expect(istFrei('event-anlegen')).toBe(true);
+    setzeFreischaltung({ 'qr-kamera': 'bezahlt' }, true); // Paket gekauft
+    expect(istFrei('qr-kamera')).toBe(true);
+  });
+});
+
+describe('Wege zu den Ansichten', () => {
+  it('ohne Angabe: Meine Events; Event und Bausteine haben eigene Adressen', () => {
+    expect(leseWeg('')).toEqual({ seite: 'events' });
+    expect(leseWeg('#/')).toEqual({ seite: 'events' });
+    expect(leseWeg(wegZu.event('abc-123'))).toEqual({ seite: 'event', id: 'abc-123' });
+    expect(leseWeg(wegZu.bausteine)).toEqual({ seite: 'bausteine' });
+    expect(leseWeg('#/gibt-es-nicht')).toEqual({ seite: 'events' });
+  });
+});
+
+describe('Dateien und QR-Inhalt', () => {
+  it('Sicherungsdatei: Name ohne Sonderzeichen, mit Datum', () => {
+    expect(dateiName('laps-sicherung', 'Lauftreff-Abend „Süd“ & Kids!', new Date(2027, 0, 16))).toBe('laps-sicherung-lauftreff-abend-sud-kids-2027-01-16.json');
+    expect(dateiName('laps-sicherung', '!!!', new Date(2027, 0, 5))).toBe('laps-sicherung-event-2027-01-05.json');
+  });
+
+  it('QR-Inhalt einer Startnummer: LAPS + mindestens drei Ziffern, nur Buchstaben und Ziffern – und wieder lesbar', () => {
+    expect(scanCodeFuer('16')).toBe('LAPS016');
+    expect(scanCodeFuer('7')).toBe('LAPS007');
+    expect(scanCodeFuer('1204')).toBe('LAPS1204');
+    expect(scanCodeFuer('A7')).toBe(null);
+    expect(leseScan(scanCodeFuer('16'))).toEqual({ art: 'startnummer', nummer: 16 });
+  });
+});
+
+describe('Zentrale Texte', () => {
+  it('jedes Format hat Namen und Kurzregel; die Eigennamen stimmen', () => {
+    expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-up']);
+    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Klassisches Rennen', 'Last One Standing']);
+  });
+});

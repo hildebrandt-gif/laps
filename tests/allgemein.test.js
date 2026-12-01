@@ -4,7 +4,10 @@
   Das Verhalten beim Bedienen (Antippen, Scanner, Speichern, Backup laden) steht in bedienung.test.js.
 */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { openApp, t, ms, T0 } from './treiber/app21.js';
+import { t, ms, T0 } from './hilfen/zeit.js';
+import { fuerTreiber } from './treiber/alle.js';
+
+fuerTreiber(({ openApp, it21, itNeu, describe21, describeNeu }) => {
 
 let app;
 afterEach(() => app && app.close());
@@ -19,9 +22,9 @@ describe('Doppelerfassung (Runden-Modi: Pace Up, Last One Standing, Pace Race)',
       open({ mode, participants: ['Anna', 'Ben'] });
       app.start(R1);
       expect(app.finish('Anna', R1 + ms('9:40'))).toMatchObject({ ok: true, sec: 580 });
-      expect(app.finish('Anna', R1 + ms('9:45'))).toEqual({ ok: false, msg: 'Anna ist in dieser Runde bereits erfasst.' });
-      expect(app.state.race.rounds[0].finishes).toEqual({ PAP001: 580000 });
-      expect(app.state.race.rounds[0].order).toEqual(['PAP001']);
+      expect(app.finish('Anna', R1 + ms('9:45'))).toEqual({ ok: false, grund: 'schon-erfasst' });
+      expect(app.roundData(1).finishes).toEqual({ Anna: 580000 });
+      expect(app.roundData(1).order).toEqual(['Anna']);
     });
   }
 
@@ -43,14 +46,14 @@ describe('Rückgängig (Runden-Modi)', () => {
 
   it('„letzten Zieleinlauf zurücknehmen“ entfernt den zuletzt erfassten', () => {
     expect(app.undoLast()).toMatchObject({ ok: true, participant: { name: 'Ben' } });
-    expect(app.state.race.rounds[0].finishes).toEqual({ PAP001: 580000 });
+    expect(app.roundData(1).finishes).toEqual({ Anna: 580000 });
     expect(app.undoLast()).toMatchObject({ ok: true, participant: { name: 'Anna' } });
-    expect(app.undoLast()).toEqual({ ok: false, msg: 'Nichts rückgängig zu machen.' });
+    expect(app.undoLast()).toEqual({ ok: false, grund: 'nichts-zurueckzunehmen' });
   });
 
   it('ein bestimmter Zieleinlauf der aktuellen Runde lässt sich zurücknehmen, danach neu erfassen', () => {
     expect(app.undo('Anna')).toMatchObject({ ok: true, participant: { name: 'Anna' } });
-    expect(app.state.race.rounds[0].order).toEqual(['PAP002']);
+    expect(app.roundData(1).order).toEqual(['Ben']);
     expect(app.finish('Anna', R1 + ms('9:50'))).toMatchObject({ ok: true, sec: 590 });
   });
 
@@ -64,8 +67,8 @@ describe('Rückgängig (Runden-Modi)', () => {
   it('Zieleinläufe früherer Runden lassen sich so nicht zurücknehmen (nur per Korrektur)', () => {
     app.finish('Cem', R1 + ms('10:30'));
     app.start(R2);
-    expect(app.undo('Anna')).toEqual({ ok: false, msg: 'Dieser Zieleinlauf ist nicht in der aktuellen Runde.' });
-    expect(app.undoLast()).toEqual({ ok: false, msg: 'Nichts rückgängig zu machen.' });
+    expect(app.undo('Anna')).toEqual({ ok: false, grund: 'nicht-in-runde' });
+    expect(app.undoLast()).toEqual({ ok: false, grund: 'nichts-zurueckzunehmen' });
   });
 });
 
@@ -95,27 +98,39 @@ describe('Scan-Erkennung: Text des QR-Codes', () => {
     expect(app.parseScan('ppstart')).toEqual({ type: 'start' });
   });
 
+  it21('LAPS016 kennt App 2.1 noch nicht', () => {
+    expect(app.parseScan('LAPS016')).toBe(null);
+  });
+
+  itNeu('neu: LAPS + Startnummer, z. B. LAPS016 → Startnummer 16; die alten Codes werden weiter gelesen', () => {
+    expect(app.parseScan('LAPS016')).toEqual({ type: 'bib', bib: 16 });
+    expect(app.parseScan('laps7')).toEqual({ type: 'bib', bib: 7 });
+    expect(app.parseScan(' LAPS-0120 ')).toEqual({ type: 'bib', bib: 120 });
+    expect(app.parseScan('PP07')).toEqual({ type: 'bib', bib: 7 });
+    expect(app.parseScan('PPSTART')).toEqual({ type: 'start' });
+  });
+
   it('alles andere ist ein unbekannter Code', () => {
-    for (const raw of ['', '07', 'PP', 'PP12345', 'PAP03', 'XX07', 'PP7A', 'STOP', 'LAPS016', null, undefined]) {
+    for (const raw of ['', '07', 'PP', 'PP12345', 'PAP03', 'XX07', 'PP7A', 'STOP', 'LAPS', 'LAPS12345', 'LAPSSTART', null, undefined]) {
       expect(app.parseScan(raw), String(raw)).toBe(null);
     }
   });
 });
 
 describe('Teilnehmerliste', () => {
-  it('interne IDs sind fortlaufend (PAP001, PAP002 …), Startnummern werden fortlaufend vergeben', () => {
+  it21('interne IDs sind fortlaufend (PAP001, PAP002 …), Startnummern werden fortlaufend vergeben', () => {
     open({ participants: ['Anna', 'Ben', 'Cem'] });
     expect(app.state.participants).toEqual([
       { id: 'PAP001', name: 'Anna', bib: '1' }, { id: 'PAP002', name: 'Ben', bib: '2' }, { id: 'PAP003', name: 'Cem', bib: '3' }
     ]);
   });
 
-  it('die nächste freie Startnummer ist die höchste vergebene + 1', () => {
+  it21('die nächste freie Startnummer ist die höchste vergebene + 1', () => {
     open({ participants: [{ name: 'Anna', bib: 5 }, { name: 'Ben', bib: 12 }, { name: 'Cem', bib: 'A' }] });
     expect(app.fn.nextBib(app.state)).toBe('13');
   });
 
-  it('eingefügte Namensliste: eine Person pro Zeile, Nummerierung und Aufzählungszeichen werden entfernt', () => {
+  it21('eingefügte Namensliste: eine Person pro Zeile, Nummerierung und Aufzählungszeichen werden entfernt', () => {
     open({});
     expect(Array.from(app.fn.parseNameList('1. Anna Muster\n2) Ben Beispiel\n- Cem Test\n\n  Dana  \nEla Probe\tela@example.org\nFin;x'))).toEqual(
       ['Anna Muster', 'Ben Beispiel', 'Cem Test', 'Dana', 'Ela Probe', 'Fin']
@@ -130,7 +145,7 @@ describe('Teilnehmerliste', () => {
   });
 });
 
-describe('CSV-Export', () => {
+describe21('CSV-Export', () => {
   it('Pace Up: eine Zeile je Person in der Reihenfolge des Leaderboards, mit Strafen und Präzisionswertung', () => {
     open({ mode: 'pizza', laps: 3, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem'] });
     app.round(R1, { Anna: '9:40', Ben: '10:00', Cem: '10:30' });
@@ -220,7 +235,7 @@ describe('CSV-Export', () => {
   });
 });
 
-describe('Gespeicherte Daten prüfen (Backup, Gerätespeicher)', () => {
+describe21('Gespeicherte Daten prüfen (Backup, Gerätespeicher)', () => {
   beforeEach(() => open({ participants: ['Anna'] }));
   const valid = () => JSON.parse(app.backupText());
   const check = d => !!app.fn.isValidState(d);
@@ -254,4 +269,5 @@ describe('Gespeicherte Daten prüfen (Backup, Gerätespeicher)', () => {
     d.settings.mode = 'unbekannt';
     expect(app.fn.modeOf(d)).toBe('pizza');
   });
+});
 });

@@ -1,0 +1,366 @@
+/*
+  Datenmodell und lokaler Speicher der neuen App (docs/05)
+  Event und Lauf, Person und Teilnahme, Protokoll; Speichern nach jeder Eingabe; Neustart;
+  Sicherung mit vollständiger Prüfung; Schutz bei beschädigten Daten; Löschen und Anonymisieren.
+  Der Speicher läuft im Test in einer nachgebildeten Browser-Datenbank.
+*/
+import 'fake-indexeddb/auto';
+import { openDB } from 'idb';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { alsRennen, leseSicherung, oeffneSpeicher, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
+import type { Sicherung, Speicher } from '../../app/src/daten';
+import { status, wertung } from '../../app/src/rennlogik';
+import { T0, ms, t } from '../hilfen/zeit.js';
+
+let nr = 0;
+let name = '';
+let sp: Speicher;
+beforeEach(async () => { name = 'laps-test-' + ++nr; sp = await oeffneSpeicher(name); });
+afterEach(() => sp.schliessen());
+
+const daten = async (id: string) => { const g = await sp.laden(id); if (!g.ok) throw new Error(g.befunde.join()); return g.daten; };
+const problem = async (p: Promise<unknown>) => { try { await p; } catch (e) { return e instanceof SpeicherProblem ? e.grund : String(e); } return 'kein Fehler'; };
+
+/** Ein kleines Rennen mit drei erfundenen Personen, eine davon ein Kind. */
+async function rennen(format: 'klassisch' | 'pace-up' | 'last-one-standing' = 'klassisch') {
+  const { event } = await sp.eventAnlegen({ name: 'Testlauf', format }, T0 - 86400000);
+  const a = await sp.teilnehmerHinzufuegen(event.id, { vorname: 'Anna', nachname: 'Muster' });
+  const b = await sp.teilnehmerHinzufuegen(event.id, { vorname: 'Ben' });
+  const k = await sp.teilnehmerHinzufuegen(event.id, { vorname: 'Kim', kind: true });
+  return { id: event.id, a, b, k };
+}
+
+describe('Event und Lauf', () => {
+  it('ein neues Event bekommt genau einen Lauf; ohne Angabe ist es ein Klassisches Rennen mit einer Runde', async () => {
+    const d = await sp.eventAnlegen({ name: '  Lauftreff-Abend ' }, T0);
+    expect(d.event).toMatchObject({ name: 'Lauftreff-Abend', datum: '', ort: '', erstelltAm: T0 });
+    expect(d.lauf).toMatchObject({ eventId: d.event.id, regeln: { format: 'klassisch', runden: 1, scansperre: true, nachfrage: true, laufrichtung: false } });
+    expect(await daten(d.event.id)).toEqual(d);
+  });
+
+  it('mehrere Events liegen nebeneinander; „Meine Events“ zeigt die zuletzt geänderten zuerst, mit Stand', async () => {
+    const eins = await sp.eventAnlegen({ name: 'Eins' }, T0);
+    const zwei = await sp.eventAnlegen({ name: 'Zwei', format: 'pace-up' }, T0 + 1000);
+    await sp.teilnehmerHinzufuegen(eins.event.id, { vorname: 'Anna' }, T0 + 2000);
+    await sp.teilnehmerHinzufuegen(eins.event.id, { vorname: 'Kim', kind: true }, T0 + 3000);
+    expect((await sp.uebersicht()).map(u => [u.event.name, u.format, u.teilnehmer, u.kinder, u.stand])).toEqual([
+      ['Eins', 'klassisch', 2, 1, 'startbereit'],
+      ['Zwei', 'pace-up', 0, 0, 'in-vorbereitung']
+    ]);
+  });
+
+  it('der Stand folgt dem Rennen: startbereit → läuft → abgeschlossen', async () => {
+    const { id, a, b, k } = await rennen();
+    const stand = async () => (await sp.uebersicht())[0]!.stand;
+    expect(await stand()).toBe('startbereit');
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    expect(await stand()).toBe('laeuft');
+    for (const p of [a, b, k]) await sp.eingabe(id, { art: 'erfassung', teilnehmer: p.id, quelle: 'rennleitung', zeit: t('5:00') });
+    expect(await stand()).toBe('abgeschlossen');
+  });
+
+  it('ein Event braucht einen Namen', async () => {
+    expect(await problem(sp.eventAnlegen({ name: '   ' }))).toBe('name-fehlt');
+  });
+
+  it('Name, Datum und Ort lassen sich ändern; Regeln ebenfalls', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Alt' }, T0);
+    await sp.eventAendern(event.id, { name: 'Neu', datum: '2027-01-16', ort: 'Sportplatz' }, T0 + 5000);
+    await sp.regelnAendern(event.id, { runden: 4, rundenKm: 0.4 });
+    const d = await daten(event.id);
+    expect(d.event).toMatchObject({ name: 'Neu', datum: '2027-01-16', ort: 'Sportplatz' });
+    expect(d.lauf.regeln).toMatchObject({ format: 'klassisch', runden: 4, rundenKm: 0.4 });
+  });
+
+  it('das Format lässt sich nur bis zum Start wechseln', async () => {
+    const { id } = await rennen();
+    await sp.regelnAendern(id, { format: 'pace-up' });
+    expect((await daten(id)).lauf.regeln.format).toBe('pace-up');
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    expect(await problem(sp.regelnAendern(id, { format: 'klassisch' }))).toBe('schon-gestartet');
+    await sp.regelnAendern(id, { runden: 3 }); // andere Regeln bleiben änderbar
+  });
+
+  it('unsinnige Regeln werden nicht gespeichert', async () => {
+    const { id } = await rennen();
+    expect(await problem(sp.regelnAendern(id, { runden: 0 }))).toBe('ungueltig');
+    expect(await problem(sp.regelnAendern(id, { rundenKm: -1 }))).toBe('ungueltig');
+  });
+});
+
+describe('Person und Teilnahme', () => {
+  it('Teilnehmer werden direkt im Event angelegt; Startnummern fortlaufend, die Reihenfolge bleibt', async () => {
+    const { id } = await rennen();
+    const d = await daten(id);
+    expect(d.teilnahmen.map(x => [x.vorname, x.nachname, x.startnummer, x.kind, x.reihenfolge])).toEqual([
+      ['Anna', 'Muster', '1', false, 0], ['Ben', '', '2', false, 1], ['Kim', '', '3', true, 2]
+    ]);
+    expect(alsRennen(d).teilnehmer.map(p => [p.name, p.startnummer, p.kind])).toEqual([['Anna Muster', '1', false], ['Ben', '2', false], ['Kim', '3', true]]);
+  });
+
+  it('Person und Teilnahme sind getrennt: die Teilnahme trägt ihre eigene Kopie der wettkampfrelevanten Angaben', async () => {
+    const { id, a } = await rennen();
+    const d = await daten(id);
+    const person = d.personen.find(p => p.id === a.personId)!;
+    expect(person).toEqual({ id: a.personId, vorname: 'Anna', nachname: 'Muster' });
+    expect(Object.keys(d.teilnahmen[0]!).sort()).toEqual(['eventId', 'id', 'kind', 'laufId', 'nachname', 'personId', 'reihenfolge', 'startnummer', 'vorname']);
+  });
+
+  it('gespeichert werden nur Name, Startnummer und „Kind“ – keine Kontaktdaten, Geburtsdaten oder Notizen', async () => {
+    const { id } = await rennen();
+    const d = await daten(id);
+    expect(Object.keys(d.personen[0]!).sort()).toEqual(['id', 'nachname', 'vorname']);
+  });
+
+  it('eine eigene Startnummer wird übernommen; die nächste automatische ist die höchste + 1', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'E' });
+    await sp.teilnehmerHinzufuegen(event.id, { vorname: 'Anna', startnummer: '16' });
+    const ben = await sp.teilnehmerHinzufuegen(event.id, { vorname: 'Ben' });
+    expect(ben.startnummer).toBe('17');
+  });
+
+  it('ohne Vornamen wird niemand eingetragen', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'E' });
+    expect(await problem(sp.teilnehmerHinzufuegen(event.id, { vorname: ' ' }))).toBe('name-fehlt');
+  });
+
+  it('vor dem Start lässt sich eine Teilnahme entfernen (die Person wird mit gelöscht); nach dem Start nicht mehr', async () => {
+    const { id, b, k } = await rennen();
+    await sp.teilnehmerEntfernen(b.id);
+    const d = await daten(id);
+    expect(d.teilnahmen.map(x => x.vorname)).toEqual(['Anna', 'Kim']);
+    expect(d.personen.map(p => p.vorname).sort()).toEqual(['Anna', 'Kim']);
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    expect(await problem(sp.teilnehmerEntfernen(k.id))).toBe('schon-gestartet');
+  });
+
+  it('Anonymisieren: der Name verschwindet überall, Zeiten, Plätze und Startnummern bleiben', async () => {
+    const { id, a, b, k } = await rennen();
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('5:00') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: b.id, quelle: 'rennleitung', zeit: t('5:10') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: k.id, quelle: 'rennleitung', zeit: t('7:00') });
+    await sp.personAnonymisieren(a.personId);
+    const d = await daten(id);
+    expect(d.personen.find(p => p.id === a.personId)).toEqual({ id: a.personId, vorname: '', nachname: '', anonymisiert: true });
+    expect(JSON.stringify(d)).not.toContain('Anna');
+    expect(JSON.stringify(d)).not.toContain('Muster');
+    expect(wertung(alsRennen(d)).zeilen.map(z => [z.teilnehmer.name, z.teilnehmer.startnummer, z.platz, z.gesamt])).toEqual([['', '1', 1, 300], ['Ben', '2', 2, 310], ['Kim', '3', 3, 420]]);
+  });
+
+  it('Event löschen entfernt Lauf, Teilnahmen, Personen und Protokoll; andere Events bleiben', async () => {
+    const { id } = await rennen();
+    const anderes = await sp.eventAnlegen({ name: 'Bleibt' });
+    await sp.teilnehmerHinzufuegen(anderes.event.id, { vorname: 'Dana' });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eventLoeschen(id);
+    expect((await sp.uebersicht()).map(u => u.event.name)).toEqual(['Bleibt']);
+    const db = await openDB(name);
+    expect(await Promise.all(['events', 'laeufe', 'personen', 'teilnahmen', 'protokoll'].map(s => db.count(s)))).toEqual([1, 1, 1, 1, 0]);
+    db.close();
+  });
+});
+
+describe('Speichern nach jeder Eingabe und Neustart', () => {
+  it('jede Eingabe steht sofort als eigener Eintrag im Speicher, fortlaufend nummeriert, mit Zeitpunkt und Quelle', async () => {
+    const { id, a, b } = await rennen('pace-up');
+    await sp.regelnAendern(id, { rundenKm: 2.1 });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'scan', zeit: t('9:40') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: b.id, quelle: 'tippen', zeit: t('1:00') }); // offen (Nachfrage)
+    const p = (await daten(id)).protokoll;
+    expect(p.map(e => [e.nr, e.art, e.quelle, e.zeit, e.zustand])).toEqual([
+      [1, 'start', 'rennleitung', T0, undefined],
+      [2, 'erfassung', 'scan', t('9:40'), 'gueltig'],
+      [3, 'erfassung', 'tippen', t('1:00'), 'offen']
+    ]);
+    expect(new Set(p.map(e => e.id)).size).toBe(3);
+  });
+
+  it('gespeichert werden nur Rohdaten – Plätze, Strafen und Gesamtzeiten werden immer neu berechnet', async () => {
+    const { id, a } = await rennen();
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('5:00') });
+    const text = JSON.stringify((await daten(id)).protokoll);
+    for (const wort of ['platz', 'gesamt', 'strafe', 'wertung']) expect(text).not.toContain(wort);
+  });
+
+  it('App mitten im Rennen geschlossen und wieder geöffnet: der Stand ist da, die Zeit läuft ab dem ursprünglichen Start', async () => {
+    const { id, a, b, k } = await rennen();
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('5:00') });
+    sp.schliessen();
+    sp = await oeffneSpeicher(name); // neu geöffnet
+    expect(status(alsRennen(await daten(id)))).toMatchObject({ phase: 'laeuft', imZiel: [a.id] });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: b.id, quelle: 'rennleitung', zeit: t('5:30') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: k.id, quelle: 'rennleitung', zeit: t('7:00') });
+    expect(wertung(alsRennen(await daten(id))).zeilen.map(z => [z.teilnehmer.name, z.gesamt])).toEqual([['Anna Muster', 300], ['Ben', 330], ['Kim', 420]]);
+  });
+
+  it('Eingaben im selben Augenblick überholen sich nicht: alle werden gespeichert, in der Reihenfolge der Eingabe', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Zieleinlauf im Pulk' }, T0 - 1000);
+    const leute = await Promise.all(Array.from({ length: 12 }, (_, i) => sp.teilnehmerHinzufuegen(event.id, { vorname: 'Person ' + (i + 1) })));
+    expect(leute.map(p => p.startnummer)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1))); // keine doppelte Startnummer
+    await sp.eingabe(event.id, { art: 'start', zeit: T0 });
+    // zwölf Zieleinläufe gleichzeitig abgeschickt, ohne aufeinander zu warten
+    const ergebnisse = await Promise.all(leute.map((p, i) => sp.eingabe(event.id, { art: 'erfassung', teilnehmer: p.id, quelle: 'rennleitung', zeit: t('5:00') + i })));
+    expect(ergebnisse.every(e => e.ok)).toBe(true);
+    const d = await daten(event.id);
+    expect(d.protokoll.map(e => e.nr)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(d.protokoll.slice(1).map(e => 'teilnehmer' in e && e.teilnehmer)).toEqual(leute.map(p => p.id));
+    expect(status(alsRennen(d)).phase).toBe('beendet');
+  });
+
+  it('gleichzeitige Änderungen am Event überschreiben sich nicht', async () => {
+    const { event } = await sp.eventAnlegen({ name: 'Alt' });
+    await Promise.all([
+      sp.eventAendern(event.id, { name: 'Neu' }),
+      sp.eventAendern(event.id, { datum: '2027-01-16' }),
+      sp.eventAendern(event.id, { ort: 'Sportplatz' }),
+      sp.regelnAendern(event.id, { runden: 4 }),
+      sp.regelnAendern(event.id, { rundenKm: 0.4 })
+    ]);
+    const d = await daten(event.id);
+    expect(d.event).toMatchObject({ name: 'Neu', datum: '2027-01-16', ort: 'Sportplatz' });
+    expect(d.lauf.regeln).toMatchObject({ runden: 4, rundenKm: 0.4 });
+  });
+
+  it('eine abgelehnte Eingabe der Rennleitung wird nicht gespeichert; eine abgelehnte Erfassung schon', async () => {
+    const { id, a } = await rennen();
+    expect((await sp.eingabe(id, { art: 'ende', zeit: T0 })).ok).toBe(false);
+    expect((await daten(id)).protokoll).toHaveLength(0);
+    expect((await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'scan', zeit: T0 })).ok).toBe(false);
+    expect((await daten(id)).protokoll).toMatchObject([{ art: 'erfassung', zustand: 'abgelehnt', grund: 'nicht-gestartet', zeit: T0 }]);
+  });
+
+  it('App-Einstellungen des Geräts (z. B. Sonnenmodus) bleiben über den Neustart erhalten', async () => {
+    expect(await sp.einstellung('sonnenmodus', false)).toBe(false);
+    await sp.einstellungSetzen('sonnenmodus', true);
+    sp.schliessen();
+    sp = await oeffneSpeicher(name);
+    expect(await sp.einstellung('sonnenmodus', false)).toBe(true);
+  });
+});
+
+describe('Sicherung speichern und laden', () => {
+  async function gelaufen() {
+    const r = await rennen('pace-up');
+    await sp.regelnAendern(r.id, { runden: 2, rundenKm: 2.1 });
+    let start = T0;
+    for (const zeiten of [['9:40', '10:00', '14:00'], ['9:45', '9:50', '14:10']]) {
+      await sp.eingabe(r.id, { art: 'start', zeit: start });
+      for (const [i, p] of [r.a, r.b, r.k].entries()) await sp.eingabe(r.id, { art: 'erfassung', teilnehmer: p.id, quelle: 'scan', zeit: start + ms(zeiten[i]!) });
+      start += ms('20:00');
+    }
+    return r;
+  }
+
+  it('die Sicherung enthält das ganze Event; auf einem anderen Gerät geladen, sind die Ergebnisse identisch', async () => {
+    const { id } = await gelaufen();
+    const erwartet = wertung(alsRennen(await daten(id)));
+    const datei = JSON.stringify(await sp.sicherung(id, T0 + 9999));
+    expect(JSON.parse(datei)).toMatchObject({ art: 'laps-sicherung', version: 1, erstelltAm: T0 + 9999 });
+
+    const anderes = await oeffneSpeicher(name + '-zweites-geraet');
+    const gelesen = leseSicherung(datei);
+    expect(gelesen.ok).toBe(true);
+    const neueId = await anderes.sicherungLaden((gelesen as { sicherung: Sicherung }).sicherung);
+    const g = await anderes.laden(neueId);
+    expect(g.ok && wertung(alsRennen(g.daten))).toEqual(erwartet);
+    expect(g.ok && g.daten).toEqual(await daten(id));
+    anderes.schliessen();
+  });
+
+  it('gibt es das Event schon, wird es nur nach ausdrücklicher Bestätigung ersetzt', async () => {
+    const { id, a } = await gelaufen();
+    const s = await sp.sicherung(id);
+    await sp.eventAendern(id, { name: 'Inzwischen umbenannt' });
+    expect(await problem(sp.sicherungLaden(s))).toBe('existiert-schon');
+    expect((await daten(id)).event.name).toBe('Inzwischen umbenannt');
+    await sp.sicherungLaden(s, { ersetzen: true });
+    expect((await daten(id)).event.name).toBe('Testlauf');
+    expect((await daten(id)).teilnahmen.map(x => x.id)).toContain(a.id);
+  });
+
+  it('abgelehnt: keine Datei von LAPS, unlesbarer Text, neuere Version', async () => {
+    const { id } = await gelaufen();
+    const s = await sp.sicherung(id);
+    expect(leseSicherung('Das ist kein Backup')).toEqual({ ok: false, befunde: ['kein-objekt'] });
+    expect(pruefeSicherung({ schema: 1, settings: {}, participants: [], race: { rounds: [], dnf: {} } })).toEqual(['keine-laps-sicherung']); // Backup aus App 2.1
+    expect(pruefeSicherung({ ...s, version: 99 })).toEqual(['version-zu-neu']);
+    expect(pruefeSicherung({ ...s, version: 'eins' })).toEqual(['version-unbekannt']);
+    expect(pruefeSicherung(null)).toEqual(['kein-objekt']);
+  });
+
+  it('abgelehnt: fehlende oder falsche Angaben in Event, Regeln, Teilnehmern oder Protokoll', async () => {
+    const { id } = await gelaufen();
+    const s = await sp.sicherung(id);
+    const mit = (f: (k: any) => void) => { const k = JSON.parse(JSON.stringify(s)); f(k); return pruefeSicherung(k); };
+    expect(mit(k => { delete k.event.name; })).toEqual(['event']);
+    expect(mit(k => { k.event.datum = '16.01.2027'; })).toEqual(['event']);
+    expect(mit(k => { k.lauf.regeln.format = 'schach'; })).toEqual(['regeln']);
+    expect(mit(k => { k.lauf.regeln.runden = 2.5; })).toEqual(['regeln']);
+    expect(mit(k => { k.teilnahmen[0].kind = 'ja'; })).toEqual(['teilnahmen']);
+    expect(mit(k => { k.personen = {}; })).toEqual(['personen']);
+    expect(mit(k => { k.protokoll[0].zeit = 'gestern'; })).toEqual(['protokoll']);
+    expect(mit(k => { k.protokoll[1].art = 'zaubern'; })).toEqual(['protokoll']);
+    expect(mit(k => { k.protokoll[1].zustand = 'vielleicht'; })).toEqual(['protokoll']);
+  });
+
+  it('abgelehnt: Daten, die nicht zusammenpassen (Erfassung für Unbekannte, doppelte Kennungen, fremder Lauf)', async () => {
+    const { id } = await gelaufen();
+    const s = await sp.sicherung(id);
+    const mit = (f: (k: any) => void) => { const k = JSON.parse(JSON.stringify(s)); f(k); return pruefeSicherung(k); };
+    expect(mit(k => { k.protokoll[1].teilnehmer = 'gibt-es-nicht'; })).toEqual(['verweis']);
+    expect(mit(k => { k.teilnahmen[0].personId = 'gibt-es-nicht'; })).toEqual(['verweis']);
+    expect(mit(k => { k.teilnahmen[1].laufId = 'anderer-lauf'; })).toEqual(['verweis']);
+    expect(mit(k => { k.lauf.eventId = 'anderes-event'; })).toEqual(['verweis']);
+    expect(mit(k => { k.protokoll[2].id = k.protokoll[1].id; })).toEqual(['doppelte-kennung']);
+    expect(mit(k => { k.protokoll[2].nr = k.protokoll[1].nr; })).toEqual(['doppelte-kennung']);
+    expect(mit(k => { k.teilnahmen[1].id = k.teilnahmen[0].id; })).toContain('doppelte-kennung');
+  });
+
+  it('eine abgelehnte Sicherung verändert nichts auf dem Gerät', async () => {
+    const { id } = await gelaufen();
+    const s = await sp.sicherung(id);
+    const kaputt = { ...s, protokoll: [{ ...s.protokoll[0]!, zeit: null }] };
+    expect(await problem(sp.sicherungLaden(kaputt, { ersetzen: true }))).toBe('ungueltig');
+    expect((await daten(id)).protokoll).toHaveLength(8);
+  });
+});
+
+describe('Beschädigte Daten auf dem Gerät', () => {
+  it('ein beschädigtes Event wird gemeldet, bleibt unangetastet liegen und lässt sich als Rohdaten sichern', async () => {
+    const { id } = await rennen();
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    const db = await openDB(name);
+    const lauf = (await db.getAll('laeufe'))[0];
+    await db.put('laeufe', { ...lauf, regeln: { ...lauf.regeln, runden: 'viele' } }); // von außen beschädigt
+    db.close();
+
+    const g = await sp.laden(id);
+    expect(g).toMatchObject({ ok: false, befunde: ['regeln'] });
+    expect(!g.ok && (g.roh as any).protokoll).toHaveLength(1);               // die Rohdaten sind vollständig da
+    expect(await problem(sp.eingabe(id, { art: 'ende', zeit: T0 }))).toBe('ungueltig'); // nichts wird überschrieben
+    const danach = await openDB(name);
+    expect((await danach.getAll('laeufe'))[0].regeln.runden).toBe('viele');
+    expect(await danach.count('protokoll')).toBe(1);
+    danach.close();
+  });
+
+  it('die übrigen Events bleiben nutzbar; „Meine Events“ kennzeichnet das beschädigte', async () => {
+    const { id } = await rennen();
+    const gut = await sp.eventAnlegen({ name: 'In Ordnung' }, T0 + 5000);
+    const db = await openDB(name);
+    const t0 = (await db.getAll('teilnahmen'))[0];
+    await db.put('teilnahmen', { ...t0, kind: null });
+    db.close();
+    expect((await sp.uebersicht()).map(u => [u.event.name, u.stand]).sort()).toEqual([['In Ordnung', 'in-vorbereitung'], ['Testlauf', 'nicht-lesbar']]);
+    expect((await sp.laden(gut.event.id)).ok).toBe(true);
+    expect((await sp.laden(id)).ok).toBe(false);
+  });
+
+  it('ein unbekanntes Event wird als „nicht gefunden“ gemeldet', async () => {
+    expect(await problem(sp.laden('gibt-es-nicht'))).toBe('nicht-gefunden');
+  });
+});

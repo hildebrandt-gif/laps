@@ -1,0 +1,236 @@
+/*
+  Rennlogik – Grundbegriffe
+  -------------------------
+  Die Rennlogik kennt keine Oberfläche und keinen Speicher. Sie bekommt:
+    Regeln      Format und Einstellungen des Laufs
+    Teilnehmer  wer mitläuft (Name, Startnummer, Kind)
+    Protokoll   alle Eingaben als Rohdaten-Einträge: Zeitpunkt, Quelle, eindeutige Kennung
+  und berechnet daraus bei jedem Aufruf den Stand und die Wertung. Gespeichert wird nur das Protokoll.
+
+  Übernommen aus App 2.1 (dort getestet). Abweichungen nur, wo docs/05 sie verlangt.
+*/
+
+export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing';
+
+export interface Regeln {
+  format: FormatId;
+  /** Rundenzahl (Pace Up, Klassisches Rennen). */
+  runden: number;
+  /** Rundenlänge in Kilometern. */
+  rundenKm: number;
+  /** Last One Standing: Zeitlimit je Runde in Sekunden. */
+  limitSek: number;
+  /** Last One Standing: Verkürzung des Limits je Runde in Sekunden (0 = festes Limit). Wird in V1 nicht angeboten. */
+  limitSchritt: number;
+  /** Last One Standing: nächste Runde startet automatisch zum Zielschluss. */
+  autoStart: boolean;
+  /** Scansperre bei zu frühen Rundenerfassungen (docs/05, Entscheidung 7). */
+  scansperre: boolean;
+  /** Sicherheitsnachfrage bei manueller Erfassung (docs/05, Entscheidung 7). */
+  nachfrage: boolean;
+  /** Pace Up: Laufrichtung nach Startnummer anzeigen (docs/05, Entscheidung 8). */
+  laufrichtung: boolean;
+}
+
+export interface Teilnehmer {
+  id: string;
+  name: string;
+  startnummer: string;
+  kind: boolean;
+}
+
+export interface Kontext {
+  regeln: Regeln;
+  teilnehmer: Teilnehmer[];
+}
+
+/* ---------- Protokoll: die Rohdaten ---------- */
+
+/** Woher eine Eingabe kommt. */
+export type Quelle = 'tippen' | 'nummer' | 'scan' | 'rennleitung' | 'automatik';
+
+export type ErfassungsZustand = 'gueltig' | 'offen' | 'abgelehnt';
+
+export type Kommando =
+  /** Rennen bzw. nächste Runde starten. zeit = Startzeitpunkt. */
+  | { art: 'start'; zeit: number; quelle?: Quelle }
+  | { art: 'start-zurueck'; zeit: number; quelle?: Quelle }
+  /** Zieleinlauf bzw. Zieldurchfahrt. zeit = Moment der Erfassung. */
+  | { art: 'erfassung'; teilnehmer: string; zeit: number; quelle: Quelle }
+  /** Offene oder abgelehnte Erfassung nachträglich bestätigen oder verwerfen. */
+  | { art: 'entscheidung'; erfassung: string; ergebnis: 'bestaetigt' | 'verworfen'; zeit: number; quelle?: Quelle }
+  /** Zuletzt gezählte Erfassung zurücknehmen. */
+  | { art: 'letzte-zurueck'; zeit: number; quelle?: Quelle }
+  /** Letzte gezählte Erfassung einer bestimmten Person zurücknehmen. */
+  | { art: 'zurueck'; teilnehmer: string; zeit: number; quelle?: Quelle }
+  /** Korrektur: Rundenzeit setzen (Sekunden) oder löschen (null). runde ist 0 für die erste Runde. */
+  | { art: 'zeit'; teilnehmer: string; runde: number; sek: number | null; zeit: number; quelle?: Quelle }
+  /** Pace Up: „Fertig“ (an) / „Weiterlaufen“ (aus) / Versehen. Übrige Formate: aufgeben / zurücknehmen. */
+  | { art: 'raus'; teilnehmer: string; an: boolean; versehen?: boolean; zeit: number; quelle?: Quelle }
+  /** Last One Standing: Zielschluss der laufenden Runde. */
+  | { art: 'zielschluss'; zeit: number; quelle?: Quelle }
+  /** Rennen von Hand beenden. */
+  | { art: 'ende'; zeit: number; quelle?: Quelle };
+
+/** Ein gespeicherter Protokoll-Eintrag: das Kommando mit Kennung, Quelle und dem, was bei der Eingabe feststand. */
+export type Eintrag = Kommando & {
+  id: string;
+  quelle: Quelle;
+  /** Erfassung: Ergebnis der Prüfung im Moment der Erfassung. */
+  zustand?: ErfassungsZustand;
+  grund?: Grund;
+  /** Start bei Last One Standing: das Limit dieser Runde, wie es beim Start galt. */
+  limit?: number;
+};
+
+/* ---------- Zustand: aus dem Protokoll berechnet ---------- */
+
+export interface Runde {
+  start: number;
+  /** Last One Standing: Zeitlimit dieser Runde in Sekunden. */
+  limit?: number;
+  /** Last One Standing: Zielschluss erreicht. */
+  geschlossen?: boolean;
+  /** Rundenzeit je Teilnehmer in Millisekunden seit dem Rundenstart. */
+  zeiten: Record<string, number>;
+  /** Teilnehmer in der Reihenfolge der Erfassung. */
+  reihenfolge: string[];
+}
+
+export interface ErfassungsStand {
+  id: string;
+  teilnehmer: string;
+  zeit: number;
+  quelle: Quelle;
+  zustand: ErfassungsZustand | 'bestaetigt' | 'verworfen' | 'zurueckgenommen';
+  grund?: Grund;
+}
+
+export interface Zustand {
+  /** Runden-Formate (Pace Up, Last One Standing). */
+  runden: Runde[];
+  /**
+   * Pace Up: Runde, ab der die Person „Fertig“ ist. Last One Standing: Runde, ab der sie aufgegeben hat.
+   * Klassisches Rennen: Zahl der gelaufenen Runden beim Aufgeben.
+   */
+  raus: Record<string, number>;
+  /** Pace Up: ausgesetzte Runden nach einem Wiedereinstieg. */
+  pausen: Record<string, number[]>;
+  /** Klassisches Rennen: Startzeitpunkt. */
+  start: number | null;
+  /** Klassisches Rennen: Zwischenzeiten je Teilnehmer in Millisekunden seit dem Start. */
+  durchfahrten: Record<string, number[]>;
+  /** Klassisches Rennen: Teilnehmer in der Reihenfolge der gezählten Durchfahrten. */
+  folge: string[];
+  /** Rennen wurde von Hand beendet. */
+  beendet: boolean;
+  /** Alle Erfassungen mit ihrem aktuellen Zustand (für „offen“ und den Erfassungsverlauf). */
+  erfassungen: ErfassungsStand[];
+  /** Zeitpunkt der letzten angenommenen oder offenen Erfassung je Teilnehmer (Doppelscanschutz). */
+  letzte: Record<string, number>;
+}
+
+export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
+
+export interface Status {
+  phase: Phase;
+  /** Laufende bzw. zuletzt gelaufene Runde (0 = erste). */
+  runde?: number;
+  /** Runde, die als Nächstes startet. */
+  naechste?: number;
+  /** Wer in der laufenden bzw. letzten Runde mitläuft. */
+  aktive?: string[];
+  imZiel?: string[];
+  /** Runde vollständig. */
+  vollstaendig?: boolean;
+  /** Last One Standing: wer die Runde im Limit geschafft hat. */
+  uebrig?: string[];
+  limit?: number;
+  zielschlussUm?: number;
+  naechstesLimit?: number;
+  /** Last One Standing mit automatischem Start: geplanter Start der nächsten Runde. */
+  naechsterStartUm?: number | null;
+  /** Pace Up: langsamste gewertete Zeit der Runde je Gruppe (Sekunden). */
+  langsamste?: { erwachsene: number | null; kinder: number | null };
+}
+
+/* ---------- Wertung ---------- */
+
+export interface Abschnitt {
+  zustand: 'final' | 'vorlaeufig' | 'wartet' | 'pause' | 'gestoppt' | 'raus' | 'zu-spaet';
+  /** Rundenzeit in ganzen Sekunden. */
+  sek?: number;
+  /** Klassisches Rennen: Zwischenzeit seit dem Start. */
+  kumuliert?: number;
+  /** Pace Up: schneller als die eigene Vorrunde? */
+  vergleich?: 'schneller' | 'nicht-schneller' | null;
+  strafe?: number;
+  /** Pace Up: die Person lief in dieser Runde außer Wertung. */
+  ausserWertung?: boolean;
+  /** Last One Standing: im Limit geschafft. */
+  imLimit?: boolean;
+  puffer?: number;
+  limit?: number;
+}
+
+export interface Zeile {
+  teilnehmer: Teilnehmer;
+  platz: number | null;
+  status: 'gewertet' | 'ausser-wertung' | 'raus';
+  /** Gewertete (abgeschlossene) Runden. */
+  runden: number;
+  /** Gesamtzeit in Sekunden; null, wenn es keine gibt (außer Wertung). */
+  gesamt: number | null;
+  strafen: number;
+  rueckstand: number;
+  abschnitte: (Abschnitt | null)[];
+  /** Klassisches Rennen: alle Runden geschafft. */
+  imZiel?: boolean;
+  beste?: number | null;
+  /** Last One Standing: ausgeschieden in Runde … (0 = erste), wegen Zeitlimit oder Aufgabe. */
+  aus?: { runde: number; grund: 'zeit' | 'aufgabe' } | null;
+}
+
+export interface Wertung {
+  zeilen: Zeile[];
+  /** Zahl der vollständig gewerteten Runden. */
+  abgeschlossen: number;
+  /** Pace Up: Runden, in denen eine Zeit fehlt, obwohl schon eine spätere Runde läuft oder gelaufen ist. */
+  lueckenhaft?: number[];
+}
+
+/* ---------- Ergebnisse von Kommandos ---------- */
+
+export type Grund =
+  | 'laeuft-bereits' | 'beendet' | 'keine-teilnehmer' | 'keine-aktiven' | 'nicht-gestartet' | 'schon-erfassungen'
+  | 'unbekannt' | 'keine-runde' | 'aufgegeben' | 'ausgeschieden' | 'fertig' | 'schon-erfasst' | 'ungueltige-zeit'
+  | 'limit-ueberschritten' | 'nichts-zurueckzunehmen' | 'nicht-in-runde' | 'runde-nicht-gestartet' | 'nicht-mitgelaufen'
+  | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'nur-letzte-runde' | 'reihenfolge'
+  | 'falsches-format' | 'noch-nicht'
+  /* Schutz vor Fehlerfassungen */
+  | 'doppelt' | 'scansperre' | 'nachfrage' | 'offene-erfassungen' | 'schon-entschieden';
+
+export type Fehler = { ok: false; grund: Grund };
+export type Erfolg<T = unknown> = { ok: true } & T;
+export type Ergebnis<T = unknown> = Erfolg<T> | Fehler;
+
+export const fehler = (grund: Grund): Fehler => ({ ok: false, grund });
+
+/** Was ein Format können muss. Jedes Format ist ein eigener, austauschbarer Baustein. */
+export interface Format {
+  status(z: Zustand, k: Kontext): Status;
+  starten(z: Zustand, k: Kontext, zeit: number, limit?: number): Ergebnis<{ runde: number; limit?: number }>;
+  startZurueck(z: Zustand, k: Kontext): Ergebnis;
+  /** Erfassung zählen. nachtraeglich: eine früher gesperrte Erfassung wird mit ihrem ursprünglichen Zeitpunkt gezählt. */
+  zaehlen(z: Zustand, k: Kontext, id: string, zeit: number, nachtraeglich?: boolean): Ergebnis<{ runde: number; sek: number; gesamt?: number; imZiel?: boolean }>;
+  letzteZurueck(z: Zustand, k: Kontext): Ergebnis<{ teilnehmer: string }>;
+  zurueck(z: Zustand, k: Kontext, id: string): Ergebnis<{ teilnehmer: string }>;
+  zeitSetzen(z: Zustand, k: Kontext, id: string, runde: number, sek: number | null): Ergebnis;
+  raus(z: Zustand, k: Kontext, id: string, an: boolean, versehen?: boolean): Ergebnis<{ runde: number; versehen?: boolean }>;
+  kannRausZurueck(z: Zustand, k: Kontext, id: string): boolean;
+  zielschluss(z: Zustand, k: Kontext, zeit: number): Ergebnis<{ ausgeschieden: string[] }>;
+  beenden(z: Zustand, k: Kontext): Ergebnis;
+  wertung(z: Zustand, k: Kontext): Wertung;
+  /** Zeitpunkt, ab dem die laufende Runde dieser Person zählt (für Scansperre und Sicherheitsnachfrage); null = keine laufende Runde. */
+  bezug(z: Zustand, k: Kontext, id: string): number | null;
+}

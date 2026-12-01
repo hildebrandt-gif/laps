@@ -1,12 +1,151 @@
-// Alle nutzerseitigen Texte stehen hier, an einer Stelle (docs/05, Abschnitt 7).
-// Eigennamen wie „Pace Up“ bleiben in jeder Sprache gleich.
+/*
+  Alle nutzerseitigen Texte an einer Stelle (docs/05, Abschnitt 7).
+  Eigennamen wie „Pace Up“ bleiben in jeder Sprache gleich. Die englische Übersetzung kommt später
+  als zweite Datei mit denselben Schlüsseln.
+*/
+import type { FormatId } from '../rennlogik';
+
 export const de = {
   app: {
     name: 'LAPS',
     zusatz: 'BY THISDAY',
-    inArbeit: 'Die neue App entsteht gerade. Hier erscheint bald „Meine Events“.'
+    beta: 'BETA',
+    laedt: 'LAPS wird geladen …',
+    speicherFehler: {
+      titel: 'Der Speicher dieses Geräts lässt sich nicht öffnen',
+      text: 'LAPS speichert alles auf diesem Gerät. Im privaten Modus des Browsers ist das nicht möglich. Bitte LAPS in einem normalen Fenster oder vom Home-Bildschirm öffnen.'
+    },
+    zurueck: 'Meine Events',
+    sonnenmodus: { an: 'Sonnenmodus einschalten', aus: 'Sonnenmodus ausschalten', kurzAn: '☀ Sonne', kurzAus: '☾ Dunkel' },
+    update: { text: 'Eine neue Version von LAPS ist bereit.', knopf: 'Jetzt aktualisieren' },
+    offlineBereit: 'LAPS ist jetzt auch ohne Internet nutzbar.',
+    abbrechen: 'Abbrechen',
+    schliessen: 'Schließen'
+  },
+
+  formate: {
+    'pace-up': { name: 'Pace Up', regel: 'Jede Runde schneller als die davor – sonst gibt’s Strafe.' },
+    klassisch: { name: 'Klassisches Rennen', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
+    'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' }
+  } satisfies Record<FormatId, { name: string; regel: string }>,
+
+  events: {
+    titel: 'Meine Events',
+    marke: 'Alle Events',
+    neu: 'Neues Event',
+    leer: {
+      titel: 'Dein eigener Wettkampftag',
+      text: 'Lege dein erstes Event an. Alles bleibt auf diesem Gerät und wird nach jeder Eingabe gespeichert. Ein Konto ist nicht nötig.',
+      knopf: 'Erstes Event anlegen'
+    },
+    oeffnen: 'Öffnen',
+    sicherungLaden: 'Sicherung laden',
+    stand: {
+      'in-vorbereitung': 'In Vorbereitung',
+      startbereit: 'Startbereit',
+      laeuft: 'Läuft',
+      abgeschlossen: 'Abgeschlossen',
+      'nicht-lesbar': 'Nicht lesbar'
+    },
+    teilnehmer: (n: number) => (n === 1 ? '1 Teilnehmer' : `${n} Teilnehmer`),
+    kinder: (n: number) => (n === 1 ? 'davon 1 Kind' : `davon ${n} Kinder`),
+    ohneDatum: 'Datum offen',
+    bausteine: 'Design-Bausteine ansehen'
+  },
+
+  neuesEvent: {
+    titel: 'Neues Event',
+    name: 'Eventname',
+    namePlatzhalter: 'z. B. Lauftreff-Abend',
+    format: 'Welches Wettkampfformat?',
+    anlegen: 'Event anlegen',
+    nameFehlt: 'Bitte einen Namen für das Event eintragen.'
+  },
+
+  event: {
+    nichtGefunden: { titel: 'Dieses Event gibt es nicht mehr', text: 'Es wurde gelöscht oder liegt auf einem anderen Gerät.' },
+    nichtLesbar: {
+      titel: 'Dieses Event lässt sich nicht lesen',
+      text: 'Die gespeicherten Daten passen nicht zusammen. LAPS verändert sie nicht. Du kannst die Rohdaten als Datei sichern.',
+      knopf: 'Rohdaten sichern'
+    },
+    abschnitt: { event: 'Event', format: 'Wettkampfformat', teilnehmer: 'Teilnehmer', daten: 'Daten' },
+    name: 'Eventname',
+    datum: 'Datum',
+    ort: 'Ort',
+    ortPlatzhalter: 'z. B. Sportplatz',
+    formatGesperrt: 'Das Rennen hat begonnen. Das Format lässt sich nicht mehr wechseln.',
+    folgt: {
+      titel: 'So geht es weiter',
+      text: 'Strecke und Regeln, Rennleitung, Leaderboard und Siegerehrung kommen mit dem nächsten Arbeitspaket. Hier kannst du schon Events anlegen, Teilnehmer eintragen und die Sicherung ausprobieren.'
+    },
+    vorname: 'Vorname',
+    nachname: 'Nachname (optional)',
+    kind: 'Kind',
+    hinzufuegen: 'Hinzufügen',
+    entfernen: (name: string) => `${name} entfernen`,
+    keineTeilnehmer: 'Noch niemand eingetragen. Ein Vorname genügt.',
+    teilnehmerGesperrt: 'Das Rennen hat begonnen. Die Teilnehmerliste bleibt bestehen.',
+    hinzugefuegt: (name: string, nr: string) => `${name} hinzugefügt · Nr. ${nr}`,
+    vornameFehlt: 'Bitte einen Vornamen eintragen.',
+    sicherung: 'Sicherung speichern',
+    sicherungText: 'Speichert das ganze Event als Datei – als Sicherheitskopie oder zum Übertragen auf ein anderes Gerät.',
+    sicherungGespeichert: 'Sicherung gespeichert',
+    loeschen: 'Event löschen',
+    loeschenFrage: { titel: 'Event löschen?', text: (name: string) => `„${name}“ wird mit allen Teilnehmern und Zeiten von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.`, ja: 'Löschen' },
+    geloescht: (name: string) => `„${name}“ wurde gelöscht`,
+    gespeichert: 'Gespeichert'
+  },
+
+  sicherung: {
+    geladen: (name: string) => `Sicherung geladen: „${name}“`,
+    ersetzen: { titel: 'Event ersetzen?', text: (name: string) => `„${name}“ gibt es auf diesem Gerät schon. Die Sicherung ersetzt den jetzigen Stand dieses Events.`, ja: 'Ersetzen' },
+    fehler: {
+      'kein-objekt': 'Diese Datei lässt sich nicht lesen.',
+      'keine-laps-sicherung': 'Diese Datei ist keine Sicherung von LAPS.',
+      'version-zu-neu': 'Diese Sicherung stammt aus einer neueren Version von LAPS. Bitte LAPS aktualisieren.',
+      'version-unbekannt': 'Diese Datei ist keine gültige Sicherung von LAPS.',
+      sonst: 'Diese Sicherung ist beschädigt: Die Angaben passen nicht zusammen. Es wurde nichts geändert.'
+    }
+  },
+
+  bausteine: {
+    titel: 'LAPS Stil',
+    marke: 'Design-System',
+    text: 'Sportlich, ruhig, hochwertig. Wenige Flächen statt vieler Rahmen, große Zahlen in schmaler Schrift, eine Akzentfarbe für die Hauptaktion und eine eigene Farbe pro Format.',
+    farben: 'Farben',
+    formatfarben: 'Formatfarben',
+    schrift: 'Schrift',
+    schriftTitel: 'Dein Rennen steht!',
+    schriftText: 'Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt. Inter für Text, Beschriftungen und Knöpfe.',
+    knoepfe: 'Knöpfe',
+    weiter: 'Weiter',
+    zurueck: 'Zurück',
+    eingabe: 'Eingabe',
+    eventname: 'Eventname',
+    wertung: 'Wertung',
+    wertungWahl: ['Strecke', 'Runden', 'Zeit'],
+    runden: 'Runden',
+    weniger: 'weniger',
+    mehr: 'mehr',
+    navigation: 'Navigation',
+    reiter: ['Leaderboard', 'Race Control', 'Einstellungen'],
+    schritte: ['Format', 'Strecke & Regeln', 'Teilnehmer', 'Testlauf'],
+    schritteTitel: 'Schritte',
+    marken: 'Status',
+    hinweise: 'Hinweise',
+    meldungZeigen: 'Meldung zeigen',
+    fehlerZeigen: 'Fehler zeigen',
+    rueckfrageZeigen: 'Rückfrage zeigen',
+    beispielMeldung: 'Anna · Runde 1 · 09:40',
+    beispielFehler: 'Unbekannte Startnummer',
+    beispielFrage: { titel: 'Rennen beenden?', text: 'Noch 3 Läufer sind unterwegs.', ja: 'Rennen beenden' },
+    startnummer: 'Startnummer',
+    farbnamen: {
+      grund: 'Grund', flaeche: 'Fläche', feld: 'Feld', 'linie-stark': 'Linie stark',
+      text: 'Text', 'text-leise': 'Text leise', akzent: 'Akzent', erfolg: 'Erledigt', gold: 'Gold', gefahr: 'Gefahr'
+    }
   }
 } as const;
 
-export type Texte = typeof de;
-export const t: Texte = de;
+export const t = de;

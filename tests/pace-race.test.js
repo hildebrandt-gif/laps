@@ -5,7 +5,10 @@
   ausführlich festgehalten; hier steht, was beim Pace Race anders ist, plus ein vollständiges Rennen.
 */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { openApp, ms, T0 } from './treiber/app21.js';
+import { ms, T0 } from './hilfen/zeit.js';
+import { fuerTreiber } from './treiber/alle.js';
+
+fuerTreiber(({ openApp, it21, itNeu, describe21, describeNeu }) => {
 
 let app;
 afterEach(() => app && app.close());
@@ -39,7 +42,7 @@ describe('Pace Race · Zeitlimit wird jede Runde kürzer', () => {
     app.round(R1, { Anna: '10:00', Ben: '10:30', Cem: '11:00', Dana: '11:50' });
     expect(app.status()).toMatchObject({ phase: 'break', nextLimit: 690 });
     expect(app.start(R2)).toMatchObject({ ok: true, limit: 690 });
-    expect(app.state.race.rounds.map(r => r.limit)).toEqual([720, 690]);
+    expect([1, 2].map(n => app.roundData(n).limit)).toEqual([720, 690]);
     expect(app.status()).toMatchObject({ limit: 690, cutoffAt: R2 + 690000 });
   });
 
@@ -47,38 +50,38 @@ describe('Pace Race · Zeitlimit wird jede Runde kürzer', () => {
     app.round(R1, { Anna: '10:00', Ben: '10:30', Cem: '11:00', Dana: '11:50' });
     app.start(R2);
     expect(app.finish('Cem', R2 + ms('11:30'))).toMatchObject({ ok: true }); // genau im Limit
-    expect(app.finish('Dana', R2 + ms('11:50'))).toEqual({ ok: false, msg: 'Dana: Zeitlimit 11:30 überschritten – ausgeschieden.' });
+    expect(app.finish('Dana', R2 + ms('11:50'))).toEqual({ ok: false, grund: 'limit-ueberschritten' });
   });
 });
 
 describe('Pace Race · Ablauf', () => {
   beforeEach(() => paceRace());
 
-  it('voreingestellt startet die nächste Runde von Hand (bei Last One Standing automatisch)', () => {
+  it21('voreingestellt startet die nächste Runde von Hand (bei Last One Standing automatisch)', () => {
     expect(app.state.settings.autoStart).toBe(false);
     app.round(R1, { Anna: '10:00', Ben: '10:30', Cem: '11:00', Dana: '11:50' });
     expect(app.status().nextAt).toBeUndefined();
     expect(app.fn.canStart()).toEqual({ ok: true });
   });
 
-  it('beim Zielschluss scheidet automatisch aus, wer noch unterwegs ist; die nächste Runde startet nicht von selbst', async () => {
+  it21('beim Zielschluss scheidet automatisch aus, wer noch unterwegs ist; die nächste Runde startet nicht von selbst', async () => {
     app.round(R1, { Anna: '10:00', Ben: '10:30', Cem: '11:00' });
     await app.advance('11:59');
     expect(app.status().phase).toBe('running');
     await app.advance('0:01');
-    expect(app.state.race.rounds[0].closed).toBe(true);
+    expect(app.roundData(1).closed).toBe(true);
     expect(app.toast()).toEqual({ text: 'Zielschluss Runde 1: Dana ausgeschieden', error: true });
     await app.advance('5:00');
     expect(app.status()).toMatchObject({ phase: 'break', next: 2, nextLimit: 690 });
-    expect(app.state.race.rounds).toHaveLength(1);
+    expect(app.roundCount()).toBe(1);
   });
 
-  it('Scan nach dem Zielschluss wird nicht gewertet', async () => {
+  it21('Scan nach dem Zielschluss wird nicht gewertet', async () => {
     app.round(R1, { Anna: '10:00', Ben: '10:30', Cem: '11:00' });
     await app.advance('12:01');
     await app.scanKeys('PP04');
     expect(app.scanCard()).toEqual({ kind: 'info', title: '04 · Dana', text: 'Erkannt – aber gerade läuft keine Runde' });
-    expect(app.state.race.rounds[0].finishes.PAP004).toBeUndefined();
+    expect(app.roundData(1).finishes.Dana).toBeUndefined();
   });
 
   it('vollständiges Rennen: wer zuletzt übrig ist, gewinnt; Reihenfolge nach geschafften Runden', () => {
@@ -107,9 +110,10 @@ describe('Pace Race · Ablauf', () => {
     expect(app.standings().by.Anna.laps.map(l => [l.limit, l.buffer])).toEqual([[720, 120], [690, 90], [660, 60], [630, 30]]);
   });
 
-  it('der Modus lässt sich nach dem Start nicht mehr wechseln', () => {
+  it21('der Modus lässt sich nach dem Start nicht mehr wechseln', () => {
     app.start(R1);
-    expect(app.setMode('los')).toEqual({ ok: false, msg: 'Der Modus lässt sich erst nach „Event zurücksetzen“ ändern.' });
-    expect(app.setMode('gibtsnicht')).toEqual({ ok: false, msg: 'Unbekannter Modus.' });
+    expect(app.setMode('los')).toEqual({ ok: false, grund: 'schon-gestartet' });
+    expect(app.setMode('gibtsnicht')).toEqual({ ok: false, grund: 'unbekanntes-format' });
   });
+});
 });
