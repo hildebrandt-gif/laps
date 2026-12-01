@@ -1,6 +1,6 @@
 # LAPS | Entscheidungen zur technischen Grundlage
 
-Stand: 01.12.2026 (Namensfeld, Nachmeldung; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
+Stand: 01.12.2026 (Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -322,6 +322,14 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 **Teilnehmer nachmelden.** Das Fenster zeigt nur, was im Event eingeschaltet ist: standardmäßig „Name“ und die Startnummer; mit „Vorname und Nachname getrennt“ beide Namensfelder; mit „Wertungsgruppen“ zusätzlich Geschlecht, Kind und Wertungsgruppe. Teilnehmer, die vor dem Einschalten einer Option angelegt wurden, bleiben gültig. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus. Der zweite Knopf heißt „Hinzufügen & nächste Person“.
 
 **Nachmelden bei Last One Standing.** Nachmelden ist nur bis zum Start der ersten Runde möglich. Danach ist „Nachmelden“ bei diesem Format gesperrt, mit dem Hinweis „Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.“ Es gibt bei Last One Standing kein Mitlaufen „außer Wertung“ (der Status bleibt auf Pace Up beschränkt). Von Michi bestätigt am 01.12.2026.
+
+**Proberennen (ersetzt das Mini-Rennen).** Ein Proberennen ist ein normales Event mit dem Kennzeichen „Probe“ und sechs Beispiel-Teilnehmern; es nutzt dieselben Ansichten und dieselbe Rennlogik wie ein echtes Rennen, keine eigene Mini-Logik. Der Nutzer wählt nur das Format und startet. Scansperre und Sicherheitsnachfrage sind im Proberennen aus, der Doppelscanschutz bleibt. Proberennen sind in jeder Rennansicht eindeutig gekennzeichnet, lassen sich mit einem Tipp neu starten oder beenden (Beenden löscht die Daten), erscheinen nicht in „Alle Events“ und **verbrauchen nie ein Eventkontingent**, auch nicht in späteren Bezahlversionen. Beta.
+
+**Eventideen.** Sechs fertige LAPS-Vorlagen in Version 1 (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge). Technisch sind es Voreinstellungen im Code in derselben Form wie eigene Vorlagen (Format, Strecke, Regeln, Optionen, ohne Teilnehmer); nach dem Übernehmen ist alles änderbar. Keine Bibliothek, keine Online-Funktion.
+
+**Nummerneingabe.** Die Länge der Eingabe richtet sich nach der höchsten Startnummer des Events (bis vier Stellen). Gezählt wird nur, wer „im Rennen“ ist; bei „schon im Ziel“, „ausgeschieden“, „nicht angetreten“ oder unbekannter Nummer erscheint ein Hinweis und nichts wird gezählt. Eine getippte, noch nicht bestätigte Nummer hat keinen Zeitpunkt; „Eingabe löschen“ leert nur das Feld, das Fenster bleibt offen und schließt nur über das ✕. Nach einer erfolgreichen Erfassung bleibt es ebenfalls offen und das Feld wird geleert.
+
+**Status „Pausiert“.** Unverändert wie in Abschnitt 5: für Spendenlauf und Rennen mit fester Dauer vorgesehen, sofern er dort echten Nutzen hat; die Bedienung wird erst im passenden Arbeitspaket gestaltet. Jetzt keine zusätzlichen Screens.
 
 ## Weiteres Vorgehen
 

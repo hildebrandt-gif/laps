@@ -1,6 +1,6 @@
 # LAPS by THISDAY · Produktkonzept und Geschäftsmodell
 
-Stand: 30.11.2026 · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
+Stand: 01.12.2026 · Revision 2.5 (Proberennen statt Mini-Rennen, Eventideen, Namensfeld mit optional getrennten Namen, Nachmeldung; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md` und `design/AENDERUNGEN.md`) · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
@@ -48,6 +48,9 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | Verbesserung | Was sich ändert | Stufe |
 | --- | --- | --- |
 | Einrichtungs-Assistent | Format, Strecke & Regeln, Teilnehmer, Testlauf in Schritten; kurze Regel-Erklärung und Regelkarte zum Aushängen | Kostenlos |
+| Proberennen | Zum Ausprobieren ohne Vorbereitung: Format wählen, sofort starten, sechs Beispiel-Läufer antippen, Leaderboard und Einstellungen ansehen. Nutzt die echten Rennansichten, ist eindeutig als Probe gekennzeichnet, beliebig wiederholbar und verbraucht kein Eventkontingent. Ersetzt das Mini-Rennen | Kostenlos |
+| Eventideen | Sechs fertige Vorlagen von LAPS, je eine vorkonfigurierte Kombination aus Format, Strecke, Regeln und Optionen (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge), frei anpassbar. Wer noch keine eigenen Vorlagen hat, sieht in „Meine Events“ die Eventideen | V1 |
+| Namen der Teilnehmer | Standardmäßig ein Pflichtfeld „Name“. Über den Schalter „Vorname und Nachname getrennt“ in den Event-Einstellungen zwei Pflichtfelder für neue Einträge; vorhandene Teilnehmer bleiben gültig | V1 (Schalter) |
 | Check-in vor dem Start | Optional: jeder Teilnehmer wird vor dem Start einmal eingecheckt (antippen, Nummer oder QR). Wer fehlt, gilt als nicht angetreten und blockiert keine Runde | V1 |
 | Eigenes Branding | Eventname, Logo und Eventfarbe pro Event (Event-Einstellungen) auf Startnummern, Urkunden, Einladung und Siegerehrung statt fest „PACE & PIZZA“; Race Control bleibt in LAPS-Farben. Vereinsprofil für alle Events später | Pro |
 | Event-Archiv | Mehrere Events speichern, später öffnen; „Als Vorlage speichern“ (Format, Strecke, Optionen ohne Teilnehmer) und im Assistenten „Aus Vorlage starten“. Kein „Event duplizieren“ | Pro |
@@ -191,7 +194,7 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 | Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Events und Läufe | Ein Lauf pro Event; Datenstruktur Event/Lauf und Person/Teilnahme im Hintergrund | „+ Lauf“, mehrere Läufe pro Event, Serienwertung |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
-| Ablauf | Mini-Rennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
+| Ablauf | Proberennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
 | Druck | Urkunden, Startnummern A5, QR-Karten und Etiketten, mit Logo und Farbe des Events | Regelkarte, weitere Designs, Vereinsprofil (Logo und Farben für alle Events) |
 | Konto und Zahlung | E-Mail-Code, ein Bezahl-Paket, Konto mit Sicherung, Testcodes | Weitere Tarifvarianten nach Tests |
 | Online | Sicherung | Live-Link für Zuschauer, Serienwertung, Online-Anmeldung per Einladungslink |

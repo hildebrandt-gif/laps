@@ -107,22 +107,22 @@ class Component extends DCLogic {
       ['Andi', '05', [ok('07:58', '2:02'), ok('08:05', '1:55'), prov('08:10', '1:50')], 6, '48:12', '07:41', ['Herren']],
       ['Michi', '16', [ok('08:12', '1:48'), ok('08:20', '1:40'), prov('08:21', '1:39')], 6, '49:30', '07:55', ['Herren']],
       ['Stefan', '08', [ok('08:19', '1:41'), ok('08:31', '1:29'), prov('08:39', '1:21')], 6, '50:16', '08:02', ['Herren']],
-      ['Lena', '06', [ok('08:41', '1:19'), ok('08:52', '1:08'), prov('08:47', '1:13')], 6, '51:58', '08:30', ['Damen']],
+      ['Lena', '06', [ok('08:41', '1:19'), ok('08:52', '1:08'), prov('08:47', '1:13')], 6, '52:10', '08:30', ['Damen']],
       ['Kai', '02', [ok('09:02', '0:58'), ok('09:15', '0:45'), run()], 5, '44:50', '08:44', ['Herren']],
       ['Sebastian', '14', [ok('09:21', '0:39'), ok('09:40', '0:20'), run()], 5, '46:12', '08:58', ['Herren']],
       ['Clara', '01 · raus in Runde 5', [ok('09:48', '0:12'), out(''), none()], 4, '37:36', '09:12', ['Damen'], true],
-      ['Lars', '03 · raus in Runde 5', [ok('09:55', '0:05'), out('10:14'), none()], 4, '38:01', '09:20', ['Jugend', 'Kinder'], true],
+      ['Lars', '03 · raus in Runde 5', [ok('09:55', '0:05'), out('10:14'), none()], 4, '38:01', '09:20', ['Jugend', 'Kids'], true],
       ['Katja', '13 · raus in Runde 4', [out(''), none(), none()], 3, '28:44', '09:31', ['Damen'], true],
       ['Bernhard', '07 · aufgegeben in Runde 3', [none(), none(), none()], 2, '18:20', '09:02', ['Herren'], true]
     ];
     const shown = st.group === 'Gesamt' ? data : data.filter(d => d[6].includes(st.group));
     const row = (i, d) => {
       const [name, sub, cells, laps, total, best, , outRow] = d;
-      const rank = i + 1;
+      const rank = 1 + shown.filter(o => o[3] > laps).length; // nur die Rundenzahl zählt, gleiche Rundenzahl = gleicher Platz
       return { rank, name, sub, cells, laps, total, best: best ? 'beste ' + best : '',
         rankColor: !outRow && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: !outRow && rank <= 3 ? '#141416' : 'transparent', op: outRow ? 0.55 : 1 };
     };
-    const names = ['Gesamt', 'Kinder', 'Damen', 'Herren', 'Jugend'];
+    const names = ['Gesamt', 'Kids', 'Damen', 'Herren', 'Jugend'];
     return {
       group: st.group, menuOpen: st.menu, menuBorder: st.menu ? '#FF5A2C' : '#222226',
       toggleMenu: () => this.setState({ menu: !st.menu }),

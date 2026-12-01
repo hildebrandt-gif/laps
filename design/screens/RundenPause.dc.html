@@ -84,7 +84,7 @@ class Component extends DCLogic {
   renderVals() {
     return {
       next: [['05', 'Andi', '08:10'], ['16', 'Michi', '08:21'], ['08', 'Stefan', '08:39'], ['02', 'Kai', '08:45'], ['06', 'Lena', '08:47']].map(([bib, name, t]) => ({ bib, name, t })),
-      table: [['1', 'Andi', '6 Rd. · 49:03'], ['1', 'Michi', '6 Rd. · 49:20'], ['1', 'Stefan', '6 Rd. · 50:12'], ['1', 'Lena', '6 Rd. · 52:10'], ['1', 'Kai', '6 Rd. · 53:41'], ['6', 'Sebastian', '5 Rd. · aufgegeben'], ['7', 'Clara', '4 Rd. · raus in R5']]
+      table: [['1', 'Andi', '6 Rd. · 48:12'], ['1', 'Michi', '6 Rd. · 49:30'], ['1', 'Stefan', '6 Rd. · 50:16'], ['1', 'Lena', '6 Rd. · 52:10'], ['1', 'Kai', '6 Rd. · 53:35'], ['6', 'Sebastian', '5 Rd. · aufgegeben'], ['7', 'Clara', '4 Rd. · raus in R5']]
         .map(([p, name, s], i) => ({ p, name, s, op: i > 4 ? 0.55 : 1 }))
     };
   }

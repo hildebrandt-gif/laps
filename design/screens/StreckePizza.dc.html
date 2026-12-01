@@ -32,11 +32,11 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       </div>
       <section style="background: #141416; border-radius: 24px; padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px">
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">EVENT</span>
-        <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) 140px 92px minmax(0, 1fr); gap: 10px">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 10px">
           <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Eventname<input value="{{evName}}" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600; font-weight: 700"></label>
           <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Datum<input value="04.12.2026" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
-          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Start<input value="18:30" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
           <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Ort (für Urkunden)<input value="{{evPlace}}" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
+          <label style="display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: #8D8C93">Start<input value="18:30" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600"></label>
         </div>
         <div style="height: 1px; background: #222226; margin: 4px 0"></div>
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">STRECKE &amp; WERTUNG</span>
@@ -148,7 +148,7 @@ const kmTxt = k => num(k, Number.isInteger(k) ? 0 : (Math.round(k * 10) === k * 
 const eur = e => num(e, 2) + ' €';
 const pace = (min, k) => { const s = Math.round(min * 60 / k); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const F = {
-  dist: { label: 'Länge der Strecke', unit: 'km', step: 0.5, min: 0.5, fmt: kmTxt },
+  dist: { label: 'Länge der Strecke', unit: 'km', step: 0.5, min: 0.1, fmt: kmTxt },
   lap: { label: 'Länge einer Runde', unit: 'm', step: 50, min: 50, fmt: v => String(v) },
   count: { label: 'Anzahl Runden', unit: 'Runden', step: 1, min: 1, fmt: v => String(v) },
   dur: { label: 'Laufzeit', unit: 'min', step: 5, min: 5, fmt: v => String(v) },
@@ -168,7 +168,12 @@ class Component extends DCLogic {
     const seg = (label, key, opts, expl) => ({ isSeg: true, isGrid: false, isNote: false, label, cols: 'repeat(' + opts.length + ', minmax(0, 1fr))', expl: expl[s[key]] || '',
       opts: opts.map(([v, t]) => ({ t, on: s[key] === v ? 'true' : 'false', pick: set({ [key]: v }), bg: s[key] === v ? '#2A2A2F' : 'transparent', color: s[key] === v ? '#F4F2ED' : '#8D8C93' })) });
     const fld = (key, hint, label) => { const d = F[key]; const r = x => Math.round(x * 100) / 100;
-      return { isStepper: true, isText: false, label: label || d.label, unit: d.unit, value: d.fmt(s[key]), hint: hint || '', hasHint: !!hint,
+      if (key === 'dist') { // unter 1 km in Metern, damit auch 100 m bequem gehen
+        const v = s.dist, m = v < 1;
+        return { isStepper: true, isText: false, label: label || d.label, unit: m ? 'm' : 'km', value: m ? String(Math.round(v * 1000)) : kmTxt(v), hint: hint || 'Unter 1 km in Metern, z. B. 100 m für einen Sprint.',
+          dec: set({ dist: r(v <= 1 ? Math.max(d.min, v - 0.1) : v - 0.5) }), inc: set({ dist: r(v < 1 ? v + 0.1 : v + 0.5) }) };
+      }
+      return { isStepper: true, isText: false, label: label || d.label, unit: d.unit, value: d.fmt(s[key]), hint: hint || '',
         dec: set({ [key]: r(Math.max(d.min, s[key] - d.step)) }), inc: set({ [key]: r(s[key] + d.step) }) }; };
     const txt = (label, value, hint) => ({ isStepper: false, isText: true, label, value, hint, hasHint: !!hint, unit: '' });
     const grid = fields => ({ isSeg: false, isGrid: true, isNote: false, fields });
@@ -181,7 +186,7 @@ class Component extends DCLogic {
         strecke: 'Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.',
         runden: 'Alle laufen gleich viele Runden. Jede Zieldurchfahrt wird erfasst, die App zählt mit.',
         zeit: 'Gelaufen wird eine feste Zeit. Wer die meisten Runden schafft, gewinnt.' }));
-      if (s.wert === 'strecke') { rows.push(grid([fld('dist')])); big = kmTxt(s.dist) + ' km'; label = 'Strecke'; text = 'Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.'; }
+      if (s.wert === 'strecke') { rows.push(grid([fld('dist')])); big = dist(Math.round(s.dist * 1000)); label = 'Strecke'; text = 'Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.'; }
       else if (s.wert === 'runden') { rows.push(grid([fld('lap'), fld('count')])); big = dist(total); label = 'Gesamtstrecke'; text = s.count + ' Runden à ' + dist(s.lap) + '. Wer zuerst alle Runden schafft, gewinnt.'; }
       else { rows.push(grid([fld('lap'), fld('dur', 'danach zählt die letzte vollständige Runde')])); big = s.dur + ' min'; label = 'Laufzeit'; text = 'Runden à ' + dist(s.lap) + '. Die meisten Runden gewinnen; bei Gleichstand, wer früher dort war.'; }
     }
@@ -189,7 +194,7 @@ class Component extends DCLogic {
       rows.push(grid([fld('lap'), fld('count', 'Runde 1 ist die Ausgangsrunde ohne Strafe')]));
       rows.push(note('Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.'));
       big = dist(total); label = 'Gesamtstrecke';
-      text = s.count + ' Runden à ' + dist(s.lap) + '. Jede Runde muss schneller sein als die eigene davor – sonst Strafe: langsamste Zeit der Runde minus eigene Zeit. Die kleinste Gesamtzeit gewinnt.';
+      text = s.count + ' Runden à ' + dist(s.lap) + '. Jede Runde muss schneller sein als die eigene davor – sonst Strafe: langsamste Zeit der Runde minus eigene Zeit, für Kinder und Erwachsene getrennt. Die kleinste Gesamtzeit gewinnt.';
     }
     if (CFG.id === 'los') {
       rows.push(grid([fld('lap'), fld('gap', 'alle ' + s.gap + ' Minuten startet eine neue Runde')]));
@@ -203,7 +208,7 @@ class Component extends DCLogic {
       rows.push(grid(s.course === 'strecke' ? [fld('dist')] : [fld('lap'), fld('count')]));
       rows.push(seg('Welche Zielzeit?', 'target', [['eigen', 'Jeder schätzt selbst'], ['gleich', 'Gleich für alle']], { eigen: 'Die Schätzungen trägst du im nächsten Schritt bei den Teilnehmern ein.', gleich: '„Punktlandung“ – gut für Schulklassen.' }));
       if (s.target === 'gleich') rows.push(grid([fld('tt')]));
-      big = s.course === 'strecke' ? kmTxt(s.dist) + ' km' : dist(total); label = 'Strecke';
+      big = s.course === 'strecke' ? dist(Math.round(s.dist * 1000)) : dist(total); label = 'Strecke';
       text = s.target === 'eigen' ? 'Jeder schätzt vorher seine Zeit und läuft ohne Uhr. Wer am nächsten an seiner Schätzung liegt, gewinnt – egal wie schnell.' : 'Alle versuchen, ohne Uhr genau ' + s.tt + ':00 zu treffen. Wer am nächsten dran ist, gewinnt.';
     }
     if (CFG.id === 'spende') {

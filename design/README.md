@@ -1,6 +1,6 @@
 # Design-Dateien des Prototyps
 
-Stand: 30.11.2026 · Kopie aus dem Design-Prototyp. **`design/AENDERUNGEN.md` geht diesen Screens vor.**
+Stand: 01.12.2026 · Kopie aus dem Design-Prototyp. Die Beta-Screens wurden am 01.12. gerendert und auf Überlappungen, abgeschnittene Texte und Abstände geprüft. Leisten mit der Aufschrift „Nur im Entwurf“ schalten Zustände zum Ansehen um und gehören nicht zur App. **`design/AENDERUNGEN.md` geht diesen Screens vor.**
 
 - Jede Datei ist ein Screen als HTML mit Inline-Styles (genaue Farben, Größen, Abstände, Texte). Die Tags `<x-dc>`, `<sc-for>`, `<sc-if>` und `{{…}}` sind Platzhalter des Prototyp-Werkzeugs; die Beispieldaten und die Klick-Logik stehen im `<script type="text/x-dc">` am Ende jeder Datei. Die Dateien dienen als Vorlage zum Nachbauen, nicht als Code zum Übernehmen.
 - Größe: iPad 1180 × 820, iPhone 390 × 844.
@@ -16,7 +16,7 @@ Stand: 30.11.2026 · Kopie aus dem Design-Prototyp. **`design/AENDERUNGEN.md` ge
 | V1 ★ iPad · Korrekturmodus | `screens/Korrektur.dc.html` |
 | V1 ★ iPad · Leaderboard live mit Wertungsgruppen | `screens/Leaderboard.dc.html` |
 | V1 ★ iPad · Meine Events | `screens/Main.dc.html` |
-| V1 ★ iPad · Mini-Rennen zum Ausprobieren (echt interaktiv) | `screens/MiniRennen.dc.html` |
+| V1 ★ iPad · Proberennen (Format wählen, echte Rennansichten; Dateiname noch `MiniRennen`) | `screens/MiniRennen.dc.html` |
 | V1 ★ iPad · Neues Event – 1 Wettkampfformat | `screens/Assistent.dc.html` |
 | V1 ★ iPad · Neues Event – 2 Strecke & Regeln: Last One Standing | `screens/AssistentStrecke.dc.html` |
 | V1 ★ iPad · Neues Event – 3 Teilnehmer mit Wertungsgruppen | `screens/AssistentTeilnehmer.dc.html` |
@@ -35,7 +35,7 @@ Stand: 30.11.2026 · Kopie aus dem Design-Prototyp. **`design/AENDERUNGEN.md` ge
 | V1 ★ iPad · Urkunden & Druck | `screens/Druck.dc.html` |
 | V1 ★ iPad · Vereins-Paket bezahlen | `screens/Kauf.dc.html` |
 | V1 · iPad · Anmelden per E-Mail-Code | `screens/AppAnmelden.dc.html` |
-| V1 · iPad · App-Einstellungen & Lizenz (Zahnrad) | `screens/Einstellungen.dc.html` |
+| V1 ★ iPad · App-Einstellungen (Zahnrad) | `screens/Einstellungen.dc.html` |
 | V1 · iPad · Code eingeben | `screens/AnmeldeCode.dc.html` |
 | V1 · iPad · Freigeschaltet | `screens/KaufErfolg.dc.html` |
 | V1 · iPad · Klassisches Rennen live | `screens/LiveNormal.dc.html` |

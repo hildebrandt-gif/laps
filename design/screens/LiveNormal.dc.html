@@ -25,28 +25,34 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <a href="RaceControl.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Race Control</a>
       <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
     </nav>
-    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid rgba(110,168,254,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #6EA8FE"></span>Rennzeit <b style="font-weight: 800">41:47</b></span>
+    <span style="justify-self: end; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid rgba(110,168,254,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #6EA8FE"></span>Rennzeit <b style="font-weight: 800">{{clock}}</b></span>
   </header>
 
   <div style="height: 54px; flex: none; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between">
-    <span style="font-size: 16px; color: #8D8C93">Klassisches Rennen · 5 Runden à 2,19 km · <b style="color: #F4F2ED">Plätze ändern sich bei jedem Zieleinlauf</b></span>
-    <span style="font-size: 14px; color: #8D8C93">2 von 10 im Ziel</span>
+    <span style="font-size: 16px; color: #8D8C93; white-space: nowrap">{{info}} · <b style="color: #F4F2ED">{{infoBold}}</b></span>
+    <span style="display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 14px; border-radius: 999px; border: 1px dashed #34343A; white-space: nowrap">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NUR IM ENTWURF · WERTUNGSART</span>
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+        <button aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: #F4F2ED; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{m.t}}</button>
+      </sc-for>
+    </span>
   </div>
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px 14px; display: flex; flex-direction: column; gap: 12px">
     <section style="flex: 1; min-height: 0; border-radius: 24px; background: #141416; overflow: hidden">
-      <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) repeat(5, 92px) 80px 110px; column-gap: 8px; padding: 11px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93; border-bottom: 1px solid #222226">
-        <span>PL.</span><span>NAME</span><span>R1</span><span>R2</span><span>R3</span><span>R4</span><span>R5</span><span style="text-align: right">RUNDEN</span><span style="text-align: right">GESAMT</span>
+      <div style="display: grid; grid-template-columns: {{cols}}; column-gap: 8px; padding: 11px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93; border-bottom: 1px solid #222226">
+        <span>PL.</span><span>NAME</span>
+        <sc-for list="{{heads}}" as="h" hint-placeholder-count="3">
+          <span style="text-align: {{h.a}}">{{h.t}}</span>
+        </sc-for>
       </div>
       <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
-        <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) repeat(5, 92px) 80px 110px; column-gap: 8px; align-items: center; height: 47px; padding: 0 16px; border-bottom: 1px solid #222226; background: {{r.bg}}">
-          <span style="display: flex; align-items: center; gap: 4px"><b style="font-size: 18px; font-weight: 900; color: {{r.posColor}}">{{r.pos}}</b><span style="font-size: 11px; font-weight: 800; color: {{r.mvColor}}">{{r.mv}}</span></span>
+        <div style="display: grid; grid-template-columns: {{cols}}; column-gap: 8px; align-items: center; height: 47px; padding: 0 16px; border-bottom: 1px solid #222226; background: {{r.bg}}">
+          <b style="font-size: 18px; font-weight: 900; color: {{r.posColor}}">{{r.pos}}</b>
           <span style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 17px">{{r.name}}</b><span style="font-size: 12px; color: #8D8C93">{{r.bib}}</span></span>
-          <sc-for list="{{r.laps}}" as="l" hint-placeholder-count="5">
-            <span style="font-size: 15px; font-weight: {{l.w}}; color: {{l.c}}">{{l.t}}</span>
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+            <span style="text-align: {{c.a}}; font-size: {{c.s}}; font-weight: {{c.w}}; color: {{c.c}}">{{c.t}}</span>
           </sc-for>
-          <span style="text-align: right; font-size: 15px; font-weight: 700; color: {{r.cntColor}}">{{r.cnt}}</span>
-          <b style="text-align: right; font-size: 17px; font-weight: 800">{{r.total}}</b>
         </div>
       </sc-for>
     </section>
@@ -64,26 +70,45 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
+    const mode = (this.state || {}).mode || 'runden';
     const sec = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
     const fmt = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
-    const data = [
-      ['Andi', '05', ['8:02', '8:05', '7:58', '8:01', '7:49'], 0], ['Michi', '16', ['8:20', '8:12', '8:15', '8:09', '8:01'], 0],
-      ['Stefan', '08', ['8:31', '8:28', '8:40', '8:33'], 1], ['Lena', '06', ['8:45', '8:51', '8:42', '8:49'], -1],
-      ['Kai', '02', ['9:02', '8:58', '9:10', '9:05'], 0], ['Sebastian', '14', ['9:20', '9:15', '9:31', '9:28'], 0],
-      ['Clara', '01', ['9:44', '9:52', '9:48', '9:50'], 1], ['Katja', '13', ['9:41', '10:02', '9:58', '9:55'], -1],
-      ['Lars', '03', ['10:10', '10:05', '10:20'], 0], ['Bernhard', '07', ['10:30', '10:41', '10:38'], 0]
-    ];
-    const rows = data.map(([name, bib, laps, mv], i) => {
-      const total = laps.reduce((a, t) => a + sec(t), 0), done = laps.length === 5;
-      const cells = [0, 1, 2, 3, 4].map(k => k < laps.length ? { t: laps[k], c: '#E4E2DD', w: 600 } : k === laps.length ? { t: 'unterwegs', c: '#6EA8FE', w: 700 } : { t: '', c: '#8D8C93', w: 500 });
-      return { name, bib, laps: cells, pos: i + 1, total: fmt(total), cnt: done ? '✓ Ziel' : laps.length + '/5', cntColor: done ? '#7ED3A2' : '#C9C7CF',
-        mv: mv > 0 ? '▲' : mv < 0 ? '▼' : '', mvColor: mv > 0 ? '#7ED3A2' : '#FF7B87',
-        posColor: i === 0 ? '#F1C54E' : i < 3 ? '#E4E2DD' : '#8D8C93', bg: i === 0 ? 'rgba(241,197,78,0.07)' : 'transparent' };
-    });
-    return {
-      rows,
-      bar: [['08', 'Stefan'], ['06', 'Lena'], ['02', 'Kai'], ['14', 'Seb.'], ['01', 'Clara'], ['13', 'Katja']].map(([bib, name]) => ({ bib, name }))
-    };
+    const cell = (t, o) => Object.assign({ t, a: 'left', s: '15px', w: 600, c: '#E4E2DD' }, o || {});
+    const big = (t, c) => cell(t, { a: 'right', s: '17px', w: 800, c: c || '#F4F2ED' });
+    // Platz: 1 + Anzahl der Besseren; gleiche Leistung = gleicher Platz. "~" = vorläufig, "–" = noch ohne Platz.
+    const place = (list, better, final) => list.map(r => { const n = 1 + list.filter(o => better(o, r)).length; const fin = final(r);
+      return Object.assign(r, { pos: r.noPlace ? '–' : (fin ? '' : '~') + n, posColor: r.noPlace ? '#55545B' : !fin ? '#8D8C93' : n === 1 ? '#F1C54E' : n <= 3 ? '#E4E2DD' : '#8D8C93', bg: fin && n === 1 ? 'rgba(241,197,78,0.07)' : 'transparent' }); });
+    let cols, heads, rows, info, infoBold, clock, bar;
+    if (mode === 'strecke') {
+      // eine Strecke, ein Zieleinlauf: keine Rundenspalten
+      const data = [['Andi', '05', '21:48'], ['Michi', '16', '22:31'], ['Stefan', '08', '23:05'], ['Lena', '06', '23:05'], ['Kai', '02', '24:12'], ['Sebastian', '14', '24:40'], ['Clara', '01', null], ['Katja', '13', null], ['Lars', '03', null], ['Bernhard', '07', null]];
+      cols = '60px minmax(0, 1fr) 200px'; heads = [{ t: 'ZIELZEIT', a: 'right' }];
+      rows = place(data.map(([name, bib, t]) => ({ name, bib, t, noPlace: !t, cells: [t ? big(t) : big('unterwegs', '#6EA8FE')] })), (o, r) => o.t ? sec(o.t) < sec(r.t || '99:59') : false, r => !!r.t);
+      info = 'Klassisches Rennen · 5 km'; infoBold = '6 von 10 im Ziel'; clock = '25:10';
+      bar = [['01', 'Clara'], ['13', 'Katja'], ['03', 'Lars'], ['07', 'Bernhard']];
+    } else if (mode === 'zeit') {
+      // feste Zeit: meiste Runden, bei Gleichstand der frühere Abschluss der letzten gültigen Runde
+      const data = [['Andi', '05', 26, '41:12'], ['Michi', '16', 26, '41:40'], ['Stefan', '08', 25, '41:05'], ['Lena', '06', 25, '41:31'], ['Kai', '02', 24, '40:58'], ['Sebastian', '14', 23, '41:20'], ['Clara', '01', 23, '41:44'], ['Katja', '13', 22, '40:10'], ['Lars', '03', 21, '41:02'], ['Bernhard', '07', 20, '40:45']];
+      cols = '60px minmax(0, 1fr) 110px 130px 220px'; heads = [{ t: 'RUNDEN', a: 'right' }, { t: 'DISTANZ', a: 'right' }, { t: 'LETZTE GÜLTIGE RUNDE BEI', a: 'right' }];
+      rows = place(data.map(([name, bib, n, last]) => ({ name, bib, n, last, cells: [big(String(n)), cell((n * 0.4).toFixed(1).replace('.', ',') + ' km', { a: 'right' }), cell(last, { a: 'right' })] })),
+        (o, r) => o.n > r.n || (o.n === r.n ? sec(o.last) < sec(r.last) : false), () => false);
+      info = 'Klassisches Rennen · 45 Minuten'; infoBold = 'Plätze mit ~ sind vorläufig'; clock = '41:47';
+      bar = data.slice(0, 6).map(d => [d[1], d[0] === 'Sebastian' ? 'Seb.' : d[0]]);
+    } else {
+      // feste Rundenzahl
+      const data = [['Andi', '05', ['8:02', '8:05', '7:58', '8:01', '7:49']], ['Michi', '16', ['8:20', '8:12', '8:15', '8:09', '8:01']], ['Stefan', '08', ['8:31', '8:28', '8:40', '8:33']], ['Lena', '06', ['8:45', '8:51', '8:42', '8:49']],
+        ['Kai', '02', ['9:02', '8:58', '9:10', '9:05']], ['Sebastian', '14', ['9:20', '9:15', '9:31', '9:28']], ['Clara', '01', ['9:44', '9:52', '9:48', '9:50']], ['Katja', '13', ['9:41', '10:02', '9:58', '9:55']],
+        ['Lars', '03', ['10:10', '10:05', '10:20']], ['Bernhard', '07', ['10:30', '10:41', '10:38']]];
+      cols = '60px minmax(0, 1fr) repeat(5, 92px) 80px 110px'; heads = ['R1', 'R2', 'R3', 'R4', 'R5'].map(t => ({ t, a: 'left' })).concat([{ t: 'RUNDEN', a: 'right' }, { t: 'GESAMT', a: 'right' }]);
+      rows = place(data.map(([name, bib, laps]) => { const total = laps.reduce((x, t) => x + sec(t), 0), done = laps.length === 5;
+        const lapCells = [0, 1, 2, 3, 4].map(k => k < laps.length ? cell(laps[k]) : k === laps.length ? cell('unterwegs', { c: '#6EA8FE', w: 700 }) : cell(''));
+        return { name, bib, n: laps.length, total, done, cells: lapCells.concat([cell(done ? '✓ Ziel' : laps.length + '/5', { a: 'right', w: 700, c: done ? '#7ED3A2' : '#C9C7CF' }), big(fmt(total))]) }; }),
+        (o, r) => o.n > r.n || (o.n === r.n ? o.total < r.total : false), r => r.done);
+      info = 'Klassisches Rennen · 5 × 2,19 km'; infoBold = 'Plätze mit ~ sind vorläufig'; clock = '41:47';
+      bar = [['08', 'Stefan'], ['06', 'Lena'], ['02', 'Kai'], ['14', 'Seb.'], ['01', 'Clara'], ['13', 'Katja']];
+    }
+    return { cols, heads, rows, info, infoBold, clock, bar: bar.map(([bib, name]) => ({ bib, name })),
+      modes: [['strecke', 'Strecke'], ['runden', 'Feste Rundenzahl'], ['zeit', 'Feste Zeit']].map(([k, t]) => ({ t, on: k === mode ? 'true' : 'false', border: k === mode ? '#FF5A2C' : '#34343A', bg: k === mode ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ mode: k }) })) };
   }
 }
 </script>

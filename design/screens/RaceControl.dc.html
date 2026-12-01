@@ -40,7 +40,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
           <div style="font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; font-family: 'Barlow Condensed', Inter, sans-serif">08:48</div>
           <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 6px">
             <span style="font-size: 17px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 22px">4</b> von 6 im Ziel</span>
-            <a href="RundenPause.dc.html" style="font-size: 15px; color: #8D8C93; text-decoration: none">6 von 20 noch im Rennen ›</a>
+            <a href="RundenPause.dc.html" style="font-size: 15px; color: #8D8C93; text-decoration: none">6 von 14 noch im Rennen ›</a>
           </div>
         </div>
         <div style="margin-top: 10px; height: 8px; border-radius: 999px; background: #1C1C20; overflow: hidden"><div style="width: 88%; height: 100%; background: #FF5A2C"></div></div>
@@ -77,10 +77,12 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     <div style="flex: 1; min-height: 0; overflow-y: auto; border-radius: 16px; -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent)">
       <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-bottom: 24px">
         <sc-for list="{{runners}}" as="p" hint-placeholder-count="20">
-          <button style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; height: 80px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; text-align: left; font: inherit; color: #F4F2ED; cursor: pointer; background: {{p.bg}}; border: 1px solid {{p.border}}; box-shadow: {{p.ring}}; opacity: {{p.op}}">
-            <span style="font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em; color: #8D8C93">{{p.bib}}</span>
-            <span style="font-size: 21px; font-weight: 800; line-height: 1.1; color: {{p.nameColor}}">{{p.name}}</span>
-            <span style="margin-top: auto; font-size: 14px; font-weight: 700; color: {{p.subColor}}">{{p.sub}}</span>
+          <button style="display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; column-gap: 10px; height: 80px; box-sizing: border-box; padding: 0 14px 0 12px; border-radius: 16px; text-align: left; font: inherit; color: #F4F2ED; cursor: pointer; background: {{p.bg}}; border: 1px solid {{p.border}}; box-shadow: {{p.ring}}; opacity: {{p.op}}">
+            <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: 0.01em; color: {{p.nameColor}}">{{p.bib}}</span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <span style="font-size: 19px; font-weight: 800; line-height: 1.1; color: {{p.nameColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+              <span style="font-size: 13.5px; font-weight: 700; color: {{p.subColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.sub}}</span>
+            </span>
           </button>
         </sc-for>
       </div>
@@ -166,14 +168,14 @@ class Component extends DCLogic {
   v() { return Object.assign({}, DEF, this.state || {}); }
   renderVals() {
     const s = this.v(), set = o => () => this.setState(o);
-    const ok = (bib, name, t, buf, last) => ({ bib, name, st: 'done', sub: '✓ ' + t + ' · Puffer ' + buf, subColor: '#7ED3A2', nameColor: '#A9A7AF', bg: 'transparent', border: '#222226', ring: last ? 'inset 0 0 0 2px #7ED3A2' : 'none', op: 1 });
+    const ok = (bib, name, t, buf, last) => ({ bib, name, st: 'done', sub: '✓ ' + t + ' · +' + buf, subColor: '#7ED3A2', nameColor: '#A9A7AF', bg: 'transparent', border: '#222226', ring: last ? 'inset 0 0 0 2px #7ED3A2' : 'none', op: 1 });
     const away = (bib, name) => ({ bib, name, st: 'away', sub: 'unterwegs', subColor: '#8D8C93', nameColor: '#F4F2ED', bg: '#1C1C20', border: '#26262B', ring: 'none', op: 1 });
     const out = (bib, name, why) => ({ bib, name, st: 'out', sub: why, subColor: '#8D8C93', nameColor: '#8D8C93', bg: 'transparent', border: '#222226', ring: 'none', op: 0.4 });
     const all = [
       out('01', 'Clara', 'raus in Runde 5'), away('02', 'Kai'), out('03', 'Lars', 'raus in Runde 5'), out('04', 'Emilia', 'raus in Runde 2'), ok('05', 'Andi', '08:10', '1:50'),
       ok('06', 'Lena', '08:47', '1:13', true), out('07', 'Bernhard', 'aufgegeben'), ok('08', 'Stefan', '08:39', '1:21'), out('09', 'Leopold', 'raus in Runde 3'), out('10', 'Greta', 'raus in Runde 2'),
-      out('11', 'Hannah', 'raus in Runde 4'), out('12', 'Jonas', 'raus in Runde 4'), out('13', 'Katja', 'raus in Runde 4'), away('14', 'Sebastian'), out('15', 'Mira', 'raus in Runde 3'),
-      ok('16', 'Michi', '08:21', '1:39'), out('17', 'Paul', 'raus in Runde 5'), out('18', 'Ida', 'raus in Runde 3'), out('19', 'Theo', 'nicht angetreten'), out('20', 'Nele', 'raus in Runde 5')
+      out('11', 'Hannah', 'raus in Runde 4'), out('13', 'Katja', 'raus in Runde 4'), away('14', 'Sebastian'),
+      ok('16', 'Michi', '08:21', '1:39')
     ];
     const runners = s.filter === 'away' ? all.filter(r => r.st === 'away') : s.filter === 'done' ? all.filter(r => r.st === 'done') : all;
     const filt = (k, t) => ({ t, pick: set({ filter: k }), bg: s.filter === k ? 'rgba(255,90,44,0.13)' : '#141416', border: s.filter === k ? '2px solid #FF5A2C' : '1px solid #222226' });
@@ -194,7 +196,7 @@ class Component extends DCLogic {
         key('0'),
         key('⌫', { label: 'Letzte Ziffer löschen', press: () => this.setState({ num: s.num.slice(0, -1) }), bg: 'transparent', color: '#C9C7CF', size: '24px' })
       ]),
-      filters: [filt('all', 'Alle 20'), filt('away', 'Unterwegs 2'), filt('done', 'Im Ziel 4')],
+      filters: [filt('all', 'Alle 14'), filt('away', 'Unterwegs 2'), filt('done', 'Im Ziel 4')],
       runners,
       recent: [
         { name: 'Lena', t: '08:47', border: '#7ED3A2' },

@@ -14,7 +14,7 @@ body{margin:0}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
 </style>
 </helmet>
-<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative">
 
   <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #222226">
     <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
@@ -22,37 +22,52 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ MEINE EVENTS</span>
     </a>
     <span style="font-size: 20px; font-weight: 800">App-Einstellungen <span style="font-size: 14px; font-weight: 500; color: #8D8C93">· gelten für alle Events</span></span>
-    <span style="justify-self: end; font-size: 14px; color: #8D8C93">Version 3.0</span>
+    <span style="justify-self: end; font-size: 14px; color: #8D8C93">{{version}}</span>
   </header>
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px">
-    <section style="display: flex; flex-direction: column; gap: 16px">
-      <section style="padding: 20px 22px; border-radius: 24px; background: #141416; border: 1px solid rgba(241,197,78,0.45); display: flex; align-items: center; gap: 18px">
-        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #F1C54E">DEIN PLAN</span>
-          <span style="font-size: 30px; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif">Verein</span>
-          <span style="font-size: 15px; color: #8D8C93">gültig bis 23.11.2027 · verein@beispiel.de · auf 3 Geräten</span>
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{beta}}" hint-placeholder-val="{{true}}">
+        <section style="padding: 20px 22px; border-radius: 24px; background: #141416; border: 1px solid rgba(110,168,254,0.45); display: flex; align-items: center; gap: 18px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #6EA8FE">KOSTENLOSE BETA</span>
+            <span style="font-size: 30px; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase; line-height: 1.05">Alles ist freigeschaltet</span>
+            <span style="font-size: 15px; line-height: 1.45; color: #A9A7AF">Kein Konto, keine Bezahlfunktionen. Deine Rückmeldung hilft, LAPS besser zu machen.</span>
+          </div>
+          <button style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap; background: #F4F2ED; color: #0B0B0C; border-color: #F4F2ED">Feedback senden</button>
+        </section>
+      </sc-if>
+      <sc-if value="{{v1}}" hint-placeholder-val="{{false}}">
+        <section style="padding: 20px 22px; border-radius: 24px; background: #141416; border: 1px solid rgba(241,197,78,0.45); display: flex; align-items: center; gap: 12px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #F1C54E">DEIN TARIF</span>
+            <span style="font-size: 30px; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase; line-height: 1.05">Verein</span>
+            <span style="font-size: 15px; color: #A9A7AF">gültig bis 23.11.2027 · verein@beispiel.de</span>
+          </div>
+          <a href="Upgrade.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap">Tarife ansehen</a>
+          <a href="Konto.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap">Konto &amp; Sicherung ›</a>
+        </section>
+      </sc-if>
+
+      <section style="padding: 14px 22px; border-radius: 24px; background: #141416; display: flex; flex-direction: column">
+        <h2 style="margin: 6px 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">DATEN AUF DIESEM GERÄT</h2>
+        <sc-for list="{{dataRows}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid #222226">
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{r.name}}</span><span style="font-size: 13px; color: #8D8C93">{{r.sub}}</span></span>
+            <button style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap; height: 44px; flex: none">{{r.btn}}</button>
+          </div>
+        </sc-for>
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px">
+          <span style="padding: 4px 10px; border-radius: 999px; background: rgba(126,211,162,0.14); color: #7ED3A2; font-size: 13px; font-weight: 800; white-space: nowrap">✓ Offline bereit</span>
+          <span style="font-size: 14px; line-height: 1.4; color: #A9A7AF">Die App ist vollständig geladen und läuft auch ohne Internet. Alles wird nach jeder Eingabe auf diesem Gerät gespeichert.</span>
         </div>
-        <a href="Konto.dc.html" style="height: 52px; box-sizing: border-box; padding: 0 18px; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Konto &amp; Sicherung ›</a>
       </section>
 
-      <section style="flex: 1; padding: 20px 22px; border-radius: 24px; background: #141416; display: flex; flex-direction: column; gap: 14px">
-        <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PLÄNE IM VERGLEICH</h2>
-        <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
-          <sc-for list="{{plans}}" as="p" hint-placeholder-count="4">
-            <div style="padding: 16px 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; background: {{p.bg}}; border: {{p.border}}">
-              <span style="font-size: 18px; font-weight: 900">{{p.name}}</span>
-              <span style="font-size: 15px; font-weight: 700; color: {{p.priceColor}}">{{p.price}}</span>
-              <div style="height: 1px; background: #222226"></div>
-              <sc-for list="{{p.items}}" as="i" hint-placeholder-count="4">
-                <span style="display: flex; gap: 8px; font-size: 13.5px; line-height: 1.35; color: #C9C7CF"><span style="color: #7ED3A2; font-weight: 800">✓</span>{{i}}</span>
-              </sc-for>
-              <span style="margin-top: auto; font-size: 13px; font-weight: 700; color: {{p.tagColor}}">{{p.tag}}</span>
-            </div>
-          </sc-for>
-        </div>
-        <span style="font-size: 13px; color: #8D8C93">Kostenlos ohne Konto. Für Kauf, Sicherung und Online-Funktionen: Anmeldung per E-Mail-Code. Gekauftes funktioniert danach auch offline.</span>
+      <section style="padding: 16px 22px; border-radius: 24px; background: #141416; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">Erst ausprobieren?</span><span style="font-size: 13px; color: #8D8C93">Proberennen mit Beispiel-Läufern, zählt nicht als Event</span></span>
+        <a href="MiniRennen.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap; height: 44px">Proberennen starten</a>
       </section>
+      <span style="font-size: 13px; color: #8D8C93; padding: 0 4px">{{version}} · Impressum · Datenschutz</span>
     </section>
 
     <section style="display: flex; flex-direction: column; gap: 14px">
@@ -70,26 +85,32 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="padding: 14px 16px; border-radius: 16px; border: 1px dashed #26262B; font-size: 13.5px; line-height: 1.45; color: #8D8C93">Einstellungen für ein einzelnes Event (Format, Optionen, Zurücksetzen) findest du im Event unter „Einstellungen“.</span>
     </section>
   </main>
+  <div style="position: absolute; left: 24px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-radius: 999px; background: #141416; border: 1px dashed #34343A; white-space: nowrap">
+    <span style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NUR IM ENTWURF · STAND</span>
+    <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+      <button aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: #F4F2ED; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">{{v.t}}</button>
+    </sc-for>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
-    const plan = (name, price, items, current, tag) => ({ name, price, items, tag: current ? '✓ Dein Plan' : tag, tagColor: current ? '#F1C54E' : '#8D8C93', priceColor: current ? '#F1C54E' : '#F4F2ED', bg: current ? 'rgba(241,197,78,0.08)' : '#1C1C20', border: current ? '2px solid #F1C54E' : '1px solid #222226' });
+    const v1 = (this.state || {}).view === 'v1';
     const on = (name, sub) => ({ name, sub, value: 'An', bg: '#F4F2ED', color: '#0B0B0C' });
     const off = (name, sub) => ({ name, sub, value: 'Aus', bg: '#1C1C20', color: '#8D8C93' });
     const val = (name, sub, value) => ({ name, sub, value, bg: '#1C1C20', color: '#F4F2ED' });
+    const standards = [on('Start-Countdown', 'ab 10 Sekunden, Töne ab 3'), on('Töne', 'Countdown, Schiffshorn, Kasse, Trompete'), on('Sicherheitsnachfrage', '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten'), on('Scansperre bei zu frühen Runden', 'sperrt unmögliche Rundenzeiten (unter 1:00 min/km)')];
+    if (v1) standards.push(off('Check-in vor dem Start', 'jeder wird vorher einmal eingecheckt'));
+    const dataRows = [{ name: 'Sicherung speichern', sub: 'alle Events als Datei, z. B. vor einem Gerätewechsel', btn: 'Speichern' }, { name: 'Sicherung laden', sub: 'Events aus einer gespeicherten Datei zurückholen', btn: 'Laden' }];
+    if (v1) dataRows.push({ name: 'Code einlösen', sub: 'Testcode oder Gutschein für deinen Tarif', btn: 'Einlösen' });
     return {
-      plans: [
-        plan('Kostenlos', '0 €', ['Klassisches Rennen', 'bis 12 Teilnehmer', 'Urkunde mit App-Hinweis'], false, 'Zum Ausprobieren'),
-        plan('Event-Pass', '[PREIS] pro Event', ['Alle Spielmodi', 'unbegrenzt Teilnehmer', 'QR und Urkunden'], false, 'Für ein einzelnes Fest'),
-        plan('Pro', '[PREIS] pro Jahr', ['Alles aus Event-Pass', 'eigenes Logo, Archiv', 'Live-Link, Kamera-Scan'], false, 'Für Lauftreffs'),
-        plan('Verein', '[PREIS] pro Jahr', ['Alles aus Pro', 'Spendenlauf, Serien', 'mehrere Geräte'], true, '')
-      ],
+      beta: !v1, v1, version: v1 ? 'Version 3.0' : 'Version 3.0 Beta', dataRows,
+      views: [['beta', 'Beta'], ['v1', 'Version 1']].map(([k, t]) => { const a = (k === 'v1') === v1; return { t, on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#34343A', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ view: k }) }; }),
       groups: [
-        { title: 'STANDARDS FÜR NEUE EVENTS', rows: [on('Start-Countdown', 'ab 10 Sekunden, Töne ab 3, dann Schiffshorn'), on('Töne', 'Kasse, Trompete, Glocke, Tarantella'), on('Sicherheitsnachfrage', '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten'), off('Check-in vor dem Start', 'jeder wird vorher einmal eingecheckt')] },
-        { title: 'SCANNER & KAMERA (DIESES GERÄT)', rows: [on('Kamera erlauben', 'Welche Zieleingabe ein Rennen nutzt, steht im Event'), val('Bluetooth-Scanner', 'verbunden', 'Testen')] },
-        { title: 'DARSTELLUNG', rows: [off('Sonnenmodus', 'Hell mit starkem Kontrast für draußen'), val('Sprache', 'Deutsch oder Englisch', 'Deutsch ▾')] }
+        { title: 'STANDARDS FÜR NEUE EVENTS', rows: standards },
+        { title: 'SCANNER & KAMERA (DIESES GERÄT)', rows: [on('Kamera erlauben', 'Welche Zieleingabe ein Rennen nutzt, steht im Event'), val('Bluetooth-Scanner', 'koppeln und testen', 'Testen')] },
+        { title: 'DARSTELLUNG', rows: [off('Sonnenmodus', 'Hell mit starkem Kontrast für draußen')] }
       ]
     };
   }
