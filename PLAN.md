@@ -1,6 +1,6 @@
 # PLAN.md · LAPS by THISDAY
 
-Stand: 01.12.2026 · Paket 0 abgenommen und in `main` · Aktuelles Paket: **1 – umgesetzt, wartet auf Michis Prüfpunkt** (Branch `claude/busy-euler-m5cp7j`: Paket-1-Arbeit aus `claude/wizardly-johnson-8gp10s` zusammen mit `main` vom 01.12.; in `main` liegt bisher nur das leere Gerüst aus 1.1)
+Stand: 01.12.2026 · Paket 0 und Paket 1 abgenommen und in `main` · Aktuelles Paket: **2 (Plan in Abstimmung)**
 
 Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
 
@@ -39,6 +39,8 @@ Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-Syst
 
 **Fertig, wenn:** alle übernommenen Testfälle bei der neuen Logik dieselben Ergebnisse liefern · die Abweichungen von 2.1 vollständig aufgelistet und getestet sind · die App im Flugmodus startet und ein angelegtes Event nach dem Schließen wieder da ist · Michi auf iPad und Smartphone geprüft hat.
 
+**Abgenommen am 01.12.2026:** Michi hat auf iPad und Smartphone geprüft (Teilnehmer über das Feld „Name“ eingetragen, Event nach dem Schließen wieder da, Start im Flugmodus). Paket 1 ist in `main` zusammengeführt.
+
 **Stand 30.11.2026:** `npm test` führt 489 Tests aus, `npm run e2e` 68 Browser-Tests (iPad quer und hoch, Smartphone, Desktop; auch offline), alle grün.
 
 - **Dieselben Testfälle für beide Apps:** 129 Testfälle aus Paket 0 laufen unverändert gegen 2.1 und gegen die neue Logik (`tests/treiber/alle.js`, zweiter Treiber `tests/treiber/neu.ts`). 54 Fälle gelten nur für 2.1: die Bedienoberfläche von 2.1 und die bewussten Abweichungen unten.
@@ -69,7 +71,7 @@ Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-Syst
 
 ## Ausblick (Design-Check 1 und 2 erledigt; verbindlich sind `design/AENDERUNGEN.md` und `docs/05`)
 
-Der Plan für jedes Paket wird vor dem Start gezeigt und freigegeben. Einzelheiten stehen nur in `design/AENDERUNGEN.md` und `docs/05`; hier nur Umfang und Zuordnung.
+Der Plan für jedes Paket wird vor dem Start gezeigt und freigegeben. **Für Paket 2 gilt (Michi, 01.12.2026):** Die Screens werden genau nach `design/screens` gebaut (Aufbau, Abstände, Texte), nicht frei abgeleitet. `design/AENDERUNGEN.md` geht den Screens vor, einschließlich „Design-Check 2“; Punkte mit „Text“ sind genauso verbindlich. Leisten mit der Aufschrift „Nur im Entwurf“ gehören nicht zur App. Wird etwas deutlich aufwendiger als gedacht: vor der Umsetzung melden und eine einfachere Lösung vorschlagen. Einzelheiten stehen nur in `design/AENDERUNGEN.md` und `docs/05`; hier nur Umfang und Zuordnung.
 
 2. **Kernablauf als Beta:** Erster Start, Assistent (Format → Strecke & Regeln → Teilnehmer → Testlauf), Rennen bereit mit „nicht angetreten“ und „Regeln zeigen“, Race Control mit Nummer/Kamera-Fenster, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken (austauschbare Vorlagen), Export, Sicherung und Wiederherstellung, Beta-Kennzeichnung und „Feedback senden“, Sonnenmodus; Formate zunächst Klassisches Rennen und Pace Up. Alle Punkte aus `design/AENDERUNGEN.md` mit „Beta“, einschließlich „Design-Check 2 vom 01.12.2026“. Neu am 01.12.:
    - **Proberennen statt Mini-Rennen:** ein normales Event mit Kennzeichen „Probe“ und sechs Beispiel-Läufern, dieselben Ansichten und dieselbe Rennlogik, keine eigene Mini-Logik. Format wählen und starten; gelbe Leiste „PROBERENNEN“ mit „Neu starten“ und „Beenden“ in jeder Rennansicht; Scansperre und Sicherheitsnachfrage aus, Doppelscanschutz an; nicht in „Alle Events“; verbraucht nie ein Eventkontingent. Start von Erster Start, Meine Events und App-Einstellungen. Vorher melden, falls es deutlich aufwendiger wird als das frühere Mini-Rennen.
