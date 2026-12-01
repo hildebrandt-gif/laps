@@ -100,7 +100,7 @@ class Component extends DCLogic {
     const on = (name, sub) => ({ name, sub, value: 'An', bg: '#F4F2ED', color: '#0B0B0C' });
     const off = (name, sub) => ({ name, sub, value: 'Aus', bg: '#1C1C20', color: '#8D8C93' });
     const val = (name, sub, value) => ({ name, sub, value, bg: '#1C1C20', color: '#F4F2ED' });
-    const standards = [on('Start-Countdown', 'ab 10 Sekunden, Töne ab 3'), on('Töne', 'Countdown, Schiffshorn, Kasse, Trompete'), on('Sicherheitsnachfrage', '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten'), on('Scansperre bei zu frühen Runden', 'sperrt unmögliche Rundenzeiten (unter 1:00 min/km)')];
+    const standards = [on('Start-Countdown', 'ab 10 Sekunden, Töne ab 3'), on('Töne', 'Countdown, Startsignal, Zieleinlauf, Hinweise'), on('Sicherheitsnachfrage', '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten'), on('Scansperre bei zu frühen Runden', 'sperrt unmögliche Rundenzeiten (unter 1:00 min/km)')];
     if (v1) standards.push(off('Check-in vor dem Start', 'jeder wird vorher einmal eingecheckt'));
     const dataRows = [{ name: 'Sicherung speichern', sub: 'alle Events als Datei, z. B. vor einem Gerätewechsel', btn: 'Speichern' }, { name: 'Sicherung laden', sub: 'Events aus einer gespeicherten Datei zurückholen', btn: 'Laden' }];
     if (v1) dataRows.push({ name: 'Code einlösen', sub: 'Testcode oder Gutschein für deinen Tarif', btn: 'Einlösen' });

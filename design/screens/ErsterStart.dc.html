@@ -49,16 +49,16 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 
       <sc-if value="{{isRace}}" hint-placeholder-val="{{false}}">
         <div style="flex: 1; margin: 14px 22px 22px; display: flex; flex-direction: column; gap: 6px">
-          <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 12px; background: #0B0B0C; border: 1px solid rgba(255,90,44,0.45); font-size: 13px; font-weight: 700"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF5A2C"></span>Pace Up · nach Runde 3 von 4</span><span style="color: #C9C7CF"><span style="color: #7ED3A2">✓</span> schneller · <span style="color: #FF7B87">✗</span> Strafzeit</span></div>
-          <div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 62px 62px 54px; column-gap: 8px; padding: 4px 12px 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93"><span>PL.</span><span>NAME</span><span>RUNDE 1</span><span>RUNDE 2</span><span>RUNDE 3</span><span style="text-align: right">GESAMT</span></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 12px; background: #0B0B0C; border: 1px solid rgba(241,197,78,0.45); font-size: 13px; font-weight: 700"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F1C54E"></span>Last One Standing · Endstand</span><span style="color: #C9C7CF">Limit <b style="color: #F4F2ED">10:00</b> pro Runde</span></div>
+          <div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 58px 62px 34px; column-gap: 8px; padding: 4px 12px 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93"><span>PL.</span><span>NAME</span><span>RUNDE 5</span><span>RUNDE 6</span><span>RUNDE 7</span><span style="text-align: right">RD.</span></div>
           <sc-for list="{{board}}" as="r" hint-placeholder-count="7">
-            <div style="flex: 1; display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 62px 62px 54px; column-gap: 8px; align-items: center; padding: 0 12px; border-radius: 10px; background: {{r.bg}}">
+            <div style="flex: 1; display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 58px 62px 34px; column-gap: 8px; align-items: center; padding: 0 12px; border-radius: 10px; background: {{r.bg}}">
               <b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 24px; font-weight: 900; line-height: 1; color: {{r.c}}">{{r.rank}}</b>
-              <span style="display: flex; align-items: baseline; gap: 6px; min-width: 0"><b style="font-size: 15.5px">{{r.name}}</b><span style="font-size: 11px; color: #8D8C93">{{r.bib}}</span></span>
-              <span style="font-size: 13.5px; font-weight: 600; color: #C9C7CF">{{r.l1}}</span>
-              <span style="font-size: 13.5px; font-weight: 700; color: {{r.c2}}">{{r.l2}}</span>
-              <span style="font-size: 13.5px; font-weight: 700; color: {{r.c3}}">{{r.l3}}</span>
-              <b style="text-align: right; font-size: 15.5px">{{r.total}}</b>
+              <span style="display: flex; align-items: baseline; gap: 6px; min-width: 0"><b style="font-size: 15.5px; color: {{r.nc}}">{{r.name}}</b><span style="font-size: 11px; color: #8D8C93; white-space: nowrap">{{r.sub}}</span></span>
+              <span style="font-size: 13.5px; font-weight: 700; color: {{r.c5}}">{{r.l5}}</span>
+              <span style="font-size: 13.5px; font-weight: 700; color: {{r.c6}}">{{r.l6}}</span>
+              <span style="font-size: 13.5px; font-weight: 700; color: {{r.c7}}">{{r.l7}}</span>
+              <b style="text-align: right; font-size: 17px; color: {{r.nc}}">{{r.laps}}</b>
             </div>
           </sc-for>
         </div>
@@ -188,10 +188,10 @@ class Component extends DCLogic {
       isFormats: i === 0, isBib: i === 1, isCapture: i === 2, isRace: i === 3, isCert: i === 4,
       next: go((i + 1) % 5), nextLabel: i === 4 ? 'Von vorn' : 'Weiter ›',
       dots: SLIDES.map((_, k) => ({ go: go(k), label: 'Ansicht ' + (k + 1), w: k === i ? '28px' : '10px', bg: k === i ? '#FF5A2C' : '#26262B' })),
-      // Pace Up: Plätze nach Gesamtzeit einschließlich Strafen
-      board: [['Andi', '05', '9:40', '9:31 ✓', '9:22 ✓', '28:33'], ['Stefan', '08', '9:55', '9:49 ✓', '9:51 ✗', '29:35'], ['Lena', '06', '10:05', '9:58 ✓', '9:50 ✓', '29:53'], ['Michi', '16', '9:48', '9:52 ✗', '9:41 ✓', '30:41'],
-        ['Sebastian', '14', '10:30', '10:22 ✓', '10:15 ✓', '31:07'], ['Kai', '02', '10:01', '10:06 ✗', '9:59 ✓', '31:12'], ['Clara', '01', '10:40', '10:35 ✓', '10:31 ✓', '31:46']].map(([name, bib, l1, l2, l3, total], i) => ({ rank: i + 1, name, bib, l1, l2, l3, total,
-        c: i === 0 ? '#F1C54E' : i < 3 ? '#E4E2DD' : '#8D8C93', bg: i === 0 ? 'rgba(241,197,78,0.08)' : i < 3 ? '#1C1C20' : 'transparent', c2: l2.endsWith('✓') ? '#7ED3A2' : '#FF7B87', c3: l3.endsWith('✓') ? '#7ED3A2' : '#FF7B87' })),
+      // Last One Standing, Endstand: jede Person ist in einer anderen Runde ausgeschieden, deshalb die Plätze 1 bis 7
+      board: [['Andi', '05', '08:05', '08:10', '09:04', 7], ['Michi', '16', '08:20', '08:21', '✕ raus', 6], ['Stefan', '08', '08:31', '✕ raus', '', 5], ['Lena', '06', '✕ raus', '', '', 4],
+        ['Kai', 'raus in Runde 4', '', '', '', 3], ['Sebastian', 'raus in Runde 3', '', '', '', 2], ['Clara', 'raus in Runde 2', '', '', '', 1]].map(([name, sub, l5, l6, l7, laps], i) => { const col = x => x.startsWith('✕') ? '#FF7B87' : '#C9C7CF';
+        return { rank: i + 1, name, sub, l5, l6, l7, laps, c: i === 0 ? '#F1C54E' : i < 3 ? '#E4E2DD' : '#8D8C93', nc: i < 4 ? '#F4F2ED' : '#A9A7AF', bg: i === 0 ? 'rgba(241,197,78,0.08)' : i < 3 ? '#1C1C20' : 'transparent', c5: col(l5), c6: col(l6), c7: i === 0 ? '#7ED3A2' : col(l7) }; }),
       bibFacts: [{ t: 'A5, A6 oder A4' }, { t: 'QR-Code inklusive' }, { t: 'Eventfarbe & Logo' }],
       certLaps: [['R1', '08:20', 82], ['R2', '07:55', 78], ['R3', '07:41', 76], ['R4', '07:58', 79], ['R5', '08:05', 80], ['R6', '08:10', 81], ['R7', '09:04', 90]].map(([r, t, w]) => ({ r, t, w: w + '%', c: r === 'R3' ? '#F1C54E' : '#141012' })),
       certStats: [{ label: 'RUNDEN', val: '7', sub: '15,33 km' }, { label: 'GESAMTZEIT', val: '57:13', sub: 'Ø 8:10 pro Runde' }, { label: 'BESTE RUNDE', val: '07:41', sub: 'Runde 3' }],

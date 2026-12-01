@@ -72,7 +72,7 @@ class Component extends DCLogic {
     return {
       steps: [step('✓', 'Format', 'done'), step('✓', 'Strecke & Regeln', 'done'), step('✓', 'Teilnehmer', 'done'), step(4, 'Testlauf', 'on')],
       checks: [
-        done('Töne testen', 'Countdown und Schiffshorn gehört', '▶ Nochmal', '#'),
+        done('Töne testen', 'Countdown und Startsignal gehört', '▶ Nochmal', '#'),
         done('Zieleingabe testen', 'Antippen ✓ · Startnummer ✓', 'Nochmal testen', '#'),
         open('iPad vorbereiten', 'Hinweis: Automatische Sperre aus · Akku über 50 %', 'Anleitung', '#')
       ],

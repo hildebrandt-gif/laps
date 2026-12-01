@@ -57,11 +57,22 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
           </span>
         </button>
       </sc-for>
+      <sc-if value="{{beta}}" hint-placeholder-val="{{true}}">
+        <div style="grid-column: span 6; box-sizing: border-box; padding: 18px 22px; border-radius: 20px; border: 1px dashed #34343A; display: flex; align-items: center; gap: 18px">
+          <span style="flex: none; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(110,168,254,0.5); color: #6EA8FE; font-size: 12px; font-weight: 800; letter-spacing: 0.14em">BETA</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><b style="font-size: 16.5px">Weitere Wettkampfformate folgen</b><span style="font-size: 14px; color: #A9A7AF">In der Beta gibt es zwei Formate. Diese kommen mit der ersten Vollversion dazu:</span></span>
+          <span style="display: flex; gap: 8px">
+            <sc-for list="{{soon}}" as="x" hint-placeholder-count="3">
+              <span style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 13px; border-radius: 999px; background: #141416; font-size: 14px; font-weight: 700; color: #C9C7CF; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{x.color}}"></span>{{x.name}}</span>
+            </sc-for>
+          </span>
+        </div>
+      </sc-if>
     </div>
   </main>
   <footer style="height: 88px; flex: none; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #222226">
     <a href="Main.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 24px; border-radius: 16px; border: 1px solid #26262B; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Zurück</a>
-    <span style="font-size: 13.5px; color: #8D8C93">{{nextNote}}</span>
+    <span style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13.5px; color: #8D8C93">{{nextNote}}</span><span style="display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; border: 1px dashed #34343A; white-space: nowrap"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NUR IM ENTWURF</span><sc-for list="{{stands}}" as="v" hint-placeholder-count="2"><button aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: #F4F2ED; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{v.t}}</button></sc-for></span></span>
     <a href="{{nextHref}}" style="height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 16px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; text-decoration: none">Weiter: Strecke &amp; Regeln
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
     </a>
@@ -73,17 +84,21 @@ const FORMATS = [{"id": "pizza", "name": "Pace Up", "color": "#FF5A2C", "href": 
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
-    const sel = st.sel || 'los';
+    const beta = st.stand !== 'v1';
+    const sel = st.sel || (beta ? 'pizza' : 'los');
+    const list = beta ? FORMATS.filter(f => f.id === 'pizza' || f.id === 'normal') : FORMATS;
     const tplOpen = !!st.tpl;
     const TPLS = [{ name: 'Lauftreff-Abend', sub: 'Last One Standing · 2,19 km · alle 10:00', color: '#F1C54E', f: 'los' }, { name: 'Pace & Pizza Run', sub: 'Pace Up · 2,19 km · 4 Runden', color: '#FF5A2C', f: 'pizza' }];
-    const cur = FORMATS.find(f => f.id === sel);
+    const cur = list.find(f => f.id === sel) || list[0];
     return {
-      formats: FORMATS.map((f, i) => ({
+      formats: list.map((f, i) => ({
         name: f.name, claim: f.claim, tags: f.tags, color: f.color, iconSlot: '', is_pizza: f.id === 'pizza', is_normal: f.id === 'normal', is_los: f.id === 'los', is_schaetz: f.id === 'schaetz', is_spende: f.id === 'spende',
-        span: i < 3 ? 2 : 3, on: f.id === sel ? 'true' : 'false', pick: () => this.setState({ sel: f.id }),
+        span: beta ? 3 : (i < 3 ? 2 : 3), on: f.id === sel ? 'true' : 'false', pick: () => this.setState({ sel: f.id }),
         border: f.id === sel ? f.color : 'transparent', tint: f.color + '1F',
         check: f.id === sel ? '✓' : '', checkBg: f.id === sel ? f.color : 'transparent'
       })),
+      beta, soon: FORMATS.filter(f => !(f.id === 'pizza' || f.id === 'normal')).map(f => ({ name: f.name, color: f.color })),
+      stands: [['beta', 'Beta'], ['v1', 'Version 1']].map(([k, t]) => { const a = (k === 'beta') === beta; return { t, on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#34343A', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ stand: k, sel: undefined }) }; }),
       tplOpen, tplOpenStr: tplOpen ? 'true' : 'false', tplBorder: tplOpen ? '#FF5A2C' : '#26262B', toggleTpl: () => this.setState({ tpl: !tplOpen }),
       tpls: TPLS.map(t => ({ name: t.name, sub: t.sub, color: t.color, pick: () => this.setState({ sel: t.f, tpl: false, from: t.name }) })),
       nextHref: cur.href, nextNote: st.from ? 'Vorlage: ' + st.from : 'Gewählt: ' + cur.name
