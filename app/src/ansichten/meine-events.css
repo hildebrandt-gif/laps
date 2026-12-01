@@ -46,6 +46,7 @@
   font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap;
 }
 .me-knopf.hell { padding: 0 22px; border-color: var(--text); background: var(--text); color: var(--grund); font-weight: 800; }
+.me-knopf.hoch { height: 62px; }
 .me-knopf.gross { flex: 1; height: 62px; border-color: var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-size: 19px; font-weight: 800; }
 
 /* Bereich neben dem nächsten Event */

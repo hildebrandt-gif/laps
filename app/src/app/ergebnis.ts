@@ -1,0 +1,417 @@
+/*
+  Leaderboard, Endergebnis, Siegerehrung und Läufer-Details: was die Ansichten zeigen, aus Stand und Wertung des
+  Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
+  Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
+*/
+import { fmtPace, fmtZeit, kidsWertung, praezision, rundenSoll, sek, wertungsart } from '../rennlogik';
+import type { Abschnitt, Teilnehmer, Zeile } from '../rennlogik';
+import { t } from '../texte/de';
+import { kopfZeile } from './rennanzeige';
+import { streckeText } from './uebersicht';
+import type { RennenSicht } from './useRennen';
+import { laengeText } from './zahl';
+
+const tx = t.ergebnis;
+
+/** Zeit wie in den Ergebnis-Screens: ohne führende Null bei den Minuten („8:02“, „39:55“, „1:02:30“). */
+export const kurz = (s: number | null | undefined): string => fmtZeit(s).replace(/^0(\d:)/, '$1');
+const nr = (p: Teilnehmer): string => p.startnummer.padStart(2, '0');
+/** „Pace Up · 4 × 2,19 km“ – Format und Strecke ohne die laufende Runde */
+const formatZeile = (s: RennenSicht): string => t.rennen.kopf.einfach(t.formate[s.rennen.regeln.format].name, streckeText(s.rennen.regeln));
+
+/** art: Klassen für das Aussehen der Zelle – gross, rechts, blau, gruen, rot, matt, fett, klein */
+export interface Zelle { text: string; art?: string }
+export interface Spalte { titel: string; breite: string; rechts?: boolean }
+export interface TabZeile {
+  id: string;
+  /** „1“, „~3“ (vorläufig) oder „–“ (ohne Platz) */
+  platz: string;
+  rang: 'erster' | 'vorn' | 'sonst' | 'vorlaeufig' | 'ohne';
+  /** goldene Zeile */
+  hervor: boolean;
+  name: string;
+  nr: string;
+  /** nicht (mehr) im Rennen */
+  matt: boolean;
+  zellen: Zelle[];
+}
+export interface Tabelle { info: string; infoFett: string; spalten: Spalte[]; zeilen: TabZeile[]; fuss?: string }
+
+function platzFest(platz: number | null): Pick<TabZeile, 'platz' | 'rang' | 'hervor'> {
+  if (platz === null) return { platz: tx.zelle.keine, rang: 'ohne', hervor: false };
+  return { platz: String(platz), rang: platz === 1 ? 'erster' : platz <= 3 ? 'vorn' : 'sonst', hervor: platz === 1 };
+}
+const platzVorlaeufig = (platz: number | null, gold = false): Pick<TabZeile, 'platz' | 'rang' | 'hervor'> =>
+  platz === null ? platzFest(null) : { platz: '~' + platz, rang: gold && platz === 1 ? 'erster' : 'vorlaeufig', hervor: gold && platz === 1 };
+
+const ohneWertung = (z: Zeile): string | null =>
+  z.status === 'nicht-angetreten' ? tx.zelle.nichtAngetreten : null;
+
+/* ---------- Klassisches Rennen ---------- */
+
+function klassischTabelle(s: RennenSicht): Tabelle {
+  const regeln = s.rennen.regeln;
+  const art = wertungsart(regeln);
+  const L = rundenSoll(regeln);
+  const phase = s.st.phase;
+  const beendet = phase === 'beendet', gestartet = phase !== 'bereit';
+  const gross = (text: string, mehr = ''): Zelle => ({ text, art: 'gross rechts ' + mehr });
+  const rest = (z: Zeile): string => ohneWertung(z) ?? (z.status === 'raus' ? tx.zelle.aufgegeben : gestartet && !beendet ? tx.zelle.unterwegs : '');
+  const basis = (z: Zeile) => ({ id: z.teilnehmer.id, name: z.teilnehmer.name, nr: nr(z.teilnehmer), matt: z.status !== 'gewertet' });
+  const info = kopfZeile(regeln);
+  const stand = beendet ? tx.info.endstand : !gestartet ? tx.info.nichtGestartet : tx.info.vorlaeufig;
+
+  if (art === 'strecke') {
+    const aktive = s.st.aktive?.length ?? 0, imZiel = s.st.imZiel?.length ?? 0;
+    return {
+      info, infoFett: beendet ? tx.info.endstand : !gestartet ? tx.info.nichtGestartet : tx.info.imZiel(imZiel, aktive),
+      spalten: [{ titel: tx.spalten.zielzeit, breite: '200px', rechts: true }],
+      zeilen: s.W.zeilen.map(z => ({
+        ...basis(z), ...platzFest(z.imZiel ? z.platz : null),
+        zellen: [z.imZiel ? gross(kurz(z.gesamt)) : gross(rest(z), z.status === 'gewertet' ? 'blau' : 'matt')]
+      })),
+      fuss: tx.ende.regelStrecke
+    };
+  }
+
+  if (art === 'zeit') {
+    const km = regeln.rundenKm;
+    return {
+      info: t.rennen.kopf.einfach(t.formate.klassisch.name, tx.info.minuten(Math.round((regeln.dauerSek ?? 0) / 60))), infoFett: stand,
+      spalten: [
+        { titel: tx.spalten.runden, breite: '110px', rechts: true },
+        ...(km > 0 ? [{ titel: tx.spalten.distanz, breite: '130px', rechts: true }] : []),
+        { titel: tx.spalten.letzte, breite: '220px', rechts: true }
+      ],
+      zeilen: s.W.zeilen.map(z => {
+        const fehlt = ohneWertung(z);
+        return {
+          ...basis(z), ...(beendet ? platzFest(z.platz) : platzVorlaeufig(z.platz)),
+          zellen: fehlt
+            ? [{ text: '' }, ...(km > 0 ? [{ text: '' }] : []), { text: fehlt, art: 'rechts matt' }]
+            : [gross(String(z.runden)), ...(km > 0 ? [{ text: z.runden ? laengeText(z.runden * km) : '', art: 'rechts' }] : []),
+              { text: z.status === 'raus' ? tx.zelle.aufgegeben : z.runden ? kurz(z.gesamt) : '', art: 'rechts' + (z.status === 'raus' ? ' matt' : '') }]
+        };
+      }),
+      fuss: tx.ende.regelZeit
+    };
+  }
+
+  // feste Rundenzahl
+  return {
+    info, infoFett: stand,
+    spalten: [
+      ...Array.from({ length: L }, (_, i) => ({ titel: tx.spalten.runde(i + 1), breite: '92px' })),
+      { titel: tx.spalten.runden, breite: '80px', rechts: true }, { titel: tx.spalten.gesamt, breite: '110px', rechts: true }
+    ],
+    zeilen: s.W.zeilen.map(z => {
+      const laeuft = z.status === 'gewertet' && gestartet && !beendet && !z.imZiel;
+      const runden: Zelle[] = Array.from({ length: L }, (_, i) =>
+        i < z.runden ? { text: kurz(z.abschnitte[i]!.sek) } : i === z.runden && laeuft ? { text: tx.zelle.unterwegs, art: 'blau fett' } : { text: '' });
+      const fehlt = ohneWertung(z);
+      const zahl: Zelle = fehlt ? { text: fehlt, art: 'rechts matt' }
+        : z.imZiel ? { text: tx.zelle.ziel, art: 'rechts gruen fett' }
+        : z.status === 'raus' ? { text: tx.zelle.aufgegeben, art: 'rechts matt' }
+        : { text: gestartet ? tx.zelle.von(z.runden, L) : '', art: 'rechts fett weich' };
+      return {
+        ...basis(z), ...(z.imZiel || beendet ? platzFest(z.platz) : platzVorlaeufig(z.platz)),
+        zellen: [...runden, zahl, gross(z.runden ? kurz(z.gesamt) : '')]
+      };
+    }),
+    fuss: tx.ende.regelRunden
+  };
+}
+
+/* ---------- Pace Up ---------- */
+
+/** Rundenzeit mit Pace und dem Vergleich zur eigenen Vorrunde: „9:31 / 4:21 ✓“. */
+function rundenZelle(a: Abschnitt | null | undefined, km: number, laeuft: boolean): Zelle {
+  if (!a) return { text: '' };
+  if (a.sek === undefined) {
+    if (a.zustand === 'wartet') return { text: tx.zelle.unterwegs, art: 'matt fett' };
+    if (a.zustand === 'pause') return { text: tx.zelle.setztAus, art: 'matt' };
+    return { text: a.zustand === 'gestoppt' ? tx.zelle.fertig : '', art: 'matt' };
+  }
+  const zeit = kurz(a.sek) + (km > 0 ? ' / ' + fmtPace(a.sek, km) : '');
+  const farbe = a.vergleich === 'schneller' ? 'gruen' : a.vergleich === 'nicht-schneller' ? 'rot' : '';
+  const zeichen = a.vergleich === 'schneller' ? ' ✓' : a.vergleich === 'nicht-schneller' ? ' ✗' : '';
+  return { text: zeit + zeichen, art: farbe + (laeuft ? ' fett' : '') };
+}
+
+/**
+ * Pace Up während des Rennens. Mit „vorläufigen Plätzen“ zählt die laufende Runde schon mit: Wer in ihr im Ziel ist,
+ * steht vorn (nach vorläufiger Wertungszeit), die Strafen der Runde folgen erst mit ihrem Ende. Ohne sie zeigt die
+ * Liste den zuletzt bestätigten Stand.
+ */
+function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
+  const regeln = s.rennen.regeln;
+  const km = regeln.rundenKm;
+  const n = s.z.runden.length;
+  const laeuft = s.st.phase === 'laeuft';
+  const r = n - 1;
+  const live = laeuft && vorlaeufig;
+  const spalten: Spalte[] = [
+    ...Array.from({ length: n }, (_, i) => (laeuft && i === r ? { titel: tx.spalten.rundeLaeuft(i + 1), breite: '160px' } : { titel: tx.spalten.rundeLang(i + 1), breite: '140px' })),
+    { titel: tx.spalten.strafenBisher, breite: '130px', rechts: true }, { titel: tx.spalten.gesamt, breite: '110px', rechts: true }
+  ];
+
+  // vorläufige Wertungszeit: bestätigte Runden mit Strafen plus die Zeit der laufenden Runde, sofern schon im Ziel
+  const stand = s.W.zeilen.map(z => {
+    const jetzt = live ? z.abschnitte[r] : undefined;
+    const da = jetzt?.sek !== undefined;
+    return { z, da, zeit: (z.gesamt ?? 0) + (da ? jetzt!.sek! : 0), mitPlatz: live && z.status === 'gewertet' && (da || z.runden > 0) };
+  });
+  if (live) {
+    const ordnung = (x: typeof stand[number]) => (x.mitPlatz ? 0 : x.z.status === 'gewertet' ? 1 : 2);
+    stand.sort((a, b) => (ordnung(a) - ordnung(b)) || (Number(b.da) - Number(a.da)) || (a.mitPlatz ? a.zeit - b.zeit : 0));
+  }
+  const besser = (o: typeof stand[number], x: typeof stand[number]) => o.mitPlatz && (Number(o.da) > Number(x.da) || (o.da === x.da && o.zeit < x.zeit));
+
+  const zeilen: TabZeile[] = stand.map(x => {
+    const { z } = x;
+    const fehlt = ohneWertung(z);
+    const platz = live ? platzVorlaeufig(x.mitPlatz ? 1 + stand.filter(o => besser(o, x)).length : null, true) : platzFest(z.platz);
+    const gesamt: Zelle = fehlt ? { text: fehlt, art: 'rechts matt klein' }
+      : z.status === 'ausser-wertung' ? { text: tx.zelle.ausserWertung, art: 'rechts matt klein' }
+      : live ? { text: x.da || z.runden ? kurz(x.zeit) + (x.da || z.abschnitte[r]?.zustand !== 'wartet' ? '' : ' +') : '', art: 'gross rechts' + (x.da ? '' : ' weich') }
+      : { text: z.runden ? kurz(z.gesamt) : '', art: 'gross rechts' };
+    return {
+      id: z.teilnehmer.id, name: z.teilnehmer.name, nr: nr(z.teilnehmer), matt: z.status === 'raus' || z.status === 'nicht-angetreten', ...platz,
+      zellen: [
+        ...Array.from({ length: n }, (_, i) => rundenZelle(z.abschnitte[i], km, laeuft && i === r)),
+        z.strafen > 0 ? { text: '+' + kurz(z.strafen), art: 'rechts rot fett' } : { text: tx.zelle.keine, art: 'rechts matt' },
+        gesamt
+      ]
+    };
+  });
+  return {
+    info: kopfZeile(regeln, Math.max(0, r)),
+    infoFett: n === 0 ? tx.info.nichtGestartet : live ? tx.info.vorlaeufig : tx.info.bestaetigt(s.W.abgeschlossen),
+    spalten, zeilen
+  };
+}
+
+/** Kontext der Rennlogik ohne die, die nicht angetreten sind (wie in der Wertung). */
+const kontext = (s: RennenSicht) => ({ regeln: s.rennen.regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) });
+const laufzeit = (z: Zeile): number => z.abschnitte.reduce((summe, a) => summe + (a?.sek ?? 0), 0);
+
+function paceUpEnde(s: RennenSicht, mitPraezision: boolean): Tabelle {
+  const prae = mitPraezision ? new Map(praezision(s.z, kontext(s), s.W).liste.map(e => [e.zeile.teilnehmer.id, e])) : null;
+  return {
+    info: formatZeile(s), infoFett: tx.info.endstandRunden(s.W.abgeschlossen),
+    spalten: [
+      { titel: tx.spalten.zeit, breite: '90px', rechts: true }, { titel: tx.spalten.strafe, breite: '90px', rechts: true },
+      ...(prae ? [{ titel: tx.spalten.praezision, breite: '100px', rechts: true }] : []), { titel: tx.spalten.wertung, breite: '110px', rechts: true }
+    ],
+    zeilen: s.W.zeilen.map(z => {
+      const fehlt = ohneWertung(z);
+      const p = prae?.get(z.teilnehmer.id);
+      return {
+        id: z.teilnehmer.id, name: z.teilnehmer.name, nr: nr(z.teilnehmer), matt: z.status === 'raus' || z.status === 'nicht-angetreten', ...platzFest(z.platz),
+        zellen: [
+          { text: z.runden ? kurz(laufzeit(z)) : '', art: 'rechts weich' },
+          z.strafen > 0 ? { text: '+' + kurz(z.strafen), art: 'rechts rot fett' } : { text: fehlt ? '' : tx.zelle.keine, art: 'rechts matt' },
+          ...(prae ? [{ text: p?.dabei ? kurz(p.differenz) : fehlt ? '' : tx.zelle.keine, art: 'rechts weich' }] : []),
+          fehlt ? { text: fehlt, art: 'rechts matt klein' }
+            : z.status === 'ausser-wertung' ? { text: tx.zelle.ausserWertung, art: 'rechts matt klein' }
+            : { text: z.runden ? kurz(z.gesamt) : tx.zelle.keine, art: 'gross rechts' }
+        ]
+      };
+    }),
+    fuss: tx.ende.regelPaceUp
+  };
+}
+
+/** Die Tabelle des Leaderboards: live während des Rennens, danach der Endstand. */
+export function tabelle(s: RennenSicht): Tabelle {
+  if (s.rennen.regeln.format === 'klassisch') return klassischTabelle(s);
+  return s.st.phase === 'beendet' ? paceUpEnde(s, s.optionen.praezision) : paceUpLive(s, s.optionen.vorlaeufig);
+}
+
+/* ---------- Endergebnis: Sieg, Präzisionspreis, Kids-Wertung ---------- */
+
+/** Die Leistung einer Person in einem Satz, je nach Format und Wertungsart. */
+function leistung(s: RennenSicht, z: Zeile): string {
+  const regeln = s.rennen.regeln;
+  if (regeln.format === 'pace-up') return kurz(z.gesamt);
+  const art = wertungsart(regeln);
+  if (art === 'zeit') return tx.ende.runden(z.runden);
+  return z.runden ? kurz(z.gesamt) : '';
+}
+
+export interface Platzierte { platz: number; name: string; text: string }
+export interface Karten {
+  sieg: { namen: string[]; text: string } | null;
+  praezision: { namen: string[]; text: string } | null;
+  kids: Platzierte[];
+}
+
+export function karten(s: RennenSicht, mitKids: boolean): Karten {
+  const regeln = s.rennen.regeln;
+  const erste = s.W.zeilen.filter(z => z.platz === 1);
+  let sieg: Karten['sieg'] = null;
+  if (erste.length) {
+    const z = erste[0]!;
+    let text: string;
+    if (regeln.format === 'pace-up') {
+      const alleSchneller = z.abschnitte.length > 1 && z.abschnitte.slice(1).every(a => a?.vergleich === 'schneller');
+      text = [kurz(z.gesamt), z.strafen ? tx.ende.strafe(kurz(z.strafen)) : tx.ende.keineStrafe, ...(alleSchneller ? [tx.ende.jedeSchneller] : [])].join(' · ');
+    } else {
+      const art = wertungsart(regeln);
+      text = art === 'strecke' ? tx.ehrung.zielzeit(kurz(z.gesamt))
+        : art === 'zeit' ? [tx.ende.runden(z.runden), laengeText(z.runden * regeln.rundenKm)].filter(Boolean).join(' · ')
+        : [tx.ehrung.gesamtzeit(kurz(z.gesamt)), z.beste != null ? tx.ehrung.schnellste(kurz(z.beste)) : ''].filter(Boolean).join(' · ');
+    }
+    sieg = { namen: erste.map(x => x.teilnehmer.name), text };
+  }
+  let preis: Karten['praezision'] = null;
+  if (regeln.format === 'pace-up' && s.optionen.praezision) {
+    const beste = praezision(s.z, kontext(s), s.W).liste.filter(e => e.dabei && e.platz === 1);
+    if (beste.length) preis = { namen: beste.map(e => e.zeile.teilnehmer.name), text: tx.ende.abweichung(beste[0]!.differenz ?? 0) };
+  }
+  const kids = mitKids ? kidsWertung(s.W).filter(z => z.platz !== null).map(z => ({ platz: z.platz!, name: z.teilnehmer.name, text: leistung(s, z) })) : [];
+  return { sieg, praezision: preis, kids };
+}
+
+/* ---------- Siegerehrung ---------- */
+
+export interface Stufe {
+  platz: number;
+  personen: { name: string; text: string }[];
+  /** große Angabe auf der Stufe, z. B. „38:12“ oder „26“ */
+  gross: string;
+  /** Wort hinter der großen Angabe, z. B. „Runden“ */
+  einheit: string;
+  hinweis: string;
+}
+export interface Ehrung { kopf: string; titel: string; zeile: string; stufen: Stufe[]; weitere: Platzierte[]; kids: Platzierte[] }
+
+/**
+ * Siegerehrung: Podest für die Plätze 1 bis 3. Gleichstände stehen gemeinsam auf einer Stufe; die Plätze laufen
+ * danach weiter wie in der Wertung (1, 1, 3 bzw. 1, 2, 2, 4).
+ */
+export function ehrung(s: RennenSicht, mitKids: boolean): Ehrung {
+  const regeln = s.rennen.regeln;
+  const paceUp = regeln.format === 'pace-up';
+  const art = paceUp ? null : wertungsart(regeln);
+  const k = karten(s, mitKids);
+  const gewertete = s.W.zeilen.filter(z => z.platz !== null);
+  const stufen: Stufe[] = [...new Set(gewertete.map(z => z.platz!).filter(p => p <= 3))].sort((a, b) => a - b).map(platz => {
+    const gruppe = gewertete.filter(z => z.platz === platz);
+    const z = gruppe[0]!;
+    const geteilt = gruppe.length > 1 ? tx.ehrung.geteilt : '';
+    if (art === 'zeit') {
+      return { platz, personen: gruppe.map(x => ({ name: x.teilnehmer.name, text: tx.ehrung.letzteBei(kurz(x.gesamt)) })), gross: String(z.runden), einheit: tx.ehrung.rundenWort(z.runden),
+        hinweis: [laengeText(z.runden * regeln.rundenKm), geteilt].filter(Boolean).join(' · ') };
+    }
+    const neben = (x: Zeile): string => (paceUp ? (x.strafen ? tx.ende.strafe(kurz(x.strafen)) : tx.ende.keineStrafe) : art === 'runden' && x.beste != null ? tx.ehrung.schnellste(kurz(x.beste)) : '');
+    return { platz, personen: gruppe.map(x => ({ name: x.teilnehmer.name, text: neben(x) })), gross: kurz(z.gesamt), einheit: '', hinweis: geteilt };
+  });
+  const aufPodest = new Set(stufen.flatMap(st => gewertete.filter(z => z.platz === st.platz).map(z => z.teilnehmer.id)));
+  const weitere = gewertete.filter(z => !aufPodest.has(z.teilnehmer.id)).slice(0, 4).map(z => ({ platz: z.platz!, name: z.teilnehmer.name, text: leistung(s, z) }));
+  const info = paceUp ? tx.info.endstandRunden(s.W.abgeschlossen) : tx.info.endstand;
+  const erster = gewertete.find(z => z.platz === 1);
+  let zeile: string = tx.ende.keinSiegText;
+  if (erster) {
+    const n = erster.runden;
+    const teile = art === 'strecke' ? [laengeText(regeln.rundenKm), tx.ehrung.zielzeit(kurz(erster.gesamt))]
+      : art === 'zeit' ? [tx.ende.runden(n), laengeText(n * regeln.rundenKm), tx.ehrung.letzteBei(kurz(erster.gesamt))]
+      : [tx.ende.runden(n), laengeText(n * regeln.rundenKm), tx.ehrung.gesamtzeit(kurz(erster.gesamt)),
+        paceUp ? (erster.strafen ? tx.ende.strafe(kurz(erster.strafen)) : tx.ende.keineStrafe) : erster.beste != null ? tx.ehrung.schnellste(kurz(erster.beste)) : ''];
+    zeile = teile.filter(Boolean).join(' · ');
+  }
+  return {
+    kopf: tx.ehrung.kopf(t.formate[regeln.format].name, info),
+    titel: k.sieg ? tx.ehrung.gewinnt(k.sieg.namen) : tx.ehrung.keine,
+    zeile,
+    stufen, weitere, kids: k.kids
+  };
+}
+
+/* ---------- Läufer-Details ---------- */
+
+export interface DetailRunde { runde: number; zeit: string; pace: string; hinweis: string; art: 'gruen' | 'rot' | 'neutral' }
+export interface Detail {
+  teilnehmer: Teilnehmer;
+  /** z. B. „Platz 2 (geteilt) · im Ziel“ */
+  stand: string;
+  runden: DetailRunde[];
+  werte: { titel: string; wert: string }[];
+  /** letzte erfasste Runde (0 = erste), deren Zeit sich hier korrigieren lässt */
+  letzte: { runde: number; sek: number } | null;
+}
+
+export function detail(s: RennenSicht, id: string): Detail | null {
+  const z = s.W.zeilen.find(x => x.teilnehmer.id === id);
+  if (!z) return null;
+  const regeln = s.rennen.regeln;
+  const paceUp = regeln.format === 'pace-up';
+  const km = regeln.rundenKm;
+  const d = tx.detail;
+  const beendet = s.st.phase === 'beendet';
+  const zeile = tabelle(s).zeilen.find(x => x.id === id);
+  const vorlaeufig = !!zeile?.platz.startsWith('~');
+  const platzZahl = zeile && zeile.rang !== 'ohne' ? Number(zeile.platz.replace('~', '')) : null;
+  const geteilt = platzZahl !== null && tabelle(s).zeilen.filter(x => x.platz === zeile!.platz).length > 1;
+  const zustand = z.status === 'nicht-angetreten' ? d.stand.nichtAngetreten
+    : z.status === 'raus' ? (paceUp ? d.stand.fertig : d.stand.aufgegeben)
+    : z.status === 'ausser-wertung' ? d.stand.ausserWertung
+    : beendet ? d.stand.beendet : z.imZiel ? d.stand.imZiel : s.st.phase === 'bereit' ? '' : paceUp ? d.stand.imRennen : d.stand.unterwegs;
+  const stand = [platzZahl !== null ? d.platz(platzZahl, geteilt, vorlaeufig) : s.st.phase === 'bereit' ? '' : d.ohnePlatz, zustand].filter(Boolean).join(' · ');
+
+  const runden: DetailRunde[] = [];
+  z.abschnitte.forEach((a, i) => {
+    if (!a) return;
+    if (a.sek === undefined) {
+      if (a.zustand === 'pause') runden.push({ runde: i + 1, zeit: '–', pace: '', hinweis: d.note.ausgesetzt, art: 'neutral' });
+      else if (a.zustand === 'wartet') runden.push({ runde: i + 1, zeit: '–', pace: '', hinweis: d.note.laeuft, art: 'neutral' });
+      return;
+    }
+    let hinweis = '', art: DetailRunde['art'] = 'neutral';
+    if (paceUp) {
+      if (a.zustand === 'vorlaeufig') hinweis = d.note.vorlaeufig;
+      else if (a.vergleich === 'schneller') { hinweis = d.note.schneller; art = 'gruen'; }
+      else if (a.vergleich === 'nicht-schneller') { hinweis = a.strafe ? d.note.strafe(kurz(a.strafe)) : d.note.nichtSchneller; art = 'rot'; }
+      else hinweis = d.note.erste;
+      if (a.ausserWertung) hinweis += ' · ' + d.note.ausserWertung;
+    } else if (rundenSoll(regeln) !== 1 && a.kumuliert !== undefined) hinweis = d.note.zwischenzeit(kurz(a.kumuliert));
+    runden.push({ runde: i + 1, zeit: kurz(a.sek), pace: km > 0 ? fmtPace(a.sek, km) : '', hinweis, art });
+  });
+
+  const erfasst = z.abschnitte.map((a, i) => ({ a, i })).filter(x => x.a?.sek !== undefined);
+  const letzte = erfasst.length ? { runde: erfasst[erfasst.length - 1]!.i, sek: erfasst[erfasst.length - 1]!.a!.sek! } : null;
+  const werte = [
+    { titel: d.werte.runden, wert: String(z.runden) },
+    { titel: d.werte.gesamt, wert: z.gesamt !== null && z.runden ? kurz(z.gesamt) : tx.zelle.keine },
+    paceUp ? { titel: d.werte.strafen, wert: z.strafen ? '+' + kurz(z.strafen) : tx.zelle.keine }
+      : wertungsart(regeln) === 'zeit' && km > 0 ? { titel: d.werte.distanz, wert: z.runden ? laengeText(z.runden * km) : tx.zelle.keine }
+      : { titel: d.werte.schnellste, wert: z.beste != null ? kurz(z.beste) : tx.zelle.keine }
+  ];
+  return { teilnehmer: z.teilnehmer, stand, runden, werte, letzte };
+}
+
+/* ---------- Ziel-Leiste ---------- */
+
+/** Wer im Klassischen Rennen noch erfasst werden kann – in fester Reihenfolge nach Startnummer, damit kein Knopf springt. */
+export function zielLeiste(s: RennenSicht): Teilnehmer[] {
+  if (s.rennen.regeln.format !== 'klassisch' || s.st.phase !== 'laeuft') return [];
+  const imZiel = new Set(s.st.imZiel ?? []);
+  const aktive = new Set(s.st.aktive ?? []);
+  return s.rennen.teilnehmer.filter(p => aktive.has(p.id) && !imZiel.has(p.id) && !s.z.dns[p.id]);
+}
+
+/* ---------- Ergebnisbild ---------- */
+
+export interface BildDaten { event: string; unter: string; format: string; stand: string; zeilen: { platz: string; name: string; text: string }[]; weitere: number }
+
+/** Inhalt des Ergebnisbilds („Ergebnis teilen“): Event, Format und die Plätze mit ihrer Leistung. */
+export function bildDaten(s: RennenSicht, datumOrt: string, hoechstens = 10): BildDaten {
+  const gewertete = s.W.zeilen.filter(z => z.platz !== null);
+  const regeln = s.rennen.regeln;
+  return {
+    event: s.daten.event.name, unter: datumOrt, format: regeln.format === 'klassisch' ? tabelle(s).info : formatZeile(s),
+    stand: regeln.format === 'pace-up' ? tx.info.endstandRunden(s.W.abgeschlossen) : tx.info.endstand,
+    zeilen: gewertete.slice(0, hoechstens).map(z => ({ platz: String(z.platz), name: z.teilnehmer.name, text: leistung(s, z) })),
+    weitere: Math.max(0, gewertete.length - hoechstens)
+  };
+}

@@ -297,8 +297,7 @@ export const rennen = {
 
   beendet: {
     titel: 'Rennen beendet',
-    text: 'Leaderboard, Siegerehrung und Urkunden kommen mit dem nächsten Teilpaket.',
-    zumStand: 'Zum Leaderboard'
-  },
-  standFolgt: { titel: 'Leaderboard', text: 'Das Leaderboard kommt mit dem nächsten Teilpaket (2.4).' }
+    text: 'Siegerehrung und Endstand stehen im Leaderboard. Zeiten lassen sich weiter korrigieren.',
+    zumStand: 'Zur Siegerehrung'
+  }
 } as const;

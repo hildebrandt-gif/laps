@@ -150,6 +150,7 @@ function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number 
       {laeuft ? (
         <div className="me-held-knoepfe">
           <a className="me-knopf gross" href={wegZu.event(u.event.id)}>{h.rennleitung}</a>
+          <a className="me-knopf hoch" href={wegZu.eventStand(u.event.id)}>{h.leaderboard}</a>
         </div>
       ) : (
         <div className="me-held-knoepfe">
@@ -192,7 +193,7 @@ function Karte({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
         <div className="me-karte-stand-wert">{wert}</div>
       </div>
       <div className="me-karte-knoepfe">
-        <a className={'me-karte-knopf' + (u.stand === 'laeuft' ? ' stark' : '')} href={wegZu.event(u.event.id)}>{knopf}</a>
+        <a className={'me-karte-knopf' + (u.stand === 'laeuft' ? ' stark' : '')} href={fertig ? wegZu.eventStand(u.event.id) : wegZu.event(u.event.id)}>{knopf}</a>
         {u.stand !== 'nicht-lesbar' && <a className="me-karte-knopf" href={wegZu.eventEinstellungen(u.event.id)}>{k.einstellungen}</a>}
       </div>
     </article>

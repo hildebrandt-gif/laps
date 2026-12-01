@@ -37,6 +37,7 @@ export const meineEvents = {
     zumStart: 'Zum Start',
     fortsetzen: 'Vorbereitung fortsetzen',
     rennleitung: 'Zur Rennleitung',
+    leaderboard: 'Leaderboard',
     einstellungen: 'Einstellungen'
   },
   kostenlos: {

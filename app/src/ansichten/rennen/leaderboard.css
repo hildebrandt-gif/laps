@@ -1,0 +1,222 @@
+/*
+  Leaderboard, Endergebnis, Siegerehrung, Läufer-Details. Maße aus design/screens (LiveNormal, LivePizza,
+  PizzaErgebnis, Siegerehrung, LaeuferDetail; iPad quer 1180 × 820).
+  Vorsilben: lb Leaderboard und Endergebnis · se Siegerehrung · ld Läufer-Details
+*/
+:root {
+  --lb-gold-flaeche: rgba(241, 197, 78, 0.07);
+  --lb-gold-rand: rgba(241, 197, 78, 0.35);
+  --lb-silber: #CDD2D9;
+  --lb-bronze: #D9A273;
+  --lb-zeit: #E4E2DD;
+  --lb-auf-kreis: #0B0B0C;
+}
+:root[data-thema='sonne'] {
+  --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
+  --lb-gold-rand: rgba(168, 116, 0, 0.5);
+  --lb-silber: #8C939D;
+  --lb-bronze: #A8642C;
+  --lb-zeit: var(--text);
+  --lb-auf-kreis: #FFFFFF;
+}
+
+/* ---------- Leaderboard ---------- */
+.lb { flex: 1; min-height: 0; padding: 0 24px 14px; display: flex; flex-direction: column; gap: 12px; }
+.lb.ende { padding-top: 18px; }
+.lb-info { flex: none; min-height: 54px; margin-bottom: -12px; display: flex; align-items: center; font-size: 16px; color: var(--text-leise); }
+.lb-info b { color: var(--text); }
+.lb-hinweis { flex: none; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--flaeche); display: flex; align-items: center; gap: 16px; }
+.lb-hinweis-marke { flex: none; padding: 4px 9px; border-radius: 7px; background: var(--feld); color: var(--rl-name-matt); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.lb-hinweis-text { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
+.lb-schalter-feld { flex: none; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.lb-schalter { position: relative; width: 54px; height: 32px; border-radius: 999px; border: 0; background: var(--linie-3); cursor: pointer; flex: none; }
+.lb-schalter::before { content: ''; position: absolute; inset: -6px -4px; } /* Touchfläche mindestens 44 px hoch */
+.lb-schalter span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; transition: left 0.15s; }
+.lb-schalter[aria-checked='true'] { background: var(--akzent); }
+.lb-schalter[aria-checked='true'] span { left: 26px; }
+
+.lb-tafel { flex: 1; min-height: 0; border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
+.lb-rollen { overflow-x: auto; }
+.lb-kopfzeile, .lb-zeile { display: grid; column-gap: 8px; align-items: center; min-width: min-content; padding: 0 16px; border-bottom: 1px solid var(--linie); }
+.lb-kopfzeile { padding-top: 11px; padding-bottom: 11px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
+.lb-kopfzeile .rechts { text-align: right; }
+.lb-zeile { width: 100%; height: 47px; border-width: 0 0 1px; border-style: solid; border-color: var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lb-zeile.hervor { background: var(--lb-gold-flaeche); }
+.lb-platz { font-size: 18px; font-weight: 900; color: var(--text-leise); }
+.lb-zeile.erster .lb-platz { color: var(--gold); }
+.lb-zeile.vorn .lb-platz { color: var(--lb-zeit); }
+.lb-zeile.vorlaeufig .lb-platz { color: var(--rl-name-matt); }
+.lb-zeile.ohne .lb-platz { color: var(--text-matt); }
+.lb-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.lb-name b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-name span { font-size: 12px; color: var(--text-leise); }
+.lb-zeile.matt .lb-name b { color: var(--text-leise); font-weight: 600; }
+.lb-zelle { font-size: 15px; font-weight: 600; color: var(--lb-zeit); white-space: nowrap; }
+.lb-zelle.rechts { text-align: right; }
+.lb-zelle.gross { font-size: 17px; font-weight: 800; color: var(--text); }
+.lb-zelle.fett { font-weight: 700; }
+.lb-zelle.klein { font-size: 13px; font-weight: 600; }
+.lb-zelle.weich { color: var(--text-weich); }
+.lb-zelle.blau { color: var(--blau); }
+.lb-zelle.gruen { color: var(--erfolg); }
+.lb-zelle.rot { color: var(--rl-gefahr-text); }
+.lb-zelle.matt { color: var(--text-leise); }
+.lb-zelle.gross.weich { color: var(--rl-name-matt); }
+.lb-fuss { margin-top: auto; padding: 10px 18px; font-size: 13px; line-height: 1.45; color: var(--text-leise); border-top: 1px solid var(--linie); }
+
+/* Ziel-Leiste (Klassisches Rennen): Zieleinlauf direkt im Leaderboard erfassen */
+.lb-leiste { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 6px 0 calc(2px + env(safe-area-inset-bottom)); background: var(--grund); }
+.lb-leiste .rl-marke { flex: none; letter-spacing: 0.14em; }
+.lb-leiste-knoepfe { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; padding: 2px 0; }
+.lb-leiste-knoepfe button { flex: none; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.lb-leiste-knoepfe button span { color: var(--text-leise); font-weight: 700; }
+.lb-123 { flex: none; height: 52px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--akzent); background: var(--akzent-weich); color: var(--text); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+
+/* ---------- Endergebnis ---------- */
+.lb-spalten { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
+.lb-tafel.endstand .lb-kopfzeile, .lb-tafel.endstand .lb-zeile { column-gap: 10px; padding-left: 18px; padding-right: 18px; }
+.lb-tafel.endstand .lb-kopfzeile { padding-top: 12px; padding-bottom: 12px; letter-spacing: 0.14em; }
+.lb-tafel.endstand .lb-zeile { height: 50px; }
+.lb-tafel.endstand .lb-name b { font-size: 18px; font-weight: 800; }
+.lb-tafel.endstand .lb-name span { font-size: 12.5px; }
+.lb-tafel.endstand .lb-zelle { font-size: 16px; font-weight: 400; }
+.lb-tafel.endstand .lb-zelle.fett { font-weight: 700; }
+.lb-tafel.endstand .lb-zelle.gross { font-size: 18px; font-weight: 900; }
+.lb-tafel.endstand .lb-zelle.klein { font-size: 13px; }
+.lb-seite { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lb-marke { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
+.lb-sieg { padding: 18px 20px; border-radius: 24px; background: linear-gradient(160deg, rgba(241, 197, 78, 0.16), rgba(241, 197, 78, 0.03)); border: 1px solid var(--lb-gold-rand); }
+.lb-sieg .lb-marke { color: var(--gold); }
+.lb-sieg.ohne { background: var(--flaeche); border-color: transparent; }
+.lb-sieg.ohne .lb-marke { color: var(--text-leise); }
+.lb-sieg-name { margin-top: 6px; font-size: 34px; line-height: 1.1; font-weight: 900; font-family: var(--schrift-titel); overflow-wrap: anywhere; }
+.lb-sieg-text { margin-top: 2px; font-size: 14.5px; line-height: 1.4; color: var(--text-weich); }
+.lb-karte { padding: 16px 20px; border-radius: 24px; background: var(--flaeche); }
+.lb-karte-name { margin-top: 6px; font-size: 24px; font-weight: 900; overflow-wrap: anywhere; }
+.lb-karte-text { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-weich); }
+.lb-kids > div { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 15.5px; }
+.lb-kids .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-kids .wert { color: var(--text-leise); white-space: nowrap; }
+.lb-kreis { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: var(--lb-auf-kreis); background: var(--text-leise); }
+.lb-kreis.gold, .se-kreis.gold { background: var(--gold); }
+.lb-kreis.silber, .se-kreis.silber { background: var(--lb-silber); }
+.lb-kreis.bronze, .se-kreis.bronze { background: var(--lb-bronze); }
+.lb-kids.gross { padding: 18px 20px; }
+.lb-kids.gross > div { gap: 12px; min-height: 44px; margin-top: 0; }
+.lb-kids.gross .lb-kreis { width: 30px; height: 30px; font-size: 14px; }
+.lb-kids.gross .name { font-size: 17px; font-weight: 700; }
+.lb-kids.gross .wert { font-size: 14px; }
+.lb-knoepfe { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.lb-haupt { height: 56px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.lb-knoepfe .rl-knopf { height: 52px; font-size: 15.5px; }
+
+/* ---------- Siegerehrung ---------- */
+.se { flex: 1; min-height: 0; padding: 26px 32px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
+.se-links { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.se-marke { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--erfolg); text-transform: uppercase; }
+.se-kopf h1 { margin: 8px 0 0; font-size: 44px; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em; font-family: var(--schrift-titel); text-transform: uppercase; overflow-wrap: anywhere; }
+.se-kopf p { margin: 8px 0 0; font-size: 17px; color: var(--text-leise); }
+.se-podest { flex: 1; min-height: 340px; display: grid; gap: 14px; align-items: end; }
+.se-stufe { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.se-kreis { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--lb-auf-kreis); background: var(--text-leise); }
+.se-personen { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; max-width: 100%; }
+.se-personen > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.se-personen b { font-size: 26px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.se-personen span span { font-size: 14.5px; color: var(--text-leise); }
+.se-block { width: 100%; border-radius: 18px 18px 0 0; background: var(--flaeche); box-shadow: inset 0 3px 0 var(--text-leise); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px 0; text-align: center; }
+.se-block.gold { box-shadow: inset 0 3px 0 var(--gold); }
+.se-block.silber { box-shadow: inset 0 3px 0 var(--lb-silber); }
+.se-block.bronze { box-shadow: inset 0 3px 0 var(--lb-bronze); }
+.se-stufe.platz-1 .se-block { height: 230px; }
+.se-stufe.platz-2 .se-block { height: 160px; }
+.se-stufe.platz-3 .se-block { height: 110px; }
+.se-gross { font-size: 46px; font-weight: 900; line-height: 1; font-family: var(--schrift-titel); }
+.se-gross span { font-size: 16px; font-weight: 700; color: var(--text-leise); font-family: var(--schrift); }
+.se-hinweis { font-size: 13.5px; font-weight: 700; color: var(--text-leise); }
+.se-seite { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.se-weitere { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.se-weitere .lb-marke { font-size: 13px; margin-bottom: 4px; }
+.se-weitere > div { display: flex; gap: 12px; font-size: 15.5px; }
+.se-weitere > div b { width: 24px; color: var(--text-leise); }
+.se-weitere .name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-weitere .wert { color: var(--text-leise); white-space: nowrap; }
+.se-endstand { align-self: flex-start; min-height: 44px; margin: 2px 0 -8px; padding: 0; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; text-align: left; }
+.se-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.se-knoepfe .rl-knopf { min-height: 52px; font-size: 15px; padding: 0 10px; }
+
+/* ---------- Läufer-Details ---------- */
+.ld-grund { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.7); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px 16px; overflow-y: auto; }
+.ld { position: relative; width: min(660px, 100%); padding: 28px 30px; border-radius: 24px; background: var(--flaeche); color: var(--text); display: flex; flex-direction: column; gap: 14px; outline: none; }
+.ld-zu { position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
+.ld h2 { margin: 0; padding-right: 60px; font-size: 38px; line-height: 1.05; font-weight: 900; letter-spacing: 0.01em; font-family: var(--schrift-titel); text-transform: uppercase; overflow-wrap: anywhere; }
+.ld-nr { margin-top: 4px; font-size: 14px; color: var(--text-leise); letter-spacing: 0.05em; }
+.ld-stand { margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: var(--akzent); text-transform: uppercase; }
+.ld-runden { border-top: 1px solid var(--linie); }
+.ld-runden > div { display: grid; grid-template-columns: 90px 100px 100px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--linie); }
+.ld-runden p { margin: 0; padding: 14px 4px; font-size: 15px; color: var(--text-leise); border-bottom: 1px solid var(--linie); }
+.ld-runde { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--text-leise); text-transform: uppercase; }
+.ld-runden b { font-size: 23px; font-weight: 800; }
+.ld-pace { font-size: 14px; color: var(--text-leise); }
+.ld-note { text-align: right; font-size: 14.5px; font-weight: 700; color: var(--text-weich); }
+.ld-note.gruen { color: var(--erfolg); }
+.ld-note.rot { color: var(--rl-gefahr-text); }
+.ld-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ld-werte > div { padding: 14px 16px; border-radius: 14px; background: var(--feld); min-width: 0; }
+.ld-werte > div > div:first-child { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--text-leise); text-transform: uppercase; }
+.ld-werte > div > div:last-child { margin-top: 4px; font-size: 28px; font-weight: 900; }
+.ld-korrektur { padding-top: 12px; border-top: 1px dashed var(--linie); display: flex; flex-direction: column; gap: 8px; }
+.ld-korrektur form { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.ld-korrektur label { font-size: 15px; font-weight: 600; color: var(--text-leise); }
+.ld-korrektur input { height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--rl-tief); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; min-width: 0; }
+.ld-korrektur input:focus { outline: 3px solid var(--akzent); }
+.ld-korrektur .rl-knopf { border-radius: 12px; font-size: 15px; }
+.ld-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.ld-knoepfe:empty { display: none; }
+
+:root[data-thema='sonne'] :is(.lb-tafel, .lb-karte, .lb-hinweis, .ld, .se-block) { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] .lb-sieg { background: var(--lb-gold-flaeche); }
+:root[data-thema='sonne'] .lb-schalter span { box-shadow: 0 0 0 1px var(--linie); }
+
+/* Schmaler: iPad hoch. Beim Querscrollen bleiben Platz, Name und Startnummer stehen. */
+@media (max-width: 1000px) {
+  .lb { padding-left: 16px; padding-right: 16px; }
+  .lb-spalten { grid-template-columns: 1fr; }
+  .lb-knoepfe { margin-top: 4px; }
+  .lb-hinweis { flex-wrap: wrap; }
+  .lb-hinweis-text { flex: 1 1 60%; }
+  .lb-fest { position: sticky; z-index: 1; background: var(--flaeche); align-self: stretch; display: flex; align-items: center; }
+  .lb-fest.eins { left: 0; margin-left: -16px; padding-left: 16px; }
+  .lb-fest.zwei { left: 52px; padding-right: 8px; }
+  .lb-tafel.endstand .lb-fest.eins { margin-left: -18px; padding-left: 18px; }
+  .lb-tafel.endstand .lb-fest.zwei { left: 48px; }
+  .lb-zeile.hervor .lb-fest { background: linear-gradient(var(--lb-gold-flaeche), var(--lb-gold-flaeche)), var(--flaeche); }
+  .se { grid-template-columns: 1fr; padding: 20px 16px; }
+}
+@media (max-width: 640px) {
+  .lb { padding: 0 12px 12px; }
+  .lb.ende { padding-top: 12px; }
+  .lb-info { font-size: 14px; min-height: 46px; }
+  .lb-hinweis { gap: 10px; }
+  .lb-hinweis-text { flex: 1 1 100%; font-size: 14px; }
+  .lb-name b { font-size: 16px; }
+  .lb-fest.zwei { left: 40px; }
+  .lb-leiste { flex-wrap: wrap; }
+  .lb-leiste .rl-marke { flex: 1 1 100%; }
+  .se-kopf h1 { font-size: 34px; }
+  .se-kopf p { font-size: 15px; }
+  .se-podest { gap: 8px; min-height: 300px; }
+  .se-kreis { width: 48px; height: 48px; font-size: 22px; }
+  .se-personen b { font-size: 19px; }
+  .se-personen span span { font-size: 12.5px; }
+  .se-gross { font-size: 34px; }
+  .se-stufe.platz-1 .se-block { height: 170px; }
+  .se-stufe.platz-2 .se-block { height: 120px; }
+  .se-stufe.platz-3 .se-block { height: 84px; }
+  .ld-grund { padding: 0; align-items: stretch; }
+  .ld { border-radius: 0; min-height: 100dvh; padding: 22px 16px; }
+  .ld-runden > div { grid-template-columns: 70px 80px minmax(0, 1fr); }
+  .ld-pace { display: none; }
+  .ld-werte > div { padding: 12px; }
+  .ld-werte > div > div:last-child { font-size: 22px; }
+  .ld-korrektur form { grid-template-columns: 70px minmax(0, 1fr) auto; }
+}

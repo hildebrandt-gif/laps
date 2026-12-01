@@ -54,6 +54,9 @@
 .el-marke > span { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
 .el-marke.akzent { border: 1px solid var(--akzent-rand); }
 .el-marke.akzent > span { background: var(--akzent); }
+/* Leaderboard: die Uhr in der Kennfarbe des Formats */
+.el-marke.akzent.format { border-color: color-mix(in srgb, var(--kennfarbe) 50%, transparent); }
+.el-marke.akzent.format > span { background: var(--kennfarbe); }
 .el-marke.gruen { background: var(--rl-erfolg-flaeche); border: 1px solid var(--rl-erfolg-rand); color: var(--erfolg); font-size: 13.5px; font-weight: 800; }
 .el-marke.gold { background: var(--rl-gold-weich); color: var(--gold); font-weight: 800; }
 

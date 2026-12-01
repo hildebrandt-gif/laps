@@ -9,6 +9,7 @@ import { assistentFormat } from './de/assistentFormat';
 import { assistentStrecke } from './de/assistentStrecke';
 import { assistentTeilnehmer } from './de/assistentTeilnehmer';
 import { assistentTestlauf } from './de/assistentTestlauf';
+import { ergebnis } from './de/ergebnis';
 import { ersterStart } from './de/ersterStart';
 import { eventFertig } from './de/eventFertig';
 import { formatRegeln } from './de/formatRegeln';
@@ -44,6 +45,7 @@ export const de = {
   ersterStart,
   meineEvents,
   rennen,
+  ergebnis,
   formatRegeln,
 
   events: {

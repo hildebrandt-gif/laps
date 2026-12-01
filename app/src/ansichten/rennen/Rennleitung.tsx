@@ -4,6 +4,7 @@
   Hinweise folgen aus dem Ergebnis der Rennlogik.
 */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useApp } from '../../app/kontext';
 import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
@@ -23,6 +24,7 @@ import { Countdown } from './Countdown';
 import { EventRahmen } from './EventRahmen';
 import { Hinweiskarte } from './Hinweiskarte';
 import { Korrektur } from './Korrektur';
+import { Leaderboard } from './Leaderboard';
 import { Nummernfenster } from './Nummernfenster';
 import { RaceControl } from './RaceControl';
 import { RennenBeendet } from './RennenBeendet';
@@ -31,7 +33,7 @@ import { RundenPause } from './RundenPause';
 
 const tx = t.rennen;
 
-export function Rennleitung({ id }: { id: string }) {
+export function Rennleitung({ id, reiter = 'race-control' }: { id: string; reiter?: 'race-control' | 'leaderboard' }) {
   const { stand, neuLaden } = useEvent(id);
   // Ein Event, das noch im Assistenten steckt, geht dort weiter.
   const schritt = stand.art === 'da' && !stand.daten.protokoll.length ? stand.daten.event.vorbereitung : undefined;
@@ -48,7 +50,7 @@ export function Rennleitung({ id }: { id: string }) {
       </main>
     );
   }
-  return <Leitung daten={stand.daten} neuLaden={neuLaden} />;
+  return <Leitung daten={stand.daten} neuLaden={neuLaden} reiter={reiter} />;
 }
 
 /** Was die Ansichten der Rennleitung gemeinsam brauchen. */
@@ -65,7 +67,7 @@ export interface Leitstand {
   oeffneKorrektur: () => void;
 }
 
-function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise<void> }) {
+function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
   const { speicher } = useApp();
   const melde = useMeldung();
   const s = useRennenSicht(daten, neuLaden);
@@ -76,7 +78,8 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
   const [countdown, setCountdown] = useState(false);
   const [nummer, setNummer] = useState(false);
   const [korrekturAn, setKorrektur] = useState(false);
-  const korrektur = korrekturAn && st.phase !== 'bereit';
+  const stand = reiter === 'leaderboard';
+  const korrektur = korrekturAn && st.phase !== 'bereit' && !stand;
   // Nach einem Absturz oder Neuladen mitten im Rennen: deutlicher Hinweis, dass nichts verloren ist
   const [weiter, setWeiter] = useState(() => istNeustart() && (st.phase === 'laeuft' || st.phase === 'pause'));
   useEffect(() => {
@@ -174,8 +177,9 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
       {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && !korrektur && <span className="el-marke akzent"><span />{regeln.format === 'pace-up' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
-      {laeuft && korrektur && <span className="el-marke akzent" role="timer"><span />{regeln.format === 'pace-up' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
+      {laeuft && !korrektur && !stand && <span className="el-marke akzent"><span />{regeln.format === 'pace-up' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit. */}
+      {laeuft && (korrektur || stand) && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format === 'pace-up' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
       {st.phase === 'beendet' && <span className="el-marke">{m.beendet}</span>}
       {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}
@@ -184,8 +188,8 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
   );
 
   return (
-    <EventRahmen id={s.id} name={daten.event.name} reiter="race-control" rechts={rechts}>
-      {st.phase === 'bereit' && <RennenBereit leit={leit} speicher={speicher} />}
+    <EventRahmen id={s.id} name={daten.event.name} reiter={reiter} rechts={rechts}>
+      {st.phase === 'bereit' && !stand && <RennenBereit leit={leit} speicher={speicher} />}
       {weiter && (
         <div className="rl-weiter" role="status">
           <span><b>{tx.weiter.titel}</b> {tx.weiter.text}</span>
@@ -193,9 +197,10 @@ function Leitung({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promi
         </div>
       )}
       {korrektur && <Korrektur leit={leit} onEnde={() => setKorrektur(false)} />}
-      {laeuft && !korrektur && <RaceControl leit={leit} />}
-      {st.phase === 'pause' && !korrektur && <RundenPause leit={leit} />}
-      {st.phase === 'beendet' && !korrektur && <RennenBeendet leit={leit} />}
+      {stand && <Leaderboard leit={leit} />}
+      {laeuft && !korrektur && !stand && <RaceControl leit={leit} />}
+      {st.phase === 'pause' && !korrektur && !stand && <RundenPause leit={leit} />}
+      {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
       {laeuft && nummer && <Nummernfenster leit={leit} onSchliessen={() => setNummer(false)} />}

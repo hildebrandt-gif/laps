@@ -1,0 +1,303 @@
+/*
+  Leaderboard, Endergebnis, Siegerehrung und Läufer-Details (app/src/app/ergebnis.ts): Spalten je Wertungsart,
+  vorläufige Plätze, Gleichstände auf dem Podest, Kids-Wertung, Präzisionswertung, Ziel-Leiste, Ergebnisbild.
+  Zeiten, Strafen und Plätze kommen aus der Rennlogik; hier wird geprüft, was die Ansichten daraus zeigen.
+*/
+import { describe, it, expect } from 'vitest';
+import { bildDaten, detail, ehrung, karten, kurz, tabelle, zielLeiste } from '../../app/src/app/ergebnis';
+import type { Tabelle } from '../../app/src/app/ergebnis';
+import type { RennenSicht } from '../../app/src/app/useRennen';
+import { STANDARD_OPTIONEN } from '../../app/src/daten';
+import type { Optionen } from '../../app/src/daten';
+import { status, wertung, zustand } from '../../app/src/rennlogik';
+import { openApp } from '../treiber/neu';
+import { T0, t } from '../hilfen/zeit.js';
+
+type App = ReturnType<typeof openApp>;
+const sicht = (app: App, optionen: Partial<Optionen> = {}): RennenSicht => {
+  const rennen = app.rennen;
+  return { id: 'x', rennen, z: zustand(rennen), st: status(rennen), W: wertung(rennen), optionen: { ...STANDARD_OPTIONEN, ...optionen }, daten: { event: { name: 'Lauftreff-Abend' } } } as unknown as RennenSicht;
+};
+const neu = (o: Parameters<App['setup']>[0]) => openApp().setup({ scansperre: false, nachfrage: false, ...o });
+/** Zeilen als Text: „Platz Name | Zelle | Zelle“ */
+const text = (tab: Tabelle) => tab.zeilen.map(z => [`${z.platz} ${z.name}`, ...z.zellen.map(c => c.text)].join(' | '));
+const titel = (tab: Tabelle) => tab.spalten.map(s => s.titel);
+const MIN = 60_000;
+
+describe('Zeiten in den Ergebnis-Ansichten', () => {
+  it('ohne führende Null bei den Minuten', () => {
+    expect([kurz(482), kurz(2395), kurz(3750), kurz(8), kurz(null)]).toEqual(['8:02', '39:55', '1:02:30', '0:08', '']);
+  });
+});
+
+describe('Klassisches Rennen · Strecke', () => {
+  const lauf = () => { const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] }); app.dns('Emil', true); return app; };
+
+  it('vor dem Start: alle ohne Platz und ohne Zeit', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(tab.infoFett).toBe('Noch nicht gestartet');
+    expect(titel(tab)).toEqual(['Zielzeit']);
+    expect(text(tab).slice(0, 2)).toEqual(['– Anna | ', '– Ben | ']);
+  });
+
+  it('nur Platz, Name und Zielzeit; wer im Ziel ist, hat seinen endgültigen Platz – gleiche Zeit, gleicher Platz', () => {
+    const app = lauf();
+    app.start(T0);
+    app.finish('Ben', t('21:48'));
+    app.finish('Anna', t('23:05'));
+    app.finish('Cleo', t('23:05.900'));
+    const tab = tabelle(sicht(app));
+    expect(tab.info).toBe('Klassisches Rennen · 5 km');
+    expect(tab.infoFett).toBe('3 von 4 im Ziel');
+    expect(text(tab)).toEqual(['1 Ben | 21:48', '2 Anna | 23:05', '2 Cleo | 23:05', '– Dana | unterwegs', '– Emil | nicht angetreten']);
+    expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'vorn', 'vorn', 'ohne', 'ohne']);
+    expect(tab.zeilen[0]!.hervor).toBe(true);
+    expect(tab.zeilen[4]!.matt).toBe(true);
+  });
+
+  it('nach dem Ende: Endstand; wer aufgegeben hat, steht ohne Platz da', () => {
+    const app = lauf();
+    app.start(T0);
+    app.finish('Ben', t('21:48'));
+    app.setDnf('Dana', true);
+    app.endRace();
+    const tab = tabelle(sicht(app));
+    expect(tab.infoFett).toBe('Endstand');
+    expect(text(tab)).toEqual(['1 Ben | 21:48', '– Anna | ', '– Cleo | ', '– Dana | aufgegeben', '– Emil | nicht angetreten']);
+  });
+});
+
+describe('Klassisches Rennen · feste Rundenzahl', () => {
+  it('Rundenzeiten, Rundenzahl und Gesamtzeit; wer noch läuft, hat einen vorläufigen Platz (~)', () => {
+    const app = neu({ mode: 'race', laps: 3, wertungsart: 'runden', distanceKm: 0.4, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Anna', '2:00'], ['Ben', '2:10'], ['Anna', '4:05'], ['Ben', '4:30'], ['Anna', '6:01']] as const) app.finish(wer, t(zeit));
+    const tab = tabelle(sicht(app));
+    expect(titel(tab)).toEqual(['R1', 'R2', 'R3', 'Runden', 'Gesamt']);
+    expect(tab.infoFett).toBe('Plätze mit ~ sind vorläufig');
+    expect(text(tab)).toEqual(['1 Anna | 2:00 | 2:05 | 1:56 | ✓ Ziel | 6:01', '~2 Ben | 2:10 | 2:20 | unterwegs | 2/3 | 4:30', '– Cleo | unterwegs |  |  | 0/3 | ']);
+    expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'vorlaeufig', 'ohne']);
+  });
+});
+
+describe('Klassisches Rennen · feste Zeit', () => {
+  const lauf = () => {
+    const app = neu({ mode: 'race', wertungsart: 'zeit', dauerSec: 1800, distanceKm: 0.4, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Anna', '2:00'], ['Ben', '2:10'], ['Cleo', '2:30'], ['Ben', '4:10'], ['Anna', '4:20']] as const) app.finish(wer, t(zeit));
+    return app;
+  };
+
+  it('Rundenzahl, Distanz und Zeitpunkt der letzten gültigen Runde; alle Plätze sind bis zum Ende vorläufig', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(tab.info).toBe('Klassisches Rennen · 30 Minuten');
+    expect(titel(tab)).toEqual(['Runden', 'Distanz', 'Letzte gültige Runde bei']);
+    expect(text(tab)).toEqual(['~1 Ben | 2 | 800 m | 4:10', '~2 Anna | 2 | 800 m | 4:20', '~3 Cleo | 1 | 400 m | 2:30']);
+  });
+
+  it('nach dem Ablauf der Zeit: endgültige Plätze', () => {
+    const app = lauf();
+    app.endRace();
+    expect(text(tabelle(sicht(app))).map(z => z.split(' | ')[0])).toEqual(['1 Ben', '2 Anna', '3 Cleo']);
+  });
+
+  it('Ziel-Leiste: alle, die noch erfasst werden können, in fester Reihenfolge nach Startnummer', () => {
+    const app = lauf();
+    expect(zielLeiste(sicht(app)).map(p => p.name)).toEqual(['Anna', 'Ben', 'Cleo']); // nicht nach Platz: kein Knopf springt
+    app.setDnf('Ben', true);
+    expect(zielLeiste(sicht(app)).map(p => p.name)).toEqual(['Anna', 'Cleo']);
+    app.endRace();
+    expect(zielLeiste(sicht(app))).toEqual([]);
+  });
+});
+
+describe('Pace Up · während des Rennens', () => {
+  /* Runde 1 und 2 abgeschlossen (Ben in Runde 2 nicht schneller: Strafe 11:40 − 11:30 = 0:10), Runde 3 läuft: Cleo ist schon im Ziel. */
+  const lauf = () => {
+    const app = neu({ mode: 'pizza', laps: 4, distanceKm: 2, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.round(T0, { Anna: '10:00', Ben: '11:00', Cleo: '12:00' });
+    app.round(T0 + 20 * MIN, { Anna: '9:50', Ben: '11:30', Cleo: '11:40' });
+    app.start(T0 + 40 * MIN);
+    app.finish('Cleo', T0 + 40 * MIN + 9 * MIN);
+    return app;
+  };
+
+  it('neben jeder Rundenzeit die Pace; ✓ schneller, ✗ nicht schneller; die laufende Runde ist gekennzeichnet', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(titel(tab)).toEqual(['Runde 1', 'Runde 2', 'Runde 3 · läuft', 'Strafen bisher', 'Gesamt']);
+    expect(tab.info).toBe('Pace Up · Runde 3 von 4 · 2 km');
+    expect(tab.zeilen.find(z => z.name === 'Ben')!.zellen.map(c => c.text)).toEqual(['11:00 / 5:30', '11:30 / 5:45 ✗', 'unterwegs', '+0:10', '22:40 +']);
+    expect(tab.zeilen.find(z => z.name === 'Anna')!.zellen[1]).toEqual({ text: '9:50 / 4:55 ✓', art: 'gruen' });
+  });
+
+  it('vorläufige Plätze: Wer in der laufenden Runde schon im Ziel ist, steht vorn – mit ~ und vorläufiger Wertungszeit', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(tab.infoFett).toBe('Plätze mit ~ sind vorläufig');
+    expect(text(tab).map(z => z.split(' | ')[0])).toEqual(['~1 Cleo', '~2 Anna', '~3 Ben']);
+    expect(tab.zeilen[0]).toMatchObject({ rang: 'erster', hervor: true });
+    expect(tab.zeilen[0]!.zellen.at(-1)!.text).toBe('32:40'); // 12:00 + 11:40 + 9:00, Strafen der Runde folgen
+    expect(tab.zeilen[1]!.zellen.at(-1)!.text).toBe('19:50 +');
+  });
+
+  it('gleiche vorläufige Wertungszeit = gleicher Platz', () => {
+    const app = neu({ mode: 'pizza', laps: 3, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.round(T0, { Anna: '10:00', Ben: '10:00', Cleo: '12:00' });
+    app.start(T0 + 20 * MIN);
+    expect(text(tabelle(sicht(app))).map(z => z.split(' | ')[0])).toEqual(['~1 Anna', '~1 Ben', '~3 Cleo']);
+  });
+
+  it('ohne vorläufige Plätze: der zuletzt bestätigte Stand, die laufende Runde zählt noch nicht', () => {
+    const tab = tabelle(sicht(lauf(), { vorlaeufig: false }));
+    expect(tab.infoFett).toBe('Stand nach Runde 2');
+    expect(text(tab).map(z => z.split(' | ')[0])).toEqual(['1 Anna', '2 Ben', '3 Cleo']);
+    expect(tab.zeilen[2]!.zellen.at(-1)!.text).toBe('23:40');
+    expect(tab.zeilen[2]!.zellen[2]!.text).toBe('9:00 / 4:30 ✓'); // die Zeit der laufenden Runde bleibt sichtbar
+  });
+
+  it('in der ersten Runde: Wer im Ziel ist, hat einen vorläufigen Platz, die anderen noch keinen', () => {
+    const app = neu({ mode: 'pizza', laps: 3, participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    app.finish('Ben', t('9:00'));
+    expect(text(tabelle(sicht(app)))).toEqual(['~1 Ben | 9:00 / 4:17 | – | 9:00', '– Anna | unterwegs | – | ']);
+  });
+
+  it('in der Pause: bestätigter Stand ohne ~; außer Wertung und „läuft nicht mehr mit“ stehen ohne Platz dahinter', () => {
+    const app = neu({ mode: 'pizza', laps: 4, participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    app.round(T0, { Anna: '10:00', Ben: '11:00', Cleo: '12:00', Dana: '12:30' });
+    app.setDnf('Dana', true);
+    app.lateEntry('Emil', T0 + 15 * MIN);
+    app.round(T0 + 20 * MIN, { Anna: '9:50', Ben: '10:50', Cleo: '11:50', Emil: '9:00' });
+    const tab = tabelle(sicht(app));
+    expect(text(tab).map(z => z.split(' | ')[0])).toEqual(['1 Anna', '2 Ben', '3 Cleo', '– Emil', '– Dana']);
+    expect(tab.zeilen.find(z => z.name === 'Emil')!.zellen.map(c => c.text)).toEqual(['setzt aus', '9:00 / 4:17', '–', 'außer Wertung']);
+    expect(tab.zeilen.find(z => z.name === 'Dana')).toMatchObject({ matt: true });
+  });
+});
+
+describe('Pace Up · Endergebnis', () => {
+  const lauf = (kid = false) => {
+    const app = neu({ mode: 'pizza', laps: 3, distanceKm: 2, participants: ['Anna', 'Ben', 'Cleo', kid ? { name: 'Kim', kid: true } : 'Kim', kid ? { name: 'Lio', kid: true } : 'Lio'] as never });
+    app.round(T0, { Anna: '10:00', Ben: '10:10', Cleo: '12:00', Kim: '13:00', Lio: '14:00' });
+    app.round(T0 + 20 * MIN, { Anna: '9:50', Ben: '10:20', Cleo: '11:40', Kim: '12:50', Lio: '13:30' });
+    app.round(T0 + 40 * MIN, { Anna: '9:40', Ben: '10:00', Cleo: '11:30', Kim: '12:40', Lio: '13:40' });
+    return app;
+  };
+
+  it('Zeit, Strafe, Präzision und Wertung; die Präzision nur, wenn sie im Event eingeschaltet ist', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(titel(tab)).toEqual(['Zeit', 'Strafe', 'Präzision', 'Wertung']);
+    expect(tab.info).toBe('Pace Up · 3 × 2 km');
+    expect(tab.infoFett).toBe('Endstand nach 3 Runden');
+    expect(text(tab)[0]).toBe('1 Anna | 29:30 | – | 0:20 | 29:30');
+    // Ben war in Runde 2 nicht schneller: Strafe = langsamste Zeit der Runde (13:30) minus eigene Zeit (10:20)
+    expect(text(tab)[1]).toBe('2 Ben | 30:30 | +3:10 | 0:10 | 33:40');
+    expect(titel(tabelle(sicht(lauf(), { praezision: false })))).toEqual(['Zeit', 'Strafe', 'Wertung']);
+    expect(tab.fuss).toContain('Wertung = Laufzeit + Strafen.');
+  });
+
+  it('Sieg, Präzisionspreis und Kids-Wertung (dieselbe Logik wie die Gesamtwertung, Plätze unter den Kindern neu gezählt)', () => {
+    const k = karten(sicht(lauf(true)), true);
+    expect(k.sieg).toEqual({ namen: ['Anna'], text: '29:30 · keine Strafe · jede Runde schneller' });
+    // Anna und Kim: beide ohne Regelverstoß und mit derselben Abweichung – geteilter Präzisionspreis
+    expect(k.praezision).toEqual({ namen: ['Anna', 'Kim'], text: 'nur 20 s Abweichung zwischen erster und letzter Runde' });
+    expect(k.kids.map(x => `${x.platz} ${x.name} ${x.text}`)).toEqual(['1 Kim 38:30', '2 Lio 41:10']);
+    expect(karten(sicht(lauf(true)), false).kids).toEqual([]); // ohne „Wertungsgruppen“ keine Kids-Wertung
+    expect(karten(sicht(lauf(true), { praezision: false }), true).praezision).toBeNull();
+  });
+
+  it('von Hand in Runde 1 beendet: keine Wertung, kein Sieg', () => {
+    const app = neu({ mode: 'pizza', laps: 3, participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    app.endRace();
+    expect(karten(sicht(app), false).sieg).toBeNull();
+    expect(ehrung(sicht(app), false)).toMatchObject({ titel: 'Keine Wertung', stufen: [] });
+  });
+});
+
+describe('Siegerehrung', () => {
+  it('Podest für die Plätze 1 bis 3, dahinter „Weitere Plätze“', () => {
+    const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Ben', '21:48'], ['Anna', '22:31'], ['Dana', '23:05'], ['Cleo', '24:12'], ['Emil', '24:40']] as const) app.finish(wer, t(zeit));
+    const e = ehrung(sicht(app), false);
+    expect(e).toMatchObject({ kopf: 'Klassisches Rennen · Endstand', titel: 'Ben gewinnt!', zeile: '5 km · Zielzeit 21:48' });
+    expect(e.stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')} ${st.gross}`)).toEqual(['1: Ben 21:48', '2: Anna 22:31', '3: Dana 23:05']);
+    expect(e.weitere.map(w => `${w.platz} ${w.name} ${w.text}`)).toEqual(['4 Cleo 24:12', '5 Emil 24:40']);
+  });
+
+  it('Gleichstand: mehrere Personen auf einer Stufe, die Plätze laufen weiter wie in der Wertung (1, 2, 2, 4)', () => {
+    const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Ben', '21:48'], ['Anna', '23:05'], ['Dana', '23:05.400'], ['Cleo', '24:12']] as const) app.finish(wer, t(zeit));
+    const e = ehrung(sicht(app), false);
+    expect(e.stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}${st.hinweis ? ' (' + st.hinweis + ')' : ''}`)).toEqual(['1: Ben', '2: Anna+Dana (geteilter Platz)']);
+    expect(e.weitere.map(w => `${w.platz} ${w.name}`)).toEqual(['4 Cleo']);
+  });
+
+  it('geteilter erster Platz (1, 1, 3) – auch in der Kids-Wertung', () => {
+    const app = neu({ mode: 'pizza', laps: 2, participants: ['Anna', 'Ben', { name: 'Kim', kid: true }, { name: 'Lio', kid: true }, 'Cleo'] as never });
+    app.round(T0, { Anna: '10:00', Ben: '10:10', Kim: '13:00', Lio: '13:10', Cleo: '11:00' });
+    app.round(T0 + 20 * MIN, { Anna: '9:50', Ben: '9:40', Kim: '12:50', Lio: '12:40', Cleo: '10:50' });
+    const e = ehrung(sicht(app), true);
+    expect(e.titel).toBe('Anna und Ben gewinnen!');
+    expect(e.kopf).toBe('Pace Up · Endstand nach 2 Runden');
+    expect(e.zeile).toBe('2 Runden · 4,2 km · Gesamtzeit 19:50 · keine Strafe');
+    expect(e.stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')} ${st.gross}`)).toEqual(['1: Anna+Ben 19:50', '3: Cleo 21:50']);
+    expect(e.kids.map(x => `${x.platz} ${x.name}`)).toEqual(['1 Kim', '1 Lio']);
+  });
+
+  it('feste Zeit: auf der Stufe steht die Rundenzahl, darunter Distanz und letzter Zieldurchlauf', () => {
+    const app = neu({ mode: 'race', wertungsart: 'zeit', dauerSec: 600, distanceKm: 0.4, participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Anna', '2:00'], ['Ben', '2:10'], ['Anna', '4:20']] as const) app.finish(wer, t(zeit));
+    app.endRace();
+    const e = ehrung(sicht(app), false);
+    expect(e.stufen[0]).toEqual({ platz: 1, personen: [{ name: 'Anna', text: 'letzte Runde bei 4:20' }], gross: '2', einheit: 'Runden', hinweis: '800 m' });
+    expect(e.stufen[1]).toMatchObject({ gross: '1', einheit: 'Runde' });
+  });
+});
+
+describe('Läufer-Details', () => {
+  it('Pace Up: bestätigte Runden mit Vergleich und Strafe, die laufende Runde ist als vorläufig gekennzeichnet', () => {
+    const app = neu({ mode: 'pizza', laps: 4, distanceKm: 2, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.round(T0, { Anna: '10:00', Ben: '11:00', Cleo: '12:00' });
+    app.round(T0 + 20 * MIN, { Anna: '9:50', Ben: '11:30', Cleo: '11:40' });
+    app.start(T0 + 40 * MIN);
+    app.finish('Ben', T0 + 40 * MIN + 10 * MIN);
+    const d = detail(sicht(app), app.id('Ben'))!;
+    expect(d.stand).toBe('Vorläufig Platz 1 · im Rennen');
+    expect(d.runden).toEqual([
+      { runde: 1, zeit: '11:00', pace: '5:30', hinweis: 'Ausgangsrunde', art: 'neutral' },
+      { runde: 2, zeit: '11:30', pace: '5:45', hinweis: '✗ nicht schneller · +0:10 Strafe', art: 'rot' },
+      { runde: 3, zeit: '10:00', pace: '5:00', hinweis: 'vorläufig · noch nicht bestätigt', art: 'neutral' }
+    ]);
+    expect(d.werte).toEqual([{ titel: 'Runden', wert: '2' }, { titel: 'Gesamt', wert: '22:40' }, { titel: 'Strafen', wert: '+0:10' }]);
+    expect(d.letzte).toEqual({ runde: 2, sek: 600 });
+    expect(detail(sicht(app), app.id('Anna'))!.runden.at(-1)).toMatchObject({ zeit: '–', hinweis: 'unterwegs' });
+  });
+
+  it('Klassisches Rennen: Rundenzeiten mit Zwischenzeit, schnellste Runde; geteilter Platz wird genannt', () => {
+    const app = neu({ mode: 'race', laps: 2, wertungsart: 'runden', distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.start(T0);
+    for (const [wer, zeit] of [['Anna', '4:00'], ['Ben', '4:10'], ['Anna', '8:20'], ['Ben', '8:20.500']] as const) app.finish(wer, t(zeit));
+    const d = detail(sicht(app), app.id('Ben'))!;
+    expect(d.stand).toBe('Platz 1 (geteilt) · im Ziel');
+    expect(d.runden.map(r => `${r.zeit} ${r.pace} ${r.hinweis}`)).toEqual(['4:10 4:10 nach 4:10', '4:10 4:10 nach 8:20']);
+    expect(d.werte[2]).toEqual({ titel: 'Schnellste Runde', wert: '4:10' });
+    expect(detail(sicht(app), app.id('Cleo'))).toMatchObject({ stand: 'Noch ohne Platz · unterwegs', runden: [], letzte: null });
+    expect(detail(sicht(app), 'gibt-es-nicht')).toBeNull();
+  });
+});
+
+describe('Ergebnisbild', () => {
+  it('Event, Format, Stand und die Plätze mit ihrer Leistung; lange Listen werden gekürzt', () => {
+    const namen = Array.from({ length: 12 }, (_, i) => 'Person ' + String.fromCharCode(65 + i));
+    const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: namen });
+    app.start(T0);
+    namen.forEach((n, i) => app.finish(n, T0 + (20 * 60 + i * 10) * 1000));
+    const b = bildDaten(sicht(app), '16. Januar 2027 · Sportplatz');
+    expect(b).toMatchObject({ event: 'Lauftreff-Abend', unter: '16. Januar 2027 · Sportplatz', format: 'Klassisches Rennen · 5 km', stand: 'Endstand', weitere: 2 });
+    expect(b.zeilen).toHaveLength(10);
+    expect(b.zeilen[0]).toEqual({ platz: '1', name: 'Person A', text: '20:00' });
+  });
+});

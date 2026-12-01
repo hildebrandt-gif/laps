@@ -1,9 +1,13 @@
 // Dateien speichern und auswählen – am iPad über das Teilen-Menü, sonst als Download.
 
 export async function speichereDatei(name: string, text: string, typ = 'application/json'): Promise<void> {
-  const blob = new Blob([text], { type: typ });
+  return speichereBlob(name, new Blob([text], { type: typ }));
+}
+
+/** Datei (z. B. ein Bild) teilen oder speichern. */
+export async function speichereBlob(name: string, blob: Blob): Promise<void> {
   try {
-    const datei = new File([blob], name, { type: typ });
+    const datei = new File([blob], name, { type: blob.type });
     if (navigator.canShare?.({ files: [datei] })) {
       await navigator.share({ files: [datei], title: name });
       return;
@@ -22,8 +26,8 @@ export async function speichereDatei(name: string, text: string, typ = 'applicat
 }
 
 /** Dateiname ohne Sonderzeichen, z. B. „laps-sicherung-lauftreff-abend-2027-01-16.json“. */
-export function dateiName(vorsilbe: string, eventName: string, jetzt = new Date()): string {
+export function dateiName(vorsilbe: string, eventName: string, jetzt = new Date(), endung = 'json'): string {
   const kurz = eventName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'event';
   const tag = `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
-  return `${vorsilbe}-${kurz}-${tag}.json`;
+  return `${vorsilbe}-${kurz}-${tag}.${endung}`;
 }

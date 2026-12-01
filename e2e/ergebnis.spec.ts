@@ -1,0 +1,218 @@
+/*
+  Browser-Tests der Ergebnisse (Paket 2.4): Leaderboard während des Rennens (Klassisches Rennen mit Ziel-Leiste,
+  Pace Up mit vorläufigen Plätzen), Läufer-Details, Siegerehrung, Endstand, Kids-Wertung, „Ergebnis teilen“.
+  Nur erfundene Namen. Wo Zeit vergehen muss, stellt der Test die Uhr des Browsers vor.
+*/
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { bisRennenBereit, kachel, karte, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
+
+const reiter = (page: Page, name: 'Leaderboard' | 'Race Control') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
+const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
+const zeile = (page: Page, name: string) => tafel(page).getByRole('button', { name: new RegExp(name) });
+const zeilen = (page: Page) => tafel(page).getByRole('button').allInnerTexts().then(l => l.map(x => x.replace(/\s+/g, ' ').trim()));
+
+test.describe('Leaderboard · Klassisches Rennen', () => {
+  test('vor dem Start steht dort die Liste ohne Zeiten; im Rennen erfasst die Ziel-Leiste direkt im Leaderboard', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await reiter(page, 'Leaderboard');
+    await expect(page.getByText('Noch nicht gestartet')).toBeVisible();
+    await expect(zeile(page, 'Anna')).toContainText('–');
+    await expect(page.getByText('Ziel-Leiste')).toHaveCount(0);
+    await pruefeAnsicht(page);
+
+    await reiter(page, 'Race Control');
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Ben').click();
+    await reiter(page, 'Leaderboard');
+    // die Uhr läuft in der oberen Leiste weiter
+    await expect(page.getByRole('banner').getByRole('timer')).toContainText('Rennzeit 10:0');
+    await expect(page.getByText('1 von 4 im Ziel')).toBeVisible();
+    expect(await zeilen(page)).toEqual(['1 Ben 02 10:00', '– Anna 01 unterwegs', '– Cleo 03 unterwegs', '– Dana 04 unterwegs']);
+    await pruefeAnsicht(page);
+
+    // Ziel-Leiste: nur wer noch unterwegs ist – wer im Ziel ist, kann nicht noch einmal erfasst werden
+    const leiste = page.getByRole('button', { name: /im Ziel erfassen/ });
+    await expect(leiste).toHaveCount(3);
+    await expect(page.getByRole('button', { name: '02 Ben im Ziel erfassen' })).toHaveCount(0);
+    await page.clock.fastForward(30_000);
+    await page.getByRole('button', { name: '04 Dana im Ziel erfassen' }).click();
+    await expect(zeile(page, 'Dana')).toContainText('10:30');
+    await expect(leiste).toHaveCount(2);
+    expect((await zeilen(page))[1]).toBe('2 Dana 04 10:30');
+
+    // „123“ öffnet die Nummerneingabe auch hier
+    await page.getByRole('button', { name: 'Startnummer eingeben' }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await page.clock.fastForward(15_000);
+    await fenster.getByRole('button', { name: 'Ziffer 1' }).click();
+    await fenster.getByRole('button', { name: '✓ Anna im Ziel' }).click();
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(zeile(page, 'Anna')).toContainText('10:45');
+  });
+
+  test('feste Rundenzahl: Rundenzeiten, vorläufige Plätze mit ~ und die Läufer-Details', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Bahnlauf', {
+      teilnehmer: ['Anna', 'Ben'],
+      strecke: async p => { await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); }
+    });
+    await starten(page);
+    await page.clock.fastForward(120_000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(10_000);
+    await kachel(page, 'Ben').click();
+    await page.clock.fastForward(115_000);
+    await kachel(page, 'Anna').click();
+    await reiter(page, 'Leaderboard');
+    await expect(page.getByText('Plätze mit ~ sind vorläufig')).toBeVisible();
+    expect(await zeilen(page)).toEqual(['1 Anna 01 2:00 2:05 ✓ Ziel 4:05', '~2 Ben 02 2:10 unterwegs 1/2 2:10']);
+    await pruefeAnsicht(page);
+
+    await zeile(page, 'Anna').click();
+    const details = page.getByRole('dialog', { name: 'Anna' });
+    await expect(details).toContainText('Platz 1 · im Ziel');
+    await expect(details).toContainText('Schnellste Runde');
+    await expect(details.getByText('nach 4:05')).toBeVisible();
+    await pruefeAnsicht(page);
+    // kleine Korrektur der letzten Runde direkt hier
+    await details.getByLabel('Zeit Runde 2').fill('2:00');
+    await details.getByRole('button', { name: 'Speichern' }).click();
+    await expect(details.getByText('nach 4:00')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+    await expect(zeile(page, 'Anna')).toContainText('4:00');
+  });
+
+  test('Gleichstand: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Anna').click();
+    await kachel(page, 'Ben').click(); // in derselben Sekunde
+    await page.clock.fastForward(20_000);
+    await kachel(page, 'Cleo').click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Anna und Ben gewinnen!' })).toBeVisible();
+    const podest = page.getByRole('list', { name: 'Podest' });
+    await expect(podest.getByRole('listitem')).toHaveCount(2);
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText('geteilter Platz');
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText('Anna');
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText('Ben');
+    await expect(podest.getByRole('listitem', { name: 'Platz 3' })).toContainText('Cleo');
+    await pruefeAnsicht(page);
+
+    // mit einem Tipp zum ganzen Endstand und zurück
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    expect(await zeilen(page)).toEqual(['1 Anna 01 10:00', '1 Ben 02 10:00', '3 Cleo 03 10:20']);
+    await expect(page.getByText('Anna · Ben', { exact: true })).toBeVisible(); // Sieg
+    await expect(page.getByText('Wer zuerst im Ziel ist, gewinnt. Gleiche Zeit = gleicher Platz.')).toBeVisible();
+    await pruefeAnsicht(page);
+    await page.getByRole('button', { name: 'Siegerehrung' }).click();
+    await expect(page.getByRole('heading', { name: 'Anna und Ben gewinnen!' })).toBeVisible();
+  });
+});
+
+test.describe('Leaderboard · Pace Up', () => {
+  test('vorläufige Plätze während der Runde; ausgeschaltet zeigt die Liste den zuletzt bestätigten Stand', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', 'Cleo'], strecke: p => rundenSetzen(p, 3) });
+    await starten(page);
+    for (const [name, nach] of [['Anna', 60], ['Ben', 10], ['Cleo', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+    await starten(page);
+    await page.clock.fastForward(50_000);
+    await kachel(page, 'Cleo').click(); // 0:50 nach 1:20: schneller, und als Erste im Ziel
+    await reiter(page, 'Leaderboard');
+
+    await expect(page.getByRole('banner').getByRole('timer')).toContainText('Runde 2 · 00:5');
+    await expect(page.getByText(/Die Strafen für Runde 2 stehen erst fest, wenn alle im Ziel sind/)).toBeVisible();
+    await expect(tafel(page)).toContainText('Runde 2 · läuft');
+    await expect(tafel(page)).toContainText('Strafen bisher');
+    expect((await zeilen(page)).map(z => z.split(' ').slice(0, 2).join(' '))).toEqual(['~1 Cleo', '~2 Anna', '~3 Ben']);
+    await expect(zeile(page, 'Cleo')).toContainText('2:10'); // 1:20 + 0:50, Strafen folgen
+    await expect(zeile(page, 'Anna')).toContainText('1:00 +');
+    await pruefeAnsicht(page);
+
+    await zeile(page, 'Cleo').click();
+    await expect(page.getByRole('dialog', { name: 'Cleo' })).toContainText('vorläufig · noch nicht bestätigt');
+    await expect(page.getByRole('dialog', { name: 'Cleo' })).toContainText('Vorläufig Platz 1 · im Rennen');
+    await page.getByRole('dialog', { name: 'Cleo' }).getByRole('button', { name: 'Schließen' }).click();
+
+    const schalter = page.getByRole('switch', { name: 'Vorläufige Plätze anzeigen' });
+    await expect(schalter).toBeChecked();
+    await schalter.click();
+    await expect(schalter).not.toBeChecked();
+    await expect(page.getByText('Die Liste zeigt den zuletzt bestätigten Stand.')).toBeVisible();
+    expect((await zeilen(page)).map(z => z.split(' ').slice(0, 2).join(' '))).toEqual(['1 Anna', '2 Ben', '3 Cleo']);
+    await page.reload(); // die Einstellung gilt für das Event und bleibt
+    await expect(page.getByRole('switch', { name: 'Vorläufige Plätze anzeigen' })).not.toBeChecked();
+  });
+
+  test('Endergebnis: Siegerehrung, Endstand mit Strafe und Präzision, Kids-Wertung, „Ergebnis teilen“ als Bild', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', { name: 'Kim', kind: true }, { name: 'Lio', kind: true }], strecke: p => rundenSetzen(p, 2) });
+    await starten(page);
+    for (const [name, nach] of [['Anna', 60], ['Ben', 10], ['Kim', 20], ['Lio', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await starten(page);
+    // Runde 2: Anna schneller (0:55), Ben nicht (1:15 statt 1:10), Kim schneller (1:20), Lio schneller (1:35)
+    for (const [name, nach] of [['Anna', 55], ['Ben', 20], ['Kim', 5], ['Lio', 15]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await zuMeineEvents(page);
+    await karte(page, 'Pace-Abend').getByRole('link', { name: 'Ergebnis' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Anna gewinnt!' })).toBeVisible();
+    await expect(page.getByText('Pace Up · Endstand nach 2 Runden')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Podest' }).getByRole('listitem')).toHaveCount(3);
+    const kids = page.locator('.lb-kids');
+    await expect(kids).toContainText('Kids-Wertung');
+    await expect(kids).toContainText('Kim');
+    await pruefeAnsicht(page);
+
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    for (const spalte of ['Zeit', 'Strafe', 'Präzision', 'Wertung']) await expect(tafel(page).getByText(spalte, { exact: true })).toBeVisible();
+    // Anna: 1:00 + 0:55, jede Runde schneller, keine Strafe
+    await expect(zeile(page, 'Anna')).toContainText('1:55');
+    await expect(page.getByText('Präzisionspreis')).toBeVisible();
+    await expect(page.getByText(/Wertung = Laufzeit \+ Strafen\./)).toBeVisible();
+    await pruefeAnsicht(page);
+
+    const laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Ergebnis teilen' }).click();
+    const bild = await laden;
+    expect(bild.suggestedFilename()).toMatch(/^laps-ergebnis-pace-abend-\d{4}-\d\d-\d\d\.png$/);
+    await expect(page.getByText('Ergebnisbild erzeugt.')).toBeVisible();
+  });
+
+  test('ohne „Wertungsgruppen“ keine Kids-Wertung; ohne die Option keine Präzisionswertung', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Sicherheitsnachfrage', 'Präzisionswertung'], strecke: p => rundenSetzen(p, 2) });
+    await starten(page);
+    for (const [name, nach] of [['Anna', 60], ['Ben', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await starten(page);
+    for (const [name, nach] of [['Anna', 55], ['Ben', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await expect(page.getByText('Kids-Wertung')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    await expect(tafel(page).getByText('Präzision', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Präzisionspreis')).toHaveCount(0);
+    for (const spaeter of ['Urkunden drucken', 'Live-Link', 'Serie']) await expect(page.getByText(spaeter)).toHaveCount(0); // kommt später
+  });
+});
+
+test.describe('Meine Events', () => {
+  test('beim laufenden Rennen führt „Leaderboard“ direkt zum Stand', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
+    await starten(page);
+    await kachel(page, 'Anna').click();
+    await zuMeineEvents(page);
+    await page.getByRole('region', { name: 'Sonntagslauf' }).getByRole('link', { name: 'Leaderboard' }).click();
+    await expect(zeile(page, 'Anna')).toBeVisible();
+    await expect(page.getByText('1 von 2 im Ziel')).toBeVisible();
+  });
+});

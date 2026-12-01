@@ -120,3 +120,49 @@ type TonFenster = { __toene: { ton: string; ms: number }[] };
 export const toene = (page: Page) => page.evaluate(() => (window as unknown as TonFenster).__toene.map(x => x.ton));
 export const tonAbstaende = (page: Page) => page.evaluate(() => (window as unknown as TonFenster).__toene.map(x => x.ms));
 export const toeneLeeren = (page: Page) => page.evaluate(() => { (window as unknown as TonFenster).__toene.length = 0; });
+
+/* ---------- Rennen ---------- */
+
+export interface Aufbau {
+  format?: 'Klassisches Rennen' | 'Pace Up';
+  teilnehmer: Person[];
+  /** Optionen, die im Assistenten ausgeschaltet werden (Namen der Schalter) */
+  aus?: string[];
+  /** weitere Eingaben in „Strecke & Regeln“ */
+  strecke?: (page: Page) => Promise<void>;
+}
+
+/** Legt ein Event an und geht über „Zum Start“ zu „Rennen bereit“. Ohne weitere Angabe ohne Countdown und ohne Sicherheitsnachfrage. */
+export async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Sicherheitsnachfrage'], strecke }: Aufbau) {
+  await start(page);
+  await legeEventAn(page, name, { format, bis: 2 });
+  if (strecke) await strecke(page);
+  if (aus.length) {
+    await page.getByRole('button', { name: /^Optionen/ }).click();
+    for (const schalter of aus) {
+      await page.getByRole('dialog').getByRole('switch', { name: schalter }).click();
+      await expect(page.getByRole('dialog').getByRole('switch', { name: schalter })).not.toBeChecked();
+    }
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
+  for (const p of teilnehmer) await trageEin(page, typeof p === 'string' ? p : p.name);
+  const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
+  if (kinder.length) {
+    await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
+    for (const k of kinder) await page.getByRole('button', { name: `${k.name}: Kind` }).click();
+  }
+  await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
+  await page.getByRole('button', { name: 'Event speichern' }).click();
+  await page.getByRole('link', { name: /Zum Start/ }).click();
+  await expect(page.getByText('Startbereit', { exact: true }).first()).toBeVisible();
+}
+
+export const starten = (page: Page) => page.getByRole('button', { name: /Starten/ }).click();
+export const kachel = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('button', { name: new RegExp(name) });
+export const uhr = (page: Page) => page.getByRole('timer', { name: 'Rennzeit' });
+export const rundenSetzen = async (page: Page, n: number) => {
+  await page.getByRole('textbox', { name: 'Anzahl Runden' }).fill(String(n));
+  await page.getByRole('textbox', { name: 'Anzahl Runden' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Anzahl Runden' })).toHaveValue(String(n));
+};

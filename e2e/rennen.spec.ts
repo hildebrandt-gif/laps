@@ -6,46 +6,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { karte, legeEventAn, merkeToene, pruefeAnsicht, scanne, start, toene, toeneLeeren, tonAbstaende, trageEin, zuMeineEvents } from './hilfen';
-
-interface Aufbau {
-  format?: 'Klassisches Rennen' | 'Pace Up';
-  teilnehmer: string[];
-  /** Optionen, die im Assistenten ausgeschaltet werden (Namen der Schalter) */
-  aus?: string[];
-  /** weitere Eingaben in „Strecke & Regeln“ */
-  strecke?: (page: Page) => Promise<void>;
-}
-
-/** Legt ein Event an und geht über „Zum Start“ zu „Rennen bereit“. Ohne weitere Angabe ohne Countdown und ohne Sicherheitsnachfrage. */
-async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Sicherheitsnachfrage'], strecke }: Aufbau) {
-  await start(page);
-  await legeEventAn(page, name, { format, bis: 2 });
-  if (strecke) await strecke(page);
-  if (aus.length) {
-    await page.getByRole('button', { name: /^Optionen/ }).click();
-    for (const schalter of aus) {
-      await page.getByRole('dialog').getByRole('switch', { name: schalter }).click();
-      await expect(page.getByRole('dialog').getByRole('switch', { name: schalter })).not.toBeChecked();
-    }
-    await page.keyboard.press('Escape');
-  }
-  await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
-  for (const p of teilnehmer) await trageEin(page, p);
-  await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
-  await page.getByRole('button', { name: 'Event speichern' }).click();
-  await page.getByRole('link', { name: /Zum Start/ }).click();
-  await expect(page.getByText('Startbereit', { exact: true }).first()).toBeVisible();
-}
-
-const starten = (page: Page) => page.getByRole('button', { name: /Starten/ }).click();
-const kachel = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('button', { name: new RegExp(name) });
-const uhr = (page: Page) => page.getByRole('timer', { name: 'Rennzeit' });
-const rundenSetzen = async (page: Page, n: number) => {
-  await page.getByRole('textbox', { name: 'Anzahl Runden' }).fill(String(n));
-  await page.getByRole('textbox', { name: 'Anzahl Runden' }).press('Enter');
-  await expect(page.getByRole('textbox', { name: 'Anzahl Runden' })).toHaveValue(String(n));
-};
+import { bisRennenBereit, kachel, karte, merkeToene, pruefeAnsicht, rundenSetzen, scanne, start, starten, toene, toeneLeeren, tonAbstaende, uhr, zuMeineEvents } from './hilfen';
 
 test.describe('Rennen bereit', () => {
   test('wer fehlt, wird als „nicht angetreten“ markiert und lässt sich zurückholen; Ansage und Regeln stehen bereit', async ({ page }) => {
