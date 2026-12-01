@@ -329,6 +329,8 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 
 **Nummerneingabe.** Die Länge der Eingabe richtet sich nach der höchsten Startnummer des Events (bis vier Stellen). Gezählt wird nur, wer „im Rennen“ ist; bei „schon im Ziel“, „ausgeschieden“, „nicht angetreten“ oder unbekannter Nummer erscheint ein Hinweis und nichts wird gezählt. Eine getippte, noch nicht bestätigte Nummer hat keinen Zeitpunkt; „Eingabe löschen“ leert nur das Feld, das Fenster bleibt offen und schließt nur über das ✕. Nach einer erfolgreichen Erfassung bleibt es ebenfalls offen und das Feld wird geleert.
 
+**Offline-Status.** „Offline bereit“ erscheint erst, wenn wirklich alle nötigen Dateien auf dem Gerät gespeichert und geprüft sind (App, Schriften, Symbole, Töne, QR-Erzeugung, Druckvorlagen). Vorher steht dort „Wird für den Offline-Betrieb vorbereitet …“, bei einem Fehler „Offline noch nicht bereit“ mit dem Hinweis, die App mit Internet noch einmal zu öffnen. Nach einem App-Update gilt dasselbe für die neue Fassung; ein laufendes Rennen wird durch ein Update nie unterbrochen. Das ist für die Positionierung als zuverlässig offline nutzbare App wesentlich und wird mit einem automatisierten Test abgesichert (App laden, Netz trennen, Rennen anlegen, messen, werten, drucken).
+
 **Status „Pausiert“.** Unverändert wie in Abschnitt 5: für Spendenlauf und Rennen mit fester Dauer vorgesehen, sofern er dort echten Nutzen hat; die Bedienung wird erst im passenden Arbeitspaket gestaltet. Jetzt keine zusätzlichen Screens.
 
 ## Weiteres Vorgehen

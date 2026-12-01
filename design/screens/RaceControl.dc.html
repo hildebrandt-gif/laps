@@ -31,6 +31,14 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 6</span>
     </div>
   </header>
+  <sc-if value="{{probe}}" hint-placeholder-val="{{false}}">
+    <div style="flex: none; margin: 12px 24px 0; height: 52px; box-sizing: border-box; padding: 0 8px 0 18px; border-radius: 14px; border: 1px dashed #F1C54E; background: rgba(241,197,78,0.08); display: flex; align-items: center; gap: 12px">
+      <b style="font-size: 13px; letter-spacing: 0.14em; color: #F1C54E">PROBERENNEN</b>
+      <span style="flex: 1; font-size: 14.5px; font-weight: 600; color: #C9C7CF">Last One Standing</span>
+      <button style="height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #34343A; background: transparent; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer">Neu starten</button>
+      <a href="MiniRennen.dc.html" style="height: 38px; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #F4F2ED; color: #0B0B0C; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Beenden</a>
+    </div>
+  </sc-if>
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px 24px 14px; display: flex; flex-direction: column; gap: 12px">
     <div style="flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px">
@@ -101,6 +109,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <a href="Korrektur.dc.html" style="height: 50px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; background: #1C1C20; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Korrekturmodus: aus</a>
     </div>
   </main>
+  <button aria-pressed="{{probeOn}}" onClick="{{toggleProbe}}" style="position: absolute; right: 24px; bottom: 92px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed {{probeBorder}}; background: {{probeBg}}; color: #C9C7CF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">{{probeMark}}Nur im Entwurf · als Proberennen zeigen</button>
 
   <sc-if value="{{showPanel}}" hint-placeholder-val="{{false}}">
     <button onClick="{{close}}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.5); cursor: pointer"></button>
@@ -183,6 +192,7 @@ class Component extends DCLogic {
     const press = d => () => this.setState({ num: (s.num + d).slice(-2) });
     const key = (t, opts = {}) => ({ t, label: opts.label || t, press: opts.press || press(t), bg: opts.bg || '#1C1C20', color: opts.color || '#F4F2ED', size: opts.size || '28px', op: opts.op || 1 });
     return {
+      probe: !!s.probe, probeOn: s.probe ? 'true' : 'false', probeBorder: s.probe ? '#F1C54E' : '#34343A', probeBg: s.probe ? 'rgba(241,197,78,0.10)' : '#0B0B0C', probeMark: s.probe ? '✓ ' : '', toggleProbe: set({ probe: !s.probe }),
       showPanel: !!s.panel, isNum: s.panel === 'num', isCam: s.panel === 'cam',
       tabNumOn: s.panel === 'num' ? 'true' : 'false', tabCamOn: s.panel === 'cam' ? 'true' : 'false',
       tabNumBg: s.panel === 'num' ? '#222226' : 'transparent', tabCamBg: s.panel === 'cam' ? '#222226' : 'transparent',

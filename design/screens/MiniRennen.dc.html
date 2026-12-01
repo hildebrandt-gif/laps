@@ -63,15 +63,6 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     </aside>
   </main>
 
-  <footer style="flex: none; box-sizing: border-box; padding: 0 32px 24px; display: flex; flex-direction: column; gap: 8px">
-    <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">SO ERKENNST DU EIN PROBERENNEN · DIESE LEISTE STEHT IN JEDER RENNANSICHT OBEN</span>
-    <div style="height: 56px; box-sizing: border-box; padding: 0 10px 0 18px; border-radius: 14px; border: 1px dashed #F1C54E; background: rgba(241,197,78,0.08); display: flex; align-items: center; gap: 14px">
-      <b style="font-size: 13px; letter-spacing: 0.14em; color: #F1C54E">PROBERENNEN</b>
-      <span style="flex: 1; font-size: 14.5px; color: #C9C7CF">{{selName}} mit Beispiel-Läufern. Nichts davon zählt, nichts wird gespeichert.</span>
-      <button style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #34343A; background: transparent; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer">Neu starten</button>
-      <a href="Main.dc.html" style="height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #F4F2ED; color: #0B0B0C; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Beenden</a>
-    </div>
-  </footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
@@ -93,7 +84,7 @@ class Component extends DCLogic {
         { t: 'Sofort startklar.', d: 'Nichts einzurichten, die Zeit läuft nach dem Countdown.' },
         { t: 'Frei ausprobieren.', d: 'Scansperre und Sicherheitsnachfrage sind aus, damit kurze Übungsrunden zählen.' },
         { t: 'Zählt nicht als Event.', d: 'Verbraucht kein Kontingent und erscheint nicht in „Alle Events“.' },
-        { t: 'Beliebig oft.', d: '„Neu starten“ setzt die Probe zurück, „Beenden“ löscht sie.' }
+        { t: 'Beliebig oft.', d: 'Im Rennen steht oben die Leiste „Proberennen“ mit „Neu starten“ und „Beenden“.' }
       ]
     };
   }
