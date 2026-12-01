@@ -1,6 +1,6 @@
 # PLAN.md · LAPS by THISDAY
 
-Stand: 30.11.2026 · Paket 0 abgenommen und in `main` · Aktuelles Paket: **1 – umgesetzt, wartet auf Michis Prüfpunkt** (Branch `claude/wizardly-johnson-8gp10s`; in `main` liegt bisher nur das leere Gerüst aus 1.1)
+Stand: 01.12.2026 · Paket 0 abgenommen und in `main` · Aktuelles Paket: **1 – umgesetzt, wartet auf Michis Prüfpunkt** (Branch `claude/busy-euler-m5cp7j`: Paket-1-Arbeit aus `claude/wizardly-johnson-8gp10s` zusammen mit `main` vom 01.12.; in `main` liegt bisher nur das leere Gerüst aus 1.1)
 
 Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
 
@@ -61,9 +61,25 @@ Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-Syst
 - **Bewusst nicht gebaut:** Zehntelsekunden (V1), Geschlecht und Wertungsgruppen (Paket 3), Laufrichtung als sichtbare Option (die Regel ist übertragen, Standard aus).
 - **Bekannt:** `npm audit` meldet vier mittlere Hinweise in Bau-Werkzeugen des Offline-Bausteins (`workbox-build`). Sie laufen nur beim Bauen, nicht in der ausgelieferten App.
 
-## Ausblick (Design-Check der ★-Screens erledigt, Änderungen in `design/AENDERUNGEN.md`)
+**Abgleich mit den Entscheidungen vom 01.12.2026** (`docs/05`, „Entscheidungen vom 01.12.2026“; `design/AENDERUNGEN.md`, „Design-Check 2“):
 
-2. **Kernablauf als Beta:** Erster Start mit Mini-Rennen, Assistent (Format → Strecke & Regeln → Teilnehmer → Testlauf), Rennen bereit mit „nicht angetreten“ und „Regeln zeigen“, Race Control mit Nummer/Kamera-Fenster, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken (austauschbare Vorlagen), Export, Sicherung und Wiederherstellung, Beta-Kennzeichnung und „Feedback senden“, Sonnenmodus; Formate zunächst Klassisches Rennen und Pace Up. Alle Punkte aus `design/AENDERUNGEN.md` mit „Beta“.
-3. **Weitere V1-Formate und Funktionen:** Last One Standing, Schätzlauf, Spendenlauf, Check-in vor dem Start, Wertungsgruppen, QR-Karten und Etiketten. Alle Punkte aus `design/AENDERUNGEN.md` mit „V1“.
-4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten).
+- **Passt bereits:** Name in zwei Feldern gespeichert (Vorname, Nachname), Anzeige überall als voller Name · Schriften liegen in der App · eine neue Version unterbricht nie ein laufendes Rennen · Freischalt-Liste an einer Stelle · die Rennlogik zählt nur, wer im Rennen ist (unbekannt, schon im Ziel, ausgeschieden, aufgegeben werden abgelehnt und stehen im Protokoll).
+- [ ] **1.6 Kleine Nacharbeit vor dem Prüfpunkt:** Die Event-Seite zeigt noch „Vorname“ und „Nachname (optional)“. Neu: ein Pflichtfeld „Name“ (landet vollständig im Feld Vorname), Texte und Browser-Tests anpassen. Noch nicht umgesetzt.
+- **Kommt mit Paket 2, nicht vorab:** Kennzeichen „Probe“ am Event und Proberennen fest als frei in der Freischalt-Liste · „nicht angetreten“ · Anzeige des Offline-Status (heute nur eine einmalige Meldung „LAPS ist jetzt auch ohne Internet nutzbar.“).
+
+## Ausblick (Design-Check 1 und 2 erledigt; verbindlich sind `design/AENDERUNGEN.md` und `docs/05`)
+
+Der Plan für jedes Paket wird vor dem Start gezeigt und freigegeben. Einzelheiten stehen nur in `design/AENDERUNGEN.md` und `docs/05`; hier nur Umfang und Zuordnung.
+
+2. **Kernablauf als Beta:** Erster Start, Assistent (Format → Strecke & Regeln → Teilnehmer → Testlauf), Rennen bereit mit „nicht angetreten“ und „Regeln zeigen“, Race Control mit Nummer/Kamera-Fenster, QR-Scan, Korrektur, Nachmeldung, Countdown, Pause, Siegerehrung, Urkunden und Startnummern drucken (austauschbare Vorlagen), Export, Sicherung und Wiederherstellung, Beta-Kennzeichnung und „Feedback senden“, Sonnenmodus; Formate zunächst Klassisches Rennen und Pace Up. Alle Punkte aus `design/AENDERUNGEN.md` mit „Beta“, einschließlich „Design-Check 2 vom 01.12.2026“. Neu am 01.12.:
+   - **Proberennen statt Mini-Rennen:** ein normales Event mit Kennzeichen „Probe“ und sechs Beispiel-Läufern, dieselben Ansichten und dieselbe Rennlogik, keine eigene Mini-Logik. Format wählen und starten; gelbe Leiste „PROBERENNEN“ mit „Neu starten“ und „Beenden“ in jeder Rennansicht; Scansperre und Sicherheitsnachfrage aus, Doppelscanschutz an; nicht in „Alle Events“; verbraucht nie ein Eventkontingent. Start von Erster Start, Meine Events und App-Einstellungen. Vorher melden, falls es deutlich aufwendiger wird als das frühere Mini-Rennen.
+   - **Erster Start:** fünf Bildtafeln mit echten Ansichten, „Proberennen starten“, „Sicherung laden“.
+   - **Offline-Status:** „Offline bereit“ erst, wenn alle nötigen Dateien gespeichert und geprüft sind (App, Schriften, Symbole, Töne, QR-Erzeugung, Druckvorlagen), sonst „Wird für den Offline-Betrieb vorbereitet …“ bzw. „Offline noch nicht bereit“; gilt auch nach einem Update. Automatisierter Test: App laden, Netz trennen, Rennen anlegen, messen, werten, drucken.
+   - **Name:** ein Pflichtfeld „Name“ in Teilnehmerliste und Nachmeldung (gespeichert im Feld Vorname).
+   - **Nachmeldung:** zeigt nur, was im Event eingeschaltet ist; „Hinzufügen & nächste Person“; „Startnummer mit QR-Code gleich drucken“ standardmäßig aus.
+   - **Nummerneingabe:** Länge nach der höchsten Startnummer (bis vier Stellen); gezählt wird nur, wer „im Rennen“ ist, sonst Hinweis; Zeit zählt beim Bestätigen; „Eingabe löschen“ leert nur das Feld, das Fenster schließt nur über ✕.
+   - **Meine Events:** laufende Rennen zuerst, berechnete Datumsangaben („heute“, „in 3 Tagen“), Proberennen neben dem nächsten Event.
+   - **Punkte mit „Text“** sind so verbindlich wie gezeichnete Screens (ausdrücklich Korrekturmodus, Hinweise von Scansperre und Sicherheitsnachfrage, iPhone-Ansichten): einzeln umsetzen, Logik mit Tests absichern, im Abschlussbericht einzeln als umgesetzt und getestet aufführen, mit Hinweis, was Michi auf dem Gerät prüft.
+3. **Weitere V1-Formate und Funktionen:** Last One Standing (Nachmelden nur bis zum Start der ersten Runde, kein Mitlaufen „außer Wertung“), Schätzlauf, Spendenlauf, Check-in vor dem Start, Wertungsgruppen mit Geschlecht, Schalter „Vorname und Nachname getrennt“ (mit Export, Import und Wechsel ohne Verlust; vorher melden, falls deutlich mehr als ein Arbeitsblock), eigene Vorlagen und die sechs **Eventideen** (Voreinstellungen im Code in derselben Form wie eigene Vorlagen, keine Bibliothek, keine Online-Funktion), Zeitauflösung in Zehntelsekunden, „Nur neue drucken“, Einladung teilen, Logo & Farbe, QR-Karten und Etiketten. Alle Punkte aus `design/AENDERUNGEN.md` mit „V1“.
+4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten). Proberennen bleiben auch dann frei und zählen nie als Event.
 5. **Webseite.**
