@@ -5,7 +5,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { bisRennenBereit, kachel, karte, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
+import { bisRennenBereit, kachel, karte, neuLaden, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
 
 const reiter = (page: Page, name: 'Leaderboard' | 'Race Control') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
@@ -150,7 +150,7 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(schalter).not.toBeChecked();
     await expect(page.getByText('Die Liste zeigt den zuletzt bestätigten Stand.')).toBeVisible();
     expect((await zeilen(page)).map(z => z.split(' ').slice(0, 2).join(' '))).toEqual(['1 Anna', '2 Ben', '3 Cleo']);
-    await page.reload(); // die Einstellung gilt für das Event und bleibt
+    await neuLaden(page); // die Einstellung gilt für das Event und bleibt
     await expect(page.getByRole('switch', { name: 'Vorläufige Plätze anzeigen' })).not.toBeChecked();
   });
 

@@ -1,7 +1,7 @@
 // Was jede Ansicht braucht: der lokale Speicher und der Farbmodus (dunkel / Sonnenmodus).
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { oeffneSpeicher } from '../daten';
+import { beiSchreiben, oeffneSpeicher } from '../daten';
 import type { Speicher } from '../daten';
 import { t } from '../texte/de';
 
@@ -29,6 +29,13 @@ export function AppRahmen({ children }: { children: ReactNode }) {
   const [speicher, setSpeicher] = useState<Speicher | null>(null);
   const [fehler, setFehler] = useState(false);
   const [thema, setzeThema] = useState<Thema>('dunkel');
+
+  // Solange noch etwas gespeichert wird, trägt die Seite das Kennzeichen „data-speichert“ (für die Browser-Tests:
+  // Sie laden erst neu, wenn wirklich alles auf dem Gerät liegt).
+  useEffect(() => {
+    beiSchreiben(n => { if (n > 0) document.documentElement.dataset.speichert = ''; else delete document.documentElement.dataset.speichert; });
+    return () => beiSchreiben(null);
+  }, []);
 
   useEffect(() => {
     let offen: Speicher | null = null;

@@ -4,7 +4,7 @@
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
 import { test, expect } from '@playwright/test';
-import { ERSTER_START, inTagen, karte, legeEventAn, merkeToene, nameFeld, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
+import { ERSTER_START, inTagen, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
   test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
@@ -178,7 +178,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByText('Die meisten Runden gewinnen; bei Gleichstand, wer früher dort war.')).toBeVisible();
     await pruefeAnsicht(page);
 
-    await page.reload();
+    await neuLaden(page);
     await expect(page.getByLabel('Eventname')).toHaveValue('Vereinsmeisterschaft');
     await expect(page.getByRole('radio', { name: 'Feste Zeit' })).toBeChecked();
     await expect(page.getByRole('textbox', { name: 'Laufzeit' })).toHaveValue('35');
@@ -213,7 +213,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Scansperre bei zu frühen Runden' })).toBeChecked();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Glocke zur letzten Runde' })).toBeChecked();
 
-    await page.reload();
+    await neuLaden(page);
     await page.getByRole('button', { name: /^Optionen/ }).click();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Töne' })).not.toBeChecked();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
@@ -317,7 +317,7 @@ test.describe('Teilnehmer im Assistenten', () => {
     await expect(zeilen(page).nth(1)).toContainText('03');
     await expect(zeilen(page).nth(1)).toContainText('Ben');
 
-    await page.reload();
+    await neuLaden(page);
     await expect(zeilen(page).nth(1)).toContainText('Ben');
     await expect(page.getByRole('switch', { name: 'Startnummern beim Verschieben anpassen' })).not.toBeChecked();
   });
@@ -331,7 +331,7 @@ test.describe('Teilnehmer im Assistenten', () => {
     await page.getByRole('dialog').getByLabel('Namensliste').fill(Array.from({ length: 9 }, (_, i) => 'Person ' + (i + 1)).join('\n'));
     await page.getByRole('dialog').getByRole('button', { name: '9 Teilnehmer hinzufügen' }).click();
     await expect(page.getByText('10 Teilnehmer', { exact: true })).toBeVisible();
-    await page.reload();
+    await neuLaden(page);
     await expect(zeilen(page)).toHaveCount(7);
     await expect(page.getByRole('button', { name: '3 weitere anzeigen' })).toBeVisible();
     await trageEin(page, 'Zoe');
@@ -433,7 +433,7 @@ test.describe('Seite des Events', () => {
     await page.getByRole('button', { name: 'Pace Up', exact: true }).click();
     await expect(page.getByText('Jede Runde schneller als die davor')).toBeVisible();
 
-    await page.reload();
+    await neuLaden(page);
     await expect(page.getByRole('heading', { name: 'Lauftreff im Park', level: 1 })).toBeVisible();
     await expect(page.getByLabel('Ort')).toHaveValue('Sportplatz');
     await expect(page.getByRole('button', { name: 'Pace Up', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -490,7 +490,7 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
     await pruefeAnsicht(page);
-    await page.reload();
+    await neuLaden(page);
     await expect(page.getByRole('button', { name: 'Sonnenmodus ausschalten' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
   });
@@ -543,7 +543,7 @@ test.describe('Ohne Internet', () => {
     await expect(karte(page, 'Vor dem Funkloch')).toBeVisible();
     await legeEventAn(page, 'Im Funkloch', { format: 'Pace Up', teilnehmer: ['Ben'] });
     await expect(page.getByLabel('Vorschau der Startnummer').locator('svg')).toBeVisible(); // der QR-Code entsteht auf dem Gerät
-    await page.reload();
+    await neuLaden(page);
     await expect(page.getByRole('heading', { name: 'Dein Rennen steht!' })).toBeVisible();
     await zuMeineEvents(page);
     await expect(karte(page, 'Im Funkloch')).toContainText('1 Teilnehmer');

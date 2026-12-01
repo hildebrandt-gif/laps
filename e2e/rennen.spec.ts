@@ -6,7 +6,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { bisRennenBereit, kachel, karte, merkeToene, pruefeAnsicht, rundenSetzen, scanne, start, starten, toene, toeneLeeren, tonAbstaende, uhr, zuMeineEvents } from './hilfen';
+import { bisRennenBereit, kachel, karte, merkeToene, neuLaden, pruefeAnsicht, rundenSetzen, scanne, start, starten, toene, toeneLeeren, tonAbstaende, uhr, zuMeineEvents } from './hilfen';
 
 test.describe('Rennen bereit', () => {
   test('wer fehlt, wird als „nicht angetreten“ markiert und lässt sich zurückholen; Ansage und Regeln stehen bereit', async ({ page }) => {
@@ -177,7 +177,7 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await expect(kachel(page, 'Dana')).toContainText('unterwegs');
 
     await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0); // nur nach einem Neustart
-    await page.reload();
+    await neuLaden(page);
     await expect(uhr(page)).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Rennen läuft weiter.' })).toContainText('Alle Zeiten sind gespeichert');
     await expect(kachel(page, 'Anna')).toContainText('✓');

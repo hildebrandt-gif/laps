@@ -166,3 +166,9 @@ export const rundenSetzen = async (page: Page, n: number) => {
   await page.getByRole('textbox', { name: 'Anzahl Runden' }).press('Enter');
   await expect(page.getByRole('textbox', { name: 'Anzahl Runden' })).toHaveValue(String(n));
 };
+
+/** Seite neu laden – aber erst, wenn alles gespeichert ist (die Seite trägt solange das Kennzeichen „data-speichert“). */
+export async function neuLaden(page: Page) {
+  await expect(page.locator('html[data-speichert]')).toHaveCount(0);
+  await page.reload();
+}

@@ -68,6 +68,13 @@ function liveVon(rennen: Rennen, st: Status): NonNullable<EventUebersicht['live'
   };
 }
 
+/* Schreibvorgänge, die noch nicht auf dem Gerät gespeichert sind (für die Anzeige „wird gespeichert“ und die Browser-Tests). */
+let wartend = 0;
+let melder: ((wartend: number) => void) | null = null;
+const melde = (n: number) => melder?.(n);
+/** Meldet, wie viele Schreibvorgänge gerade noch laufen (0 = alles gespeichert). */
+export function beiSchreiben(fn: ((wartend: number) => void) | null): void { melder = fn; }
+
 /** Wer hat gewonnen? Aus der Wertung berechnet, nie gespeichert. */
 function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg'> {
   const erste = wertung(alsRennen(d)).zeilen.filter(z => z.platz === 1);
@@ -113,6 +120,8 @@ export async function oeffneSpeicher(name = 'laps') {
   function nacheinander<T>(arbeit: () => Promise<T>): Promise<T> {
     const lauf = schlange.then(arbeit, arbeit);
     schlange = lauf.catch(() => undefined);
+    melde(++wartend);
+    void schlange.then(() => melde(--wartend));
     return lauf;
   }
 
@@ -492,7 +501,7 @@ export async function oeffneSpeicher(name = 'laps') {
       return v === undefined ? ersatz : (v as T);
     },
     async einstellungSetzen(name: string, wert: unknown): Promise<void> {
-      await db.put('einstellungen', wert, name);
+      await nacheinander(() => db.put('einstellungen', wert, name));
     }
   };
 }
