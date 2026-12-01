@@ -1,6 +1,6 @@
 # LAPS | Entscheidungen zur technischen Grundlage
 
-Stand: 30.11.2026 · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
+Stand: 01.12.2026 (Namensfeld, Nachmeldung; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -50,8 +50,8 @@ Die bestehenden QR-Codes aus App 2.1 sollen weiterhin unterstützt werden, sofer
 
 | Feld | Vorgabe |
 |---|---|
-| Vorname | Pflicht |
-| Nachname | Optional |
+| Vorname | Pflicht. Standardmäßig als ein einziges Feld „Name“ angezeigt (siehe „Entscheidungen vom 01.12.2026“) |
+| Nachname | Optional. Nur sichtbar, wenn im Event „Vorname und Nachname getrennt“ eingeschaltet ist |
 | Startnummer | Automatisch, manuell änderbar |
 | Geschlecht | Optional |
 | Kind | Optionale Checkbox |
@@ -306,6 +306,22 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 **8 · Laufrichtung bei Pace Up.** Die Laufrichtung nach geraden und ungeraden Startnummern bleibt in V1 als optionale Einstellung für Pace Up erhalten, sofern sie ohne größeren Zusatzaufwand aus 2.1 übernommen werden kann (dort: ungerade beginnt im Uhrzeigersinn, gerade dagegen, nach jeder Runde Wechsel). Standardmäßig laufen alle in dieselbe Richtung; die alternative Laufrichtung muss ausdrücklich eingeschaltet werden.
 
 **9–14 · Auffälligkeiten in 2.1.** Die sechs Vorschläge aus `docs/rennlogik-2.1.md` sind bestätigt.
+
+## Entscheidungen vom 01.12.2026
+
+**Name: ein Feld oder getrennt.** Die Datenablage bleibt wie oben (Vorname Pflicht, Nachname optional); entschieden ist, was sichtbar ist.
+
+* Standard ist ein einziges Pflichtfeld **„Name“**. Was dort eingetippt wird, steht vollständig im Feld Vorname; der Nachname bleibt leer.
+* In den Event-Einstellungen unter „Teilnehmer“ gibt es den Schalter **„Vorname und Nachname getrennt“**, standardmäßig aus. Er gilt für dieses Event und wird mit „Als Vorlage speichern“ übernommen. Kein Standard in den App-Einstellungen (Liste „später“), keine Frage im Assistenten.
+* Ist der Schalter an, zeigen Teilnehmerliste, Nachmeldung, Import und Stammliste zwei Felder: „Vorname“ (Pflicht) und „Nachname“ (optional).
+* Leaderboard, Race Control, Urkunden, Startnummern, Einladung und Siegerehrung zeigen immer den vollen Namen (Vorname und Nachname zusammengesetzt). Diese Ansichten kennen den Schalter nicht.
+* Export: bei ausgeschaltetem Schalter eine Spalte „Name“, bei eingeschaltetem „Vorname“ und „Nachname“. Import: eine Namensspalte landet in „Name“; hat die Datei getrennte Spalten, werden beide Felder gefüllt und der Schalter schaltet sich mit einem Hinweis ein.
+* Wechsel ohne Verlust: Beim Einschalten wird nichts automatisch aufgeteilt; vorhandene Namen bleiben vollständig im Feld Vorname und gültig, der Nachname lässt sich von Hand ergänzen. Beim Ausschalten werden, falls Nachnamen eingetragen sind, nach einer Rückfrage Vorname und Nachname zu einem Namen zusammengefügt. Abgeschlossene Events bleiben unverändert.
+* Einordnung: ein Feld „Name“ in der Beta, der Schalter in V1. Wird der Aufwand deutlich größer als ein Arbeitsblock, vor der Umsetzung melden.
+
+**Teilnehmer nachmelden.** Das Fenster zeigt nur, was im Event eingeschaltet ist: standardmäßig „Name“ und die Startnummer; mit „Vorname und Nachname getrennt“ beide Namensfelder; mit „Wertungsgruppen“ zusätzlich Geschlecht, Kind und Wertungsgruppe. Teilnehmer, die vor dem Einschalten einer Option angelegt wurden, bleiben gültig. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus. Der zweite Knopf heißt „Hinzufügen & nächste Person“.
+
+**Nachmelden bei Last One Standing.** Nachmelden ist nur bis zum Start der ersten Runde möglich. Danach ist „Nachmelden“ bei diesem Format gesperrt, mit dem Hinweis „Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.“ Es gibt bei Last One Standing kein Mitlaufen „außer Wertung“ (der Status bleibt auf Pace Up beschränkt). *Vorschlag von Claude, Bestätigung durch Michi steht noch aus.*
 
 ## Weiteres Vorgehen
 

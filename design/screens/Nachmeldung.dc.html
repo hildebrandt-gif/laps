@@ -30,29 +30,60 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
         <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">NACHMELDEN</span>
         <h1 style="margin: 6px 0 0; font-size: 30px; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase">Wer läuft noch mit?</h1>
       </div>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF">Vorname oder Name
-        <input value="Jonas" style="height: 58px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 2px solid #FF5A2C; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 22px; font-weight: 700">
-      </label>
-      <div style="display: flex; flex-direction: column; gap: 6px">
-        <span style="font-size: 14px; font-weight: 600; color: #C9C7CF">Kids-Wertung</span>
-        <div role="radiogroup" aria-label="Kids-Wertung" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-          <button role="radio" aria-checked="true" style="height: 52px; border-radius: 12px; border: 2px solid #FF5A2C; background: rgba(255,90,44,0.10); color: #F4F2ED; font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer">Kein Kind</button>
-          <button role="radio" aria-checked="false" style="height: 52px; border-radius: 12px; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer">Kind</button>
+      <sc-if value="{{single}}" hint-placeholder-val="{{true}}">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF">Name
+          <input value="Jonas" aria-required="true" style="height: 58px; width: 100%; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 22px; font-weight: 700; border: 2px solid #FF5A2C">
+        </label>
+      </sc-if>
+      <sc-if value="{{split}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF">Vorname
+            <input value="Jonas" aria-required="true" style="height: 58px; width: 100%; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 22px; font-weight: 700; border: 2px solid #FF5A2C">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #C9C7CF"><span>Nachname <span style="font-weight: 500; color: #8D8C93">(optional)</span></span>
+            <input placeholder="Nachname" style="height: 58px; width: 100%; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #0B0B0C; color: #F4F2ED; font: inherit; font-size: 22px; font-weight: 700; border: 2px solid transparent">
+          </label>
         </div>
-      </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #1C1C20">
+      </sc-if>
+      <sc-if value="{{grp}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; font-weight: 600; color: #C9C7CF">Geschlecht</span>
+          <div role="radiogroup" aria-label="Geschlecht" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{genders}}" as="g" hint-placeholder-count="4">
+              <button role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="height: 48px; border-radius: 12px; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 700; padding: 0 4px; white-space: nowrap; cursor: pointer; border: 2px solid {{g.border}}; background: {{g.bg}}">{{g.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{grp}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; font-weight: 600; color: #C9C7CF">Kids-Wertung</span>
+            <div role="radiogroup" aria-label="Kids-Wertung" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{kids}}" as="k" hint-placeholder-count="2">
+                <button role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}" style="height: 48px; border-radius: 12px; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 700; padding: 0 4px; white-space: nowrap; cursor: pointer; border: 2px solid {{k.border}}; background: {{k.bg}}">{{k.name}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; font-weight: 600; color: #C9C7CF">Wertungsgruppe</span>
+            <button aria-haspopup="listbox" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 0; background: #1C1C20; color: #8D8C93; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between"><span>keine</span><span aria-hidden="true">▾</span></button>
+          </div>
+        </div>
+      </sc-if>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: #1C1C20">
         <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #8D8C93">Startnummer</span><b style="font-size: 30px; font-weight: 900; font-family: 'Barlow Condensed', Inter, sans-serif">17</b></span>
         <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #26262B; background: transparent; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ändern</button>
       </div>
       <label style="display: flex; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 600">
-        <input type="checkbox" defaultChecked="{{true}}" style="width: 24px; height: 24px; accent-color: #FF5A2C">
+        <input type="checkbox" defaultChecked="{{false}}" style="width: 24px; height: 24px; accent-color: #FF5A2C">
         Startnummer mit QR-Code gleich drucken
       </label>
       <div style="display: flex; gap: 10px; margin-top: 4px">
         <a href="RennenBereit.dc.html" style="flex: 1; height: 58px; box-sizing: border-box; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">Jonas hinzufügen</a>
-        <button style="height: 58px; padding: 0 18px; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer">+ und weiter</button>
+        <button style="height: 58px; padding: 0 18px; border-radius: 14px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; white-space: nowrap">Hinzufügen &amp; nächste Person</button>
       </div>
-      <span style="font-size: 13px; line-height: 1.45; color: #8D8C93">Last One Standing: Nachmelden geht bis zum Start. Danach nur noch als „außer Wertung“. Eine Wertungsgruppe lässt sich hier wählen, wenn Wertungsgruppen für das Event eingeschaltet sind.</span>
+      <span style="font-size: 13px; line-height: 1.45; color: #8D8C93">Last One Standing: Nachmelden ist nur bis zum Start der ersten Runde möglich.</span>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0">
@@ -74,16 +105,30 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       </div>
     </div>
   </section>
+
+  <div style="position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: #141416; border: 1px dashed #34343A; white-space: nowrap">
+    <span style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NUR IM ENTWURF · EVENT-EINSTELLUNGEN</span>
+    <button aria-pressed="{{splitOn}}" onClick="{{toggleSplit}}" style="height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid {{splitBorder}}; background: {{splitBg}}; color: #F4F2ED; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">{{splitMark}}Vorname und Nachname getrennt</button>
+    <button aria-pressed="{{grpOn}}" onClick="{{toggleGrp}}" style="height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid {{grpBorder}}; background: {{grpBg}}; color: #F4F2ED; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">{{grpMark}}Wertungsgruppen</button>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
+    const st = this.state || {};
+    const split = !!st.split, grp = !!st.grp, gender = st.gender === undefined ? 3 : st.gender, kid = !!st.kid;
+    const seg = on => ({ on: on ? 'true' : 'false', border: on ? '#FF5A2C' : 'transparent', bg: on ? 'rgba(255,90,44,0.10)' : '#1C1C20' });
+    const chip = (on, k) => ({ [k + 'On']: on ? 'true' : 'false', [k + 'Border']: on ? '#FF5A2C' : '#34343A', [k + 'Bg']: on ? 'rgba(255,90,44,0.14)' : 'transparent', [k + 'Mark']: on ? '✓ ' : '' });
     const list = [['01', 'Clara'], ['02', 'Kai'], ['03', 'Lars'], ['04', 'Emilia', 1], ['05', 'Andi'], ['06', 'Lena'], ['07', 'Bernhard'], ['08', 'Stefan'], ['09', 'Leopold', 1]];
-    return {
+    return Object.assign({
       ghost: Array.from({ length: 14 }, (_, i) => ({ i })),
-      people: list.map(([bib, name, kid]) => ({ bib, name, kid: kid ? 'Kind' : '', edit: name + ' bearbeiten' }))
-    };
+      people: list.map(([bib, name, k]) => ({ bib, name, kid: (k ? grp : false) ? 'Kind' : '', edit: name + ' bearbeiten' })),
+      single: !split, split, grp,
+      genders: ['weiblich', 'männlich', 'divers', 'keine Angabe'].map((name, i) => Object.assign({ name, pick: () => this.setState({ gender: i }) }, seg(i === gender))),
+      kids: [['Kein Kind', false], ['Kind', true]].map(([name, v]) => Object.assign({ name, pick: () => this.setState({ kid: v }) }, seg(kid === v))),
+      toggleSplit: () => this.setState({ split: !split }), toggleGrp: () => this.setState({ grp: !grp })
+    }, chip(split, 'split'), chip(grp, 'grp'));
   }
 }
 </script>
