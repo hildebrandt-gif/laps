@@ -8,7 +8,7 @@ export const assistentTestlauf = {
   offen: 'noch offen',
 
   antippen: {
-    name: 'Antippen testen',
+    name: 'Zieleingabe testen',
     offen: 'Tipp auf den Probe-Läufer – so erfasst du im Rennen jemanden im Ziel.',
     erledigt: 'Probe-Läufer erfasst – genau so geht es im Rennen.',
     /** Der Probe-Läufer: nur zum Ausprobieren, er steht nicht in der Teilnehmerliste. */
@@ -33,6 +33,19 @@ export const assistentTestlauf = {
     stumm: 'Dieses Gerät kann gerade keinen Ton abspielen.',
     abspielen: '▶ Abspielen',
     nochmal: '▶ Nochmal'
+  },
+
+  geraet: {
+    name: 'iPad vorbereiten',
+    text: 'Hinweis: Automatische Sperre aus · Akku über 50 %',
+    knopf: 'Anleitung',
+    verstanden: 'Verstanden',
+    schritte: [
+      'Einstellungen des Geräts öffnen: „Anzeige & Helligkeit“ → „Automatische Sperre“ → „Nie“. So geht der Bildschirm während des Rennens nicht aus.',
+      'Akku über 50 % oder Ladegerät bzw. Powerbank bereithalten.',
+      'Helligkeit hoch stellen; in der Sonne hilft der Sonnenmodus der App.',
+      'Nach dem Rennen die automatische Sperre wieder einschalten.'
+    ]
   },
 
   zusammenfassung: 'Zusammenfassung',

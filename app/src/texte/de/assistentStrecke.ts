@@ -45,7 +45,7 @@ export const assistentStrecke = {
   },
 
   vorschau: {
-    titel: 'So sieht dein Rennen aus',
+    titel: 'Dein Rennen',
     startnummer: 'Vorschau der Startnummer',
     beispielName: 'Max Mustermann',
     beispielNummer: '1',

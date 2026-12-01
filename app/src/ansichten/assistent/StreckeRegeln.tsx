@@ -106,8 +106,10 @@ function EventFeld({ titel, wert, art = 'text', klasse, onSpeichern, onTippen }:
 }) {
   const [entwurf, setEntwurf] = useState<string | null>(null);
   const fertig = async () => {
-    if (entwurf !== null && entwurf !== wert) await onSpeichern(entwurf);
-    setEntwurf(null);
+    const getippt = entwurf;
+    if (getippt !== null && getippt !== wert) await onSpeichern(getippt);
+    // Wurde während des Speicherns schon weitergetippt, bleibt die neue Eingabe stehen.
+    setEntwurf(jetzt => (jetzt === getippt ? null : jetzt));
     onTippen?.(null);
   };
   return (

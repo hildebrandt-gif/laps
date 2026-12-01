@@ -49,7 +49,7 @@ describe('Event anlegen und Angaben ändern', () => {
   it('neue Events übernehmen die Standards der App-Einstellungen; danach gehören sie zum Event', async () => {
     const erstes = await sp.eventAnlegen({ name: 'Eins', format: 'pace-up' }, T0);
     expect(erstes.lauf.regeln).toMatchObject({ nachfrage: true, scansperre: true });
-    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true });
+    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false }); // der Bluetooth-Scanner ist standardmäßig aus
     await sp.einstellungSetzen('standards', { countdown: false, toene: true, nachfrage: false, scansperre: true });
     const zweites = await sp.eventAnlegen({ name: 'Zwei', format: 'pace-up' }, T0);
     expect(zweites.lauf.regeln).toMatchObject({ nachfrage: false, scansperre: true });

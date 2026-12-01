@@ -1,16 +1,18 @@
 /*
   Assistent, Schritt 4: Testlauf (design/screens/AssistentTest, AENDERUNGEN Nr. 6).
-  Links die Prüfungen als Liste (Antippen, Bluetooth-Scanner, Ton), rechts die Zusammenfassung des Events.
+  Links die Prüfungen als Liste (Töne, Zieleingabe, Bluetooth-Scanner nur wenn eingeschaltet, Hinweis „iPad vorbereiten“),
+  rechts die Zusammenfassung des Events.
   Nichts ist Pflicht, und die Ergebnisse der Prüfungen gelten nur für diesen Besuch der Seite.
 */
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useApp } from '../../app/kontext';
+import { useScanner } from '../../app/scanner';
 import { spieleTon } from '../../app/ton';
 import { geheZu, wegZu } from '../../app/weg';
-import { anzeigeName } from '../../daten';
+import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
-import { useMeldung } from '../../design/bausteine';
+import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { leseScan, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
@@ -20,43 +22,6 @@ import './testlauf.css';
 
 const tt = t.assistent.testlauf;
 
-/**
- * Bluetooth-Scanner melden sich als Tastatur an: Ein Scan ist eine schnelle Zeichenfolge, meist mit Enter am Ende.
- * Erkennung wie in App 2.1: Pause über 300 ms beginnt neu; ohne Enter gilt der Scan nach 250 ms als beendet.
- */
-function useScanner(beiScan: (roh: string) => void) {
-  const aktuell = useRef(beiScan);
-  aktuell.current = beiScan;
-  useEffect(() => {
-    let puffer = '', zuletzt = 0;
-    let uhr: ReturnType<typeof setTimeout> | undefined;
-    const fertig = () => {
-      clearTimeout(uhr);
-      const roh = puffer;
-      puffer = '';
-      if (roh) aktuell.current(roh);
-    };
-    const taste = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const jetzt = Date.now();
-      if (jetzt - zuletzt > 300) puffer = '';
-      zuletzt = jetzt;
-      if (e.key === 'Enter' || e.key === 'Tab') {
-        if (!puffer) return; // gewöhnliche Bedienung mit der Tastatur
-        e.preventDefault(); // das Enter des Scanners darf keinen Knopf auslösen (z. B. „Event speichern“)
-        fertig();
-      } else if (e.key.length === 1) {
-        puffer += e.key;
-        clearTimeout(uhr);
-        uhr = setTimeout(fertig, 250);
-      }
-    };
-    document.addEventListener('keydown', taste, true);
-    return () => { document.removeEventListener('keydown', taste, true); clearTimeout(uhr); };
-  }, []);
-}
-
-/** Eine Prüfung der Liste. Weitere Prüfungen (z. B. Kamera) kommen als weiterer Eintrag dazu. */
 interface Pruefung {
   id: string;
   name: string;
@@ -64,6 +29,8 @@ interface Pruefung {
   erledigt: boolean;
   /** rechts in der Zeile: Knopf oder Anzeige */
   aktion: ReactNode;
+  /** reiner Hinweis, keine Prüfung zum Abhaken */
+  hinweis?: boolean;
 }
 
 function streckenZeilen(regeln: Regeln): [string, string][] {
@@ -105,7 +72,11 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   const [unbekannt, setUnbekannt] = useState<string | null>(null);
   const [ton, setTon] = useState<'offen' | 'gespielt' | 'stumm'>('offen');
 
-  useScanner(roh => {
+  const [anleitung, setAnleitung] = useState(false);
+  // Der Bluetooth-Scanner ist standardmäßig aus; nur wenn er für das Event eingeschaltet ist, hört die App auf ihn.
+  const mitScanner = optionenVon(daten.lauf).scanner;
+
+  useScanner(mitScanner, roh => {
     const code = leseScan(roh);
     if (code?.art === 'startnummer') {
       const wer = daten.teilnahmen.find(x => parseInt(x.startnummer, 10) === code.nummer);
@@ -118,6 +89,17 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   });
 
   const pruefungen: Pruefung[] = [
+    {
+      id: 'ton',
+      name: tt.ton.name,
+      text: ton === 'gespielt' ? tt.ton.erledigt : ton === 'stumm' ? tt.ton.stumm : tt.ton.offen,
+      erledigt: ton === 'gespielt',
+      aktion: (
+        <button type="button" className="test-aktion" onClick={() => setTon(spieleTon('test') ? 'gespielt' : 'stumm')}>
+          {ton === 'gespielt' ? tt.ton.nochmal : tt.ton.abspielen}
+        </button>
+      )
+    },
     {
       id: 'antippen',
       name: tt.antippen.name,
@@ -133,23 +115,22 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
         </button>
       )
     },
+    ...(mitScanner ? [
     {
       id: 'scanner',
       name: tt.scanner.name,
       text: unbekannt !== null ? tt.scanner.unbekannt(unbekannt) : scan ? tt.scanner.erkannt(scan.code, scan.nummer, scan.name) : tt.scanner.offen,
       erledigt: scan !== null && unbekannt === null,
       aktion: <span className={'test-anzeige' + (scan ? ' erkannt' : '')}>{scan ? tt.scanner.nummer(scan.nummer) : tt.scanner.wartet}</span>
-    },
+    }
+    ] : []),
     {
-      id: 'ton',
-      name: tt.ton.name,
-      text: ton === 'gespielt' ? tt.ton.erledigt : ton === 'stumm' ? tt.ton.stumm : tt.ton.offen,
-      erledigt: ton === 'gespielt',
-      aktion: (
-        <button type="button" className="test-aktion" onClick={() => setTon(spieleTon('test') ? 'gespielt' : 'stumm')}>
-          {ton === 'gespielt' ? tt.ton.nochmal : tt.ton.abspielen}
-        </button>
-      )
+      id: 'geraet',
+      name: tt.geraet.name,
+      text: tt.geraet.text,
+      erledigt: false,
+      hinweis: true,
+      aktion: <button type="button" className="test-aktion" onClick={() => setAnleitung(true)}>{tt.geraet.knopf}</button>
     }
   ];
 
@@ -184,7 +165,7 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
               <li key={p.id} className={'test-punkt' + (p.erledigt ? ' erledigt' : '')}>
                 <span className="test-kreis" aria-hidden="true" />
                 <span className="test-punkt-text">
-                  <span className="test-name">{p.name}<span className="nur-vorlesen"> ({p.erledigt ? tt.erledigt : tt.offen})</span></span>
+                  <span className="test-name">{p.name}{!p.hinweis && <span className="nur-vorlesen"> ({p.erledigt ? tt.erledigt : tt.offen})</span>}</span>
                   <span className="test-sub" aria-live="polite">{p.text}</span>
                 </span>
                 {p.aktion}
@@ -204,6 +185,11 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
           <p>{tt.hinweis}</p>
         </aside>
       </div>
+      {anleitung && (
+        <Dialog titel={tt.geraet.name} onSchliessen={() => setAnleitung(false)} knoepfe={<Knopf onClick={() => setAnleitung(false)}>{tt.geraet.verstanden}</Knopf>}>
+          <ol className="test-anleitung">{tt.geraet.schritte.map(schritt => <li key={schritt}>{schritt}</li>)}</ol>
+        </Dialog>
+      )}
     </AssistentRahmen>
   );
 }

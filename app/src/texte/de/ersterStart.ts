@@ -36,14 +36,15 @@ export const ersterStart = {
     startnummer: {
       marke: 'STARTNUMMERN',
       titel: 'Startnummern mit QR-Code selbst drucken.',
-      bild: 'Beispielansicht: Startnummer 16 mit QR-Code',
-      event: 'LAUFTREFF-ABEND',
+      bild: 'Beispielansicht: Startnummer 001 mit QR-Code',
+      event: 'STADTLAUF MÜNCHEN',
       datum: '04.12.2026',
-      nummer: '16',
-      name: 'MICHI',
+      nummer: '1',
+      name: 'MAX MUSTERMANN',
       scannen: 'IM ZIEL SCANNEN',
-      fuss: (format: string) => `${format} · Runden à 2,19 km · Bad Wörishofen`,
-      angaben: ['A5, A6 oder A4', 'QR-Code 5 cm', 'Eventfarbe & Logo']
+      fuss: (format: string) => `${format} · 5 km · München`,
+      verein: 'LAUFTREFF',
+      angaben: ['A5, A6 oder A4', 'QR-Code inklusive', 'Eventfarbe & Logo']
     },
 
     erfassung: {
@@ -68,20 +69,19 @@ export const ersterStart = {
     leaderboard: {
       marke: 'LEADERBOARD',
       titel: 'Jeder Zieleinlauf landet sofort im Leaderboard.',
-      bild: 'Beispielansicht: Leaderboard eines Last One Standing mit Rundenzeiten',
-      stand: (format: string) => `${format} · Runde 6`,
-      zielschluss: 'Zielschluss',
-      zielschlussZeit: '01:12',
-      spalten: { platz: 'PL.', name: 'NAME', runde4: 'RUNDE 4', runde5: 'RUNDE 5', runde6: 'RUNDE 6', runden: 'RD.' },
-      /* Last One Standing: gleiche Rundenzahl = gleicher Platz */
+      bild: 'Beispielansicht: Leaderboard eines Pace-Up-Rennens mit Rundenzeiten und den Plätzen 1 bis 7',
+      stand: (format: string) => `${format} · nach Runde 3 von 4`,
+      legende: { schneller: 'schneller', strafe: 'Strafzeit' },
+      spalten: { platz: 'PL.', name: 'NAME', runde1: 'RUNDE 1', runde2: 'RUNDE 2', runde3: 'RUNDE 3', gesamt: 'GESAMT' },
+      /* Pace Up: Plätze nach Gesamtzeit einschließlich Strafen, bewusst ohne geteilte Plätze */
       zeilen: [
-        { platz: '1', name: 'Andi', nummer: '05', r4: '07:58', r5: '08:05', r6: '08:10 ✓', runden: '6', stand: 'geschafft' },
-        { platz: '1', name: 'Michi', nummer: '16', r4: '08:12', r5: '08:20', r6: '08:21 ✓', runden: '6', stand: 'geschafft' },
-        { platz: '1', name: 'Stefan', nummer: '08', r4: '08:19', r5: '08:31', r6: '08:39 ✓', runden: '6', stand: 'geschafft' },
-        { platz: '1', name: 'Lena', nummer: '06', r4: '08:41', r5: '08:52', r6: '08:47 ✓', runden: '6', stand: 'geschafft' },
-        { platz: '5', name: 'Kai', nummer: '02', r4: '09:02', r5: '09:15', r6: 'unterwegs', runden: '5', stand: 'unterwegs' },
-        { platz: '5', name: 'Sebastian', nummer: '14', r4: '09:21', r5: '09:40', r6: 'unterwegs', runden: '5', stand: 'unterwegs' },
-        { platz: '7', name: 'Clara', nummer: '01', r4: '09:48', r5: '✕ raus', r6: '', runden: '4', stand: 'raus' }
+        { name: 'Andi', nummer: '05', r1: '9:40', r2: '9:31', r2Schneller: true, r3: '9:22', r3Schneller: true, gesamt: '28:33' },
+        { name: 'Stefan', nummer: '08', r1: '9:55', r2: '9:49', r2Schneller: true, r3: '9:51', r3Schneller: false, gesamt: '29:35' },
+        { name: 'Lena', nummer: '06', r1: '10:05', r2: '9:58', r2Schneller: true, r3: '9:50', r3Schneller: true, gesamt: '29:53' },
+        { name: 'Michi', nummer: '16', r1: '9:48', r2: '9:52', r2Schneller: false, r3: '9:41', r3Schneller: true, gesamt: '30:41' },
+        { name: 'Sebastian', nummer: '14', r1: '10:30', r2: '10:22', r2Schneller: true, r3: '10:15', r3Schneller: true, gesamt: '31:07' },
+        { name: 'Kai', nummer: '02', r1: '10:01', r2: '10:06', r2Schneller: false, r3: '9:59', r3Schneller: true, gesamt: '31:12' },
+        { name: 'Clara', nummer: '01', r1: '10:40', r2: '10:35', r2Schneller: true, r3: '10:31', r3Schneller: true, gesamt: '31:46' }
       ]
     },
 
@@ -112,7 +112,7 @@ export const ersterStart = {
         { titel: 'GESAMTZEIT', wert: '57:13', zusatz: 'Ø 8:10 pro Runde' },
         { titel: 'BESTE RUNDE', wert: '07:41', zusatz: 'Runde 3' }
       ],
-      fuss: 'Bad Wörishofen · Freitag, 4. Dezember 2026 · Bis zum Schluss im Rennen',
+      fuss: 'München · Freitag, 4. Dezember 2026 · Bis zum Schluss im Rennen',
       veranstalter: 'LAUFTREFF'
     }
   },

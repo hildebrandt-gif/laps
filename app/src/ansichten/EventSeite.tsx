@@ -4,7 +4,7 @@ import { dateiName, speichereDatei } from '../app/datei';
 import { Kopf } from '../app/Kopf';
 import { useApp } from '../app/kontext';
 import { geheZu, wegZu } from '../app/weg';
-import { anzeigeName, SpeicherProblem } from '../daten';
+import { anzeigeName, optionenVon, SpeicherProblem } from '../daten';
 import type { Geladen } from '../daten';
 import { Auswahl, Dialog, Feld, Karte, Knopf, KnopfLink, Marke, Startnummer, useMeldung } from '../design/bausteine';
 import type { FormatId } from '../rennlogik';
@@ -124,6 +124,10 @@ export function EventSeite({ id }: { id: string }) {
               : <Auswahl titel={t.event.abschnitt.format} wert={format} gross moeglich={[...new Set([...BETA_FORMATE, format])].map(f => ({ wert: f, text: t.formate[f].name }))}
                   onWahl={f => void speicher.formatWechseln(id, f).then(lade)} />}
             <p className="t-text">{t.formate[format].regel}</p>
+
+            <span className="t-marke" style={{ marginTop: 8 }}>{t.event.abschnitt.zieleingabe}</span>
+            <label className="haken"><input type="checkbox" checked={optionenVon(lauf).scanner} onChange={e => void speicher.optionenAendern(id, { scanner: e.target.checked }).then(lade)} />{t.event.scanner}</label>
+            <p className="t-klein">{t.event.scannerText}</p>
           </Karte>
 
           <Karte>

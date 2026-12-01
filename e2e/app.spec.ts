@@ -120,6 +120,28 @@ test.describe('Erster Start', () => {
     await expect(page.getByText('Startnummern mit QR-Code selbst drucken.')).toBeVisible();
   });
 
+  test('die Tafeln lassen sich mit dem Finger wischen: nach links weiter, nach rechts zurück', async ({ page, hasTouch }) => {
+    test.skip(!hasTouch, 'nur auf Geräten mit Touch');
+    await start(page);
+    const tafel = page.locator('.es-karte');
+    const wische = async (vonX: number, nachX: number, y = 200, nachY = y) => {
+      await tafel.dispatchEvent('touchstart', { touches: [{ identifier: 0, clientX: vonX, clientY: y }], changedTouches: [{ identifier: 0, clientX: vonX, clientY: y }] });
+      await tafel.dispatchEvent('touchend', { touches: [], changedTouches: [{ identifier: 0, clientX: nachX, clientY: nachY }] });
+    };
+    await wische(300, 180);
+    await expect(page.getByText('2 / 5')).toBeVisible();
+    await expect(page.getByText('MAX MUSTERMANN')).toBeVisible();
+    await wische(300, 180);
+    await wische(300, 180);
+    await expect(page.getByText('4 / 5')).toBeVisible();
+    await expect(page.getByText('Pace Up · nach Runde 3 von 4')).toBeVisible();
+    await wische(180, 300);
+    await expect(page.getByText('3 / 5')).toBeVisible();
+    await wische(200, 215);          // zu kurz: kein Wischen
+    await wische(200, 250, 200, 420); // senkrecht: Scrollen, kein Wischen
+    await expect(page.getByText('3 / 5')).toBeVisible();
+  });
+
   test('der Offline-Status steht da: erst „wird vorbereitet“, dann „Offline bereit“', async ({ page }) => {
     await start(page);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
@@ -166,6 +188,8 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByText('4 Runden à 2,19 km. Jede Runde muss schneller sein')).toBeVisible();
     await expect(page.getByLabel('Vorschau der Startnummer')).toContainText('Lauftreff-Abend');
     await expect(page.getByLabel('Vorschau der Startnummer')).toContainText('Max Mustermann');
+    await expect(page.getByRole('heading', { name: 'Dein Rennen', exact: true })).toBeVisible();
+    await expect(page.getByText('Schritt 2 · Strecke & Regeln')).toBeVisible(); // die Zeile bleibt auf allen Geräten
     await pruefeAnsicht(page);
 
     await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
@@ -376,17 +400,42 @@ test.describe('Teilnehmer im Assistenten', () => {
 });
 
 test.describe('Testlauf', () => {
-  test('Antippen und Scanner lassen sich ausprobieren; nichts davon ist Pflicht', async ({ page }) => {
+  test('Töne und Zieleingabe lassen sich ausprobieren, dazu der Hinweis „iPad vorbereiten“; nichts davon ist Pflicht', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
     await expect(page.getByText('Bis zum Start lässt sich alles noch ändern. Danach bleiben Nachmeldungen, Korrekturen und unkritische Einstellungen möglich.')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem')).toHaveCount(3);
     await page.getByRole('button', { name: 'Probe-Läufer mit Startnummer 16 antippen' }).click();
     await expect(page.getByText('Probe-Läufer erfasst – genau so geht es im Rennen.')).toBeVisible();
+    await page.getByRole('button', { name: 'Anleitung' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Automatische Sperre');
+    await page.getByRole('button', { name: 'Verstanden' }).click();
+    for (const name of ['Kamera testen', 'Testlauf starten', 'Testlauf im Zeitraffer', 'QR-Codes drucken', 'Internet']) await expect(page.getByText(name)).toHaveCount(0);
+    await pruefeAnsicht(page);
+  });
+
+  test('der Bluetooth-Scanner ist standardmäßig aus: keine Prüfung, und die App hört nicht auf Scans', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
+    await expect(page.getByText('Bluetooth-Scanner testen')).toHaveCount(0);
+    await page.keyboard.type('LAPS001');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(/Zuletzt gescannt/)).toHaveCount(0);
+  });
+
+  test('für das Event eingeschaltet: Die Scanner-Prüfung erscheint und erkennt die Startnummer', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
+    await zumEvent(page, 'Lauftreff-Abend');
+    await expect(page.getByLabel('Bluetooth-Scanner')).not.toBeChecked();
+    await page.getByLabel('Bluetooth-Scanner').click();
+    await expect(page.getByLabel('Bluetooth-Scanner')).toBeChecked();
+    await page.goto(page.url().replace(/#.*/, '') + page.url().match(/#\/event\/[^/]+/)![0] + '/anlegen/4');
+    await expect(page.getByText('Bluetooth-Scanner testen')).toBeVisible();
     // Der Bluetooth-Scanner tippt wie eine Tastatur: Code der Startnummer und Enter
     await page.keyboard.type('LAPS001');
     await page.keyboard.press('Enter');
     await expect(page.getByText('Zuletzt gescannt: LAPS001 · Startnummer 1 · Anna')).toBeVisible();
-    for (const name of ['Kamera testen', 'Testlauf starten', 'Internet']) await expect(page.getByText(name)).toHaveCount(0);
     await pruefeAnsicht(page);
   });
 });

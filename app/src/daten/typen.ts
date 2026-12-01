@@ -48,9 +48,11 @@ export interface Optionen {
   praezision: boolean;
   /** Klassisches Rennen: Glocke zur letzten Runde. */
   glocke: boolean;
+  /** Zieleingabe mit Bluetooth-Scanner. Standard: aus; nur eingeschaltet hört die App auf Scanner-Eingaben. */
+  scanner: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false };
 
 export interface Lauf {
   id: string;

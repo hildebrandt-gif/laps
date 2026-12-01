@@ -3,7 +3,7 @@
   Links Einstieg und Knöpfe, rechts fünf Bildtafeln mit Beispielansichten der App, unten Offline-Hinweis und
   „Kein Konto nötig“. Die Tafeln sind Bilder mit Beispieldaten, keine bedienbaren Ansichten.
 */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { OfflineStand } from '../app/offline';
 import { wegZu } from '../app/weg';
@@ -15,6 +15,8 @@ import './erster-start.css';
 const tx = t.ersterStart;
 const tt = tx.tafeln;
 const LOS = t.formate['last-one-standing'].name;
+/** Ab dieser Strecke gilt eine Fingerbewegung als Wischen (in Pixeln). */
+const WISCH_STRECKE = 40;
 
 const TAFELN = [
   { text: tt.formate, Bild: FormateBild },
@@ -26,12 +28,18 @@ const TAFELN = [
 
 export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offline: OfflineStand; onSicherungLaden: () => void; onProberennen?: () => void }) {
   const [nr, setNr] = useState(0);
-  /* TEST-ANFANG */
-  const test = (window as unknown as { __es?: { offline?: OfflineStand; probe?: boolean } }).__es;
-  if (test) { offline = test.offline ?? offline; if (test.probe) onProberennen = () => {}; }
-  /* TEST-ENDE */
   const tafel = TAFELN[nr]!;
   const letzte = nr === TAFELN.length - 1;
+  // Wischen mit dem Finger: nach links zur nächsten Tafel, nach rechts zur vorigen. Senkrechtes Scrollen bleibt möglich.
+  const beruehrung = useRef<{ x: number; y: number } | null>(null);
+  const wischEnde = (x: number, y: number) => {
+    const von = beruehrung.current;
+    beruehrung.current = null;
+    if (!von) return;
+    const dx = x - von.x, dy = y - von.y;
+    if (Math.abs(dx) < WISCH_STRECKE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    setNr(n => Math.max(0, Math.min(TAFELN.length - 1, n + (dx < 0 ? 1 : -1))));
+  };
 
   return (
     <main className="es">
@@ -57,7 +65,12 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
       </section>
 
       <section className="es-rechts" aria-label={tt.bereich}>
-        <div className="es-karte">
+        <div
+          className="es-karte"
+          onTouchStart={e => { const b = e.touches[0]; beruehrung.current = b ? { x: b.clientX, y: b.clientY } : null; }}
+          onTouchEnd={e => { const b = e.changedTouches[0]; if (b) wischEnde(b.clientX, b.clientY); }}
+          onTouchCancel={() => { beruehrung.current = null; }}
+        >
           <div aria-live="polite">
             <div className="es-karte-kopf">
               <span className="es-marke">{tafel.text.marke}</span>
@@ -127,19 +140,23 @@ function StartnummerBild() {
   const code = scanCodeFuer(s.nummer);
   return (
     <div className="es-nummer">
-      <div className="es-papier">
-        <div className="es-nummer-band">
-          <span className="es-nummer-event"><span>{s.event}</span><span>{s.datum}</span></span>
-          <span className="es-nummer-logo">{t.app.name}</span>
+      <div className="es-nummer-buehne">
+        <div className="es-zettel">
+          <span className="es-loch ol" /><span className="es-loch or" /><span className="es-loch ul" /><span className="es-loch ur" />
+          <div className="es-nummer-band">
+            <span className="es-nummer-event"><span>{s.event}</span><span>{s.datum}</span></span>
+            <span className="es-nummer-logo">{t.app.name}</span>
+          </div>
+          <div className="es-nummer-mitte">
+            <span className="es-nummer-links"><b>{s.nummer.padStart(3, '0')}</b><b>{s.name}</b></span>
+            <span className="es-nummer-rechts">
+              {code && <span className="es-nummer-qr"><QrCode inhalt={code} groesse="100%" /></span>}
+              <span className="es-nummer-code">{code}</span>
+              <span>{s.scannen}</span>
+            </span>
+          </div>
+          <div className="es-nummer-fuss"><span>{s.fuss(t.formate.klassisch.name)}</span><span className="es-verein"><span />{s.verein}</span></div>
         </div>
-        <div className="es-nummer-mitte">
-          <span className="es-nummer-links"><b>{s.nummer}</b><b>{s.name}</b></span>
-          <span className="es-nummer-rechts">
-            {code && <span className="es-nummer-qr"><QrCode inhalt={code} groesse="100%" /></span>}
-            <span>{s.scannen}</span>
-          </span>
-        </div>
-        <div className="es-nummer-fuss">{s.fuss(LOS)}</div>
       </div>
       <div className="es-drei">{s.angaben.map(a => <span key={a}>{a}</span>)}</div>
     </div>
@@ -171,24 +188,25 @@ function ErfassungBild() {
 
 function LeaderboardBild() {
   const l = tt.leaderboard;
+  const zeit = (text: string, schneller: boolean) => <span className={schneller ? 'schneller' : 'strafe'}>{text} {schneller ? '✓' : '✗'}</span>;
   return (
     <div className="es-board">
       <div className="es-board-stand">
-        <span><span className="es-board-punkt" />{l.stand(LOS)}</span>
-        <span>{l.zielschluss} <b>{l.zielschlussZeit}</b></span>
+        <span><span className="es-board-punkt" />{l.stand(t.formate['pace-up'].name)}</span>
+        <span><i className="schneller">✓</i> {l.legende.schneller} · <i className="strafe">✗</i> {l.legende.strafe}</span>
       </div>
-      <div className="es-board-zeile kopf">
-        <span>{l.spalten.platz}</span><span>{l.spalten.name}</span><span className="r4">{l.spalten.runde4}</span>
-        <span>{l.spalten.runde5}</span><span className="aktuell">{l.spalten.runde6}</span><span className="runden">{l.spalten.runden}</span>
+      <div className="es-board-zeile es-board-titel">
+        <span>{l.spalten.platz}</span><span>{l.spalten.name}</span><span className="r1">{l.spalten.runde1}</span>
+        <span>{l.spalten.runde2}</span><span>{l.spalten.runde3}</span><span className="gesamt">{l.spalten.gesamt}</span>
       </div>
-      {l.zeilen.map(z => (
-        <div key={z.nummer} className={'es-board-zeile ' + z.stand}>
-          <b className="platz">{z.platz}</b>
+      {l.zeilen.map((z, i) => (
+        <div key={z.nummer} className={'es-board-zeile' + (i === 0 ? ' erster' : i < 3 ? ' vorn' : '')}>
+          <b className="platz">{i + 1}</b>
           <span className="name"><b>{z.name}</b><span>{z.nummer}</span></span>
-          <span className="r4">{z.r4}</span>
-          <span className="r5">{z.r5}</span>
-          <span className="r6">{z.r6}</span>
-          <b className="runden">{z.runden}</b>
+          <span className="r1">{z.r1}</span>
+          {zeit(z.r2, z.r2Schneller)}
+          {zeit(z.r3, z.r3Schneller)}
+          <b className="gesamt">{z.gesamt}</b>
         </div>
       ))}
     </div>

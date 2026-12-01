@@ -82,7 +82,9 @@ export const de = {
       text: 'Die gespeicherten Daten passen nicht zusammen. LAPS verändert sie nicht. Du kannst die Rohdaten als Datei sichern.',
       knopf: 'Rohdaten sichern'
     },
-    abschnitt: { event: 'Event', format: 'Wettkampfformat', teilnehmer: 'Teilnehmer', daten: 'Daten' },
+    abschnitt: { event: 'Event', format: 'Wettkampfformat', zieleingabe: 'Zieleingabe', teilnehmer: 'Teilnehmer', daten: 'Daten' },
+    scanner: 'Bluetooth-Scanner',
+    scannerText: 'Standardmäßig aus. Eingeschaltet hört die App auf Scans der Startnummern; Antippen und Nummerneingabe gehen immer.',
     name: 'Eventname',
     datum: 'Datum',
     ort: 'Ort',
