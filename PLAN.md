@@ -64,7 +64,7 @@ Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-Syst
 **Abgleich mit den Entscheidungen vom 01.12.2026** (`docs/05`, „Entscheidungen vom 01.12.2026“; `design/AENDERUNGEN.md`, „Design-Check 2“):
 
 - **Passt bereits:** Name in zwei Feldern gespeichert (Vorname, Nachname), Anzeige überall als voller Name · Schriften liegen in der App · eine neue Version unterbricht nie ein laufendes Rennen · Freischalt-Liste an einer Stelle · die Rennlogik zählt nur, wer im Rennen ist (unbekannt, schon im Ziel, ausgeschieden, aufgegeben werden abgelehnt und stehen im Protokoll).
-- [ ] **1.6 Kleine Nacharbeit vor dem Prüfpunkt:** Die Event-Seite zeigt noch „Vorname“ und „Nachname (optional)“. Neu: ein Pflichtfeld „Name“ (landet vollständig im Feld Vorname), Texte und Browser-Tests anpassen. Noch nicht umgesetzt.
+- [x] **1.6 Nacharbeit (01.12.2026):** Die Event-Seite hat ein Pflichtfeld „Name“ statt „Vorname“ und „Nachname (optional)“. Der Name landet vollständig im Feld Vorname, der Nachname bleibt leer; die Datenablage ist unverändert. Browser-Tests angepasst (genau ein Namensfeld, ohne Namen wird niemand eingetragen).
 - **Kommt mit Paket 2, nicht vorab:** Kennzeichen „Probe“ am Event und Proberennen fest als frei in der Freischalt-Liste · „nicht angetreten“ · Anzeige des Offline-Status (heute nur eine einmalige Meldung „LAPS ist jetzt auch ohne Internet nutzbar.“).
 
 ## Ausblick (Design-Check 1 und 2 erledigt; verbindlich sind `design/AENDERUNGEN.md` und `docs/05`)

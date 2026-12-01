@@ -19,11 +19,13 @@ async function legeEventAn(page: Page, name: string, format?: string) {
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 }
 
-async function trageEin(page: Page, vorname: string, opt: { nachname?: string; kind?: boolean } = {}) {
-  await page.getByLabel('Vorname').fill(vorname);
-  if (opt.nachname) await page.getByLabel('Nachname (optional)').fill(opt.nachname);
+// Ein Pflichtfeld „Name“ (docs/05, Entscheidungen vom 01.12.2026)
+const nameFeld = (page: Page) => page.getByLabel('Name', { exact: true });
+
+async function trageEin(page: Page, name: string, opt: { kind?: boolean } = {}) {
+  await nameFeld(page).fill(name);
   if (opt.kind) await page.getByLabel('Kind').check();
-  await page.getByLabel('Vorname').press('Enter');
+  await nameFeld(page).press('Enter');
 }
 
 const zurListe = async (page: Page) => {
@@ -97,7 +99,16 @@ test.describe('Event-Seite', () => {
   test('Teilnehmer zügig hintereinander eintragen: Startnummern fortlaufend, „Kind“ wird vermerkt', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend');
-    await trageEin(page, 'Anna', { nachname: 'Muster' });
+    // genau ein Namensfeld, keine getrennten Felder
+    await expect(page.locator('.teilnehmer-neu input[type="text"], .teilnehmer-neu input:not([type])')).toHaveCount(1);
+    await expect(page.getByLabel(/Vorname|Nachname/)).toHaveCount(0);
+    // ohne Namen wird niemand eingetragen
+    await nameFeld(page).press('Enter');
+    await expect(page.getByText('Bitte einen Namen eintragen.')).toBeVisible();
+    await expect(page.locator('.teilnehmerliste li')).toHaveCount(0);
+    await trageEin(page, 'Anna Muster');
+    await expect(nameFeld(page)).toBeFocused();
+    await expect(nameFeld(page)).toHaveValue('');
     await trageEin(page, 'Ben');
     await trageEin(page, 'Kim', { kind: true });
     const zeilen = page.locator('.teilnehmerliste li');

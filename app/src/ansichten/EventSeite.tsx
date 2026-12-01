@@ -18,10 +18,9 @@ export function EventSeite({ id }: { id: string }) {
   const melde = useMeldung();
   const [geladen, setGeladen] = useState<Geladen | 'fehlt' | null>(null);
   const [loeschen, setLoeschen] = useState(false);
-  const [vorname, setVorname] = useState('');
-  const [nachname, setNachname] = useState('');
+  const [name, setName] = useState('');
   const [kind, setKind] = useState(false);
-  const vornameFeld = useRef<HTMLInputElement>(null);
+  const nameFeld = useRef<HTMLInputElement>(null);
 
   const lade = useCallback(() => {
     speicher.laden(id).then(setGeladen).catch(() => setGeladen('fehlt'));
@@ -72,11 +71,12 @@ export function EventSeite({ id }: { id: string }) {
 
   async function fuegeHinzu(e: FormEvent) {
     e.preventDefault();
-    if (!vorname.trim()) { melde(t.event.vornameFehlt, true); return; }
-    const angaben = { vorname, nachname, kind };
-    // Felder sofort leeren und den Cursor zurück in „Vorname“: So lassen sich Namen zügig hintereinander eintragen.
-    setVorname(''); setNachname(''); setKind(false);
-    vornameFeld.current?.focus();
+    if (!name.trim()) { melde(t.event.teilnehmerNameFehlt, true); return; }
+    // Ein Pflichtfeld „Name“: Der eingetippte Name steht vollständig im Feld Vorname, der Nachname bleibt leer (docs/05, Entscheidungen vom 01.12.2026).
+    const angaben = { vorname: name, kind };
+    // Feld sofort leeren und den Cursor zurück in „Name“: So lassen sich Namen zügig hintereinander eintragen.
+    setName(''); setKind(false);
+    nameFeld.current?.focus();
     const neu = await speicher.teilnehmerHinzufuegen(id, angaben);
     melde(t.event.hinzugefuegt(anzeigeName(neu), neu.startnummer));
     lade();
@@ -132,8 +132,7 @@ export function EventSeite({ id }: { id: string }) {
             </div>
             {gestartet ? <p className="t-klein">{t.event.teilnehmerGesperrt}</p> : (
               <form className="teilnehmer-neu" onSubmit={fuegeHinzu}>
-                <Feld titel={t.event.vorname} wert={vorname} onAendern={setVorname} enterKeyHint="done" feldRef={vornameFeld} />
-                <Feld titel={t.event.nachname} wert={nachname} onAendern={setNachname} enterKeyHint="done" />
+                <Feld titel={t.event.teilnehmerName} wert={name} onAendern={setName} enterKeyHint="done" feldRef={nameFeld} />
                 <div className="zeile">
                   <label className="haken"><input type="checkbox" checked={kind} onChange={e => setKind(e.target.checked)} />{t.event.kind}</label>
                   <Knopf type="submit" klein>{t.event.hinzufuegen}</Knopf>
