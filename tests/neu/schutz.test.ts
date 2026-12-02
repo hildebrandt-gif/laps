@@ -14,9 +14,13 @@ const neu = (o: Opt) => openApp().setup(o);
 const regeln = (format: FormatId, rundenKm: number, runden = 3) => ({ ...standardRegeln(format), rundenKm, runden });
 
 describe('Grenzwerte werden automatisch aus der Rundenlänge berechnet', () => {
-  it('Scansperre: rechnerisches Tempo unter 1:00 min/km', () => {
+  it('Scansperre: dieselben Grenzwerte wie für Antippen und Nummerneingabe (seit 02.12.2026, vorher 1:00 min/km)', () => {
     const sperre = (km: number) => grenzen(regeln('pace-up', km)).scansperreMs;
-    expect([sperre(0.1), sperre(0.2), sperre(0.4), sperre(1), sperre(2.19)]).toEqual([6000, 12000, 24000, 60000, 131400]);
+    expect([sperre(0.1), sperre(0.2), sperre(0.4), sperre(0.5), sperre(1), sperre(2.19)]).toEqual([9000, 18000, 36000, 52500, 105000, 262800]);
+    for (const km of [0.1, 0.4, 0.401, 1, 1.001, 2.19, 5]) {
+      const g = grenzen(regeln('pace-up', km));
+      expect(g.scansperreMs).toBe(g.nachfrageMs);
+    }
   });
 
   it('Sicherheitsnachfrage: bis 400 m unter 1:30 min/km, bis 1.000 m unter 1:45, darüber unter 2:00', () => {
@@ -35,7 +39,7 @@ describe('Grenzwerte werden automatisch aus der Rundenlänge berechnet', () => {
 
   it('ausgeschaltet oder ohne Rundenlänge greift der jeweilige Mechanismus nicht', () => {
     expect(grenzen({ ...regeln('pace-up', 2.1), scansperre: false })).toEqual({ scansperreMs: null, nachfrageMs: 252000 });
-    expect(grenzen({ ...regeln('pace-up', 2.1), nachfrage: false })).toEqual({ scansperreMs: 126000, nachfrageMs: null });
+    expect(grenzen({ ...regeln('pace-up', 2.1), nachfrage: false })).toEqual({ scansperreMs: 252000, nachfrageMs: null });
     expect(grenzen(regeln('pace-up', 0))).toEqual({ scansperreMs: null, nachfrageMs: null });
   });
 
@@ -105,19 +109,29 @@ describe('Doppelscanschutz: 5 Sekunden pro Person, immer aktiv', () => {
 describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
   const paceUp = (o: Opt = {}) => { const app = neu({ mode: 'pizza', distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem'], ...o }); app.start(T0); return app; };
 
-  it('Scan unter 1:00 min/km (2,1 km: unter 2:06) wird gesperrt und zählt noch nicht', () => {
+  it('Scan unter 2:00 min/km (2,1 km: unter 4:12) wird gesperrt und zählt noch nicht', () => {
     const app = paceUp();
-    expect(app.capture('Anna', 'scan', t('2:05.999'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+    expect(app.capture('Anna', 'scan', t('4:11.999'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
     expect(app.roundData(1)!.finishes).toEqual({});
     expect(app.status().finished).toEqual([]);
-    expect(app.open()).toEqual([{ name: 'Anna', zeit: t('2:05.999'), grund: 'scansperre', id: expect.any(String) }]);
+    expect(app.open()).toEqual([{ name: 'Anna', zeit: t('4:11.999'), grund: 'scansperre', id: expect.any(String) }]);
   });
 
-  it('ab genau der Grenze wird der Scan gezählt, ohne Nachfrage', () => {
+  it('ab genau der Grenze wird der Scan gezählt', () => {
     const app = paceUp();
-    expect(app.capture('Anna', 'scan', t('2:06'))).toMatchObject({ ergebnis: 'gezaehlt' });
-    expect(app.roundData(1)!.finishes).toEqual({ Anna: 126000 });
+    expect(app.capture('Anna', 'scan', t('4:12'))).toMatchObject({ ergebnis: 'gezaehlt' });
+    expect(app.roundData(1)!.finishes).toEqual({ Anna: 252000 });
     expect(app.open()).toEqual([]);
+  });
+
+  it('Scan und Antippen werden zum selben Zeitpunkt gleich behandelt (früher zählte ein Scan ab 1:00 min/km)', () => {
+    for (const zeit of ['0:30', '2:06', '3:00', '4:11', '4:12', '6:00']) {
+      const scan = paceUp().capture('Anna', 'scan', t(zeit)).ergebnis;
+      const tipp = paceUp().capture('Anna', 'tippen', t(zeit)).ergebnis;
+      const nummer = paceUp().capture('Anna', 'nummer', t(zeit)).ergebnis;
+      expect([zeit, scan, nummer]).toEqual([zeit, tipp, tipp]);
+    }
+    expect(paceUp().capture('Anna', 'scan', t('3:00'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
   });
 
   it('ausgeschaltet zählt auch ein früher Scan sofort', () => {
@@ -128,10 +142,53 @@ describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
   it('Klassisches Rennen mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
     const app = neu({ mode: 'race', laps: 5, distanceKm: 0.4, participants: ['Anna'] });
     app.start(T0);
-    expect(app.capture('Anna', 'scan', t('0:23')).ergebnis).toBe('offen'); // 400 m: unter 24 s
+    expect(app.capture('Anna', 'scan', t('0:35')).ergebnis).toBe('offen'); // 400 m: unter 36 s
     expect(app.capture('Anna', 'scan', t('1:30')).ergebnis).toBe('gezaehlt');
-    expect(app.capture('Anna', 'scan', t('1:53')).ergebnis).toBe('offen'); // 23 s nach der letzten Durchfahrt
+    expect(app.capture('Anna', 'scan', t('2:05')).ergebnis).toBe('offen'); // 35 s nach der letzten Durchfahrt
     expect(app.capture('Anna', 'scan', t('3:00')).ergebnis).toBe('gezaehlt');
+  });
+
+  // Der Anlass für die gleichen Grenzwerte (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“):
+  // Jemand bleibt nach dem Zieleinlauf im Zielbereich stehen und kommt später noch einmal ins Kamerabild.
+  describe('kurze Runde: Wer im Zielbereich stehen bleibt und nach 30 bis 40 Sekunden erneut ins Kamerabild kommt', () => {
+    const bahn = (km: number) => { const app = neu({ mode: 'race', laps: 10, distanceKm: km, participants: ['Anna', 'Ben'] }); app.start(T0); app.capture('Anna', 'scan', t('3:00')); return app; };
+
+    it('500 m und 1.000 m: Der zweite Scan zählt nicht als Runde, er bleibt offen mit seinem Zeitpunkt', () => {
+      for (const km of [0.5, 1]) for (const spaeter of ['3:30', '3:35', '3:40']) {
+        const app = bahn(km);
+        expect(app.capture('Anna', 'scan', t(spaeter))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+        expect(app.splits().Anna).toEqual([180000]); // es bleibt bei einer Runde
+        expect(app.open()).toEqual([{ name: 'Anna', zeit: t(spaeter), grund: 'scansperre', id: expect.any(String) }]);
+      }
+    });
+
+    it('400 m: bis unter 36 Sekunden offen; mit der alten Grenze (24 s) wäre nach 30 Sekunden eine Runde gezählt worden', () => {
+      expect(bahn(0.4).capture('Anna', 'scan', t('3:30'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+      expect(bahn(0.4).capture('Anna', 'scan', t('3:35.9'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+      // ab 36 Sekunden ist eine 400-m-Runde rechnerisch möglich (1:30 min/km) – dann zählt der Scan
+      expect(bahn(0.4).capture('Anna', 'scan', t('3:36')).ergebnis).toBe('gezaehlt');
+    });
+
+    it('Pace Up mit kurzer Runde: In derselben Runde zählt ohnehin nur ein Zieleinlauf', () => {
+      const app = neu({ mode: 'pizza', distanceKm: 0.5, participants: ['Anna', 'Ben'] });
+      app.start(T0);
+      app.capture('Anna', 'scan', t('3:00'));
+      expect(app.capture('Anna', 'scan', t('3:35'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-erfasst' });
+    });
+
+    it('verworfen bleibt es bei einer Runde; die nächste echte Runde zählt normal', () => {
+      const app = bahn(0.5);
+      app.capture('Anna', 'scan', t('3:35'));
+      app.decide(app.open()[0]!.id!, 'verworfen');
+      expect(app.capture('Anna', 'scan', t('6:10')).ergebnis).toBe('gezaehlt');
+      expect(app.splits().Anna).toEqual([180000, 370000]); // Durchfahrten bei 3:00 und 6:10
+    });
+
+    it('andere werden währenddessen ganz normal gescannt', () => {
+      const app = bahn(0.5);
+      app.capture('Anna', 'scan', t('3:35'));
+      expect(app.capture('Ben', 'scan', t('3:36')).ergebnis).toBe('gezaehlt');
+    });
   });
 
   it('Klassisches Rennen mit einmaligem Zieleinlauf: keine Scansperre', () => {
@@ -143,7 +200,7 @@ describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
   it('Last One Standing: zu früher Scan wird gesperrt; je Runde zählt höchstens eine Erfassung', () => {
     const app = neu({ mode: 'los', limitSec: 900, distanceKm: 2.1, participants: ['Anna', 'Ben'] });
     app.start(T0);
-    expect(app.capture('Anna', 'scan', t('1:00'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+    expect(app.capture('Anna', 'scan', t('4:00'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
     expect(app.capture('Anna', 'scan', t('12:00')).ergebnis).toBe('gezaehlt');
     expect(app.capture('Anna', 'scan', t('13:00'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-erfasst' });
   });
@@ -171,12 +228,15 @@ describe('Sicherheitsnachfrage bei manueller Erfassung (Antippen, Nummer)', () =
     expect(ein(0.4).capture('Anna', 'nummer', T0 + 30000)).toMatchObject({ ergebnis: 'offen', grund: 'nachfrage' });
   });
 
-  it('Scans lösen nie eine Nachfrage aus', () => {
+  it('Scans lösen nie eine Nachfrage aus: Ein zu früher Scan wird als „Scansperre“ zurückgehalten, bei gleicher Grenze', () => {
     const app = neu({ mode: 'pizza', distanceKm: 2.1, participants: ['Anna', 'Ben'] });
     app.start(T0);
-    // 3:00 liegt über der Scansperre (2:06), aber unter der Nachfrage-Grenze (4:12)
-    expect(app.capture('Anna', 'scan', t('3:00')).ergebnis).toBe('gezaehlt');
+    expect(app.capture('Anna', 'scan', t('3:00'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
     expect(app.capture('Ben', 'tippen', t('3:00'))).toMatchObject({ ergebnis: 'offen', grund: 'nachfrage' });
+    // einmaliger Zieleinlauf: für Scans weiterhin keine Sperre (docs/05, Tabelle), für Antippen die Nachfrage
+    const ein5 = ein(5);
+    expect(ein5.capture('Anna', 'scan', t('1:00')).ergebnis).toBe('gezaehlt');
+    expect(ein5.capture('Ben', 'tippen', t('1:00'))).toMatchObject({ ergebnis: 'offen', grund: 'nachfrage' });
   });
 
   it('ein sehr frühes Antippen wird nachgefragt, nie gesperrt', () => {
