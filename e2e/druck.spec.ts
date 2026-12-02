@@ -3,6 +3,7 @@
   Das Druckfenster des Geräts öffnet der Test nicht; er prüft, welche Bögen im Moment des Druckens bereitstehen.
   Wie der Ausdruck auf Papier aussieht, zeigt nur der Gerätetest. Nur erfundene Namen.
 */
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
@@ -110,6 +111,26 @@ test.describe('Urkunden drucken', () => {
     await page.getByRole('button', { name: 'Diese Urkunde' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(2);
     expect((await auftraege(page))[1]).toMatchObject({ boegen: 1, namen: ['Cleo'] });
+
+    // „Für das nächste Rennen“ entfällt; neu: teilen
+    await expect(page.getByText('Fürs nächste Rennen')).toHaveCount(0);
+    const bild = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Urkunde teilen' }).click();
+    const datei = await bild;
+    expect(datei.suggestedFilename()).toMatch(/^laps-urkunde-cleo-sonntagslauf-\d{4}-\d\d-\d\d\.png$/);
+    const png = readFileSync(await datei.path());
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2136, 1510]); // 712 × 503,4 px, dreifach
+
+    const alle = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Alle teilen' }).click();
+    const pdfDatei = await alle;
+    expect(pdfDatei.suggestedFilename()).toMatch(/^laps-urkunden-sonntagslauf-\d{4}-\d\d-\d\d\.pdf$/);
+    const pdf = readFileSync(await pdfDatei.path()).toString('latin1');
+    expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdf.match(/\/Type \/Page /g)).toHaveLength(4); // eine Seite je Person
+    expect(pdf).toContain('/MediaBox [0 0 841.89 595.28]'); // A4 quer zum Ansehen
+    await pruefeAnsicht(page);
 
     // aus den Läufer-Details direkt zur Urkunde dieser Person
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();

@@ -37,8 +37,8 @@ export const druck = {
     alleTeilen: 'Alle teilen',
     teilenText: 'Teilen schickt die Urkunde als Bild, „Alle teilen“ alle zusammen als eine PDF.',
     teilenFehler: 'Die Urkunde ließ sich nicht erzeugen. Bitte noch einmal versuchen.',
-    dateiEine: 'Urkunde',
-    dateiAlle: 'Urkunden',
+    dateiEine: 'laps-urkunde',
+    dateiAlle: 'laps-urkunden',
     platzInfo: (n: number) => `Platz ${n}`,
     /* auf der Urkunde */
     urkunde: 'Urkunde',

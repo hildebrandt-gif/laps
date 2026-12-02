@@ -8,13 +8,15 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { dateiName, speichereBlob } from '../../app/datei';
 import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
 import type { BlattFormat } from '../../app/druck';
+import { formatFarbeJetzt, urkundeBild, urkundenPdf } from '../../app/urkundeBild';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
 import type { EventDaten } from '../../daten';
-import { KnopfLink } from '../../design/bausteine';
+import { KnopfLink, useMeldung } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { EventRahmen } from '../rennen/EventRahmen';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
@@ -149,6 +151,20 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   const { drucke, bereich } = useDruck();
   const p = liste[Math.min(nr, liste.length - 1)];
   const farbe = { '--dr-farbe': `var(--format-${kopf.format})` } as CSSProperties;
+  const melde = useMeldung();
+  const [teilt, setTeilt] = useState(false);
+
+  // Teilen: eine Urkunde als Bild, alle zusammen als eine PDF – auf dem Gerät erzeugt, über das Teilen-Menü hinaus
+  async function teile(alle: boolean) {
+    if (teilt || !p) return;
+    setTeilt(true);
+    try {
+      const ton = formatFarbeJetzt(kopf.format);
+      if (alle) await speichereBlob(dateiName(u.dateiAlle, daten.event.name, new Date(), 'pdf'), await urkundenPdf(kopf, liste, ton));
+      else await speichereBlob(dateiName(u.dateiEine, `${p.name} ${daten.event.name}`, new Date(), 'png'), await urkundeBild(kopf, p, ton));
+    } catch { melde(u.teilenFehler, true); }
+    setTeilt(false);
+  }
 
   const boegen = (auswahl: typeof liste) => {
     const k = mm(297) / ENTWURF.breite;
@@ -176,7 +192,10 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
           <button type="button" className="dr-haupt" disabled={!beendet || !liste.length} onClick={() => drucke(boegen(liste))}>{u.alle(liste.length)}</button>
           <div className="dr-zwei">
             <button type="button" className="rl-knopf" disabled={!beendet || !p} onClick={() => p && drucke(boegen([p]))}>{u.diese}</button>
+            <button type="button" className="rl-knopf" disabled={!beendet || !p || teilt} onClick={() => void teile(false)}>{u.teilen}</button>
           </div>
+          <button type="button" className="rl-knopf dr-breit" disabled={!beendet || !liste.length || teilt} onClick={() => void teile(true)}>{u.alleTeilen}</button>
+          <span className="dr-hinweis">{u.teilenText}</span>
           <span className="dr-hinweis">{tx.hinweisDrucken}</span>
         </div>
       </aside>
