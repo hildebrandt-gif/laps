@@ -7,10 +7,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
-import { QrCode } from '../../design/QrCode';
+import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
 
-export const ENTWURF = { breite: 712, startnummer: 502, urkunde: 503 };
+/** Höhen exakt im Seitenverhältnis des Papiers (A5 quer 210 × 148,5 mm, A4 quer 297 × 210 mm), damit die Maße auf den Millimeter stimmen. */
+export const ENTWURF = { breite: 712, startnummer: (712 * 148.5) / 210, urkunde: (712 * 210) / 297 };
 /** Millimeter → CSS-Pixel (96 pro Zoll) */
 export const mm = (wert: number): number => (wert / 25.4) * 96;
 
@@ -48,9 +49,20 @@ function Marke({ klein }: { klein?: boolean }) {
   return <span className={'dr-marke' + (klein ? ' klein' : '')}><span aria-hidden="true"><i /><i /><i /></span><b>{t.app.name}</b></span>;
 }
 
-/** Startnummer: Band in der Kennfarbe, Nummer sehr groß, Name darunter, QR-Code rechts, dunkle Fußzeile. */
-export function StartnummerBlatt({ kopf, p, qrPx, qrCm }: { kopf: StartnummernKopf; p: StartnummerDaten; /** Kantenlänge des QR-Codes in Entwurfs-Pixeln (mit Ruhezone) */ qrPx: number; qrCm: number }) {
+/** Heller Rand um den QR-Code in Modulen (weiß); drumherum bleibt das helle Papier frei. */
+const QR_RAND = 2;
+/** Mitte des QR-Codes in der Höhe: senkrecht mittig zur großen Nummer (Entwurf: 145 px + halbe Höhe). */
+const QR_MITTE = 242;
+
+/**
+ * Startnummer: Band in der Kennfarbe, Nummer sehr groß, Name darunter, QR-Code rechts (ohne Text darunter), dunkle Fußzeile.
+ * @param blattMm Breite der Startnummer auf dem Papier
+ * @param qrCm Kantenlänge des QR-Codes auf dem Papier – des Codes selbst, der weiße Rand kommt dazu
+ */
+export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: StartnummernKopf; p: StartnummerDaten; blattMm: number; qrCm: number }) {
   const tx = t.druck.startnummern;
+  const module = p.code ? qrMatrix(p.code).length : 21;
+  const qrPx = (qrCm * 10 * (ENTWURF.breite / blattMm) * (module + 2 * QR_RAND)) / module;
   const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
   // Datum und LAPS-Schriftzug dürfen sich nie überlappen: Ein langer Eventname wird kleiner gesetzt, notfalls gekürzt.
   const nameBreite = 712 - 104 - 150 - (kopf.datum ? 130 : 0);
@@ -65,11 +77,11 @@ export function StartnummerBlatt({ kopf, p, qrPx, qrCm }: { kopf: StartnummernKo
         <span className="dr-sn-zahl" style={{ fontSize: zahl.length <= 2 ? 300 : passend(zahl, 712 - 54 - 54 - qrPx - 32, 300, 120, 0.47) }}>{zahl}</span>
         <span className="dr-sn-name" style={{ fontSize: passend(p.name, 712 - 54 - 54 - qrPx - 32, 54, 22, 0.47) }}>{p.name}</span>
       </div>
-      <div className="dr-sn-qr" style={{ width: qrPx }}>
-        {p.code
-          ? <><span className="dr-sn-code"><QrCode inhalt={p.code} groesse={qrPx} ruhezone={4} titel={tx.qrTitel(p.code, qrCm)} /></span><span className="dr-sn-kennung">{tx.code(p.code, qrCm)}</span><span className="dr-sn-ziel">{tx.imZiel}</span></>
-          : <span className="dr-sn-kennung">{tx.ohneCode}</span>}
-      </div>
+      {p.code && (
+        <div className="dr-sn-qr" style={{ width: qrPx, top: QR_MITTE - qrPx / 2 }}>
+          <span className="dr-sn-code"><QrCode inhalt={p.code} groesse={qrPx} ruhezone={QR_RAND} titel={tx.qrTitel(p.code, qrCm)} /></span>
+        </div>
+      )}
       <div className="dr-sn-fuss"><span>{kopf.fuss}</span></div>
     </div>
   );

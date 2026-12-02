@@ -18,18 +18,21 @@ const tx = t.druck;
 
 /* ---------- Startnummern ---------- */
 
-export type BlattFormat = 'a5' | 'a6' | 'a4';
-export type QrGroesse = 4 | 5 | 6;
+/** In der Beta zwei Formate (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“); A6 mit 4 × 4 cm kommt später. */
+export type BlattFormat = 'a5' | 'a4';
 
-/** Blattmaße in Millimetern (quer) und wie viele auf ein A4-Blatt passen. */
-export const BLATT: Record<BlattFormat, { breite: number; hoehe: number; proSeite: number; seite: 'hoch' | 'quer' }> = {
-  a5: { breite: 210, hoehe: 148.5, proSeite: 2, seite: 'hoch' },
-  a6: { breite: 148.5, hoehe: 105, proSeite: 4, seite: 'quer' },
-  a4: { breite: 297, hoehe: 210, proSeite: 1, seite: 'quer' }
+/**
+ * Maße der Startnummer in Millimetern (quer), wie viele auf ein A4-Blatt passen und die feste Größe des QR-Codes
+ * (Kantenlänge des Codes selbst, ohne den hellen Rand). Gedruckt wird immer auf A4 hoch: Zwei A5-Startnummern
+ * stehen untereinander, die A4-Startnummer wird um 90° gedreht.
+ */
+export const BLATT: Record<BlattFormat, { breite: number; hoehe: number; proSeite: number; qrCm: number; gedreht: boolean }> = {
+  a5: { breite: 210, hoehe: 148.5, proSeite: 2, qrCm: 5, gedreht: false },
+  a4: { breite: 297, hoehe: 210, proSeite: 1, qrCm: 6, gedreht: true }
 };
+/** Papier für jeden Ausdruck: A4 hoch. */
+export const PAPIER = { breite: 210, hoehe: 297 } as const;
 
-/** Welche QR-Größen zu einem Format passen: A6 nur 4 cm, A5 bis 5 cm, A4 alle. */
-export const qrGroessen = (format: BlattFormat): QrGroesse[] => (format === 'a6' ? [4] : format === 'a5' ? [4, 5] : [4, 5, 6]);
 export const blattAnzahl = (anzahl: number, format: BlattFormat): number => Math.ceil(anzahl / BLATT[format].proSeite);
 
 export interface StartnummerDaten { id: string; nummer: string; name: string; code: string | null }

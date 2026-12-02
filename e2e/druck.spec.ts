@@ -28,7 +28,7 @@ async function merkeDruck(page: Page) {
 const auftraege = (page: Page) => page.evaluate(() => (window as unknown as { __druck: Auftrag[] }).__druck);
 
 test.describe('Startnummern drucken', () => {
-  test('Vorschau mit echtem QR-Code, Format und QR-Größe wählbar; „Alle“ druckt zwei pro A4-Blatt, „Nur diese“ eine', async ({ page }) => {
+  test('Vorschau mit echtem QR-Code; zwei Formate mit fester QR-Größe; unter dem Code steht nichts; „Alle“ und „Nur diese“', async ({ page }) => {
     await merkeDruck(page);
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
@@ -40,7 +40,13 @@ test.describe('Startnummern drucken', () => {
     await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS001, 5 cm' })).toBeVisible();
     await expect(page.getByText('Startnummer · Vorschau · A5 quer')).toBeVisible();
     await expect(page.getByText('1 von 5')).toBeVisible();
-    for (const spaeter of ['Nur neue drucken', 'QR-Karten', 'QR-Etiketten', 'Schlicht', 'Mit Logo']) await expect(page.getByText(spaeter)).toHaveCount(0);
+    // unter dem QR-Code steht nichts mehr: keine Kennung, keine Maßangabe, kein „Im Ziel scannen“
+    for (const weg of ['LAPS001', '5 × 5 cm', 'Im Ziel scannen']) await expect(vorschau.getByText(weg)).toHaveCount(0);
+    // in der Beta zwei Formate, keine eigene Auswahl der QR-Größe
+    await expect(page.getByRole('radiogroup', { name: 'Format' }).getByRole('radio')).toHaveText([/A5 quer.*2 pro A4-Blatt/, /A4 quer.*1 pro Blatt, ohne Schneiden/]);
+    await expect(page.getByRole('radiogroup', { name: 'QR-Code' })).toHaveCount(0);
+    await expect(page.getByText('In 100 % drucken, nicht „an Seite anpassen“')).toBeVisible();
+    for (const spaeter of ['Nur neue drucken', 'QR-Karten', 'QR-Etiketten', 'Schlicht', 'Mit Logo', 'A6']) await expect(page.getByText(spaeter)).toHaveCount(0);
     await pruefeAnsicht(page);
 
     await page.getByRole('button', { name: 'Nächste Person' }).click();
@@ -53,19 +59,15 @@ test.describe('Startnummern drucken', () => {
     expect((await auftraege(page))[0]).toMatchObject({ boegen: 3, blaetter: 5, seite: 'portrait', namen: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
     expect((await auftraege(page))[0]!.codes[4]).toBe('QR-Code LAPS005, 5 cm');
 
-    // A6 für Kinder: vier pro Blatt, nur 4 cm; A4: eine pro Blatt, auch 6 cm
-    await page.getByRole('radio', { name: /A6/ }).click();
-    await expect(page.getByRole('radio', { name: /4 cm/ })).toBeChecked();
-    await expect(page.getByRole('radio', { name: /5 cm/ })).toBeDisabled();
-    await page.getByRole('button', { name: 'Alle 5 Startnummern · 2 Blatt A4' }).click();
-    await expect.poll(() => auftraege(page)).toHaveLength(2);
-    expect((await auftraege(page))[1]).toMatchObject({ boegen: 2, blaetter: 5, seite: 'landscape' });
+    // A4 quer: eine pro Blatt, QR-Code 6 × 6 cm – auch dieses Blatt wird als A4 hoch gedruckt
     await page.getByRole('radio', { name: /^A4/ }).click();
-    await page.getByRole('radio', { name: /6 cm/ }).click();
     await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS002, 6 cm' })).toBeVisible();
+    await page.getByRole('button', { name: 'Alle 5 Startnummern · 5 Blatt A4' }).click();
+    await expect.poll(() => auftraege(page)).toHaveLength(2);
+    expect((await auftraege(page))[1]).toMatchObject({ boegen: 5, blaetter: 5, seite: 'portrait' });
     await page.getByRole('button', { name: 'Nur diese' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(3);
-    expect((await auftraege(page))[2]).toMatchObject({ boegen: 1, blaetter: 1, seite: 'landscape', namen: ['Ben'] });
+    expect((await auftraege(page))[2]).toMatchObject({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Ben'] });
     await pruefeAnsicht(page);
   });
 
@@ -104,7 +106,7 @@ test.describe('Urkunden drucken', () => {
 
     await page.getByRole('button', { name: 'Alle 4 Urkunden · eine PDF' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(1);
-    expect((await auftraege(page))[0]).toMatchObject({ boegen: 4, blaetter: 4, seite: 'landscape', namen: ['Ben', 'Anna', 'Dana', 'Cleo'] });
+    expect((await auftraege(page))[0]).toMatchObject({ boegen: 4, blaetter: 4, seite: 'portrait', namen: ['Ben', 'Anna', 'Dana', 'Cleo'] });
     await page.getByRole('button', { name: 'Diese Urkunde' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(2);
     expect((await auftraege(page))[1]).toMatchObject({ boegen: 1, namen: ['Cleo'] });
@@ -124,5 +126,85 @@ test.describe('Urkunden drucken', () => {
     await page.goto(page.url() + '/urkunden');
     await expect(page.getByText('Urkunden gibt es nach dem Ende des Rennens.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Urkunde/ }).first()).toBeDisabled();
+  });
+});
+
+/*
+  Der Veranstalter soll am Drucker nichts umstellen müssen: Jede erzeugte Seite ist A4 hoch, der Inhalt ist passend
+  gedreht und die Maße stimmen auf den Millimeter. Geprüft an der PDF, die der Browser aus dem Druckauftrag erzeugt,
+  und an den Maßen der Blätter in der Druckansicht.
+*/
+test.describe('Druck: immer A4 hoch, Maße exakt', () => {
+  const MM = 96 / 25.4;
+  /** Seitengrößen der PDF in Millimetern */
+  async function pdfSeiten(page: Page): Promise<{ breite: number; hoehe: number }[]> {
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+    return [...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m => ({ breite: Math.round(+m[1]! / 72 * 25.4), hoehe: Math.round(+m[2]! / 72 * 25.4) }));
+  }
+  /** Lage und Größe der gedruckten Blätter (in mm, auf Zehntel gerundet) und Kantenlänge des QR-Codes ohne Rand */
+  const blaetter = (page: Page) => page.evaluate(mm => {
+    const r = (n: number) => Math.round(n / mm * 10) / 10 + 0; // + 0: aus -0 wird 0
+    return [...document.querySelectorAll('.dr-druck .dr-bogen')].map(bogen => {
+      const b = bogen.getBoundingClientRect();
+      return [...bogen.querySelectorAll('.dr-sn, .dr-ur')].map(blatt => {
+        const k = blatt.getBoundingClientRect();
+        const svg = blatt.querySelector('.dr-sn-code svg');
+        const module = svg ? Number(svg.getAttribute('viewBox')!.split(' ')[2]) : 0;
+        const s = svg?.getBoundingClientRect();
+        return { links: r(k.left - b.left), oben: r(k.top - b.top), breite: r(k.width), hoehe: r(k.height), bogen: [r(b.width), r(b.height)], qr: s ? r(Math.max(s.width, s.height) * (module - 4) / module) : 0 };
+      });
+    });
+  }, MM);
+
+  test('Startnummern A5: zwei untereinander auf A4 hoch, je 210 × 148,5 mm, QR-Code genau 5 × 5 cm', async ({ page, browserName }, info) => {
+    test.skip(browserName !== 'chromium' || info.project.name !== 'iPad quer', 'die PDF wird einmal geprüft');
+    await merkeDruck(page);
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+    await page.getByRole('button', { name: 'Alle 3 Startnummern · 2 Blatt A4' }).click();
+    await expect.poll(() => auftraege(page)).toHaveLength(1);
+    await page.emulateMedia({ media: 'print' });
+    expect(await pdfSeiten(page)).toEqual([{ breite: 210, hoehe: 297 }, { breite: 210, hoehe: 297 }]);
+    const seiten = await blaetter(page);
+    expect(seiten[0]).toEqual([
+      { links: 0, oben: 0, breite: 210, hoehe: 148.5, bogen: [210, 297], qr: 50 },
+      { links: 0, oben: 148.5, breite: 210, hoehe: 148.5, bogen: [210, 297], qr: 50 }
+    ]);
+    expect(seiten[1]).toEqual([{ links: 0, oben: 0, breite: 210, hoehe: 148.5, bogen: [210, 297], qr: 50 }]);
+  });
+
+  test('Startnummer A4: um 90° gedreht seitenfüllend auf A4 hoch, QR-Code genau 6 × 6 cm', async ({ page, browserName }, info) => {
+    test.skip(browserName !== 'chromium' || info.project.name !== 'iPad quer', 'die PDF wird einmal geprüft');
+    await merkeDruck(page);
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben'] });
+    await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+    await page.getByRole('radio', { name: /^A4/ }).click();
+    await page.getByRole('button', { name: 'Alle 2 Startnummern · 2 Blatt A4' }).click();
+    await expect.poll(() => auftraege(page)).toHaveLength(1);
+    await page.emulateMedia({ media: 'print' });
+    expect(await pdfSeiten(page)).toEqual([{ breite: 210, hoehe: 297 }, { breite: 210, hoehe: 297 }]);
+    for (const seite of await blaetter(page)) expect(seite).toEqual([{ links: 0, oben: 0, breite: 210, hoehe: 297, bogen: [210, 297], qr: 60 }]);
+  });
+
+  test('Urkunden: um 90° gedreht seitenfüllend auf A4 hoch, eine Seite je Person', async ({ page, browserName }, info) => {
+    test.skip(browserName !== 'chromium' || info.project.name !== 'iPad quer', 'die PDF wird einmal geprüft');
+    await merkeDruck(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    for (const name of ['Ben', 'Anna', 'Cleo']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    await page.getByRole('button', { name: 'Alle 3 Urkunden · eine PDF' }).click();
+    await expect.poll(() => auftraege(page)).toHaveLength(1);
+    await page.emulateMedia({ media: 'print' });
+    expect(await pdfSeiten(page)).toEqual(Array(3).fill({ breite: 210, hoehe: 297 }));
+    for (const seite of await blaetter(page)) {
+      expect(seite).toHaveLength(1);
+      expect(seite[0]).toMatchObject({ links: 0, oben: 0, breite: 210, bogen: [210, 297], qr: 0 });
+      expect(seite[0]!.hoehe).toBeGreaterThan(296.5); // die Urkunde füllt die Seite in der Höhe (297 mm)
+    }
   });
 });

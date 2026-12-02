@@ -1,14 +1,15 @@
 /*
   Startnummern und Urkunden drucken (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14).
   Links die Vorschau zum Durchblättern, rechts die Auswahl und die Druck-Knöpfe. Gedruckt wird über das Druckfenster
-  des Geräts (dort auch „Als PDF sichern“): Aufs Papier kommen nur die Blätter, in echter Größe.
+  des Geräts (dort auch „Als PDF sichern“): Aufs Papier kommen nur die Blätter, in echter Größe. Jede Seite ist
+  A4 hoch – was quer steht, dreht die App selbst, damit am Drucker nichts umgestellt werden muss.
   In der Beta gibt es nur die Vorlage „LAPS“; „Nur neue drucken“, QR-Karten und Etiketten kommen später.
 */
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { BLATT, blattAnzahl, qrGroessen, startnummern, urkunden } from '../../app/druck';
-import type { BlattFormat, QrGroesse } from '../../app/druck';
+import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
+import type { BlattFormat } from '../../app/druck';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
@@ -42,17 +43,17 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
  * Die Bögen bleiben stehen, bis neu gedruckt wird – manche Geräte holen sie erst nach dem Aufruf ab.
  */
 function useDruck() {
-  const [auftrag, setAuftrag] = useState<{ nr: number; boegen: ReactNode; seite: 'hoch' | 'quer' } | null>(null);
+  const [auftrag, setAuftrag] = useState<{ nr: number; boegen: ReactNode } | null>(null);
   useEffect(() => {
     if (!auftrag) return;
     let abgebrochen = false;
     void document.fonts.ready.then(() => setTimeout(() => { if (!abgebrochen) window.print(); }, 60));
     return () => { abgebrochen = true; };
   }, [auftrag?.nr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drucke = (boegen: ReactNode, seite: 'hoch' | 'quer') => setAuftrag(a => ({ nr: (a?.nr ?? 0) + 1, boegen, seite }));
+  const drucke = (boegen: ReactNode) => setAuftrag(a => ({ nr: (a?.nr ?? 0) + 1, boegen }));
   const bereich = auftrag && createPortal(
     <div className="dr-druck">
-      <style>{`@page { size: A4 ${auftrag.seite === 'hoch' ? 'portrait' : 'landscape'}; margin: 0; }`}</style>
+      <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
       {auftrag.boegen}
     </div>, document.body);
   return { drucke, bereich };
@@ -79,26 +80,20 @@ function Startnummern({ daten }: { daten: EventDaten }) {
   const s = tx.startnummern;
   const { kopf, liste } = startnummern(daten);
   const [format, setFormat] = useState<BlattFormat>('a5');
-  const [wunsch, setWunsch] = useState<QrGroesse>(5);
   const [nr, setNr] = useState(0);
   const { drucke, bereich } = useDruck();
-  const moeglich = qrGroessen(format);
-  const qr = moeglich.includes(wunsch) ? wunsch : moeglich[moeglich.length - 1]!;
   const blatt = BLATT[format];
-  // Kantenlänge des QR-Codes in den Maßen des Entwurfs: auf dem Papier genau so viele Zentimeter wie gewählt
-  const qrPx = (qr * 10) / (blatt.breite / ENTWURF.breite);
+  const qr = blatt.qrCm; // fest je Format: A5 5 × 5 cm, A4 6 × 6 cm
   const p = liste[Math.min(nr, liste.length - 1)];
 
   function boegen(auswahl: typeof liste) {
     const k = mm(blatt.breite) / ENTWURF.breite;
     const seiten: (typeof liste)[] = [];
     for (let i = 0; i < auswahl.length; i += blatt.proSeite) seiten.push(auswahl.slice(i, i + blatt.proSeite));
-    const stil: CSSProperties = { width: blatt.seite === 'hoch' ? '210mm' : '297mm', height: blatt.seite === 'hoch' ? '297mm' : '210mm', gridTemplateColumns: format === 'a6' ? '1fr 1fr' : '1fr', alignContent: 'start' };
-    return seiten.map((seite, i) => (
-      <div key={i} className="dr-bogen" style={stil}>
-        {seite.map(x => <Skaliert key={x.id} k={k} hoehe={ENTWURF.startnummer}><StartnummerBlatt kopf={kopf} p={x} qrPx={qrPx} qrCm={qr} /></Skaliert>)}
-      </div>
-    ));
+    return seiten.map((seite, i) => {
+      const blaetter = seite.map(x => <Skaliert key={x.id} k={k} hoehe={ENTWURF.startnummer}><StartnummerBlatt kopf={kopf} p={x} blattMm={blatt.breite} qrCm={qr} /></Skaliert>);
+      return <div key={i} className="dr-bogen">{blatt.gedreht ? <div className="dr-gedreht">{blaetter}</div> : blaetter}</div>;
+    });
   }
 
   return (
@@ -107,7 +102,7 @@ function Startnummern({ daten }: { daten: EventDaten }) {
         <div className="dr-kopf"><span>{s.vorschau(s.formate[format].name)}</span></div>
         {p ? (
           <>
-            <Vorschau hoehe={ENTWURF.startnummer} titel={s.titel}><StartnummerBlatt kopf={kopf} p={p} qrPx={qrPx} qrCm={qr} /></Vorschau>
+            <Vorschau hoehe={ENTWURF.startnummer} titel={s.titel}><StartnummerBlatt kopf={kopf} p={p} blattMm={blatt.breite} qrCm={qr} /></Vorschau>
             <Blaettern text={`${p.nummer.padStart(2, '0')} · ${p.name}`} neben={tx.vonAnzahl(Math.min(nr, liste.length - 1) + 1, liste.length)} nr={nr} anzahl={liste.length} setNr={setNr} />
           </>
         ) : <p className="dr-leer">{s.keine}</p>}
@@ -117,13 +112,7 @@ function Startnummern({ daten }: { daten: EventDaten }) {
           <div className="dr-gruppe">
             <span className="dr-marke-titel">{s.format}</span>
             <div role="radiogroup" aria-label={s.format}>
-              {(['a5', 'a6', 'a4'] as const).map(f => <button key={f} type="button" role="radio" aria-checked={format === f} onClick={() => setFormat(f)}><b>{s.formate[f].name}</b><span>{s.formate[f].text}</span></button>)}
-            </div>
-          </div>
-          <div className="dr-gruppe">
-            <span className="dr-marke-titel">{s.qr}</span>
-            <div role="radiogroup" aria-label={s.qr}>
-              {([4, 5, 6] as const).map(g => <button key={g} type="button" role="radio" aria-checked={qr === g} disabled={!moeglich.includes(g)} onClick={() => setWunsch(g)}><b>{s.groessen[g].name}</b><span>{s.groessen[g].text}</span></button>)}
+              {(['a5', 'a4'] as const).map(f => <button key={f} type="button" role="radio" aria-checked={format === f} onClick={() => setFormat(f)}><b>{s.formate[f].name}</b><span>{s.formate[f].text}</span></button>)}
             </div>
           </div>
           <span className="dr-text">{s.qrText(qr)}</span>
@@ -133,9 +122,9 @@ function Startnummern({ daten }: { daten: EventDaten }) {
           <span className="dr-text">{s.papierText}</span>
         </section>
         <div className="dr-knoepfe">
-          <button type="button" className="dr-haupt" disabled={!liste.length} onClick={() => drucke(boegen(liste), blatt.seite)}>{s.alle(liste.length, blattAnzahl(liste.length, format))}</button>
+          <button type="button" className="dr-haupt" disabled={!liste.length} onClick={() => drucke(boegen(liste))}>{s.alle(liste.length, blattAnzahl(liste.length, format))}</button>
           <div className="dr-zwei">
-            <button type="button" className="rl-knopf" disabled={!p} onClick={() => p && drucke(boegen([p]), blatt.seite)}>{s.nurDiese}</button>
+            <button type="button" className="rl-knopf" disabled={!p} onClick={() => p && drucke(boegen([p]))}>{s.nurDiese}</button>
           </div>
           <span className="dr-hinweis">{tx.hinweisDrucken}</span>
         </div>
@@ -163,7 +152,7 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
 
   const boegen = (auswahl: typeof liste) => {
     const k = mm(297) / ENTWURF.breite;
-    return auswahl.map(x => <div key={x.id} className="dr-bogen" style={{ width: '297mm', height: '210mm' }}><Skaliert k={k} hoehe={ENTWURF.urkunde}><UrkundeBlatt kopf={kopf} u={x} /></Skaliert></div>);
+    return auswahl.map(x => <div key={x.id} className="dr-bogen"><div className="dr-gedreht"><Skaliert k={k} hoehe={ENTWURF.urkunde}><UrkundeBlatt kopf={kopf} u={x} /></Skaliert></div></div>);
   };
 
   return (
@@ -184,16 +173,12 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
           <div className="dr-hinweis">{u.plaetze}{kinder > 0 && <> · <b>{u.kinder(kinder)}</b></>}</div>
         </section>
         <div className="dr-knoepfe">
-          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length} onClick={() => drucke(boegen(liste), 'quer')}>{u.alle(liste.length)}</button>
+          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length} onClick={() => drucke(boegen(liste))}>{u.alle(liste.length)}</button>
           <div className="dr-zwei">
-            <button type="button" className="rl-knopf" disabled={!beendet || !p} onClick={() => p && drucke(boegen([p]), 'quer')}>{u.diese}</button>
+            <button type="button" className="rl-knopf" disabled={!beendet || !p} onClick={() => p && drucke(boegen([p]))}>{u.diese}</button>
           </div>
           <span className="dr-hinweis">{tx.hinweisDrucken}</span>
         </div>
-        <section className="dr-karte">
-          <h2 className="dr-marke-titel">{u.naechstes}</h2>
-          <a className="dr-link" href={wegZu.eventStartnummern(daten.event.id)}><b>{u.startnummern}</b><span>{u.startnummernText}</span></a>
-        </section>
       </aside>
       {bereich}
     </main>

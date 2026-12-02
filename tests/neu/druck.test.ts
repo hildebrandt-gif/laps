@@ -3,7 +3,7 @@
   wie Leaderboard und Siegerehrung – einschließlich Gleichständen und der Gleichstands-Auswahl des Events.
 */
 import { describe, it, expect } from 'vitest';
-import { BLATT, blattAnzahl, qrGroessen, startnummern, urkunden } from '../../app/src/app/druck';
+import { BLATT, blattAnzahl, PAPIER, startnummern, urkunden } from '../../app/src/app/druck';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { STANDARD_OPTIONEN } from '../../app/src/daten';
 import type { EventDaten, Optionen } from '../../app/src/daten';
@@ -33,10 +33,20 @@ describe('Startnummern', () => {
     expect(leseScan(liste[1]!.code)).toEqual({ art: 'startnummer', nummer: 2 });
   });
 
-  it('Blattformate: A5 quer zwei pro A4, A6 vier, A4 eine; die QR-Größe richtet sich nach dem Format', () => {
-    expect([blattAnzahl(14, 'a5'), blattAnzahl(14, 'a6'), blattAnzahl(14, 'a4'), blattAnzahl(1, 'a5'), blattAnzahl(0, 'a5')]).toEqual([7, 4, 14, 1, 0]);
-    expect([qrGroessen('a6'), qrGroessen('a5'), qrGroessen('a4')]).toEqual([[4], [4, 5], [4, 5, 6]]);
-    expect(BLATT.a5).toMatchObject({ breite: 210, hoehe: 148.5 });
+  it('Beta: zwei Formate mit fester QR-Größe – A5 quer zwei pro A4-Blatt (5 × 5 cm), A4 quer eine pro Blatt (6 × 6 cm)', () => {
+    expect(Object.keys(BLATT)).toEqual(['a5', 'a4']); // A6 kommt später
+    expect([blattAnzahl(14, 'a5'), blattAnzahl(14, 'a4'), blattAnzahl(1, 'a5'), blattAnzahl(0, 'a5')]).toEqual([7, 14, 1, 0]);
+    expect(BLATT.a5).toEqual({ breite: 210, hoehe: 148.5, proSeite: 2, qrCm: 5, gedreht: false });
+    expect(BLATT.a4).toEqual({ breite: 297, hoehe: 210, proSeite: 1, qrCm: 6, gedreht: true });
+  });
+
+  it('Papier ist immer A4 hoch; die Startnummern passen exakt darauf und sind nie größer als ihr Format', () => {
+    expect(PAPIER).toEqual({ breite: 210, hoehe: 297 });
+    // zwei A5 quer untereinander füllen das Blatt genau
+    expect(BLATT.a5.breite).toBe(PAPIER.breite);
+    expect(BLATT.a5.hoehe * BLATT.a5.proSeite).toBe(PAPIER.hoehe);
+    // A4 quer, um 90° gedreht
+    expect([BLATT.a4.hoehe, BLATT.a4.breite]).toEqual([PAPIER.breite, PAPIER.hoehe]);
   });
 });
 

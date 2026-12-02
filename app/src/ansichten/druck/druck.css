@@ -20,7 +20,7 @@
 .dr-karte { padding: 16px 18px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 12px; }
 .dr-marke-titel { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
 .dr-gruppe { display: flex; flex-direction: column; gap: 6px; }
-.dr-gruppe > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dr-gruppe > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .dr-gruppe button { min-height: 52px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--linie); background: var(--feld); color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
 .dr-gruppe button[aria-checked='true'] { border: 2px solid var(--akzent); background: var(--akzent-weich); }
 .dr-gruppe button[disabled] { opacity: 0.4; cursor: default; }
@@ -59,7 +59,7 @@
 .dr-marke.klein b { font-size: 20px; }
 
 /* ---------- Startnummer ---------- */
-.dr-sn { height: 502px; }
+.dr-sn { height: 503.486px; } /* 712 × 148,5 / 210 */
 .dr-sn-band { height: 84px; padding: 0 52px; background: var(--dr-farbe, #F1C54E); color: #141012; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .dr-sn-event { display: flex; align-items: baseline; gap: 20px; min-width: 0; }
 .dr-sn-event b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -69,15 +69,13 @@
 .dr-sn-links { position: absolute; left: 54px; top: 96px; bottom: 54px; display: flex; flex-direction: column; min-width: 0; }
 .dr-sn-zahl { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; line-height: 0.84; letter-spacing: -0.01em; white-space: nowrap; }
 .dr-sn-name { margin-top: auto; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
-.dr-sn-qr { position: absolute; right: 54px; top: 116px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dr-sn-qr { position: absolute; right: 54px; top: 145px; display: flex; flex-direction: column; align-items: center; }
 .dr-sn-code { display: block; line-height: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px #D9D4C8; }
-.dr-sn-kennung { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; white-space: nowrap; }
-.dr-sn-ziel { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
 .dr-sn-fuss { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; padding: 0 54px; background: #141012; color: #FAF8F3; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
 .dr-sn-fuss span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Urkunde ---------- */
-.dr-ur { height: 503px; }
+.dr-ur { height: 503.434px; } /* 712 × 210 / 297 */
 .dr-ur-band { height: 44px; padding: 0 27px; background: var(--dr-farbe, #F1C54E); color: #141012; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .dr-ur-event { display: flex; align-items: baseline; gap: 11px; min-width: 0; }
 .dr-ur-event b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -121,7 +119,9 @@
   #app { display: none !important; }
   html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
   .dr-druck { display: block; }
-  .dr-bogen { display: grid; break-after: page; page-break-after: always; overflow: hidden; }
+  /* Jede Seite ist A4 hoch; was quer steht (A4-Startnummer, Urkunde), dreht die App selbst um 90°. */
+  .dr-bogen { width: 210mm; height: 297mm; display: grid; align-content: start; break-after: page; page-break-after: always; overflow: hidden; }
+  .dr-gedreht { width: 297mm; height: 210mm; transform-origin: 0 0; transform: translateX(210mm) rotate(90deg); }
   .dr-bogen:last-child { break-after: auto; page-break-after: auto; }
   .dr-bogen .dr-skaliert { border-radius: 0; border: 0 !important; }
 }
