@@ -115,7 +115,7 @@ Ziel: Ein Klassisches Rennen und ein Pace-Up-Rennen lassen sich vollständig dur
 
 **Fertig, wenn:** ein Klassisches Rennen und ein Pace-Up-Rennen auf iPad und Smartphone vom Anlegen bis zur Urkunde durchlaufen, auch offline · jeder Beta-Punkt aus `design/AENDERUNGEN.md` (auch die mit „Text“) im Abschlussbericht einzeln als umgesetzt und getestet aufgeführt ist · alle bisherigen Tests weiter grün sind · Michi die Prüfpunkte A, B und C abgenommen hat.
 
-**Nicht in Paket 2:** Last One Standing (Entscheidung nach Prüfpunkt B), Schätzlauf, Spendenlauf, Check-in, Wertungsgruppen, Geschlecht, getrennte Namen, Vorlagen, Eventideen, Einladung, Logo & Farbe, QR-Karten und Etiketten, Excel-/CSV-Import, Stammliste, „Aus Event übernehmen“, Zehntelsekunden, „Nur neue drucken“, Konto und Abo, „Disqualifiziert“ (kein Beta-Screen zeigt es).
+**Nicht in Paket 2:** Last One Standing (von Michi am 02.12.2026 entschieden: nicht in der Beta; ob Pace Race als drittes Beta-Format dazukommt, entscheidet Michi nach der Aufwandsschätzung im Plan für 2.6), Schätzlauf, Spendenlauf, Check-in, Wertungsgruppen, Geschlecht, getrennte Namen, Vorlagen, Eventideen, Einladung, Logo & Farbe, QR-Karten und Etiketten, Excel-/CSV-Import, Stammliste, „Aus Event übernehmen“, Zehntelsekunden, „Nur neue drucken“, Konto und Abo, „Disqualifiziert“ (kein Beta-Screen zeigt es).
 
 **Ableitung, die im Bericht einzeln ausgewiesen wird:** Race Control, Rennen bereit, Pause, Läufer-Details, Leaderboard und Urkunde sind nur für Last One Standing gezeichnet; für Klassisch und Pace Up gilt derselbe Aufbau mit den Angaben aus `LiveNormal` und `LivePizza`.
 
