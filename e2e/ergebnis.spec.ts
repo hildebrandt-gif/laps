@@ -221,8 +221,19 @@ test.describe('Leaderboard · Pace Up', () => {
     await page.getByRole('radio', { name: 'Alle Runden' }).click();
     for (const spalte of ['Runde 1', 'Runde 2', 'Strafen', 'Gesamt']) await expect(tafel(page).getByText(spalte, { exact: true })).toBeVisible();
     await expect(zeile(page, 'Ben')).toContainText('✗');
+    // Die hervorgehobene Sieger-Karte gibt es nur im Reiter „Endstand“.
+    await expect(page.locator('.lb-sieg')).toHaveCount(0);
     await pruefeAnsicht(page);
     await page.getByRole('radio', { name: 'Endstand' }).click();
+    await expect(page.locator('.lb-sieg')).toContainText('Anna');
+    // „Urkunden drucken“, „Siegerehrung“ und „Ergebnis teilen“ stehen im Kopf über der Tabelle, nicht am Seitenende
+    const kopf = page.locator('.lb-kopf-ende');
+    await expect(kopf.getByRole('link', { name: 'Urkunden drucken' })).toBeVisible();
+    await expect(kopf.getByRole('button', { name: 'Siegerehrung' })).toBeVisible();
+    await expect(kopf.getByRole('button', { name: 'Ergebnis teilen' })).toBeVisible();
+    await expect(kopf.getByRole('radiogroup', { name: 'Ansicht' })).toBeVisible();
+    const lage = await page.evaluate(() => ({ kopf: document.querySelector('.lb-kopf-ende')!.getBoundingClientRect().bottom, tafel: document.querySelector('.lb-tafel')!.getBoundingClientRect().top }));
+    expect(lage.kopf).toBeLessThanOrEqual(lage.tafel);
 
     const laden = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();

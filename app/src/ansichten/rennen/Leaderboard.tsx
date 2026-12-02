@@ -58,24 +58,36 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
 
   if (beendet) {
     const k = karten(s, mitKids);
+    const breit = alleRunden && hatAlleRunden(s);
     return (
       <main className="lb ende">
-        <div className={'lb-spalten' + (alleRunden && hatAlleRunden(s) ? ' breit' : '')}>
+        {/* Kopf: links der Umschalter, rechts die Aktionen – einzeilig, nicht am Seitenende („Rückmeldungen nach Teilpaket 2.5“) */}
+        <div className="lb-kopf-ende">
+          {hatAlleRunden(s) ? (
+            <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
+              <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
+              <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
+            </div>
+          ) : <span />}
+          <div className="lb-aktionen">
+            <a className="lb-haupt" href={wegZu.eventUrkunden(s.id)}>{tx.ende.urkundenAlle}</a>
+            <button type="button" className="rl-knopf" onClick={() => setEhrung(true)}>{tx.ende.siegerehrung}</button>
+            <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
+          </div>
+        </div>
+        <div className={'lb-spalten' + (breit ? ' breit' : '')}>
           <div className="lb-haupt-spalte">
-            {hatAlleRunden(s) && (
-              <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
-                <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
-                <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
-              </div>
-            )}
             <Tafel tab={tab} endstand onZeile={setGewaehlt} />
           </div>
           <aside className="lb-seite">
-            <section className={'lb-sieg' + (k.sieg ? '' : ' ohne')}>
-              <div className="lb-marke">{k.sieg ? tx.ende.sieg : tx.ende.keinSieg}</div>
-              <div className="lb-sieg-name">{k.sieg ? k.sieg.namen.join(' · ') : ''}</div>
-              <div className="lb-sieg-text">{k.sieg ? k.sieg.text : tx.ende.keinSiegText}</div>
-            </section>
+            {/* Die hervorgehobene Sieger-Karte gehört zum Endstand, nicht zu „Alle Runden“. */}
+            {!breit && (
+              <section className={'lb-sieg' + (k.sieg ? '' : ' ohne')}>
+                <div className="lb-marke">{k.sieg ? tx.ende.sieg : tx.ende.keinSieg}</div>
+                <div className="lb-sieg-name">{k.sieg ? k.sieg.namen.join(' · ') : ''}</div>
+                <div className="lb-sieg-text">{k.sieg ? k.sieg.text : tx.ende.keinSiegText}</div>
+              </section>
+            )}
             {k.praezision && (
               <section className="lb-karte">
                 <div className="lb-marke">{tx.ende.praezisionspreis}</div>
@@ -84,11 +96,6 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
               </section>
             )}
             {k.kids.length > 0 && <KidsKarte kids={k.kids} />}
-            <div className="lb-knoepfe">
-              <a className="lb-haupt" href={wegZu.eventUrkunden(s.id)}>{tx.ende.urkundenAlle}</a>
-              <button type="button" className="rl-knopf" onClick={() => setEhrung(true)}>{tx.ende.siegerehrung}</button>
-              <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
-            </div>
           </aside>
         </div>
         {fenster}

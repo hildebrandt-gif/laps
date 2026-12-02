@@ -55,7 +55,7 @@ export const ergebnis = {
     runden,
     siegerehrung: 'Siegerehrung',
     urkunden: 'Urkunden drucken',
-    urkundenAlle: 'Alle Urkunden drucken',
+    urkundenAlle: 'Urkunden drucken',
     ansicht: { titel: 'Ansicht', endstand: 'Endstand', alleRunden: 'Alle Runden' },
     teilen: 'Ergebnis teilen',
     geteilt: (n: number) => (n === 1 ? 'Ergebnisbild erzeugt.' : `${n} Ergebnisbilder erzeugt.`),

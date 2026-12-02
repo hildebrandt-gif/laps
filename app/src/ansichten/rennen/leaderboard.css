@@ -86,7 +86,7 @@
 .lb-spalten.breit { grid-template-columns: minmax(0, 1fr); }
 .lb-spalten.breit .lb-seite { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 .lb-spalten.breit .lb-seite > * { flex: 1 1 240px; }
-.lb-spalten.breit .lb-knoepfe { margin-top: 0; justify-content: flex-end; }
+.lb-spalten.breit .lb-seite:empty { display: none; }
 .lb-tafel.endstand .lb-kopfzeile, .lb-tafel.endstand .lb-zeile { column-gap: 10px; padding-left: 18px; padding-right: 18px; }
 .lb-tafel.endstand .lb-kopfzeile { padding-top: 12px; padding-bottom: 12px; letter-spacing: 0.14em; }
 .lb-tafel.endstand .lb-zeile { height: 50px; }
@@ -124,11 +124,12 @@
 .lb-kids.gross .lb-kreis { width: 30px; height: 30px; font-size: 14px; }
 .lb-kids.gross .name { font-size: 17px; font-weight: 700; }
 .lb-kids.gross .wert { font-size: 14px; }
-.lb-knoepfe { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.lb-kopf-ende { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lb-aktionen { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.lb-aktionen .lb-haupt, .lb-aktionen .rl-knopf { height: 52px; padding: 0 18px; border-radius: 14px; font-size: 15.5px; white-space: nowrap; }
 .lb-haupt { height: 56px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .se-haupt { height: 60px; border-radius: 16px; background: var(--akzent); color: var(--auf-akzent); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .ld-urkunde { align-self: flex-start; border-radius: 12px; font-size: 15px; }
-.lb-knoepfe .rl-knopf { height: 52px; font-size: 15.5px; }
 
 /* ---------- Siegerehrung ---------- */
 .se { flex: 1; min-height: 0; padding: 26px 32px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
@@ -205,7 +206,6 @@ button.ld-zeile { cursor: pointer; }
 @media (max-width: 1000px) {
   .lb { padding-left: 16px; padding-right: 16px; }
   .lb-spalten { grid-template-columns: 1fr; }
-  .lb-knoepfe { margin-top: 4px; }
   .lb-hinweis { flex-wrap: wrap; }
   .lb-hinweis-text { flex: 1 1 60%; }
   .se { grid-template-columns: 1fr; padding: 20px 16px; }
@@ -213,6 +213,8 @@ button.ld-zeile { cursor: pointer; }
 @media (max-width: 640px) {
   .lb { padding: 0 12px 12px; }
   .lb.ende { padding-top: 12px; }
+  .lb-aktionen { flex: 1 1 100%; }
+  .lb-aktionen .lb-haupt, .lb-aktionen .rl-knopf { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13.5px; white-space: normal; text-align: center; line-height: 1.15; }
   .lb-info { font-size: 14px; min-height: 46px; }
   .lb-hinweis { gap: 10px; }
   .lb-hinweis-text { flex: 1 1 100%; font-size: 14px; }
