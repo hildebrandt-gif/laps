@@ -139,11 +139,11 @@ Aus Michis Gerätetest eines ganzen Rennens. Gilt zusätzlich zu den Abschnitten
 | Ergebnis, Pace Up | Umschalter auf der Ergebnisseite: **„Endstand“** (wie bisher) und **„Alle Runden“** (Tabelle mit allen Rundenzeiten aller Personen, mit Pace, ✓/✗ und Strafen, wie im laufenden Rennen). Auch beim Klassischen Rennen mit mehreren Runden. | Beta |
 | Ergebnis teilen | Das Ergebnisbild zeigt **alle** Teilnehmer, nicht nur die ersten zehn: Bild 1 mit Siegern und den ersten Plätzen, weitere Bilder für die übrigen (je etwa 15 Zeilen, mit „Seite 2 von 3“ und Eventnamen). Alle Bilder gehen zusammen ins Teilen-Menü. Bei bis zu zehn Personen bleibt es ein Bild. | Beta |
 
-**Noch nicht bauen, Entscheidung von Michi offen** (Empfehlungen aus dem Planungs-Chat):
+**Von Michi am 02.12. entschieden:**
 
-- **Gleichstand wählbar (1, 1, 3 oder 1, 1, 2):** Empfehlung nein. 1, 1, 3 ist im Sport üblich, und `docs/05` legt fest: keine Einstellung für Gleichstandsverfahren.
-- **Scansperre und Sicherheitsnachfrage:** Empfehlung, beide in der Oberfläche zu **einem** Schalter „Hinweis bei zu schnellen Zeiten“ zusammenzufassen. Die Grenzwerte bleiben je nach Erfassungsart verschieden (Scans unter 1:00 min/km, Antippen und Nummer je nach Strecke), der Doppelscanschutz bleibt immer an.
-- **Kasten „Ansage vor dem Start“ in „Rennen bereit“:** Empfehlung, ihn zu entfernen; „Regeln zeigen“ enthält dasselbe. Eigene Notizen zum Event wären eine neue Funktion (Liste „später“).
+- **Gleichstand wählbar.** Unter Event-Einstellungen → Optionen wird aus der festen Zeile „Bei Gleichstand“ eine Auswahl: **„Nächster Platz wird übersprungen (1, 1, 3)“** als Standard und **„Plätze fortlaufend (1, 1, 2)“**, damit es z. B. bei Schulen immer einen zweiten Platz gibt. Gleiche Leistung bleibt in beiden Fällen derselbe Platz. Die Auswahl gilt einheitlich für Leaderboard, Siegerehrung, Urkunden, Ergebnisbild und Export (eine Stelle in der Wertungslogik) und für alle Wertungen des Events (Gesamt, Kids, Gruppen). Keine Frage im Assistenten, kein Standard in den App-Einstellungen. Bei Last One Standing gewinnt weiterhin allein, wer als Letzte oder Letzter übrig bleibt. Ersetzt den Satz „keine Einstellung für Gleichstandsverfahren“ in `docs/05`. Beta, wenn es bei etwa einem halben Arbeitsblock bleibt; sonst melden.
+- **Ein Schalter statt zwei.** Scansperre und Sicherheitsnachfrage erscheinen in der Oberfläche als **ein** Schalter **„Hinweis bei zu schnellen Zeiten“** (Optionen im Assistenten, Event-Einstellungen, Standards in den App-Einstellungen). Die Grenzwerte bleiben je nach Erfassungsart verschieden (Scans unter 1:00 min/km; Antippen und Nummer je nach Strecke 1:30, 1:45 oder 2:00 min/km), der Doppelscanschutz von 5 Sekunden bleibt immer an. Das Auswahlfeld in der Hinweiskarte heißt einheitlich „Bei diesem Rennen keine Hinweise mehr“ und schaltet beides aus. Ersetzt „einzeln abschaltbar“ aus der Entscheidung vom 30.11.
+- **Kasten „Ansage vor dem Start“** in „Rennen bereit“ entfällt; „Regeln zeigen“ bleibt. Eigene Notizen zum Event: Liste „später“.
 
 ## Smartphone-Ansichten
 
