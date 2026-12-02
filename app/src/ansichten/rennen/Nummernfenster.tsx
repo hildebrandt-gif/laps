@@ -1,18 +1,45 @@
 /*
-  Startnummer eingeben (design/screens/Startnummer und RaceControl, design/AENDERUNGEN.md Nr. 29 und Design-Check 2):
-  überlagerndes Fenster, die Läuferliste bleibt dahinter sichtbar. Das Feld ist beim Öffnen leer. Die Anzeige nennt
-  den Status der Nummer; gezählt wird nur, wer im Rennen ist. Die Zeit zählt beim Tipp auf den grünen Knopf.
-  „Eingabe löschen“ leert nur das Feld; das Fenster schließt allein über ✕ und bleibt nach einer Erfassung bereit.
+  Fenster „Zieleingabe“ (design/screens/Startnummer, RaceControl und Scan, design/AENDERUNGEN.md Nr. 8 und 29,
+  „Zieleingabe mit Kamera“): mit einem Tipp zwischen Ziffernblock und Kamera wechseln. Im Querformat dockt das
+  Fenster rechts an, die Läuferliste bleibt bedienbar; auf dem Smartphone ist es ein Blatt von unten.
+
+  Nummer: Das Feld ist beim Öffnen leer. Die Anzeige nennt den Status der Nummer; gezählt wird nur, wer im Rennen
+  ist. Die Zeit zählt beim Tipp auf den grünen Knopf. „Eingabe löschen“ leert nur das Feld; das Fenster schließt
+  allein über ✕ und bleibt nach einer Erfassung bereit.
 */
 import { useCallback, useEffect, useState } from 'react';
 import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { KameraScan } from './KameraScan';
 import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.nummer;
 const TASTEN = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchliessen: () => void }) {
+export type Eingabeart = 'nummer' | 'kamera';
+
+export function Zieleingabe({ leit, art, onArt, onSchliessen }: { leit: Leitstand; art: Eingabeart; onArt: (art: Eingabeart) => void; onSchliessen: () => void }) {
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onSchliessen(); };
+    document.addEventListener('keydown', taste);
+    return () => document.removeEventListener('keydown', taste);
+  }, [onSchliessen]);
+
+  return (
+    <section className={'nf ' + art} role="dialog" aria-label={tx.fenster}>
+      <div className="nf-kopf">
+        <div className="nf-reiter" role="tablist" aria-label={tx.fenster}>
+          <button type="button" role="tab" aria-selected={art === 'nummer'} onClick={() => onArt('nummer')}>{tx.titel}</button>
+          <button type="button" role="tab" aria-selected={art === 'kamera'} onClick={() => onArt('kamera')}>{t.rennen.kamera.reiter}</button>
+        </div>
+        <button type="button" className="nf-zu" aria-label={tx.schliessen} onClick={onSchliessen}>✕</button>
+      </div>
+      {art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={() => onArt('nummer')} />}
+    </section>
+  );
+}
+
+function Nummer({ leit }: { leit: Leitstand }) {
   const { s, jetzt, erfasse } = leit;
   const [nummer, setNummer] = useState('');
   const [zuletzt, setZuletzt] = useState<string | null>(null);
@@ -44,11 +71,10 @@ export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchl
       if (/^\d$/.test(e.key)) tippe(e.key);
       else if (e.key === 'Backspace') zurueck();
       else if (e.key === 'Enter') { e.preventDefault(); void bestaetige(); }
-      else if (e.key === 'Escape') onSchliessen();
     };
     document.addEventListener('keydown', taste);
     return () => document.removeEventListener('keydown', taste);
-  }, [tippe, zurueck, bestaetige, onSchliessen]);
+  }, [tippe, zurueck, bestaetige]);
 
   // Anzeige: leer, passende Person oder Hinweis, warum nicht gezählt wird
   let wer: string, sub: string, art = '';
@@ -65,11 +91,7 @@ export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchl
   const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
 
   return (
-    <section className="nf" role="dialog" aria-label={tx.fenster}>
-      <div className="nf-kopf">
-        <span className="nf-titel">{tx.titel}</span>
-        <button type="button" className="nf-zu" aria-label={tx.schliessen} onClick={onSchliessen}>✕</button>
-      </div>
+    <>
       <div className={'nf-anzeige ' + art} aria-live="polite">
         <span className="nf-nummer">{nummer || '–'}</span>
         <span className="nf-wer"><b>{wer}</b><span>{sub}</span></span>
@@ -86,6 +108,6 @@ export function Nummernfenster({ leit, onSchliessen }: { leit: Leitstand; onSchl
         <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
       </div>
       <span className="nf-fuss">{tx.fuss}</span>
-    </section>
+    </>
   );
 }

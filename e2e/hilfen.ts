@@ -1,6 +1,7 @@
 // Gemeinsame Helfer der Browser-Tests: App öffnen, Event im Assistenten anlegen, Ansicht prüfen.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import qrcode from 'qrcode-generator';
 
 export const ERSTER_START = 'Dein eigener Wettkampftag. In wenigen Schritten.';
 
@@ -172,3 +173,53 @@ export async function neuLaden(page: Page) {
   await expect(page.locator('html[data-speichert]')).toHaveCount(0);
   await page.reload();
 }
+
+/*
+  Kamera im Test: Statt einer echten Kamera liefert eine Zeichenfläche das Bild. `zeigeCode` hält einen QR-Code
+  hinein (oder nimmt ihn mit `null` wieder weg); gelesen wird er vom echten QR-Leser der App.
+*/
+interface KameraFenster { __kamera: { zeige: (zeilen: string[] | null) => void; offen: () => number } }
+export async function merkeKamera(page: Page, { verboten = false }: { verboten?: boolean } = {}) {
+  await page.addInitScript(gesperrt => {
+    const flaeche = document.createElement('canvas');
+    flaeche.width = 640; flaeche.height = 480;
+    const stift = flaeche.getContext('2d')!;
+    let zeilen: string[] | null = null, takt = 0;
+    const male = () => {
+      stift.fillStyle = '#777'; stift.fillRect(0, 0, 640, 480);
+      stift.fillStyle = takt++ % 2 ? '#787878' : '#767676'; stift.fillRect(0, 0, 4, 4); // jedes Bild zählt als neues Bild
+      if (!zeilen) return;
+      const n = zeilen.length, feld = Math.floor(320 / (n + 8)), kante = feld * (n + 8), x0 = (640 - kante) / 2, y0 = (480 - kante) / 2;
+      stift.fillStyle = '#fff'; stift.fillRect(x0, y0, kante, kante);
+      stift.fillStyle = '#000';
+      zeilen.forEach((zeile, r) => [...zeile].forEach((punkt, s) => { if (punkt === '1') stift.fillRect(x0 + (s + 4) * feld, y0 + (r + 4) * feld, feld, feld); }));
+    };
+    male();
+    setInterval(male, 80);
+    const stroeme: MediaStream[] = [];
+    (window as unknown as KameraFenster).__kamera = {
+      zeige: z => { zeilen = z; male(); },
+      offen: () => stroeme.filter(strom => strom.getTracks().some(spur => spur.readyState === 'live')).length
+    };
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (gesperrt) throw new DOMException('nicht erlaubt', 'NotAllowedError');
+      const strom = flaeche.captureStream(15);
+      stroeme.push(strom);
+      return strom;
+    };
+  }, verboten);
+}
+/** Hält einen QR-Code mit diesem Inhalt vor die Kamera; `null` nimmt ihn weg. */
+export async function zeigeCode(page: Page, inhalt: string | null) {
+  let zeilen: string[] | null = null;
+  if (inhalt !== null) {
+    const qr = qrcode(0, 'M');
+    qr.addData(inhalt);
+    qr.make();
+    const n = qr.getModuleCount();
+    zeilen = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, s) => (qr.isDark(r, s) ? '1' : '0')).join(''));
+  }
+  await page.evaluate(z => (window as unknown as KameraFenster).__kamera.zeige(z), zeilen);
+}
+/** Zahl der gerade geöffneten Kameras (0 = die App hat die Kamera wieder freigegeben). */
+export const kamerasOffen = (page: Page) => page.evaluate(() => (window as unknown as KameraFenster).__kamera.offen());

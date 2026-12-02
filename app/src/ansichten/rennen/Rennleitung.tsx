@@ -25,7 +25,8 @@ import { EventRahmen } from './EventRahmen';
 import { Hinweiskarte } from './Hinweiskarte';
 import { Korrektur } from './Korrektur';
 import { Leaderboard } from './Leaderboard';
-import { Nummernfenster } from './Nummernfenster';
+import { Zieleingabe } from './Nummernfenster';
+import type { Eingabeart } from './Nummernfenster';
 import { RaceControl } from './RaceControl';
 import { RennenBeendet } from './RennenBeendet';
 import { RennenBereit } from './RennenBereit';
@@ -63,6 +64,8 @@ export interface Leitstand {
   starte: () => void;
   ton: (ton: Ton) => void;
   oeffneNummer: () => void;
+  /** Zieleingabe mit der Kamera öffnen (QR-Code der Startnummer). */
+  oeffneKamera: () => void;
   /** Korrekturmodus einschalten: Zeiten ändern, umbuchen, löschen – das Rennen läuft dabei weiter. */
   oeffneKorrektur: () => void;
 }
@@ -76,7 +79,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const laeuft = st.phase === 'laeuft';
   const jetzt = useUhr(laeuft || st.phase === 'pause');
   const [countdown, setCountdown] = useState(false);
-  const [nummer, setNummer] = useState(false);
+  const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
+  const nummer = eingabe !== null;
   const [korrekturAn, setKorrektur] = useState(false);
   const stand = reiter === 'leaderboard';
   const korrektur = korrekturAn && st.phase !== 'bereit' && !stand;
@@ -170,7 +174,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     else { ton('hinweis'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setNummer(true), oeffneKorrektur: () => setKorrektur(true) };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true) };
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
   const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
@@ -207,7 +211,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
-      {laeuft && nummer && <Nummernfenster leit={leit} onSchliessen={() => setNummer(false)} />}
+      {laeuft && eingabe && <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} />}
       {countdown && <Countdown leit={leit} onStart={() => void starteJetzt()} onEnde={() => setCountdown(false)} />}
     </EventRahmen>
   );

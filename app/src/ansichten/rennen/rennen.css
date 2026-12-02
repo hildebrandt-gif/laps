@@ -144,12 +144,16 @@
 .rc-rest > span { padding-bottom: 6px; font-size: 14px; color: var(--text-leise); text-align: right; }
 .rc-rest-zeit { margin-top: 2px; font-size: 36px; line-height: 1.1; font-weight: 900; color: var(--akzent); font-family: var(--schrift-titel); }
 .rc-eingabe-text { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
-.rc-eingabe-knoepfe { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.rc-eingabe-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rc-nummer {
   height: 56px; border-radius: 14px; border: 2px solid var(--akzent); background: var(--akzent-weich); color: var(--text); font: inherit;
   font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
 }
 .rc-nummer > span { padding: 2px 6px; border-radius: 6px; border: 1.5px solid currentColor; font-size: 12px; font-weight: 900; letter-spacing: 0.04em; }
+.rc-kamera {
+  height: 56px; border-radius: 14px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit;
+  font-size: 16.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+}
 .rc-filter { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rc-filterknopf { height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .rc-filterknopf[aria-pressed='true'] { border: 2px solid var(--akzent); background: var(--akzent-weich); }
@@ -197,7 +201,9 @@
   background: var(--flaeche); border: 1px solid var(--linie-stark); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; gap: 12px;
 }
 .nf-kopf { display: flex; align-items: center; gap: 8px; }
-.nf-titel { flex: 1; height: 50px; padding: 0 16px; border-radius: 14px; background: var(--rl-tief); display: flex; align-items: center; font-size: 15px; font-weight: 800; }
+.nf-reiter { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--rl-tief); }
+.nf-reiter button { height: 44px; border-radius: 10px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.nf-reiter button[aria-selected='true'] { background: var(--feld-aktiv); }
 .nf-zu { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 17px; cursor: pointer; }
 .nf-anzeige { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 18px; background: var(--rl-tief); border: 2px solid var(--linie-stark); min-height: 76px; }
 .nf-nummer { font-size: 54px; line-height: 1; font-weight: 900; letter-spacing: 0.04em; min-width: 70px; font-family: var(--schrift-titel); }
@@ -224,6 +230,21 @@
 .nf-ok { height: 60px; border-radius: 16px; border: 0; background: var(--erfolg); color: var(--rl-auf-erfolg); font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 12px; }
 .nf-ok[disabled] { background: var(--feld); color: var(--text-matt); cursor: default; }
 .nf-fuss { text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+/* Kamera: Das Bild füllt den freien Platz; der Rahmen zeigt, wohin der Code gehört (gelesen wird das ganze Bild). */
+.nf-kamera { flex: 1; min-height: 240px; border-radius: 18px; background: linear-gradient(160deg, #1F2328, #0E1013); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.nf-kamera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nf-rahmen { position: relative; width: min(200px, 60%); aspect-ratio: 1; border-radius: 18px; border: 3px solid var(--erfolg); box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25); }
+.nf-kamera-text { position: absolute; left: 0; right: 0; bottom: 16px; padding: 0 12px; text-align: center; font-size: 14.5px; color: #F4F2ED; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.nf-scan { min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--rl-tief); border: 1px solid var(--linie-stark); font-size: 15px; line-height: 1.35; }
+.nf-scan span { color: var(--text-weich); }
+.nf-scan.leer span { color: var(--text-leise); }
+.nf-scan.erfasst { background: color-mix(in srgb, var(--erfolg) 10%, transparent); border-color: color-mix(in srgb, var(--erfolg) 45%, transparent); }
+.nf-scan.offen { background: var(--rl-gold-weich); border-color: var(--rl-gold-rand); }
+.nf-scan.unbekannt { border-color: var(--rl-gefahr-rand); }
+.nf-scan.unbekannt b { color: var(--rl-gefahr-text); }
+.nf-ohne { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 8px 4px; }
+.nf-ohne h2 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 900; font-family: var(--schrift-titel); }
+.nf-ohne p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; color: var(--text-weich); }
 
 /*
   iPad und Desktop im Querformat: Die Nummerneingabe (später auch die Kamera) überlagert die Kacheln nicht, sondern
@@ -408,6 +429,9 @@
   .rb, .rc { padding-left: 16px; padding-right: 16px; }
   .rl-weiter { margin: 12px 16px 0; }
   .rb-oben, .rc-oben { grid-template-columns: minmax(0, 1fr) 260px; }
+  .rc-oben { grid-template-columns: minmax(0, 1fr) 310px; }
+  .rc-eingabe-knoepfe { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px; }
+  .rc-nummer, .rc-kamera { font-size: 15px; gap: 6px; padding: 0 6px; }
   .rb-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rc-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rp { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
@@ -431,6 +455,8 @@
   .el-reiter a, .el-reiter span { font-size: 14px; }
   .rb, .rc, .rp { padding: 12px 12px 12px; gap: 12px; }
   .rb-oben, .rc-oben { grid-template-columns: 1fr; gap: 10px; }
+  .rc-eingabe-knoepfe { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rc-nummer, .rc-kamera { font-size: 16.5px; gap: 8px; }
   .rb-stand { padding: 16px 18px; }
   .rb-titel span:first-child { font-size: 44px; }
   .rb-titel span + span { font-size: 24px; }

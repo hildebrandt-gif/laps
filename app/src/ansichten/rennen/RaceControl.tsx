@@ -20,7 +20,7 @@ const tx = t.rennen.control;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel';
 
 export function RaceControl({ leit }: { leit: Leitstand }) {
-  const { s, jetzt, erfasse, oeffneNummer } = leit;
+  const { s, jetzt, erfasse, oeffneNummer, oeffneKamera } = leit;
   const melde = useMeldung();
   const { z, st } = s;
   const regeln = s.rennen.regeln;
@@ -86,6 +86,10 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
           )}
           <div className="rc-eingabe-knoepfe">
             <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>
+            <button type="button" className="rc-kamera" onClick={oeffneKamera}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
+              {tx.kamera}
+            </button>
           </div>
         </section>
       </div>

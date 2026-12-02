@@ -51,8 +51,9 @@ export const rennen = {
     abgelaufen: 'Zeit abgelaufen',
     bis: (uhrzeit: string) => `bis ${uhrzeit}`,
     zieleingabe: 'Zieleingabe',
-    zieleingabeText: 'Kachel antippen oder Startnummer eintippen.',
+    zieleingabeText: 'Kachel antippen, Startnummer eintippen oder QR-Code scannen.',
     startnummer: 'Startnummer',
+    kamera: 'Kamera',
     suchen: 'Name oder Nummer suchen',
     filter: { alle: (n: number) => `Alle ${n}`, unterwegs: (n: number) => `Unterwegs ${n}`, imZiel: (n: number) => `Im Ziel ${n}` },
     liste: 'Läufer',
@@ -119,6 +120,31 @@ export const rennen = {
     imZiel: 'im Ziel',
     bestaetigen: (name: string) => `✓ ${name} im Ziel`,
     fuss: 'Nummer schon eintippen, wenn der Läufer kommt, und an der Ziellinie grün drücken. „Eingabe löschen“ leert nur das Feld, das Fenster schließt allein über ✕. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.'
+  },
+
+  /** Zieleingabe mit der Kamera: bleibt offen, liest einen QR-Code nach dem anderen */
+  kamera: {
+    reiter: 'Kamera',
+    bild: 'Kamerabild',
+    hinweis: 'QR-Code der Startnummer scannen',
+    aktiv: 'Kamera aktiv · weiter scannen',
+    startet: 'Kamera startet …',
+    wer: (nummer: string, name: string) => `${nummer} · ${name}`,
+    erfasst: (zeit: string) => `erfasst um ${zeit} · Kamera bleibt offen`,
+    offen: 'noch nicht gezählt · siehe Hinweis',
+    unbekannt: 'Unbekannter oder ungültiger QR-Code',
+    unbekanntText: 'gehört zu keiner Startnummer dieses Events',
+    fuss: 'Die Kamera bleibt offen. Die Zeit zählt in dem Moment, in dem der Code erkannt wird. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.',
+    keineErlaubnis: {
+      titel: 'Kein Zugriff auf die Kamera',
+      text: 'LAPS darf die Kamera gerade nicht benutzen. Tippe auf „Erneut versuchen“ und wähle „Erlauben“. Erscheint keine Frage, erlaube die Kamera in den Einstellungen des Geräts unter Safari → Kamera. Bis dahin geht die Zieleingabe per Antippen oder Startnummer.'
+    },
+    keineKamera: {
+      titel: 'Keine Kamera gefunden',
+      text: 'Dieses Gerät hat keine Kamera, oder eine andere App benutzt sie gerade. Die Zieleingabe geht per Antippen oder Startnummer.'
+    },
+    zurNummer: 'Zur Nummerneingabe',
+    nochmal: 'Erneut versuchen'
   },
 
   /** Warum eine Erfassung nicht gezählt wurde – in Alltagssprache */
