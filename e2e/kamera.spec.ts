@@ -61,6 +61,35 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await expect.poll(() => kamerasOffen(page)).toBe(0);
   });
 
+  test('gedrehte und schräge Codes werden gelesen: 90°, 180°, schräg, von der Seite – auch klein und leicht unscharf', async ({ page }) => {
+    const lagen = [
+      { drehung: 90 }, { drehung: 180 }, { drehung: 270 }, { drehung: 30 }, { drehung: 45 }, { drehung: 135 },
+      { schraeg: 0.35 }, { drehung: 60, schraeg: 0.3 },
+      // klein im Bild (etwa 5 Bildpunkte je Kästchen) und leicht unscharf wie bei einer echten Kamera
+      { drehung: 45, kante: 150, unscharf: 0.8 }, { drehung: 90, kante: 150, unscharf: 0.8 }, { drehung: 200, schraeg: 0.2, kante: 170, unscharf: 0.8 }
+    ];
+    await merkeKamera(page);
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: lagen.map((_, i) => `Person${i + 1}`).concat('Zuletzt', 'Unterwegs') }); // eine Person bleibt unterwegs, sonst endet das Rennen
+    await starten(page);
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    // dezenter Rahmen aus vier Eckmarken und der Hinweis zur Ziellinie
+    await expect(fenster.locator('.nf-rahmen i')).toHaveCount(4);
+    await expect(fenster.getByText('Kamera nur auf die Ziellinie richten.')).toBeVisible();
+    for (const [i, lage] of lagen.entries()) {
+      const nr = String(i + 1).padStart(2, '0');
+      await zeigeCode(page, `LAPS0${nr}`, lage);
+      await expect(fenster.getByRole('status'), JSON.stringify(lage)).toContainText(`✓ ${nr} · Person${i + 1}`);
+    }
+    // bei einem erkannten Code leuchten die Eckmarken kurz grün auf und werden wieder weiß
+    await zeigeCode(page, null);
+    await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(0);
+    await zeigeCode(page, 'LAPS012', { drehung: 20 });
+    await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(1);
+    await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(0);
+    await pruefeAnsicht(page);
+  });
+
   test('zu schnelle Zeit: Der Hinweis erscheint, die Kamera bleibt aktiv und liest weiter', async ({ page }) => {
     await merkeKamera(page);
     await page.clock.install();

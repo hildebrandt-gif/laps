@@ -178,27 +178,48 @@ export async function neuLaden(page: Page) {
   Kamera im Test: Statt einer echten Kamera liefert eine Zeichenfläche das Bild. `zeigeCode` hält einen QR-Code
   hinein (oder nimmt ihn mit `null` wieder weg); gelesen wird er vom echten QR-Leser der App.
 */
-interface KameraFenster { __kamera: { zeige: (zeilen: string[] | null) => void; offen: () => number } }
+/** Lage des Codes im Kamerabild: gedreht (Grad), gekippt (schräg von der Seite, 0–1) und Kantenlänge in Bildpunkten */
+export interface CodeLage { drehung?: number; schraeg?: number; kante?: number; /** Unschärfe in Bildpunkten, wie bei einer echten Kamera */ unscharf?: number }
+interface KameraFenster { __kamera: { zeige: (zeilen: string[] | null, lage?: CodeLage) => void; offen: () => number } }
 export async function merkeKamera(page: Page, { verboten = false }: { verboten?: boolean } = {}) {
   await page.addInitScript(gesperrt => {
     const flaeche = document.createElement('canvas');
     flaeche.width = 640; flaeche.height = 480;
     const stift = flaeche.getContext('2d')!;
-    let zeilen: string[] | null = null, takt = 0;
+    let zeilen: string[] | null = null, takt = 0, lage: { drehung?: number; schraeg?: number; kante?: number; unscharf?: number } = {};
+    // Der Code wird einmal scharf vorgezeichnet; jedes Kamerabild setzt ihn dann gedreht, gekippt und bei Bedarf unscharf ins Bild.
+    let vorlage: HTMLCanvasElement | null = null;
+    const zeichneVorlage = () => {
+      vorlage = null;
+      if (!zeilen) return;
+      const n = zeilen.length, feld = 12, kante = feld * (n + 8);
+      vorlage = document.createElement('canvas');
+      vorlage.width = vorlage.height = kante;
+      const v = vorlage.getContext('2d')!;
+      v.fillStyle = '#fff'; v.fillRect(0, 0, kante, kante);
+      v.fillStyle = '#000';
+      zeilen.forEach((zeile, r) => [...zeile].forEach((punkt, s) => { if (punkt === '1') v.fillRect((s + 4) * feld, (r + 4) * feld, feld, feld); }));
+    };
     const male = () => {
       stift.fillStyle = '#777'; stift.fillRect(0, 0, 640, 480);
       stift.fillStyle = takt++ % 2 ? '#787878' : '#767676'; stift.fillRect(0, 0, 4, 4); // jedes Bild zählt als neues Bild
-      if (!zeilen) return;
-      const n = zeilen.length, feld = Math.floor(320 / (n + 8)), kante = feld * (n + 8), x0 = (640 - kante) / 2, y0 = (480 - kante) / 2;
-      stift.fillStyle = '#fff'; stift.fillRect(x0, y0, kante, kante);
-      stift.fillStyle = '#000';
-      zeilen.forEach((zeile, r) => [...zeile].forEach((punkt, s) => { if (punkt === '1') stift.fillRect(x0 + (s + 4) * feld, y0 + (r + 4) * feld, feld, feld); }));
+      if (!vorlage) return;
+      const kante = lage.kante ?? 320;
+      stift.save();
+      // Mitte des Bildes, gedreht; „schräg“ staucht den Code wie beim Blick von der Seite und schert ihn leicht
+      stift.translate(320, 240);
+      stift.rotate(((lage.drehung ?? 0) * Math.PI) / 180);
+      if (lage.schraeg) stift.transform(1 - lage.schraeg, 0, lage.schraeg * 0.35, 1, 0, 0);
+      if (lage.unscharf) stift.filter = `blur(${lage.unscharf}px)`;
+      stift.imageSmoothingEnabled = true;
+      stift.drawImage(vorlage, -kante / 2, -kante / 2, kante, kante);
+      stift.restore();
     };
     male();
     setInterval(male, 80);
     const stroeme: MediaStream[] = [];
     (window as unknown as KameraFenster).__kamera = {
-      zeige: z => { zeilen = z; male(); },
+      zeige: (z, l) => { zeilen = z; lage = l ?? {}; zeichneVorlage(); male(); },
       offen: () => stroeme.filter(strom => strom.getTracks().some(spur => spur.readyState === 'live')).length
     };
     navigator.mediaDevices.getUserMedia = async () => {
@@ -210,7 +231,7 @@ export async function merkeKamera(page: Page, { verboten = false }: { verboten?:
   }, verboten);
 }
 /** Hält einen QR-Code mit diesem Inhalt vor die Kamera; `null` nimmt ihn weg. */
-export async function zeigeCode(page: Page, inhalt: string | null) {
+export async function zeigeCode(page: Page, inhalt: string | null, lage: CodeLage = {}) {
   let zeilen: string[] | null = null;
   if (inhalt !== null) {
     const qr = qrcode(0, 'M');
@@ -219,7 +240,7 @@ export async function zeigeCode(page: Page, inhalt: string | null) {
     const n = qr.getModuleCount();
     zeilen = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, s) => (qr.isDark(r, s) ? '1' : '0')).join(''));
   }
-  await page.evaluate(z => (window as unknown as KameraFenster).__kamera.zeige(z), zeilen);
+  await page.evaluate(([z, l]) => (window as unknown as KameraFenster).__kamera.zeige(z, l), [zeilen, lage] as const);
 }
 /** Zahl der gerade geöffneten Kameras (0 = die App hat die Kamera wieder freigegeben). */
 export const kamerasOffen = (page: Page) => page.evaluate(() => (window as unknown as KameraFenster).__kamera.offen());

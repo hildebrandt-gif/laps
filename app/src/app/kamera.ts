@@ -24,9 +24,21 @@ export function scanFilter(pause = SCAN_PAUSE_MS): (code: string, jetzt: number)
 
 export type KameraStand = 'startet' | 'laeuft' | 'keine-erlaubnis' | 'keine-kamera';
 
-/** Längste Bildkante beim Lesen: groß genug für einen 4-cm-Code auf Armlänge, klein genug für ein flüssiges Bild. */
-const KANTE = 1280;
+/*
+  Gelesen wird in zwei Durchgängen (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“: gedrehte und schräge
+  Codes müssen gelesen werden):
+    1. das ganze Bild, verkleinert – findet Codes, die groß im Bild sind, überall;
+    2. findet der erste nichts: die Bildmitte (dort, wo die Eckmarken stehen) aus dem vollen HD-Bild, vergrößert.
+  Der QR-Leser braucht für gedrehte, schräge oder leicht unscharfe Codes deutlich mehr Bildpunkte je Kästchen als für
+  gerade; gemessen las er sie verkleinert erst ab etwa 5 Bildpunkten sicher, vergrößert schon ab 3. Die Kamera
+  liefert deshalb volle HD-Auflösung (vorher 1280 × 720).
+*/
+const KANTE_GANZ = 1280;
+/** Anteil von Breite und Höhe, den der zweite Durchgang aus der Bildmitte liest, und seine größte Kante nach dem Vergrößern */
+const MITTE = 0.62, KANTE_MITTE = 1920, KANTE_MITTE_KLEIN = 1280, VERGROESSERN = 2;
 const TAKT_MS = 100;
+/** Dauern beide Durchgänge mehrfach länger als das, wird die Mitte weniger stark vergrößert. */
+const ZU_LANGSAM_MS = 260;
 
 /**
  * Öffnet die rückseitige Kamera im übergebenen Video-Element und meldet jeden neu gelesenen QR-Code.
@@ -61,7 +73,7 @@ export function useKamera(aktiv: boolean, beiCode: (roh: string) => void): { vid
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('keine Kamera', 'NotFoundError');
         const [s, { default: jsQR }] = await Promise.all([
-          navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }),
+          navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }),
           import('jsqr')
         ]);
         if (ende) { s.getTracks().forEach(spur => spur.stop()); return; }
@@ -74,18 +86,29 @@ export function useKamera(aktiv: boolean, beiCode: (roh: string) => void): { vid
         setStand('laeuft');
         s.getVideoTracks()[0]?.addEventListener('ended', () => { if (!ende && document.visibilityState === 'visible') neu(); });
 
+        const stift = flaeche.getContext('2d', { willReadFrequently: true });
+        /** Liest einen Ausschnitt des Kamerabilds (x, y, b, h im Bild der Kamera), auf die Zielgröße gebracht. */
+        const liesAusschnitt = (x: number, y: number, b: number, h: number, mass: number): string | null => {
+          if (!stift) return null;
+          const zb = Math.round(b * mass), zh = Math.round(h * mass);
+          if (flaeche.width !== zb || flaeche.height !== zh) { flaeche.width = zb; flaeche.height = zh; }
+          stift.imageSmoothingEnabled = true;
+          stift.drawImage(v, x, y, b, h, 0, 0, zb, zh);
+          return jsQR(stift.getImageData(0, 0, zb, zh).data, zb, zh, { inversionAttempts: 'dontInvert' })?.data || null;
+        };
+        let kanteMitte = KANTE_MITTE, langsam = 0;
         const lies = () => {
           if (ende) return;
           if (v.readyState >= 2 && v.videoWidth && document.visibilityState === 'visible') {
-            const mass = Math.min(1, KANTE / Math.max(v.videoWidth, v.videoHeight));
-            const b = Math.round(v.videoWidth * mass), h = Math.round(v.videoHeight * mass);
-            if (flaeche.width !== b || flaeche.height !== h) { flaeche.width = b; flaeche.height = h; }
-            const stift = flaeche.getContext('2d', { willReadFrequently: true });
-            if (stift) {
-              stift.drawImage(v, 0, 0, b, h);
-              const code = jsQR(stift.getImageData(0, 0, b, h).data, b, h, { inversionAttempts: 'dontInvert' });
-              if (code?.data && filter(code.data, Date.now())) aktuell.current(code.data);
+            const beginn = performance.now();
+            const vb = v.videoWidth, vh = v.videoHeight, lang = Math.max(vb, vh);
+            let code = liesAusschnitt(0, 0, vb, vh, Math.min(1, KANTE_GANZ / lang));
+            if (!code) {
+              const mb = vb * MITTE, mh = vh * MITTE;
+              code = liesAusschnitt((vb - mb) / 2, (vh - mh) / 2, mb, mh, Math.min(VERGROESSERN, kanteMitte / (lang * MITTE)));
             }
+            if (code && filter(code, Date.now())) aktuell.current(code);
+            if (kanteMitte > KANTE_MITTE_KLEIN && performance.now() - beginn > ZU_LANGSAM_MS && ++langsam >= 3) kanteMitte = KANTE_MITTE_KLEIN;
           }
           uhr = setTimeout(lies, TAKT_MS);
         };

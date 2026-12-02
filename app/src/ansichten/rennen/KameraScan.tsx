@@ -6,7 +6,7 @@
 
   Wer schon im Ziel ist und noch im Bild steht, wird leise genannt: kein Ton, kein Eintrag im Verlauf.
 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useKamera } from '../../app/kamera';
 import { ausfuehren, findeNummer, fmtZeit, leseScan } from '../../rennlogik';
 import type { Grund } from '../../rennlogik';
@@ -22,8 +22,16 @@ interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt'; wer: str
 export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: () => void }) {
   const { s, erfasse, ton } = leit;
   const [meldung, setMeldung] = useState<Meldung | null>(null);
+  // Die Eckmarken leuchten bei jedem erkannten Code kurz grün auf.
+  const [erkannt, setErkannt] = useState(0);
+  useEffect(() => {
+    if (!erkannt) return;
+    const zeit = setTimeout(() => setErkannt(0), 700);
+    return () => clearTimeout(zeit);
+  }, [erkannt]);
 
   const { video, stand, neu } = useKamera(true, roh => {
+    setErkannt(n => n + 1);
     const code = leseScan(roh);
     const p = code?.art === 'startnummer' ? findeNummer(s.rennen.teilnehmer, code.nummer) : undefined;
     if (!p) { ton('hinweis'); setMeldung({ art: 'unbekannt', wer: tx.unbekannt, text: tx.unbekanntText }); return; }
@@ -54,11 +62,12 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: ()
     <>
       <div className="nf-kamera">
         <video ref={video} aria-label={tx.bild} muted playsInline autoPlay />
-        <span className="nf-rahmen" aria-hidden="true" />
+        <span className={'nf-rahmen' + (erkannt ? ' erkannt' : '')} aria-hidden="true"><i /><i /><i /><i /></span>
         <span className="nf-kamera-text">{stand === 'startet' ? tx.startet : offene ? tx.aktiv : tx.hinweis}</span>
       </div>
+      <span className="nf-ziellinie">{tx.ziellinie}</span>
       <div className={'nf-scan ' + (meldung?.art ?? 'leer')} role="status">
-        {meldung ? <><b>{meldung.wer}</b> <span>{meldung.text}</span></> : <span>{tx.hinweis}</span>}
+        {meldung ? <><b>{meldung.wer}</b> <span>{meldung.text}</span></> : <span>{tx.bereit}</span>}
       </div>
       <span className="nf-fuss">{tx.fuss}</span>
     </>

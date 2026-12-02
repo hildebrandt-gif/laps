@@ -233,7 +233,19 @@
 /* Kamera: Das Bild füllt den freien Platz; der Rahmen zeigt, wohin der Code gehört (gelesen wird das ganze Bild). */
 .nf-kamera { flex: 1; min-height: 240px; border-radius: 18px; background: linear-gradient(160deg, #1F2328, #0E1013); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .nf-kamera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.nf-rahmen { position: relative; width: min(200px, 60%); aspect-ratio: 1; border-radius: 18px; border: 3px solid var(--erfolg); box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25); }
+/* Dezenter Rahmen: vier dünne weiße Eckmarken, die bei einem erkannten Code kurz grün aufleuchten */
+.nf-rahmen { position: relative; width: min(220px, 62%); aspect-ratio: 1; }
+.nf-rahmen i { position: absolute; width: 30px; height: 30px; border: 0 solid rgba(255, 255, 255, 0.9); transition: border-color 0.25s; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5)); }
+.nf-rahmen i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 10px; }
+.nf-rahmen i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 10px; }
+.nf-rahmen i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 10px; }
+.nf-rahmen i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 10px; }
+.nf-rahmen.erkannt i { border-color: var(--erfolg); border-width: 0; transition: none; }
+.nf-rahmen.erkannt i:nth-child(1) { border-left-width: 3px; border-top-width: 3px; }
+.nf-rahmen.erkannt i:nth-child(2) { border-right-width: 3px; border-top-width: 3px; }
+.nf-rahmen.erkannt i:nth-child(3) { border-left-width: 3px; border-bottom-width: 3px; }
+.nf-rahmen.erkannt i:nth-child(4) { border-right-width: 3px; border-bottom-width: 3px; }
+.nf-ziellinie { margin-top: -4px; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text-weich); }
 .nf-kamera-text { position: absolute; left: 0; right: 0; bottom: 16px; padding: 0 12px; text-align: center; font-size: 14.5px; color: #F4F2ED; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
 .nf-scan { min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--rl-tief); border: 1px solid var(--linie-stark); font-size: 15px; line-height: 1.35; }
 .nf-scan span { color: var(--text-weich); }
