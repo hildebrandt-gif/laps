@@ -10,6 +10,7 @@ import { Auswahl, Dialog, Feld, Karte, Knopf, KnopfLink, Marke, Startnummer, use
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { formatFarbe } from './MeineEvents';
+import { NameAendern } from './NameAendern';
 import { EventRahmen } from './rennen/EventRahmen';
 
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
@@ -154,7 +155,7 @@ export function EventSeite({ id }: { id: string }) {
                 {teilnahmen.map(p => (
                   <li key={p.id}>
                     <span className="teilnehmer-nr">{p.startnummer}</span>
-                    <span className="teilnehmer-name">{anzeigeName(p)}</span>
+                    <NameAendern name={anzeigeName(p)} klasse="teilnehmer-name" onAendern={neu => speicher.teilnehmerAendern(p.id, { name: neu }).then(lade).catch(() => melde(t.event.teilnehmerNameFehlt, true))} />
                     {p.kind && <Marke farbe="ohne-punkt">{t.event.kind}</Marke>}
                     <button type="button" className="symbolknopf" disabled={gestartet} aria-label={t.event.entfernen(anzeigeName(p))}
                       onClick={() => void speicher.teilnehmerEntfernen(p.id).then(lade)}>✕</button>

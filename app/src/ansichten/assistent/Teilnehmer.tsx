@@ -4,7 +4,7 @@
   Die Reihenfolge ändert man am Griff: ziehen mit Finger oder Maus, oder Pfeiltasten. Jede Eingabe wird sofort gespeichert.
   Beta: „Wertungsgruppen“ blendet nur die Spalte „Kind“ ein; „Mehrere hinzufügen“ öffnet direkt die Namensliste.
 */
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import { useApp } from '../../app/kontext';
 import { geheZu, wegZu } from '../../app/weg';
@@ -12,6 +12,7 @@ import { anzeigeName } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { leseNamensliste } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { NameAendern } from '../NameAendern';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
 import './teilnehmer.css';
@@ -67,6 +68,22 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     if (liste.length > anzahl.current && tabelle.current) tabelle.current.scrollTop = tabelle.current.scrollHeight;
     anzahl.current = liste.length;
   }, [liste.length]);
+  // Die Liste nutzt die ganze Höhe bis zur unteren Leiste, bevor sie scrollt – gemessen, nicht geschätzt.
+  const [hoehe, setHoehe] = useState<number | null>(null);
+  const leer = liste.length === 0;
+  useLayoutEffect(() => {
+    const miss = () => {
+      const zeilen = tabelle.current;
+      const fuss = document.querySelector('.assistent-fuss');
+      const neu = zeilen?.parentElement?.querySelector('.tn-neu');
+      if (!zeilen || !fuss || !neu) return;
+      const oben = zeilen.getBoundingClientRect().top + window.scrollY;
+      setHoehe(Math.max(220, Math.floor(window.innerHeight - fuss.getBoundingClientRect().height - oben - neu.getBoundingClientRect().height - 16)));
+    };
+    miss();
+    window.addEventListener('resize', miss);
+    return () => window.removeEventListener('resize', miss);
+  }, [mitSuche, leer, gruppen]);
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
   const speichere = async (tun: () => Promise<unknown>) => {
@@ -220,7 +237,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               {gruppen && <span>{tx.spalten.kids}</span>}
               <span />
             </div>
-            <div className="tn-zeilen" role="list" aria-label={tx.liste} ref={tabelle}>
+            <div className="tn-zeilen" role="list" aria-label={tx.liste} ref={tabelle} style={hoehe ? { maxHeight: hoehe } : undefined}>
               {sichtbar.map((p, stelle) => {
                 const wer = anzeigeName(p);
                 return (
@@ -232,7 +249,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                       onKeyDown={e => void griffTaste(e, p.id, stelle, wer)}
                     ><span aria-hidden="true">⋮⋮</span></button>
                     <span className="tn-nr">{zweistellig(p.startnummer)}</span>
-                    <span className="tn-name">{wer}</span>
+                    <NameAendern name={wer} klasse="tn-name" onAendern={neu => speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }))} />
                     {gruppen && (
                       <button type="button" className="tn-kind" aria-pressed={p.kind} aria-label={tx.kindFuer(wer)}
                         onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tx.kind}</button>

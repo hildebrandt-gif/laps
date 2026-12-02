@@ -28,6 +28,8 @@ export const de = {
       text: 'LAPS speichert alles auf diesem Gerät. Im privaten Modus des Browsers ist das nicht möglich. Bitte LAPS in einem normalen Fenster oder vom Home-Bildschirm öffnen.'
     },
     zurueck: 'Meine Events',
+    nameAendern: (name: string) => `${name}: Name ändern`,
+    nameFeld: (name: string) => `Name von ${name}`,
     sonnenmodus: { an: 'Sonnenmodus einschalten', aus: 'Sonnenmodus ausschalten', kurzAn: '☀ Sonne', kurzAus: '☾ Dunkel' },
     update: { text: 'Eine neue Version von LAPS ist bereit.', knopf: 'Jetzt aktualisieren' },
     offlineBereit: 'LAPS ist jetzt auch ohne Internet nutzbar.',

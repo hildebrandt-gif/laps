@@ -49,7 +49,7 @@
 .teilnehmerliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .teilnehmerliste li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 6px 4px 12px; border-radius: var(--ecke-feld); background: var(--feld); }
 .teilnehmer-nr { font-family: var(--schrift-titel); font-weight: 900; font-size: 26px; line-height: 1; min-width: 44px; }
-.teilnehmer-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teilnehmer-name { flex: 1; min-width: 0; width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .symbolknopf { width: var(--touch); height: var(--touch); flex: none; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 20px; cursor: pointer; }
 .symbolknopf[disabled] { opacity: 0.3; }
 

@@ -4,7 +4,7 @@
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
 import { test, expect } from '@playwright/test';
-import { ERSTER_START, inTagen, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
+import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
   test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
@@ -612,5 +612,68 @@ test.describe('Design-Bausteine', () => {
     await expect(page.getByRole('alertdialog')).toContainText('Noch 3 Läufer sind unterwegs.');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Abbrechen' }).click();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  });
+});
+
+test.describe('Teilnehmernamen direkt in der Zeile ändern', () => {
+  test('Assistent: Ein Tipp auf den Namen macht ihn zum Feld; Enter speichert, Escape verwirft, leer wird nicht übernommen', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff', { teilnehmer: ['Anna', 'Bne', 'Cleo'], bis: 3 });
+    await page.getByRole('button', { name: 'Bne: Name ändern' }).click();
+    const feld = page.getByRole('textbox', { name: 'Name von Bne' });
+    await expect(feld).toBeFocused();
+    await expect(feld).toHaveValue('Bne');
+    await pruefeAnsicht(page);
+    await feld.fill('Ben Müller');
+    await feld.press('Enter');
+    await expect(zeilen(page).nth(1)).toContainText('Ben Müller');
+    await expect(zeilen(page).nth(1)).toContainText('02'); // die Startnummer bleibt
+
+    // Escape verwirft
+    await page.getByRole('button', { name: 'Cleo: Name ändern' }).click();
+    await page.getByRole('textbox', { name: 'Name von Cleo' }).fill('Falsch');
+    await page.getByRole('textbox', { name: 'Name von Cleo' }).press('Escape');
+    await expect(zeilen(page).nth(2)).toContainText('Cleo');
+    // ein leerer Name wird nicht übernommen; ein Tipp daneben speichert
+    await page.getByRole('button', { name: 'Anna: Name ändern' }).click();
+    await page.getByRole('textbox', { name: 'Name von Anna' }).fill('   ');
+    await nameFeld(page).click();
+    await expect(zeilen(page).nth(0)).toContainText('Anna');
+    await page.getByRole('button', { name: 'Anna: Name ändern' }).click();
+    await page.getByRole('textbox', { name: 'Name von Anna' }).fill('Anna-Lena');
+    await nameFeld(page).click();
+    await expect(zeilen(page).nth(0)).toContainText('Anna-Lena');
+
+    await neuLaden(page);
+    await expect(zeilen(page)).toContainText(['Anna-Lena', 'Ben Müller', 'Cleo']);
+  });
+
+  test('Einstellungen: Der Name lässt sich auch während des Rennens ändern und steht danach in Race Control', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Bne'] });
+    await starten(page);
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByRole('button', { name: 'Bne: Name ändern' }).click();
+    await page.getByRole('textbox', { name: 'Name von Bne' }).fill('Ben');
+    await page.getByRole('textbox', { name: 'Name von Bne' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Ben: Name ändern' })).toBeVisible();
+    await pruefeAnsicht(page);
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await kachel(page, 'Ben').click();
+    await expect(kachel(page, 'Ben')).toContainText('✓');
+  });
+
+  test('Assistent: Die Liste reicht bis zur unteren Leiste, bevor sie scrollt', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff', { bis: 3 });
+    for (let i = 1; i <= 14; i++) await trageEin(page, 'Person ' + i);
+    const luecke = await page.evaluate(() => {
+      const unten = document.querySelector('.tn-liste')!.getBoundingClientRect().bottom + window.scrollY;
+      const fuss = document.querySelector('.assistent-fuss')!.getBoundingClientRect();
+      const zeilen = document.querySelector('.tn-zeilen')!;
+      return { frei: window.innerHeight - fuss.height - unten, scrollt: zeilen.scrollHeight > zeilen.clientHeight + 1 };
+    });
+    // Scrollt die Liste, bleibt darunter weniger als eine Zeile (51 px) frei.
+    if (luecke.scrollt) expect(luecke.frei).toBeLessThan(51);
+    expect(luecke.frei).toBeGreaterThanOrEqual(0);
   });
 });

@@ -34,6 +34,9 @@ body {
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
+/* Name direkt in der Zeile ändern: sieht aus wie Text, ein Tipp macht ihn zum Feld */
+button.name-aendern { display: block; height: 44px; padding: 0; border: 0; background: transparent; text-align: left; cursor: text; }
+input.name-aendern { height: 44px; padding: 0 10px; margin: 0 -10px; border: 0; border-radius: 10px; background: var(--feld-aktiv); outline: 2px solid var(--akzent); outline-offset: -1px; }
 a { color: inherit; }
 
 :focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }

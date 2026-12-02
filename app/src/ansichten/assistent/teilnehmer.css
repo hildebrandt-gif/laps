@@ -24,7 +24,8 @@
 .tn-spalten { height: 41px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); }
 .tn-zeile { height: 51px; background: var(--flaeche); }
 .tn-nr { font-size: 17px; font-weight: 800; color: var(--text-weich); }
-.tn-name { font-size: 18px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-name { font-size: 18px; font-weight: 700; min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+input.tn-name { width: calc(100% + 20px); }
 
 /* Griff: sichtbar 28 px breit wie im Entwurf, die Tippfläche reicht über die ganze Zeilenhöhe */
 .tn-griff {
