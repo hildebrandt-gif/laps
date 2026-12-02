@@ -237,13 +237,46 @@ function OptionenFenster({ schalter, gleichstand, onGleichstand, onSchliessen }:
             <button type="button" className="sr-schalter" role="switch" aria-checked={s.an} aria-label={tx.optionen.schalter[s.name].name} onClick={s.schalte}><span /></button>
           </div>
         ))}
-        <div className="sr-gleichstand" role="radiogroup" aria-label={tx.optionen.gleichstand.titel}>
-          <span className="sr-option-text"><span>{tx.optionen.gleichstand.titel}</span><span>{tx.optionen.gleichstand.text}</span></span>
-          {(['ueberspringen', 'fortlaufend'] as const).map(g => (
-            <button key={g} type="button" role="radio" aria-checked={gleichstand === g} onClick={() => onGleichstand(g)}><span aria-hidden="true" />{tx.optionen.gleichstand.wahl[g]}</button>
+        <GleichstandZeile gleichstand={gleichstand} onGleichstand={onGleichstand} />
+      </section>
+    </div>
+  );
+}
+
+/**
+ * „Bei Gleichstand“ einzeilig wie die festen Regeln: rechts der aktuelle Wert, ein Tipp öffnet ein kleines
+ * Auswahlmenü (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“).
+ */
+function GleichstandZeile({ gleichstand, onGleichstand }: { gleichstand: Gleichstand; onGleichstand: (g: Gleichstand) => void }) {
+  const g = tx.optionen.gleichstand;
+  const [offen, setOffen] = useState<'unten' | 'oben' | null>(null);
+  const zeile = useRef<HTMLDivElement>(null);
+  const knopf = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!offen) return;
+    const daneben = (e: PointerEvent) => { if (!zeile.current?.contains(e.target as Node)) setOffen(null); };
+    document.addEventListener('pointerdown', daneben);
+    return () => document.removeEventListener('pointerdown', daneben);
+  }, [offen]);
+  const oeffne = () => {
+    if (offen) { setOffen(null); return; }
+    // unten kein Platz mehr (letzte Zeile im Fenster): Das Menü klappt nach oben auf
+    const unten = zeile.current?.getBoundingClientRect().bottom ?? 0;
+    setOffen(unten + 130 > window.innerHeight ? 'oben' : 'unten');
+  };
+  return (
+    <div className="sr-info sr-gleichstand" ref={zeile} onKeyDown={e => { if (e.key === 'Escape' && offen) { e.stopPropagation(); setOffen(null); knopf.current?.focus(); } }}>
+      <span>{g.titel}</span>
+      <button type="button" ref={knopf} className="sr-wert" aria-haspopup="listbox" aria-expanded={!!offen} aria-label={`${g.titel}: ${g.wert[gleichstand]}`} onClick={oeffne}>
+        {g.wert[gleichstand]} <span aria-hidden="true">▾</span>
+      </button>
+      {offen && (
+        <div className={'sr-menue ' + offen} role="listbox" aria-label={g.titel}>
+          {(['ueberspringen', 'fortlaufend'] as const).map(wahl => (
+            <button key={wahl} type="button" role="option" aria-selected={gleichstand === wahl} onClick={() => { onGleichstand(wahl); setOffen(null); knopf.current?.focus(); }}>{g.wahl[wahl]}</button>
           ))}
         </div>
-      </section>
+      )}
     </div>
   );
 }

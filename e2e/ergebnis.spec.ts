@@ -133,8 +133,9 @@ test.describe('Gleichstand wählbar', () => {
       teilnehmer: ['Anna', 'Ben', 'Cleo'],
       strecke: async p => {
         await p.getByRole('button', { name: /^Optionen/ }).click();
-        await p.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' }).click();
-        await expect(p.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
+        await p.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
+        await p.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
+        await expect(p.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' })).toBeVisible();
         await p.keyboard.press('Escape');
       }
     });

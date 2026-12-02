@@ -97,8 +97,8 @@ export const assistentStrecke = {
     },
     gleichstand: {
       titel: 'Bei Gleichstand',
-      text: 'Gleiche Leistung ist immer derselbe Platz.',
-      wahl: { ueberspringen: 'Nächster Platz wird übersprungen (1, 1, 3)', fortlaufend: 'Plätze fortlaufend (1, 1, 2)' }
+      wert: { ueberspringen: '1, 1, 3', fortlaufend: '1, 1, 2' },
+      wahl: { ueberspringen: '1, 1, 3 · nächster Platz wird übersprungen', fortlaufend: '1, 1, 2 · Plätze fortlaufend' }
     }
   }
 } as const;

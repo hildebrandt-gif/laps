@@ -204,10 +204,18 @@ test.describe('Event anlegen im Assistenten', () => {
     // ein Schalter statt zwei: Scansperre und Sicherheitsnachfrage heißen zusammen „Hinweis bei zu schnellen Zeiten“
     for (const name of ['Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Glocke zur letzten Runde', 'Check-in vor dem Start', 'Präzisionswertung']) await expect(fenster.getByRole('switch', { name })).toHaveCount(0);
     // Gleichstand wählbar: Standard „übersprungen“, auf Wunsch fortlaufend
-    const gleichstand = fenster.getByRole('radiogroup', { name: 'Bei Gleichstand' });
-    await expect(gleichstand.getByRole('radio', { name: 'Nächster Platz wird übersprungen (1, 1, 3)' })).toBeChecked();
-    await gleichstand.getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' }).click();
-    await expect(gleichstand.getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
+    // einzeilig: links „Bei Gleichstand“, rechts der Wert; Antippen öffnet ein kleines Auswahlmenü
+    await fenster.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
+    const menue = fenster.getByRole('listbox', { name: 'Bei Gleichstand' });
+    await expect(menue.getByRole('option', { name: '1, 1, 3 · nächster Platz wird übersprungen' })).toHaveAttribute('aria-selected', 'true');
+    await pruefeAnsicht(page);
+    await page.keyboard.press('Escape'); // schließt nur das Menü
+    await expect(menue).toHaveCount(0);
+    await expect(fenster).toBeVisible();
+    await fenster.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
+    await menue.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
+    await expect(menue).toHaveCount(0);
+    await expect(fenster.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' })).toBeVisible();
     await fenster.getByRole('switch', { name: 'Töne' }).click();
     await expect(fenster.getByRole('switch', { name: 'Töne' })).not.toBeChecked();
     await pruefeAnsicht(page);
@@ -222,7 +230,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await page.getByRole('button', { name: /^Optionen/ }).click();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Töne' })).not.toBeChecked();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
-    await expect(page.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' })).toBeVisible();
   });
 
   test('Eventname: „Mein Event“ ist nur der Vorschlag im leeren Feld; bleibt es leer, heißt das Event so', async ({ page }) => {
