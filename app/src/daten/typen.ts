@@ -106,4 +106,12 @@ export interface Sicherung extends EventDaten {
   erstelltAm: number;
 }
 
+/** Sicherung aller Events in einer Datei (App-Einstellungen → „Daten auf diesem Gerät“), z. B. vor einem Gerätewechsel. */
+export interface SicherungAlle {
+  art: 'laps-sicherung-alle';
+  version: number;
+  erstelltAm: number;
+  events: Sicherung[];
+}
+
 export const anzeigeName = (p: { vorname: string; nachname: string }): string => [p.vorname, p.nachname].filter(Boolean).join(' ');

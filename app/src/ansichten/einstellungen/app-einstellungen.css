@@ -1,0 +1,64 @@
+/*
+  App-Einstellungen. Maße aus design/screens/Einstellungen.dc.html (iPad quer, 1180 × 820, Stand „Beta“).
+  Vorsilbe: ae
+*/
+.ae { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grund); color: var(--text); line-height: normal; font-variant-numeric: tabular-nums; }
+.ae-kopf { min-height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; padding-top: env(safe-area-inset-top); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid var(--linie); }
+.ae-logo { justify-self: start; min-height: 44px; display: flex; flex-direction: column; justify-content: center; line-height: 1; color: var(--text); text-decoration: none; }
+.ae-logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
+.ae-logo-zusatz { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: var(--text-leise); text-transform: uppercase; }
+.ae-kopf h1 { margin: 0; font-size: 20px; font-weight: 800; font-family: inherit; text-transform: none; letter-spacing: normal; }
+.ae-kopf h1 span { font-size: 14px; font-weight: 500; color: var(--text-leise); }
+.ae-version { justify-self: end; font-size: 14px; color: var(--text-leise); }
+
+.ae-inhalt { flex: 1; min-height: 0; box-sizing: border-box; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ae-spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ae-beta { padding: 20px 22px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--blau-rand); display: flex; align-items: center; gap: 18px; }
+.ae-beta > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ae-marke { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--blau); text-transform: uppercase; }
+.ae-beta h2 { margin: 0; font-size: 30px; font-weight: 900; font-family: var(--schrift-titel); text-transform: uppercase; line-height: 1.05; }
+.ae-beta p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
+.ae-knopf, .ae-hell { flex: none; height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 13px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.ae-hell { height: 48px; background: var(--text); color: var(--grund); border-color: var(--text); }
+.ae-knopf.klein { padding: 0 14px; font-size: 14px; }
+
+.ae-karte { padding: 14px 22px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; }
+.ae-titel { margin: 6px 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; font-family: inherit; }
+.ae-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 4px 0; border-bottom: 1px solid var(--linie); }
+.ae-zeile > span:first-child, .ae-probe > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ae-zeile b, .ae-probe b { font-size: 16px; font-weight: 700; }
+.ae-zeile > span:first-child span, .ae-probe > span span { font-size: 13px; line-height: 1.35; color: var(--text-leise); }
+.ae-schalter, .ae-wert { flex: none; min-width: 52px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; background: var(--feld); color: var(--text-leise); text-align: center; }
+.ae-schalter { position: relative; min-height: 36px; border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ae-schalter::before { content: ''; position: absolute; inset: -6px -4px; } /* Tippfläche mindestens 44 px */
+.ae-schalter.an, .ae-wert.an { background: var(--text); color: var(--grund); }
+.ae-offline { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 0; }
+.ae-offline > span:last-child { font-size: 14px; line-height: 1.4; color: var(--text-weich); }
+.ae-stand { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--feld); color: var(--text-leise); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.ae-stand.bereit { background: var(--rl-erfolg-flaeche, rgba(126, 211, 162, 0.14)); color: var(--erfolg); }
+.ae-stand.fehler { background: var(--rl-gold-weich, rgba(241, 197, 78, 0.14)); color: var(--gold); }
+.ae-probe { padding: 16px 22px; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+.ae-fuss { padding: 0 4px; font-size: 13px; color: var(--text-leise); }
+.ae-hinweis { margin: 0; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--linie-stark); font-size: 13.5px; line-height: 1.45; color: var(--text-leise); }
+.ae-scan { padding: 12px 14px; border-radius: 12px; background: var(--feld); }
+.ae-scan.gut { color: var(--erfolg) !important; font-weight: 700; }
+.ae-scan.schlecht { color: var(--gold) !important; }
+.ae-testcode { width: min(240px, 60vw, 34dvh); margin: 0 auto; border-radius: 12px; overflow: hidden; background: #FFFFFF; display: flex; }
+.ae-testcode svg { display: block; width: 100%; height: auto; }
+:root[data-thema='sonne'] :is(.ae-karte, .ae-schalter, .ae-wert) { border: 1px solid var(--linie); }
+
+@media (max-width: 1000px) {
+  .ae-inhalt { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .ae-kopf { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 640px) {
+  .ae-kopf { grid-template-columns: auto minmax(0, 1fr); padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+  .ae-kopf h1 { justify-self: end; text-align: right; font-size: 17px; }
+  .ae-kopf h1 span, .ae-version { display: none; }
+  .ae-inhalt { padding: 12px; }
+  .ae-beta { flex-direction: column; align-items: stretch; }
+  .ae-hell { justify-content: center; }
+  .ae-karte { padding: 12px 16px; }
+  .ae-offline, .ae-probe { flex-direction: column; align-items: flex-start; }
+  .ae-probe .ae-knopf { align-self: stretch; justify-content: center; }
+}

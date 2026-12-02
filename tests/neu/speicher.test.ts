@@ -7,7 +7,7 @@
 import 'fake-indexeddb/auto';
 import { openDB } from 'idb';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { alsRennen, leseSicherung, oeffneSpeicher, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
+import { alsRennen, leseSicherung, leseSicherungen, oeffneSpeicher, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
 import type { Sicherung, Speicher } from '../../app/src/daten';
 import { status, wertung } from '../../app/src/rennlogik';
 import { T0, ms, t } from '../hilfen/zeit.js';
@@ -541,5 +541,49 @@ describe('Proberennen', () => {
     expect(danach.protokoll).toEqual([]);
     expect(danach.teilnahmen).toHaveLength(6);
     expect(danach.event.probe).toBe(true);
+  });
+});
+
+describe('Sicherung aller Events in einer Datei', () => {
+  it('enthält jedes Event vollständig, aber nie das Proberennen; die Datei lässt sich auf einem leeren Gerät wieder laden', async () => {
+    const eins = await rennen();
+    const zwei = await rennen('pace-up');
+    await sp.eingabe(eins.id, { art: 'start', zeit: T0 });
+    await sp.proberennenAnlegen({ name: 'Proberennen', format: 'klassisch', regeln: { rundenKm: 1 }, namen: ['Mia', 'Noah'] });
+    const { datei, nichtLesbar } = await sp.sicherungAlle(T0 + 1);
+    expect(nichtLesbar).toBe(0);
+    expect(datei).toMatchObject({ art: 'laps-sicherung-alle', erstelltAm: T0 + 1 });
+    expect(datei.events.map(e => e.event.id).sort()).toEqual([eins.id, zwei.id].sort());
+
+    const gelesen = leseSicherungen(JSON.stringify(datei));
+    expect(gelesen.ok).toBe(true);
+    const neu = await oeffneSpeicher(name + '-zweites-geraet');
+    try {
+      if (gelesen.ok) for (const s of gelesen.sicherungen) await neu.sicherungLaden(s);
+      const g = await neu.laden(eins.id);
+      expect(g.ok && g.daten).toEqual(await daten(eins.id));
+      expect((await neu.uebersicht()).map(u => u.event.id).sort()).toEqual([eins.id, zwei.id].sort());
+    } finally { neu.schliessen(); }
+  });
+
+  it('eine Datei mit einem einzelnen Event wird genauso gelesen; passt ein Event nicht, wird die ganze Datei abgelehnt', async () => {
+    const { id } = await rennen();
+    const eine = await sp.sicherung(id);
+    const einzeln = leseSicherungen(JSON.stringify(eine));
+    expect(einzeln.ok && einzeln.sicherungen.map(s => s.event.id)).toEqual([id]);
+
+    const { datei } = await sp.sicherungAlle();
+    const kaputt = { ...datei, events: [...datei.events, { ...eine, teilnahmen: [{ ...eine.teilnahmen[0], laufId: 'gibt-es-nicht' }] }] };
+    expect(leseSicherungen(JSON.stringify(kaputt)).ok).toBe(false);
+    expect(leseSicherungen('kein json')).toEqual({ ok: false, befunde: ['kein-objekt'] });
+    expect(leseSicherungen(JSON.stringify({ ...datei, version: 999 }))).toEqual({ ok: false, befunde: ['version-zu-neu'] });
+  });
+
+  it('ein Event, das es schon gibt, wird beim Laden nicht überschrieben', async () => {
+    const { id, a } = await rennen();
+    const { datei } = await sp.sicherungAlle();
+    await sp.teilnehmerAendern(a.id, { name: 'Geändert' });
+    expect(await problem(sp.sicherungLaden(datei.events[0]))).toBe('existiert-schon');
+    expect((await daten(id)).teilnahmen[0]!.vorname).toBe('Geändert');
   });
 });

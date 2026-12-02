@@ -104,6 +104,24 @@ export function leseSicherung(text: string): { ok: true; sicherung: Sicherung } 
   return befunde.length ? { ok: false, befunde } : { ok: true, sicherung: d as Sicherung };
 }
 
+/**
+ * Liest eine Sicherungsdatei mit einem Event oder mit allen Events. Jedes Event wird vollständig geprüft;
+ * passt eines nicht, wird die ganze Datei abgelehnt und nichts geändert.
+ */
+export function leseSicherungen(text: string): { ok: true; sicherungen: Sicherung[] } | { ok: false; befunde: Befund[] } {
+  let d: unknown;
+  try { d = JSON.parse(text); } catch { return { ok: false, befunde: ['kein-objekt'] }; }
+  if (!istObjekt(d) || d.art !== 'laps-sicherung-alle') {
+    const befunde = pruefeSicherung(d);
+    return befunde.length ? { ok: false, befunde } : { ok: true, sicherungen: [d as Sicherung] };
+  }
+  if (!Number.isInteger(d.version) || (d.version as number) < 1) return { ok: false, befunde: ['version-unbekannt'] };
+  if ((d.version as number) > DATEN_VERSION) return { ok: false, befunde: ['version-zu-neu'] };
+  if (!Array.isArray(d.events)) return { ok: false, befunde: ['kein-objekt'] };
+  for (const event of d.events) { const befunde = pruefeSicherung(event); if (befunde.length) return { ok: false, befunde }; }
+  return { ok: true, sicherungen: d.events as Sicherung[] };
+}
+
 /** Die Daten eines Events in der Form, die die Rennlogik braucht. */
 export function alsRennen(d: EventDaten) {
   return {

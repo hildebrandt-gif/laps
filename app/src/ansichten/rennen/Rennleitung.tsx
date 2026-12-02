@@ -12,6 +12,7 @@ import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht, useUhr } from '../../app/useRennen';
+import { useWachhalten } from '../../app/wachhalten';
 import type { RennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
@@ -84,6 +85,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
   const nummer = eingabe !== null;
   const [korrekturAn, setKorrektur] = useState(false);
+  // Solange das Rennen läuft (auch in der Pause zwischen zwei Runden und im Countdown), bleibt der Bildschirm an.
+  useWachhalten(laeuft || st.phase === 'pause' || countdown);
   // Je nach iPad und Haltung sitzt die Kamera links oder rechts: Die Seite der Zieleingabe ist umschaltbar (Standard rechts).
   const [seite, setSeite] = useState<'rechts' | 'links'>('rechts');
   useEffect(() => { void speicher.einstellung<'rechts' | 'links'>('eingabeSeite', 'rechts').then(setSeite).catch(() => undefined); }, [speicher]);
@@ -210,7 +213,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   );
 
   return (
-    <EventRahmen id={s.id} name={daten.event.name} reiter={reiter} rechts={rechts}>
+    <EventRahmen id={s.id} name={daten.event.name} reiter={reiter} rechts={rechts} probe={daten.event.probe ? { format: regeln.format, nachNeustart: neuLaden } : undefined}>
       {st.phase === 'bereit' && !stand && <RennenBereit leit={leit} speicher={speicher} />}
       {weiter && (
         <div className="rl-weiter" role="status">

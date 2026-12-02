@@ -4,13 +4,36 @@
   Leaderboard · Race Control · Einstellungen, rechts die Statusanzeigen der jeweiligen Ansicht.
 */
 import type { ReactNode } from 'react';
-import { wegZu } from '../../app/weg';
+import { useApp } from '../../app/kontext';
+import { geheZu, wegZu } from '../../app/weg';
+import { useMeldung } from '../../design/bausteine';
+import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import './rennen.css';
 
 export type Reiter = 'leaderboard' | 'race-control' | 'einstellungen';
 
-export function EventRahmen({ id, name, reiter, rechts, children }: { id: string; name: string; reiter: Reiter; rechts?: ReactNode; children: ReactNode }) {
+/**
+ * Proberennen sind eindeutig gekennzeichnet (design/AENDERUNGEN.md): In jeder Ansicht des Events steht oben eine
+ * gestrichelte gelbe Leiste mit „PROBERENNEN“, dem Format und den Knöpfen „Neu starten“ (setzt die Probe zurück)
+ * und „Beenden“ (löscht sie).
+ */
+function ProbeLeiste({ id, format, nachNeustart }: { id: string; format: FormatId; nachNeustart: () => void | Promise<void> }) {
+  const { speicher } = useApp();
+  const melde = useMeldung();
+  const p = t.proberennen;
+  return (
+    <div className="el-probe" role="region" aria-label={p.leiste}>
+      <span><b>{p.leiste}</b> · {t.formate[format].name}</span>
+      <button type="button" onClick={() => void speicher.eventZuruecksetzen(id).then(async () => { await nachNeustart(); melde(p.neuGestartet); geheZu(wegZu.event(id)); })}>{p.neuStarten}</button>
+      <button type="button" onClick={() => void speicher.eventLoeschen(id).then(() => { melde(p.beendet); geheZu(wegZu.events); })}>{p.beenden}</button>
+    </div>
+  );
+}
+
+export interface Probe { format: FormatId; nachNeustart: () => void | Promise<void> }
+
+export function EventRahmen({ id, name, reiter, rechts, probe, children }: { id: string; name: string; reiter: Reiter; rechts?: ReactNode; /** nur bei einem Proberennen */ probe?: Probe; children: ReactNode }) {
   const l = t.rennen.leiste;
   const ziele: [Reiter, string, string][] = [
     ['leaderboard', l.leaderboard, wegZu.eventStand(id)],
@@ -31,6 +54,7 @@ export function EventRahmen({ id, name, reiter, rechts, children }: { id: string
         </nav>
         <div className="el-rechts">{rechts}</div>
       </header>
+      {probe && <ProbeLeiste id={id} format={probe.format} nachNeustart={probe.nachNeustart} />}
       {children}
     </div>
   );

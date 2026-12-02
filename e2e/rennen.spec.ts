@@ -180,7 +180,7 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0); // nur nach einem Neustart
     // Die Leiste mit den drei Reitern steht auch unter „Einstellungen“: von dort direkt zurück zu Race Control
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
-    await expect(page.getByRole('heading', { name: 'Sonntagslauf', level: 1 })).toBeVisible();
+    await expect(page.getByLabel('Eventname')).toHaveValue('Sonntagslauf');
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
     await expect(uhr(page)).toBeVisible();
     await neuLaden(page);
@@ -653,8 +653,8 @@ test.describe('Bluetooth-Scanner im Rennen', () => {
     await expect(page.getByText('Scanner aktiv')).toHaveCount(0);
 
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
-    await page.getByLabel('Bluetooth-Scanner').click();
-    await expect(page.getByLabel('Bluetooth-Scanner')).toBeChecked();
+    await page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.goBack();
     await expect(page.getByText('Scanner aktiv')).toBeVisible();
     await scanne(page, 'LAPS002');

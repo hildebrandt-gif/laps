@@ -80,6 +80,15 @@
 .dialog h2 { font-family: var(--schrift-titel); font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; }
 .dialog-knoepfe { display: flex; flex-wrap: wrap; gap: var(--a1); justify-content: flex-end; margin-top: var(--a1); }
 .dialog-knoepfe .knopf { flex: 1 1 140px; }
+.dialog p { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--text-weich); }
+.dialog p b { color: var(--text); }
+/* Proberennen: Format wählen */
+.probe-wahl { display: flex; flex-direction: column; gap: 8px; }
+.probe-wahl button { display: grid; grid-template-columns: 11px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; min-height: 64px; padding: 10px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.probe-wahl button:active { border-color: var(--probe-farbe); }
+.probe-wahl button > span:first-child { width: 11px; height: 11px; border-radius: 50%; background: var(--probe-farbe); }
+.probe-wahl button b { font-size: 16px; }
+.probe-wahl button > span:last-child { grid-column: 2; font-size: 13px; line-height: 1.35; color: var(--text-leise); }
 
 /* ---------- Meldung (kurzer Hinweis am unteren Rand, hält nichts auf) ---------- */
 .meldungen { position: fixed; left: 0; right: 0; bottom: calc(var(--a2) + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: var(--a1); padding: 0 var(--a2); pointer-events: none; }

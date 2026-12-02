@@ -184,7 +184,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
 
   return (
-    <EventRahmen id={id} name={event.name} reiter="einstellungen" rechts={rechts}>
+    <EventRahmen id={id} name={event.name} reiter="einstellungen" rechts={rechts} probe={event.probe ? { format, nachNeustart: neuLaden } : undefined}>
       <div className="ee">
         <nav className="ee-nav" aria-label={tx.abschnitte}>
           <span className="ee-nav-marke">{tx.marke}</span>

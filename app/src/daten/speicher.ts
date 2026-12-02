@@ -11,7 +11,7 @@ import type { Ausgang, FormatId, Kommando, Phase, Regeln, Rennen, Status } from 
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
 import { DATEN_VERSION, STANDARD_OPTIONEN } from './typen';
-import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, Teilnahme } from './typen';
+import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, SicherungAlle, Teilnahme } from './typen';
 
 interface Schema extends DBSchema {
   events: { key: string; value: Event };
@@ -517,6 +517,21 @@ export async function oeffneSpeicher(name = 'laps') {
     async sicherung(eventId: string, jetzt = Date.now()): Promise<Sicherung> {
       const d = await geprueft(eventId);
       return { art: 'laps-sicherung', version: DATEN_VERSION, erstelltAm: jetzt, ...d };
+    },
+
+    /**
+     * Alle Events dieses Geräts in einer Datei (ohne das Proberennen). Events, deren Daten nicht zusammenpassen,
+     * bleiben draußen und werden gezählt – sie lassen sich im Event als Rohdaten sichern.
+     */
+    async sicherungAlle(jetzt = Date.now()): Promise<{ datei: SicherungAlle; nichtLesbar: number }> {
+      const events: Sicherung[] = [];
+      let nichtLesbar = 0;
+      for (const event of (await db.getAll('events')).sort((a, b) => a.erstelltAm - b.erstelltAm)) {
+        if (event.probe) continue;
+        const g = await laden(event.id);
+        if (g.ok) events.push({ art: 'laps-sicherung', version: DATEN_VERSION, erstelltAm: jetzt, ...g.daten }); else nichtLesbar++;
+      }
+      return { datei: { art: 'laps-sicherung-alle', version: DATEN_VERSION, erstelltAm: jetzt, events }, nichtLesbar };
     },
 
     /**

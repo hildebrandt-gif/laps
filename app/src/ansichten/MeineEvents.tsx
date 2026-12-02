@@ -11,6 +11,7 @@ import type { CSSProperties } from 'react';
 import { abstand, kurzesDatum, tageBis } from '../app/datum';
 import { useApp } from '../app/kontext';
 import { useOfflineStand } from '../app/offline';
+import { useProberennen } from '../app/proberennen';
 import { useSicherungLaden } from '../app/sicherungLaden';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
@@ -18,10 +19,10 @@ import { aktiveRennen, sortiere, streckeText, waehleHeld } from '../app/uebersic
 import { fmtZeit, sek, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
+import { feedbackLink } from './einstellungen/AppEinstellungen';
 import { ErsterStart } from './ErsterStart';
 import './meine-events.css';
 
-const FEEDBACK_ADRESSE = 'team@thisdaylab.com'; // vorläufig, bis der Name feststeht (design/AENDERUNGEN.md)
 
 export function formatFarbe(format: FormatId): CSSProperties {
   return { '--format-farbe': `var(--format-${format})` } as CSSProperties;
@@ -33,10 +34,12 @@ function wann(u: EventUebersicht, jetzt: Date): string {
 }
 
 export function MeineEvents() {
-  const { speicher, thema, setThema } = useApp();
+  const { speicher } = useApp();
   const [liste, setListe] = useState<EventUebersicht[] | null>(null);
   const offline = useOfflineStand();
-  const lade = useCallback(() => { void speicher.uebersicht().then(setListe); }, [speicher]);
+  const probe = useProberennen();
+  // Das Proberennen ist kein Event: Es steht nicht in der Liste und zählt nirgends mit.
+  const lade = useCallback(() => { void speicher.uebersicht().then(alle => setListe(alle.filter(u => !u.event.probe))); }, [speicher]);
   useEffect(lade, [lade]);
   const sicherung = useSicherungLaden(lade);
   const laufende = (liste ?? []).filter(u => u.stand === 'laeuft');
@@ -53,12 +56,11 @@ export function MeineEvents() {
 
   if (!liste || zurueckZu) return null;
   // Leere App: Erster Start
-  if (liste.length === 0) return <>{sicherung.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} /></>;
+  if (liste.length === 0) return <>{sicherung.teile}{probe.teile}<ErsterStart offline={offline} onSicherungLaden={sicherung.oeffnen} onProberennen={probe.oeffnen} /></>;
 
   const jetzt = new Date();
   const sortiert = sortiere(liste);
   const held = waehleHeld(sortiert, jetzt);
-  const sonne = thema === 'sonne';
 
   return (
     <div className="me">
@@ -69,10 +71,10 @@ export function MeineEvents() {
         </div>
         <div className="me-kopf-rechts">
           <span className="me-beta">{t.meineEvents.beta}</span>
-          {/* Sonnenmodus: bis die App-Einstellungen (Zahnrad) da sind, direkt hier */}
-          <button type="button" className="me-sonne" aria-pressed={sonne} aria-label={sonne ? t.app.sonnenmodus.aus : t.app.sonnenmodus.an} onClick={() => setThema(sonne ? 'dunkel' : 'sonne')}>
-            {sonne ? t.app.sonnenmodus.kurzAus : t.app.sonnenmodus.kurzAn}
-          </button>
+          {/* App-Einstellungen: Standards, Sonnenmodus, Sicherung aller Events, Proberennen */}
+          <a className="me-zahnrad" href={wegZu.einstellungen} aria-label={t.appEinstellungen.oeffnen}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+          </a>
           <a className="me-neu" href={wegZu.neu}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             {t.meineEvents.neuesEvent}
@@ -87,7 +89,9 @@ export function MeineEvents() {
             <h2 className="me-marke">{t.meineEvents.kostenlos.titel}</h2>
             <p className="me-seite-kopf">{t.meineEvents.kostenlos.kopf}</p>
             <p className="me-seite-text">{t.meineEvents.kostenlos.text}</p>
-            <a className="me-knopf" href={`mailto:${FEEDBACK_ADRESSE}?subject=${encodeURIComponent(t.meineEvents.kostenlos.betreff)}`}>{t.meineEvents.kostenlos.feedback}</a>
+            <a className="me-knopf" href={feedbackLink()}>{t.meineEvents.kostenlos.feedback}</a>
+            {/* „Proberennen starten“ steht immer unten im Bereich (design/AENDERUNGEN.md) */}
+            <button type="button" className="me-knopf me-probe" onClick={probe.oeffnen}>{t.appEinstellungen.probe.knopf}</button>
           </section>
         </div>
 
@@ -98,12 +102,9 @@ export function MeineEvents() {
           </div>
         </section>
 
-        <footer className="me-fuss">
-          <button type="button" onClick={sicherung.oeffnen}>{t.meineEvents.fuss.sicherungLaden}</button>
-          {import.meta.env.DEV && <a href={wegZu.bausteine}>{t.meineEvents.fuss.bausteine}</a>}
-        </footer>
+        {import.meta.env.DEV && <footer className="me-fuss"><a href={wegZu.bausteine}>{t.meineEvents.fuss.bausteine}</a></footer>}
       </main>
-      {sicherung.teile}
+      {probe.teile}
     </div>
   );
 }

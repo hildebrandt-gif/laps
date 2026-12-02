@@ -5,6 +5,7 @@ import { Assistent, Fertig } from './ansichten/assistent/Assistent';
 import { AssistentFormat } from './ansichten/assistent/Format';
 import { BausteineSeite } from './ansichten/BausteineSeite';
 import { StartnummernDrucken, UrkundenDrucken } from './ansichten/druck/Druckseiten';
+import { AppEinstellungen } from './ansichten/einstellungen/AppEinstellungen';
 import { EventEinstellungen } from './ansichten/einstellungen/EventEinstellungen';
 import { MeineEvents } from './ansichten/MeineEvents';
 import { Rennleitung } from './ansichten/rennen/Rennleitung';
@@ -27,6 +28,7 @@ export function App() {
         {weg.seite === 'event-einstellungen' && <EventEinstellungen key={weg.id} id={weg.id} />}
         {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
         {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} />}
+        {weg.seite === 'einstellungen' && <AppEinstellungen />}
         {weg.seite === 'bausteine' && <BausteineSeite />}
       </AppRahmen>
     </Meldungen>

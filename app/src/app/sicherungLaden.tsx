@@ -1,10 +1,11 @@
 /*
   Sicherung laden: Datei auswählen, prüfen, laden. Gibt es das Event schon auf diesem Gerät, wird erst nachgefragt.
-  Verwendet von „Meine Events“ und „Erster Start“.
+  Eine Datei mit allen Events (App-Einstellungen) lädt nur Events, die es auf diesem Gerät noch nicht gibt – vorhandene
+  bleiben unverändert. Verwendet von „Erster Start“, den App-Einstellungen und den Event-Einstellungen.
 */
 import { useCallback, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { leseSicherung, SpeicherProblem } from '../daten';
+import { leseSicherungen, SpeicherProblem } from '../daten';
 import type { Sicherung } from '../daten';
 import { Dialog, Knopf, useMeldung } from '../design/bausteine';
 import { t } from '../texte/de';
@@ -30,14 +31,23 @@ export function useSicherungLaden(nachLaden: () => void): { oeffnen: () => void;
 
   const gewaehlt = useCallback(async (datei: File | undefined) => {
     if (!datei) return;
-    const gelesen = leseSicherung(await datei.text());
+    const gelesen = leseSicherungen(await datei.text());
     if (!gelesen.ok) {
       const grund = gelesen.befunde[0]!;
       melde(grund in t.sicherung.fehler ? t.sicherung.fehler[grund as keyof typeof t.sicherung.fehler] : t.sicherung.fehler.sonst, true);
       return;
     }
-    await lade(gelesen.sicherung, false);
-  }, [lade, melde]);
+    const [eine] = gelesen.sicherungen;
+    if (gelesen.sicherungen.length === 1 && eine) { await lade(eine, false); return; }
+    // alle Events: nur laden, was es hier noch nicht gibt
+    let neu = 0, vorhanden = 0;
+    for (const s of gelesen.sicherungen) {
+      try { await speicher.sicherungLaden(s); neu++; }
+      catch (e) { if (e instanceof SpeicherProblem && e.grund === 'existiert-schon') vorhanden++; else { melde(t.sicherung.fehler.sonst, true); return; } }
+    }
+    melde(t.sicherung.alleGeladen(neu, vorhanden));
+    nachLaden();
+  }, [lade, melde, speicher, nachLaden]);
 
   const teile = (
     <>

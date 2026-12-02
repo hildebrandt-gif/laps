@@ -37,7 +37,8 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
       </main>
     );
   }
-  return <EventRahmen id={id} name={stand.daten.event.name} reiter="einstellungen">{children(stand.daten, neuLaden)}</EventRahmen>;
+  const probe = stand.daten.event.probe ? { format: stand.daten.lauf.regeln.format, nachNeustart: neuLaden } : undefined;
+  return <EventRahmen id={id} name={stand.daten.event.name} reiter="einstellungen" probe={probe}>{children(stand.daten, neuLaden)}</EventRahmen>;
 }
 
 /**

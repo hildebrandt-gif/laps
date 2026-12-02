@@ -57,9 +57,10 @@ test.describe('Erster Start', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible();
   });
 
-  test('das Proberennen wird noch nicht angeboten (kommt später), nichts ist gesperrt oder kostenpflichtig', async ({ page }) => {
+  test('das Proberennen wird angeboten; nichts ist gesperrt oder kostenpflichtig', async ({ page }) => {
     await start(page);
-    for (const name of ['Proberennen starten', 'PRO', 'Upgrade']) await expect(page.getByRole('button', { name })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Proberennen starten' })).toBeVisible();
+    for (const name of ['PRO', 'Upgrade']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   });
 });
 
@@ -414,9 +415,10 @@ test.describe('Testlauf', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Lauftreff-Abend');
-    await expect(page.getByLabel('Bluetooth-Scanner')).not.toBeChecked();
-    await page.getByLabel('Bluetooth-Scanner').click();
-    await expect(page.getByLabel('Bluetooth-Scanner')).toBeChecked();
+    const scanner = page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true });
+    await expect(scanner).toHaveAttribute('aria-pressed', 'false');
+    await scanner.click();
+    await expect(scanner).toHaveAttribute('aria-pressed', 'true');
     await page.goto(page.url().replace(/#.*/, '') + page.url().match(/#\/event\/[^/]+/)![0] + '/anlegen/4');
     await expect(page.getByText('Bluetooth-Scanner testen')).toBeVisible();
     // Der Bluetooth-Scanner tippt wie eine Tastatur: Code der Startnummer und Enter
@@ -480,17 +482,18 @@ test.describe('Seite des Events', () => {
     await page.getByRole('button', { name: 'Anna entfernen' }).click();
     await page.getByLabel('Eventname').fill('Lauftreff im Park');
     await page.getByLabel('Eventname').blur();
-    await page.getByLabel('Ort').fill('Sportplatz');
-    await page.getByLabel('Ort').blur();
-    await page.getByRole('button', { name: 'Pace Up', exact: true }).click();
-    await expect(page.getByText('Jede Runde schneller als die davor')).toBeVisible();
+    await page.getByLabel('Ort (für Urkunden)').fill('Sportplatz');
+    await page.getByLabel('Ort (für Urkunden)').blur();
+    await page.getByRole('radio', { name: 'Pace Up', exact: true }).click();
+    await expect(page.getByText('Jede Runde schneller als die davor – sonst gibt’s Strafe.')).toBeVisible();
 
     await neuLaden(page);
-    await expect(page.getByRole('heading', { name: 'Lauftreff im Park', level: 1 })).toBeVisible();
-    await expect(page.getByLabel('Ort')).toHaveValue('Sportplatz');
-    await expect(page.getByRole('button', { name: 'Pace Up', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.teilnehmerliste li')).toHaveCount(1);
-    await expect(page.locator('.teilnehmerliste li')).toContainText('Ben');
+    await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff im Park');
+    await expect(page.getByLabel('Ort (für Urkunden)')).toHaveValue('Sportplatz');
+    await expect(page.getByRole('radio', { name: 'Pace Up', exact: true })).toBeChecked();
+    const liste = page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
+    await expect(liste).toHaveCount(1);
+    await expect(liste.getByRole('textbox', { name: 'Name von Ben' })).toHaveValue('Ben');
     await pruefeAnsicht(page);
   });
 
@@ -498,12 +501,17 @@ test.describe('Seite des Events', () => {
     await start(page);
     await legeEventAn(page, 'Probelauf', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Probelauf');
-    await page.getByRole('button', { name: 'Event löschen' }).click();
-    await expect(page.getByRole('alertdialog')).toContainText('„Probelauf“ wird mit allen Teilnehmern und Zeiten von diesem Gerät gelöscht');
-    await page.getByRole('button', { name: 'Abbrechen' }).click();
-    await expect(page.getByRole('heading', { name: 'Probelauf', level: 1 })).toBeVisible();
-    await page.getByRole('button', { name: 'Event löschen' }).click();
-    await page.getByRole('button', { name: 'Löschen', exact: true }).click();
+    await page.getByRole('button', { name: /^Event löschen/ }).click();
+    const frage = page.getByRole('alertdialog', { name: 'Event löschen?' });
+    await expect(frage).toContainText('„Probelauf“ wird mit allen Teilnehmern, Zeiten und Ergebnissen von diesem Gerät gelöscht.');
+    await expect(frage).toContainText('Das lässt sich nicht rückgängig machen.');
+    await expect(frage.getByRole('button', { name: 'Sicherung speichern' })).toBeVisible();
+    await pruefeAnsicht(page);
+    await frage.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.getByLabel('Eventname')).toHaveValue('Probelauf');
+    await page.getByRole('button', { name: /^Event löschen/ }).click();
+    await frage.getByRole('button', { name: 'Event löschen', exact: true }).click();
+    await expect(page.getByText('„Probelauf“ wurde gelöscht')).toBeVisible();
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
   });
 
@@ -518,8 +526,10 @@ test.describe('Seite des Events', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Lauftreff-Abend');
-    await expect(page.getByText('kommen mit den nächsten Teilpaketen')).toBeVisible();
-    for (const name of ['PRO', 'Upgrade', 'Einladung teilen', 'QR-Karten']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Drucken & Teilen' })).toBeVisible();
+    for (const name of ['PRO', 'Upgrade', 'Einladung teilen', 'Einladung ›', 'QR-Karten', 'QR-Karten & Etiketten ›', 'Logo & Farbe', 'Als Vorlage speichern', 'Check-in vor dem Start', 'Vorname und Nachname getrennt', 'Zeitauflösung', 'Konto', 'Abo']) {
+      await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    }
   });
 });
 
@@ -538,13 +548,16 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend');
     await zuMeineEvents(page);
-    await page.getByRole('button', { name: 'Sonnenmodus einschalten' }).click();
+    await page.getByRole('link', { name: 'App-Einstellungen' }).click();
+    await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
     await pruefeAnsicht(page);
     await neuLaden(page);
-    await expect(page.getByRole('button', { name: 'Sonnenmodus ausschalten' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Sonnenmodus' })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
+    await page.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();
+    await pruefeAnsicht(page);
   });
 
   test('Sicherung speichern, auf einem anderen Gerät laden; vorhandenes Event nur nach Rückfrage ersetzen', async ({ page, browser }) => {
@@ -565,10 +578,13 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await expect(karte(p2, 'Lauftreff-Abend')).toContainText('2 Teilnehmer');
     await expect(p2.getByRole('region', { name: 'Lauftreff-Abend' })).toContainText('2 · davon 1 Kind');
 
-    // dieselbe Sicherung noch einmal: erst Rückfrage
+    // dieselbe Sicherung noch einmal (jetzt über die App-Einstellungen): erst Rückfrage
+    await p2.getByRole('link', { name: 'App-Einstellungen' }).click();
+    await expect(p2.getByRole('button', { name: 'Sicherung laden' })).toBeVisible();
     await p2.locator('input[type=file]').setInputFiles(pfad);
     await expect(p2.getByRole('alertdialog')).toContainText('gibt es auf diesem Gerät schon');
     await p2.getByRole('button', { name: 'Ersetzen' }).click();
+    await p2.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();
     await expect(p2.locator('.me-karte')).toHaveCount(1);
     await anderesGeraet.close();
   });
@@ -672,10 +688,9 @@ test.describe('Teilnehmernamen direkt in der Zeile ändern', () => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Bne'] });
     await starten(page);
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
-    await page.getByRole('button', { name: 'Bne: Name ändern' }).click();
     await page.getByRole('textbox', { name: 'Name von Bne' }).fill('Ben');
     await page.getByRole('textbox', { name: 'Name von Bne' }).press('Enter');
-    await expect(page.getByRole('button', { name: 'Ben: Name ändern' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Name von Ben' })).toHaveValue('Ben');
     await pruefeAnsicht(page);
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
     await kachel(page, 'Ben').click();

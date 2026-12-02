@@ -4,6 +4,7 @@
   als zweite Datei mit denselben Schlüsseln.
 */
 import type { FormatId } from '../rennlogik';
+import { appEinstellungen, proberennen } from './de/appEinstellungen';
 import { assistent } from './de/assistent';
 import { assistentFormat } from './de/assistentFormat';
 import { assistentStrecke } from './de/assistentStrecke';
@@ -53,6 +54,8 @@ export const de = {
   druck,
   formatRegeln,
   eventEinstellungen,
+  appEinstellungen,
+  proberennen,
 
   events: {
     titel: 'Meine Events',
@@ -125,6 +128,7 @@ export const de = {
 
   sicherung: {
     geladen: (name: string) => `Sicherung geladen: „${name}“`,
+    alleGeladen: (neu: number, vorhanden: number) => `${neu === 1 ? '1 Event' : neu + ' Events'} geladen` + (vorhanden ? ` · ${vorhanden === 1 ? '1 gab' : vorhanden + ' gab'} es schon und blieb unverändert` : ''),
     ersetzen: { titel: 'Event ersetzen?', text: (name: string) => `„${name}“ gibt es auf diesem Gerät schon. Die Sicherung ersetzt den jetzigen Stand dieses Events.`, ja: 'Ersetzen' },
     fehler: {
       'kein-objekt': 'Diese Datei lässt sich nicht lesen.',

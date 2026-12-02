@@ -92,8 +92,7 @@ export const assistentStrecke = {
       toene: { name: 'Töne', text: 'Countdown, Startsignal, Zieleinlauf, Hinweise', kurz: 'Töne' },
       // ein Schalter für Scansperre und Sicherheitsnachfrage (Entscheidung vom 02.12.2026); der Doppelscanschutz bleibt immer an
       hinweise: { name: 'Hinweis bei zu schnellen Zeiten', text: 'Ungewöhnlich schnelle Zeiten werden zurückgehalten und zählen erst nach „Trotzdem zählen“. Keine Erfassung geht verloren.', kurz: 'Hinweise' },
-      // Im Entwurf: „Koppeln und testen in den App-Einstellungen“ – die kommen mit Teilpaket 2.6; bis dahin prüft der Testlauf den Scanner.
-      scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Geprüft wird er im Testlauf.', kurz: 'Bluetooth-Scanner' }
+      scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Testen im Testlauf oder in den App-Einstellungen.', kurz: 'Bluetooth-Scanner' }
     },
     gleichstand: {
       titel: 'Bei Gleichstand',
