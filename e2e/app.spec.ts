@@ -677,3 +677,52 @@ test.describe('Teilnehmernamen direkt in der Zeile ändern', () => {
     expect(luecke.frei).toBeGreaterThanOrEqual(0);
   });
 });
+
+test.describe('Töne: Der Tonausgang wird sicher geweckt', () => {
+  /** Tonausgang, der „läuft“ meldet, dessen Uhr aber steht – so hängt er auf dem iPad manchmal nach einem Wechsel der App. */
+  const haengenderTon = (page: import('@playwright/test').Page) => page.addInitScript(() => {
+    const w = window as unknown as { AudioContext: typeof AudioContext; __tonHaengt: boolean; __tonausgaenge: number };
+    const Echt = w.AudioContext;
+    w.__tonHaengt = true;
+    w.__tonausgaenge = 0;
+    w.AudioContext = class extends Echt {
+      private haengt = w.__tonHaengt;
+      constructor(o?: AudioContextOptions) { super(o); w.__tonausgaenge++; }
+      override get currentTime() { return this.haengt ? 0 : super.currentTime; }
+    };
+  });
+  const tonausgaenge = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __tonausgaenge: number }).__tonausgaenge);
+
+  test('Testlauf: „Töne testen“ wird nur grün, wenn der Ton wirklich gestartet ist; der nächste Tipp öffnet den Tonausgang neu', async ({ page }) => {
+    await haengenderTon(page);
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
+    const punkt = page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Töne testen' });
+    await page.getByRole('button', { name: '▶ Abspielen' }).click();
+    await expect(punkt).toContainText('Es kam kein Ton. Bitte noch einmal tippen');
+    await expect(punkt).not.toHaveClass(/erledigt/);
+    await expect(page.getByText('Countdown und Startsignal gehört')).toHaveCount(0);
+
+    // Der hängende Tonausgang ist verworfen: Ohne die App neu zu öffnen, klappt es beim nächsten Tipp.
+    await page.evaluate(() => { (window as unknown as { __tonHaengt: boolean }).__tonHaengt = false; });
+    await page.getByRole('button', { name: '▶ Abspielen' }).click();
+    await expect(page.getByText('Countdown und Startsignal gehört')).toBeVisible();
+    await expect(punkt).toHaveClass(/erledigt/);
+  });
+
+  test('überall: Hängt der Tonausgang, wird er beim nächsten Tippen verworfen und neu geöffnet; ein gesunder bleibt', async ({ page }) => {
+    await haengenderTon(page);
+    await start(page);
+    await page.mouse.click(5, 5);
+    await page.waitForTimeout(400);
+    await page.mouse.click(5, 5); // die Uhr des Tonausgangs stand: neu öffnen
+    await expect.poll(() => tonausgaenge(page)).toBeGreaterThanOrEqual(2);
+
+    await page.evaluate(() => { (window as unknown as { __tonHaengt: boolean }).__tonHaengt = false; });
+    await page.waitForTimeout(400);
+    await page.mouse.click(5, 5);
+    const gesund = await tonausgaenge(page);
+    for (let i = 0; i < 3; i++) { await page.waitForTimeout(400); await page.mouse.click(5, 5); }
+    expect(await tonausgaenge(page)).toBe(gesund);
+  });
+});

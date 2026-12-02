@@ -34,20 +34,21 @@ test.describe('Rennen bereit', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Countdown ab 10, bei 0 „LOS!“ und die Zeit läuft; Abbrechen startet nichts', async ({ page }) => {
+  test('Countdown ab 3 (3, 2, 1, Start), bei 0 „LOS!“ und die Zeit läuft; Abbrechen startet nichts', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben'], aus: [] });
-    await expect(page.getByText('Countdown ab 10 · Töne ab 3')).toBeVisible();
+    await expect(page.getByText('Countdown ab 3 · mit Tönen')).toBeVisible();
     await starten(page);
     await expect(page.getByText('Bei 0 startet die Zeit')).toBeVisible();
     await page.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(page.getByText('Startbereit', { exact: true }).first()).toBeVisible();
 
     await starten(page);
-    await expect(page.getByRole('dialog', { name: 'Start' })).toContainText('10');
-    await page.clock.fastForward(7000);
     await expect(page.getByRole('dialog', { name: 'Start' })).toContainText('3');
-    await page.clock.fastForward(3100);
+    await expect(page.getByRole('dialog', { name: 'Start' })).not.toContainText('10');
+    await page.clock.fastForward(1100);
+    await expect(page.getByRole('dialog', { name: 'Start' })).toContainText('2');
+    await page.clock.fastForward(2000);
     await expect(page.getByText('LOS!')).toBeVisible();
     await page.clock.fastForward(1500);
     await expect(uhr(page)).toBeVisible();
@@ -494,7 +495,7 @@ test.describe('Töne', () => {
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 2) });
     await toeneLeeren(page);
     await starten(page);
-    await page.clock.runFor(11500); // Countdown ab 10, Töne bei 3, 2, 1, Startsignal bei 0
+    await page.clock.runFor(4500); // Countdown ab 3: Töne bei 3, 2, 1, Startsignal bei 0
     await page.clock.runFor(30000);
     await kachel(page, 'Anna').click();
     await expect(kachel(page, 'Anna')).toContainText('✓');

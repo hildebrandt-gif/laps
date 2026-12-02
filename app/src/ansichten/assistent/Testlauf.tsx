@@ -8,7 +8,7 @@ import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useApp } from '../../app/kontext';
 import { useScanner } from '../../app/scanner';
-import { spieleTon } from '../../app/ton';
+import { spieleTon, spieleTonGeprueft } from '../../app/ton';
 import { geheZu, wegZu } from '../../app/weg';
 import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
@@ -62,13 +62,16 @@ function zusammenfassung({ event, lauf, teilnahmen }: EventDaten): [string, stri
   ];
 }
 
-/** Hörprobe im Testlauf: Countdown (3, 2, 1) und Startsignal, etwas schneller als im Rennen. */
-function spieleProbe(): boolean {
-  const geht = spieleTon('countdown');
-  spieleTon('countdown', 0.5);
-  spieleTon('countdown', 1);
-  spieleTon('start', 1.5);
-  return geht;
+/**
+ * Hörprobe im Testlauf: Countdown (3, 2, 1) und Startsignal, etwas schneller als im Rennen.
+ * Meldet erst dann Erfolg, wenn der erste Ton wirklich gestartet ist.
+ */
+async function spieleProbe(): Promise<boolean> {
+  if (!await spieleTonGeprueft('countdown')) return false;
+  spieleTon('countdown', 0.35);
+  spieleTon('countdown', 0.85);
+  spieleTon('start', 1.35);
+  return true;
 }
 
 export function AssistentTestlauf({ daten }: SchrittProps) {
@@ -79,7 +82,7 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   const [getippt, setGetippt] = useState(false);
   const [scan, setScan] = useState<{ code: string; nummer: number; name?: string } | null>(null);
   const [unbekannt, setUnbekannt] = useState<string | null>(null);
-  const [ton, setTon] = useState<'offen' | 'gespielt' | 'stumm'>('offen');
+  const [ton, setTon] = useState<'offen' | 'laeuft' | 'gespielt' | 'stumm'>('offen');
 
   const [anleitung, setAnleitung] = useState(false);
   const [vorbereitet, setVorbereitet] = useState(false);
@@ -102,10 +105,10 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
     {
       id: 'ton',
       name: tt.ton.name,
-      text: ton === 'gespielt' ? tt.ton.erledigt : ton === 'stumm' ? tt.ton.stumm : tt.ton.offen,
+      text: ton === 'gespielt' ? tt.ton.erledigt : ton === 'stumm' ? tt.ton.stumm : ton === 'laeuft' ? tt.ton.laeuft : tt.ton.offen,
       erledigt: ton === 'gespielt',
       aktion: (
-        <button type="button" className="test-aktion" onClick={() => setTon(spieleProbe() ? 'gespielt' : 'stumm')}>
+        <button type="button" className="test-aktion" disabled={ton === 'laeuft'} onClick={() => { setTon('laeuft'); void spieleProbe().then(geht => setTon(geht ? 'gespielt' : 'stumm')); }}>
           {ton === 'gespielt' ? tt.ton.nochmal : tt.ton.abspielen}
         </button>
       )

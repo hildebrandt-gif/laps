@@ -9,7 +9,7 @@
  * countdown   bei 3, 2, 1 je ein kurzer Ton
  * start       Startsignal bei 0
  * ziel        Zieleinlauf: zwei schnelle aufsteigende Töne
- * langsamer   Pace Up, Zieleinlauf nicht schneller als die eigene Runde davor: drei absteigende, weiche Töne
+ * langsamer   Pace Up, Zieleinlauf nicht schneller als die eigene Runde davor: trauriger Doppelton im Posaunenklang von App 2.1
  * hinweis     Hinweis (nicht gezählt, offen): zwei tiefe absteigende Töne
  * runde       Runde abgeschlossen: aufsteigender Dreiklang
  * glocke      letzte Runde
@@ -25,7 +25,7 @@ export interface Note {
   /** Länge in Sekunden */
   dauer: number;
   /** Klangfarbe; ohne Angabe ein reiner Ton */
-  form?: 'sine' | 'square' | 'triangle';
+  form?: 'sine' | 'square' | 'triangle' | 'posaune';
   /** Lautstärke 0–1 */
   laut?: number;
   /** klingt über die ganze Länge aus (Glocke, gehaltener Schlusston) */
@@ -41,11 +41,9 @@ export const KLAENGE: Record<Ton, Note[]> = {
   countdown: [{ f: 880, ab: 0, dauer: 0.13 }],
   start: [{ f: 1320, ab: 0, dauer: 0.75 }, { f: 660, ab: 0, dauer: 0.75, laut: 0.55 }],
   ziel: [{ f: 1175, ab: 0, dauer: 0.11 }, { f: 1568, ab: 0.11, dauer: 0.14 }],
-  // „Nicht schneller“: 392 → 349 → 311 Hz, warmer Klang mit Obertönen, der letzte Ton länger und leicht absinkend, zusammen etwa 1 s
-  langsamer: [
-    ...[{ f: 392, ab: 0, dauer: 0.24 }, { f: 349.23, ab: 0.24, dauer: 0.24 }, { f: 311.13, ab: 0.48, dauer: 0.52, bis: 296, klingtAus: true }]
-      .flatMap(n => [{ ...n, form: 'triangle' as const }, { ...n, f: n.f * 2, ...(n.bis ? { bis: n.bis * 2 } : {}), laut: 0.28 }, { ...n, f: n.f * 3, ...(n.bis ? { bis: n.bis * 3 } : {}), laut: 0.12 }])
-  ],
+  // „Nicht schneller“: trauriger Doppelton Es – C im Posaunenklang von App 2.1 (dort vier Töne), der zweite Ton
+  // länger, nach unten gezogen und mit leichtem Vibrato; zusammen knapp 1 s
+  langsamer: [{ f: 311.13, ab: 0, dauer: 0.28, form: 'posaune' }, { f: 261.63, ab: 0.32, dauer: 0.62, form: 'posaune', bis: 246 }],
   hinweis: [{ f: G4, ab: 0, dauer: 0.16, form: 'square' }, { f: D4, ab: 0.17, dauer: 0.24, form: 'square' }],
   runde: [{ f: C5, ab: 0, dauer: 0.13 }, { f: E5, ab: 0.12, dauer: 0.13 }, { f: G5, ab: 0.24, dauer: 0.34, klingtAus: true }],
   // Glocke: Grundton mit den Obertönen einer Glocke, etwa 1,5 Sekunden Ausklang
@@ -85,8 +83,45 @@ function bereit(): AudioContext | null {
   } catch { return null; }
 }
 
+/** Posaune wie in App 2.1: zwei leicht verstimmte Sägezahn-Töne hinter einem Dämpfer, der sich öffnet und schließt („Wah“). */
+function posaune(ctx: AudioContext, n: Note, t0: number): void {
+  const t1 = t0 + n.dauer;
+  const pegel = ctx.createGain();
+  const daempfer = ctx.createBiquadFilter();
+  daempfer.type = 'lowpass';
+  daempfer.Q.value = 6;
+  daempfer.frequency.setValueAtTime(350, t0);
+  daempfer.frequency.linearRampToValueAtTime(1500, t0 + Math.min(0.12, n.dauer * 0.4));
+  daempfer.frequency.linearRampToValueAtTime(600, t1);
+  const laut = 0.3 * (n.laut ?? 1);
+  pegel.gain.setValueAtTime(0.0001, t0);
+  pegel.gain.exponentialRampToValueAtTime(laut, t0 + 0.04);
+  pegel.gain.setValueAtTime(laut, t0 + n.dauer * 0.75);
+  pegel.gain.exponentialRampToValueAtTime(0.0001, t1);
+  for (const verstimmt of [0, 4]) {
+    const quelle = ctx.createOscillator();
+    quelle.type = 'sawtooth';
+    quelle.frequency.setValueAtTime(n.f, t0);
+    quelle.detune.value = verstimmt;
+    if (n.bis) {
+      quelle.frequency.linearRampToValueAtTime(n.bis, t1); // traurig nach unten ziehen
+      const vibrato = ctx.createOscillator(), hub = ctx.createGain();
+      vibrato.frequency.value = 5.5;
+      hub.gain.value = 7;
+      vibrato.connect(hub).connect(quelle.frequency);
+      vibrato.start(t0 + Math.min(0.25, n.dauer / 2));
+      vibrato.stop(t1);
+    }
+    quelle.connect(daempfer);
+    quelle.start(t0);
+    quelle.stop(t1 + 0.02);
+  }
+  daempfer.connect(pegel).connect(ausgang!);
+}
+
 function plane(ctx: AudioContext, ton: Ton, t: number): void {
   for (const n of KLAENGE[ton]) {
+    if (n.form === 'posaune') { posaune(ctx, n, t + n.ab); continue; }
     const quelle = ctx.createOscillator();
     quelle.type = n.form ?? 'sine';
     quelle.frequency.value = n.f;
@@ -113,13 +148,39 @@ function plane(ctx: AudioContext, ton: Ton, t: number): void {
  */
 export function weckeTon(): void {
   try { const sitzung = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (sitzung && sitzung.type !== 'playback') sitzung.type = 'playback'; } catch { /* nicht überall vorhanden */ }
-  const neu = !kontext;
+  if (kontext && (kontext.state === 'closed' || haengt(kontext))) verwerfe();
   const ctx = bereit();
   if (!ctx) return;
-  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
-  if (neu) {
+  if (ctx.state !== 'running') {
+    void ctx.resume().catch(() => undefined);
+    // der stille Anstoß, mit dem iPad und iPhone den Tonausgang bei einer Berührung freigeben
     try { const puffer = ctx.createBuffer(1, 1, 22050), quelle = ctx.createBufferSource(); quelle.buffer = puffer; quelle.connect(ctx.destination); quelle.start(0); } catch { /* egal */ }
   }
+}
+
+/*
+  Auf dem iPad kann der Tonausgang nach einem Wechsel der App oder einer Unterbrechung hängen bleiben: Er meldet
+  „läuft“, seine Uhr steht aber, und es erklingt nichts, bis die App neu geöffnet wird. Deshalb wird bei jeder
+  Berührung geprüft, ob die Uhr seit der letzten Prüfung weitergelaufen ist. Steht sie, wird der Tonausgang
+  verworfen und neu geöffnet.
+*/
+let marke: { zeit: number; uhr: number } | null = null;
+/** Vergleichspunkt neu setzen (z. B. wenn die App wieder sichtbar wird: Im Hintergrund darf die Uhr stehen). */
+export function merkeTonUhr(): void {
+  marke = kontext && kontext.state === 'running' ? { zeit: performance.now(), uhr: kontext.currentTime } : null;
+}
+function haengt(ctx: AudioContext): boolean {
+  if (ctx.state !== 'running') { marke = null; return false; }
+  const jetzt = performance.now();
+  const alt = marke;
+  marke = { zeit: jetzt, uhr: ctx.currentTime };
+  if (!alt) return false;
+  const vergangen = (jetzt - alt.zeit) / 1000;
+  return vergangen >= 0.3 && ctx.currentTime - alt.uhr < 0.05;
+}
+function verwerfe(): void {
+  try { void kontext?.close().catch(() => undefined); } catch { /* egal */ }
+  kontext = null; ausgang = null; weich = null; marke = null;
 }
 
 /**
@@ -135,4 +196,24 @@ export function spieleTon(ton: Ton, nach = 0): boolean {
     else void ctx.resume().then(() => plane(ctx, ton, ctx.currentTime + nach)).catch(() => undefined);
     return true;
   } catch { return false; }
+}
+
+const warte = (ms: number) => new Promise<void>(fertig => setTimeout(fertig, ms));
+
+/**
+ * Spielt einen Ton und prüft, ob er wirklich gestartet ist: Der Tonausgang muss laufen und seine Uhr muss
+ * weiterlaufen. Für die Hörprobe im Testlauf – dort darf der Punkt nur grün werden, wenn auch etwas erklingt.
+ * Läuft der Tonausgang nicht, wird er verworfen; der nächste Tipp öffnet ihn neu.
+ */
+export async function spieleTonGeprueft(ton: Ton): Promise<boolean> {
+  weckeTon();
+  const ctx = bereit();
+  if (!ctx) return false;
+  if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => undefined), warte(400)]);
+  if (ctx.state !== 'running') { verwerfe(); return false; }
+  const vorher = ctx.currentTime;
+  if (!spieleTon(ton)) return false;
+  await warte(150);
+  if (kontext !== ctx || ctx.state !== 'running' || ctx.currentTime - vorher < 0.05) { verwerfe(); return false; }
+  return true;
 }

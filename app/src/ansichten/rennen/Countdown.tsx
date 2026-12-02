@@ -1,13 +1,14 @@
 /*
   Start-Countdown (design/screens/Countdown, design/AENDERUNGEN.md Nr. 23 und Design-Check 2):
-  Countdown ab 10, Töne ab 3, bei 0 kurz groß „LOS!“. Er funktioniert auch ohne Töne.
+  Countdown ab 3 (3, 2, 1, Start – „Rückmeldungen nach Teilpaket 2.5“, vorher ab 10), zu jeder Zahl ein Ton, bei 0 kurz groß „LOS!“.
+  Er funktioniert auch ohne Töne.
   Maßgeblich ist der von der App festgehaltene Startzeitpunkt, nicht der Ton.
 */
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
-const SEKUNDEN = 10;
+const SEKUNDEN = 3;
 const tx = t.rennen.countdown;
 
 export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart: () => void; onEnde: () => void }) {
@@ -22,12 +23,13 @@ export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart:
 
   useEffect(() => {
     let zuletzt = SEKUNDEN;
+    ton('countdown'); // die 3 steht sofort da
     const takt = setInterval(() => {
       const n = Math.max(0, Math.ceil((ziel.current - Date.now()) / 1000));
       if (n === zuletzt) return;
       zuletzt = n;
       setRest(n);
-      if (n > 0 && n <= 3) ton('countdown');
+      if (n > 0) ton('countdown');
       if (n === 0 && !gestartet.current) {
         gestartet.current = true;
         start.current(); // jetzt wird der Startzeitpunkt festgehalten

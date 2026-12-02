@@ -30,7 +30,8 @@ export const assistentTestlauf = {
     name: 'Töne testen',
     offen: 'Countdown und Startsignal abspielen und die Lautstärke prüfen.',
     erledigt: 'Countdown und Startsignal gehört',
-    stumm: 'Dieses Gerät kann gerade keinen Ton abspielen.',
+    stumm: 'Es kam kein Ton. Bitte noch einmal tippen und Lautstärke und Stummschaltung prüfen.',
+    laeuft: 'Ton wird gestartet …',
     abspielen: '▶ Abspielen',
     nochmal: '▶ Nochmal'
   },

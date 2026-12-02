@@ -88,7 +88,7 @@ export const assistentStrecke = {
       vorlaeufig: { name: 'Vorläufiger Platz während der Runde', text: 'grau mit „Strafen folgen“, endgültig nach Rundenende', kurz: 'Vorläufiger Platz' },
       praezision: { name: 'Präzisionswertung', text: 'zweite Wertung: wer seine Runden am gleichmäßigsten steigert', kurz: 'Präzisionswertung' },
       glocke: { name: 'Glocke zur letzten Runde', text: 'sobald die führende Person in die letzte Runde geht', kurz: 'Glocke' },
-      countdown: { name: 'Start-Countdown', text: 'ab 10 Sekunden, Töne ab 3, dann das Startsignal', kurz: 'Countdown' },
+      countdown: { name: 'Start-Countdown', text: 'ab 3 Sekunden (3, 2, 1), dann das Startsignal', kurz: 'Countdown' },
       toene: { name: 'Töne', text: 'Countdown, Startsignal, Zieleinlauf, Hinweise', kurz: 'Töne' },
       // ein Schalter für Scansperre und Sicherheitsnachfrage (Entscheidung vom 02.12.2026); der Doppelscanschutz bleibt immer an
       hinweise: { name: 'Hinweis bei zu schnellen Zeiten', text: 'Ungewöhnlich schnelle Zeiten werden zurückgehalten und zählen erst nach „Trotzdem zählen“. Keine Erfassung geht verloren.', kurz: 'Hinweise' },

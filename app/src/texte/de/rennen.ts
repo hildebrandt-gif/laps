@@ -29,7 +29,7 @@ export const rennen = {
     toeneAn: '✓ Töne an',
     toeneAus: 'Töne aus',
     scannerBereit: '✓ Scanner bereit',
-    start: { runde: (n: number) => `Runde ${n}`, rennen: 'Rennen', starten: 'Starten', mitCountdown: 'Countdown ab 10 · Töne ab 3', mitCountdownStumm: 'Countdown ab 10', sofort: 'Start sofort beim Antippen' },
+    start: { runde: (n: number) => `Runde ${n}`, rennen: 'Rennen', starten: 'Starten', mitCountdown: 'Countdown ab 3 · mit Tönen', mitCountdownStumm: 'Countdown ab 3', sofort: 'Start sofort beim Antippen' },
     hinweis: 'Wer fehlt? Person antippen: Sie gilt dann als „nicht angetreten“ und blockiert keine Runde. Noch einmal antippen nimmt es zurück.',
     suchen: 'Name oder Nummer suchen',
     amStart: '✓ am Start',
