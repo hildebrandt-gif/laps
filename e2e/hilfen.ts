@@ -59,7 +59,7 @@ export const zuMeineEvents = async (page: Page) => {
 export const zumEvent = async (page: Page, name: string) => {
   await page.getByRole('link', { name: /Zum Start/ }).click();
   await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
-  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Eventname')).toHaveValue(name);
 };
 
 /** Keine Seite darf seitlich über den Bildschirm hinausragen. */

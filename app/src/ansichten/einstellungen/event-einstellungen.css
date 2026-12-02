@@ -1,0 +1,178 @@
+/*
+  Event-Einstellungen. Maße aus design/screens/EventEinstellungen.dc.html (iPad quer, 1180 × 820): links die
+  Abschnitts-Navigation (220 px), rechts die scrollende Seite. Schmaler steht die Navigation als Leiste oben.
+  Vorsilbe: ee
+*/
+/* Im Querformat füllt die Seite genau den Bildschirm: Navigation und Inhalt scrollen je für sich. */
+@media (min-width: 1001px) { .el:has(> .ee) { height: 100dvh; } }
+.ee { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); line-height: normal; }
+.ee-nav { box-sizing: border-box; min-height: 0; padding: 24px 12px 24px 24px; border-right: 1px solid var(--linie); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.ee-nav-marke { margin: 0 0 4px 14px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; color: var(--akzent-text); text-transform: uppercase; }
+.ee-nav h1 { margin: 0 0 14px 14px; font-family: var(--schrift-titel); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 0.95; letter-spacing: 0.005em; }
+.ee-nav-liste { display: flex; flex-direction: column; gap: 2px; }
+.ee-nav-liste button { min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--text-weich); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.ee-nav-liste button:active { background: var(--feld); }
+.ee-nav-app { margin: auto 0 0; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--linie-stark); color: var(--text-leise); font-size: 12.5px; line-height: 1.4; text-decoration: none; }
+.ee-nav-app span { color: var(--text); font-weight: 700; white-space: nowrap; }
+
+.ee-inhalt { min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 16px; }
+.ee-abschnitt { flex: none; background: var(--flaeche); border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ee-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ee-kopf h2 { margin: 0; font-family: var(--schrift-titel); font-weight: 800; font-size: 26px; text-transform: uppercase; letter-spacing: 0.01em; }
+.ee-kopf h2 span { color: var(--text-leise); }
+.ee-kopf > span { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); text-align: right; }
+.ee-klein { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+
+/* Felder */
+.ee-feld { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-leise); }
+.ee-feld > span:first-of-type { position: relative; display: block; }
+.ee-feld input { height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid var(--feld); background: var(--feld); color: var(--text); font: inherit; font-size: 17px; font-weight: 600; }
+.ee-feld input.mit-einheit { padding-right: 78px; }
+.ee-feld input:disabled { opacity: 0.6; }
+.ee-feld input:focus-visible, .ee-zeile input:focus-visible { outline: 2px solid var(--akzent); outline-offset: -1px; }
+.ee-einheit { position: absolute; right: 14px; top: 0; height: 50px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--text-leise); pointer-events: none; }
+.ee-feld-hinweis { font-size: 12.5px; line-height: 1.4; font-weight: 400; }
+.ee-event { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px; }
+.ee-event .ee-feld:first-child input { font-weight: 700; }
+
+/* Format & Regeln */
+.ee-formate { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ee-formate button { min-height: 58px; padding: 6px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
+.ee-formate button > span { width: 11px; height: 11px; flex: none; border-radius: 50%; background: var(--ee-farbe); }
+.ee-formate button b { font-size: 14.5px; line-height: 1.2; }
+.ee-formate button[aria-checked='true'] { border-color: var(--ee-farbe); }
+.ee-formate button:disabled { opacity: 0.45; cursor: default; }
+.ee-claim { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
+.ee-regelzeile { display: flex; flex-direction: column; gap: 8px; }
+.ee-regel-titel { font-size: 13px; font-weight: 600; color: var(--text-leise); }
+.ee-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ee-wahl button { min-height: 52px; padding: 6px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ee-wahl button[aria-checked='true'] { border-color: var(--akzent); }
+.ee-wahl button:disabled { opacity: 0.45; cursor: default; }
+.ee-felder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ee-summe { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 18px; border-radius: 14px; background: var(--feld); }
+.ee-summe > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.ee-summe > span:first-child span { font-size: 12px; font-weight: 700; color: var(--text-leise); }
+.ee-summe b { font-size: 24px; font-weight: 800; }
+.ee-summe > span:last-child { font-size: 14.5px; line-height: 1.45; color: var(--text-weich); }
+
+/* Teilnehmer */
+.ee-karten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ee-schalterkarte { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; border-radius: 14px; background: var(--feld); }
+.ee-schalterkarte > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ee-schalterkarte b { font-size: 15px; }
+.ee-schalterkarte span span { font-size: 12.5px; color: var(--text-leise); }
+.ee-schalterkarte .sr-schalter { background: var(--linie-4, var(--linie-3)); }
+.ee-schalterkarte .sr-schalter[aria-checked='true'] { background: var(--akzent); }
+.ee-suche { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; background: var(--feld); color: var(--text-leise); }
+.ee-suche input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15.5px; outline: none; }
+.ee-tabelle { display: flex; flex-direction: column; --ee-spalten: 76px minmax(0, 1fr) 150px 40px; }
+.ee-tabelle.mit-kind { --ee-spalten: 76px minmax(0, 1fr) 84px 150px 40px; }
+.ee-spalten { display: grid; grid-template-columns: var(--ee-spalten); gap: 10px; padding: 0 4px 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--text-leise); text-transform: uppercase; }
+.ee-zeile { display: grid; grid-template-columns: var(--ee-spalten); gap: 10px; align-items: center; min-height: 54px; padding: 0 4px; border-top: 1px solid var(--linie); }
+.ee-zeile input { height: 44px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid var(--feld); background: var(--feld); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; }
+.ee-zeile input.ee-nr { padding: 0 10px; text-align: center; }
+.ee-kind { height: 44px; border-radius: 12px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text-leise); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ee-kind[aria-pressed='true'] { background: var(--text); color: var(--grund); border-color: var(--text); }
+.ee-status { font-size: 13.5px; font-weight: 600; color: var(--text-leise); }
+.ee-weg { width: 44px; height: 44px; margin: 0 -2px; border-radius: 12px; border: 0; background: transparent; color: var(--text-leise); font: inherit; font-size: 17px; cursor: pointer; }
+.ee-weg:disabled { opacity: 0.3; cursor: default; }
+.ee-neu { min-height: 58px; }
+.ee-nr-neu { text-align: center; color: var(--text-leise); font-weight: 700; }
+.ee-zeile.ee-neu input { background: transparent; border: 1px dashed var(--linie-stark); }
+.ee-zeile.ee-neu input::placeholder { color: var(--text-leise); opacity: 1; }
+.ee-leer, .ee-nachstart { margin: 0; padding: 14px 4px; border-top: 1px solid var(--linie); font-size: 14px; line-height: 1.5; color: var(--text-leise); }
+.ee-nachstart a { color: var(--text); font-weight: 700; display: inline-block; padding: 12px 0; margin: -12px 0; }
+.ee-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
+.ee-knopf { min-height: 52px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.ee-knopf:active { background: var(--feld-aktiv); }
+
+/* Zieleingabe */
+.ee-eingaben { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ee-eingabe { min-height: 62px; box-sizing: border-box; padding: 6px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--feld); color: var(--text); font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+button.ee-eingabe { cursor: pointer; }
+.ee-eingabe.an { border-color: var(--akzent); }
+.ee-eingabe b { font-size: 14.5px; }
+.ee-eingabe span { font-size: 12px; color: var(--text-leise); }
+.ee-zwischen { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ee-scan { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--feld); font-size: 15px; line-height: 1.4; color: var(--text-weich); }
+.ee-scan.gut { color: var(--erfolg); font-weight: 700; }
+.ee-scan.schlecht { color: var(--gold); }
+.ee-testcode { width: min(240px, 60vw, 34dvh); margin: 0 auto; border-radius: 12px; overflow: hidden; background: #FFFFFF; display: flex; }
+.ee-testcode svg { display: block; width: 100%; height: auto; }
+
+/* Optionen */
+.ee-optionen { display: flex; flex-direction: column; }
+.ee-option { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 4px 0; border-bottom: 1px solid var(--linie); }
+.ee-option > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ee-option > span span:first-child { font-size: 15px; font-weight: 700; }
+.ee-option > span span:last-child { font-size: 12.5px; line-height: 1.35; color: var(--text-leise); }
+.ee-optionen .sr-info { min-height: 52px; }
+.ee-toene { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ee-toene > span { margin-right: 4px; font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+.ee-toene button { height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.ee-toene button:active { background: var(--feld-aktiv); }
+
+/* Drucken & Teilen */
+.ee-druck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ee-druck a { border-radius: 16px; background: var(--feld); color: var(--text); text-decoration: none; overflow: hidden; display: flex; flex-direction: column; }
+.ee-bild { height: 176px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, var(--feld-aktiv), var(--feld) 70%); }
+.ee-druck-text { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 3px; }
+.ee-druck-text b { font-size: 16px; }
+.ee-druck-text span { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+.ee-mini-sn { position: relative; width: 150px; box-sizing: border-box; padding: 6px 8px 7px; border-radius: 8px; background: #F4F2ED; color: #141012; overflow: hidden; transform: rotate(-4deg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; gap: 3px; }
+.ee-mini-sn i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #0B0B0C; }
+.ee-mini-sn i:nth-child(1) { top: 4px; left: 4px; } .ee-mini-sn i:nth-child(2) { top: 4px; right: 4px; } .ee-mini-sn i:nth-child(3) { bottom: 4px; left: 4px; } .ee-mini-sn i:nth-child(4) { bottom: 4px; right: 4px; }
+.ee-mini-sn .band { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 0; padding: 2px 5px; border-radius: 4px; background: var(--ee-farbe); }
+.ee-mini-sn .band span { font-family: var(--schrift-titel); font-weight: 800; font-size: 7px; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ee-mini-sn .band span:last-child { flex: none; font-style: italic; font-weight: 900; font-size: 6px; }
+.ee-mini-sn .mitte { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; }
+.ee-mini-sn .mitte b { font-family: var(--schrift-titel); font-weight: 900; font-size: 44px; line-height: 0.95; }
+.ee-mini-sn .name { min-height: 6px; font-size: 5px; font-weight: 700; text-align: center; color: #3A3336; }
+.ee-mini-ur { width: 120px; height: 150px; box-sizing: border-box; padding: 10px; border-radius: 6px; background: #F4F2ED; color: #141012; transform: rotate(-3deg); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.ee-mini-ur > span:first-child { font-size: 7px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #C42D00; }
+.ee-mini-ur b { font-family: var(--schrift-titel); font-weight: 900; font-size: 24px; line-height: 1; text-transform: uppercase; }
+.ee-mini-ur > span:nth-of-type(2) { font-size: 6.5px; line-height: 1.3; }
+.ee-mini-ur i { margin-top: auto; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ee-farbe); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; }
+
+/* Daten und Zurücksetzen */
+.ee-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ee-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ee-gefahr { min-height: 64px; padding: 8px 18px; border-radius: 14px; border: 1px solid var(--rl-gefahr-rand, #5A2A30); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.ee-gefahr b { font-size: 15px; }
+.ee-gefahr span { font-size: 12.5px; color: var(--text-leise); }
+
+:root[data-thema='sonne'] .ee-abschnitt { border: 1px solid var(--linie); }
+
+/* iPad hoch und schmaler: Navigation als Leiste oben, die Seite scrollt als Ganzes */
+@media (max-width: 1000px) {
+  .ee { display: block; height: auto; }
+  .ee-nav { position: sticky; top: 0; z-index: 6; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--linie); background: var(--grund); flex-direction: row; align-items: center; gap: 8px; overflow: visible; }
+  .ee-nav-marke, .ee-nav h1, .ee-nav-app { display: none; }
+  .ee-nav-liste { flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .ee-nav-liste::-webkit-scrollbar { display: none; }
+  .ee-nav-liste button { flex: none; min-height: 44px; padding: 0 14px; background: var(--flaeche); white-space: nowrap; }
+  .ee-inhalt { overflow: visible; padding: 16px 16px 32px; }
+  .ee-abschnitt { scroll-margin-top: 72px; }
+  .ee-formate { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ee-druck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ee-inhalt { padding: 12px 12px 28px; gap: 12px; }
+  .ee-abschnitt { padding: 18px 16px; border-radius: 20px; }
+  .ee-kopf { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ee-kopf > span { text-align: left; }
+  .ee-event { grid-template-columns: minmax(0, 1fr); }
+  .ee-formate, .ee-wahl { grid-template-columns: minmax(0, 1fr); }
+  .ee-felder { grid-template-columns: minmax(0, 1fr); }
+  .ee-summe { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ee-karten { grid-template-columns: minmax(0, 1fr); }
+  .ee-tabelle { --ee-spalten: 62px minmax(0, 1fr) 40px; }
+  .ee-tabelle.mit-kind { --ee-spalten: 62px minmax(0, 1fr) 64px 40px; }
+  .ee-status, .ee-spalten span:nth-last-child(2) { display: none; }
+  .ee-zeile input { padding: 0 10px; }
+  .ee-eingaben { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ee-zwischen { flex-direction: column; align-items: stretch; }
+  .ee-drei, .ee-zwei { grid-template-columns: minmax(0, 1fr); }
+  .ee-knoepfe > * { flex: 1 1 100%; }
+}

@@ -305,6 +305,27 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     />
   );
 
+  /* Dieselben Angaben als schlichte Felder mit Einheit (Event-Einstellungen: ohne − und +) */
+  const eingaben = {
+    strecke: {
+      titel: tx.feld.strecke.titel, hinweis: tx.feld.strecke.hinweis as string | undefined,
+      text: inKm ? tx.feld.kilometer(stand.streckeM / 1000) : String(stand.streckeM), einheit: inKm ? tx.feld.einheit.km : tx.feld.einheit.m,
+      onEingabe: (text: string) => { const n = leseLaenge(text, inKm ? 'km' : 'm'); if (n !== null) setze({ streckeM: zwischen(n, g.strecke.min, g.strecke.max) }); }
+    },
+    runde: {
+      titel: tx.feld.runde.titel, hinweis: undefined as string | undefined, text: String(stand.rundeM), einheit: tx.feld.einheit.m,
+      onEingabe: (text: string) => { const n = leseLaenge(text, 'm'); if (n !== null) setze({ rundeM: zwischen(n, g.runde.min, g.runde.max) }); }
+    },
+    anzahl: {
+      titel: tx.feld.anzahl.titel, hinweis: (paceUp ? tx.feld.anzahl.hinweisPaceUp : undefined) as string | undefined, text: String(stand.anzahl), einheit: tx.feld.einheit.runden(stand.anzahl),
+      onEingabe: (text: string) => { const n = leseGanz(text); if (n !== null) setze({ anzahl: zwischen(n, anzahlMin, g.anzahl.max) }); }
+    },
+    minuten: {
+      titel: tx.feld.laufzeit.titel, hinweis: tx.feld.laufzeit.hinweis as string | undefined, text: String(stand.minuten), einheit: tx.feld.einheit.min,
+      onEingabe: (text: string) => { const n = leseGanz(text); if (n !== null) setze({ minuten: zwischen(n, g.minuten.min, g.minuten.max) }); }
+    }
+  };
+
   /* Kennzahl und Regel in einem Satz */
   const regel = paceUp
     ? { kennzahl: tx.regel.paceUp.kennzahl(stand.rundeM, stand.anzahl), name: tx.regel.paceUp.name, text: tx.regel.paceUp.text(stand.rundeM, stand.anzahl) }
@@ -331,6 +352,6 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   return {
     stand, aktuell, setze, speichere, paceUp, format, regel, schalter, gleichstand,
     setzeGleichstand: (g: Gleichstand) => void speichere(() => speicher.regelnAendern(id, { gleichstand: g })),
-    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten }
+    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten }, eingaben
   };
 }

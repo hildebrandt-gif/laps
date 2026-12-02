@@ -18,7 +18,7 @@ import type { SchrittProps } from './typen';
 import './teilnehmer.css';
 
 /** Ab so vielen Personen erscheint das Suchfeld (bei kurzen Listen nicht). */
-const SUCHE_AB = 15;
+export const SUCHE_AB = 15;
 const zweistellig = (nummer: string | number) => String(nummer).padStart(2, '0');
 
 interface Zug {
@@ -300,7 +300,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
 }
 
 /** Fenster „Namensliste einfügen“: eine Person pro Zeile, darunter steht sofort, wie viele Namen erkannt wurden. */
-function NamenslisteFenster({ onSchliessen, onHinzufuegen }: { onSchliessen: () => void; onHinzufuegen: (namen: string[]) => void }) {
+export function NamenslisteFenster({ onSchliessen, onHinzufuegen }: { onSchliessen: () => void; onHinzufuegen: (namen: string[]) => void }) {
   const tx = t.assistent.teilnehmer.mehrere;
   const [text, setText] = useState('');
   const namen = leseNamensliste(text);

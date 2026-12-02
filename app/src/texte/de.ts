@@ -12,6 +12,7 @@ import { assistentTestlauf } from './de/assistentTestlauf';
 import { druck } from './de/druck';
 import { ergebnis } from './de/ergebnis';
 import { ersterStart } from './de/ersterStart';
+import { eventEinstellungen } from './de/eventEinstellungen';
 import { eventFertig } from './de/eventFertig';
 import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
@@ -51,6 +52,7 @@ export const de = {
   ergebnis,
   druck,
   formatRegeln,
+  eventEinstellungen,
 
   events: {
     titel: 'Meine Events',

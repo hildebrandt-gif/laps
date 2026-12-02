@@ -1,0 +1,497 @@
+/*
+  Event-Einstellungen (design/screens/EventEinstellungen, design/AENDERUNGEN.md Nr. 12): eine einzige scrollbare
+  Seite je Event mit Abschnitts-Navigation links (schmal: oben als Leiste). Abschnitte der Beta: Event · Format &
+  Regeln · Teilnehmer · Zieleingabe · Optionen · Drucken & Teilen · Daten · Zurücksetzen. Jede Eingabe wird sofort
+  gespeichert. Später: Einladung, Logo & Farbe, Check-in, Vorlagen, QR-Karten, getrennte Namen.
+  Die App-Einstellungen (Standards für neue Events) stehen getrennt hinter dem Zahnrad in „Meine Events“.
+*/
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
+import { dateiName, speichereDatei } from '../../app/datei';
+import { useApp } from '../../app/kontext';
+import { kachelStand } from '../../app/rennanzeige';
+import { useScanner } from '../../app/scanner';
+import { useSicherungLaden } from '../../app/sicherungLaden';
+import { spieleTonGeprueft } from '../../app/ton';
+import type { Ton } from '../../app/ton';
+import { useEvent } from '../../app/useEvent';
+import { useRennenSicht } from '../../app/useRennen';
+import type { RennenSicht } from '../../app/useRennen';
+import { geheZu, wegZu } from '../../app/weg';
+import { anzeigeName, SpeicherProblem } from '../../daten';
+import type { EventDaten, Teilnahme } from '../../daten';
+import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
+import { QrCode } from '../../design/QrCode';
+import { csvText, leseScan, scanCodeFuer, TESTCODE } from '../../rennlogik';
+import type { FormatId } from '../../rennlogik';
+import { t } from '../../texte/de';
+import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
+import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
+import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
+import { EventRahmen } from '../rennen/EventRahmen';
+import '../assistent/strecke.css';
+import './event-einstellungen.css';
+
+const tx = t.eventEinstellungen;
+// Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
+const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch'];
+const ABSCHNITTE = ['event', 'format', 'teilnehmer', 'zieleingabe', 'optionen', 'druck', 'daten', 'reset'] as const;
+type AbschnittId = typeof ABSCHNITTE[number];
+const TOENE: Ton[] = ['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende'];
+
+export function EventEinstellungen({ id }: { id: string }) {
+  const { stand, neuLaden } = useEvent(id);
+  if (stand.art === 'laedt') return null;
+  if (stand.art === 'fehlt') {
+    return (
+      <main className="seite schmal">
+        <h1 className="t-titel">{t.event.nichtGefunden.titel}</h1>
+        <p className="t-text">{t.event.nichtGefunden.text}</p>
+        <div><KnopfLink href={wegZu.events}>{t.app.zurueck}</KnopfLink></div>
+      </main>
+    );
+  }
+  if (stand.art === 'nicht-lesbar') {
+    // Beschädigte Daten: nichts verändern, Rohdaten zum Sichern anbieten (docs/05, Entscheidung 11)
+    const roh = JSON.stringify(stand.roh, null, 1);
+    return (
+      <main className="seite schmal">
+        <h1 className="t-titel">{t.event.nichtLesbar.titel}</h1>
+        <p className="t-text">{t.event.nichtLesbar.text}</p>
+        <div className="zeile">
+          <Knopf onClick={() => void speichereDatei(dateiName('laps-rohdaten', 'event'), roh)}>{t.event.nichtLesbar.knopf}</Knopf>
+          <KnopfLink art="neben" href={wegZu.events}>{t.app.zurueck}</KnopfLink>
+        </div>
+      </main>
+    );
+  }
+  return <Seite daten={stand.daten} neuLaden={neuLaden} />;
+}
+
+/* ---------- Bausteine ---------- */
+
+function Abschnitt({ id, titel, neben, children }: { id: AbschnittId; titel: ReactNode; neben?: string; children: ReactNode }) {
+  return (
+    <section className="ee-abschnitt" id={'ee-' + id} aria-labelledby={'ee-titel-' + id}>
+      <div className="ee-kopf"><h2 id={'ee-titel-' + id}>{titel}</h2>{neben && <span>{neben}</span>}</div>
+      {children}
+    </section>
+  );
+}
+
+/** Feld, das beim Verlassen oder mit Enter speichert; Datum und Uhrzeit schon bei der Auswahl. */
+function Feld({ titel, wert, art = 'text', einheit, hinweis, gesperrt, zahl, onSpeichern }: {
+  titel: string; wert: string; art?: 'text' | 'date' | 'time'; einheit?: string; hinweis?: string; gesperrt?: boolean; zahl?: boolean; onSpeichern: (wert: string) => void;
+}) {
+  const [entwurf, setEntwurf] = useState<string | null>(null);
+  const fertig = () => { if (entwurf !== null && entwurf !== wert) onSpeichern(entwurf); setEntwurf(null); };
+  return (
+    <label className="ee-feld">
+      {titel}
+      <span>
+        <input
+          type={art} value={entwurf ?? wert} disabled={gesperrt} inputMode={zahl ? 'decimal' : undefined} autoComplete="off" autoCorrect="off" enterKeyHint="done" className={einheit ? 'mit-einheit' : undefined}
+          onChange={e => { const v = e.target.value; setEntwurf(v); if (art !== 'text' && v) onSpeichern(v); }}
+          onFocus={e => { if (zahl) e.currentTarget.select(); }}
+          onBlur={fertig}
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        />
+        {einheit && <span className="ee-einheit">{einheit}</span>}
+      </span>
+      {hinweis && <span className="ee-feld-hinweis">{hinweis}</span>}
+    </label>
+  );
+}
+
+function Schalterzeile({ name, text, an, gesperrt, onSchalte }: { name: string; text: string; an: boolean; gesperrt?: boolean; onSchalte: () => void }) {
+  return (
+    <div className="ee-option">
+      <span><span>{name}</span><span>{text}</span></span>
+      <button type="button" className="sr-schalter" role="switch" aria-checked={an} aria-label={name} disabled={gesperrt} onClick={onSchalte}><span /></button>
+    </div>
+  );
+}
+
+/** Stand einer Person in Worten – vor dem Start „bereit“, danach wie in Race Control. */
+function statusText(s: RennenSicht, p: { id: string; name: string; startnummer: string; kind: boolean }): string {
+  const st = tx.teilnehmer.status;
+  if (s.z.dns[p.id]) return st.nichtAngetreten;
+  if (s.st.phase === 'bereit') return st.bereit;
+  const k = t.rennen.control.kachel;
+  const stand = kachelStand(s, p);
+  const aw = s.W.zeilen.find(z => z.teilnehmer.id === p.id)?.status === 'ausser-wertung' ? ' · ' + st.ausserWertung : '';
+  if (stand.art === 'im-ziel') return st.imZiel + aw;
+  if (stand.art === 'raus') return (stand.text === k.fertig ? st.fertig : stand.text === k.setztAus ? st.setztAus : st.aufgegeben) + aw;
+  return st.unterwegs + aw;
+}
+
+/* ---------- Die Seite ---------- */
+
+function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise<void> }) {
+  const { speicher, thema, setThema } = useApp();
+  const melde = useMeldung();
+  const s = useRennenSicht(daten, neuLaden);
+  const { event, lauf } = daten;
+  const id = event.id;
+  const format = lauf.regeln.format;
+  const gestartet = daten.protokoll.length > 0;
+  const phase = s.st.phase;
+  const r = useRegelnBearbeiten(daten, neuLaden);
+  const [regelnOffen, setRegelnOffen] = useState(false);
+  const [scannerTest, setScannerTest] = useState(false);
+  const [frage, setFrage] = useState<'zurueck' | 'loeschen' | null>(null);
+  const sicherung = useSicherungLaden(() => void neuLaden());
+  const inhalt = useRef<HTMLElement>(null);
+
+  const speichere = async (tun: () => Promise<unknown>) => {
+    try { await tun(); } catch { melde(tx.nichtGespeichert, true); }
+    await neuLaden();
+  };
+  const zu = (abschnitt: AbschnittId) => document.getElementById('ee-' + abschnitt)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  async function sichere() {
+    await speichereDatei(dateiName('laps-sicherung', event.name), JSON.stringify(await speicher.sicherung(id), null, 1));
+    melde(t.event.sicherungGespeichert);
+  }
+  async function exportiere() {
+    await speichereDatei(dateiName(tx.daten.csvDatei, event.name, new Date(), 'csv'), csvText(s.rennen, t.formate[format].name), 'text/csv');
+    melde(tx.daten.csvGespeichert);
+  }
+  async function setzeZurueck() {
+    setFrage(null);
+    await speichere(() => speicher.eventZuruecksetzen(id));
+    melde(tx.reset.zurueckgesetzt(event.name));
+  }
+  async function loesche() {
+    setFrage(null);
+    await speicher.eventLoeschen(id);
+    melde(t.event.geloescht(event.name));
+    geheZu(wegZu.events);
+  }
+
+  const rechts = (
+    <>
+      {phase === 'laeuft' && <span className="el-marke akzent"><span />{tx.stand.laeuft}</span>}
+      {phase === 'pause' && <span className="el-marke">{tx.stand.pause}</span>}
+      {phase === 'beendet' && <span className="el-marke">{tx.stand.beendet}</span>}
+    </>
+  );
+  const formate = [...new Set([...BETA_FORMATE, format])];
+  const e = r.eingaben;
+  const felder = r.paceUp ? [e.runde, e.anzahl] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
+  const sonne = thema === 'sonne';
+  const scannerAn = r.schalter.find(x => x.name === 'scanner');
+  const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
+
+  return (
+    <EventRahmen id={id} name={event.name} reiter="einstellungen" rechts={rechts}>
+      <div className="ee">
+        <nav className="ee-nav" aria-label={tx.abschnitte}>
+          <span className="ee-nav-marke">{tx.marke}</span>
+          <h1>{tx.titel}</h1>
+          <div className="ee-nav-liste">
+            {ABSCHNITTE.map(a => <button key={a} type="button" onClick={() => zu(a)}>{tx.nav[a]}</button>)}
+          </div>
+          <a className="ee-nav-app" href={wegZu.einstellungen}>{tx.appEinstellungen.vor}<span>{tx.appEinstellungen.link}</span></a>
+        </nav>
+
+        <main className="ee-inhalt" ref={inhalt}>
+          <Abschnitt id="event" titel={tx.nav.event}>
+            <div className="ee-event">
+              <Feld titel={tx.event.name} wert={event.name} onSpeichern={v => { if (!v.trim()) { melde(tx.event.nameFehlt, true); return; } void speichere(() => speicher.eventAendern(id, { name: v.trim() })); }} />
+              <Feld titel={tx.event.datum} wert={event.datum} art="date" onSpeichern={datum => void speichere(() => speicher.eventAendern(id, { datum }))} />
+              <Feld titel={tx.event.ort} wert={event.ort} onSpeichern={v => void speichere(() => speicher.eventAendern(id, { ort: v.trim() }))} />
+              <Feld titel={tx.event.start} wert={event.startzeit ?? ''} art="time" onSpeichern={startzeit => void speichere(() => speicher.eventAendern(id, { startzeit }))} />
+            </div>
+          </Abschnitt>
+
+          <Abschnitt id="format" titel={tx.nav.format} neben={gestartet ? tx.format.gesperrt : tx.format.hinweis}>
+            <div className="ee-formate" role="radiogroup" aria-label={tx.format.gruppe}>
+              {formate.map(f => (
+                <button key={f} type="button" role="radio" aria-checked={f === format} disabled={gestartet && f !== format} style={{ '--ee-farbe': `var(--format-${f})` } as CSSProperties}
+                  onClick={() => { if (f !== format) void speichere(() => speicher.formatWechseln(id, f)); }}>
+                  <span aria-hidden="true" /><b>{t.formate[f].name}</b>
+                </button>
+              ))}
+            </div>
+            <div className="ee-claim"><span>{t.formate[format].regel}</span><RegelnKnopf format={format} onClick={() => setRegelnOffen(true)} /></div>
+            {!r.paceUp && (
+              <div className="ee-regelzeile">
+                <span className="ee-regel-titel">{t.assistent.strecke.wertung.frage}</span>
+                <div className="ee-wahl" role="radiogroup" aria-label={t.assistent.strecke.wertung.frage}>
+                  {(['strecke', 'runden', 'zeit'] as const).map(a => (
+                    <button key={a} type="button" role="radio" aria-checked={a === r.stand.art} disabled={gestartet && a !== r.stand.art} onClick={() => { if (a !== r.aktuell.current.art) r.setze({ art: a }); }}>{t.assistent.strecke.wertung.art[a]}</button>
+                  ))}
+                </div>
+                <span className="ee-klein">{t.assistent.strecke.wertung.erklaerung[r.stand.art]}</span>
+              </div>
+            )}
+            <div className="ee-felder">
+              {felder.map(f => <Feld key={f.titel} titel={f.titel} wert={f.text} einheit={f.einheit} hinweis={f.hinweis} gesperrt={gestartet} zahl onSpeichern={f.onEingabe} />)}
+            </div>
+            {r.paceUp && <span className="ee-klein">{t.assistent.strecke.wertung.paceUpHinweis}</span>}
+            <div className="ee-summe" aria-label={tx.format.soLaeuft}>
+              <span><span>{r.regel.name}</span><b>{r.regel.kennzahl}</b></span>
+              <span>{r.regel.text}</span>
+            </div>
+          </Abschnitt>
+
+          <TeilnehmerAbschnitt daten={daten} s={s} gestartet={gestartet} speichere={speichere} />
+
+          <Abschnitt id="zieleingabe" titel={tx.nav.zieleingabe} neben={tx.zieleingabe.hinweis}>
+            <div className="ee-eingaben" role="group" aria-label={tx.zieleingabe.gruppe}>
+              {([tx.zieleingabe.antippen, tx.zieleingabe.nummer, tx.zieleingabe.kamera] as const).map(z => (
+                <div key={z.name} className="ee-eingabe an"><b>✓ {z.name}</b><span>{z.text}</span></div>
+              ))}
+              {scannerAn && (
+                <button type="button" className={'ee-eingabe' + (scannerAn.an ? ' an' : '')} aria-pressed={scannerAn.an} aria-label={tx.zieleingabe.scanner.name} onClick={scannerAn.schalte}>
+                  <b>{scannerAn.an ? '✓ ' : ''}{tx.zieleingabe.scanner.name}</b><span>{scannerAn.an ? tx.zieleingabe.scanner.an : tx.zieleingabe.scanner.aus}</span>
+                </button>
+              )}
+            </div>
+            <div className="ee-zwischen"><span className="ee-klein">{tx.zieleingabe.text}</span><button type="button" className="ee-knopf" onClick={() => setScannerTest(true)}>{tx.zieleingabe.testen}</button></div>
+          </Abschnitt>
+
+          <Abschnitt id="optionen" titel={tx.nav.optionen} neben={tx.optionen.hinweis}>
+            <div className="ee-optionen">
+              {r.schalter.filter(x => x.name !== 'scanner').map(x => (
+                <Schalterzeile key={x.name} name={t.assistent.strecke.optionen.schalter[x.name].name} text={t.assistent.strecke.optionen.schalter[x.name].text} an={x.an} onSchalte={x.schalte} />
+              ))}
+              <Schalterzeile name={tx.optionen.sonne.name} text={tx.optionen.sonne.text} an={sonne} onSchalte={() => setThema(sonne ? 'dunkel' : 'sonne')} />
+              <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />
+            </div>
+            <ToeneTesten />
+          </Abschnitt>
+
+          <Abschnitt id="druck" titel={tx.nav.druck} neben={tx.druck.hinweis}>
+            <div className="ee-druck" style={{ '--ee-farbe': `var(--format-${format})` } as CSSProperties}>
+              <a href={wegZu.eventStartnummern(id)}>
+                <span className="ee-bild"><MiniStartnummer event={event.name} erste={[...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge)[0]} /></span>
+                <span className="ee-druck-text"><b>{tx.druck.startnummern.titel}</b><span>{tx.druck.startnummern.text}</span></span>
+              </a>
+              <a href={wegZu.eventUrkunden(id)}>
+                <span className="ee-bild"><span className="ee-mini-ur" aria-hidden="true"><span>{tx.druck.urkunden.marke}</span><b>{tx.druck.urkunden.beispiel}</b><span>{tx.druck.urkunden.platz(event.name)}</span><i>★</i></span></span>
+                <span className="ee-druck-text"><b>{tx.druck.urkunden.titel}</b><span>{tx.druck.urkunden.text}</span></span>
+              </a>
+            </div>
+          </Abschnitt>
+
+          <Abschnitt id="daten" titel={tx.nav.daten} neben={tx.daten.hinweis}>
+            <div className="ee-drei">
+              <button type="button" className="ee-knopf" onClick={() => void exportiere()}>{tx.daten.csv}</button>
+              <button type="button" className="ee-knopf" onClick={() => void sichere()}>{tx.daten.sichern}</button>
+              <button type="button" className="ee-knopf" onClick={sicherung.oeffnen}>{tx.daten.laden}</button>
+            </div>
+            <span className="ee-klein">{tx.daten.text}</span>
+          </Abschnitt>
+
+          <Abschnitt id="reset" titel={tx.nav.reset} neben={tx.reset.hinweis}>
+            <div className="ee-zwei">
+              <button type="button" className="ee-gefahr" onClick={() => (gestartet ? setFrage('zurueck') : melde(tx.reset.nichtLeer))}><b>{tx.reset.zuruecksetzen.titel}</b><span>{tx.reset.zuruecksetzen.text}</span></button>
+              <button type="button" className="ee-gefahr" onClick={() => setFrage('loeschen')}><b>{tx.reset.loeschen.titel}</b><span>{tx.reset.loeschen.text}</span></button>
+            </div>
+          </Abschnitt>
+        </main>
+      </div>
+
+      {sicherung.teile}
+      {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
+      {scannerTest && <ScannerTest daten={daten} onSchliessen={() => setScannerTest(false)} />}
+      {frage && (
+        <Dialog titel={frageText.titel} onSchliessen={() => setFrage(null)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setFrage(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf art="neben" onClick={() => void sichere()}>{tx.reset.sichern}</Knopf>
+            <Knopf art="gefahr" onClick={() => void (frage === 'zurueck' ? setzeZurueck() : loesche())}>{frageText.ja}</Knopf>
+          </>
+        }>
+          <p>{frageText.text(event.name)}</p>
+          {frage === 'zurueck' && <p>{tx.reset.frageZurueck.bleibt}</p>}
+          {(phase === 'laeuft' || phase === 'pause') && <p><b>{frageText.laeuft}</b></p>}
+          <p>{frageText.endgueltig}</p>
+        </Dialog>
+      )}
+    </EventRahmen>
+  );
+}
+
+/* ---------- Teilnehmer ---------- */
+
+function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventDaten; s: RennenSicht; gestartet: boolean; speichere: (tun: () => Promise<unknown>) => Promise<void> }) {
+  const { speicher } = useApp();
+  const melde = useMeldung();
+  const tt = tx.teilnehmer;
+  const { event, teilnahmen } = daten;
+  const gruppen = !!event.wertungsgruppen;
+  const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && gestartet;
+  const [suche, setSuche] = useState('');
+  const [name, setName] = useState('');
+  const [fenster, setFenster] = useState(false);
+  const [nummerFrage, setNummerFrage] = useState<{ p: Teilnahme; neu: string } | null>(null);
+  const feld = useRef<HTMLInputElement>(null);
+
+  const liste = [...teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  const mitSuche = liste.length >= SUCHE_AB;
+  const q = mitSuche ? suche.trim().toLowerCase() : '';
+  const sichtbar = q ? liste.filter(p => anzeigeName(p).toLowerCase().includes(q) || p.startnummer.padStart(3, '0').includes(q)) : liste;
+  const naechste = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
+  const sicht = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
+
+  const aendereNummer = async (p: Teilnahme, neu: string) => {
+    try { await speicher.teilnehmerAendern(p.id, { startnummer: neu }); }
+    catch (e) { melde(e instanceof SpeicherProblem && e.grund === 'nummer-vergeben' ? tt.nummer.vergeben : tt.nummer.ungueltig, true); }
+    await speichere(async () => undefined);
+  };
+  const nummerEingabe = (p: Teilnahme, text: string) => {
+    const neu = text.trim().replace(/^0+(?=\d)/, '');
+    if (!neu || neu === p.startnummer) return;
+    if (gestartet) setNummerFrage({ p, neu }); else void aendereNummer(p, neu);
+  };
+  const nameEingabe = (p: Teilnahme, text: string) => {
+    const neu = text.trim();
+    if (!neu) { melde(tt.nameLeer, true); return; }
+    if (neu !== anzeigeName(p)) void speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }));
+  };
+  const hinzufuegen = (e: FormEvent) => {
+    e.preventDefault();
+    const neu = name.trim();
+    if (!neu) return;
+    setName(''); setSuche('');
+    feld.current?.focus();
+    void speichere(() => speicher.teilnehmerHinzufuegen(event.id, { vorname: neu, kind: false }));
+  };
+
+  return (
+    <Abschnitt id="teilnehmer" titel={<>{tt.titel} <span>{liste.length}</span></>} neben={tt.hinweis}>
+      <div className="ee-karten">
+        <div className="ee-schalterkarte">
+          <span><b>{tt.gruppen.titel}</b><span>{gruppenGesperrt ? tt.gruppen.gesperrt : gruppen ? tt.gruppen.an : tt.gruppen.aus}</span></span>
+          <button type="button" className="sr-schalter" role="switch" aria-checked={gruppen} aria-label={tt.gruppen.titel} disabled={gruppenGesperrt}
+            onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
+        </div>
+        {mitSuche && (
+          <label className="ee-suche">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <input aria-label={tt.suchen} placeholder={tt.suchen} value={suche} onChange={e => setSuche(e.target.value)} autoComplete="off" />
+          </label>
+        )}
+      </div>
+
+      <div className={'ee-tabelle' + (gruppen ? ' mit-kind' : '')}>
+        <div className="ee-spalten" aria-hidden="true"><span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span>{gruppen && <span>{tt.spalten.kind}</span>}<span>{tt.spalten.status}</span><span /></div>
+        <div role="list" aria-label={tt.liste}>
+          {sichtbar.map(p => {
+            const wer = anzeigeName(p);
+            const person = sicht.get(p.id);
+            return (
+              <div key={p.id} role="listitem" className="ee-zeile">
+                <Zelle klasse="ee-nr" wert={p.startnummer.padStart(3, '0')} label={tt.nummerVon(wer)} zahl onFertig={v => nummerEingabe(p, v)} />
+                <Zelle klasse="ee-name" wert={wer} label={tt.nameVon(wer)} onFertig={v => nameEingabe(p, v)} />
+                {gruppen && <button type="button" className="ee-kind" aria-pressed={p.kind} aria-label={tt.kindFuer(wer)} onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tt.kind}</button>}
+                <span className="ee-status">{person ? statusText(s, person) : ''}</span>
+                <button type="button" className="ee-weg" aria-label={tt.entfernen(wer)} disabled={gestartet}
+                  onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tt.entfernt(wer)); })}>✕</button>
+              </div>
+            );
+          })}
+        </div>
+        {liste.length === 0 && <p className="ee-leer">{tt.leer}</p>}
+        {q && sichtbar.length === 0 && <p className="ee-leer">{tt.nichtsGefunden}</p>}
+        {gestartet ? (
+          <p className="ee-nachstart">{tt.nachStart.vor}<a href={wegZu.event(event.id)}>{tt.nachStart.link}</a>{tt.nachStart.nach}</p>
+        ) : (
+          <form className="ee-zeile ee-neu" onSubmit={hinzufuegen}>
+            <span className="ee-nr-neu">{String(naechste).padStart(3, '0')}</span>
+            <input ref={feld} value={name} onChange={e => setName(e.target.value)} aria-label={tt.neu} placeholder={tt.neuPlatzhalter}
+              autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={80} />
+          </form>
+        )}
+      </div>
+
+      <div className="ee-knoepfe">
+        {!gestartet && <button type="button" className="ee-knopf" aria-haspopup="dialog" onClick={() => setFenster(true)}>{tt.mehrere}</button>}
+        <a className="ee-knopf" href={wegZu.eventStartnummern(event.id)}>{tt.drucken}</a>
+      </div>
+
+      {fenster && <NamenslisteFenster onSchliessen={() => setFenster(false)} onHinzufuegen={namen => { setFenster(false); void speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n })))).then(() => melde(tt.hinzugefuegt(namen.length))); }} />}
+      {nummerFrage && (
+        <Dialog titel={tt.nummer.frage.titel} onSchliessen={() => setNummerFrage(null)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setNummerFrage(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf onClick={() => { const f = nummerFrage; setNummerFrage(null); void aendereNummer(f.p, f.neu); }}>{tt.nummer.frage.ja}</Knopf>
+          </>
+        }>{tt.nummer.frage.text(anzeigeName(nummerFrage.p), nummerFrage.p.startnummer, nummerFrage.neu)}</Dialog>
+      )}
+    </Abschnitt>
+  );
+}
+
+/** Feld in der Tabelle: zeigt den gespeicherten Wert, speichert beim Verlassen oder mit Enter, Escape verwirft. */
+function Zelle({ klasse, wert, label, zahl, onFertig }: { klasse: string; wert: string; label: string; zahl?: boolean; onFertig: (wert: string) => void }) {
+  const [entwurf, setEntwurf] = useState<string | null>(null);
+  return (
+    <input
+      className={klasse} value={entwurf ?? wert} aria-label={label} inputMode={zahl ? 'numeric' : undefined} maxLength={zahl ? 4 : 80}
+      autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
+      onChange={e => setEntwurf(zahl ? e.target.value.replace(/\D/g, '') : e.target.value)}
+      onFocus={e => e.currentTarget.select()}
+      onBlur={() => { if (entwurf !== null && entwurf !== wert) onFertig(entwurf); setEntwurf(null); }}
+      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { setEntwurf(null); e.stopPropagation(); } }}
+    />
+  );
+}
+
+/* ---------- Kleinere Teile ---------- */
+
+/** „Töne testen“ mit allen Tönen der App. Ein Ton zählt nur, wenn er wirklich gestartet ist. */
+function ToeneTesten() {
+  const melde = useMeldung();
+  const o = tx.optionen.toene;
+  return (
+    <div className="ee-toene">
+      <span>{o.titel}</span>
+      {TOENE.map(ton => (
+        <button key={ton} type="button" aria-label={o.abspielen(o.namen[ton])} onClick={() => void spieleTonGeprueft(ton).then(geht => { if (!geht) melde(o.keinTon, true); })}>
+          <span aria-hidden="true">▶</span> {o.namen[ton]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Kleine Startnummer als Vorschau für die Kachel „Startnummern“. */
+function MiniStartnummer({ event, erste }: { event: string; erste?: Teilnahme }) {
+  const nummer = (erste?.startnummer ?? '1').padStart(3, '0');
+  const code = scanCodeFuer(erste?.startnummer ?? '1');
+  return (
+    <span className="ee-mini-sn" role="img" aria-label={tx.druck.startnummern.bild}>
+      <i /><i /><i /><i />
+      <span className="band"><span>{event}</span><span>{t.app.name}</span></span>
+      <span className="mitte"><b>{nummer}</b>{code && <QrCode inhalt={code} groesse={30} ruhezone={1} />}</span>
+      <span className="name">{erste ? anzeigeName(erste) : ''}</span>
+    </span>
+  );
+}
+
+/** Bluetooth-Scanner testen: zeigt, was zuletzt gescannt wurde, und den Test-QR-Code zum Abscannen vom Bildschirm. */
+function ScannerTest({ daten, onSchliessen }: { daten: EventDaten; onSchliessen: () => void }) {
+  const z = tx.zieleingabe.test;
+  const ts = t.assistent.testlauf.scanner;
+  const [meldung, setMeldung] = useState<{ gut: boolean; text: string } | null>(null);
+  useScanner(true, roh => {
+    const code = leseScan(roh);
+    if (code?.art === 'startnummer') {
+      const wer = daten.teilnahmen.find(x => parseInt(x.startnummer, 10) === code.nummer);
+      setMeldung({ gut: true, text: ts.erkannt(roh.toUpperCase().replace(/[^A-Z0-9]/g, ''), code.nummer, wer ? anzeigeName(wer) : undefined) });
+    } else if (code?.art === 'test') setMeldung({ gut: true, text: ts.testErkannt });
+    else if (roh.trim().length >= 3) setMeldung({ gut: false, text: ts.unbekannt(roh.trim().slice(0, 24)) });
+  });
+  useEffect(() => { (document.activeElement as HTMLElement | null)?.blur(); }, []);
+  return (
+    <Dialog titel={z.titel} onSchliessen={onSchliessen} knoepfe={<Knopf art="neben" onClick={onSchliessen}>{z.schliessen}</Knopf>}>
+      <p className="test-code-text">{z.text}</p>
+      <p className={'ee-scan' + (meldung ? (meldung.gut ? ' gut' : ' schlecht') : '')} role="status">{meldung?.text ?? z.wartet}</p>
+      <div className="ee-testcode"><QrCode inhalt={TESTCODE} groesse="100%" ruhezone={4} titel={ts.testBild} /></div>
+    </Dialog>
+  );
+}
