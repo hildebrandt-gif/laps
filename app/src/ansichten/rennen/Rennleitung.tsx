@@ -68,6 +68,8 @@ export interface Leitstand {
   oeffneKamera: () => void;
   /** Korrekturmodus einschalten: Zeiten ändern, umbuchen, löschen – das Rennen läuft dabei weiter. */
   oeffneKorrektur: () => void;
+  /** Seite, an der Nummerneingabe und Kamera im Querformat andocken; die Wahl merkt sich das Gerät. */
+  wechsleSeite: () => void;
 }
 
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
@@ -82,6 +84,18 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
   const nummer = eingabe !== null;
   const [korrekturAn, setKorrektur] = useState(false);
+  // Je nach iPad und Haltung sitzt die Kamera links oder rechts: Die Seite der Zieleingabe ist umschaltbar (Standard rechts).
+  const [seite, setSeite] = useState<'rechts' | 'links'>('rechts');
+  useEffect(() => { void speicher.einstellung<'rechts' | 'links'>('eingabeSeite', 'rechts').then(setSeite).catch(() => undefined); }, [speicher]);
+  useEffect(() => {
+    if (seite === 'links') document.documentElement.dataset.eingabe = 'links'; else delete document.documentElement.dataset.eingabe;
+    return () => { delete document.documentElement.dataset.eingabe; };
+  }, [seite]);
+  const wechsleSeite = useCallback(() => {
+    const neu = seite === 'rechts' ? 'links' : 'rechts';
+    setSeite(neu);
+    void speicher.einstellungSetzen('eingabeSeite', neu).catch(() => undefined);
+  }, [seite, speicher]);
   const stand = reiter === 'leaderboard';
   const korrektur = korrekturAn && st.phase !== 'bereit' && !stand;
   // Nach einem Absturz oder Neuladen mitten im Rennen: deutlicher Hinweis, dass nichts verloren ist
@@ -174,7 +188,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     else { ton('hinweis'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true) };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite };
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
   const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;

@@ -131,7 +131,10 @@
 /* ---------- Race Control ---------- */
 .rc { flex: 1; min-height: 0; padding: 16px 24px 14px; display: flex; flex-direction: column; gap: 12px; }
 .rc-oben { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
-.rc-uhr { padding: 16px 24px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--akzent-rand); min-width: 0; }
+.rc-uhr { position: relative; padding: 16px 24px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--akzent-rand); min-width: 0; }
+/* Seitenwechsel der angedockten Zieleingabe: kleines graues Symbol, Tippfläche 44 × 44 px; nur im Querformat */
+.rc-seite { display: none; position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-matt); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+.rc-seite:active { color: var(--text); }
 .rc-uhr-zeile { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .rc-zeit { font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; font-family: var(--schrift-titel); }
 .rc-stand { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 6px; font-size: 17px; color: var(--text-leise); text-align: right; }
@@ -179,7 +182,10 @@
 .rc-kachel.offen .stand { color: var(--gold); }
 .rc-unten { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: flex-end; gap: 12px; padding: 10px 0 calc(2px + env(safe-area-inset-bottom)); background: var(--grund); }
 .rc-zuletzt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.rc-zuletzt > div { display: flex; gap: 8px; overflow: hidden; min-height: 50px; }
+/* seitlich wischbar bis zu den letzten 20 Zieleinläufen; der angeschnittene Eintrag am Rand zeigt, dass es weitergeht */
+.rc-zuletzt > div { position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; min-height: 50px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.rc-zuletzt > div::-webkit-scrollbar { display: none; }
+.rc-plus { flex: none; width: 50px; padding: 0; font-size: 24px; font-weight: 600; }
 .rc-zuletzt button { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 12px 0 16px; border-radius: 12px; background: var(--feld); border: 1px solid var(--linie); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
 .rc-zuletzt button.neu { border-color: var(--erfolg); }
 .rc-zuletzt button span { color: var(--text-leise); font-weight: 600; }
@@ -274,6 +280,13 @@
   .el:has(.nf) .rc-unten { flex-wrap: wrap; }
   .el:has(.nf) .rc-zuletzt { flex: 1 1 100%; }
   .el:has(.nf) .nf { box-shadow: none; }
+  .rc-seite { display: block; }
+  .rc-uhr .rl-zeile { padding-right: 34px; }
+  /* Zieleingabe links, Kacheln rechts (merkt sich das Gerät) */
+  :root[data-eingabe='links'] .el:has(.nf) .rc { padding-right: 24px; padding-left: calc(430px + 32px); }
+  :root[data-eingabe='links'] .el:has(.nf) .rl-weiter { margin-right: 24px; margin-left: calc(430px + 32px); }
+  :root[data-eingabe='links'] .nf { right: auto; left: 16px; }
+  :root[data-eingabe='links'] .hk.links { left: auto; right: 24px; }
 }
 
 /* ---------- Hinweiskarte: offene Erfassung ---------- */
@@ -490,8 +503,8 @@
   .rc-kachel .nr { font-size: 38px; } .rc-kachel .name { font-size: 17px; } .rc-kachel .stand { font-size: 12.5px; }
   .rc-unten { flex-wrap: wrap; gap: 8px; }
   .rc-zuletzt { flex: 1 1 100%; }
-  .rc-zuletzt > div { overflow-x: auto; }
   .rc-unten .rl-knopf, .rc-beenden { flex: 1; padding: 0 10px; font-size: 15px; }
+  .rc-unten .rc-plus { flex: none; padding: 0; font-size: 24px; }
   .nf { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: calc(100dvh - 60px); border-radius: 26px 26px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
   .nf-fuss { display: none; }
   .nf-tasten { grid-auto-rows: minmax(54px, 1fr); }

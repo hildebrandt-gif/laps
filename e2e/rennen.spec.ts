@@ -165,7 +165,7 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     await kachel(page, 'Anna').click();
-    await page.getByRole('button', { name: '+ Nachmeldung' }).click();
+    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
     const fenster = page.getByRole('dialog');
     await expect(fenster).toContainText('Die Zeit zählt ab dem gemeinsamen Start.');
     await expect(fenster.getByLabel(/Vorname|Nachname|Geschlecht/)).toHaveCount(0);
@@ -271,7 +271,7 @@ test.describe('Race Control · Pace Up', () => {
   test('Nachmelden nach dem Start der ersten Runde: Hinweis „außer Wertung“', async ({ page }) => {
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
-    await page.getByRole('button', { name: '+ Nachmeldung' }).click();
+    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
     await expect(page.getByRole('dialog')).toContainText('Läuft ab Runde 2 mit · außer Wertung'); // auch während der laufenden Runde möglich
     await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Dana');
     await page.getByRole('dialog').getByRole('button', { name: 'Dana hinzufügen' }).click();
@@ -283,7 +283,7 @@ test.describe('Race Control · Pace Up', () => {
 test.describe('Korrekturmodus', () => {
   const zeile = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
   const korrekturAn = async (page: Page) => {
-    await page.getByRole('button', { name: 'Korrekturmodus: aus' }).click();
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
     await expect(page.getByText('Antippen öffnet jetzt die Korrektur.')).toBeVisible();
   };
 
@@ -659,5 +659,113 @@ test.describe('Bluetooth-Scanner im Rennen', () => {
     await expect(page.getByText('Scanner aktiv')).toBeVisible();
     await scanne(page, 'LAPS002');
     await expect(kachel(page, 'Ben')).toContainText('✓');
+  });
+});
+
+test.describe('Race Control · Leiste der letzten Zieleinläufe und Seitenwechsel', () => {
+  const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil', 'Finn', 'Greta', 'Hanna', 'Ida', 'Jon', 'Kira', 'Lars', 'Mia', 'Nils'];
+  const leiste = (page: Page) => page.getByRole('group', { name: 'Zuletzt im Ziel' });
+  const eintraege = (page: Page) => leiste(page).getByRole('button').evaluateAll(knoepfe => knoepfe.map(k => k.querySelector('b')!.textContent));
+  /** Wo ein Eintrag in der Leiste zu sehen ist (px vom linken Rand der Leiste) */
+  const lage = (page: Page, name: string) => leiste(page).evaluate((el, wer) => {
+    const k = [...el.children].find(x => x.querySelector('b')!.textContent === wer) as HTMLElement;
+    return Math.round(k.getBoundingClientRect().left - el.getBoundingClientRect().left);
+  }, name);
+  /** Wischen: Die Leiste wird wie mit dem Finger verschoben. */
+  const wische = (page: Page, px: number) => leiste(page).evaluate((el, weit) => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    el.scrollLeft += weit;
+  }, px);
+
+  test('die Knöpfe: „+“ zum Nachmelden, „Korrekturmodus“, „Rennen beenden“; Nachmelden geht im laufenden Rennen', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
+    await starten(page);
+    await expect(page.getByRole('button', { name: 'Korrekturmodus', exact: true })).toBeVisible();
+    await expect(page.getByText('Korrekturmodus: aus')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Rennen beenden' })).toBeVisible();
+    const plus = page.getByRole('button', { name: 'Teilnehmer nachmelden' });
+    await expect(plus).toHaveText('+');
+    const mass = (await plus.boundingBox())!;
+    expect(Math.round(mass.width)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(mass.height)).toBeGreaterThanOrEqual(44);
+    await plus.click();
+    await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Cleo');
+    await page.getByRole('dialog').getByRole('button', { name: 'Cleo hinzufügen' }).click();
+    await expect(kachel(page, 'Cleo')).toBeVisible();
+    await pruefeAnsicht(page);
+  });
+
+  test('bis zu 20 Einträge, neueste zuerst; am Anfang rücken neue vorne nach; nach dem Wischen bleibt die Leiste genau stehen', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: [...namen, ...Array.from({ length: 12 }, (_, i) => `Person${i + 1}`)] });
+    await starten(page);
+    for (const name of namen.slice(0, 8)) { await page.clock.fastForward(20_000); await kachel(page, name + ' ').click(); await expect(leiste(page).getByRole('button').first()).toContainText(name); }
+    // neueste zuerst; am Anfang der Leiste rückt jeder neue Zieleinlauf vorne nach
+    expect(await eintraege(page)).toEqual(['Hanna', 'Greta', 'Finn', 'Emil', 'Dana', 'Cleo', 'Ben', 'Anna']);
+    expect(await leiste(page).evaluate(el => el.scrollLeft)).toBe(0);
+    // es gibt mehr, als auf einmal zu sehen ist: Die Leiste lässt sich wischen
+    expect(await leiste(page).evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+
+    // gewischt: Die sichtbaren Einträge verrutschen nicht, wenn neue Zieleinläufe kommen
+    await wische(page, 260);
+    const vorher = await lage(page, 'Dana');
+    for (const name of ['Ida', 'Jon', 'Kira']) { await page.clock.fastForward(2_000); await kachel(page, name + ' ').click(); await expect(leiste(page).getByRole('button').first()).toContainText(name); }
+    expect(await eintraege(page)).toEqual(['Kira', 'Jon', 'Ida', 'Hanna', 'Greta', 'Finn', 'Emil', 'Dana', 'Cleo', 'Ben', 'Anna']);
+    expect(Math.abs((await lage(page, 'Dana')) - vorher)).toBeLessThanOrEqual(2);
+    expect(await leiste(page).evaluate(el => el.scrollLeft)).toBeGreaterThan(260);
+
+    // etwa 10 Sekunden nichts berührt: zurück an den Anfang – auch wenn währenddessen jemand ins Ziel kommt
+    await page.clock.fastForward(11_000);
+    await kachel(page, 'Mia ').click();
+    await expect.poll(() => leiste(page).evaluate(el => el.scrollLeft)).toBe(0);
+    await expect(leiste(page).getByRole('button').first()).toContainText('Mia');
+    // am Anfang rücken neue wieder vorne nach
+    await kachel(page, 'Lars ').click();
+    await expect(leiste(page).getByRole('button').first()).toContainText('Lars');
+    expect(await leiste(page).evaluate(el => el.scrollLeft)).toBe(0);
+
+    // jeder Eintrag lässt sich zurücknehmen, auch ein älterer; danach steht die Leiste wieder am Anfang
+    await wische(page, 300);
+    await leiste(page).getByRole('button', { name: 'Emil zurücknehmen' }).click();
+    await expect(kachel(page, 'Emil ')).not.toContainText('✓');
+    expect(await eintraege(page)).not.toContain('Emil');
+    await expect.poll(() => leiste(page).evaluate(el => el.scrollLeft)).toBe(0);
+
+    // die Leiste reicht höchstens 20 Zieleinläufe zurück
+    for (const name of ['Nils', 'Emil', ...Array.from({ length: 12 }, (_, i) => `Person${i + 1}`).slice(0, 10)]) { await page.clock.fastForward(5_000); await kachel(page, name + ' ').click(); }
+    await expect(leiste(page).getByRole('button').first()).toContainText('Person10');
+    await expect(leiste(page).getByRole('button')).toHaveCount(20);
+    await pruefeAnsicht(page);
+  });
+
+  test('Seitenwechsel: Das Symbol im Kasten mit der Zeit stellt die Zieleingabe nach links; das Gerät merkt sich die Wahl', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    const symbol = page.getByRole('button', { name: 'Zieleingabe auf die andere Seite stellen' });
+    const breite = page.viewportSize()!.width;
+    if (breite <= 1000) { await expect(symbol).toBeHidden(); return; } // nur im Querformat (angedocktes Fenster)
+    const mass = (await symbol.boundingBox())!;
+    expect([Math.round(mass.width), Math.round(mass.height)]).toEqual([44, 44]);
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    const liste = page.getByRole('list', { name: 'Läufer' });
+
+    // Standard: rechts
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    expect((await fenster.boundingBox())!.x).toBeGreaterThan(breite / 2);
+    expect((await liste.boundingBox())!.x + (await liste.boundingBox())!.width).toBeLessThanOrEqual((await fenster.boundingBox())!.x);
+
+    await symbol.click();
+    expect((await fenster.boundingBox())!.x).toBeLessThan(40);
+    expect((await liste.boundingBox())!.x).toBeGreaterThanOrEqual((await fenster.boundingBox())!.x + (await fenster.boundingBox())!.width);
+    await kachel(page, 'Anna').click(); // die Kacheln bleiben bedienbar
+    await expect(kachel(page, 'Anna')).toContainText('✓');
+    await pruefeAnsicht(page);
+
+    // gemerkt auf dem Gerät: nach dem Neuladen wieder links
+    await neuLaden(page);
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    expect((await page.getByRole('dialog', { name: 'Zieleingabe' }).boundingBox())!.x).toBeLessThan(40);
+    await symbol.click();
+    expect((await page.getByRole('dialog', { name: 'Zieleingabe' }).boundingBox())!.x).toBeGreaterThan(breite / 2);
   });
 });

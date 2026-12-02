@@ -6,8 +6,9 @@
   Gezeichnet ist der Screen für Last One Standing; für Klassisches Rennen und Pace Up gilt derselbe Aufbau mit
   den Angaben des jeweiligen Formats (kein Zielschluss).
 */
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { kachelStand, kopfZeile, zuletztImZiel } from '../../app/rennanzeige';
+import type { ZuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
 import { useMeldung } from '../../design/bausteine';
 import { fmtZeit, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
@@ -18,6 +19,70 @@ import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.control;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel';
+/** So weit reicht die Leiste „Zuletzt im Ziel“ zurück. */
+const ZULETZT_ANZAHL = 20;
+/** Nach so langer Zeit ohne Berührung kehrt die Leiste an den Anfang zurück. */
+const ZULETZT_ZURUECK_MS = 10_000;
+
+/**
+ * Leiste der letzten Zieleinläufe (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“): neueste zuerst, seitlich
+ * wischbar bis zu den letzten 20. Steht sie am Anfang, rücken neue Zieleinläufe vorne nach. Hat man gewischt, bleibt
+ * sie genau stehen – die sichtbaren Einträge verrutschen nicht, auch wenn neue kommen. Sie kehrt erst an den Anfang
+ * zurück, wenn man etwa 10 Sekunden nichts berührt hat oder ein Eintrag zurückgenommen wurde.
+ */
+function ZuletztLeiste({ zuletzt, nimmZurueck }: { zuletzt: ZuletztImZiel[]; nimmZurueck: (teilnehmer: string, name: string) => Promise<void> }) {
+  const leiste = useRef<HTMLDivElement>(null);
+  /** der erste sichtbare Eintrag und wo er steht – daran wird die Leiste festgehalten */
+  const anker = useRef<{ erfassung: string; lage: number } | null>(null);
+  const uhr = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Die Leiste gleitet gerade an den Anfang zurück: Bis sie dort ist, wird sie nirgends festgehalten. */
+  const kehrtZurueck = useRef(false);
+
+  const merke = useCallback(() => {
+    const el = leiste.current;
+    if (!el) return;
+    if (el.scrollLeft <= 4) { anker.current = null; kehrtZurueck.current = false; return; }
+    if (kehrtZurueck.current) return;
+    const erster = [...el.children].find(k => (k as HTMLElement).offsetLeft + (k as HTMLElement).offsetWidth > el.scrollLeft + 1) as HTMLElement | undefined;
+    anker.current = erster ? { erfassung: erster.dataset.erfassung ?? '', lage: erster.offsetLeft - el.scrollLeft } : null;
+  }, []);
+  const zumAnfang = useCallback(() => {
+    clearTimeout(uhr.current);
+    anker.current = null;
+    kehrtZurueck.current = (leiste.current?.scrollLeft ?? 0) > 4;
+    leiste.current?.scrollTo({ left: 0, behavior: 'smooth' });
+  }, []);
+  /** Jede Berührung der Leiste verschiebt die Rückkehr zum Anfang um 10 Sekunden. */
+  const beruehrt = useCallback(() => {
+    kehrtZurueck.current = false;
+    clearTimeout(uhr.current);
+    uhr.current = setTimeout(zumAnfang, ZULETZT_ZURUECK_MS);
+  }, [zumAnfang]);
+  useEffect(() => () => clearTimeout(uhr.current), []);
+
+  // Neue Zieleinläufe kommen vorne dazu: Wurde gewischt, bleibt der sichtbare Ausschnitt genau stehen.
+  const folge = zuletzt.map(c => c.erfassung).join(' ');
+  useLayoutEffect(() => {
+    const el = leiste.current, a = anker.current;
+    if (!el || !a) return;
+    const eintrag = [...el.children].find(k => (k as HTMLElement).dataset.erfassung === a.erfassung) as HTMLElement | undefined;
+    if (eintrag) el.scrollLeft = eintrag.offsetLeft - a.lage;
+  }, [folge]);
+
+  return (
+    <div className="rc-zuletzt">
+      <span className="rl-marke">{tx.zuletzt}</span>
+      <div ref={leiste} role="group" aria-label={tx.zuletztLeiste} onScroll={merke} onPointerDown={beruehrt} onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') beruehrt(); }} onTouchMove={beruehrt} onWheel={beruehrt}>
+        {zuletzt.map((c, i) => (
+          <button key={c.erfassung} data-erfassung={c.erfassung} type="button" className={i === 0 ? 'neu' : ''} aria-label={tx.zuruecknehmen(c.name)}
+            onClick={() => void nimmZurueck(c.teilnehmer, c.name).then(zumAnfang)}>
+            <b>{c.name}</b><span>{c.zeit}</span><span className="pfeil" aria-hidden="true">↶</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function RaceControl({ leit }: { leit: Leitstand }) {
   const { s, jetzt, erfasse, oeffneNummer, oeffneKamera } = leit;
@@ -40,7 +105,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
   const anzahl = { alle: laeufer.length, unterwegs: laeufer.filter(l => l.stand.art === 'unterwegs').length, imZiel: laeufer.filter(l => l.stand.art === 'im-ziel').length };
   const q = suche.trim().toLowerCase();
   const sichtbar = laeufer.filter(l => (filter === 'alle' || l.stand.art === filter) && (!q || l.p.name.toLowerCase().includes(q) || l.p.startnummer.padStart(2, '0').includes(q)));
-  const zuletzt = zuletztImZiel(s);
+  const zuletzt = zuletztImZiel(s, ZULETZT_ANZAHL);
   const letzte = zuletzt[0]?.teilnehmer;
 
   // Fortschritt: bei fester Zeit die abgelaufene Laufzeit, sonst der Anteil derer, die im Ziel sind
@@ -63,6 +128,8 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
     <main className="rc">
       <div className="rc-oben">
         <section className="rc-uhr">
+          {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
+          <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
           <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
           <div className="rc-uhr-zeile">
             <div className="rc-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(laufzeit)}</div>
@@ -118,17 +185,8 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
       </div>
 
       <div className="rc-unten">
-        <div className="rc-zuletzt">
-          <span className="rl-marke">{tx.zuletzt}</span>
-          <div>
-            {zuletzt.map((c, i) => (
-              <button key={c.erfassung} type="button" className={i === 0 ? 'neu' : ''} aria-label={tx.zuruecknehmen(c.name)} onClick={() => void nimmZurueck(c.teilnehmer, c.name)}>
-                <b>{c.name}</b><span>{c.zeit}</span><span className="pfeil" aria-hidden="true">↶</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <button type="button" className="rl-knopf" onClick={() => setNachmeldung(true)}>{t.rennen.bereit.nachmeldung}</button>
+        <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} />
+        <button type="button" className="rl-knopf rc-plus" aria-label={tx.nachmelden} onClick={() => setNachmeldung(true)}><span aria-hidden="true">+</span></button>
         <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
         <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>
       </div>
