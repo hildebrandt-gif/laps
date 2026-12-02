@@ -27,6 +27,8 @@ interface Setup {
   /** Schutz vor Fehlerfassungen (für capture) */
   scansperre?: boolean;
   nachfrage?: boolean;
+  /** Plätze bei Gleichstand: übersprungen (1, 1, 3) oder fortlaufend (1, 1, 2) */
+  gleichstand?: 'ueberspringen' | 'fortlaufend';
   /** Klassisches Rennen: Wertungsart und Laufzeit bei fester Zeit */
   wertungsart?: Wertungsart;
   dauerSec?: number;
@@ -85,13 +87,13 @@ export function openApp() {
 
     /* ---------- Vorbereitung ---------- */
 
-    setup({ mode = 'pizza', participants = [], laps = 5, distanceKm = 2.1, limitSec = 900, limitStep = 30, autoStart, scansperre = true, nachfrage = true, wertungsart, dauerSec }: Setup = {}) {
+    setup({ mode = 'pizza', participants = [], laps = 5, distanceKm = 2.1, limitSec = 900, limitStep = 30, autoStart, scansperre = true, nachfrage = true, wertungsart, dauerSec, gleichstand }: Setup = {}) {
       const format = mode === 'pizza' ? 'pace-up' : mode === 'race' ? 'klassisch' : 'last-one-standing';
       const regeln: Regeln = {
         ...standardRegeln(format), runden: laps, rundenKm: distanceKm, limitSek: limitSec,
         limitSchritt: mode === 'pace' ? limitStep : 0,           // „Pace Race“ aus 2.1 = Last One Standing mit kürzer werdendem Limit
         autoStart: autoStart ?? mode === 'los',                   // wie in 2.1: Last One Standing automatisch, Pace Race von Hand
-        scansperre, nachfrage,
+        scansperre, nachfrage, ...(gleichstand ? { gleichstand } : {}),
         ...(format === 'klassisch' ? { wertungsart: wertungsart ?? 'runden', dauerSek: dauerSec ?? 1800 } : {})
       };
       const teilnehmer: Teilnehmer[] = [];

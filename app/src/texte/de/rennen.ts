@@ -36,20 +36,9 @@ export const rennen = {
     nichtAngetreten: 'nicht angetreten',
     kachel: (name: string, fehlt: boolean) => (fehlt ? `${name}: nicht angetreten – antippen zum Zurücknehmen` : `${name}: am Start – antippen für „nicht angetreten“`),
     niemand: 'Noch niemand eingetragen. Über „+ Nachmeldung“ kommen Teilnehmer dazu.',
-    ansage: 'Ansage vor dem Start',
     nachmeldung: '+ Nachmeldung',
     regelnZeigen: 'Regeln zeigen',
     keinStart: 'Zum Starten braucht es mindestens eine Person am Start.'
-  },
-
-  /** Ein Satz für die Ansage vor dem Start. Die ganze Anleitung („Regeln zeigen“) steht zentral in formatRegeln. */
-  regeln: {
-    ansage: {
-      strecke: '„Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.“',
-      runden: (n: number) => `„Alle starten gemeinsam und laufen ${runden(n)}. Wer zuerst alle Runden geschafft hat, gewinnt.“`,
-      zeit: (min: number) => `„Gelaufen wird ${min} Minuten. Wer die meisten Runden schafft, gewinnt.“`,
-      paceUp: (n: number) => `„Wir laufen ${runden(n)}, jede Runde starten alle gemeinsam. Jede Runde muss schneller sein als die eigene davor – sonst gibt es Strafzeit.“`
-    }
   },
 
   countdown: { runde: (n: number) => `Runde ${n}`, rennen: 'Start', text: 'Bei 0 startet die Zeit', los: 'LOS!', abbrechen: 'Abbrechen', ansage: (n: number) => `Noch ${n}` },
@@ -153,8 +142,10 @@ export const rennen = {
 
   hinweis: {
     bereich: 'Offene Erfassung',
-    nachfrage: { marke: 'Ungewöhnlich schnell', titel: (name: string) => `${name} war ungewöhnlich schnell zurück`, aus: 'Bei diesem Rennen nicht mehr nachfragen' },
-    scansperre: { marke: 'Scan zurückgehalten', titel: (name: string) => `${name} wurde sehr früh gescannt`, aus: 'Scansperre für dieses Rennen ausschalten' },
+    nachfrage: { marke: 'Ungewöhnlich schnell', titel: (name: string) => `${name} war ungewöhnlich schnell zurück` },
+    scansperre: { marke: 'Scan zurückgehalten', titel: (name: string) => `${name} wurde sehr früh gescannt` },
+    /* ein Auswahlfeld für beide Hinweise (Entscheidung vom 02.12.2026) */
+    aus: 'Bei diesem Rennen keine Hinweise mehr',
     text: (seit: string, runde: number | null) => ({ vor: runde ? `Runde ${runde} läuft erst seit ` : 'Das Rennen läuft erst seit ', zeit: seit, nach: '. Die Erfassung zählt noch nicht. Du kannst währenddessen normal weiter erfassen.' }),
     ausgeschaltet: 'Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.',
     festgehalten: (uhrzeit: string) => `festgehalten um ${uhrzeit}`,

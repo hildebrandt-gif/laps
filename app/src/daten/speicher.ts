@@ -223,6 +223,12 @@ export async function oeffneSpeicher(name = 'laps') {
         const e = await db.get('events', eventId);
         if (!e) throw new SpeicherProblem('nicht-gefunden');
         const { vorbereitung, ...rest } = aenderung;
+        // Pace Up: „Wertungsgruppen“ entscheidet, ob Kinder und Erwachsene bei den Strafen getrennt verglichen werden.
+        // Nach dem Start bleibt der Schalter deshalb, wie er ist (docs/05, Entscheidung vom 02.12.2026).
+        if (rest.wertungsgruppen !== undefined && !!rest.wertungsgruppen !== !!e.wertungsgruppen) {
+          const d = await geprueft(eventId);
+          if (d.lauf.regeln.format === 'pace-up' && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        }
         const neu: Event = { ...e, ...rest, geaendertAm: jetzt };
         if (vorbereitung === null) delete neu.vorbereitung;
         else if (vorbereitung !== undefined) neu.vorbereitung = vorbereitung;

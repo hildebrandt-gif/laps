@@ -9,7 +9,7 @@ import type { Page } from '@playwright/test';
 import { bisRennenBereit, kachel, karte, merkeToene, neuLaden, pruefeAnsicht, rundenSetzen, scanne, start, starten, toene, toeneLeeren, tonAbstaende, uhr, zuMeineEvents } from './hilfen';
 
 test.describe('Rennen bereit', () => {
-  test('wer fehlt, wird als „nicht angetreten“ markiert und lässt sich zurückholen; Ansage und Regeln stehen bereit', async ({ page }) => {
+  test('wer fehlt, wird als „nicht angetreten“ markiert und lässt sich zurückholen; die Regeln stehen bereit, der Kasten „Ansage vor dem Start“ entfällt', async ({ page }) => {
     await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
     await expect(page.getByText('3 dabei')).toBeVisible();
     await expect(page.getByText('✓ Töne an')).toBeVisible();
@@ -21,7 +21,7 @@ test.describe('Rennen bereit', () => {
     await page.getByRole('button', { name: 'Cleo: nicht angetreten' }).click();
     await expect(page.getByText('3 dabei')).toBeVisible();
 
-    await expect(page.getByText('„Alle starten gemeinsam. Wer zuerst im Ziel ist, gewinnt.“')).toBeVisible();
+    await expect(page.getByText('Ansage vor dem Start')).toHaveCount(0);
     await page.getByRole('button', { name: 'Regeln zeigen' }).click();
     // dieselbe Anleitung wie auf der Formatkachel („So funktioniert’s“)
     const regeln = page.getByRole('dialog', { name: 'Klassisches Rennen' });
@@ -86,7 +86,7 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await page.clock.install();
     await page.clock.fastForward(6000); // Doppelscanschutz: 5 Sekunden pro Person
     await kachel(page, 'Ben').click();
-    await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('checkbox', { name: 'Bei diesem Rennen nicht mehr nachfragen' }).click();
+    await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('checkbox', { name: 'Bei diesem Rennen keine Hinweise mehr' }).click();
     await expect(page.getByText('Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.')).toBeVisible(); // wirkt ab dem Schließen der Karte
     await page.getByRole('status', { name: 'Offene Erfassung' }).getByRole('button', { name: 'Trotzdem zählen' }).click();
     // alle im Ziel: Das Rennen ist beendet
@@ -478,7 +478,7 @@ test.describe('Töne', () => {
   test('jede Aktion hat ihren Ton: Countdown, Startsignal, Zieleinlauf, Hinweis, Runde abgeschlossen, Rennende', async ({ page }) => {
     await merkeToene(page);
     await page.clock.install();
-    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Sicherheitsnachfrage'], strecke: p => rundenSetzen(p, 2) });
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 2) });
     await toeneLeeren(page);
     await starten(page);
     await page.clock.runFor(11500); // Countdown ab 10, Töne bei 3, 2, 1, Startsignal bei 0
@@ -519,7 +519,7 @@ test.describe('Töne', () => {
 
   test('ohne die Option „Töne“ bleibt es still', async ({ page }) => {
     await merkeToene(page);
-    await bisRennenBereit(page, 'Stiller Lauf', { teilnehmer: ['Dana'], aus: ['Start-Countdown', 'Sicherheitsnachfrage', 'Töne'] });
+    await bisRennenBereit(page, 'Stiller Lauf', { teilnehmer: ['Dana'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten', 'Töne'] });
     await toeneLeeren(page);
     await starten(page);
     await kachel(page, 'Dana').click();

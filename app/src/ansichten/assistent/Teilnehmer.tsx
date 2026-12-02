@@ -36,6 +36,8 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const tx = t.assistent.teilnehmer;
   const { event, teilnahmen } = daten;
   const gruppen = !!event.wertungsgruppen;
+  // Pace Up: Der Schalter entscheidet, ob Kinder und Erwachsene bei den Strafen getrennt verglichen werden – nach dem Start bleibt er, wie er ist.
+  const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && daten.protokoll.length > 0;
   const anpassen = event.nummernAnpassen !== false;
 
   const [offen, setOffen] = useState(false);
@@ -253,10 +255,10 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
           <section className="tn-karte tn-gruppen">
             <div className="tn-karte-kopf">
               <span className="tn-karte-titel"><b>{tx.gruppen.titel}</b><span>{tx.gruppen.unter}</span></span>
-              <button type="button" className="tn-schalter" role="switch" aria-checked={gruppen} aria-label={tx.gruppen.titel}
+              <button type="button" className="tn-schalter" role="switch" aria-checked={gruppen} aria-label={tx.gruppen.titel} disabled={gruppenGesperrt}
                 onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
             </div>
-            <span className="tn-karte-text">{gruppen ? tx.gruppen.an : tx.gruppen.aus}</span>
+            <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : gruppen ? tx.gruppen.an : tx.gruppen.aus}</span>
           </section>
           <section className="tn-karte tn-nummern">
             <span className="tn-karte-titel"><b>{tx.nummern.titel}</b><span>{tx.nummern.text}</span></span>

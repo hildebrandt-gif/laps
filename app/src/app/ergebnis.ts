@@ -3,7 +3,7 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtPace, fmtZeit, kidsWertung, praezision, rundenSoll, sek, wertungsart } from '../rennlogik';
+import { fmtPace, fmtZeit, kidsWertung, plaetzeFortlaufend, praezision, rundenSoll, sek, wertungsart } from '../rennlogik';
 import type { Abschnitt, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { kopfZeile } from './rennanzeige';
@@ -167,10 +167,14 @@ function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
   }
   const besser = (o: typeof stand[number], x: typeof stand[number]) => o.mitPlatz && (Number(o.da) > Number(x.da) || (o.da === x.da && o.zeit < x.zeit));
 
-  const zeilen: TabZeile[] = stand.map(x => {
+  // vorläufige Plätze: gleiche vorläufige Wertungszeit = gleicher Platz; die Gleichstands-Auswahl des Events gilt auch hier
+  const roh = stand.map(x => ({ platz: x.mitPlatz ? 1 + stand.filter(o => besser(o, x)).length : null }));
+  const vorlaeufigePlaetze = (regeln.gleichstand === 'fortlaufend' ? plaetzeFortlaufend(roh) : roh).map(r => r.platz);
+
+  const zeilen: TabZeile[] = stand.map((x, i) => {
     const { z } = x;
     const fehlt = ohneWertung(z);
-    const platz = live ? platzVorlaeufig(x.mitPlatz ? 1 + stand.filter(o => besser(o, x)).length : null, true) : platzFest(z.platz);
+    const platz = live ? platzVorlaeufig(vorlaeufigePlaetze[i]!, true) : platzFest(z.platz);
     const gesamt: Zelle = fehlt ? { text: fehlt, art: 'rechts matt klein' }
       : z.status === 'ausser-wertung' ? { text: tx.zelle.ausserWertung, art: 'rechts matt klein' }
       : live ? { text: x.da || z.runden ? kurz(x.zeit) + (x.da || z.abschnitte[r]?.zustand !== 'wartet' ? '' : ' +') : '', art: 'gross rechts' + (x.da ? '' : ' weich') }

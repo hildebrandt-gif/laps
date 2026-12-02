@@ -87,6 +87,7 @@
 .tn-nummern .tn-karte-titel span { line-height: 1.4; }
 .tn-karte-text { font-size: 12.5px; line-height: 1.45; color: var(--text-leise); }
 
+.tn-schalter[disabled] { opacity: 0.45; cursor: default; }
 .tn-schalter { position: relative; width: 54px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--linie-3); cursor: pointer; }
 .tn-schalter::after { content: ''; position: absolute; inset: -6px 0; }
 .tn-schalter > span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--tn-schalter-knopf); transition: left 0.12s ease; }

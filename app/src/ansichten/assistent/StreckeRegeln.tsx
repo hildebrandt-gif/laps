@@ -12,8 +12,8 @@ import { anzeigeName, optionenVon } from '../../daten';
 import type { Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
-import { hatScansperre, wertungsart } from '../../rennlogik';
-import type { Regeln, Wertungsart } from '../../rennlogik';
+import { wertungsart } from '../../rennlogik';
+import type { Gleichstand, Regeln, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
@@ -201,7 +201,7 @@ type SchalterName = keyof typeof tx.optionen.schalter;
 interface Schalter { name: SchalterName; an: boolean; schalte: () => void }
 
 /** Seitenfenster mit allen Optionen dieses Events. Schließt über ✕, Tippen daneben und Escape. */
-function OptionenFenster({ schalter, onSchliessen }: { schalter: Schalter[]; onSchliessen: () => void }) {
+function OptionenFenster({ schalter, gleichstand, onGleichstand, onSchliessen }: { schalter: Schalter[]; gleichstand: Gleichstand; onGleichstand: (g: Gleichstand) => void; onSchliessen: () => void }) {
   const id = useId();
   const zu = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -235,9 +235,12 @@ function OptionenFenster({ schalter, onSchliessen }: { schalter: Schalter[]; onS
             <button type="button" className="sr-schalter" role="switch" aria-checked={s.an} aria-label={tx.optionen.schalter[s.name].name} onClick={s.schalte}><span /></button>
           </div>
         ))}
-        {tx.optionen.infos.map(i => (
-          <div key={i.name} className="sr-info"><span>{i.name}</span><span>{i.wert}</span></div>
-        ))}
+        <div className="sr-gleichstand" role="radiogroup" aria-label={tx.optionen.gleichstand.titel}>
+          <span className="sr-option-text"><span>{tx.optionen.gleichstand.titel}</span><span>{tx.optionen.gleichstand.text}</span></span>
+          {(['ueberspringen', 'fortlaufend'] as const).map(g => (
+            <button key={g} type="button" role="radio" aria-checked={gleichstand === g} onClick={() => onGleichstand(g)}><span aria-hidden="true" />{tx.optionen.gleichstand.wahl[g]}</button>
+          ))}
+        </div>
       </section>
     </div>
   );
@@ -335,15 +338,17 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const regelnJetzt: Regeln = { ...lauf.regeln, ...regelnAus(stand, paceUp) };
   const optionen = optionenVon(lauf);
   const option = (name: keyof Optionen & SchalterName): Schalter => ({ name, an: optionen[name], schalte: () => void speichere(() => speicher.optionenAendern(id, { [name]: !optionen[name] })) });
-  const schutz = (name: 'nachfrage' | 'scansperre'): Schalter => ({ name, an: lauf.regeln[name], schalte: () => void speichere(() => speicher.regelnAendern(id, { [name]: !lauf.regeln[name] })) });
+  // Scansperre und Sicherheitsnachfrage erscheinen als ein Schalter; die Grenzwerte bleiben je Erfassungsart verschieden.
+  const hinweiseAn = lauf.regeln.nachfrage || lauf.regeln.scansperre;
+  const hinweise: Schalter = { name: 'hinweise', an: hinweiseAn, schalte: () => void speichere(() => speicher.regelnAendern(id, { nachfrage: !hinweiseAn, scansperre: !hinweiseAn })) };
+  const gleichstand: Gleichstand = lauf.regeln.gleichstand ?? 'ueberspringen';
   const schalter: Schalter[] = [
     ...(paceUp ? [option('vorlaeufig'), option('praezision')] : stand.art === 'runden' ? [option('glocke')] : []),
-    option('countdown'), option('toene'), schutz('nachfrage'),
-    ...(hatScansperre(regelnJetzt) ? [schutz('scansperre')] : []),
+    option('countdown'), option('toene'), hinweise,
     option('scanner')
   ];
   const kurz = (s: Schalter) => (s.an ? tx.optionen.an : tx.optionen.aus)(tx.optionen.schalter[s.name].kurz);
-  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + tx.optionen.infos.length)] : [])].join(' · ');
+  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + 1)] : [])].join(' · ');
 
   const weiter = async () => {
     // Ein Feld, in dem noch getippt wird, speichert beim Verlassen – auch wenn das Tippen auf „Weiter“ es nicht verlässt (iPad).
@@ -422,7 +427,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
           </button>
         </aside>
       </div>
-      {optionenOffen && <OptionenFenster schalter={schalter} onSchliessen={schliesseOptionen} />}
+      {optionenOffen && <OptionenFenster schalter={schalter} gleichstand={gleichstand} onGleichstand={g => void speichere(() => speicher.regelnAendern(id, { gleichstand: g }))} onSchliessen={schliesseOptionen} />}
       {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
     </AssistentRahmen>
   );

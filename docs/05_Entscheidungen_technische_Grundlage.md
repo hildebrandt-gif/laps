@@ -1,6 +1,6 @@
 # LAPS | Entscheidungen zur technischen Grundlage
 
-Stand: 01.12.2026 (Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
+Stand: 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -189,7 +189,7 @@ Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 
 Die bisherigen Regeln aus App 2.1 sollen durch automatisierte Tests dokumentiert werden. Bei Widersprüchen zu diesen Vorgaben bitte vor einer Änderung nachfragen.
 
-Keine zusätzliche Einstellung für unterschiedliche Gleichstandsverfahren.
+~~Keine zusätzliche Einstellung für unterschiedliche Gleichstandsverfahren.~~ Ersetzt am 02.12.2026: Der Gleichstand ist pro Event wählbar, siehe „Entscheidungen vom 02.12.2026“.
 
 ## 7. Mehrsprachigkeit
 
@@ -338,6 +338,18 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 **Offline-Status.** „Offline bereit“ erscheint erst, wenn wirklich alle nötigen Dateien auf dem Gerät gespeichert und geprüft sind (App, Schriften, Symbole, Töne, QR-Erzeugung, Druckvorlagen). Vorher steht dort „Wird für den Offline-Betrieb vorbereitet …“, bei einem Fehler „Offline noch nicht bereit“ mit dem Hinweis, die App mit Internet noch einmal zu öffnen. Nach einem App-Update gilt dasselbe für die neue Fassung; ein laufendes Rennen wird durch ein Update nie unterbrochen. Das ist für die Positionierung als zuverlässig offline nutzbare App wesentlich und wird mit einem automatisierten Test abgesichert (App laden, Netz trennen, Rennen anlegen, messen, werten, drucken).
 
 **Status „Pausiert“.** Unverändert wie in Abschnitt 5: für Spendenlauf und Rennen mit fester Dauer vorgesehen, sofern er dort echten Nutzen hat; die Bedienung wird erst im passenden Arbeitspaket gestaltet. Jetzt keine zusätzlichen Screens.
+
+## Entscheidungen vom 02.12.2026
+
+Von Michi nach Prüfpunkt B entschieden (siehe auch `design/AENDERUNGEN.md`, „Rückmeldungen nach Prüfpunkt B“).
+
+**Gleichstand wählbar.** Pro Event unter „Optionen“: **„Nächster Platz wird übersprungen (1, 1, 3)“** (Standard, gilt auch für Events ohne Angabe) oder **„Plätze fortlaufend (1, 1, 2)“**. Gleiche Leistung ist in beiden Fällen derselbe Platz; die Reihenfolge ändert sich nicht. Die Auswahl sitzt an genau einer Stelle der Wertung (`wertung()` in `app/src/rennlogik/rennen.ts`, `plaetzeFortlaufend`) und gilt damit einheitlich für Leaderboard, vorläufige Plätze, Siegerehrung, Ergebnisbild, Urkunden und Export sowie für alle Wertungen des Events (Gesamt, Kids, später Gruppen). Keine Frage im Assistenten, kein Standard in den App-Einstellungen. Bei Last One Standing gewinnt weiterhin allein, wer als Letzte oder Letzter übrig bleibt. Gespeichert in den Regeln des Laufs (`gleichstand`). Tests in `tests/neu/gleichstand.test.ts`.
+
+**Ein Schalter „Hinweis bei zu schnellen Zeiten“.** Scansperre und Sicherheitsnachfrage erscheinen in der Oberfläche als ein Schalter (Optionen im Assistenten, Event-Einstellungen, Standards in den App-Einstellungen). Er schaltet beide gemeinsam; ersetzt „einzeln abschaltbar“ aus der Entscheidung vom 30.11.2026. Die Grenzwerte bleiben je Erfassungsart verschieden (Scans unter 1:00 min/km; Antippen und Nummer je nach Strecke unter 1:30, 1:45 oder 2:00 min/km). Der Doppelscanschutz von 5 Sekunden bleibt immer an. Das Auswahlfeld in der Hinweiskarte heißt einheitlich „Bei diesem Rennen keine Hinweise mehr“ und schaltet beides aus, wirksam ab dem Schließen der Karte. In den Daten bleiben es zwei Angaben (`scansperre`, `nachfrage`); bei älteren Events mit unterschiedlichen Werten zeigt der Schalter „an“, sobald eine von beiden an ist.
+
+**Kasten „Ansage vor dem Start“ entfällt** in „Rennen bereit“; „Regeln zeigen“ bleibt. Eigene Notizen zum Event stehen auf der Liste „später“.
+
+**Markierung „Kind“ nur mit „Wertungsgruppen“.** Ist der Schalter „Wertungsgruppen“ aus, hat die Markierung „Kind“ keine Wirkung: keine Kids-Wertung und bei Pace Up kein getrennter Vergleich von Kindern und Erwachsenen bei den Strafen. Die Markierungen bleiben gespeichert und gelten wieder, sobald der Schalter eingeschaltet wird. Bei Pace Up ist der Schalter nach dem Start gesperrt, weil er die Strafen bestimmt; bei den übrigen Formaten bleibt er frei. Umgesetzt an einer Stelle (`alsRennen` in `app/src/daten/pruefung.ts`); Tests in `tests/neu/speicher.test.ts`.
 
 ## Weiteres Vorgehen
 

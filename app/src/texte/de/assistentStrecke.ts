@@ -90,11 +90,15 @@ export const assistentStrecke = {
       glocke: { name: 'Glocke zur letzten Runde', text: 'sobald die führende Person in die letzte Runde geht', kurz: 'Glocke' },
       countdown: { name: 'Start-Countdown', text: 'ab 10 Sekunden, Töne ab 3, dann das Startsignal', kurz: 'Countdown' },
       toene: { name: 'Töne', text: 'Countdown, Startsignal, Zieleinlauf, Hinweise', kurz: 'Töne' },
-      nachfrage: { name: 'Sicherheitsnachfrage', text: '„Wirklich im Ziel?“ bei ungewöhnlich schnellen Zeiten, nur beim Antippen und Eintippen', kurz: 'Nachfrage' },
-      scansperre: { name: 'Scansperre bei zu frühen Runden', text: 'Ein Scan wird zurückgehalten, wenn die Runde rechnerisch unmöglich schnell wäre. Er geht nicht verloren und lässt sich bestätigen.', kurz: 'Scansperre' },
+      // ein Schalter für Scansperre und Sicherheitsnachfrage (Entscheidung vom 02.12.2026); der Doppelscanschutz bleibt immer an
+      hinweise: { name: 'Hinweis bei zu schnellen Zeiten', text: 'Ungewöhnlich schnelle Zeiten werden zurückgehalten und zählen erst nach „Trotzdem zählen“. Keine Erfassung geht verloren.', kurz: 'Hinweise' },
       // Im Entwurf: „Koppeln und testen in den App-Einstellungen“ – die kommen mit Teilpaket 2.6; bis dahin prüft der Testlauf den Scanner.
       scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Geprüft wird er im Testlauf.', kurz: 'Bluetooth-Scanner' }
     },
-    infos: [{ name: 'Bei Gleichstand', wert: 'gleicher Platz (1, 1, 3)' }]
+    gleichstand: {
+      titel: 'Bei Gleichstand',
+      text: 'Gleiche Leistung ist immer derselbe Platz.',
+      wahl: { ueberspringen: 'Nächster Platz wird übersprungen (1, 1, 3)', fortlaufend: 'Plätze fortlaufend (1, 1, 2)' }
+    }
   }
 } as const;

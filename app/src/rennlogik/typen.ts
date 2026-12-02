@@ -38,7 +38,15 @@ export interface Regeln {
   wertungsart?: Wertungsart;
   /** Klassisches Rennen mit fester Zeit: Laufzeit in Sekunden. */
   dauerSek?: number;
+  /**
+   * Plätze bei Gleichstand (docs/05, Entscheidung vom 02.12.2026): gleiche Leistung ist immer derselbe Platz.
+   * 'ueberspringen' (Standard, auch ohne Angabe): der nächste Platz wird übersprungen (1, 1, 3) ·
+   * 'fortlaufend': die Plätze laufen weiter (1, 1, 2).
+   */
+  gleichstand?: Gleichstand;
 }
+
+export type Gleichstand = 'ueberspringen' | 'fortlaufend';
 
 export type Wertungsart = 'strecke' | 'runden' | 'zeit';
 
@@ -227,6 +235,8 @@ export interface Zeile {
 
 export interface Wertung {
   zeilen: Zeile[];
+  /** Plätze fortlaufend (1, 1, 2) – gilt dann auch für Teilwertungen wie die Kids-Wertung. */
+  fortlaufend?: boolean;
   /** Zahl der vollständig gewerteten Runden. */
   abgeschlossen: number;
   /** Pace Up: Runden, in denen eine Zeit fehlt, obwohl schon eine spätere Runde läuft oder gelaufen ist. */

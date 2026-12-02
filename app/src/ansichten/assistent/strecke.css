@@ -100,6 +100,12 @@
 .sr-schalter span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--sr-schalter-griff); transition: left 0.12s; }
 .sr-schalter[aria-checked='true'] { background: var(--akzent); }
 .sr-schalter[aria-checked='true'] span { left: 26px; }
+.sr-gleichstand { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--linie); }
+.sr-gleichstand .sr-option-text { margin-bottom: 2px; }
+.sr-gleichstand button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.sr-gleichstand button > span { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--linie-4); }
+.sr-gleichstand button[aria-checked='true'] { border-color: var(--akzent); }
+.sr-gleichstand button[aria-checked='true'] > span { border-color: var(--akzent); background: radial-gradient(circle, var(--akzent) 0 45%, transparent 50%); }
 .sr-info { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; border-bottom: 1px solid var(--linie); }
 .sr-info span:first-child { font-size: 15px; font-weight: 700; }
 .sr-info span:last-child { max-width: 220px; text-align: right; font-size: 14px; font-weight: 600; color: var(--text-weich); }

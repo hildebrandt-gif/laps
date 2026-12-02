@@ -116,7 +116,50 @@ describe('Person und Teilnahme', () => {
     expect(d.teilnahmen.map(x => [x.vorname, x.nachname, x.startnummer, x.kind, x.reihenfolge])).toEqual([
       ['Anna', 'Muster', '1', false, 0], ['Ben', '', '2', false, 1], ['Kim', '', '3', true, 2]
     ]);
-    expect(alsRennen(d).teilnehmer.map(p => [p.name, p.startnummer, p.kind])).toEqual([['Anna Muster', '1', false], ['Ben', '2', false], ['Kim', '3', true]]);
+    // Die Markierung „Kind“ ist gespeichert, wirkt in der Wertung aber nur mit „Wertungsgruppen“ (siehe unten)
+    expect(alsRennen(d).teilnehmer.map(p => [p.name, p.startnummer, p.kind])).toEqual([['Anna Muster', '1', false], ['Ben', '2', false], ['Kim', '3', false]]);
+  });
+
+  it('„Kind“ wirkt nur mit „Wertungsgruppen“: ohne den Schalter zählt die Markierung nirgends, bleibt aber gespeichert', async () => {
+    const { id } = await rennen('pace-up');
+    const kinder = async () => alsRennen(await daten(id)).teilnehmer.filter(p => p.kind).map(p => p.name);
+    expect(await kinder()).toEqual([]);
+    await sp.eventAendern(id, { wertungsgruppen: true });
+    expect(await kinder()).toEqual(['Kim']);
+    await sp.eventAendern(id, { wertungsgruppen: false });
+    expect(await kinder()).toEqual([]);
+    expect((await daten(id)).teilnahmen.find(x => x.vorname === 'Kim')!.kind).toBe(true); // die Markierung bleibt
+  });
+
+  it('Pace Up: Ohne „Wertungsgruppen“ werden Kinder bei den Strafen nicht getrennt verglichen – mit dem Schalter schon', async () => {
+    // Runde 2: Anna und Kim sind nicht schneller. Getrennt verglichen gibt es für Kim (einziges Kind) die Ersatzstrafe,
+    // gemeinsam verglichen die Differenz zur langsamsten Zeit der Runde.
+    const lauf = async (gruppen: boolean) => {
+      const { id, a, b, k } = await rennen('pace-up');
+      await sp.regelnAendern(id, { runden: 2, rundenKm: 2 });
+      if (gruppen) await sp.eventAendern(id, { wertungsgruppen: true });
+      const runde = async (start: number, zeiten: [string, number][]) => {
+        await sp.eingabe(id, { art: 'start', zeit: start });
+        for (const [wer, sek] of zeiten) await sp.eingabe(id, { art: 'erfassung', teilnehmer: wer, quelle: 'rennleitung', zeit: start + sek * 1000 });
+      };
+      await runde(T0, [[a.id, 600], [b.id, 660], [k.id, 700]]);
+      await runde(T0 + 1_200_000, [[a.id, 610], [b.id, 650], [k.id, 720]]);
+      const W = wertung(alsRennen(await daten(id)));
+      return Object.fromEntries(W.zeilen.map(z => [z.teilnehmer.name.split(' ')[0], z.strafen]));
+    };
+    expect(await lauf(false)).toEqual({ Anna: 110, Ben: 0, Kim: 0 });   // langsamste Zeit 12:00: Anna 12:00 − 10:10, Kim selbst die Langsamste
+    expect(await lauf(true)).toEqual({ Anna: 40, Ben: 0, Kim: 60 });    // Erwachsene: 10:50 − 10:10 · Kim allein: Ersatzstrafe 30 s pro km
+  });
+
+  it('Pace Up: Nach dem Start ist der Schalter „Wertungsgruppen“ gesperrt; beim Klassischen Rennen bleibt er frei', async () => {
+    const pace = await rennen('pace-up');
+    await sp.eingabe(pace.id, { art: 'start', zeit: T0 });
+    expect(await problem(sp.eventAendern(pace.id, { wertungsgruppen: true }))).toBe('schon-gestartet');
+    await sp.eventAendern(pace.id, { name: 'Neuer Name' }); // alles andere bleibt änderbar
+    const klassisch = await rennen('klassisch');
+    await sp.eingabe(klassisch.id, { art: 'start', zeit: T0 });
+    await sp.eventAendern(klassisch.id, { wertungsgruppen: true });
+    expect((await daten(klassisch.id)).event.wertungsgruppen).toBe(true);
   });
 
   it('Person und Teilnahme sind getrennt: die Teilnahme trägt ihre eigene Kopie der wettkampfrelevanten Angaben', async () => {

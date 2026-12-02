@@ -2,28 +2,20 @@
   Rennen bereit (design/screens/RennenBereit, design/AENDERUNGEN.md Nr. 22 und Design-Check 2).
   In der Beta ohne Check-in: Der Check-in-Bereich entfällt; jede Person ist eine Kachel, die sich als
   „nicht angetreten“ markieren lässt. Wer nicht angetreten ist, blockiert keine Runde. Dazu der Startknopf,
-  die Ansage vor dem Start, „+ Nachmeldung“ und „Regeln zeigen“.
+  „+ Nachmeldung“ und „Regeln zeigen“ (der Kasten „Ansage vor dem Start“ entfällt, Entscheidung vom 02.12.2026).
 */
 import { useState } from 'react';
 import { kopfZeile } from '../../app/rennanzeige';
 import type { Speicher } from '../../daten';
-import { wertungsart } from '../../rennlogik';
-import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.bereit;
-const tr = t.rennen.regeln;
 /** Ab so vielen Teilnehmern erscheint die Suche. */
 const SUCHE_AB = 15;
 
-export function ansage(regeln: Regeln): string {
-  if (regeln.format === 'pace-up') return tr.ansage.paceUp(regeln.runden);
-  const art = wertungsart(regeln);
-  return art === 'zeit' ? tr.ansage.zeit(Math.round((regeln.dauerSek ?? 0) / 60)) : art === 'runden' ? tr.ansage.runden(regeln.runden) : tr.ansage.strecke;
-}
 export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) {
   const { s, starte } = leit;
   const regeln = s.rennen.regeln;
@@ -83,10 +75,6 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
       </div>
 
       <div className="rb-unten">
-        <section className="rb-ansage">
-          <span className="rl-marke">{tx.ansage}</span>
-          <span>{ansage(regeln)}</span>
-        </section>
         <button type="button" className="rl-knopf" onClick={() => setNachmeldung(true)}>{tx.nachmeldung}</button>
         <button type="button" className="rl-knopf" onClick={() => setRegelnOffen(true)}>{tx.regelnZeigen}</button>
       </div>

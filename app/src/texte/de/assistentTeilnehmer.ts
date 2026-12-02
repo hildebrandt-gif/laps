@@ -40,7 +40,8 @@ export const assistentTeilnehmer = {
     titel: 'Wertungsgruppen',
     unter: 'Kids-Wertung',
     aus: 'Aus: nur Gesamtwertung. Markierungen gehen beim Ausschalten nicht verloren.',
-    an: 'Kinder über „Kind“ markieren. Sie bekommen eine eigene Wertung, die Gesamtwertung enthält immer alle.'
+    an: 'Kinder über „Kind“ markieren. Sie bekommen eine eigene Wertung, die Gesamtwertung enthält immer alle.',
+    gesperrt: 'Bei Pace Up nach dem Start nicht mehr änderbar: Der Schalter bestimmt, ob Kinder und Erwachsene bei den Strafen getrennt verglichen werden.'
   },
   nummern: {
     titel: 'Startnummern beim Verschieben anpassen',

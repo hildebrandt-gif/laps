@@ -198,10 +198,15 @@ test.describe('Event anlegen im Assistenten', () => {
     await fenster.getByRole('switch', { name: 'Bluetooth-Scanner' }).click();
     await expect(fenster.getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
     await expect(fenster.getByRole('switch', { name: 'Start-Countdown' })).toBeChecked();
-    await expect(fenster.getByRole('switch', { name: 'Sicherheitsnachfrage' })).toBeChecked();
+    await expect(fenster.getByRole('switch', { name: 'Hinweis bei zu schnellen Zeiten' })).toBeChecked();
     // Eine Strecke mit einmaligem Zieleinlauf: keine Scansperre, keine Glocke, kein Check-in (kommt später)
-    for (const name of ['Scansperre bei zu frühen Runden', 'Glocke zur letzten Runde', 'Check-in vor dem Start', 'Präzisionswertung']) await expect(fenster.getByRole('switch', { name })).toHaveCount(0);
-    await expect(fenster).toContainText('gleicher Platz (1, 1, 3)');
+    // ein Schalter statt zwei: Scansperre und Sicherheitsnachfrage heißen zusammen „Hinweis bei zu schnellen Zeiten“
+    for (const name of ['Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Glocke zur letzten Runde', 'Check-in vor dem Start', 'Präzisionswertung']) await expect(fenster.getByRole('switch', { name })).toHaveCount(0);
+    // Gleichstand wählbar: Standard „übersprungen“, auf Wunsch fortlaufend
+    const gleichstand = fenster.getByRole('radiogroup', { name: 'Bei Gleichstand' });
+    await expect(gleichstand.getByRole('radio', { name: 'Nächster Platz wird übersprungen (1, 1, 3)' })).toBeChecked();
+    await gleichstand.getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' }).click();
+    await expect(gleichstand.getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
     await fenster.getByRole('switch', { name: 'Töne' }).click();
     await expect(fenster.getByRole('switch', { name: 'Töne' })).not.toBeChecked();
     await pruefeAnsicht(page);
@@ -210,13 +215,13 @@ test.describe('Event anlegen im Assistenten', () => {
 
     await page.getByRole('radio', { name: 'Feste Rundenzahl' }).click();
     await page.getByRole('button', { name: /^Optionen/ }).click();
-    await expect(page.getByRole('dialog').getByRole('switch', { name: 'Scansperre bei zu frühen Runden' })).toBeChecked();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Glocke zur letzten Runde' })).toBeChecked();
 
     await neuLaden(page);
     await page.getByRole('button', { name: /^Optionen/ }).click();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Töne' })).not.toBeChecked();
     await expect(page.getByRole('dialog').getByRole('switch', { name: 'Bluetooth-Scanner' })).toBeChecked();
+    await expect(page.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
   });
 
   test('ein leerer Eventname wird nicht gespeichert', async ({ page }) => {

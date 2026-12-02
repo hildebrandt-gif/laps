@@ -113,10 +113,8 @@
 .rb-kachel.fehlt { background: var(--feld); border-color: var(--linie-stark); opacity: 0.6; }
 .rb-kachel.fehlt .name { color: var(--text-weich); text-decoration: line-through; }
 .rb-kachel.fehlt .stand { color: var(--text-leise); }
-.rb-unten { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: stretch; }
+.rb-unten { margin-top: auto; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
 .rb-unten .rl-knopf { border-radius: 16px; padding: 0 20px; }
-.rb-ansage { padding: 14px 18px; border-radius: 18px; background: var(--flaeche); display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.45; }
-.rb-regeln { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 
 /* ---------- Countdown ---------- */
 .cd { position: fixed; inset: 0; z-index: 70; background: var(--grund); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 16px; }
@@ -396,7 +394,7 @@
 .kr-wahl-liste button span { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
 .rb-knoepfe, .rp-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 
-:root[data-thema='sonne'] :is(.rb-stand, .rb-ansage, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] :is(.rb-stand, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
 :root[data-thema='sonne'] .rc-kachel.raus, :root[data-thema='sonne'] .rb-kachel.fehlt { opacity: 0.6; }
 
 /* ---------- Schmaler: iPad hoch ---------- */
@@ -437,8 +435,7 @@
   .rb-hinweis { flex-direction: column; align-items: stretch; font-size: 14px; }
   .rb-hinweis .rl-suche { max-width: none; flex: none; }
   .rb-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .rb-unten { grid-template-columns: 1fr 1fr; }
-  .rb-ansage { grid-column: 1 / -1; }
+  .rb-unten > * { flex: 1; }
   .rb-unten .rl-knopf { min-height: 54px; padding: 0 10px; }
   .rc-uhr { padding: 12px 16px; }
   .rc-zeit { font-size: 60px; }

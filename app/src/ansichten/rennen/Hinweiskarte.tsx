@@ -34,7 +34,7 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
     const abschalten = aus;
     const a = await s.eingabe({ art: 'entscheidung', erfassung: e!.id, ergebnis });
     if (abschalten) {
-      await speicher.regelnAendern(s.id, e!.grund === 'scansperre' ? { scansperre: false } : { nachfrage: false });
+      await speicher.regelnAendern(s.id, { scansperre: false, nachfrage: false });
       await s.neuLaden();
     }
     if (a.ok) melde(ergebnis === 'verworfen' ? tx.verworfen(name) : tx.gezaehlt(name));
@@ -58,7 +58,7 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
         <button type="button" className="rl-knopf" onClick={() => void entscheide('verworfen')}>{tx.verwerfen}</button>
       </div>
       <span className="hk-klein">{tx.nur(name)}{s.st.offen.length > 1 ? ' ' + tx.weitere(s.st.offen.length - 1) : ''}</span>
-      <label className="hk-aus"><input type="checkbox" checked={aus} onChange={ev => setAus(ev.target.checked)} />{sorte.aus}</label>
+      <label className="hk-aus"><input type="checkbox" checked={aus} onChange={ev => setAus(ev.target.checked)} />{tx.aus}</label>
       {aus && <span className="hk-klein hk-aus-text" role="status">{tx.ausgeschaltet}</span>}
     </section>
   );

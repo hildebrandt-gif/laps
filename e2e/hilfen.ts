@@ -133,7 +133,7 @@ export interface Aufbau {
 }
 
 /** Legt ein Event an und geht über „Zum Start“ zu „Rennen bereit“. Ohne weitere Angabe ohne Countdown und ohne Sicherheitsnachfrage. */
-export async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Sicherheitsnachfrage'], strecke }: Aufbau) {
+export async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke }: Aufbau) {
   await start(page);
   await legeEventAn(page, name, { format, bis: 2 });
   if (strecke) await strecke(page);

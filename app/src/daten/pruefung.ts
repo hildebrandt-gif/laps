@@ -32,7 +32,8 @@ function regelnGueltig(r: unknown): r is Regeln {
     && istZahl(r.limitSek) && r.limitSek >= 0 && istZahl(r.limitSchritt) && r.limitSchritt >= 0
     && typeof r.autoStart === 'boolean' && typeof r.scansperre === 'boolean' && typeof r.nachfrage === 'boolean' && typeof r.laufrichtung === 'boolean'
     && (r.wertungsart === undefined || r.wertungsart === 'strecke' || r.wertungsart === 'runden' || r.wertungsart === 'zeit')
-    && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400));
+    && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400))
+    && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend');
 }
 
 const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
@@ -108,7 +109,9 @@ export function alsRennen(d: EventDaten) {
   return {
     regeln: d.lauf.regeln,
     teilnehmer: [...d.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(t => ({
-      id: t.id, name: [t.vorname, t.nachname].filter(Boolean).join(' '), startnummer: t.startnummer, kind: t.kind
+      // Ohne „Wertungsgruppen“ hat die Markierung „Kind“ keine Wirkung – auch nicht auf die Strafen bei Pace Up.
+      // Die Markierung bleibt gespeichert (docs/05, Entscheidung vom 02.12.2026).
+      id: t.id, name: [t.vorname, t.nachname].filter(Boolean).join(' '), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)
   };

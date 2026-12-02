@@ -118,6 +118,33 @@ test.describe('Leaderboard · Klassisches Rennen', () => {
   });
 });
 
+test.describe('Gleichstand wählbar', () => {
+  test('„Plätze fortlaufend (1, 1, 2)“ gilt für Leaderboard, Siegerehrung und Endstand', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Schulsportfest', {
+      teilnehmer: ['Anna', 'Ben', 'Cleo'],
+      strecke: async p => {
+        await p.getByRole('button', { name: /^Optionen/ }).click();
+        await p.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' }).click();
+        await expect(p.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
+        await p.keyboard.press('Escape');
+      }
+    });
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Anna').click();
+    await kachel(page, 'Ben').click(); // in derselben Sekunde
+    await page.clock.fastForward(20_000);
+    await kachel(page, 'Cleo').click();
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    const podest = page.getByRole('list', { name: 'Podest' });
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText('geteilter Platz');
+    await expect(podest.getByRole('listitem', { name: 'Platz 2' })).toContainText('Cleo'); // es gibt einen zweiten Platz
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    expect(await zeilen(page)).toEqual(['1 Anna 01 10:00', '1 Ben 02 10:00', '2 Cleo 03 10:20']);
+  });
+});
+
 test.describe('Leaderboard · Pace Up', () => {
   test('vorläufige Plätze während der Runde; ausgeschaltet zeigt die Liste den zuletzt bestätigten Stand', async ({ page }) => {
     await page.clock.install();
@@ -191,7 +218,7 @@ test.describe('Leaderboard · Pace Up', () => {
 
   test('ohne „Wertungsgruppen“ keine Kids-Wertung; ohne die Option keine Präzisionswertung', async ({ page }) => {
     await page.clock.install();
-    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Sicherheitsnachfrage', 'Präzisionswertung'], strecke: p => rundenSetzen(p, 2) });
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten', 'Präzisionswertung'], strecke: p => rundenSetzen(p, 2) });
     await starten(page);
     for (const [name, nach] of [['Anna', 60], ['Ben', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
     await starten(page);

@@ -323,11 +323,24 @@ export function status(rennen: Rennen): Status & { offen: ErfassungsStand[] } {
 /** Wertung. Wer nicht angetreten ist, steht ohne Platz am Ende (sichtbar in Ergebnisübersicht und Export, nicht in der Siegerehrung). */
 export function wertung(rennen: Rennen): Wertung {
   const z = zustand(rennen), k = kontext(rennen);
-  const W = FORMATE[rennen.regeln.format].wertung(z, sicht(z, k));
+  const roh = FORMATE[rennen.regeln.format].wertung(z, sicht(z, k));
+  // Die eine Stelle für die Gleichstands-Auswahl: Alle Ansichten, Urkunden und der Export lesen die Plätze von hier.
+  const fortlaufend = rennen.regeln.gleichstand === 'fortlaufend';
+  const W: Wertung = fortlaufend ? { ...roh, zeilen: plaetzeFortlaufend(roh.zeilen), fortlaufend } : roh;
   const dns = k.teilnehmer.filter(p => z.dns[p.id]).sort(nachStartnummer);
   if (!dns.length) return W;
   const zeilen: Zeile[] = dns.map(p => ({ teilnehmer: p, platz: null, status: 'nicht-angetreten', runden: 0, gesamt: null, strafen: 0, rueckstand: 0, abschnitte: [] }));
   return { ...W, zeilen: [...W.zeilen, ...zeilen] };
+}
+
+/**
+ * „Plätze fortlaufend (1, 1, 2)“: Aus Plätzen mit übersprungenen Nummern (1, 1, 3) werden fortlaufende.
+ * Gleiche Leistung bleibt derselbe Platz; die Reihenfolge ändert sich nicht.
+ */
+export function plaetzeFortlaufend<T extends { platz: number | null }>(zeilen: T[]): T[] {
+  const stufen = [...new Set(zeilen.map(r => r.platz).filter((p): p is number => p !== null))].sort((a, b) => a - b);
+  const neu = new Map(stufen.map((p, i) => [p, i + 1]));
+  return zeilen.map(r => (r.platz === null || neu.get(r.platz) === r.platz ? r : { ...r, platz: neu.get(r.platz)! }));
 }
 
 /**
@@ -337,7 +350,8 @@ export function wertung(rennen: Rennen): Wertung {
 export function teilwertung(W: Wertung, auswahl: (p: Teilnehmer) => boolean): Zeile[] {
   const zeilen = W.zeilen.filter(r => auswahl(r.teilnehmer));
   const gewertete = zeilen.filter(r => r.platz !== null);
-  return zeilen.map(r => ({ ...r, platz: r.platz === null ? null : 1 + gewertete.filter(o => o.platz! < r.platz!).length }));
+  const neu = zeilen.map(r => ({ ...r, platz: r.platz === null ? null : 1 + gewertete.filter(o => o.platz! < r.platz!).length }));
+  return W.fortlaufend ? plaetzeFortlaufend(neu) : neu;
 }
 
 export const kidsWertung = (W: Wertung): Zeile[] => teilwertung(W, p => p.kind);
