@@ -30,6 +30,8 @@ export interface Event {
   wertungsgruppen?: boolean;
   /** Schalter „Startnummern beim Verschieben anpassen“. Standard: an. */
   nummernAnpassen?: boolean;
+  /** Proberennen: ein normales Event mit Beispiel-Teilnehmern, das nie als Event zählt und nicht in „Meine Events“ steht. */
+  probe?: boolean;
   erstelltAm: number;
   geaendertAm: number;
 }
@@ -39,7 +41,7 @@ export interface Event {
  * Voreingestellt nach den Standards der App-Einstellungen, änderbar pro Event.
  */
 export interface Optionen {
-  /** Start-Countdown ab 10 Sekunden. */
+  /** Start-Countdown ab 3 Sekunden. */
   countdown: boolean;
   toene: boolean;
   /** Pace Up: vorläufiger Platz während der Runde. */

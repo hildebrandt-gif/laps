@@ -49,7 +49,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     || !istZeit(event.erstelltAm) || !istZeit(event.geaendertAm) || !/^(\d{4}-\d{2}-\d{2})?$/.test(event.datum as string)
     || !(event.startzeit === undefined || (istText(event.startzeit) && /^(\d{2}:\d{2})?$/.test(event.startzeit)))
     || !(event.vorbereitung === undefined || (Number.isInteger(event.vorbereitung) && (event.vorbereitung as number) >= 1 && (event.vorbereitung as number) <= 4))
-    || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen)) befunde.add('event');
+    || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen) || !istOptional(event.probe)) befunde.add('event');
   if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
   else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
   else if (!(lauf.optionen === undefined || (istObjekt(lauf.optionen) && Object.values(lauf.optionen).every(v => typeof v === 'boolean')))) befunde.add('lauf');

@@ -5,6 +5,7 @@ export * from './rennen';
 export * from './schutz';
 export * from './scan';
 export * from './namensliste';
+export * from './csv';
 export { limitFuer, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
 export { FORMATE } from './formate';
 export { praezision, platzwechsel, laufrichtung, ersatzstrafe } from './formate/paceUp';

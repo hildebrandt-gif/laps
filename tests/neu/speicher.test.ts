@@ -428,3 +428,118 @@ describe('Beschädigte Daten auf dem Gerät', () => {
     expect(await problem(sp.laden('gibt-es-nicht'))).toBe('nicht-gefunden');
   });
 });
+
+/*
+  „Event zurücksetzen“ (von Michi am 02.12.2026 entschieden): Der ganze Rennstand geht zurück auf „vor dem Start“ –
+  Zeiten, Runden, Korrekturen, „nicht angetreten“, „aufgegeben“, außer Wertung. Teilnehmer (auch nachgemeldete),
+  Startnummern und Einstellungen bleiben.
+*/
+describe('Event zurücksetzen', () => {
+  it('Klassisches Rennen: Zeiten, „aufgegeben“ und „nicht angetreten“ sind weg, das Event ist wieder startbereit', async () => {
+    const { id, a, b, k } = await rennen();
+    await sp.regelnAendern(id, { rundenKm: 5, nachfrage: false, scansperre: false });
+    await sp.eingabe(id, { art: 'nicht-angetreten', teilnehmer: k.id, an: true, zeit: T0 - 1000 });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'tippen', zeit: t('20:00') });
+    await sp.eingabe(id, { art: 'raus', teilnehmer: b.id, an: true, zeit: t('21:00') });
+    expect(status(alsRennen(await daten(id))).phase).toBe('beendet');
+    const vorher = await daten(id);
+
+    await sp.eventZuruecksetzen(id, T0 + 5_000_000);
+    const d = await daten(id);
+    expect(d.protokoll).toEqual([]);
+    expect(status(alsRennen(d))).toMatchObject({ phase: 'bereit' });
+    expect(wertung(alsRennen(d)).zeilen.map(z => [z.teilnehmer.name, z.platz, z.status])).toEqual([['Anna Muster', null, 'gewertet'], ['Ben', null, 'gewertet'], ['Kim', null, 'gewertet']] /* niemand hat eine Zeit, niemand ist „nicht angetreten“ oder „aufgegeben“ */);
+    // Teilnehmer, Startnummern, Regeln und Optionen bleiben genau, wie sie waren
+    expect(d.teilnahmen).toEqual(vorher.teilnahmen);
+    expect(d.personen).toEqual(vorher.personen);
+    expect(d.lauf).toEqual(vorher.lauf);
+    expect(d.event).toEqual({ ...vorher.event, geaendertAm: T0 + 5_000_000 });
+    // danach lässt sich ganz normal neu starten
+    expect((await sp.eingabe(id, { art: 'start', zeit: T0 + 6_000_000 })).ok).toBe(true);
+    expect((await sp.eingabe(id, { art: 'erfassung', teilnehmer: k.id, quelle: 'tippen', zeit: T0 + 7_500_000 })).ok).toBe(true); // Kim ist wieder dabei
+  });
+
+  it('Pace Up: Runden, Korrekturen und „außer Wertung“ sind weg; nachgemeldete Teilnehmer bleiben als normale Teilnehmer', async () => {
+    const { id, a, b, k } = await rennen('pace-up');
+    await sp.regelnAendern(id, { rundenKm: 1, runden: 3, nachfrage: false, scansperre: false });
+    await sp.optionenAendern(id, { toene: false });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    for (const [p, zeit] of [[a, '5:00'], [b, '5:30'], [k, '7:00']] as const) await sp.eingabe(id, { art: 'erfassung', teilnehmer: p.id, quelle: 'tippen', zeit: t(zeit) });
+    const nach = await sp.nachmelden(id, { name: 'Dana' }, t('8:00')); // nach der ersten Runde: außer Wertung
+    expect(nach.ok).toBe(true);
+    await sp.eingabe(id, { art: 'zeit', teilnehmer: a.id, runde: 0, sek: 290, zeit: t('8:30') }); // Korrektur
+    await sp.eingabe(id, { art: 'start', zeit: t('10:00') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'tippen', zeit: t('14:40') });
+    const mitten = await daten(id);
+    expect(wertung(alsRennen(mitten)).zeilen.find(z => z.teilnehmer.name === 'Dana')!.status).toBe('ausser-wertung');
+    expect(mitten.teilnahmen).toHaveLength(4);
+
+    await sp.eventZuruecksetzen(id);
+    const d = await daten(id);
+    expect(d.protokoll).toEqual([]);
+    expect(status(alsRennen(d))).toMatchObject({ phase: 'bereit' });
+    expect(d.teilnahmen.map(x => [x.vorname, x.startnummer])).toEqual([['Anna', '1'], ['Ben', '2'], ['Kim', '3'], ['Dana', '4']]);
+    expect(d.lauf.regeln).toMatchObject({ format: 'pace-up', rundenKm: 1, runden: 3, nachfrage: false, scansperre: false });
+    expect(d.lauf.optionen).toMatchObject({ toene: false });
+    // Dana läuft im neuen Rennen von Anfang an in der Wertung mit
+    await sp.eingabe(id, { art: 'start', zeit: T0 + 9_000_000 });
+    for (const p of d.teilnahmen) await sp.eingabe(id, { art: 'erfassung', teilnehmer: p.id, quelle: 'tippen', zeit: T0 + 9_000_000 + 300_000 + p.reihenfolge * 1000 });
+    const neu = wertung(alsRennen(await daten(id)));
+    expect(neu.zeilen.find(z => z.teilnehmer.name === 'Dana')!.status).not.toBe('ausser-wertung');
+    expect(neu.zeilen.find(z => z.teilnehmer.name === 'Anna Muster')!.abschnitte[0]!.sek).toBe(300); // die alte Korrektur (4:50) gilt nicht mehr
+  });
+
+  it('andere Events bleiben unberührt; ein unbekanntes Event wird gemeldet; ohne Rennstand ändert sich nichts', async () => {
+    const eins = await rennen();
+    const zwei = await rennen();
+    await sp.eingabe(zwei.id, { art: 'start', zeit: T0 });
+    await sp.eventZuruecksetzen(eins.id);
+    expect((await daten(eins.id)).teilnahmen).toHaveLength(3);
+    expect((await daten(zwei.id)).protokoll).toHaveLength(1);
+    expect(await problem(sp.eventZuruecksetzen('gibt-es-nicht'))).toBe('nicht-gefunden');
+  });
+});
+
+describe('Proberennen', () => {
+  const probe = (format: 'klassisch' | 'pace-up' = 'klassisch') => sp.proberennenAnlegen({ name: 'Proberennen', format, regeln: format === 'pace-up' ? { rundenKm: 0.4, runden: 3 } : { rundenKm: 1, runden: 1, wertungsart: 'strecke' }, namen: ['Mia', 'Noah', 'Lina', 'Paul', 'Ella', 'Finn'] }, T0);
+
+  it('ein normales Event mit dem Kennzeichen „Probe“ und sechs Beispiel-Teilnehmern, sofort startbereit', async () => {
+    const d = await probe('pace-up');
+    expect(d.event).toMatchObject({ name: 'Proberennen', probe: true });
+    expect(d.event.vorbereitung).toBeUndefined();
+    expect(d.teilnahmen.map(x => [x.startnummer, x.vorname])).toEqual([['1', 'Mia'], ['2', 'Noah'], ['3', 'Lina'], ['4', 'Paul'], ['5', 'Ella'], ['6', 'Finn']]);
+    expect(await daten(d.event.id)).toEqual(d);
+    expect((await sp.uebersicht()).map(u => [u.event.name, u.stand, u.event.probe])).toEqual([['Proberennen', 'startbereit', true]]);
+  });
+
+  it('Hinweise bei zu schnellen Zeiten sind aus (kurze Übungsrunden), der Doppelscanschutz bleibt', async () => {
+    const d = await probe();
+    expect(d.lauf.regeln).toMatchObject({ nachfrage: false, scansperre: false });
+    const [mia] = d.teilnahmen;
+    await sp.eingabe(d.event.id, { art: 'start', zeit: T0 });
+    expect((await sp.eingabe(d.event.id, { art: 'erfassung', teilnehmer: mia!.id, quelle: 'tippen', zeit: T0 + 3000 })).ok).toBe(true); // nach 3 Sekunden: zählt sofort
+    expect(await sp.eingabe(d.event.id, { art: 'erfassung', teilnehmer: mia!.id, quelle: 'tippen', zeit: T0 + 4000 })).toMatchObject({ ok: false });
+  });
+
+  it('es gibt immer nur ein Proberennen: Ein neues ersetzt das vorige; echte Events bleiben', async () => {
+    const echt = await rennen();
+    const erstes = await probe();
+    await sp.eingabe(erstes.event.id, { art: 'start', zeit: T0 });
+    const zweites = await probe('pace-up');
+    expect((await sp.laden(erstes.event.id).catch(() => 'fehlt'))).toBe('fehlt');
+    const liste = await sp.uebersicht();
+    expect(liste.filter(u => u.event.probe).map(u => u.event.id)).toEqual([zweites.event.id]);
+    expect(liste.filter(u => !u.event.probe).map(u => u.event.id)).toEqual([echt.id]);
+  });
+
+  it('„Neu starten“ ist Zurücksetzen: Die Beispiel-Läufer bleiben, der Rennstand ist weg', async () => {
+    const d = await probe();
+    await sp.eingabe(d.event.id, { art: 'start', zeit: T0 });
+    await sp.eventZuruecksetzen(d.event.id);
+    const danach = await daten(d.event.id);
+    expect(danach.protokoll).toEqual([]);
+    expect(danach.teilnahmen).toHaveLength(6);
+    expect(danach.event.probe).toBe(true);
+  });
+});

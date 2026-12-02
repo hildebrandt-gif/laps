@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { t, ms, T0 } from './hilfen/zeit.js';
 import { fuerTreiber } from './treiber/alle.js';
 
-fuerTreiber(({ openApp, it21, itNeu, describe21, describeNeu }) => {
+fuerTreiber(({ openApp, neu, it21, itNeu, describe21, describeNeu }) => {
 
 let app;
 afterEach(() => app && app.close());
@@ -145,7 +145,8 @@ describe('Teilnehmerliste', () => {
   });
 });
 
-describe21('CSV-Export', () => {
+// Der Export der neuen App hat denselben Aufbau wie in 2.1 (seit Teilpaket 2.6); nur das Klassische Rennen heißt dort „Normales Rennen“.
+describe('CSV-Export', () => {
   it('Pace Up: eine Zeile je Person in der Reihenfolge des Leaderboards, mit Strafen und Präzisionswertung', () => {
     open({ mode: 'pizza', laps: 3, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem'] });
     app.round(R1, { Anna: '9:40', Ben: '10:00', Cem: '10:30' });
@@ -179,7 +180,7 @@ describe21('CSV-Export', () => {
     app.finish('Anna', t('10:10'));
     app.setDnf('Ben', true);
     expect(app.csv()).toEqual([
-      ['Normales Rennen'],
+      [neu ? 'Klassisches Rennen' : 'Normales Rennen'],
       ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Runde 2 Zeit', 'Runde 2 Pace', 'Schnellste Runde', 'Gesamtzeit'],
       ['1', 'Anna', '1', '2', '05:00', '2:23', '05:10', '2:28', '05:00', '10:10'],
       ['', 'Cem', '3', '0', '', '', '', '', '', ''],
@@ -187,7 +188,7 @@ describe21('CSV-Export', () => {
     ]);
   });
 
-  it('Last One Standing: zusätzlich „Ausgeschieden in Runde“ und Grund', () => {
+  it21('Last One Standing: zusätzlich „Ausgeschieden in Runde“ und Grund', () => {
     open({ mode: 'los', limitSec: 900, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem', 'Dana'] });
     app.round(R1, { Anna: '12:00', Ben: '13:00', Cem: '14:00' });
     app.closeRound(R1 + 900000);
@@ -200,6 +201,24 @@ describe21('CSV-Export', () => {
       ['1', 'Anna', '1', '2', '', '', '12:00', '5:43', '12:30', '5:57', '12:00', '24:30'],
       ['2', 'Ben', '2', '1', '2', 'aufgegeben', '13:00', '6:11', 'aufgegeben', '', '13:00', '13:00'],
       ['3', 'Cem', '3', '1', '2', 'Zeitlimit', '14:00', '6:40', 'nicht im Ziel', '', '14:00', '14:00'],
+      ['4', 'Dana', '4', '0', '1', 'Zeitlimit', 'nicht im Ziel', '', '', '', '', '']
+    ]);
+  });
+
+  // Neue App: bei gleicher Rundenzahl derselbe Platz (docs/05, Entscheidung 6) – Ben und Cem teilen sich Platz 2.
+  itNeu('Last One Standing: zusätzlich „Ausgeschieden in Runde“ und Grund; bei gleicher Rundenzahl derselbe Platz', () => {
+    open({ mode: 'los', limitSec: 900, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem', 'Dana'] });
+    app.round(R1, { Anna: '12:00', Ben: '13:00', Cem: '14:00' });
+    app.closeRound(R1 + 900000);
+    app.setDnf('Ben', true);
+    app.round(R1 + 900000, { Anna: '12:30' });
+    app.closeRound(R1 + 1800000);
+    expect(app.csv()).toEqual([
+      ['Last One Standing'],
+      ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Ausgeschieden in Runde', 'Grund', 'Runde 1 Zeit', 'Runde 1 Pace', 'Runde 2 Zeit', 'Runde 2 Pace', 'Schnellste Runde', 'Gesamtzeit'],
+      ['1', 'Anna', '1', '2', '', '', '12:00', '5:43', '12:30', '5:57', '12:00', '24:30'],
+      ['2', 'Ben', '2', '1', '2', 'aufgegeben', '13:00', '6:11', 'aufgegeben', '', '13:00', '13:00'],
+      ['2', 'Cem', '3', '1', '2', 'Zeitlimit', '14:00', '6:40', 'nicht im Ziel', '', '14:00', '14:00'],
       ['4', 'Dana', '4', '0', '1', 'Zeitlimit', 'nicht im Ziel', '', '', '', '', '']
     ]);
   });

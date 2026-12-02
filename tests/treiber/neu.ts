@@ -9,7 +9,7 @@
   decide(), open(), log(), kids().
 */
 import {
-  ausfuehren, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
+  ausfuehren, csvText, csvZeilen, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
   nummernStellen, parseZeit, platzwechsel, praezision, pruefeNummer, sek, standardRegeln, status as statusVon, wertung, zustand
 } from '../../app/src/rennlogik';
 import type { Abschnitt, Ausgang, Kommando, Quelle, Regeln, Rennen, Teilnehmer, Wertungsart, Zeile } from '../../app/src/rennlogik';
@@ -80,6 +80,7 @@ export function openApp() {
     if (row.aus !== undefined) r.out = row.aus ? { round: row.aus.runde + 1, reason: row.aus.grund === 'zeit' ? 'time' : 'quit' } : null;
     return r;
   }
+  const modusName = () => (rennen.regeln.format === 'klassisch' ? 'Klassisches Rennen' : rennen.regeln.format === 'pace-up' ? 'Pace Up' : rennen.regeln.limitSchritt ? 'Pace Race' : 'Last One Standing');
   const listView = (rows: Record<string, any>[]) => ({ rows, order: rows.map(r => r.name as string), by: Object.fromEntries(rows.map(r => [r.name as string, r])) as Record<string, any> });
 
   const app = {
@@ -169,6 +170,9 @@ export function openApp() {
       return { ...listView(W.zeilen.map(rowView)), completed: W.abgeschlossen, gaps: W.lueckenhaft?.map(r => r + 1) };
     },
     ranks: () => Object.fromEntries(wertung(rennen).zeilen.map(r => [r.teilnehmer.name, r.platz])),
+    // CSV-Export: Aufbau wie in 2.1; der Formatname der ersten Zeile heißt in der neuen App anders (Klassisches Rennen statt Normales Rennen)
+    csv: () => csvZeilen(rennen, modusName()),
+    csvText: () => csvText(rennen, modusName()),
     // Kids-Wertung: dieselben Kriterien wie die Gesamtwertung, nur unter den Kindern
     kids: () => listView(kidsWertung(wertung(rennen)).map(rowView)),
 

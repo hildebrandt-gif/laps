@@ -282,6 +282,49 @@ export async function oeffneSpeicher(name = 'laps') {
     /** Löscht ein Event mit Lauf, Teilnahmen und Protokoll – und Personen, die sonst nirgends mehr teilnehmen. */
     eventLoeschen: (eventId: string) => nacheinander(() => eventLoeschen(eventId)),
 
+    /**
+     * Setzt ein Event zurück auf „vor dem Start“ (von Michi am 02.12.2026 entschieden): Der ganze Rennstand geht –
+     * Zeiten, Runden, Korrekturen, „nicht angetreten“, „aufgegeben“, außer Wertung. Der Rennstand steht vollständig im
+     * Protokoll; es wird geleert. Teilnehmer (auch nachgemeldete), Startnummern, Regeln und Optionen bleiben.
+     */
+    async eventZuruecksetzen(eventId: string, jetzt = Date.now()): Promise<void> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        const tx = db.transaction('protokoll', 'readwrite');
+        for (const e of d.protokoll) await tx.store.delete(e.id);
+        await tx.done;
+        await beruehrt(eventId, jetzt);
+      });
+    },
+
+    /**
+     * Proberennen (design/AENDERUNGEN.md, docs/05): ein normales Event mit dem Kennzeichen „Probe“ und sechs
+     * Beispiel-Teilnehmern, sofort startbereit. Es gibt immer nur eines: Ein neues ersetzt das vorige.
+     * Hinweise bei zu schnellen Zeiten sind aus (kurze Übungsrunden), der Doppelscanschutz bleibt.
+     */
+    async proberennenAnlegen(angaben: { name: string; format: FormatId; regeln: Partial<Regeln>; namen: string[] }, jetzt = Date.now()): Promise<EventDaten> {
+      return nacheinander(async () => {
+        for (const alt of await db.getAll('events')) if (alt.probe) await eventLoeschen(alt.id);
+        const st = { ...STANDARDS, ...((await db.get('einstellungen', 'standards')) as Partial<Standards> | undefined) };
+        const event: Event = { id: neueId(), name: angaben.name, datum: '', ort: '', probe: true, erstelltAm: jetzt, geaendertAm: jetzt };
+        const lauf: Lauf = {
+          id: neueId(), eventId: event.id,
+          regeln: { ...standardRegeln(angaben.format), ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
+          optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
+        };
+        const personen: Person[] = angaben.namen.map(vorname => ({ id: neueId(), vorname, nachname: '' }));
+        const teilnahmen: Teilnahme[] = personen.map((p, i) => ({ id: neueId(), eventId: event.id, laufId: lauf.id, personId: p.id, reihenfolge: i, startnummer: String(i + 1), vorname: p.vorname, nachname: '', kind: false }));
+        if (pruefeEventDaten({ event, lauf, personen, teilnahmen, protokoll: [] }).length) throw new SpeicherProblem('ungueltig');
+        const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen'], 'readwrite');
+        await tx.objectStore('events').put(event);
+        await tx.objectStore('laeufe').put(lauf);
+        for (const p of personen) await tx.objectStore('personen').put(p);
+        for (const t of teilnahmen) await tx.objectStore('teilnahmen').put(t);
+        await tx.done;
+        return { event, lauf, personen, teilnahmen, protokoll: [] };
+      });
+    },
+
     /* ---------- Teilnehmer ---------- */
 
     /** Trägt eine Person direkt im Event ein. Die Startnummer wird fortlaufend vergeben, wenn keine angegeben ist. */

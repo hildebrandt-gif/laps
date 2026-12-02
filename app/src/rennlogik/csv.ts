@@ -1,0 +1,67 @@
+/*
+  Ergebnis als CSV (für Excel) – Aufbau wie in App 2.1 (docs/rennlogik-2.1.md, Abschnitt 6; dieselben Tests laufen
+  gegen beide Apps): eine Zeile je Person in der Reihenfolge des Leaderboards, Semikolon, Windows-Zeilenenden,
+  Startzeichen für Excel. Pace Up mit Strafen und Präzisionswertung; die anderen Formate mit dem Formatnamen in der
+  ersten Zeile, Startnummer, geschafften Runden und schnellster Runde. „Kind“ steht in keinem Export.
+  Die Plätze kommen aus derselben Wertung wie das Leaderboard – einschließlich der Gleichstands-Auswahl des Events.
+  Neu gegenüber 2.1: „Nicht angetreten“ in der Spalte Platz.
+*/
+import { praezision } from './formate/paceUp';
+import { wertung, zustand } from './rennen';
+import type { Rennen } from './rennen';
+import { fmtPace, fmtZeit } from './zeit';
+
+/** Die Tabelle als Zeilen × Zellen (ohne Dateiformat). formatName: Name des Formats in der ersten Zeile, z. B. „Klassisches Rennen“. */
+export function csvZeilen(rennen: Rennen, formatName: string): string[][] {
+  const { regeln } = rennen;
+  const km = regeln.rundenKm;
+  const W = wertung(rennen);
+  const paceUp = regeln.format === 'pace-up';
+  const gezeigt = Math.max(0, ...W.zeilen.map(z => z.abschnitte.length));
+  // feste Rundenzahl: alle Runden als Spalten; feste Zeit und Formate ohne feste Rundenzahl: so viele, wie es gab
+  const festeRunden = paceUp || (regeln.format === 'klassisch' && regeln.wertungsart !== 'zeit');
+  const L = festeRunden ? Math.max(regeln.runden, 0) : gezeigt;
+  const rundenKopf = Array.from({ length: L }, (_, i) => [`Runde ${i + 1} Zeit`, `Runde ${i + 1} Pace`]).flat();
+
+  if (paceUp) {
+    const P = new Map(praezision(zustand(rennen), { regeln, teilnehmer: rennen.teilnehmer }, W).liste.map(e => [e.zeile.teilnehmer.id, e]));
+    const zeilen: string[][] = [['Platz', 'Name', ...rundenKopf, 'Strafen', 'Gesamtzeit', 'Präzision Platz', 'Präzision Verstöße', 'Präzision Differenz R1–letzte Runde']];
+    for (const z of W.zeilen) {
+      const platz = z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Fertig' : z.status === 'ausser-wertung' ? 'a. W.' : z.platz ?? '';
+      const zeile: (string | number)[] = [platz, z.teilnehmer.name];
+      let summe = 0;
+      for (let i = 0; i < L; i++) {
+        const a = z.abschnitte[i];
+        if (a?.sek != null) { zeile.push(fmtZeit(a.sek), fmtPace(a.sek, km)); summe += a.sek; }
+        else zeile.push(a?.zustand === 'pause' ? 'Pause' : a?.zustand === 'gestoppt' ? 'Fertig' : '', '');
+      }
+      zeile.push(fmtZeit(z.strafen), fmtZeit(z.gesamt ?? summe));
+      const p = P.get(z.teilnehmer.id);
+      if (p?.dabei) zeile.push(p.platz ?? '', p.verstoesse ?? '', fmtZeit(p.differenz)); else zeile.push('', '', '');
+      zeilen.push(zeile.map(String));
+    }
+    return zeilen;
+  }
+
+  const klassisch = regeln.format === 'klassisch';
+  const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', 'Gesamtzeit'];
+  const zeilen: string[][] = [[formatName], kopf];
+  for (const z of W.zeilen) {
+    const zeile: (string | number)[] = [z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : ''), z.teilnehmer.name, z.teilnehmer.startnummer, z.runden];
+    if (!klassisch) zeile.push(z.aus ? z.aus.runde + 1 : '', z.aus ? (z.aus.grund === 'aufgabe' ? 'aufgegeben' : 'Zeitlimit') : '');
+    for (let i = 0; i < L; i++) {
+      const a = z.abschnitte[i];
+      if (a?.sek != null) zeile.push(fmtZeit(a.sek) + (a.zustand === 'zu-spaet' ? ' (zu spät)' : ''), km > 0 ? fmtPace(a.sek, km) : '');
+      else zeile.push(a?.zustand === 'gestoppt' ? 'aufgegeben' : a?.zustand === 'zu-spaet' ? 'nicht im Ziel' : '', '');
+    }
+    zeile.push(z.beste != null ? fmtZeit(z.beste) : '', z.runden ? fmtZeit(z.gesamt) : '');
+    zeilen.push(zeile.map(String));
+  }
+  return zeilen;
+}
+
+/** Die Datei: Startzeichen für Excel, Semikolon, Windows-Zeilenenden; Zellen mit Semikolon oder Anführungszeichen stehen in Anführungszeichen. */
+export function csvText(rennen: Rennen, formatName: string): string {
+  const zelle = (v: string) => (/[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
+  return '﻿' + csvZeilen(rennen, formatName).map(zeile => zeile.map(zelle).join(';')).join('\r\n');
+}
