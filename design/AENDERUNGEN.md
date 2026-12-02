@@ -168,7 +168,7 @@ Aus Michis Gerätetest von Druck und Kamera. Gilt zusätzlich und geht den Absch
 | Korrekturmodus | Keine Änderung, zur Klarstellung: Scans und Nummerneingaben werden auch im Korrekturmodus weiter als Zieleinläufe erfasst (Zeile 38 und Design-Check 2), damit keine Zielzeit verloren geht, während jemand korrigiert. Wer eine Person gezielt sucht, nutzt das Suchfeld „Name oder Nummer suchen“ über der Liste. | – |
 | Nachmelden | „Nachmelden“ bleibt in Race Control erreichbar, auch im laufenden Rennen (von Michi am 02.12. entschieden), nur als „+“-Knopf, siehe Zeile darüber. | – |
 | Grenzwerte für Scans | **Für Scans gelten dieselben Grenzwerte wie für Antippen und Nummerneingabe** (bis 400 m unter 1:30 min/km, bis 1.000 m unter 1:45, darüber unter 2:00). Ersetzt die Grenze von 1:00 min/km für Scans vom 30.11. Dazu ein Test für den Fall: Jemand bleibt bei einer kurzen Runde im Zielbereich stehen und kommt nach 30 bis 40 Sekunden erneut ins Kamerabild. | Beta |
-**Formate der Beta (von Michi am 02.12. entschieden):** Last One Standing kommt nicht in die Beta. Ob stattdessen Pace Race als drittes Beta-Format dazukommt, ist offen; Claude Code schätzt den Aufwand mit dem Plan für 2.6, gebaut wird es erst nach Michis Entscheidung.
+**Formate der Beta (von Michi am 02.12. entschieden):** Last One Standing kommt nicht in die Beta. Stattdessen kommt **Pace Race** als drittes Beta-Format, als eigenes Teilpaket 2.8 nach Prüfpunkt C (Schätzung etwa 2 Arbeitsblöcke); die nächste Runde startet wie in App 2.1 von Hand, kein automatischer Start im Takt in der Beta. Die geprüften Screens und Texte (Kachel und Regeln im Assistenten, `LivePaceRace`) folgen vor Beginn von 2.8.
 
 ## Smartphone-Ansichten
 

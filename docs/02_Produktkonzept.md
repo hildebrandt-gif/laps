@@ -1,6 +1,6 @@
 # LAPS by THISDAY · Produktkonzept und Geschäftsmodell
 
-Stand: 01.12.2026 · Revision 2.5 (Proberennen statt Mini-Rennen, Eventideen, Namensfeld mit optional getrennten Namen, Nachmeldung; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md` und `design/AENDERUNGEN.md`) · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
+Stand: 02.12.2026 · Revision 2.6 (Pace Race kommt als drittes Format in die Beta und damit in Version 1) · Revision 2.5 (Proberennen statt Mini-Rennen, Eventideen, Namensfeld mit optional getrennten Namen, Nachmeldung; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md` und `design/AENDERUNGEN.md`) · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
@@ -191,7 +191,7 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 
 | Bereich | V1 | Später |
 | --- | --- | --- |
-| Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Wettkampfformate | Pace Up, Pace Race, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit). In der Beta: Klassisches Rennen, Pace Up und Pace Race | Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Events und Läufe | Ein Lauf pro Event; Datenstruktur Event/Lauf und Person/Teilnahme im Hintergrund | „+ Lauf“, mehrere Läufe pro Event, Serienwertung |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Proberennen, Assistent in 4 Schritten, Rennen bereit, Countdown, Pause zwischen Runden, Siegerehrung | Weitere Verbesserungen nur nach Bedarf |
@@ -200,7 +200,7 @@ Diese Punkte bringen viel Haftung, Support und Wettbewerb mit Spezialisten, aber
 | Online | Sicherung | Live-Link für Zuschauer, Serienwertung, Online-Anmeldung per Einladungslink |
 | Darstellung | Dunkel und Sonnenmodus; Logo und Farbe pro Event; alle Texte zentral | Vereinsprofil, Englisch |
 
-Die bestehende App 2.1 enthält bereits Pace Race; der Modus ist laut aktuellem Steckbrief dennoch nicht Teil der neuen V1. Dieser Umfang bleibt unverändert. Die allgemeine sportartübergreifende Zeitmessung bleibt eine Option für später.
+Die bestehende App 2.1 enthält bereits Pace Race. Seit dem 02.12.2026 gehört das Format zur Beta und damit zu Version 1 (Runden starten von Hand); Last One Standing folgt mit Version 1. Die allgemeine sportartübergreifende Zeitmessung bleibt eine Option für später.
 
 Die Regeln zu Teilnehmerdaten, Status, Gleichstand und Zeitgenauigkeit stehen im Steckbrief und ausführlich in `05_LAPS_Entscheidungen_technische_Grundlage.md`.
 
