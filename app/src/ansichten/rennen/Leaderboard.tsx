@@ -7,9 +7,9 @@
 */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { dateiName, speichereBlob } from '../../app/datei';
+import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
-import { bildDaten, detail, ehrung, karten, tabelle, zielLeiste } from '../../app/ergebnis';
+import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/ergebnis';
 import type { Platzierte, Tabelle } from '../../app/ergebnis';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
 import { useApp } from '../../app/kontext';
@@ -17,6 +17,7 @@ import { wegZu } from '../../app/weg';
 import { useMeldung } from '../../design/bausteine';
 import { fmtZeit, kannRausZurueck, parseZeit, rundenSoll } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
 import './leaderboard.css';
 
@@ -33,15 +34,21 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   // Nach dem Ende zuerst die Siegerehrung; mit einem Tipp zum ganzen Endstand und zurück.
   const [ehrungAn, setEhrung] = useState(true);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
-  const tab = tabelle(s);
+  // Ergebnisseite: „Endstand“ oder „Alle Runden“ (alle Rundenzeiten aller Personen)
+  const [alleRunden, setAlleRunden] = useState(false);
+  const tab = tabelle(s, beendet && alleRunden);
 
   async function teile() {
     try {
       const tag = leseDatum(s.daten.event.datum);
       const wann = tag ? tag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-      const bild = await erzeugeErgebnisBild(bildDaten(s, [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · ')));
-      await speichereBlob(dateiName(tx.bild.datei, s.daten.event.name, new Date(), 'png'), bild);
-      melde(tx.ende.geteilt);
+      // alle Teilnehmer: bei mehr als zehn Personen mehrere Bilder, die zusammen ins Teilen-Menü gehen
+      const seiten = bildSeiten(s, [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · '));
+      const name = dateiName(tx.bild.datei, s.daten.event.name, new Date(), 'png');
+      const dateien: { name: string; blob: Blob }[] = [];
+      for (const seite of seiten) dateien.push({ name: seiten.length > 1 ? name.replace(/\.png$/, `-${seite.seite}.png`) : name, blob: await erzeugeErgebnisBild(seite) });
+      await speichereDateien(dateien);
+      melde(tx.ende.geteilt(dateien.length));
     } catch { melde(tx.ende.teilenFehler, true); }
   }
 
@@ -53,8 +60,16 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
     const k = karten(s, mitKids);
     return (
       <main className="lb ende">
-        <div className="lb-spalten">
-          <Tafel tab={tab} endstand onZeile={setGewaehlt} />
+        <div className={'lb-spalten' + (alleRunden && hatAlleRunden(s) ? ' breit' : '')}>
+          <div className="lb-haupt-spalte">
+            {hatAlleRunden(s) && (
+              <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
+                <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
+                <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
+              </div>
+            )}
+            <Tafel tab={tab} endstand onZeile={setGewaehlt} />
+          </div>
           <aside className="lb-seite">
             <section className={'lb-sieg' + (k.sieg ? '' : ' ohne')}>
               <div className="lb-marke">{k.sieg ? tx.ende.sieg : tx.ende.keinSieg}</div>
@@ -199,21 +214,27 @@ function Siegerehrung({ leit, mitKids, onEndstand, onTeilen }: { leit: Leitstand
   );
 }
 
-/** Läufer-Details: alle Runden einer Person, bestätigte und die vorläufige klar unterschieden; kleine Korrektur der letzten Zeit. */
+/**
+ * Läufer-Details: alle Runden einer Person, bestätigte und die vorläufige klar unterschieden. Jede Runde lässt sich
+ * antippen und korrigieren (Zeit ändern, löschen, umbuchen); alles Abhängige wird danach neu berechnet.
+ */
 function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string; onSchliessen: () => void }) {
   const { s } = leit;
   const melde = useMeldung();
   const titelId = useId();
   const ref = useRef<HTMLElement>(null);
+  const [umbuchen, setUmbuchen] = useState(false);
   useEffect(() => {
-    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onSchliessen(); };
+    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape' && !umbuchen) onSchliessen(); };
     document.addEventListener('keydown', taste);
-    ref.current?.focus();
     return () => document.removeEventListener('keydown', taste);
-  }, [onSchliessen]);
+  }, [onSchliessen, umbuchen]);
+  useEffect(() => { ref.current?.focus(); }, []);
   const d = detail(s, id);
   const x = tx.detail;
   const k = t.rennen.korrektur;
+  // Welche Runde korrigiert wird (0 = erste); ohne Auswahl die zuletzt erfasste
+  const [wahl, setWahl] = useState<number | null>(null);
   const [zeit, setZeit] = useState<string | null>(null);
   if (!d) return null;
   const p = d.teilnehmer;
@@ -224,14 +245,23 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
   const imZiel = !paceUp && (s.z.durchfahrten[p.id]?.length ?? 0) >= rundenSoll(regeln);
   const kannAufgeben = !raus && !s.z.dns[p.id] && s.st.phase !== 'beendet' && s.st.phase !== 'bereit' && !imZiel;
   const fehlerText = (grund: keyof typeof k.fehler) => k.fehler[grund] ?? t.rennen.grund[grund] ?? k.fehlerSonst;
+  const mitZeit = d.runden.filter(r => r.sek !== undefined);
+  const gewaehlt = mitZeit.find(r => r.runde - 1 === wahl) ?? mitZeit[mitZeit.length - 1];
+  const waehle = (runde: number) => { setWahl(runde); setZeit(null); };
 
   async function speichern(ev: FormEvent) {
     ev.preventDefault();
-    if (!d?.letzte) return;
+    if (!gewaehlt) return;
     const sekunden = parseZeit(zeit ?? '');
+    if (zeit === null) return;
     if (sekunden === null) { melde(k.zeitUngueltig, true); return; }
-    const a = await s.eingabe({ art: 'zeit', teilnehmer: p.id, runde: d.letzte.runde, sek: sekunden });
+    const a = await s.eingabe({ art: 'zeit', teilnehmer: p.id, runde: gewaehlt.runde - 1, sek: sekunden });
     if (a.ok) { setZeit(null); melde(x.gespeichert); } else melde(fehlerText(a.grund), true);
+  }
+  async function loesche() {
+    if (!gewaehlt) return;
+    const a = await s.eingabe({ art: 'zeit', teilnehmer: p.id, runde: gewaehlt.runde - 1, sek: null });
+    if (a.ok) { setWahl(null); setZeit(null); melde(x.geloescht); } else melde(fehlerText(a.grund), true);
   }
   async function schalteRaus(an: boolean) {
     const a = await s.eingabe({ art: 'raus', teilnehmer: p.id, an, ...(paceUp && !an ? { versehen: true } : {}) });
@@ -249,36 +279,49 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
         </div>
         <div className="ld-runden">
           {d.runden.length === 0 && <p>{x.keineRunden}</p>}
-          {d.runden.map(r => (
-            <div key={r.runde}>
-              <span className="ld-runde">{x.runde(r.runde)}</span>
-              <b>{r.zeit}</b>
-              <span className="ld-pace">{r.pace && x.proKm(r.pace)}</span>
-              <span className={'ld-note ' + r.art}>{r.hinweis}</span>
-            </div>
-          ))}
+          {d.runden.map(r => {
+            const inhalt = (
+              <>
+                <span className="ld-runde">{x.runde(r.runde)}</span>
+                <b>{r.zeit}</b>
+                <span className="ld-pace">{r.pace && x.proKm(r.pace)}</span>
+                <span className={'ld-note ' + r.art}>{r.hinweis}</span>
+              </>
+            );
+            return r.sek === undefined
+              ? <div key={r.runde} className="ld-zeile">{inhalt}</div>
+              : <button key={r.runde} type="button" className={'ld-zeile' + (gewaehlt === r ? ' gewaehlt' : '')} aria-pressed={gewaehlt === r} aria-label={x.rundeWaehlen(r.runde, r.zeit)} onClick={() => waehle(r.runde - 1)}>{inhalt}</button>;
+          })}
         </div>
         <div className="ld-werte">
           {d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}
         </div>
-        {(d.letzte || kannAufgeben || (raus && kannRausZurueck(s.rennen, p.id))) && (
+        {(gewaehlt || kannAufgeben || (raus && kannRausZurueck(s.rennen, p.id))) && (
           <div className="ld-korrektur">
-            <span className="rl-marke">{x.korrektur}</span>
-            {d.letzte && (
-              <form onSubmit={ev => void speichern(ev)}>
-                <label htmlFor={titelId + 'zeit'}>{strecke ? x.zielzeit : x.runde(d.letzte.runde + 1)}</label>
-                <input id={titelId + 'zeit'} aria-label={strecke ? x.zielzeit : x.zeitRunde(d.letzte.runde + 1)} inputMode="decimal" autoComplete="off"
-                  value={zeit ?? fmtZeit(d.letzte.sek)} onChange={ev => setZeit(ev.target.value)} />
-                <button type="submit" className="rl-knopf">{x.speichern}</button>
-              </form>
+            <span className="rl-marke">{gewaehlt && !strecke ? x.korrekturVon(gewaehlt.runde) : x.korrektur}</span>
+            {gewaehlt && (
+              <>
+                {mitZeit.length > 1 && <span className="ld-klein">{x.antippen}</span>}
+                <form onSubmit={ev => void speichern(ev)}>
+                  <label htmlFor={titelId + 'zeit'}>{strecke ? x.zielzeit : x.runde(gewaehlt.runde)}</label>
+                  <input id={titelId + 'zeit'} key={gewaehlt.runde} aria-label={strecke ? x.zielzeit : x.zeitRunde(gewaehlt.runde)} inputMode="decimal" autoComplete="off"
+                    value={zeit ?? fmtZeit(gewaehlt.sek)} onChange={ev => setZeit(ev.target.value)} />
+                  <button type="submit" className="rl-knopf">{x.speichern}</button>
+                </form>
+              </>
             )}
             <div className="ld-knoepfe">
+              {gewaehlt && <button type="button" className="rl-knopf" onClick={() => void loesche()}>{x.loeschen}</button>}
+              {gewaehlt && <button type="button" className="rl-knopf" onClick={() => setUmbuchen(true)}>{x.umbuchen}</button>}
               {kannAufgeben && <button type="button" className="rc-beenden" onClick={() => void schalteRaus(true)}>{paceUp ? x.aufgebenPaceUp : x.aufgeben}</button>}
               {raus && kannRausZurueck(s.rennen, p.id) && <button type="button" className="rl-knopf" onClick={() => void schalteRaus(false)}>{x.zurueck}</button>}
             </div>
           </div>
         )}
       </section>
+      {umbuchen && gewaehlt && (
+        <Umbuchen leit={leit} von={p} runde={gewaehlt.runde - 1} onZu={() => setUmbuchen(false)} onFertig={() => { setUmbuchen(false); setWahl(null); setZeit(null); }} />
+      )}
     </div>
   );
 }

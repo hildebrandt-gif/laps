@@ -17,7 +17,7 @@ export const assistentStrecke = {
     datum: 'Datum',
     ort: 'Ort (für Urkunden)',
     start: 'Start',
-    nameFehlt: 'Das Event braucht einen Namen. Der bisherige Name bleibt.'
+    nameFehlt: 'Das Event braucht einen Namen.'
   },
 
   wertung: {

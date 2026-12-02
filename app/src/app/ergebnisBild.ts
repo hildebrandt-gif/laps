@@ -38,12 +38,15 @@ export async function erzeugeErgebnisBild(d: BildDaten): Promise<Blob> {
   ctx.textAlign = 'right';
   ctx.fillStyle = FARBE.akzent;
   ctx.font = `800 26px ${TEXT}`;
-  ctx.fillText(tx.ergebnis.toUpperCase().split('').join('  '), B - RAND, 116);
+  ctx.fillText(tx.ergebnis.toUpperCase().split('').join('  '), B - RAND, d.seiten > 1 ? 100 : 116);
+  if (d.seiten > 1) { ctx.fillStyle = FARBE.leise; ctx.font = `600 24px ${TEXT}`; ctx.fillText(tx.seite(d.seite, d.seiten), B - RAND, 136); }
   ctx.textAlign = 'left';
 
   // Eventname: so groß wie möglich, höchstens zwei Zeilen
+  // Folgeseiten: knapper Kopf, damit 15 Zeilen gut lesbar bleiben
+  const erste = d.seite === 1;
   const name = d.event.toUpperCase();
-  let groesse = 104;
+  let groesse = erste ? 104 : 64;
   let zeilen: string[] = [name];
   for (; groesse >= 56; groesse -= 8) {
     ctx.font = `900 ${groesse}px ${TITEL}`;
@@ -57,41 +60,38 @@ export async function erzeugeErgebnisBild(d: BildDaten): Promise<Blob> {
   }
   ctx.font = `900 ${groesse}px ${TITEL}`;
   ctx.fillStyle = FARBE.text;
-  let y = 250;
+  let y = erste ? 250 : 220;
   for (const z of zeilen) { ctx.fillText(passend(ctx, z, B - 2 * RAND), RAND, y); y += groesse * 0.98; }
 
   y += 4;
   ctx.font = `500 32px ${TEXT}`;
-  if (d.unter) { ctx.fillStyle = FARBE.leise; ctx.fillText(passend(ctx, d.unter, B - 2 * RAND), RAND, y); y += 46; }
+  if (d.unter && erste) { ctx.fillStyle = FARBE.leise; ctx.fillText(passend(ctx, d.unter, B - 2 * RAND), RAND, y); y += 46; }
   ctx.fillStyle = FARBE.weich;
   ctx.fillText(passend(ctx, [d.format, d.stand].filter(Boolean).join(' · '), B - 2 * RAND), RAND, y);
   y += 44;
 
   // Plätze
-  const hoehe = Math.min(76, Math.floor((H - 150 - y) / Math.max(1, d.zeilen.length + (d.weitere ? 1 : 0))));
+  const hoehe = Math.min(76, Math.floor((H - 150 - y) / Math.max(1, d.zeilen.length)));
+  const schrift = Math.max(22, Math.min(38, Math.round(hoehe * 0.5)));
   for (const [i, z] of d.zeilen.entries()) {
     const oben = y + i * hoehe;
     if (z.platz === '1') { ctx.fillStyle = FARBE.goldFlaeche; ctx.beginPath(); ctx.roundRect(RAND - 24, oben + 4, B - 2 * RAND + 48, hoehe - 8, 18); ctx.fill(); }
     else { ctx.fillStyle = FARBE.linie; ctx.fillRect(RAND, oben, B - 2 * RAND, 1); }
-    const grund = oben + hoehe / 2 + 14;
-    ctx.fillStyle = z.platz === '1' ? FARBE.gold : Number(z.platz) <= 3 ? FARBE.text : FARBE.leise;
-    ctx.font = `900 ${Math.min(46, hoehe - 26)}px ${TITEL}`;
+    const grund = oben + hoehe / 2 + schrift * 0.36;
+    const mitPlatz = z.platz !== '–';
+    ctx.fillStyle = z.platz === '1' ? FARBE.gold : mitPlatz && Number(z.platz) <= 3 ? FARBE.text : FARBE.leise;
+    ctx.font = `900 ${Math.round(schrift * 1.2)}px ${TITEL}`;
     ctx.fillText(z.platz, RAND, grund);
     ctx.textAlign = 'right';
-    ctx.fillStyle = FARBE.text;
-    ctx.font = `800 ${Math.min(38, hoehe - 34)}px ${TEXT}`;
+    ctx.fillStyle = mitPlatz ? FARBE.text : FARBE.leise;
+    ctx.font = `800 ${mitPlatz ? schrift : Math.round(schrift * 0.8)}px ${TEXT}`;
     ctx.fillText(z.text, B - RAND, grund);
     const rechts = ctx.measureText(z.text).width;
     ctx.textAlign = 'left';
-    ctx.font = `700 ${Math.min(38, hoehe - 34)}px ${TEXT}`;
+    ctx.fillStyle = FARBE.text;
+    ctx.font = `700 ${schrift}px ${TEXT}`;
     ctx.fillText(passend(ctx, z.name, B - 2 * RAND - 96 - rechts - 28), RAND + 96, grund);
   }
-  if (d.weitere) {
-    ctx.fillStyle = FARBE.leise;
-    ctx.font = `500 28px ${TEXT}`;
-    ctx.fillText(tx.weitere(d.weitere), RAND + 96, y + d.zeilen.length * hoehe + hoehe / 2 + 10);
-  }
-
   // Fuß
   ctx.fillStyle = FARBE.akzent;
   ctx.fillRect(RAND, H - 96, 56, 6);

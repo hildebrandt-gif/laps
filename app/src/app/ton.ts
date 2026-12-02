@@ -9,12 +9,13 @@
  * countdown   bei 3, 2, 1 je ein kurzer Ton
  * start       Startsignal bei 0
  * ziel        Zieleinlauf: zwei schnelle aufsteigende Töne
+ * langsamer   Pace Up, Zieleinlauf nicht schneller als die eigene Runde davor: drei absteigende, weiche Töne
  * hinweis     Hinweis (nicht gezählt, offen): zwei tiefe absteigende Töne
  * runde       Runde abgeschlossen: aufsteigender Dreiklang
  * glocke      letzte Runde
  * ende        Rennende: kurze Fanfare
  */
-export type Ton = 'countdown' | 'start' | 'ziel' | 'hinweis' | 'runde' | 'glocke' | 'ende';
+export type Ton = 'countdown' | 'start' | 'ziel' | 'langsamer' | 'hinweis' | 'runde' | 'glocke' | 'ende';
 
 export interface Note {
   /** Frequenz in Hertz */
@@ -29,6 +30,8 @@ export interface Note {
   laut?: number;
   /** klingt über die ganze Länge aus (Glocke, gehaltener Schlusston) */
   klingtAus?: boolean;
+  /** Die Tonhöhe sinkt bis zum Ende auf diese Frequenz ab. */
+  bis?: number;
 }
 
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, G4 = 392, D4 = 293.66;
@@ -38,6 +41,11 @@ export const KLAENGE: Record<Ton, Note[]> = {
   countdown: [{ f: 880, ab: 0, dauer: 0.13 }],
   start: [{ f: 1320, ab: 0, dauer: 0.75 }, { f: 660, ab: 0, dauer: 0.75, laut: 0.55 }],
   ziel: [{ f: 1175, ab: 0, dauer: 0.11 }, { f: 1568, ab: 0.11, dauer: 0.14 }],
+  // „Nicht schneller“: 392 → 349 → 311 Hz, warmer Klang mit Obertönen, der letzte Ton länger und leicht absinkend, zusammen etwa 1 s
+  langsamer: [
+    ...[{ f: 392, ab: 0, dauer: 0.24 }, { f: 349.23, ab: 0.24, dauer: 0.24 }, { f: 311.13, ab: 0.48, dauer: 0.52, bis: 296, klingtAus: true }]
+      .flatMap(n => [{ ...n, form: 'triangle' as const }, { ...n, f: n.f * 2, ...(n.bis ? { bis: n.bis * 2 } : {}), laut: 0.28 }, { ...n, f: n.f * 3, ...(n.bis ? { bis: n.bis * 3 } : {}), laut: 0.12 }])
+  ],
   hinweis: [{ f: G4, ab: 0, dauer: 0.16, form: 'square' }, { f: D4, ab: 0.17, dauer: 0.24, form: 'square' }],
   runde: [{ f: C5, ab: 0, dauer: 0.13 }, { f: E5, ab: 0.12, dauer: 0.13 }, { f: G5, ab: 0.24, dauer: 0.34, klingtAus: true }],
   // Glocke: Grundton mit den Obertönen einer Glocke, etwa 1,5 Sekunden Ausklang
@@ -82,6 +90,7 @@ function plane(ctx: AudioContext, ton: Ton, t: number): void {
     const quelle = ctx.createOscillator();
     quelle.type = n.form ?? 'sine';
     quelle.frequency.value = n.f;
+    if (n.bis) { quelle.frequency.setValueAtTime(n.f, t + n.ab); quelle.frequency.linearRampToValueAtTime(n.bis, t + n.ab + n.dauer); }
     const pegel = ctx.createGain();
     const laut = (n.laut ?? 1) * (n.form === 'square' ? 0.3 : 0.5);
     const t0 = t + n.ab, t1 = t0 + n.dauer;

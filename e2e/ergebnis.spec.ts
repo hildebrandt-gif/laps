@@ -81,9 +81,17 @@ test.describe('Leaderboard · Klassisches Rennen', () => {
     await details.getByLabel('Zeit Runde 2').fill('2:00');
     await details.getByRole('button', { name: 'Speichern' }).click();
     await expect(details.getByText('nach 4:00')).toBeVisible();
+    // jede Runde ist korrigierbar: Runde 1 antippen, Zeit ändern – die Folgezeiten rechnen mit
+    await details.getByRole('button', { name: 'Runde 1, 2:00: korrigieren' }).click();
+    await details.getByLabel('Zeit Runde 1').fill('1:50');
+    await details.getByRole('button', { name: 'Speichern' }).click();
+    await expect(details.getByText('nach 3:50')).toBeVisible();
+    await expect(details.getByRole('button', { name: 'Zieleinlauf löschen' })).toBeVisible();
+    await expect(details.getByRole('button', { name: 'Auf andere Person umbuchen' })).toBeVisible();
+    await pruefeAnsicht(page);
     await page.keyboard.press('Escape');
     await expect(details).toHaveCount(0);
-    await expect(zeile(page, 'Anna')).toContainText('4:00');
+    await expect(zeile(page, 'Anna')).toContainText('3:50');
   });
 
   test('Gleichstand: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {
@@ -208,6 +216,12 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(page.getByText('Präzisionspreis')).toBeVisible();
     await expect(page.getByText(/Wertung = Laufzeit \+ Strafen\./)).toBeVisible();
     await pruefeAnsicht(page);
+    // Umschalter „Alle Runden“: jede Rundenzeit mit ✓/✗ und Strafen, wie im laufenden Rennen
+    await page.getByRole('radio', { name: 'Alle Runden' }).click();
+    for (const spalte of ['Runde 1', 'Runde 2', 'Strafen', 'Gesamt']) await expect(tafel(page).getByText(spalte, { exact: true })).toBeVisible();
+    await expect(zeile(page, 'Ben')).toContainText('✗');
+    await pruefeAnsicht(page);
+    await page.getByRole('radio', { name: 'Endstand' }).click();
 
     const laden = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();

@@ -96,9 +96,11 @@ const zwischen = (n: number, min: number, max: number): number => Math.min(max, 
 /* ---------- Bausteine dieses Screens ---------- */
 
 /** Beschriftetes Feld der Karte „Event“. Gespeichert wird beim Verlassen oder mit Enter, Datum und Uhrzeit schon bei der Auswahl. */
-function EventFeld({ titel, wert, art = 'text', klasse, onSpeichern, onTippen }: {
+function EventFeld({ titel, wert, art = 'text', klasse, platzhalter, onSpeichern, onTippen }: {
   titel: string;
   wert: string;
+  /** Vorschlag im leeren Feld. Steht genau dieser Text als Wert da, bleibt das Feld leer – er muss nicht erst gelöscht werden. */
+  platzhalter?: string;
   art?: 'text' | 'date' | 'time';
   klasse?: string;
   onSpeichern: (wert: string) => Promise<void>;
@@ -117,7 +119,7 @@ function EventFeld({ titel, wert, art = 'text', klasse, onSpeichern, onTippen }:
     <label className={'feld' + (klasse ? ' ' + klasse : '')}>
       {titel}
       <input
-        type={art} value={entwurf ?? wert} autoComplete="off" autoCorrect="off" enterKeyHint="done"
+        type={art} value={entwurf ?? (wert === platzhalter ? '' : wert)} placeholder={platzhalter} autoComplete="off" autoCorrect="off" enterKeyHint="done"
         onChange={e => {
           const v = e.target.value;
           setEntwurf(v);
@@ -377,10 +379,10 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <h2 className="sr-abschnitt">{tx.event.titel}</h2>
             <div className="sr-event">
               <EventFeld
-                titel={tx.event.name} wert={event.name} klasse="sr-name" onTippen={setNameLive}
+                titel={tx.event.name} wert={event.name} klasse="sr-name" platzhalter={t.assistent.ohneName} onTippen={setNameLive}
                 onSpeichern={async v => {
-                  const name = v.trim();
-                  if (!name) { melde(tx.event.nameFehlt, true); return; }
+                  // „Mein Event“ ist nur der Vorschlag im leeren Feld: Bleibt es leer, heißt das Event so.
+                  const name = v.trim() || t.assistent.ohneName;
                   if (name !== event.name) await speichere(() => speicher.eventAendern(id, { name }));
                 }}
               />

@@ -161,20 +161,34 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     expect(zeilen(app)).toEqual(['R2 Ben 590 tippen', 'R1 Ben 660 rennleitung', 'R1 Anna 570 korrektur']);
   });
 
-  it('was nicht zählt, steht im selben Verlauf: offen, abgelehnt, verworfen, zurückgenommen – nur der Doppeltipp nicht', () => {
+  it('die normale Liste zeigt Zieleinläufe und offene Erfassungen; alles andere nicht Gezählte nur auf Wunsch', () => {
     const app = openApp().setup({ mode: 'race', laps: 3, wertungsart: 'runden', distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'], scansperre: true, nachfrage: true });
     app.start(T0);
     app.capture('Anna', 'scan', t('0:40'));       // Scansperre: offen
     app.capture('Ben', 'tippen', t('5:00'));
-    app.capture('Ben', 'tippen', t('5:02'));      // Doppeltipp: kein verlorener Zieleinlauf
+    app.capture('Ben', 'tippen', t('5:02'));      // doppelt angetippt (Doppelscanschutz, 5 Sekunden)
     app.capture('Cleo', 'tippen', t('6:00'));
     app.undo('Cleo');                             // zurückgenommen
     app.setDnf('Cleo', true);
     app.capture('Cleo', 'tippen', t('7:00'));     // aufgegeben: abgelehnt
-    expect(zeilen(app)).toEqual(['abgelehnt Cleo 420 tippen', 'zurueckgenommen Cleo 360 tippen', 'R1 Ben 300 tippen', 'offen Anna 40 scan']);
+    // „nicht gezählt“ bei einer Person, deren Zeit ganz normal gilt, verwirrt: Bens Doppeltipp steht nicht in der normalen Liste
+    expect(zeilen(app)).toEqual(['R1 Ben 300 tippen', 'offen Anna 40 scan']);
+    // „Auch nicht gezählte zeigen“: alles, was im Protokoll steht, mit seinem Grund
+    const alle = korrekturVerlauf(sicht(app), true).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.grund === 'doppelt' ? 'doppelt' : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek}`);
+    expect(alle).toEqual(['abgelehnt Cleo 420', 'zurueckgenommen Cleo 360', 'doppelt Ben 2', 'R1 Ben 300', 'offen Anna 40']);
     const offen = korrekturVerlauf(sicht(app)).find(v => v.art === 'erfassung' && v.erfassung.zustand === 'offen')!;
     app.decide(offen.schluessel, 'verworfen');
-    expect(zeilen(app)).toContain('verworfen Anna 40 scan');
+    expect(zeilen(app)).toEqual(['R1 Ben 300 tippen']);
+    expect(korrekturVerlauf(sicht(app), true).some(v => v.art === 'erfassung' && v.erfassung.zustand === 'verworfen' && v.teilnehmer.name === 'Anna')).toBe(true);
+  });
+
+  it('der zweite Tipp innerhalb von 5 Sekunden ist „doppelt angetippt“ – auch bei einer Person, die damit schon im Ziel war; später heißt es „schon im Ziel“', () => {
+    const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    expect(app.capture('Anna', 'tippen', t('20:00'))).toMatchObject({ ergebnis: 'gezaehlt' });
+    expect(app.capture('Anna', 'tippen', t('20:02'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'doppelt' });
+    expect(app.capture('Anna', 'tippen', t('20:10'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'im-ziel' });
+    expect(app.splits()).toMatchObject({ Anna: [1200_000] }); // gezählt wurde nur einmal
   });
 
   it('eine nachträglich gewertete Erfassung wird zum Zieleinlauf; umgebuchte Zieleinläufe stehen bei der neuen Person', () => {

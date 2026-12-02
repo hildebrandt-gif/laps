@@ -48,11 +48,15 @@
 .tn-liste.zieht .tn-zeile.gezogen { transition: none; position: relative; z-index: 2; background: var(--feld-aktiv); border-bottom-color: transparent; box-shadow: var(--schatten); }
 .tn-zeile.gezogen .tn-griff { cursor: grabbing; color: var(--text); }
 
-.tn-weitere {
-  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--linie);
-  background: transparent; color: var(--text-leise); font-size: 14.5px; font-weight: 600; cursor: pointer;
-}
-.tn-weitere:focus-visible { outline-offset: -3px; }
+/* Die Liste scrollt in ihrem eigenen Bereich; Spaltenköpfe, Suche und Eingabezeile bleiben stehen. */
+.tn-zeilen { max-height: max(220px, calc(100dvh - 500px)); overflow-y: auto; overscroll-behavior: contain; }
+.tn-liste.zieht .tn-zeilen { overflow-y: hidden; }
+.tn-suche { display: flex; align-items: center; gap: 8px; height: 44px; margin: 8px 8px 0; padding: 0 12px; border-radius: 11px; background: var(--grund); color: var(--text-leise); }
+.tn-suche input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; outline: none; }
+.tn-suche:focus-within { outline: 3px solid var(--akzent); }
+.tn-nichts { margin: 0; padding: 14px 16px; font-size: 15px; color: var(--text-leise); }
+/* Solange gesucht wird, lässt sich nicht verschieben (die Reihenfolge wäre nicht eindeutig). */
+.tn-liste.gefiltert .tn-griff { visibility: hidden; }
 
 /* Neue Person */
 .tn-neu { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; scroll-margin-bottom: 104px; }

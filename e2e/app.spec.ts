@@ -224,13 +224,20 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByRole('dialog').getByRole('radio', { name: 'Plätze fortlaufend (1, 1, 2)' })).toBeChecked();
   });
 
-  test('ein leerer Eventname wird nicht gespeichert', async ({ page }) => {
+  test('Eventname: „Mein Event“ ist nur der Vorschlag im leeren Feld; bleibt es leer, heißt das Event so', async ({ page }) => {
     await start(page);
-    await legeEventAn(page, 'Lauftreff-Abend', { bis: 2 });
+    await legeEventAn(page, undefined, { bis: 2 });
+    // nichts zu löschen: Das Feld ist leer und zeigt den Vorschlag grau
+    await expect(page.getByLabel('Eventname')).toHaveValue('');
+    await expect(page.getByLabel('Eventname')).toHaveAttribute('placeholder', 'Mein Event');
+    await page.getByLabel('Eventname').fill('Lauftreff-Abend');
+    await page.getByLabel('Eventname').blur();
+    await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff-Abend');
     await page.getByLabel('Eventname').fill('   ');
     await page.getByLabel('Eventname').blur();
-    await expect(page.getByText('Das Event braucht einen Namen. Der bisherige Name bleibt.')).toBeVisible();
-    await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff-Abend');
+    await expect(page.getByLabel('Eventname')).toHaveValue('');
+    await zuMeineEvents(page);
+    await expect(karte(page, 'Mein Event')).toBeVisible();
   });
 
   test('Format ändern führt zurück zu Schritt 1 und legt kein zweites Event an', async ({ page }) => {
@@ -327,7 +334,7 @@ test.describe('Teilnehmer im Assistenten', () => {
     await expect(page.getByRole('switch', { name: 'Startnummern beim Verschieben anpassen' })).not.toBeChecked();
   });
 
-  test('entfernen; lange Listen sind eingeklappt und klappen beim Eintragen auf', async ({ page }) => {
+  test('entfernen; lange Listen scrollen in ihrem eigenen Bereich, ab 15 Personen mit Suche', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben'], bis: 3 });
     await page.getByRole('button', { name: 'Anna entfernen' }).click();
@@ -337,10 +344,29 @@ test.describe('Teilnehmer im Assistenten', () => {
     await page.getByRole('dialog').getByRole('button', { name: '9 Teilnehmer hinzufügen' }).click();
     await expect(page.getByText('10 Teilnehmer', { exact: true })).toBeVisible();
     await neuLaden(page);
-    await expect(zeilen(page)).toHaveCount(7);
-    await expect(page.getByRole('button', { name: '3 weitere anzeigen' })).toBeVisible();
+    await expect(zeilen(page)).toHaveCount(10); // nichts ist eingeklappt
+    await expect(page.getByLabel('Name oder Nummer suchen')).toHaveCount(0); // bei kurzen Listen keine Suche
+    await page.getByRole('button', { name: 'Mehrere hinzufügen' }).click();
+    await page.getByRole('dialog').getByLabel('Namensliste').fill(Array.from({ length: 14 }, (_, i) => 'Gast ' + (i + 1)).join('\n'));
+    await page.getByRole('dialog').getByRole('button', { name: '14 Teilnehmer hinzufügen' }).click();
+    await expect(page.getByText('24 Teilnehmer', { exact: true })).toBeVisible();
+    // Die Liste scrollt in ihrem eigenen Bereich: Die Eingabezeile und „Weiter“ bleiben erreichbar
+    const liste = page.getByRole('list', { name: 'Teilnehmerliste' });
+    expect(await liste.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect(nameFeld(page)).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Weiter: Testlauf' })).toBeInViewport();
     await trageEin(page, 'Zoe');
-    await expect(zeilen(page)).toHaveCount(11);
+    await expect(zeilen(page).filter({ hasText: 'Zoe' })).toBeInViewport(); // die neue Person ist zu sehen
+    // Suche nach Name oder Nummer
+    const nummer = (await zeilen(page).filter({ hasText: 'Zoe' }).locator('.tn-nr').innerText()).trim();
+    await page.getByLabel('Name oder Nummer suchen').fill('gast 1');
+    await expect(zeilen(page)).toHaveCount(6); // Gast 1 und Gast 10 bis 14
+    await page.getByLabel('Name oder Nummer suchen').fill(nummer);
+    await expect(zeilen(page).filter({ hasText: 'Zoe' })).toHaveCount(1);
+    await page.getByLabel('Name oder Nummer suchen').fill('xyz');
+    await expect(page.getByText('Niemand gefunden.')).toBeVisible();
+    await page.getByLabel('Name oder Nummer suchen').fill('');
+    await expect(zeilen(page)).toHaveCount(25);
     await pruefeAnsicht(page);
   });
 });

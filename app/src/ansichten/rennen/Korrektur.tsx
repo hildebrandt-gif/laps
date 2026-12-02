@@ -14,7 +14,7 @@ import { uhrzeit } from '../../app/useRennen';
 import type { Eingabe } from '../../app/useRennen';
 import { useMeldung } from '../../design/bausteine';
 import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek } from '../../rennlogik';
-import type { Ausgang, Kommando, Teilnehmer } from '../../rennlogik';
+import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
@@ -24,6 +24,8 @@ type Wahl = { art: 'einlauf'; teilnehmer: string; runde: number } | { art: 'pers
 type Knopf = { text: { titel: string; text: string }; rot?: boolean; tun: () => void };
 
 const nr = (p: Teilnehmer): string => p.startnummer.padStart(2, '0');
+/** Warum eine Erfassung nicht zählt – mit klarem Grund: offen, doppelt angetippt, verworfen, zurückgenommen, sonst „nicht gezählt“. */
+const grundArt = (e: ErfassungsStand): keyof typeof tx.zustand => (e.grund === 'doppelt' ? 'doppelt' : (e.zustand as keyof typeof tx.zustand));
 
 export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => void }) {
   const { s, oeffneNummer } = leit;
@@ -35,10 +37,10 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const strecke = klassisch && rundenSoll(regeln) === 1;
   const [wahl, setWahl] = useState<Wahl | null>(null);
   const [fenster, setFenster] = useState<null | 'person' | 'umbuchen'>(null);
-  const [ersetzen, setErsetzen] = useState<Teilnehmer | null>(null);
   const [suche, setSuche] = useState('');
+  const [alle, setAlle] = useState(false);
 
-  const verlauf = useMemo(() => korrekturVerlauf(s), [s]);
+  const verlauf = useMemo(() => korrekturVerlauf(s, alle), [s, alle]);
   const q = suche.trim().toLowerCase();
   const sichtbar = q ? verlauf.filter(v => v.teilnehmer.name.toLowerCase().includes(q) || nr(v.teilnehmer).includes(q)) : verlauf;
   const einlauf = wahl?.art === 'einlauf' ? verlauf.find(v => v.art === 'einlauf' && v.teilnehmer.id === wahl.teilnehmer && v.runde === wahl.runde) : undefined;
@@ -55,16 +57,6 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   }
   /** Ginge diese Korrektur gerade? (rechnet nur, speichert nichts) */
   const geht = (k: Eingabe): boolean => ausfuehren(s.rennen, { ...k, zeit: Date.now() } as Kommando, () => 'probe').ok;
-
-  async function bucheUm(nach: Teilnehmer, ersetzenJa = false) {
-    if (!einlauf || einlauf.art !== 'einlauf') return;
-    const von = einlauf.teilnehmer;
-    const a = await s.eingabe({ art: 'umbuchen', von: von.id, nach: nach.id, runde: einlauf.runde, ...(ersetzenJa ? { ersetzen: true } : {}) });
-    setFenster(null);
-    if (a.ok) { setErsetzen(null); setWahl({ art: 'person', teilnehmer: nach.id }); melde(tx.umbuchen.getan(von.name, nach.name)); }
-    else if (a.grund === 'schon-erfasst' && !ersetzenJa) setErsetzen(nach); // keine doppelte Runde: erst nachfragen
-    else { setErsetzen(null); melde(fehlerText(a), true); }
-  }
 
   /* ---------- Was sich für die gewählte Person korrigieren lässt ---------- */
   const knoepfe: Knopf[] = [];
@@ -123,7 +115,10 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
             </label>
           </div>
           {/* für alle, die noch keinen Zieleinlauf haben (Zeit nachtragen, Aufgabe, nicht angetreten) */}
-          <div className="kr-person-zeile"><button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button></div>
+          <div className="kr-person-zeile">
+            <label className="kr-alle"><input type="checkbox" checked={alle} onChange={ev => setAlle(ev.target.checked)} />{tx.auchNichtGezaehlte}</label>
+            <button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button>
+          </div>
           <div className="kr-zeilen">
             {verlauf.length === 0 && <p className="kr-leer">{tx.keine}</p>}
             {verlauf.length > 0 && sichtbar.length === 0 && <p className="kr-leer">{t.rennen.control.nichtsGefunden}</p>}
@@ -133,7 +128,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                 <button key={v.schluessel} type="button" aria-pressed={gewaehlt}
                   className={'kr-zeile' + (gewaehlt ? ' gewaehlt' : '') + (v.art === 'erfassung' ? ' ohne ' + v.erfassung.zustand : '')}
                   onClick={() => setWahl(v.art === 'einlauf' ? { art: 'einlauf', teilnehmer: v.teilnehmer.id, runde: v.runde } : { art: 'erfassung', id: v.schluessel })}>
-                  <span className="kr-runde">{v.art === 'einlauf' ? (strecke ? tx.ziel : tx.runde(v.runde + 1)) : tx.zustand[v.erfassung.zustand as keyof typeof tx.zustand]}</span>
+                  <span className="kr-runde">{v.art === 'einlauf' ? (strecke ? tx.ziel : tx.runde(v.runde + 1)) : tx.zustand[grundArt(v.erfassung)]}</span>
                   <b className="kr-nr">{nr(v.teilnehmer)}</b>
                   <b className="kr-name">{v.teilnehmer.name}</b>
                   <span className="kr-zeit">{fmtZeit(v.sek)}</span>
@@ -192,20 +187,9 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       {fenster === 'person' && (
         <PersonenWahl leit={leit} titel={tx.personWaehlen} onZu={() => setFenster(null)} onWahl={p => { setFenster(null); setWahl({ art: 'person', teilnehmer: p.id }); }} />
       )}
-      {fenster === 'umbuchen' && einlauf && (
-        <PersonenWahl leit={leit} titel={tx.umbuchen.wahl(einlauf.teilnehmer.name)} ohne={einlauf.teilnehmer.id} onZu={() => setFenster(null)} onWahl={p => void bucheUm(p)} />
-      )}
-      {ersetzen && (
-        <div className="rl-schleier">
-          <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="kr-frage-titel">
-            <h2 id="kr-frage-titel">{tx.umbuchen.frage.titel}</h2>
-            <p>{tx.umbuchen.frage.text(ersetzen.name)}</p>
-            <div>
-              <button type="button" className="rl-knopf" onClick={() => setErsetzen(null)}>{tx.umbuchen.frage.nein}</button>
-              <button type="button" className="rc-frage-ja" onClick={() => void bucheUm(ersetzen, true)}>{tx.umbuchen.frage.ja}</button>
-            </div>
-          </section>
-        </div>
+      {fenster === 'umbuchen' && einlauf?.art === 'einlauf' && (
+        <Umbuchen leit={leit} von={einlauf.teilnehmer} runde={einlauf.runde} onZu={() => setFenster(null)}
+          onFertig={nach => { setFenster(null); setWahl({ art: 'person', teilnehmer: nach.id }); }} />
       )}
     </main>
   );
@@ -251,7 +235,7 @@ function NichtGezaehlt({ leit, v, onZu, tue }: { leit: Leitstand; v: VerlaufZeil
   const h = t.rennen.hinweis;
   const start = s.z.start;
   const zuSpaet = e.grund === 'zeit-abgelaufen' && start !== null;
-  const warum = e.zustand === 'offen' ? tx.offenText : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[e.zustand as keyof typeof tx.zustandLang];
+  const warum = e.zustand === 'offen' ? tx.offenText : e.grund === 'doppelt' ? tx.zustandLang.doppelt : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[grundArt(e)];
   return (
     <section className="kr-karte">
       <Kopf onZu={onZu} />
@@ -270,6 +254,34 @@ function NichtGezaehlt({ leit, v, onZu, tue }: { leit: Leitstand; v: VerlaufZeil
   );
 }
 
+/**
+ * Zieleinlauf auf eine andere Person umbuchen (Korrekturmodus und Läufer-Details): Person wählen; hat sie für diese
+ * Runde schon eine Erfassung, wird erst nachgefragt – keine doppelte Runde.
+ */
+export function Umbuchen({ leit, von, runde, onFertig, onZu }: { leit: Leitstand; von: Teilnehmer; /** 0 = erste Runde */ runde: number; onFertig: (nach: Teilnehmer) => void; onZu: () => void }) {
+  const melde = useMeldung();
+  const [ersetzen, setErsetzen] = useState<Teilnehmer | null>(null);
+  async function buche(nach: Teilnehmer, ja = false) {
+    const a = await leit.s.eingabe({ art: 'umbuchen', von: von.id, nach: nach.id, runde, ...(ja ? { ersetzen: true } : {}) });
+    if (a.ok) { melde(tx.umbuchen.getan(von.name, nach.name)); onFertig(nach); }
+    else if (a.grund === 'schon-erfasst' && !ja) setErsetzen(nach);
+    else { melde(tx.fehler[a.grund] ?? t.rennen.grund[a.grund] ?? tx.fehlerSonst, true); onZu(); }
+  }
+  if (!ersetzen) return <PersonenWahl leit={leit} titel={tx.umbuchen.wahl(von.name)} ohne={von.id} onZu={onZu} onWahl={p => void buche(p)} />;
+  return (
+    <div className="rl-schleier oben">
+      <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="kr-frage-titel">
+        <h2 id="kr-frage-titel">{tx.umbuchen.frage.titel}</h2>
+        <p>{tx.umbuchen.frage.text(ersetzen.name)}</p>
+        <div>
+          <button type="button" className="rl-knopf" onClick={onZu}>{tx.umbuchen.frage.nein}</button>
+          <button type="button" className="rc-frage-ja" onClick={() => void buche(ersetzen, true)}>{tx.umbuchen.frage.ja}</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 /** Person aus der Teilnehmerliste wählen (für „Person wählen“ und als Ziel beim Umbuchen). */
 function PersonenWahl({ leit, titel, ohne, onWahl, onZu }: { leit: Leitstand; titel: string; ohne?: string; onWahl: (p: Teilnehmer) => void; onZu: () => void }) {
   const { s } = leit;
@@ -277,7 +289,7 @@ function PersonenWahl({ leit, titel, ohne, onWahl, onZu }: { leit: Leitstand; ti
   const q = suche.trim().toLowerCase();
   const liste = [...s.rennen.teilnehmer].sort(nachStartnummer).filter(p => p.id !== ohne && (!q || p.name.toLowerCase().includes(q) || nr(p).includes(q)));
   return (
-    <div className="rl-schleier">
+    <div className="rl-schleier oben">
       <section className="kr-wahl" role="dialog" aria-modal="true" aria-labelledby="kr-wahl-titel">
         <div className="kr-wahl-kopf">
           <h2 id="kr-wahl-titel">{titel}</h2>

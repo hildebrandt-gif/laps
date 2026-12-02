@@ -133,7 +133,7 @@ export type VerlaufZeile = {
 const zaehlt = (e: ErfassungsStand): boolean => e.zustand === 'gueltig' || e.zustand === 'bestaetigt';
 
 /** Erfassungsverlauf, neueste zuerst. Grundlage der Zieleinläufe ist der aktuelle Stand, nicht die Liste der Erfassungen. */
-export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
+export function korrekturVerlauf(s: RennenSicht, auchNichtGezaehlte = false): VerlaufZeile[] {
   const { z } = s;
   const klassisch = s.rennen.regeln.format === 'klassisch';
   const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
@@ -158,8 +158,10 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
   }
 
   for (const e of z.erfassungen) {
-    // „gerade erst erfasst“ ist nur der zweite Tipp auf dieselbe Person – kein verlorener Zieleinlauf
-    if (zaehlt(e) || e.grund === 'doppelt') continue;
+    // Offene Erfassungen stehen immer da. Was sonst nicht zählt (doppelt angetippt, verworfen, zurückgenommen, abgelehnt),
+    // bleibt im Protokoll und erscheint nur über „Auch nicht gezählte zeigen“ – in der normalen Liste verwirrt es.
+    // Ebenfalls immer sichtbar: eine nach Ablauf der festen Zeit erfasste Runde – sie lässt sich hier richtigstellen.
+    if (zaehlt(e) || (e.zustand !== 'offen' && e.grund !== 'zeit-abgelaufen' && !auchNichtGezaehlte)) continue;
     const p = wer.get(e.teilnehmer);
     if (!p) continue;
     let beginn: number | null = null;

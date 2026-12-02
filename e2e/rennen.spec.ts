@@ -177,6 +177,11 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await expect(kachel(page, 'Dana')).toContainText('unterwegs');
 
     await expect(page.getByText('Rennen läuft weiter.')).toHaveCount(0); // nur nach einem Neustart
+    // Die Leiste mit den drei Reitern steht auch unter „Einstellungen“: von dort direkt zurück zu Race Control
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    await expect(page.getByRole('heading', { name: 'Sonntagslauf', level: 1 })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await expect(uhr(page)).toBeVisible();
     await neuLaden(page);
     await expect(uhr(page)).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Rennen läuft weiter.' })).toContainText('Alle Zeiten sind gespeichert');
@@ -266,7 +271,7 @@ test.describe('Race Control · Pace Up', () => {
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     await page.getByRole('button', { name: '+ Nachmeldung' }).click();
-    await expect(page.getByRole('dialog')).toContainText('Pace Up: Wer jetzt dazukommt, läuft ab Runde 2 außer Wertung mit.');
+    await expect(page.getByRole('dialog')).toContainText('Läuft ab Runde 2 mit · außer Wertung'); // auch während der laufenden Runde möglich
     await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Dana');
     await page.getByRole('dialog').getByRole('button', { name: 'Dana hinzufügen' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -287,14 +292,22 @@ test.describe('Korrekturmodus', () => {
     await starten(page);
     await page.clock.fastForward(600_000);
     await kachel(page, 'Anna').click(); // im Ziel war aber Ben
+    await expect(kachel(page, 'Anna')).toContainText('✓');
+    await kachel(page, 'Anna').click(); // versehentlich doppelt angetippt
     await korrekturAn(page);
+    // Der Doppeltipp steht nicht in der normalen Liste – nur über „Auch nicht gezählte zeigen“, mit klarem Grund
+    await expect(zeile(page, /Anna/)).toHaveCount(1);
+    await page.getByRole('checkbox', { name: 'Auch nicht gezählte zeigen' }).click();
+    await expect(zeile(page, /doppelt angetippt.*Anna/)).toHaveCount(1);
+    await page.getByRole('checkbox', { name: 'Auch nicht gezählte zeigen' }).click();
+    await expect(zeile(page, /Anna/)).toHaveCount(1);
     // Stand und Uhr bleiben in der oberen Leiste sichtbar und laufen weiter
     const leiste = page.getByRole('banner');
-    await expect(leiste.getByRole('timer')).toContainText('Rennzeit 10:0');
+    await expect(leiste.getByRole('timer')).toContainText('Rennzeit 10:');
     // auf dem Smartphone steht der Modus nur im Hinweis darunter (Platz in der Leiste)
     if ((page.viewportSize()?.width ?? 0) > 640) await expect(leiste.getByText('Korrekturmodus', { exact: true })).toBeVisible();
     await page.clock.fastForward(5000);
-    await expect(leiste.getByRole('timer')).toContainText('Rennzeit 10:05');
+    await expect(leiste.getByRole('timer')).toContainText(/Rennzeit 10:(0[5-9]|[1-5]\d)/); // die Uhr läuft weiter
     await pruefeAnsicht(page);
 
     await zeile(page, /Anna/).click();
@@ -475,7 +488,7 @@ test.describe('Korrekturmodus', () => {
 });
 
 test.describe('Töne', () => {
-  test('jede Aktion hat ihren Ton: Countdown, Startsignal, Zieleinlauf, Hinweis, Runde abgeschlossen, Rennende', async ({ page }) => {
+  test('jede Aktion hat ihren Ton: Countdown, Startsignal, Zieleinlauf, „Nicht schneller“, Hinweis, Runde abgeschlossen, Rennende', async ({ page }) => {
     await merkeToene(page);
     await page.clock.install();
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 2) });
@@ -493,14 +506,14 @@ test.describe('Töne', () => {
     await starten(page);
     await page.clock.runFor(11500);
     await page.clock.runFor(20000);
-    await kachel(page, 'Anna').click();
-    await page.clock.runFor(6000);
-    await kachel(page, 'Ben').click();
+    await kachel(page, 'Anna').click(); // 0:20 nach 0:30: schneller
+    await page.clock.runFor(30000);
+    await kachel(page, 'Ben').click(); // 0:50 nach 0:36: nicht schneller – eigener Ton statt „Im Ziel“
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
-    await page.clock.runFor(600);
+    await page.clock.runFor(1500);
     expect(await toene(page)).toEqual([
       'countdown', 'countdown', 'countdown', 'start', 'ziel', 'hinweis', 'ziel', 'runde',
-      'countdown', 'countdown', 'countdown', 'start', 'ziel', 'ziel', 'ende'
+      'countdown', 'countdown', 'countdown', 'start', 'ziel', 'langsamer', 'ende'
     ]);
   });
 

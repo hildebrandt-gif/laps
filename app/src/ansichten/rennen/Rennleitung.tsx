@@ -17,7 +17,7 @@ import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertungsart, zustand } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Countdown } from './Countdown';
@@ -91,6 +91,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);
   /** Ton nach einem Zieleinlauf, der unmittelbar davor erklang: kurz warten, damit sich die Töne nicht überlagern. */
   const letzterZielton = useRef(0);
+  // („Nicht schneller“ dauert etwa eine Sekunde – der Ton zum Rundenende wartet entsprechend länger.)
   const tonDanach = useCallback((name: Ton, abstand: number) => {
     const warte = Math.max(0, abstand - (performance.now() - letzterZielton.current));
     if (warte) setTimeout(() => ton(name), warte); else ton(name);
@@ -101,8 +102,11 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     // Der Ton kommt sofort zur Eingabe, nicht erst nach dem Speichern: Was die Erfassung ergibt, steht mit
     // derselben Rechnung und demselben Zeitpunkt schon vorher fest.
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
-    ton(vorab.ok ? 'ziel' : 'hinweis');
-    if (vorab.ok) letzterZielton.current = performance.now();
+    // Pace Up: war die Runde nicht schneller als die eigene davor, erklingt „Nicht schneller“ statt „Im Ziel“.
+    const nichtSchneller = vorab.ok && regeln.format === 'pace-up'
+      && wertung(vorab.rennen).zeilen.find(r => r.teilnehmer.id === teilnehmer)?.abschnitte[vorab.runde ?? 0]?.vergleich === 'nicht-schneller';
+    ton(!vorab.ok ? 'hinweis' : nichtSchneller ? 'langsamer' : 'ziel');
+    if (vorab.ok) letzterZielton.current = performance.now() + (nichtSchneller ? 650 : 0);
     const a = await s.eingabe({ art: 'erfassung', teilnehmer, quelle, zeit });
     const p = s.rennen.teilnehmer.find(x => x.id === teilnehmer);
     const name = p?.name ?? '';

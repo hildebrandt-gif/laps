@@ -193,8 +193,9 @@ export const rennen = {
     quelle: { tippen: 'Antippen', nummer: 'Nummer', scan: 'Scan', rennleitung: 'Rennleitung', automatik: 'Automatik', korrektur: 'Korrektur' },
     per: (quelle: string) => `per ${quelle}`,
     /* kurz, für die schmale erste Spalte des Verlaufs */
-    zustand: { offen: 'offen', abgelehnt: 'nicht gezählt', verworfen: 'verworfen', zurueckgenommen: 'zurück­genommen' },
-    zustandLang: { offen: 'Offen', abgelehnt: 'Nicht gezählt', verworfen: 'Verworfen – zählt nicht.', zurueckgenommen: 'Zurückgenommen – zählt nicht.' },
+    zustand: { offen: 'offen', abgelehnt: 'nicht gezählt', verworfen: 'verworfen', zurueckgenommen: 'zurück­genommen', doppelt: 'doppelt angetippt' },
+    auchNichtGezaehlte: 'Auch nicht gezählte zeigen',
+    zustandLang: { offen: 'Offen', abgelehnt: 'Nicht gezählt', verworfen: 'Verworfen – zählt nicht.', zurueckgenommen: 'Zurückgenommen – zählt nicht.', doppelt: 'Doppelt angetippt: innerhalb von 5 Sekunden nach einer Erfassung derselben Person. Zählt nicht.' },
     ausgewaehlt: 'Ausgewählt',
     schliessen: 'Auswahl schließen',
     nichtsGewaehlt: 'Links einen Zieleinlauf antippen. Für jemanden ohne Zieleinlauf: „Person wählen“.',
@@ -267,7 +268,7 @@ export const rennen = {
     /** Hinweise je nach Format und Stand des Rennens */
     hinweis: {
       klassisch: 'Die Zeit zählt ab dem gemeinsamen Start.',
-      paceUp: (runde: number) => `Pace Up: Wer jetzt dazukommt, läuft ab Runde ${runde} außer Wertung mit.`,
+      paceUp: (runde: number) => `Läuft ab Runde ${runde} mit · außer Wertung`,
       los: 'Last One Standing: Nachmelden ist nur bis zum Start der ersten Runde möglich.'
     },
     gesperrt: {

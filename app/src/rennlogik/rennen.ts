@@ -280,10 +280,15 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
     if (!finde(k.teilnehmer, id)) return { ...fehler('unbekannt'), rennen };
     // 1. Würde das Format diese Erfassung überhaupt zählen? 2. Schutz vor Fehlerfassungen.
     const probe = zaehle(structuredClone(z), k, id, eintrag.zeit);
-    if (!probe.ok) { eintrag.zustand = 'abgelehnt'; eintrag.grund = probe.grund; }
-    else {
+    const letzte = z.letzte[id];
+    if (!probe.ok) {
+      eintrag.zustand = 'abgelehnt';
+      // Der zweite Tipp innerhalb von 5 Sekunden ist „doppelt angetippt“ – auch dann, wenn die Person damit schon im Ziel war.
+      const live = eintrag.quelle === 'tippen' || eintrag.quelle === 'nummer' || eintrag.quelle === 'scan';
+      const doppelt = live && letzte !== undefined && eintrag.zeit - letzte >= 0 && eintrag.zeit - letzte < DOPPELSCHUTZ_MS;
+      eintrag.grund = doppelt ? 'doppelt' : probe.grund;
+    } else {
       const bezug = f.bezug(z, sicht(z, k), id);
-      const letzte = z.letzte[id];
       const p = pruefe(k.regeln, eintrag.quelle, bezug === null ? null : eintrag.zeit - bezug, letzte === undefined ? null : eintrag.zeit - letzte);
       eintrag.zustand = p.zustand;
       eintrag.grund = p.grund;

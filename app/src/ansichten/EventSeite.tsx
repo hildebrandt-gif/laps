@@ -10,6 +10,7 @@ import { Auswahl, Dialog, Feld, Karte, Knopf, KnopfLink, Marke, Startnummer, use
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { formatFarbe } from './MeineEvents';
+import { EventRahmen } from './rennen/EventRahmen';
 
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
 const BETA_FORMATE: FormatId[] = ['klassisch', 'pace-up'];
@@ -97,9 +98,9 @@ export function EventSeite({ id }: { id: string }) {
 
   const letzte = teilnahmen[teilnahmen.length - 1];
 
+  // Die Leiste mit den drei Reitern steht auf allen drei Seiten des Events – auch hier (Rückmeldung nach Prüfpunkt B).
   return (
-    <>
-      <Kopf zusatz={event.name} />
+    <EventRahmen id={id} name={event.name} reiter="einstellungen">
       <main className="seite" style={formatFarbe(format)}>
         <div className="seitenkopf">
           <div>
@@ -181,7 +182,7 @@ export function EventSeite({ id }: { id: string }) {
           </>
         }>{t.event.loeschenFrage.text(event.name)}</Dialog>
       )}
-    </>
+    </EventRahmen>
   );
 }
 

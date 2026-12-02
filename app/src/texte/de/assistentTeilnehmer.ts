@@ -16,8 +16,8 @@ export const assistentTeilnehmer = {
   kindFuer: (name: string) => `${name}: Kind`,
   entfernen: (name: string) => `${name} entfernen`,
   entfernt: (name: string) => `${name} entfernt`,
-  weitere: (n: number) => (n === 1 ? '1 weiteren anzeigen' : `${n} weitere anzeigen`),
-  weniger: 'Weniger anzeigen',
+  suchen: 'Name oder Nummer suchen',
+  nichtsGefunden: 'Niemand gefunden.',
 
   neu: {
     feld: 'Person hinzufügen',

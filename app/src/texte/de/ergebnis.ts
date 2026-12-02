@@ -7,7 +7,7 @@ export const ergebnis = {
   liste: 'Leaderboard',
   spalten: {
     platz: 'Pl.', platzEnde: '#', name: 'Name', zielzeit: 'Zielzeit', runde: (n: number) => `R${n}`, rundeLang: (n: number) => `Runde ${n}`, rundeLaeuft: (n: number) => `Runde ${n} · läuft`,
-    runden: 'Runden', gesamt: 'Gesamt', distanz: 'Distanz', letzte: 'Letzte gültige Runde bei', strafenBisher: 'Strafen bisher',
+    runden: 'Runden', gesamt: 'Gesamt', distanz: 'Distanz', letzte: 'Letzte gültige Runde bei', strafenBisher: 'Strafen bisher', strafen: 'Strafen',
     zeit: 'Zeit', strafe: 'Strafe', praezision: 'Präzision', wertung: 'Wertung'
   },
   zelle: {
@@ -54,8 +54,9 @@ export const ergebnis = {
     kids: 'Kids-Wertung',
     runden,
     siegerehrung: 'Siegerehrung',
+    ansicht: { titel: 'Ansicht', endstand: 'Endstand', alleRunden: 'Alle Runden' },
     teilen: 'Ergebnis teilen',
-    geteilt: 'Ergebnisbild erzeugt.',
+    geteilt: (n: number) => (n === 1 ? 'Ergebnisbild erzeugt.' : `${n} Ergebnisbilder erzeugt.`),
     teilenFehler: 'Das Ergebnisbild ließ sich nicht erzeugen.',
     uebersicht: 'Zur Übersicht'
   },
@@ -91,6 +92,12 @@ export const ergebnis = {
     keineRunden: 'Noch keine Zeit erfasst.',
     werte: { runden: 'Runden', gesamt: 'Gesamt', strafen: 'Strafen', schnellste: 'Schnellste Runde', distanz: 'Distanz' },
     korrektur: 'Korrektur',
+    korrekturVon: (runde: number) => `Korrektur · Runde ${runde}`,
+    rundeWaehlen: (runde: number, zeit: string) => `Runde ${runde}, ${zeit}: korrigieren`,
+    antippen: 'Runde antippen, um sie zu korrigieren.',
+    loeschen: 'Zieleinlauf löschen',
+    geloescht: 'Zieleinlauf gelöscht',
+    umbuchen: 'Auf andere Person umbuchen',
     zeitRunde: (n: number) => `Zeit Runde ${n}`,
     zielzeit: 'Zielzeit',
     speichern: 'Speichern',
@@ -105,7 +112,7 @@ export const ergebnis = {
     marke: 'LAPS',
     ergebnis: 'Ergebnis',
     fuss: 'Zeitmessung mit LAPS',
-    weitere: (n: number) => (n === 1 ? '+ 1 weitere Person' : `+ ${n} weitere`),
+    seite: (nr: number, von: number) => `Seite ${nr} von ${von}`,
     datei: 'laps-ergebnis'
   }
 } as const;

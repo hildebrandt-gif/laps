@@ -16,8 +16,8 @@ import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
 import './teilnehmer.css';
 
-/** So viele Zeilen zeigt eine lange Liste, solange sie eingeklappt ist. */
-const SICHTBAR = 7;
+/** Ab so vielen Personen erscheint das Suchfeld (bei kurzen Listen nicht). */
+const SUCHE_AB = 15;
 const zweistellig = (nummer: string | number) => String(nummer).padStart(2, '0');
 
 interface Zug {
@@ -40,7 +40,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && daten.protokoll.length > 0;
   const anpassen = event.nummernAnpassen !== false;
 
-  const [offen, setOffen] = useState(false);
+  const [suche, setSuche] = useState('');
   const [fenster, setFenster] = useState(false);
   const [name, setName] = useState('');
   const [zug, setZug] = useState<Zug | null>(null);
@@ -57,8 +57,16 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const hilfeId = useId();
 
   const liste = vorlaeufig ? vorlaeufig.flatMap(id => teilnahmen.filter(x => x.id === id)) : teilnahmen;
-  const sichtbar = offen ? liste : liste.slice(0, SICHTBAR);
-  const verborgen = liste.length - sichtbar.length;
+  // Die Liste scrollt in ihrem eigenen Bereich; Kopf, Eingabezeile und die Leiste mit „Weiter“ bleiben stehen.
+  const mitSuche = liste.length >= SUCHE_AB;
+  const q = mitSuche ? suche.trim().toLowerCase() : '';
+  const sichtbar = q ? liste.filter(p => anzeigeName(p).toLowerCase().includes(q) || zweistellig(p.startnummer).includes(q)) : liste;
+  // Nach dem Eintragen ans Ende der Liste rollen, damit die neue Person zu sehen ist
+  const anzahl = useRef(liste.length);
+  useEffect(() => {
+    if (liste.length > anzahl.current && tabelle.current) tabelle.current.scrollTop = tabelle.current.scrollHeight;
+    anzahl.current = liste.length;
+  }, [liste.length]);
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
   const speichere = async (tun: () => Promise<unknown>) => {
@@ -72,7 +80,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     const neu = (feld.current?.value ?? name).trim();
     if (!neu) return;
     setName('');
-    setOffen(true);
+    setSuche('');
     feldZeigen.current = true;
     await speichere(() => speicher.teilnehmerHinzufuegen(event.id, { vorname: neu, kind: false }));
   };
@@ -83,7 +91,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   };
   const mehrereHinzufuegen = async (namen: string[]) => {
     setFenster(false);
-    setOffen(true);
+    setSuche('');
     await speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n }))));
     melde(tx.mehrere.hinzugefuegt(namen.length));
   };
@@ -162,7 +170,6 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     e.preventDefault();
     const ziel = stelle + richtung;
     if (ziel < 0 || ziel >= liste.length) return;
-    if (ziel >= sichtbar.length) setOffen(true);
     fokusNach.current = id;
     await speichere(() => speicher.teilnehmerVerschieben(id, ziel));
     setAnsage(tx.verschoben(wer, ziel + 1, liste.length));
@@ -201,7 +208,13 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               : <p className="tn-einleitung"><b>{tx.anzahl(liste.length)}</b>{tx.einleitung.vorGriff} <span className="tn-griff-zeichen" aria-hidden="true">⋮⋮</span> {tx.einleitung.nachGriff}</p>}
           </div>
 
-          <div className={'tn-liste' + (gruppen ? ' mit-kind' : '') + (zieht ? ' zieht' : '')}>
+          <div className={'tn-liste' + (gruppen ? ' mit-kind' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
+            {mitSuche && (
+              <label className="tn-suche">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={e => setSuche(e.target.value)} autoComplete="off" />
+              </label>
+            )}
             <div className="tn-spalten" aria-hidden="true">
               <span /><span>{tx.spalten.nr}</span><span>{tx.spalten.name}</span>
               {gruppen && <span>{tx.spalten.kids}</span>}
@@ -230,11 +243,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                 );
               })}
             </div>
-            {liste.length > SICHTBAR && (
-              <button type="button" className="tn-weitere" aria-expanded={offen} onClick={() => setOffen(!offen)}>
-                {offen ? tx.weniger + ' ▴' : tx.weitere(verborgen) + ' ▾'}
-              </button>
-            )}
+            {q && sichtbar.length === 0 && <p className="tn-nichts">{tx.nichtsGefunden}</p>}
             <form className="tn-neu" onSubmit={hinzufuegen}>
               <button type="submit" className="tn-plus" aria-label={tx.neu.knopf}>+</button>
               <input

@@ -137,7 +137,7 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
                 nummer={erste ? erste.startnummer : tx.karte.beispielNummer}
                 name={erste ? anzeigeName(erste) : tx.karte.beispielName}
                 event={event.name}
-                zeile={[t.formate[format].name, karteDatum, startzeit].filter(Boolean).join(' · ')}
+                zeile={[t.formate[format].name, karteDatum, event.ort.trim() || startzeit].filter(Boolean).join(' · ')}
                 farbe={format === 'klassisch' ? 'var(--format-klassisch)' : 'var(--format-pace-up)'}
                 neigung={-5}
                 titel={tx.karte.titel}
