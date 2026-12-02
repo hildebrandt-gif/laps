@@ -242,7 +242,7 @@ test.describe('Leaderboard · Pace Up', () => {
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
     await expect(tafel(page).getByText('Präzision', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Präzisionspreis')).toHaveCount(0);
-    for (const spaeter of ['Urkunden drucken', 'Live-Link', 'Serie']) await expect(page.getByText(spaeter)).toHaveCount(0); // kommt später
+    for (const spaeter of ['Live-Link', 'Serie', 'QR-Karten', 'Nur neue drucken']) await expect(page.getByText(spaeter)).toHaveCount(0); // kommt später
   });
 });
 

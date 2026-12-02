@@ -4,6 +4,7 @@ import { useWeg } from './app/weg';
 import { Assistent, Fertig } from './ansichten/assistent/Assistent';
 import { AssistentFormat } from './ansichten/assistent/Format';
 import { BausteineSeite } from './ansichten/BausteineSeite';
+import { StartnummernDrucken, UrkundenDrucken } from './ansichten/druck/Druckseiten';
 import { EventSeite } from './ansichten/EventSeite';
 import { MeineEvents } from './ansichten/MeineEvents';
 import { Rennleitung } from './ansichten/rennen/Rennleitung';
@@ -24,6 +25,8 @@ export function App() {
         {/* Race Control und Leaderboard sind zwei Reiter derselben Rennleitung: Uhr, Scanner und Töne laufen in beiden weiter. */}
         {(weg.seite === 'event' || weg.seite === 'event-stand') && <Rennleitung key={weg.id} id={weg.id} reiter={weg.seite === 'event' ? 'race-control' : 'leaderboard'} />}
         {weg.seite === 'event-einstellungen' && <EventSeite key={weg.id} id={weg.id} />}
+        {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
+        {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} />}
         {weg.seite === 'bausteine' && <BausteineSeite />}
       </AppRahmen>
     </Meldungen>

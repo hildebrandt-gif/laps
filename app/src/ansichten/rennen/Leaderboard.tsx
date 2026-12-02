@@ -85,7 +85,8 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
             )}
             {k.kids.length > 0 && <KidsKarte kids={k.kids} />}
             <div className="lb-knoepfe">
-              <button type="button" className="lb-haupt" onClick={() => setEhrung(true)}>{tx.ende.siegerehrung}</button>
+              <a className="lb-haupt" href={wegZu.eventUrkunden(s.id)}>{tx.ende.urkundenAlle}</a>
+              <button type="button" className="rl-knopf" onClick={() => setEhrung(true)}>{tx.ende.siegerehrung}</button>
               <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
             </div>
           </aside>
@@ -205,6 +206,7 @@ function Siegerehrung({ leit, mitKids, onEndstand, onTeilen }: { leit: Leitstand
           {e.weitere.map(w => <div key={w.name + w.platz}><b>{w.platz}</b><span className="name">{w.name}</span><span className="wert">{w.text}</span></div>)}
           <button type="button" className="se-endstand" onClick={onEndstand}>{h.endstand}</button>
         </section>
+        <a className="se-haupt" href={wegZu.eventUrkunden(leit.s.id)}>{tx.ende.urkunden}</a>
         <div className="se-knoepfe">
           <button type="button" className="rl-knopf" onClick={onTeilen}>{tx.ende.teilen}</button>
           <a className="rl-knopf" href={wegZu.events}>{tx.ende.uebersicht}</a>
@@ -318,6 +320,8 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
             </div>
           </div>
         )}
+        {/* „Urkunde“ erst nach Rennende */}
+        {s.st.phase === 'beendet' && mitZeit.length > 0 && <a className="rl-knopf ld-urkunde" href={wegZu.eventUrkunden(s.id, p.id)}>{x.urkunde}</a>}
       </section>
       {umbuchen && gewaehlt && (
         <Umbuchen leit={leit} von={p} runde={gewaehlt.runde - 1} onZu={() => setUmbuchen(false)} onFertig={() => { setUmbuchen(false); setWahl(null); setZeit(null); }} />

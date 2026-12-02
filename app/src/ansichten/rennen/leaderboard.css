@@ -125,7 +125,9 @@
 .lb-kids.gross .name { font-size: 17px; font-weight: 700; }
 .lb-kids.gross .wert { font-size: 14px; }
 .lb-knoepfe { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
-.lb-haupt { height: 56px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.lb-haupt { height: 56px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.se-haupt { height: 60px; border-radius: 16px; background: var(--akzent); color: var(--auf-akzent); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.ld-urkunde { align-self: flex-start; border-radius: 12px; font-size: 15px; }
 .lb-knoepfe .rl-knopf { height: 52px; font-size: 15.5px; }
 
 /* ---------- Siegerehrung ---------- */

@@ -109,6 +109,10 @@ export function EventSeite({ id }: { id: string }) {
           </div>
           <Marke farbe="ohne-punkt" style={{ color: 'var(--format-farbe)' }}>{t.formate[format].name}</Marke>
         </div>
+        <div className="zeile">
+          <KnopfLink art="neben" href={wegZu.eventStartnummern(id)}>{t.druck.startnummern.titel}</KnopfLink>
+          <KnopfLink art="neben" href={wegZu.eventUrkunden(id)}>{t.druck.urkunden.titel}</KnopfLink>
+        </div>
 
         <div className="spalten">
           <Karte>

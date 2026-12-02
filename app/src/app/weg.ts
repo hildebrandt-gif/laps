@@ -14,6 +14,9 @@ export type Weg =
   | { seite: 'event'; id: string }
   | { seite: 'event-stand'; id: string }
   | { seite: 'event-einstellungen'; id: string }
+  /** Startnummern bzw. Urkunden drucken */
+  | { seite: 'event-startnummern'; id: string }
+  | { seite: 'event-urkunden'; id: string; /** Teilnehmer, dessen Urkunde zuerst gezeigt wird */ wer?: string }
   | { seite: 'bausteine' };
 
 export function leseWeg(hash: string): Weg {
@@ -25,6 +28,8 @@ export function leseWeg(hash: string): Weg {
     if (teile[2] === 'fertig') return { seite: 'fertig', id };
     if (teile[2] === 'einstellungen') return { seite: 'event-einstellungen', id };
     if (teile[2] === 'stand') return { seite: 'event-stand', id };
+    if (teile[2] === 'startnummern') return { seite: 'event-startnummern', id };
+    if (teile[2] === 'urkunden') return { seite: 'event-urkunden', id, ...(teile[3] ? { wer: decodeURIComponent(teile[3]) } : {}) };
     return { seite: 'event', id };
   }
   if (teile[0] === 'bausteine') return { seite: 'bausteine' };
@@ -40,6 +45,8 @@ export const wegZu = {
   event,
   eventEinstellungen: (id: string) => event(id) + '/einstellungen',
   eventStand: (id: string) => event(id) + '/stand',
+  eventStartnummern: (id: string) => event(id) + '/startnummern',
+  eventUrkunden: (id: string, wer?: string) => event(id) + '/urkunden' + (wer ? '/' + encodeURIComponent(wer) : ''),
   bausteine: '#/bausteine'
 };
 

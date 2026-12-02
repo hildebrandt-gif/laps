@@ -38,6 +38,7 @@ export const meineEvents = {
     fortsetzen: 'Vorbereitung fortsetzen',
     rennleitung: 'Zur Rennleitung',
     leaderboard: 'Leaderboard',
+    startnummern: 'Startnummern drucken',
     einstellungen: 'Einstellungen'
   },
   kostenlos: {

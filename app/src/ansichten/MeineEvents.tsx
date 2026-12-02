@@ -155,6 +155,7 @@ function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number 
       ) : (
         <div className="me-held-knoepfe">
           <a className="me-knopf hell" href={wegZu.event(u.event.id)}>{u.stand === 'in-vorbereitung' ? h.fortsetzen : h.zumStart}</a>
+          {u.teilnehmer > 0 && <a className="me-knopf" href={wegZu.eventStartnummern(u.event.id)}>{h.startnummern}</a>}
           <a className="me-knopf" href={wegZu.eventEinstellungen(u.event.id)}>{h.einstellungen}</a>
         </div>
       )}

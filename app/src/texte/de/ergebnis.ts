@@ -54,6 +54,8 @@ export const ergebnis = {
     kids: 'Kids-Wertung',
     runden,
     siegerehrung: 'Siegerehrung',
+    urkunden: 'Urkunden drucken',
+    urkundenAlle: 'Alle Urkunden drucken',
     ansicht: { titel: 'Ansicht', endstand: 'Endstand', alleRunden: 'Alle Runden' },
     teilen: 'Ergebnis teilen',
     geteilt: (n: number) => (n === 1 ? 'Ergebnisbild erzeugt.' : `${n} Ergebnisbilder erzeugt.`),
@@ -105,7 +107,7 @@ export const ergebnis = {
     aufgeben: 'Aufgeben',
     aufgebenPaceUp: 'Läuft nicht mehr mit',
     zurueck: 'Wieder ins Rennen holen',
-    urkundeFolgt: ''
+    urkunde: 'Urkunde'
   },
   /* Ergebnisbild */
   bild: {

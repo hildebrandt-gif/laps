@@ -19,8 +19,6 @@ import { t } from '../../texte/de';
 import { PfeilRechts } from './Rahmen';
 import './event-fertig.css';
 
-/** Der Druck der Startnummern kommt in einem späteren Teilpaket; bis dahin bleibt der Knopf ausgeblendet. */
-const DRUCK_VERFUEGBAR: boolean = false;
 
 /** Events, für die das Horn in dieser Sitzung schon ertönt ist – es soll nur beim ersten Anzeigen kommen. */
 const gehupt = new Set<string>();
@@ -112,9 +110,8 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
               <span><b>{tx.start.titel}</b><span>{tx.start.text}</span></span>
               <PfeilRechts />
             </a>
-            {DRUCK_VERFUEGBAR && (
-              /* Platzhalter: führt zum Event, bis es die Druckseite gibt. */
-              <a className="fertig-knopf" href={wegZu.event(id)}>
+            {liste.length > 0 && (
+              <a className="fertig-knopf" href={wegZu.eventStartnummern(id)}>
                 <span><b>{tx.drucken.titel}</b><span>{tx.drucken.text(liste.length)}</span></span>
                 <PfeilRechts />
               </a>

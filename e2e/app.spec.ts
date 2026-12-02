@@ -146,7 +146,8 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByRole('heading', { name: 'Dein Rennen steht!' })).toBeVisible();
     await expect(page.getByLabel('Vorschau der Startnummer')).toContainText('Anna Muster'); // erste Person der Liste
     await expect(page.getByRole('link', { name: 'Abbrechen' })).toHaveCount(0);
-    await expect(page.getByText(/Einladung teilen|Startnummern drucken/)).toHaveCount(0); // kommt später
+    await expect(page.getByText('Einladung teilen')).toHaveCount(0); // kommt später
+    await expect(page.getByRole('link', { name: /Startnummern drucken/ })).toBeVisible();
     await pruefeAnsicht(page);
 
     await zuMeineEvents(page);
@@ -498,7 +499,7 @@ test.describe('Seite des Events', () => {
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Lauftreff-Abend');
     await expect(page.getByText('kommen mit den nächsten Teilpaketen')).toBeVisible();
-    for (const name of ['Urkunden', 'Siegerehrung', 'PRO', 'Upgrade']) await expect(page.getByRole('button', { name })).toHaveCount(0);
+    for (const name of ['PRO', 'Upgrade', 'Einladung teilen', 'QR-Karten']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
   });
 });
 
