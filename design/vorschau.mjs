@@ -10,6 +10,7 @@
     node design/vorschau.mjs Main '{"view":"running"}'  → Zustand wie über die Leiste „Nur im Entwurf“
     node design/vorschau.mjs Main '{}' /pfad/bild.png   → eigenes Ziel
     node design/vorschau.mjs --alle                     → alle Screens
+    HOEHE=2400 node design/vorschau.mjs EventEinstellungen → scrollender Screen in voller Länge
 
   Schriften kommen aus node_modules (@fontsource), nicht aus dem Netz.
 */
@@ -99,6 +100,11 @@ async function rendere(browser, name, zustand, ziel) {
   await seite.goto('http://entwurf.lokal/' + name);
   await seite.addStyleTag({ content: schriften() + '\nbody{margin:0}' });
   const groesse = await seite.evaluate(fuelle, zustand);
+  // HOEHE=2400 zeigt einen scrollenden Screen in voller Länge
+  if (process.env.HOEHE) {
+    groesse.height = Number(process.env.HOEHE);
+    await seite.evaluate(h => { for (const el of document.querySelectorAll('[style*="height: 820px"]')) el.style.height = h + 'px'; }, groesse.height);
+  }
   await seite.setViewportSize({ width: groesse.width, height: groesse.height });
   await seite.evaluate(() => document.fonts.ready);
   mkdirSync(dirname(ziel), { recursive: true });
