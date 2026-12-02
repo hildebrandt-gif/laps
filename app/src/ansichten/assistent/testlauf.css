@@ -31,6 +31,10 @@
 .test-aktion:active { background: var(--feld-aktiv); }
 
 /* Anzeige ohne Bedienung (Scanner: wartet bzw. erkannte Startnummer) */
+.test-scanner { flex: none; display: flex; align-items: center; gap: 12px; }
+.test-code-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-weich); }
+.test-code { width: min(320px, 70vw, 46dvh); margin: 6px auto 0; padding: 0; border-radius: 12px; background: #FFFFFF; display: flex; }
+.test-code svg { display: block; width: 100%; height: auto; }
 .test-anzeige { flex: none; padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--text-leise); white-space: nowrap; }
 .test-anzeige.erkannt { font-family: var(--schrift-titel); font-size: 30px; font-weight: 900; line-height: 1; color: var(--text); }
 
@@ -70,7 +74,8 @@
 @media (max-width: 640px) {
   .test-punkt { flex-wrap: wrap; gap: 12px; row-gap: 10px; }
   .test-punkt-text { flex-basis: calc(100% - 48px); }
-  .test-aktion, .test-laeufer, .test-anzeige { margin-left: 48px; }
+  .test-aktion, .test-laeufer, .test-anzeige, .test-scanner { margin-left: 48px; }
+  .test-scanner .test-aktion, .test-scanner .test-anzeige { margin-left: 0; }
   .test-anzeige { padding: 0; }
   .test-anzeige:not(.erkannt) { display: none; }
 }

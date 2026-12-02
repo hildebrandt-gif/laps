@@ -13,7 +13,8 @@ import { geheZu, wegZu } from '../../app/weg';
 import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { leseScan, wertungsart } from '../../rennlogik';
+import { QrCode } from '../../design/QrCode';
+import { leseScan, TESTCODE, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { AssistentRahmen } from './Rahmen';
@@ -82,6 +83,8 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   const [getippt, setGetippt] = useState(false);
   const [scan, setScan] = useState<{ code: string; nummer: number; name?: string } | null>(null);
   const [unbekannt, setUnbekannt] = useState<string | null>(null);
+  const [testGelesen, setTestGelesen] = useState(false);
+  const [testCode, setTestCode] = useState(false);
   const [ton, setTon] = useState<'offen' | 'laeuft' | 'gespielt' | 'stumm'>('offen');
 
   const [anleitung, setAnleitung] = useState(false);
@@ -95,6 +98,12 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
       const wer = daten.teilnahmen.find(x => parseInt(x.startnummer, 10) === code.nummer);
       setScan({ code: roh.toUpperCase().replace(/[^A-Z0-9]/g, ''), nummer: code.nummer, name: wer ? anzeigeName(wer) : undefined });
       setUnbekannt(null);
+      setTestGelesen(false);
+    } else if (code?.art === 'test') {
+      // der Testcode vom Bildschirm: Der Scanner funktioniert, niemand wird erfasst
+      setTestGelesen(true);
+      setUnbekannt(null);
+      setTestCode(false);
     } else if (roh.trim().length >= 3) {
       // einzelne Tasten sind kein Scan
       setUnbekannt(roh.trim().slice(0, 24));
@@ -132,9 +141,14 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
     {
       id: 'scanner',
       name: tt.scanner.name,
-      text: unbekannt !== null ? tt.scanner.unbekannt(unbekannt) : scan ? tt.scanner.erkannt(scan.code, scan.nummer, scan.name) : tt.scanner.offen,
-      erledigt: scan !== null && unbekannt === null,
-      aktion: <span className={'test-anzeige' + (scan ? ' erkannt' : '')}>{scan ? tt.scanner.nummer(scan.nummer) : tt.scanner.wartet}</span>
+      text: unbekannt !== null ? tt.scanner.unbekannt(unbekannt) : testGelesen ? tt.scanner.testErkannt : scan ? tt.scanner.erkannt(scan.code, scan.nummer, scan.name) : tt.scanner.offen,
+      erledigt: (scan !== null || testGelesen) && unbekannt === null,
+      aktion: (
+        <span className="test-scanner">
+          {scan && !testGelesen && <span className="test-anzeige erkannt">{tt.scanner.nummer(scan.nummer)}</span>}
+          <button type="button" className="test-aktion" onClick={() => setTestCode(true)}>{tt.scanner.testKnopf}</button>
+        </span>
+      )
     }
     ] : []),
     {
@@ -197,6 +211,12 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
           <p>{tt.hinweis}</p>
         </aside>
       </div>
+      {testCode && (
+        <Dialog titel={tt.scanner.testTitel} onSchliessen={() => setTestCode(false)} knoepfe={<Knopf art="neben" onClick={() => setTestCode(false)}>{tt.scanner.testZu}</Knopf>}>
+          <p className="test-code-text">{tt.scanner.testText}</p>
+          <div className="test-code"><QrCode inhalt={TESTCODE} groesse="100%" ruhezone={4} titel={tt.scanner.testBild} /></div>
+        </Dialog>
+      )}
       {anleitung && (
         <Dialog titel={tt.geraet.name} onSchliessen={() => setAnleitung(false)} knoepfe={<Knopf onClick={() => { setVorbereitet(true); setAnleitung(false); }}>{tt.geraet.verstanden}</Knopf>}>
           <ol className="test-anleitung">{tt.geraet.schritte.map(schritt => <li key={schritt}>{schritt}</li>)}</ol>

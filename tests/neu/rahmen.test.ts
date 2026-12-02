@@ -47,6 +47,9 @@ describe('Dateien und QR-Inhalt', () => {
     expect(scanCodeFuer('1204')).toBe('LAPS1204');
     expect(scanCodeFuer('A7')).toBe(null);
     expect(leseScan(scanCodeFuer('16'))).toEqual({ art: 'startnummer', nummer: 16 });
+    // Testcode aus dem Testlauf: eigener Code, nie eine Startnummer
+    expect(leseScan('LAPSTEST')).toEqual({ art: 'test' });
+    expect(leseScan('lapstest\n')).toEqual({ art: 'test' });
   });
 });
 

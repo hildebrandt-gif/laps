@@ -191,6 +191,7 @@ export function openApp() {
       if (!c) return null;
       if (c.art === 'start') return { type: 'start' };
       if (c.art === 'startnummer') return { type: 'bib', bib: c.nummer };
+      if (c.art === 'test') return null; // Testcode der neuen App: gehört zu keinem Teilnehmer (2.1 kennt ihn nicht)
       return { type: 'id', id: c.kennung };
     },
 

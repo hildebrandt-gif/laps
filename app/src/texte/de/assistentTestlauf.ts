@@ -20,9 +20,15 @@ export const assistentTestlauf = {
   },
   scanner: {
     name: 'Bluetooth-Scanner testen',
-    offen: 'Scanner verbinden und den QR-Code einer Startnummer scannen.',
+    offen: 'Scanner verbinden und den QR-Code einer Startnummer oder den Test-QR-Code scannen.',
+    testErkannt: 'Test-QR-Code gelesen – der Scanner funktioniert.',
+    testKnopf: 'Test-QR-Code zeigen',
+    testTitel: 'Test-QR-Code',
+    testText: 'Diesen Code mit dem Bluetooth-Scanner vom Bildschirm lesen. Er prüft nur den Scanner und zählt nie als Teilnehmer.',
+    testBild: 'Test-QR-Code für den Scanner',
+    testZu: 'Schließen',
     erkannt: (code: string, nummer: number, name?: string) => `Zuletzt gescannt: ${code} · Startnummer ${nummer}${name ? ' · ' + name : ''}`,
-    unbekannt: (code: string) => `„${code}“ ist kein Code einer Startnummer. Bitte den QR-Code einer Startnummer scannen.`,
+    unbekannt: (code: string) => `„${code}“ ist kein Code einer Startnummer. Bitte den QR-Code einer Startnummer oder den Test-QR-Code scannen.`,
     wartet: 'Wartet auf Scan',
     nummer: (nummer: number) => `Nr. ${nummer}`
   },

@@ -423,6 +423,18 @@ test.describe('Testlauf', () => {
     await scanne(page, 'LAPS001');
     await expect(page.getByText('Zuletzt gescannt: LAPS001 · Startnummer 1 · Anna')).toBeVisible();
     await pruefeAnsicht(page);
+
+    // „Test-QR-Code zeigen“: großer Code zum Abscannen vom Bildschirm – ein eigener Testcode, der nie als Teilnehmer zählt
+    await page.getByRole('button', { name: 'Test-QR-Code zeigen' }).click();
+    const fenster = page.getByRole('alertdialog', { name: 'Test-QR-Code' });
+    await expect(fenster.getByRole('img', { name: 'Test-QR-Code für den Scanner' })).toBeVisible();
+    await expect(fenster).toContainText('zählt nie als Teilnehmer');
+    expect((await fenster.getByRole('img').boundingBox())!.width).toBeGreaterThanOrEqual(240);
+    await pruefeAnsicht(page);
+    await scanne(page, 'LAPSTEST');
+    await expect(fenster).toHaveCount(0); // gelesen: Das Fenster schließt sich
+    await expect(page.getByText('Test-QR-Code gelesen – der Scanner funktioniert.')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Bluetooth-Scanner testen' })).toHaveClass(/erledigt/);
   });
 });
 
