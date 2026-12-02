@@ -1,6 +1,6 @@
 # LAPS by THISDAY – Projekt-Steckbrief
 
-Stand: 02.12.2026 · Revision 2.10 · Startnummern in der Beta A5 und A4 mit festem QR-Code, Last One Standing nicht in der Beta, gleiche Grenzwerte für Scans und Antippen, Countdown ab 3 · Revision 2.9: Gleichstand wählbar (1, 1, 3 oder 1, 1, 2), ein Schalter „Hinweis bei zu schnellen Zeiten“, Rückmeldungen aus Prüfpunkt B · Revision 2.8: Proberennen statt Mini-Rennen, sechs Eventideen in Version 1, zweiter Design-Check der Beta-Screens · Revision 2.7: Namensfeld (ein Feld „Name“, optional getrennt), Nachmeldung · Revision 2.6: Entscheidungen nach Paket 0 (Strafen, Sicherheitsmechanismen, Zeitauflösung) · Formatnamen Pace Up und Klassisches Rennen, Abgleich mit App 2.1 entschieden · Technische Grundlage (Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte), Zeitplan
+Stand: 02.12.2026 · Revision 2.11 · Pace Race kommt als drittes Format in die Beta und damit in Version 1 · Revision 2.10: Startnummern in der Beta A5 und A4 mit festem QR-Code, Last One Standing nicht in der Beta, gleiche Grenzwerte für Scans und Antippen, Countdown ab 3 · Revision 2.9: Gleichstand wählbar (1, 1, 3 oder 1, 1, 2), ein Schalter „Hinweis bei zu schnellen Zeiten“, Rückmeldungen aus Prüfpunkt B · Revision 2.8: Proberennen statt Mini-Rennen, sechs Eventideen in Version 1, zweiter Design-Check der Beta-Screens · Revision 2.7: Namensfeld (ein Feld „Name“, optional getrennt), Nachmeldung · Revision 2.6: Entscheidungen nach Paket 0 (Strafen, Sicherheitsmechanismen, Zeitauflösung) · Formatnamen Pace Up und Klassisches Rennen, Abgleich mit App 2.1 entschieden · Technische Grundlage (Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte), Zeitplan
 
 Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung und die Entscheidungen zur technischen Grundlage vom 30.11.2026 (Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`). Technische Entscheidungen und V1-Umfang bleiben bestehen.
 
@@ -89,7 +89,7 @@ Version 1 übernimmt die bewährte Rennlogik aus App 2.1 in eine neu aufgebaute 
 
 | Bereich | In Version 1 | Später |
 | --- | --- | --- |
-| Wettkampfformate | Pace Up, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit) | Pace Race, Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
+| Wettkampfformate | Pace Up, Pace Race, Last One Standing, Schätzlauf, Spendenlauf, Klassisches Rennen (Strecke, feste Rundenzahl oder feste Zeit). In der Beta: Klassisches Rennen, Pace Up und Pace Race | Ausscheidungsrennen, Team-Staffel, Etappen/Triathlon |
 | Events und Läufe | Ein Lauf pro Event; Datenstruktur Event/Lauf und Person/Teilnahme im Hintergrund | „+ Lauf“, mehrere Läufe pro Event, Serienwertung |
 | Zeiterfassung | Antippen, Startnummer eintippen, QR-Scan (Kamera und Bluetooth), Korrekturmodus, Nachmeldung, Nachfrage bei zu schnellen Runden | Helfer-Handys, Einzelstart, Durchgänge, Schwimmbahnen |
 | Ablauf | Erster Start mit Proberennen (Format wählen, sofort mit Beispiel-Läufern ausprobieren), sechs Eventideen als fertige Vorlagen, Assistent in 4 Schritten, Rennen bereit mit Check-in, Countdown, Pause zwischen Runden, Siegerehrung | – |
@@ -158,7 +158,8 @@ Als Nächstes steht der Design-Check der V1-Screens an; alles mit Wartezeit läu
 - [x] Design-Check der 20 Screens „V1 ★“ (26.11.2026), eingearbeitet; Änderungsliste in `design/AENDERUNGEN.md`
 - [x] Entscheidungen zur technischen Grundlage (30.11.2026): Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte
 - [x] Zweiter Design-Check der Beta-Screens (01.12.2026), eingearbeitet in `design/AENDERUNGEN.md`
-- [ ] Entscheiden, ob Pace Race als drittes Format in die Beta kommt (Last One Standing kommt nicht in die Beta, entschieden am 02.12.2026; Pace Race steht bisher unter „später“ und nutzt denselben Baustein wie Last One Standing)
+- [x] Pace Race kommt als drittes Format in die Beta (entschieden am 02.12.2026): eigenes Teilpaket 2.8 nach Prüfpunkt C, die nächste Runde startet wie in App 2.1 von Hand. Last One Standing kommt nicht in die Beta, sondern mit Version 1 (derselbe Baustein)
+- [ ] Screens und Texte für Pace Race prüfen (Kachel und Regeln im Assistenten, Live-Ansicht), bevor Teilpaket 2.8 beginnt
 - [ ] Design-Check der übrigen V1-Screens (Schätzlauf, Spendenlauf, Konto, QR-Karten)
 - [ ] Prototyp von 2–3 Leuten aus dem Lauftreff auf dem iPad testen lassen, vor allem den ersten Start und das Proberennen
 - [ ] Preise mit Testgruppen prüfen und Konzept, Upgrade-Screen, Einstellungen und Webseite angleichen
