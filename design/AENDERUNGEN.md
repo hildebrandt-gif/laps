@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 01.12.2026 (zuletzt: Rückmeldungen nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 02.12.2026 (zuletzt: Rückmeldungen nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -121,6 +121,29 @@ Aus Michis Gerätetest. Gilt zusätzlich zum Design-Check 2 und geht ihm vor, wo
 | Race Control auf dem iPad (`RaceControl`, `Startnummer`, `Scan`) | **Nummerneingabe und Kamera überlagern die Kacheln nicht mehr, sondern docken rechts an:** Ist das Fenster offen, belegt es die rechte Spalte (etwa 420 px); die Teilnehmerkacheln, Suche und Filter rücken nach links und bleiben in voller Höhe bedienbar (weniger Spalten, Kacheln bleiben gleich groß). Zielschluss bzw. Rennzeit bleibt sichtbar. Antippen, Suchen und Filtern funktionieren weiter, während Nummerneingabe oder Kamera offen sind. Gilt für iPad und Desktop im Querformat; auf dem Smartphone und im schmalen Hochformat bleibt es beim überlagernden Fenster bzw. Blatt von unten. Wird das deutlich aufwendiger als ein Arbeitsblock, vorher melden. | Beta | Text (Screen zeigt noch das überlagernde Fenster) |
 | Korrekturmodus (`Korrektur`) | Suchfeld „Name oder Nummer suchen“ über der Liste der Zieleinläufe; filtert die Liste sofort. | Beta | ✔ |
 | App-Update | Auf dem Home-Bildschirm erschien nach einem neuen Stand kein Hinweis „Neue Version“; die App musste neu hinzugefügt werden. Der Hinweis muss zuverlässig erscheinen (außerhalb eines laufenden Rennens) und die neue Fassung nach dem Antippen laden. Bitte Ursache klären und mit einem Test absichern. | Beta | Text |
+
+## Rückmeldungen nach Prüfpunkt B (02.12.2026)
+
+Aus Michis Gerätetest eines ganzen Rennens. Gilt zusätzlich zu den Abschnitten davor und geht ihnen vor. Die Screens sind für diese Punkte noch nicht neu gezeichnet; die Beschreibung hier ist verbindlich.
+
+| Screen | Änderung | Umfang |
+| --- | --- | --- |
+| Strecke & Regeln | **Eventname:** „Mein Event“ ist nur Platzhalter (grauer Vorschlag im leeren Feld), kein eingetragener Text, der erst gelöscht werden muss. Bleibt das Feld leer, heißt das Event automatisch „Mein Event“. Gleiches Prinzip für alle Felder mit Beispieltext. | Beta |
+| Teilnehmer (Assistent und Event-Einstellungen) | Die Liste scrollt in ihrem eigenen Bereich; Kopf, Eingabezeile und die Leiste mit „Weiter“ bleiben stehen. Ab etwa 15 Personen erscheint ein Suchfeld „Name oder Nummer suchen“ (bei kurzen Listen nicht). | Beta |
+| Event fertig (`EventFertig`) | Die abgebildete Startnummer zeigt das gerade angelegte Event: Eventname, Datum, Format, Ort und die erste Person der Liste mit ihrer Nummer (ohne Teilnehmer „001 · Max Mustermann“). | Beta |
+| Läufer-Details und Korrekturmodus | **Alle Runden einer Person sind korrigierbar, nicht nur die letzte.** In den Läufer-Details steht jede Runde als eigene Zeile; Antippen öffnet die Korrektur dieser Runde (Zeit ändern, löschen, umbuchen). Alles Abhängige wird neu berechnet (Plätze, bei Pace Up auch „schneller / nicht schneller“ und die Strafen der betroffenen Runden); jede Änderung steht im Verlauf. | Beta |
+| Korrekturmodus, Liste | Erfassungen, die der Doppelscanschutz innerhalb von 5 Sekunden verworfen hat, erscheinen **nicht** mehr in der normalen Liste; „nicht gezählt“ bei einer Person, deren Zeit ganz normal gilt, verwirrt. Sie bleiben im Protokoll und werden nur über „Auch nicht gezählte zeigen“ eingeblendet, dann mit klarem Grund: „doppelt angetippt“, „verworfen“, „zurückgenommen“. Offene Erfassungen bleiben immer sichtbar. | Beta |
+| Event-Leiste | Fehler: Im Reiter „Einstellungen“ fehlt während des Rennens die Leiste mit den drei Reitern; man kommt nur über „zurück“ wieder zu Race Control. Die Leiste (Leaderboard, Race Control, Einstellungen) steht auf allen drei Seiten. | Beta |
+| Töne, Pace Up | Siebter Ton **„Nicht schneller“**: erklingt beim Zieleinlauf, wenn die Runde nicht schneller war als die eigene davor (statt des normalen Tons „Im Ziel“). Drei absteigende, weiche Töne, der letzte länger und leicht absinkend (392 → 349 → 311 Hz, warmer Klang mit Obertönen, zusammen etwa 1 s); deutlich anders als der Ton „Hinweis“. Hörprobe liegt Michi vor. In „Töne testen“ aufnehmen. | Beta |
+| Nachmeldung, Pace Up | Nachmelden bleibt auch während einer laufenden Runde möglich (in den Pausen ist wenig Zeit). Das Fenster sagt dann deutlich, was gilt: „Läuft ab Runde 3 mit · außer Wertung“. Regel unverändert wie in `docs/05`. | Beta |
+| Ergebnis, Pace Up | Umschalter auf der Ergebnisseite: **„Endstand“** (wie bisher) und **„Alle Runden“** (Tabelle mit allen Rundenzeiten aller Personen, mit Pace, ✓/✗ und Strafen, wie im laufenden Rennen). Auch beim Klassischen Rennen mit mehreren Runden. | Beta |
+| Ergebnis teilen | Das Ergebnisbild zeigt **alle** Teilnehmer, nicht nur die ersten zehn: Bild 1 mit Siegern und den ersten Plätzen, weitere Bilder für die übrigen (je etwa 15 Zeilen, mit „Seite 2 von 3“ und Eventnamen). Alle Bilder gehen zusammen ins Teilen-Menü. Bei bis zu zehn Personen bleibt es ein Bild. | Beta |
+
+**Von Michi am 02.12. entschieden:**
+
+- **Gleichstand wählbar.** Unter Event-Einstellungen → Optionen wird aus der festen Zeile „Bei Gleichstand“ eine Auswahl: **„Nächster Platz wird übersprungen (1, 1, 3)“** als Standard und **„Plätze fortlaufend (1, 1, 2)“**, damit es z. B. bei Schulen immer einen zweiten Platz gibt. Gleiche Leistung bleibt in beiden Fällen derselbe Platz. Die Auswahl gilt einheitlich für Leaderboard, Siegerehrung, Urkunden, Ergebnisbild und Export (eine Stelle in der Wertungslogik) und für alle Wertungen des Events (Gesamt, Kids, Gruppen). Keine Frage im Assistenten, kein Standard in den App-Einstellungen. Bei Last One Standing gewinnt weiterhin allein, wer als Letzte oder Letzter übrig bleibt. Ersetzt den Satz „keine Einstellung für Gleichstandsverfahren“ in `docs/05`. Beta, wenn es bei etwa einem halben Arbeitsblock bleibt; sonst melden.
+- **Ein Schalter statt zwei.** Scansperre und Sicherheitsnachfrage erscheinen in der Oberfläche als **ein** Schalter **„Hinweis bei zu schnellen Zeiten“** (Optionen im Assistenten, Event-Einstellungen, Standards in den App-Einstellungen). Die Grenzwerte bleiben je nach Erfassungsart verschieden (Scans unter 1:00 min/km; Antippen und Nummer je nach Strecke 1:30, 1:45 oder 2:00 min/km), der Doppelscanschutz von 5 Sekunden bleibt immer an. Das Auswahlfeld in der Hinweiskarte heißt einheitlich „Bei diesem Rennen keine Hinweise mehr“ und schaltet beides aus. Ersetzt „einzeln abschaltbar“ aus der Entscheidung vom 30.11.
+- **Kasten „Ansage vor dem Start“** in „Rennen bereit“ entfällt; „Regeln zeigen“ bleibt. Eigene Notizen zum Event: Liste „später“.
 
 ## Smartphone-Ansichten
 
