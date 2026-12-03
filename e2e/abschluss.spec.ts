@@ -197,6 +197,14 @@ test.describe('Race Control auf dem Smartphone mit einer Hand', () => {
       // iPad und Desktop: Zieleingabe oben rechts neben der Uhr
       expect(nummer.y).toBeLessThan(height / 2);
       await expect(page.getByRole('button', { name: 'Rennen beenden' })).toBeInViewport();
+      // Die Meldung ist noch zu sehen; ein Tipp an ihrer Stelle erreicht trotzdem, was darunter liegt.
+      await expect(page.locator('.meldung').first()).toBeVisible();
+      const darunter = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.meldung') === null, { x: meldung.x + meldung.width / 2, y: meldung.y + meldung.height / 2 });
+      expect(darunter).toBe(true);
+      // „Korrekturmodus“ lässt sich sofort antippen, auch wenn die Meldung gerade darüber steht
+      const korrektur = await kasten('Korrekturmodus');
+      await page.mouse.click(korrektur.x + korrektur.width / 2, korrektur.y + korrektur.height / 2);
+      await expect(page.getByRole('button', { name: 'Korrekturmodus beenden' })).toBeVisible();
       return;
     }
     // Smartphone: beide Knöpfe unten, groß, mit dem Daumen erreichbar

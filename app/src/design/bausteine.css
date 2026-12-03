@@ -92,7 +92,8 @@
 
 /* ---------- Meldung (kurzer Hinweis am unteren Rand, hält nichts auf) ---------- */
 .meldungen { position: fixed; left: 0; right: 0; bottom: calc(var(--a2) + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: var(--a1); padding: 0 var(--a2); pointer-events: none; }
-.meldung { pointer-events: auto; max-width: 560px; padding: 14px 20px; border-radius: var(--ecke-knopf); background: var(--text); color: var(--grund); font-size: 15px; font-weight: 700; box-shadow: var(--schatten); }
+/* Reiner Text: Tipps gehen durch die Meldung hindurch, damit sie nie einen Knopf darunter sperrt (z. B. „Korrekturmodus“). */
+.meldung { pointer-events: none; max-width: 560px; padding: 14px 20px; border-radius: var(--ecke-knopf); background: var(--text); color: var(--grund); font-size: 15px; font-weight: 700; box-shadow: var(--schatten); }
 .meldung.fehler { background: var(--gefahr); color: var(--auf-gefahr); }
 /* Smartphone und Hochformat: Meldungen oben, damit sie nie die Knöpfe am unteren Rand verdecken (Zieleingabe, „Weiter“) */
 @media (max-width: 1000px) {
