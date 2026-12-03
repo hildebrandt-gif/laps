@@ -27,6 +27,20 @@ test.describe('Erster Start', () => {
     }
     await page.getByRole('button', { name: 'Ansicht 2 von 5' }).click();
     await expect(page.getByText('Startnummern mit QR-Code selbst drucken.')).toBeVisible();
+    // wie auf der gedruckten Startnummer: unter dem QR-Code steht nichts
+    const nummer = page.getByRole('img', { name: 'Beispielansicht: Startnummer 001 mit QR-Code' });
+    await expect(nummer).toContainText('MAX MUSTERMANN');
+    await expect(nummer.locator('.es-nummer-rechts')).toHaveText('');
+    await expect(nummer.getByText('IM ZIEL SCANNEN')).toHaveCount(0);
+    // Tafel „Leaderboard“: Endstand mit den Plätzen 1 bis 7, ohne geteilte Plätze
+    await page.getByRole('button', { name: 'Ansicht 4 von 5' }).click();
+    const tafel = page.getByRole('img', { name: 'Beispielansicht: Endstand eines Last-One-Standing-Rennens mit den Plätzen 1 bis 7' });
+    await expect(tafel).toContainText('Last One Standing · Endstand');
+    const text = (await tafel.innerText()).replace(/\s+/g, ' ');
+    const stellen = ['Andi', 'Michi', 'Stefan', 'Lena', 'Kai', 'Sebastian', 'Clara'].map(name => text.indexOf(name));
+    expect(stellen.every(i => i >= 0)).toBe(true);
+    expect([...stellen].sort((a, b) => a - b)).toEqual(stellen); // in dieser Reihenfolge, also Platz 1 bis 7
+    for (let platz = 1; platz <= 7; platz++) expect(text).toMatch(new RegExp(`(^| )${platz} `));
   });
 
   test('die Tafeln lassen sich mit dem Finger wischen: nach links weiter, nach rechts zurück', async ({ page, hasTouch }) => {
@@ -270,6 +284,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await page.getByRole('link', { name: 'Abbrechen' }).click();
     await expect(karte(page, 'Schulsportfest')).toContainText('In Vorbereitung');
     await expect(karte(page, 'Schulsportfest')).toContainText('Schritt 3 von 4');
+    await expect(page.getByRole('link', { name: 'Vorbereitung fortsetzen', exact: true })).toBeVisible(); // der passende Knopf am nächsten Event
     await karte(page, 'Schulsportfest').getByRole('link', { name: 'Fortsetzen' }).click();
     await expect(page.getByRole('heading', { name: 'Wer läuft mit?' })).toBeVisible();
     await expect(zeilen(page)).toHaveCount(1);
@@ -389,7 +404,18 @@ test.describe('Testlauf', () => {
     await expect(page.getByText('Bis zum Start lässt sich alles noch ändern. Danach bleiben Nachmeldungen, Korrekturen und unkritische Einstellungen möglich.')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem')).toHaveCount(3);
     await page.getByRole('button', { name: 'Probe-Läufer mit Startnummer 16 antippen' }).click();
-    await expect(page.getByText('Probe-Läufer erfasst – genau so geht es im Rennen.')).toBeVisible();
+    await expect(page.getByText('Antippen ✓ · Startnummer noch offen')).toBeVisible();
+    // Zieleingabe per Startnummer: Eine fremde Nummer zählt nicht, die 16 des Probe-Läufers schon.
+    const feld = page.getByLabel('Startnummer des Probe-Läufers');
+    await expect(page.getByRole('button', { name: 'Im Ziel', exact: true })).toBeDisabled();
+    await feld.fill('7');
+    await feld.press('Enter');
+    await expect(page.getByText('Unbekannte Startnummer. Der Probe-Läufer hat die 16.')).toBeVisible();
+    await feld.fill('16');
+    await page.getByRole('button', { name: 'Im Ziel', exact: true }).click();
+    await expect(page.getByText('Antippen ✓ · Startnummer ✓')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Zieleingabe testen' })).toContainText('(erledigt)');
+    await expect(feld).toHaveValue('');
     await page.getByRole('button', { name: 'Anleitung' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Automatische Sperre');
     await page.getByRole('button', { name: 'Verstanden' }).click();

@@ -92,6 +92,16 @@ test.describe('Leaderboard · Klassisches Rennen', () => {
     await page.keyboard.press('Escape');
     await expect(details).toHaveCount(0);
     await expect(zeile(page, 'Anna')).toContainText('3:50');
+
+    // auch löschen geht für jede Runde: Der Zieleinlauf nach Runde 1 war falsch – Anna hat dann erst eine Runde (bis 3:50)
+    await zeile(page, 'Anna').click();
+    await details.getByRole('button', { name: 'Runde 1, 1:50: korrigieren' }).click();
+    await details.getByRole('button', { name: 'Zieleinlauf löschen' }).click();
+    await expect(details.getByText('nach 3:50')).toBeVisible();
+    await expect(details.getByRole('button', { name: /^Runde 2/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+    await expect.poll(() => zeilen(page)).toEqual(['~1 Ben 02 2:10 unterwegs 1/2 2:10', '~2 Anna 01 3:50 unterwegs 1/2 3:50']);
   });
 
   test('Gleichstand: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {
@@ -174,6 +184,21 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(zeile(page, 'Cleo')).toContainText('2:10'); // 1:20 + 0:50, Strafen folgen
     await expect(zeile(page, 'Anna')).toContainText('1:00 +');
     await pruefeAnsicht(page);
+
+    // Beim Querscrollen bleiben Platz, Name und Startnummer stehen (dort, wo die Tabelle breiter ist als der Bildschirm)
+    const fest = await page.evaluate(async () => {
+      const rollen = document.querySelector<HTMLElement>('.lb-rollen')!;
+      if (rollen.scrollWidth <= rollen.clientWidth + 1) return null;
+      rollen.scrollLeft = rollen.scrollWidth;
+      await new Promise(r => requestAnimationFrame(() => r(null)));
+      const r = rollen.getBoundingClientRect();
+      const stehen = [...rollen.querySelectorAll('.lb-fest')];
+      const gut = rollen.scrollLeft > 0 && stehen.length >= 6 && stehen.every(z => { const k = z.getBoundingClientRect(); return k.left >= r.left - 1 && k.right <= r.right + 1; })
+        && ['Cleo', 'Anna', 'Ben', '01', '02', '03'].every(text => stehen.some(z => z.textContent?.includes(text)));
+      rollen.scrollLeft = 0;
+      return gut;
+    });
+    if ((page.viewportSize()?.width ?? 0) < 600) expect(fest).toBe(true); else expect(fest).not.toBe(false);
 
     await zeile(page, 'Cleo').click();
     await expect(page.getByRole('dialog', { name: 'Cleo' })).toContainText('vorläufig · noch nicht bestätigt');

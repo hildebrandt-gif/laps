@@ -9,7 +9,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode } from './hilfen';
+import { bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode } from './hilfen';
 
 /** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. */
 async function merkeDruck(page: Page) {
@@ -318,5 +318,40 @@ test.describe('Sonnenmodus überall', () => {
     await hell('Startnummern');
     await page.goto('/#/einstellungen');
     await hell('App-Einstellungen');
+  });
+});
+
+test.describe('Rennen bereit bei langen Listen', () => {
+  const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil', 'Finn', 'Greta', 'Hanna', 'Ida', 'Jon', 'Kira', 'Lars', 'Mila', 'Nils', 'Ole', 'Pia'];
+
+  test('Suche nach Name oder Startnummer; „Scanner bereit“ steht nur da, wenn der Bluetooth-Scanner eingeschaltet ist', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', {
+      teilnehmer: namen,
+      strecke: async p => {
+        await p.getByRole('button', { name: /^Optionen/ }).click();
+        await p.getByRole('dialog').getByRole('switch', { name: 'Bluetooth-Scanner' }).click();
+        await p.keyboard.press('Escape');
+      }
+    });
+    await expect(page.getByText('16 dabei')).toBeVisible();
+    await expect(page.getByText('✓ Scanner bereit')).toBeVisible();
+    await expect(page.getByText(/Scanner verbunden/)).toHaveCount(0); // „verbunden“ lässt sich nicht sicher feststellen
+
+    const amStart = page.getByRole('button', { name: /: am Start/ });
+    await expect(amStart).toHaveCount(16);
+    const suche = page.getByLabel('Name oder Nummer suchen');
+    await suche.fill('ki');
+    await expect(amStart).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Kira: am Start' })).toBeVisible();
+    await suche.fill('14');
+    await expect(amStart).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Nils: am Start' })).toBeVisible();
+    // wer über die Suche gefunden wird, lässt sich wie sonst als „nicht angetreten“ markieren
+    await page.getByRole('button', { name: 'Nils: am Start' }).click();
+    await suche.fill('');
+    await expect(page.getByText('15 dabei')).toBeVisible();
+    await expect(page.getByText('1 nicht angetreten')).toBeVisible();
+    await expect(amStart).toHaveCount(15);
+    await pruefeAnsicht(page);
   });
 });

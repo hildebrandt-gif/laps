@@ -76,7 +76,7 @@ export const eventEinstellungen = {
     sonne: { name: 'Sonnenmodus', text: 'hell mit starkem Kontrast für draußen · gilt für die ganze App' },
     toene: {
       titel: 'Töne testen',
-      namen: { countdown: 'Countdown', start: 'Startsignal', ziel: 'Im Ziel', langsamer: 'Nicht schneller', hinweis: 'Hinweis', runde: 'Runde abgeschlossen', glocke: 'Letzte Runde', ende: 'Finale' },
+      namen: { countdown: 'Countdown', start: 'Startsignal', ziel: 'Im Ziel', langsamer: 'Nicht schneller', hinweis: 'Hinweis', runde: 'Runde abgeschlossen', glocke: 'Letzte Runde', ende: 'Rennende' },
       abspielen: (name: string) => `Ton „${name}“ abspielen`,
       keinTon: 'Es kam kein Ton. Bitte noch einmal tippen und Lautstärke und Stummschaltung prüfen.'
     }

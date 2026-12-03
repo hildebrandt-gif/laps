@@ -45,8 +45,7 @@ export const meineEvents = {
     titel: 'Kostenlose Beta',
     kopf: 'Alles ist freigeschaltet',
     text: 'Kein Konto, keine Bezahlfunktionen. Deine Rückmeldung hilft, LAPS besser zu machen.',
-    feedback: 'Feedback senden',
-    betreff: 'LAPS Beta – Feedback'
+    feedback: 'Feedback senden'
   },
   alle: 'Alle Events',
   karte: {

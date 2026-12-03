@@ -5,7 +5,7 @@
 */
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
 
 interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[] }
@@ -28,6 +28,26 @@ async function merkeDruck(page: Page) {
 }
 const auftraege = (page: Page) => page.evaluate(() => (window as unknown as { __druck: Auftrag[] }).__druck);
 
+/**
+ * Freier, heller Raum um den QR-Code der Startnummer in der Vorschau, gemessen in Kästchen (Modulen) des Codes:
+ * der kleinste Abstand zu Band, Fußzeile, Nummer, Name, Lochmarken und zum Rand der Startnummer.
+ */
+const ruhezone = (vorschau: Locator) => vorschau.evaluate(el => {
+  const svg = el.querySelector('.dr-sn-code svg')!, r = svg.getBoundingClientRect();
+  const alle = Number(svg.getAttribute('viewBox')!.split(' ')[2]), rand = 2; // Kästchen mit dem weißen Rand von 2 je Seite
+  const modul = r.width / alle;
+  const code = { l: r.left + rand * modul, r: r.right - rand * modul, o: r.top + rand * modul, u: r.bottom - rand * modul };
+  const blatt = el.querySelector('.dr-sn')!.getBoundingClientRect();
+  // Nummer und Name: gemessen wird der Text selbst, nicht sein Kasten (ein zu langer Name würde aus dem Kasten ragen)
+  const text = (x: Element) => { const b = document.createRange(); b.selectNodeContents(x); return b.getBoundingClientRect(); };
+  const nachbarn = [
+    ...[...el.querySelectorAll('.dr-sn-band, .dr-sn-fuss, .dr-loch')].map(x => x.getBoundingClientRect()),
+    ...[...el.querySelectorAll('.dr-sn-zahl, .dr-sn-name')].map(text)
+  ];
+  const abstand = nachbarn.map(n => Math.max(code.l - n.right, n.left - code.r, code.o - n.bottom, n.top - code.u));
+  return Math.min(...abstand, blatt.right - code.r, code.l - blatt.left) / modul;
+});
+
 test.describe('Startnummern drucken', () => {
   test('Vorschau mit echtem QR-Code; zwei Formate mit fester QR-Größe; unter dem Code steht nichts; „Alle“ und „Nur diese“', async ({ page }) => {
     await merkeDruck(page);
@@ -41,6 +61,8 @@ test.describe('Startnummern drucken', () => {
     await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS001, 5 cm' })).toBeVisible();
     await expect(page.getByText('Startnummer · Vorschau · A5 quer')).toBeVisible();
     await expect(page.getByText('1 von 5')).toBeVisible();
+    // Ruhezone: rund um den Code bleiben mindestens vier Kästchen hell und frei
+    expect(await ruhezone(vorschau)).toBeGreaterThanOrEqual(4);
     // unter dem QR-Code steht nichts mehr: keine Kennung, keine Maßangabe, kein „Im Ziel scannen“
     for (const weg of ['LAPS001', '5 × 5 cm', 'Im Ziel scannen']) await expect(vorschau.getByText(weg)).toHaveCount(0);
     // in der Beta zwei Formate, keine eigene Auswahl der QR-Größe
@@ -63,6 +85,7 @@ test.describe('Startnummern drucken', () => {
     // A4 quer: eine pro Blatt, QR-Code 6 × 6 cm – auch dieses Blatt wird als A4 hoch gedruckt
     await page.getByRole('radio', { name: /^A4/ }).click();
     await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS002, 6 cm' })).toBeVisible();
+    expect(await ruhezone(vorschau)).toBeGreaterThanOrEqual(4);
     await page.getByRole('button', { name: 'Alle 5 Startnummern · 5 Blatt A4' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(2);
     expect((await auftraege(page))[1]).toMatchObject({ boegen: 5, blaetter: 5, seite: 'portrait' });
@@ -79,6 +102,60 @@ test.describe('Startnummern drucken', () => {
     await page.goto(page.url() + '/startnummern');
     await expect(page.getByText('Noch niemand eingetragen.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Alle 0 Startnummern/ })).toBeDisabled();
+  });
+});
+
+test.describe('Lange Namen im Druck', () => {
+  const EVENT = 'Großer Herbstlauf der Grundschule am Sonnenberg';
+  const LANG = 'Maximiliane Alexandra von Hohenstein-Wittgenstein';
+  /** Ragt der Text eines Elements über die rechte Kante eines anderen hinaus? Gemessen am Text selbst. */
+  const passtIn = (vorschau: Locator, was: string, rahmen: string) => vorschau.evaluate((el, [was, rahmen]) => {
+    const grenze = el.querySelector(rahmen!)!.getBoundingClientRect();
+    return [...el.querySelectorAll(was!)].every(x => {
+      const b = document.createRange(); b.selectNodeContents(x);
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.right <= grenze.right + 0.5 && r.left >= grenze.left - 0.5;
+    });
+  }, [was, rahmen]);
+
+  test('Startnummer und Urkunde: langer Name und langer Eventname bleiben ganz auf dem Blatt und überdecken nichts', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, EVENT, { teilnehmer: [LANG, 'Bo'] });
+    await page.goto(page.url().replace(/#\/event\/([^/]+).*/, '#/event/$1/startnummern'));
+
+    const nummer = page.getByRole('img', { name: 'Startnummern drucken' });
+    await expect(nummer).toContainText(LANG);
+    for (const format of [/^A5/, /^A4/]) {
+      await page.getByRole('radio', { name: format }).click();
+      // der Name reicht nie in die Ruhezone des QR-Codes und bleibt auf dem Blatt
+      expect(await ruhezone(nummer)).toBeGreaterThanOrEqual(4);
+      expect(await passtIn(nummer, '.dr-sn-name', '.dr-sn')).toBe(true);
+      // Eventname, Datum und LAPS-Schriftzug überlappen sich nicht
+      const band = await nummer.evaluate(el => {
+        const k = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+        return { event: k('.dr-sn-event').right, marke: k('.dr-sn-band .dr-marke').left };
+      });
+      expect(band.event).toBeLessThanOrEqual(band.marke);
+    }
+
+    await page.goBack();
+    await starten(page);
+    await page.clock.fastForward(60_000);
+    await kachel(page, LANG).click();
+    await page.clock.fastForward(5_000);
+    await kachel(page, 'Bo').click();
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    const urkunde = page.getByRole('img', { name: /Urkunde/ }).first();
+    await expect(urkunde).toContainText('Hohenstein-Wittgenstein');
+    // jede Zeile des Namens passt in ihre Spalte, nichts ist abgeschnitten
+    expect(await passtIn(urkunde, '.dr-ur-name span', '.dr-ur-links')).toBe(true);
+    const kopf = await urkunde.evaluate(el => {
+      const k = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+      return { event: k('.dr-ur-event').right, marke: k('.dr-ur-band .dr-marke').left };
+    });
+    expect(kopf.event).toBeLessThanOrEqual(kopf.marke);
+    await pruefeAnsicht(page);
   });
 });
 

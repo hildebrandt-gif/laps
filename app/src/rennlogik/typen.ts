@@ -249,7 +249,7 @@ export type Grund =
   | 'laeuft-bereits' | 'beendet' | 'keine-teilnehmer' | 'keine-aktiven' | 'nicht-gestartet' | 'schon-erfassungen'
   | 'unbekannt' | 'keine-runde' | 'aufgegeben' | 'ausgeschieden' | 'fertig' | 'schon-erfasst' | 'ungueltige-zeit'
   | 'limit-ueberschritten' | 'nichts-zurueckzunehmen' | 'nicht-in-runde' | 'runde-nicht-gestartet' | 'nicht-mitgelaufen'
-  | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'nur-letzte-runde' | 'reihenfolge'
+  | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'reihenfolge'
   | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen'
   /* Schutz vor Fehlerfassungen */
   | 'doppelt' | 'scansperre' | 'nachfrage' | 'offene-erfassungen' | 'schon-entschieden';

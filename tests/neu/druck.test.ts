@@ -3,7 +3,7 @@
   wie Leaderboard und Siegerehrung – einschließlich Gleichständen und der Gleichstands-Auswahl des Events.
 */
 import { describe, it, expect } from 'vitest';
-import { BLATT, blattAnzahl, PAPIER, startnummern, urkunden } from '../../app/src/app/druck';
+import { BLATT, blattAnzahl, PAPIER, startnummern, urkunden, urkundenName } from '../../app/src/app/druck';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { STANDARD_OPTIONEN } from '../../app/src/daten';
 import type { EventDaten, Optionen } from '../../app/src/daten';
@@ -107,5 +107,30 @@ describe('Urkunden', () => {
     app.round(T0 + 20 * MIN, { Anna: '9:59', Ben: '10:00' });
     expect(urkunden(sicht(app), false).liste.map(u => `${u.name}: ${u.zusatz.join()}`)).toEqual(['Anna: Präzisionspreis', 'Ben: ']);
     expect(urkunden(sicht(app, { praezision: false }), false).liste[0]!.zusatz).toEqual([]);
+  });
+});
+
+describe('Name auf der Urkunde: lange Namen', () => {
+  it('kurze Namen stehen in einer Zeile, sehr groß', () => {
+    expect(urkundenName('Anna')).toEqual({ zeilen: ['Anna'], groesse: 112 });
+    expect(urkundenName(' Bo  Li ')).toEqual({ zeilen: ['Bo Li'], groesse: 112 });
+  });
+
+  it('Vor- und Nachname kommen in zwei Zeilen', () => {
+    expect(urkundenName('Max Mustermann').zeilen).toEqual(['Max', 'Mustermann']);
+    expect(urkundenName('Max Mustermann').groesse).toBe(62);
+  });
+
+  it('mehrere Wörter werden so verteilt, dass die längere Zeile möglichst kurz ist', () => {
+    expect(urkundenName('Anna Maria Müller').zeilen).toEqual(['Anna Maria', 'Müller']);
+    expect(urkundenName('Maximiliane Alexandra von Hohenstein-Wittgenstein').zeilen).toEqual(['Maximiliane Alexandra von', 'Hohenstein-Wittgenstein']);
+  });
+
+  it('die Schrift wird kleiner, bis die längste Zeile in die Spalte passt (310 breit, etwa 0,5 em je Zeichen)', () => {
+    for (const name of ['Max Mustermann', 'Anna Maria Müller-Lüdenscheidt', 'Maximiliane Alexandra von Hohenstein-Wittgenstein', 'Hildegard']) {
+      const { zeilen, groesse } = urkundenName(name);
+      expect(groesse).toBeGreaterThanOrEqual(20);
+      for (const z of zeilen) expect(z.length * 0.5 * groesse).toBeLessThanOrEqual(310);
+    }
   });
 });

@@ -41,7 +41,6 @@ export const ersterStart = {
       datum: '04.12.2026',
       nummer: '1',
       name: 'MAX MUSTERMANN',
-      scannen: 'IM ZIEL SCANNEN',
       fuss: (format: string) => `${format} · 5 km · München`,
       verein: 'LAUFTREFF',
       angaben: ['A5, A6 oder A4', 'QR-Code inklusive', 'Eventfarbe & Logo']

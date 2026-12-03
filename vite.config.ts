@@ -21,8 +21,14 @@ const neueFassungImTest = (): Plugin => ({
 
 // Die neue App liegt in app/. Gebaut wird nach app/dist. Das zweite Vercel-Projekt hat app/ als Root Directory
 // und liest app/vercel.json; das Projekt „laps“ (App 2.1) sieht diese Datei nicht.
+// Stand der App für „Feedback senden“ und die App-Einstellungen: Datum des Bauens und Kurzkennung des Stands
+const kennung = (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? '').slice(0, 7);
+const heute = new Date().toISOString().slice(0, 10).split('-').reverse().join('.');
+const stand = kennung ? `${heute} · ${kennung}` : heute;
+
 export default defineConfig({
   root: 'app',
+  define: { __LAPS_STAND__: JSON.stringify(stand) },
   plugins: [
     neueFassungImTest(),
     react(),

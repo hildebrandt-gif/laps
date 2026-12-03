@@ -19,12 +19,13 @@ import type { Standards } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
 import { leseScan, TESTCODE } from '../../rennlogik';
+import { STAND } from '../../app/version';
 import { t } from '../../texte/de';
 import './app-einstellungen.css';
 
 const tx = t.appEinstellungen;
 export const FEEDBACK_ADRESSE = 'team@thisdaylab.com'; // vorläufig, bis der Name feststeht (design/AENDERUNGEN.md)
-export const feedbackLink = () => `mailto:${FEEDBACK_ADRESSE}?subject=${encodeURIComponent(tx.beta.betreff)}`;
+export const feedbackLink = () => `mailto:${FEEDBACK_ADRESSE}?subject=${encodeURIComponent(tx.beta.betreff(tx.version, STAND))}`;
 
 function Zeile({ name, text, an, onSchalte }: { name: string; text: string; an: boolean; onSchalte: () => void }) {
   return (
@@ -104,7 +105,7 @@ export function AppEinstellungen() {
             <button type="button" className="ae-knopf" onClick={probe.oeffnen}>{tx.probe.knopf}</button>
           </section>
 
-          <span className="ae-fuss">{tx.version}</span>
+          <span className="ae-fuss">{tx.version} · {tx.stand(STAND)}</span>
         </div>
 
         <div className="ae-spalte">

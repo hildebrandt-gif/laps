@@ -134,9 +134,17 @@ export const klassisch: Format = {
     if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
     const sp = (z.durchfahrten[id] ??= []);
     if (s == null) {
-      if (i !== sp.length - 1) return fehler('nur-letzte-runde');
-      const r = zurueck(z, id);
-      return r.ok ? { ok: true } : r;
+      // Jede erfasste Durchfahrt lässt sich löschen, nicht nur die letzte (design/AENDERUNGEN.md, „Rückmeldungen nach
+      // Prüfpunkt B“; App 2.1 erlaubte nur die letzte). Die Runde davor und die danach werden dadurch zu einer Runde.
+      if (!sp.length) return fehler('nichts-zurueckzunehmen');
+      if (i < 0 || i >= sp.length) return fehler('nicht-in-runde');
+      if (i === sp.length - 1) { const r = zurueck(z, id); return r.ok ? { ok: true } : r; }
+      sp.splice(i, 1);
+      // in der Reihenfolge der Zieleinläufe den passenden Eintrag dieser Person entfernen (ihren i-ten)
+      let n = -1;
+      const stelle = z.folge.findIndex(x => x === id && ++n === i);
+      if (stelle >= 0) z.folge.splice(stelle, 1);
+      return { ok: true };
     }
     if (!(s > 0)) return fehler('ungueltige-zeit');
     if (i > sp.length || i >= rundenSoll(k.regeln)) return fehler('reihenfolge');

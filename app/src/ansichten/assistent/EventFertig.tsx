@@ -20,7 +20,7 @@ import { PfeilRechts } from './Rahmen';
 import './event-fertig.css';
 
 
-/** Events, für die das Horn in dieser Sitzung schon ertönt ist – es soll nur beim ersten Anzeigen kommen. */
+/** Events, für die der Ton in dieser Sitzung schon erklungen ist – es soll nur beim ersten Anzeigen kommen. */
 const gehupt = new Set<string>();
 
 const tx = t.assistent.fertig;

@@ -9,8 +9,13 @@ export const assistentTestlauf = {
 
   antippen: {
     name: 'Zieleingabe testen',
-    offen: 'Tipp auf den Probe-Läufer – so erfasst du im Rennen jemanden im Ziel.',
-    erledigt: 'Probe-Läufer erfasst – genau so geht es im Rennen.',
+    offen: 'Probe-Läufer antippen und seine Startnummer 16 eintippen – so erfasst du im Rennen jemanden im Ziel.',
+    /** Stand der beiden Wege (design/screens/AssistentTest: „Antippen ✓ · Startnummer ✓“) */
+    stand: (getippt: boolean, nummer: boolean) => `Antippen ${getippt ? '✓' : 'noch offen'} · Startnummer ${nummer ? '✓' : 'noch offen'}`,
+    falsch: (nummer: string) => `Unbekannte Startnummer. Der Probe-Läufer hat die ${nummer}.`,
+    feld: 'Startnummer des Probe-Läufers',
+    platzhalter: 'Nr.',
+    bestaetigen: 'Im Ziel',
     /** Der Probe-Läufer: nur zum Ausprobieren, er steht nicht in der Teilnehmerliste. */
     nummer: '16',
     laeufer: 'Probe-Läufer',

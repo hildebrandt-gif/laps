@@ -179,7 +179,7 @@ test.describe('Event-Einstellungen', () => {
     await page.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
 
     await toeneLeeren(page);
-    const knoepfe = ['Countdown', 'Startsignal', 'Im Ziel', 'Nicht schneller', 'Hinweis', 'Runde abgeschlossen', 'Letzte Runde', 'Finale'];
+    const knoepfe = ['Countdown', 'Startsignal', 'Im Ziel', 'Nicht schneller', 'Hinweis', 'Runde abgeschlossen', 'Letzte Runde', 'Rennende'];
     for (const name of knoepfe) await page.getByRole('button', { name: `Ton „${name}“ abspielen` }).click();
     await expect.poll(() => toene(page)).toEqual(['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende']);
     await pruefeAnsicht(page);
@@ -362,7 +362,7 @@ test.describe('App-Einstellungen', () => {
     await page.getByRole('link', { name: 'App-Einstellungen' }).click();
     await expect(page.getByRole('heading', { name: /App-Einstellungen/, level: 1 })).toBeVisible();
     await expect(page.getByText('Alles ist freigeschaltet')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=/);
+    await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=LAPS%20Beta%20%E2%80%93%20Feedback%20\(Version%203\.0%20Beta%2C%20Stand%20\d\d\.\d\d\.\d{4}/); // App-Version im Betreff
     await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('Die App ist vollständig geladen und läuft auch ohne Internet.')).toBeVisible();
     for (const name of ['Impressum', 'Datenschutz', 'Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);

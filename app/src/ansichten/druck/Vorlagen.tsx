@@ -6,6 +6,7 @@
 */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { urkundenName } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
@@ -49,7 +50,10 @@ function Marke({ klein }: { klein?: boolean }) {
   return <span className={'dr-marke' + (klein ? ' klein' : '')}><span aria-hidden="true"><i /><i /><i /></span><b>{t.app.name}</b></span>;
 }
 
-/** Heller Rand um den QR-Code in Modulen (weiß); drumherum bleibt das helle Papier frei. */
+/**
+ * Weißer Rand um den QR-Code in Modulen. Drumherum bleibt das helle Papier frei, zusammen mindestens vier Module
+ * Ruhezone (im Browser-Test „Startnummern drucken“ für beide Formate nachgemessen).
+ */
 const QR_RAND = 2;
 /** Mitte des QR-Codes in der Höhe: senkrecht mittig zur großen Nummer (Entwurf: 145 px + halbe Höhe). */
 const QR_MITTE = 242;
@@ -91,9 +95,7 @@ export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: Startnummer
 export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten }) {
   const tx = t.druck.urkunden;
   // Lange Namen werden kleiner gesetzt und auf zwei Zeilen verteilt, nie abgeschnitten.
-  const worte = u.name.trim().split(/\s+/);
-  const zeilen = worte.length > 1 && u.name.length > 9 ? [worte[0]!, worte.slice(1).join(' ')] : [u.name];
-  const nameGroesse = passend(zeilen.reduce((a, b) => (b.length > a.length ? b : a)), 310, 112, 30, 0.5);
+  const { zeilen, groesse: nameGroesse } = urkundenName(u.name);
   // Viele Runden rücken zusammen, damit alle auf die Urkunde passen.
   const n = u.runden.length;
   const abstand = Math.min(25, 250 / Math.max(1, n));

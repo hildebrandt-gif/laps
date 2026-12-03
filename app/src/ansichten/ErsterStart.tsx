@@ -150,9 +150,8 @@ function StartnummerBild() {
           <div className="es-nummer-mitte">
             <span className="es-nummer-links"><b>{s.nummer.padStart(3, '0')}</b><b>{s.name}</b></span>
             <span className="es-nummer-rechts">
+              {/* wie auf der gedruckten Startnummer: unter dem QR-Code steht nichts (AENDERUNGEN, „Rückmeldungen nach Teilpaket 2.5“) */}
               {code && <span className="es-nummer-qr"><QrCode inhalt={code} groesse="100%" /></span>}
-              <span className="es-nummer-code">{code}</span>
-              <span>{s.scannen}</span>
             </span>
           </div>
           <div className="es-nummer-fuss"><span>{s.fuss(t.formate.klassisch.name)}</span><span className="es-verein"><span />{s.verein}</span></div>

@@ -73,6 +73,28 @@ export interface UrkundeDaten {
 }
 export interface UrkundenKopf { event: string; fuss: string; format: FormatId }
 
+/**
+ * Name auf der Urkunde: sehr groß; lange Namen werden auf zwei möglichst gleich lange Zeilen verteilt und kleiner gesetzt,
+ * nie abgeschnitten (design/AENDERUNGEN.md, „Urkunden & Druck“: Layout mit langen Namen). Eine Stelle für Vorschau,
+ * Druck und das geteilte Bild. Schriftgröße in Bildpunkten des Entwurfs (Spalte 320 breit; Barlow Condensed in
+ * Großbuchstaben braucht etwa 0,5 em je Zeichen).
+ */
+export function urkundenName(name: string): { zeilen: string[]; groesse: number } {
+  const worte = name.trim().split(/\s+/).filter(Boolean);
+  let zeilen = [worte.join(' ')];
+  if (worte.length > 1 && zeilen[0]!.length > 9) {
+    // Trennstelle so, dass die längere der beiden Zeilen möglichst kurz ist; bei Gleichstand die frühere
+    let beste = Infinity;
+    for (let i = 1; i < worte.length; i++) {
+      const a = worte.slice(0, i).join(' '), b = worte.slice(i).join(' ');
+      const lang = Math.max(a.length, b.length);
+      if (lang < beste) { beste = lang; zeilen = [a, b]; }
+    }
+  }
+  const laengste = Math.max(1, ...zeilen.map(z => z.length));
+  return { zeilen, groesse: Math.max(20, Math.min(112, Math.floor(310 / (laengste * 0.5)))) };
+}
+
 /** „Freitag, 4. Dezember 2026“ */
 function datumLang(iso: string): string {
   const d = leseDatum(iso);

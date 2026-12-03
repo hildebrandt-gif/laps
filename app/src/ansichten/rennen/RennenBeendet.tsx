@@ -1,5 +1,5 @@
 /*
-  Rennende. Leaderboard, Siegerehrung und Urkunden kommen mit Teilpaket 2.4; bis dahin steht hier der Hinweis.
+  Rennende in der Rennleitung: Hinweis „Rennen beendet“ mit den Wegen zu Siegerehrung, Leaderboard und Korrektur.
 */
 import { kopfZeile } from '../../app/rennanzeige';
 import { wegZu } from '../../app/weg';

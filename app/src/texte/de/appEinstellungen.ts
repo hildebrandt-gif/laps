@@ -8,13 +8,15 @@ export const appEinstellungen = {
   titel: 'App-Einstellungen',
   untertitel: '· gelten für alle Events',
   version: 'Version 3.0 Beta',
+  stand: (stand: string) => `Stand ${stand}`,
 
   beta: {
     marke: 'Kostenlose Beta',
     titel: 'Alles ist freigeschaltet',
     text: 'Kein Konto, keine Bezahlfunktionen. Deine Rückmeldung hilft, LAPS besser zu machen.',
     feedback: 'Feedback senden',
-    betreff: 'LAPS Beta – Feedback'
+    /** Betreff der Feedback-E-Mail, mit Version und Stand der App */
+    betreff: (version: string, stand: string) => `LAPS Beta – Feedback (${version}, Stand ${stand})`
   },
 
   daten: {

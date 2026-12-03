@@ -259,10 +259,27 @@ describe('Klassisches Rennen · Korrektur und nachgetragene Durchfahrt', () => {
     expect(app.standings().rows.map(r => [r.name, r.total, r.rank])).toEqual([['Anna', 600, 1], ['Ben', 630, 2]]);
   });
 
-  it('löschen lässt sich nur die letzte gelaufene Runde', () => {
-    expect(app.setLapTime('Anna', 1, null)).toEqual({ ok: false, grund: 'nur-letzte-runde' });
+  it('die letzte gelaufene Runde lässt sich löschen', () => {
     expect(app.setLapTime('Anna', 3, null)).toMatchObject({ ok: true });
     expect(app.standings().by.Anna).toMatchObject({ done: 2, total: 605 });
+  });
+
+  it21('App 2.1: löschen lässt sich nur die letzte gelaufene Runde', () => {
+    expect(app.setLapTime('Anna', 1, null)).toEqual({ ok: false, grund: 'nur-letzte-runde' });
+  });
+
+  // design/AENDERUNGEN.md, „Rückmeldungen nach Prüfpunkt B“: alle Runden einer Person sind korrigierbar, auch löschen
+  itNeu('neu: jede erfasste Durchfahrt lässt sich löschen; die Runden davor und danach werden eine', () => {
+    expect(app.setLapTime('Anna', 1, null)).toEqual({ ok: true });
+    expect(app.splits().Anna).toEqual([605700, 920000]);
+    expect(app.standings().by.Anna.laps.map(l => [l.sec, l.cum])).toEqual([[605, 605], [315, 920]]);
+    expect(app.standings().by.Anna).toMatchObject({ done: 2, total: 920 });
+    expect(app.status().phase).toBe('running'); // Anna hat wieder eine Runde vor sich
+    expect(app.standings().by.Ben.total).toBe(310); // andere bleiben unberührt
+    expect(app.setLapTime('Anna', 2, null)).toEqual({ ok: true });
+    expect(app.splits().Anna).toEqual([605700]);
+    expect(app.setLapTime('Anna', 2, null)).toEqual({ ok: false, grund: 'nicht-in-runde' });
+    expect(app.setLapTime('Ben', 3, null)).toEqual({ ok: false, grund: 'nicht-in-runde' });
   });
 
   it('vor dem Start gibt es nichts zu korrigieren', () => {

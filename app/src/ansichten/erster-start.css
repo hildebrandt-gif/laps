@@ -124,7 +124,6 @@
 .es-nummer-links b:last-child { font-size: calc(25 * var(--e)); font-weight: 800; letter-spacing: 0.03em; line-height: 1; }
 .es-nummer-rechts { display: flex; flex-direction: column; align-items: center; gap: calc(5 * var(--e)); font-size: calc(8.5 * var(--e)); font-weight: 800; letter-spacing: 0.16em; white-space: nowrap; }
 .es-nummer-qr { width: calc(106 * var(--e)); height: calc(106 * var(--e)); padding: calc(7 * var(--e)); border-radius: calc(8 * var(--e)); border: 1px solid var(--es-papier-linie); background: var(--es-papier-weiss); display: flex; line-height: 0; }
-.es-nummer-code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: calc(9 * var(--e)); font-weight: 400; letter-spacing: 0.08em; }
 .es-nummer-fuss { height: calc(28 * var(--e)); flex: none; margin: 0 calc(-14 * var(--e)); padding: 0 calc(26 * var(--e)); background: var(--tinte); color: var(--es-papier-hell); display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); font-size: calc(10.5 * var(--e)); font-weight: 700; white-space: nowrap; }
 .es-verein { display: inline-flex; align-items: center; gap: calc(5 * var(--e)); font-weight: 800; letter-spacing: 0.1em; }
 .es-verein > span { width: calc(10 * var(--e)); height: calc(10 * var(--e)); border-radius: 50%; border: calc(2.5 * var(--e)) solid currentColor; }
