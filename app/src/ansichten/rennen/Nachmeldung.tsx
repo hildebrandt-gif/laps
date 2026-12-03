@@ -1,7 +1,8 @@
 /*
   Teilnehmer nachmelden (design/screens/Nachmeldung, design/AENDERUNGEN.md, docs/05 „Teilnehmer nachmelden“).
   Das Fenster zeigt nur, was im Event eingeschaltet ist: „Name“ und die Startnummer; mit „Wertungsgruppen“ zusätzlich
-  die Kids-Wertung. Zweiter Knopf „Hinzufügen & nächste Person“. Ob und wie jemand im laufenden Rennen einsteigt,
+  die Kids-Wertung. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus; angehakt öffnet sich nach dem
+  Hinzufügen das Druckfenster mit der Startnummer dieser Person (A5 quer). Zweiter Knopf „Hinzufügen & nächste Person“. Ob und wie jemand im laufenden Rennen einsteigt,
   regelt die Rennlogik (Klassisch: Zeit ab gemeinsamem Start · Pace Up: außer Wertung ab der nächsten Runde).
 */
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +26,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const [name, setName] = useState('');
   const [kind, setKind] = useState(false);
   const [nummer, setNummer] = useState<string | null>(null); // null = automatisch die nächste freie
+  const [drucken, setDrucken] = useState(false);
   const [suche, setSuche] = useState('');
   const [alleZeigen, setAlleZeigen] = useState(false);
   const [bearbeite, setBearbeite] = useState<{ id: string; name: string } | null>(null);
@@ -56,6 +58,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
       if (!a.ok) { melde(tx.gesperrt[a.grund] ?? tx.fehler.sonst, true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
+      if (drucken) leit.druckeStartnummer(a.teilnahme!);
       if (weiter) { setName(''); setKind(false); setNummer(null); nameFeld.current?.focus(); } else onSchliessen();
     } catch (fehler) {
       const grund = fehler instanceof SpeicherProblem ? fehler.grund : '';
@@ -105,6 +108,10 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
               </div>
             </div>
           )}
+          <label className="nm-drucken">
+            <input type="checkbox" checked={drucken} disabled={!moeglich.ok} onChange={e => setDrucken(e.target.checked)} />
+            {tx.drucken}
+          </label>
           <div className="nm-knoepfe">
             <button type="submit" className="nm-haupt" disabled={laeuft || !moeglich.ok}>{tx.hinzufuegen(name.trim())}</button>
             <button type="button" className="rl-knopf" disabled={laeuft || !moeglich.ok} onClick={() => void hinzufuegen(null, true)}>{tx.naechste}</button>

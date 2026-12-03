@@ -103,7 +103,7 @@ test.describe('Race Control · Klassisches Rennen', () => {
     await page.getByRole('button', { name: /Startnummer/ }).click();
     const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
     await expect(fenster).toContainText('Nummer eintippen'); // beim Öffnen leer
-    await expect(fenster.getByText('Startnummer eintippen', { exact: true })).toBeVisible(); // Unterzeile des leeren Felds
+    await expect(fenster.getByText('An der Ziellinie bestätigen', { exact: true })).toBeVisible(); // Unterzeile des leeren Felds
     await expect(fenster.getByRole('button', { name: 'im Ziel', exact: true })).toBeDisabled();
     await pruefeAnsicht(page);
 

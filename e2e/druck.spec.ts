@@ -159,6 +159,51 @@ test.describe('Lange Namen im Druck', () => {
   });
 });
 
+test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () => {
+  test('standardmäßig aus; angehakt druckt die App nach dem Hinzufügen die Startnummer dieser Person – vor dem Start und im laufenden Rennen', async ({ page }) => {
+    await merkeDruck(page);
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
+    await page.getByRole('button', { name: '+ Nachmeldung' }).click();
+    const fenster = page.getByRole('dialog');
+    const haken = fenster.getByRole('checkbox', { name: 'Startnummer mit QR-Code gleich drucken' });
+    await expect(haken).not.toBeChecked();
+    await pruefeAnsicht(page);
+
+    // ohne Haken: kein Druck
+    await fenster.getByLabel('Name', { exact: true }).fill('Cleo');
+    await fenster.getByRole('button', { name: 'Hinzufügen & nächste Person' }).click();
+    await expect(fenster).toContainText('Angemeldet · 3');
+    await page.waitForTimeout(300);
+    expect(await auftraege(page)).toEqual([]);
+
+    // mit Haken: eine Startnummer, A5 quer auf A4 hoch, mit dem QR-Code der neuen Person; der Haken bleibt für die nächste Person
+    await haken.check();
+    await fenster.getByLabel('Name', { exact: true }).fill('Dana');
+    await fenster.getByRole('button', { name: 'Hinzufügen & nächste Person' }).click();
+    await expect.poll(() => auftraege(page)).toEqual([{ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Dana'], codes: ['QR-Code LAPS004, 5 cm'] }]);
+    await expect(haken).toBeChecked();
+    await expect(page.locator('.dr-druck .dr-sn')).toContainText('Sonntagslauf');
+
+    // „… hinzufügen“ schließt das Fenster – gedruckt wird trotzdem
+    await fenster.getByLabel('Name', { exact: true }).fill('Emil');
+    await fenster.getByRole('button', { name: 'Emil hinzufügen' }).click();
+    await expect(fenster).toHaveCount(0);
+    await expect.poll(async () => (await auftraege(page)).length).toBe(2);
+    expect((await auftraege(page))[1]).toEqual({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Emil'], codes: ['QR-Code LAPS005, 5 cm'] });
+
+    // beim nächsten Öffnen ist der Haken wieder aus; im laufenden Rennen geht es genauso
+    await starten(page);
+    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
+    await expect(haken).not.toBeChecked();
+    await haken.check();
+    await fenster.getByLabel('Name', { exact: true }).fill('Finn');
+    await fenster.getByRole('button', { name: 'Finn hinzufügen' }).click();
+    await expect.poll(async () => (await auftraege(page)).length).toBe(3);
+    expect((await auftraege(page))[2]).toMatchObject({ blaetter: 1, namen: ['Finn'], codes: ['QR-Code LAPS006, 5 cm'] });
+    await expect(kachel(page, 'Finn')).toContainText('unterwegs');
+  });
+});
+
 test.describe('Urkunden drucken', () => {
   test('nach dem Rennen: Vorschau je Person, Platz nur für die Plätze 1 bis 3, „Alle Urkunden“ als eine Datei', async ({ page }) => {
     await merkeDruck(page);

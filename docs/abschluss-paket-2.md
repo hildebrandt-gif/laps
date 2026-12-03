@@ -33,7 +33,7 @@ Smartphone und Desktop; 12 laufen bewusst nur auf einem Teil der Geräte). „�
 | 6 | Testlauf: Antippen, Bluetooth-Scanner, Ton | ✔ · Kamera-Prüfung bewusst nicht im Testlauf (Design-Check 2 nennt sie nicht mehr; Kamera wird in Race Control geöffnet) | `e2e/app.spec.ts` (Testlauf) |
 | 8 | Race Control: Zieleingabe als Fenster, Wechsel Nummer/Kamera, Scanner standardmäßig aus, Suche, „Rennen beenden“ mit Rückfrage | ✔ | `e2e/rennen.spec.ts`, `e2e/kamera.spec.ts` |
 | 9 | Urkunde in der Vorlage „LAPS“ | ✔ | `tests/neu/druck.test.ts`, `e2e/druck.spec.ts` |
-| – | Nachmeldung: Name, Startnummer, Kind, „Hinzufügen & nächste Person“ | ✔ · „Startnummer gleich drucken“ kommt mit Version 1 | `tests/neu/nachmeldung.test.ts`, `e2e/rennen.spec.ts` |
+| – | Nachmeldung: Name, Startnummer, Kind, „Hinzufügen & nächste Person“ | ✔ · mit „Startnummer mit QR-Code gleich drucken“ (standardmäßig aus) | `tests/neu/nachmeldung.test.ts`, `e2e/rennen.spec.ts`, `e2e/druck.spec.ts` |
 | 11 | Siegerehrung und Leaderboard wechselbar | ✔ | `e2e/ergebnis.spec.ts` |
 | 12 | Event-Einstellungen als eine Seite mit Abschnitten; App-Einstellungen getrennt; drei Reiter | ✔ · „Laufrichtung nach Startnummer“ bleibt Version 1 | `e2e/einstellungen.spec.ts` |
 | 14 | Startnummern in der Vorlage „LAPS“ | ✔ | `tests/neu/druck.test.ts`, `e2e/druck.spec.ts` |
@@ -140,12 +140,14 @@ Smartphone und Desktop; 12 laufen bewusst nur auf einem Teil der Geräte). „�
 - Klassisches Rennen: Jede Runde lässt sich löschen, nicht nur die letzte (`docs/05`, „Klassisches Rennen: jede Runde löschbar“).
 - Urkunde: Sehr lange Namen ragten über ihre Spalte. Sie werden jetzt ausgewogen auf zwei Zeilen verteilt und kleiner gesetzt, gleich in Vorschau, Druck und geteiltem Bild.
 - Meldungen („Anna · im Ziel“) lassen Tipps durch; sie sperren im Querformat nicht mehr kurz „Korrekturmodus“ und „+“.
-- Alte Texte: Erster Start zeigte unter dem QR-Code noch „LAPS001“ und „Im Ziel scannen“ · das leere Nummernfeld zeigte die Entwurfsnotiz „das Feld ist beim Öffnen leer“ (jetzt „Startnummer eintippen“) · der Ton hieß „Finale“ statt „Rennende“.
+- Alte Texte: Erster Start zeigte unter dem QR-Code noch „LAPS001“ und „Im Ziel scannen“ · das leere Nummernfeld zeigte die Entwurfsnotiz „das Feld ist beim Öffnen leer“ (jetzt „An der Ziellinie bestätigen“) · der Ton hieß „Finale“ statt „Rennende“.
 - Tests ergänzt: Suche und „Scanner bereit“ in „Rennen bereit“, feste Spalten beim Querscrollen, lange Namen im Druck, Ruhezone des QR-Codes, Inhalt der Leaderboard-Tafel, „Vorbereitung fortsetzen“.
 
-## Antworten von Michi (03.12.2026)
+## Antworten von Michi (03.12.2026, am selben Tag korrigiert)
 
-1. **Nachmeldung, „Startnummer mit QR-Code gleich drucken“:** für die Beta so lassen, kommt mit Version 1.
+Maßgeblich ist `design/AENDERUNGEN.md`, Abschnitt „Nach Teilpaket 2.7“.
+
+1. **Nachmeldung, „Startnummer mit QR-Code gleich drucken“:** kommt schon in die Beta, als Auswahlfeld wie im Entwurf, standardmäßig aus (umgesetzt, `e2e/druck.spec.ts`). Angehakt öffnet sich nach dem Hinzufügen das Druckfenster mit der Startnummer dieser Person (A5 quer auf A4 hoch), vor dem Start und im laufenden Rennen; der Haken bleibt, solange das Fenster offen ist.
 2. **Pace Up, „Laufrichtung nach Startnummer“:** bleibt Version 1.
-3. **Erster Start nennt nur, was es in der Beta gibt** (umgesetzt, `e2e/app.spec.ts`, „fünf Bildtafeln“): Tafel 1 „Wettkampfformate für jede Gruppe.“ mit den Beta-Formaten; Tafel Startnummern „A5 oder A4“ · „QR-Code inklusive“ · „Auf jedem Drucker“. Die ursprünglichen Texte kommen mit Version 1 zurück.
-4. **Leeres Nummernfeld:** Unterzeile „Startnummer eintippen“ (umgesetzt, `e2e/rennen.spec.ts`).
+3. **Erster Start** (umgesetzt, `e2e/app.spec.ts`, „fünf Bildtafeln“): Tafel 1 zeigt alle sechs für Version 1 geplanten Formate, Überschrift „Sechs Formate, vom Sprint bis zum Spendenlauf.“; Einleitungstext und Tafel „Leaderboard“ unverändert; Tafel Startnummern „A5 oder A4“ · „QR-Code inklusive“ · „Auf jedem Drucker“. Die Regelzeile zu Pace Race („Das Limit wird jede Runde kürzer.“) ist vorläufig, bis die geprüften Texte für 2.8 da sind.
+4. **Leeres Nummernfeld:** oben „Nummer eintippen“, Unterzeile „An der Ziellinie bestätigen“ (umgesetzt, `e2e/rennen.spec.ts`).

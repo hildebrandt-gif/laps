@@ -370,6 +370,8 @@
 .nm-wahl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--feld); }
 .nm-wahl button { height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-leise); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .nm-wahl button[aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-weich); color: var(--text); }
+.nm-drucken { align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; color: var(--text-weich); cursor: pointer; }
+.nm-drucken input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--akzent); }
 .nm-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .nm-haupt { height: 58px; padding: 0 26px; border: 0; border-radius: 16px; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
 .nm-haupt[disabled] { opacity: 0.45; cursor: default; }

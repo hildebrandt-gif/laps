@@ -7,7 +7,6 @@
 */
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { dateiName, speichereBlob } from '../../app/datei';
 import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
 import type { BlattFormat } from '../../app/druck';
@@ -19,6 +18,7 @@ import type { EventDaten } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { EventRahmen } from '../rennen/EventRahmen';
+import { startnummernBoegen, useDruck } from './drucker';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
 import './druck.css';
 
@@ -39,27 +39,6 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
   }
   const probe = stand.daten.event.probe ? { format: stand.daten.lauf.regeln.format, nachNeustart: neuLaden } : undefined;
   return <EventRahmen id={id} name={stand.daten.event.name} reiter="einstellungen" probe={probe}>{children(stand.daten, neuLaden)}</EventRahmen>;
-}
-
-/**
- * Druckt die Bögen: Sie stehen außerhalb der App im Dokument und erscheinen nur auf dem Papier.
- * Die Bögen bleiben stehen, bis neu gedruckt wird – manche Geräte holen sie erst nach dem Aufruf ab.
- */
-function useDruck() {
-  const [auftrag, setAuftrag] = useState<{ nr: number; boegen: ReactNode } | null>(null);
-  useEffect(() => {
-    if (!auftrag) return;
-    let abgebrochen = false;
-    void document.fonts.ready.then(() => setTimeout(() => { if (!abgebrochen) window.print(); }, 60));
-    return () => { abgebrochen = true; };
-  }, [auftrag?.nr]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drucke = (boegen: ReactNode) => setAuftrag(a => ({ nr: (a?.nr ?? 0) + 1, boegen }));
-  const bereich = auftrag && createPortal(
-    <div className="dr-druck">
-      <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-      {auftrag.boegen}
-    </div>, document.body);
-  return { drucke, bereich };
 }
 
 /** Vor und zurück durch die Liste. */
@@ -89,15 +68,7 @@ function Startnummern({ daten }: { daten: EventDaten }) {
   const qr = blatt.qrCm; // fest je Format: A5 5 × 5 cm, A4 6 × 6 cm
   const p = liste[Math.min(nr, liste.length - 1)];
 
-  function boegen(auswahl: typeof liste) {
-    const k = mm(blatt.breite) / ENTWURF.breite;
-    const seiten: (typeof liste)[] = [];
-    for (let i = 0; i < auswahl.length; i += blatt.proSeite) seiten.push(auswahl.slice(i, i + blatt.proSeite));
-    return seiten.map((seite, i) => {
-      const blaetter = seite.map(x => <Skaliert key={x.id} k={k} hoehe={ENTWURF.startnummer}><StartnummerBlatt kopf={kopf} p={x} blattMm={blatt.breite} qrCm={qr} /></Skaliert>);
-      return <div key={i} className="dr-bogen">{blatt.gedreht ? <div className="dr-gedreht">{blaetter}</div> : blaetter}</div>;
-    });
-  }
+  const boegen = (auswahl: typeof liste) => startnummernBoegen(kopf, auswahl, format);
 
   return (
     <main className="dr">

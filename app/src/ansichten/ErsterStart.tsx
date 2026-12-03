@@ -8,7 +8,6 @@ import type { CSSProperties } from 'react';
 import type { OfflineStand } from '../app/offline';
 import { wegZu } from '../app/weg';
 import { QrCode } from '../design/QrCode';
-import { BETA_FORMATE } from './assistent/Format';
 import { scanCodeFuer } from '../rennlogik';
 import { t } from '../texte/de';
 import './erster-start.css';
@@ -113,13 +112,20 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
 
 /* ---------- Tafel 1: Formate ---------- */
 
-// Gezeigt werden nur die Formate, die es in der Beta gibt (design/AENDERUNGEN.md, „Nach Teilpaket 2.7“).
-// Die übrigen Zeilen stehen in den Texten bereit und kommen mit Version 1 zurück.
-const FORMATE = BETA_FORMATE.map(id => ({ farbe: id, name: t.formate[id].name, regel: tt.formate.regeln[id] }));
+// Bewusst als Ausblick: alle geplanten Formate von Version 1, nicht nur die der Beta (design/AENDERUNGEN.md,
+// „Nach Teilpaket 2.7“, von Michi am 03.12.2026 korrigiert). Im Assistenten steht dazu „Weitere Wettkampfformate folgen“.
+const FORMATE = [
+  { farbe: 'klassisch', name: t.formate.klassisch.name, regel: tt.formate.regeln.klassisch },
+  { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
+  { farbe: 'pace-race', name: tt.formate.paceRace, regel: tt.formate.regeln.paceRace },
+  { farbe: 'last-one-standing', name: LOS, regel: tt.formate.regeln.lastOneStanding },
+  { farbe: 'schaetzlauf', name: tt.formate.schaetzlauf, regel: tt.formate.regeln.schaetzlauf },
+  { farbe: 'spendenlauf', name: tt.formate.spendenlauf, regel: tt.formate.regeln.spendenlauf }
+];
 
 function FormateBild() {
   return (
-    <div className={'es-formate' + (FORMATE.length <= 3 ? ' wenige' : '')}>
+    <div className="es-formate">
       {FORMATE.map(f => (
         <div key={f.farbe} className="es-format" style={{ '--es-farbe': `var(--format-${f.farbe})` } as CSSProperties}>
           <span className="es-format-punkt" />

@@ -43,6 +43,7 @@
 
   /* Kennfarbe je Wettkampfformat */
   --format-pace-up: #FF5A2C;
+  --format-pace-race: #F28FB0; /* design/screens: LivePaceRace, iPhoneNeuesEvent */
   --format-klassisch: #6EA8FE;
   --format-last-one-standing: #F1C54E;
   --format-schaetzlauf: #C49BFF;
@@ -96,6 +97,7 @@
   --auf-gefahr: #FFFFFF;
 
   --format-pace-up: #C42D00;
+  --format-pace-race: #B02A63;
   --format-klassisch: #1F5FBF;
   --format-last-one-standing: #A87400;
   --format-schaetzlauf: #6B3FC0;

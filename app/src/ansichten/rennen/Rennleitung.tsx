@@ -16,11 +16,13 @@ import { useWachhalten } from '../../app/wachhalten';
 import type { RennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
-import type { EventDaten } from '../../daten';
+import { startnummern, startnummerVon } from '../../app/druck';
+import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
 import { ausfuehren, findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { startnummernBoegen, useDruck } from '../druck/drucker';
 import { Countdown } from './Countdown';
 import { EventRahmen } from './EventRahmen';
 import { Hinweiskarte } from './Hinweiskarte';
@@ -71,6 +73,8 @@ export interface Leitstand {
   oeffneKorrektur: () => void;
   /** Seite, an der Nummerneingabe und Kamera im Querformat andocken; die Wahl merkt sich das Gerät. */
   wechsleSeite: () => void;
+  /** Druckt die Startnummer einer Person (A5 quer auf A4 hoch) – für „gleich drucken“ in der Nachmeldung. */
+  druckeStartnummer: (person: Teilnahme) => void;
 }
 
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
@@ -108,6 +112,12 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     const zeit = setTimeout(() => setWeiter(false), 15000);
     return () => clearTimeout(zeit);
   }, [weiter]);
+
+  // Die Bögen stehen hier und nicht im Fenster „Nachmelden“: Sie müssen bleiben, auch wenn das Fenster schon zu ist.
+  const { drucke, bereich: druckBereich } = useDruck();
+  const druckeStartnummer = useCallback((person: Teilnahme) => {
+    drucke(startnummernBoegen(startnummern(daten).kopf, [startnummerVon(person)], 'a5'));
+  }, [drucke, daten]);
 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);
   /** Ton nach einem Zieleinlauf, der unmittelbar davor erklang: kurz warten, damit sich die Töne nicht überlagern. */
@@ -191,7 +201,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     else { ton('hinweis'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer };
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
   const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
@@ -230,6 +240,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
       {laeuft && eingabe && <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} />}
       {countdown && <Countdown leit={leit} onStart={() => void starteJetzt()} onEnde={() => setCountdown(false)} />}
+      {druckBereich}
     </EventRahmen>
   );
 }

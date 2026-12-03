@@ -4,7 +4,7 @@
   mit Tests abgesichert. Die Vorlagen (ansichten/druck) setzen diese Angaben nur noch.
 */
 import { anzeigeName } from '../daten';
-import type { EventDaten } from '../daten';
+import type { EventDaten, Teilnahme } from '../daten';
 import { fmtPace, kidsWertung, praezision, rundenSoll, scanCodeFuer, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
@@ -44,6 +44,9 @@ function datumKurz(iso: string): string {
   return d ? [String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0'), d.getFullYear()].join('.') : '';
 }
 
+/** Was auf der Startnummer einer Person steht. */
+export const startnummerVon = (p: Teilnahme): StartnummerDaten => ({ id: p.id, nummer: p.startnummer, name: anzeigeName(p), code: scanCodeFuer(p.startnummer) });
+
 export function startnummern(daten: EventDaten): { kopf: StartnummernKopf; liste: StartnummerDaten[] } {
   const regeln = daten.lauf.regeln;
   return {
@@ -51,7 +54,7 @@ export function startnummern(daten: EventDaten): { kopf: StartnummernKopf; liste
       event: daten.event.name, datum: datumKurz(daten.event.datum), format: regeln.format,
       fuss: [t.formate[regeln.format].name, streckeText(regeln), daten.event.ort.trim()].filter(Boolean).join(' · ')
     },
-    liste: [...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(p => ({ id: p.id, nummer: p.startnummer, name: anzeigeName(p), code: scanCodeFuer(p.startnummer) }))
+    liste: [...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(startnummerVon)
   };
 }
 

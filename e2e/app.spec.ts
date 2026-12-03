@@ -19,11 +19,16 @@ test.describe('Erster Start', () => {
   test('fünf Bildtafeln zum Durchblättern: Formate, Startnummern, Zeiterfassung, Leaderboard, Urkunde', async ({ page }) => {
     await start(page);
     await expect(page.getByText('1 / 5')).toBeVisible();
-    // Die Beta nennt nur, was es gibt: zwei Formate, A5 oder A4
-    await expect(page.getByText('Wettkampfformate für jede Gruppe.')).toBeVisible();
+    // Tafel 1 zeigt bewusst alle sechs geplanten Formate von Version 1, nicht nur die der Beta
+    await expect(page.getByText('Sechs Formate, vom Sprint bis zum Spendenlauf.')).toBeVisible();
     const formate = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' });
-    await expect(formate.locator('.es-format b')).toHaveText(['Klassisches Rennen', 'Pace Up']);
-    for (const spaeter of ['Fünf Formate', 'Spendenlauf', 'Schätzlauf', 'Last One Standing']) await expect(formate.getByText(spaeter)).toHaveCount(0);
+    await expect(formate.locator('.es-format b')).toHaveText(['Klassisches Rennen', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf', 'Spendenlauf']);
+    // jede Zeile ist ganz zu sehen, nichts ist abgeschnitten
+    const passt = await formate.locator('.es-format').evaluateAll(zeilen => zeilen.every(z => {
+      const r = z.getBoundingClientRect(), t = z.querySelector('.es-format-text')!.getBoundingClientRect();
+      return t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5 && t.right <= r.right + 0.5;
+    }));
+    expect(passt).toBe(true);
     for (const nr of [2, 3, 4, 5]) {
       await page.getByRole('button', { name: 'Weiter ›' }).click();
       await expect(page.getByText(`${nr} / 5`)).toBeVisible();

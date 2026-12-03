@@ -20,14 +20,20 @@ export const ersterStart = {
 
     formate: {
       marke: 'WETTKAMPFFORMATE',
-      /* Beta; mit Version 1 wieder „Fünf Formate, vom Sprint bis zum Spendenlauf.“ (design/AENDERUNGEN.md, „Nach Teilpaket 2.7“) */
-      titel: 'Wettkampfformate für jede Gruppe.',
+      /* Ausblick auf Version 1: alle sechs geplanten Formate, nicht nur die der Beta (design/AENDERUNGEN.md, „Nach Teilpaket 2.7“) */
+      titel: 'Sechs Formate, vom Sprint bis zum Spendenlauf.',
       bild: 'Beispielansicht: Liste der Wettkampfformate',
+      paceRace: 'Pace Race',
+      schaetzlauf: 'Schätzlauf',
+      spendenlauf: 'Spendenlauf',
       regeln: {
         klassisch: 'Wer zuerst im Ziel ist, gewinnt.',
-        'pace-up': 'Jede Runde schneller als die davor.'
-        /* Version 1: Last One Standing „Jede Runde im Takt. Wer bleibt übrig?“ · Schätzlauf „Ohne Uhr die eigene Zeit treffen.“ ·
-           Spendenlauf „Runden sammeln für den guten Zweck.“ */
+        paceUp: 'Jede Runde schneller als die davor.',
+        /* vorläufig, nach design/screens (iPhoneNeuesEvent: „Limit wird jede Runde kürzer“); die geprüften Texte folgen mit Teilpaket 2.8 */
+        paceRace: 'Das Limit wird jede Runde kürzer.',
+        lastOneStanding: 'Jede Runde im Takt. Wer bleibt übrig?',
+        schaetzlauf: 'Ohne Uhr die eigene Zeit treffen.',
+        spendenlauf: 'Runden sammeln für den guten Zweck.'
       }
     },
 

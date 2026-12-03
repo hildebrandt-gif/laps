@@ -107,7 +107,7 @@ export const rennen = {
     fenster: 'Zieleingabe',
     schliessen: 'Schließen',
     leer: 'Nummer eintippen',
-    leerText: 'Startnummer eintippen',
+    leerText: 'An der Ziellinie bestätigen',
     erfasst: (name: string, zeit: string) => `✓ ${name} · ${zeit} erfasst`,
     bereit: 'bereit für die nächste Nummer',
     unbekannt: 'Unbekannte Nummer',
@@ -290,6 +290,8 @@ export const rennen = {
     kind: 'Kind',
     hinzufuegen: (name: string) => (name ? `${name} hinzufügen` : 'Hinzufügen'),
     naechste: 'Hinzufügen & nächste Person',
+    /** Auswahlfeld, standardmäßig aus: druckt nach dem Hinzufügen die Startnummer dieser Person (A5 quer) */
+    drucken: 'Startnummer mit QR-Code gleich drucken',
     angemeldet: (n: number) => `Angemeldet · ${n}`,
     suchen: 'Name oder Nummer suchen',
     bearbeiten: (name: string) => `${name} bearbeiten`,
