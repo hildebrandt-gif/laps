@@ -293,6 +293,46 @@ test.describe('Event zurücksetzen und löschen', () => {
     await expect(karte(page, 'Sonntagslauf')).toContainText('4 Teilnehmer');
   });
 
+  test('versehentlich zurückgesetzt: Mit der Sicherung aus der Rückfrage ist der Rennstand wieder da', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(30_000);
+    await kachel(page, 'Ben').click();
+    await einstellungen(page);
+    await page.getByRole('button', { name: /^Event zurücksetzen/ }).click();
+    const rueckfrage = page.getByRole('alertdialog', { name: 'Event zurücksetzen?' });
+    const laden = page.waitForEvent('download');
+    await rueckfrage.getByRole('button', { name: 'Sicherung speichern' }).click();
+    const pfad = await (await laden).path();
+    await rueckfrage.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+    await expect(liste(page).nth(0)).toContainText('bereit');
+
+    // „Sicherung laden“ direkt im Event: Die App fragt, ob der vorhandene (zurückgesetzte) Stand ersetzt werden soll
+    await page.getByRole('button', { name: 'Sicherung laden' }).click({ trial: true });
+    await page.locator('input[type=file]').setInputFiles(pfad);
+    const frage = page.getByRole('alertdialog', { name: 'Vorhandenen Stand ersetzen?' });
+    await expect(frage).toContainText('„Sonntagslauf“ gibt es auf diesem Gerät schon. Die Sicherung stammt vom');
+    await expect(frage).toContainText('Ersetzen überschreibt den jetzigen Stand dieses Events mit dem der Sicherung');
+    await pruefeAnsicht(page);
+    await frage.getByRole('button', { name: 'Vorhandenen Stand ersetzen' }).click();
+    const ergebnis = page.getByRole('alertdialog', { name: 'Sicherung geladen' });
+    await expect(ergebnis).toContainText('Ersetzt durch den Stand der Sicherung: „Sonntagslauf“');
+    await ergebnis.getByRole('button', { name: 'Fertig' }).click();
+
+    // der Rennstand von vor dem Zurücksetzen ist wieder da – mit den ursprünglichen Zeiten
+    await expect(liste(page).nth(0)).toContainText('im Ziel');
+    await expect(liste(page).nth(1)).toContainText('im Ziel');
+    await expect(liste(page).nth(2)).toContainText('unterwegs');
+    await raceControl(page);
+    await expect(kachel(page, 'Anna')).toContainText('✓ 10:00');
+    await expect(kachel(page, 'Ben')).toContainText('✓ 10:30');
+    await kachel(page, 'Cleo').click(); // das Rennen läuft einfach weiter
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+  });
+
   test('ohne Rennstand gibt es nichts zurückzusetzen', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
@@ -377,13 +417,44 @@ test.describe('App-Einstellungen', () => {
     await p2.goto(page.url().split('#')[0]!);
     await expect(p2.getByRole('heading', { name: ERSTER_START })).toBeVisible();
     await p2.locator('input[type=file]').setInputFiles(pfad);
-    await expect(p2.getByText('2 Events geladen')).toBeVisible();
+    await expect(p2.getByRole('alertdialog', { name: 'Sicherung geladen' })).toContainText('Neu geladen: „Erstes Event“, „Zweites Event“');
     await expect(karte(p2, 'Erstes Event')).toContainText('2 Teilnehmer');
     await expect(karte(p2, 'Zweites Event')).toContainText('Pace Up');
-    // noch einmal laden: nichts wird überschrieben
-    await p2.getByRole('link', { name: 'App-Einstellungen' }).click();
+    await p2.getByRole('alertdialog', { name: 'Sicherung geladen' }).getByRole('button', { name: 'Fertig' }).click();
+    await expect(karte(p2, 'Erstes Event')).toContainText('2 Teilnehmer');
+    await expect(karte(p2, 'Zweites Event')).toContainText('Pace Up');
+
+    // Auf dem zweiten Gerät ändert sich etwas, dann wird dieselbe Datei noch einmal geladen:
+    // Die App fragt pro Event nach und sagt am Ende, was passiert ist.
+    await karte(p2, 'Erstes Event').getByRole('link', { name: 'Einstellungen' }).click();
+    await p2.getByRole('button', { name: 'Ben entfernen' }).click();
+    await expect(p2.getByRole('heading', { name: 'Teilnehmer 1' })).toBeVisible();
+    await p2.goto(p2.url().split('#')[0]! + '#/einstellungen');
+    await expect(p2.getByRole('button', { name: 'Sicherung laden' })).toBeVisible();
     await p2.locator('input[type=file]').setInputFiles(pfad);
-    await expect(p2.getByText('0 Events geladen · 2 gab es schon und blieb unverändert')).toBeVisible();
+    const frage = p2.getByRole('alertdialog', { name: 'Vorhandenen Stand ersetzen?' });
+    await expect(frage).toContainText('„Erstes Event“ gibt es auf diesem Gerät schon. Die Sicherung stammt vom');
+    await expect(frage).toContainText('Event 1 von 2, die es schon gibt.');
+    await pruefeAnsicht(p2);
+    await frage.getByRole('button', { name: 'Vorhandenen Stand ersetzen' }).click();
+    await expect(frage).toContainText('„Zweites Event“ gibt es auf diesem Gerät schon.');
+    await expect(frage).toContainText('Event 2 von 2, die es schon gibt.');
+    await frage.getByRole('button', { name: 'Überspringen' }).click();
+    const ergebnis = p2.getByRole('alertdialog', { name: 'Sicherung geladen' });
+    await expect(ergebnis).toContainText('Ersetzt durch den Stand der Sicherung: „Erstes Event“');
+    await expect(ergebnis).toContainText('Übersprungen, auf dem Gerät unverändert: „Zweites Event“');
+    await expect(ergebnis).not.toContainText('Neu geladen');
+    await ergebnis.getByRole('button', { name: 'Fertig' }).click();
+    await p2.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();
+    await expect(karte(p2, 'Erstes Event')).toContainText('2 Teilnehmer'); // Ben ist wieder da
+
+    // alles überspringen: Es ändert sich nichts, und das steht auch so da
+    await p2.getByRole('link', { name: 'App-Einstellungen' }).click();
+    await expect(p2.getByRole('button', { name: 'Sicherung laden' })).toBeVisible();
+    await p2.locator('input[type=file]').setInputFiles(pfad);
+    await frage.getByRole('button', { name: 'Überspringen' }).click();
+    await p2.keyboard.press('Escape'); // schließen ohne Entscheidung überschreibt nichts
+    await expect(p2.getByRole('alertdialog', { name: 'Nichts geändert' })).toContainText('Übersprungen, auf dem Gerät unverändert: „Erstes Event“, „Zweites Event“');
     await anderesGeraet.close();
   });
 

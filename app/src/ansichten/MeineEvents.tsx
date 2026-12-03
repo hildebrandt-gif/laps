@@ -104,6 +104,8 @@ export function MeineEvents() {
 
         {import.meta.env.DEV && <footer className="me-fuss"><a href={wegZu.bausteine}>{t.meineEvents.fuss.bausteine}</a></footer>}
       </main>
+      {/* bleibt stehen, wenn „Erster Start“ nach dem Laden einer Sicherung zu „Meine Events“ wird: Das Ergebnis-Fenster gehört dazu */}
+      {sicherung.teile}
       {probe.teile}
     </div>
   );

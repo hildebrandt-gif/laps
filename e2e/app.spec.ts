@@ -582,8 +582,12 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await p2.getByRole('link', { name: 'App-Einstellungen' }).click();
     await expect(p2.getByRole('button', { name: 'Sicherung laden' })).toBeVisible();
     await p2.locator('input[type=file]').setInputFiles(pfad);
-    await expect(p2.getByRole('alertdialog')).toContainText('gibt es auf diesem Gerät schon');
-    await p2.getByRole('button', { name: 'Ersetzen' }).click();
+    const frage = p2.getByRole('alertdialog', { name: 'Vorhandenen Stand ersetzen?' });
+    await expect(frage).toContainText('„Lauftreff-Abend“ gibt es auf diesem Gerät schon.');
+    await frage.getByRole('button', { name: 'Vorhandenen Stand ersetzen' }).click();
+    const ergebnis = p2.getByRole('alertdialog', { name: 'Sicherung geladen' });
+    await expect(ergebnis).toContainText('Ersetzt durch den Stand der Sicherung: „Lauftreff-Abend“');
+    await ergebnis.getByRole('button', { name: 'Fertig' }).click();
     await p2.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();
     await expect(p2.locator('.me-karte')).toHaveCount(1);
     await anderesGeraet.close();

@@ -128,8 +128,22 @@ export const de = {
 
   sicherung: {
     geladen: (name: string) => `Sicherung geladen: „${name}“`,
-    alleGeladen: (neu: number, vorhanden: number) => `${neu === 1 ? '1 Event' : neu + ' Events'} geladen` + (vorhanden ? ` · ${vorhanden === 1 ? '1 gab' : vorhanden + ' gab'} es schon und blieb unverändert` : ''),
-    ersetzen: { titel: 'Event ersetzen?', text: (name: string) => `„${name}“ gibt es auf diesem Gerät schon. Die Sicherung ersetzt den jetzigen Stand dieses Events.`, ja: 'Ersetzen' },
+    frage: {
+      titel: 'Vorhandenen Stand ersetzen?',
+      text: (name: string, wann: string) => `„${name}“ gibt es auf diesem Gerät schon. Die Sicherung stammt vom ${wann}.`,
+      folge: 'Ersetzen überschreibt den jetzigen Stand dieses Events mit dem der Sicherung: Zeiten, Teilnehmer und Einstellungen. Überspringen lässt es, wie es ist.',
+      von: (n: number, von: number) => `Event ${n} von ${von}, die es schon gibt.`,
+      ersetzen: 'Vorhandenen Stand ersetzen',
+      ueberspringen: 'Überspringen'
+    },
+    ergebnis: {
+      titel: 'Sicherung geladen',
+      titelNichts: 'Nichts geändert',
+      neu: 'Neu geladen',
+      ersetzt: 'Ersetzt durch den Stand der Sicherung',
+      uebersprungen: 'Übersprungen, auf dem Gerät unverändert',
+      ok: 'Fertig'
+    },
     fehler: {
       'kein-objekt': 'Diese Datei lässt sich nicht lesen.',
       'keine-laps-sicherung': 'Diese Datei ist keine Sicherung von LAPS.',
