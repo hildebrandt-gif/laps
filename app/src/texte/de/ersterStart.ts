@@ -20,16 +20,14 @@ export const ersterStart = {
 
     formate: {
       marke: 'WETTKAMPFFORMATE',
-      titel: 'Fünf Formate, vom Sprint bis zum Spendenlauf.',
+      /* Beta; mit Version 1 wieder „Fünf Formate, vom Sprint bis zum Spendenlauf.“ (design/AENDERUNGEN.md, „Nach Teilpaket 2.7“) */
+      titel: 'Wettkampfformate für jede Gruppe.',
       bild: 'Beispielansicht: Liste der Wettkampfformate',
-      schaetzlauf: 'Schätzlauf',
-      spendenlauf: 'Spendenlauf',
       regeln: {
         klassisch: 'Wer zuerst im Ziel ist, gewinnt.',
-        paceUp: 'Jede Runde schneller als die davor.',
-        lastOneStanding: 'Jede Runde im Takt. Wer bleibt übrig?',
-        schaetzlauf: 'Ohne Uhr die eigene Zeit treffen.',
-        spendenlauf: 'Runden sammeln für den guten Zweck.'
+        'pace-up': 'Jede Runde schneller als die davor.'
+        /* Version 1: Last One Standing „Jede Runde im Takt. Wer bleibt übrig?“ · Schätzlauf „Ohne Uhr die eigene Zeit treffen.“ ·
+           Spendenlauf „Runden sammeln für den guten Zweck.“ */
       }
     },
 
@@ -43,7 +41,8 @@ export const ersterStart = {
       name: 'MAX MUSTERMANN',
       fuss: (format: string) => `${format} · 5 km · München`,
       verein: 'LAUFTREFF',
-      angaben: ['A5, A6 oder A4', 'QR-Code inklusive', 'Eventfarbe & Logo']
+      /* Beta; mit Version 1 wieder „A5, A6 oder A4“ und „Eventfarbe & Logo“ */
+      angaben: ['A5 oder A4', 'QR-Code inklusive', 'Auf jedem Drucker']
     },
 
     erfassung: {

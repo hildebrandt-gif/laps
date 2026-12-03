@@ -12,8 +12,9 @@ import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
-/** Formate der Beta, das einfachste zuerst. */
-const FORMATE = ['klassisch', 'pace-up'] as const;
+/** Formate der Beta, das einfachste zuerst. Auch die Tafel „Wettkampfformate“ im ersten Start zeigt genau diese. */
+export const BETA_FORMATE = ['klassisch', 'pace-up'] as const;
+const FORMATE = BETA_FORMATE;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */

@@ -2,7 +2,7 @@
 
 Stand: 03.12.2026 · zu Prüfpunkt C. Jeder Punkt mit Umfang „Beta“ aus `design/AENDERUNGEN.md`, einzeln mit Stand und Test.
 Grundlage ist ein unabhängiger Abgleich der ganzen Datei gegen Code und Tests am 03.12.2026; was er an Lücken fand, ist
-behoben (Abschnitt „Im Abgleich gefunden und behoben“). Offene Fragen an Michi stehen am Ende.
+behoben (Abschnitt „Im Abgleich gefunden und behoben“). Michis Antworten auf die offenen Fragen stehen am Ende.
 
 Tests: `tests/` = Regeltests (`npm test`, 700), `e2e/` = Browser-Tests (`npm run e2e`, 432 auf iPad quer, iPad hoch,
 Smartphone und Desktop; 12 laufen bewusst nur auf einem Teil der Geräte). „✔“ = umgesetzt und automatisch getestet.
@@ -33,9 +33,9 @@ Smartphone und Desktop; 12 laufen bewusst nur auf einem Teil der Geräte). „�
 | 6 | Testlauf: Antippen, Bluetooth-Scanner, Ton | ✔ · Kamera-Prüfung bewusst nicht im Testlauf (Design-Check 2 nennt sie nicht mehr; Kamera wird in Race Control geöffnet) | `e2e/app.spec.ts` (Testlauf) |
 | 8 | Race Control: Zieleingabe als Fenster, Wechsel Nummer/Kamera, Scanner standardmäßig aus, Suche, „Rennen beenden“ mit Rückfrage | ✔ | `e2e/rennen.spec.ts`, `e2e/kamera.spec.ts` |
 | 9 | Urkunde in der Vorlage „LAPS“ | ✔ | `tests/neu/druck.test.ts`, `e2e/druck.spec.ts` |
-| – | Nachmeldung: Name, Startnummer, Kind, „Hinzufügen & nächste Person“ | ✔ · „Startnummer gleich drucken“ offen, siehe Fragen | `tests/neu/nachmeldung.test.ts`, `e2e/rennen.spec.ts` |
+| – | Nachmeldung: Name, Startnummer, Kind, „Hinzufügen & nächste Person“ | ✔ · „Startnummer gleich drucken“ kommt mit Version 1 | `tests/neu/nachmeldung.test.ts`, `e2e/rennen.spec.ts` |
 | 11 | Siegerehrung und Leaderboard wechselbar | ✔ | `e2e/ergebnis.spec.ts` |
-| 12 | Event-Einstellungen als eine Seite mit Abschnitten; App-Einstellungen getrennt; drei Reiter | ✔ · „Laufrichtung“ offen, siehe Fragen | `e2e/einstellungen.spec.ts` |
+| 12 | Event-Einstellungen als eine Seite mit Abschnitten; App-Einstellungen getrennt; drei Reiter | ✔ · „Laufrichtung nach Startnummer“ bleibt Version 1 | `e2e/einstellungen.spec.ts` |
 | 14 | Startnummern in der Vorlage „LAPS“ | ✔ | `tests/neu/druck.test.ts`, `e2e/druck.spec.ts` |
 | 22 | Rennen bereit: „nicht angetreten“, „Regeln zeigen“ | ✔ | `e2e/rennen.spec.ts`, `tests/neu/nicht-angetreten.test.ts` |
 | 23 | Countdown | ✔ überholt: zählt ab 3 | `e2e/rennen.spec.ts` |
@@ -140,12 +140,12 @@ Smartphone und Desktop; 12 laufen bewusst nur auf einem Teil der Geräte). „�
 - Klassisches Rennen: Jede Runde lässt sich löschen, nicht nur die letzte (`docs/05`, „Klassisches Rennen: jede Runde löschbar“).
 - Urkunde: Sehr lange Namen ragten über ihre Spalte. Sie werden jetzt ausgewogen auf zwei Zeilen verteilt und kleiner gesetzt, gleich in Vorschau, Druck und geteiltem Bild.
 - Meldungen („Anna · im Ziel“) lassen Tipps durch; sie sperren im Querformat nicht mehr kurz „Korrekturmodus“ und „+“.
-- Alte Texte: Erster Start zeigte unter dem QR-Code noch „LAPS001“ und „Im Ziel scannen“ · das leere Nummernfeld zeigte die Entwurfsnotiz „das Feld ist beim Öffnen leer“ (jetzt „Startnummer des Läufers“) · der Ton hieß „Finale“ statt „Rennende“.
+- Alte Texte: Erster Start zeigte unter dem QR-Code noch „LAPS001“ und „Im Ziel scannen“ · das leere Nummernfeld zeigte die Entwurfsnotiz „das Feld ist beim Öffnen leer“ (jetzt „Startnummer eintippen“) · der Ton hieß „Finale“ statt „Rennende“.
 - Tests ergänzt: Suche und „Scanner bereit“ in „Rennen bereit“, feste Spalten beim Querscrollen, lange Namen im Druck, Ruhezone des QR-Codes, Inhalt der Leaderboard-Tafel, „Vorbereitung fortsetzen“.
 
-## Fragen an Michi
+## Antworten von Michi (03.12.2026)
 
-1. **Nachmeldung, „Startnummer mit QR-Code gleich drucken“** (steht im Screen, standardmäßig aus): nicht gebaut. Die Zeile nennt als Beta-Umfang „Name, Kind“. Nachgemeldete Startnummern druckt man derzeit über Einstellungen → Drucken & Teilen → Startnummern → „Nur diese“. Für die Beta so lassen oder das Auswahlfeld ergänzen (etwa ein halber Arbeitsblock)?
-2. **Pace Up, Option „Laufrichtung nach Startnummer“**: Die Regel ist übertragen, aber nirgends einschaltbar und wird nirgends angezeigt. `docs/05` (Entscheidung 8) sieht sie für V1 vor. Vorschlag: bei V1 belassen.
-3. **Erster Start, Texte der Tafeln:** „Fünf Formate, vom Sprint bis zum Spendenlauf.“ und die Angaben „A5, A6 oder A4“ und „Eventfarbe & Logo“ nennen Dinge, die es in der Beta noch nicht gibt (drei weitere Formate, A6, Logo & Farbe). So lassen als Ausblick oder für die Beta anpassen? Bitte Wunschtext nennen.
-4. **Leeres Nummernfeld:** Unterzeile jetzt „Startnummer des Läufers“. Anderer Wortlaut gewünscht?
+1. **Nachmeldung, „Startnummer mit QR-Code gleich drucken“:** für die Beta so lassen, kommt mit Version 1.
+2. **Pace Up, „Laufrichtung nach Startnummer“:** bleibt Version 1.
+3. **Erster Start nennt nur, was es in der Beta gibt** (umgesetzt, `e2e/app.spec.ts`, „fünf Bildtafeln“): Tafel 1 „Wettkampfformate für jede Gruppe.“ mit den Beta-Formaten; Tafel Startnummern „A5 oder A4“ · „QR-Code inklusive“ · „Auf jedem Drucker“. Die ursprünglichen Texte kommen mit Version 1 zurück.
+4. **Leeres Nummernfeld:** Unterzeile „Startnummer eintippen“ (umgesetzt, `e2e/rennen.spec.ts`).

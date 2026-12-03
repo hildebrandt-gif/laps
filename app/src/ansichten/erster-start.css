@@ -97,6 +97,12 @@
 .es-format-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .es-format-text b { font-family: var(--schrift-titel); font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.1; }
 .es-format-text span { font-size: 14px; color: var(--es-text-neben); }
+/* Beta: wenige Formate, die Zeilen sind hoch – Schrift und Punkt größer */
+.es-formate.wenige .es-format { gap: 18px; padding: 0 22px; }
+.es-formate.wenige .es-format-punkt { width: 16px; height: 16px; }
+.es-formate.wenige .es-format-text { gap: 5px; }
+.es-formate.wenige .es-format-text b { font-size: 32px; }
+.es-formate.wenige .es-format-text span { font-size: 16px; }
 
 /* Tafel 2: Startnummer */
 .es-papier { border-radius: calc(12 * var(--e)); background: var(--papier); color: var(--tinte); display: flex; flex-direction: column; overflow: hidden; }
@@ -249,6 +255,9 @@
   .es-format { gap: 12px; padding: 0 14px; }
   .es-format-text b { font-size: 20px; }
   .es-format-text span { font-size: 13px; line-height: 1.35; }
+  .es-formate.wenige .es-format { gap: 14px; padding: 0 16px; }
+  .es-formate.wenige .es-format-text b { font-size: 26px; }
+  .es-formate.wenige .es-format-text span { font-size: 14px; }
   .es-drei span, .es-nummer .es-drei span { font-size: 12px; }
   .es-rennzeit { padding: 10px 16px; }
   .es-rennzeit span:last-child { font-size: 40px; }

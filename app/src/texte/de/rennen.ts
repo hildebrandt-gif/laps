@@ -107,7 +107,7 @@ export const rennen = {
     fenster: 'Zieleingabe',
     schliessen: 'Schließen',
     leer: 'Nummer eintippen',
-    leerText: 'Startnummer des Läufers',
+    leerText: 'Startnummer eintippen',
     erfasst: (name: string, zeit: string) => `✓ ${name} · ${zeit} erfasst`,
     bereit: 'bereit für die nächste Nummer',
     unbekannt: 'Unbekannte Nummer',

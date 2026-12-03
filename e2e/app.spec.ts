@@ -19,7 +19,11 @@ test.describe('Erster Start', () => {
   test('fünf Bildtafeln zum Durchblättern: Formate, Startnummern, Zeiterfassung, Leaderboard, Urkunde', async ({ page }) => {
     await start(page);
     await expect(page.getByText('1 / 5')).toBeVisible();
-    await expect(page.getByText('Fünf Formate, vom Sprint bis zum Spendenlauf.')).toBeVisible();
+    // Die Beta nennt nur, was es gibt: zwei Formate, A5 oder A4
+    await expect(page.getByText('Wettkampfformate für jede Gruppe.')).toBeVisible();
+    const formate = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' });
+    await expect(formate.locator('.es-format b')).toHaveText(['Klassisches Rennen', 'Pace Up']);
+    for (const spaeter of ['Fünf Formate', 'Spendenlauf', 'Schätzlauf', 'Last One Standing']) await expect(formate.getByText(spaeter)).toHaveCount(0);
     for (const nr of [2, 3, 4, 5]) {
       await page.getByRole('button', { name: 'Weiter ›' }).click();
       await expect(page.getByText(`${nr} / 5`)).toBeVisible();
@@ -31,6 +35,8 @@ test.describe('Erster Start', () => {
     const nummer = page.getByRole('img', { name: 'Beispielansicht: Startnummer 001 mit QR-Code' });
     await expect(nummer).toContainText('MAX MUSTERMANN');
     await expect(nummer.locator('.es-nummer-rechts')).toHaveText('');
+    for (const angabe of ['A5 oder A4', 'QR-Code inklusive', 'Auf jedem Drucker']) await expect(page.getByText(angabe, { exact: true })).toBeVisible();
+    for (const spaeter of ['A6', 'Eventfarbe']) await expect(page.getByText(spaeter)).toHaveCount(0);
     await expect(nummer.getByText('IM ZIEL SCANNEN')).toHaveCount(0);
     // Tafel „Leaderboard“: Endstand mit den Plätzen 1 bis 7, ohne geteilte Plätze
     await page.getByRole('button', { name: 'Ansicht 4 von 5' }).click();
