@@ -129,3 +129,26 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await expect(kachel(page, 'Anna')).toContainText('✓');
   });
 });
+
+test.describe('Zieleingabe mit der Kamera: zurücknehmen', () => {
+  test('falsche Person gescannt: direkt im Kamerafenster zurücknehmen, die Kamera bleibt offen', async ({ page }) => {
+    await merkeKamera(page);
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await zeigeCode(page, 'LAPS002');
+    await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben');
+    await expect(kachel(page, 'Ben')).toContainText('✓');
+    await zeigeCode(page, null);
+    await fenster.getByRole('button', { name: 'Ben zurücknehmen' }).click();
+    await expect(fenster.getByRole('status')).toContainText('Ben');
+    await expect(fenster.getByRole('status')).toContainText('zurückgenommen');
+    await expect(kachel(page, 'Ben')).not.toContainText('✓');
+    await expect.poll(() => kamerasOffen(page)).toBe(1);
+    await pruefeAnsicht(page);
+    // die nächste Person wird ganz normal gelesen
+    await zeigeCode(page, 'LAPS003');
+    await expect(fenster.getByRole('status')).toContainText('✓ 03 · Cleo');
+  });
+});

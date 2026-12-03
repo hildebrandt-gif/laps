@@ -71,7 +71,7 @@ function ZuletztLeiste({ zuletzt, nimmZurueck }: { zuletzt: ZuletztImZiel[]; nim
 
   return (
     <div className="rc-zuletzt">
-      <span className="rl-marke">{tx.zuletzt}</span>
+      <span className="rl-marke">{tx.zuletzt.kurz}<span className="rc-zusatz">{tx.zuletzt.zusatz}</span></span>
       <div ref={leiste} role="group" aria-label={tx.zuletztLeiste} onScroll={merke} onPointerDown={beruehrt} onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') beruehrt(); }} onTouchMove={beruehrt} onWheel={beruehrt}>
         {zuletzt.map((c, i) => (
           <button key={c.erfassung} data-erfassung={c.erfassung} type="button" className={i === 0 ? 'neu' : ''} aria-label={tx.zuruecknehmen(c.name)}
@@ -123,6 +123,14 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
     if (a.ok) melde(tx.zurueckgenommen(name));
     else melde(t.rennen.nichtGezaehlt(name, t.rennen.grund[a.grund] ?? t.rennen.grundSonst), true);
   }
+
+  const aktionen = (wo: 'breit' | 'schmal') => (
+    <div className={'rc-aktionen ' + wo}>
+      <button type="button" className="rl-knopf rc-plus" aria-label={tx.nachmelden} onClick={() => setNachmeldung(true)}><span aria-hidden="true">+</span></button>
+      <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
+      <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>
+    </div>
+  );
 
   return (
     <main className="rc">
@@ -184,11 +192,20 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
         {sichtbar.length === 0 && <p className="rc-leer">{tx.nichtsGefunden}</p>}
       </div>
 
+      {/* Smartphone: die seltenen Aktionen stehen unter der Liste, damit unten nur liegt, was man im Zieleinlauf mit dem Daumen braucht */}
+      {aktionen('schmal')}
+
       <div className="rc-unten">
         <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} />
-        <button type="button" className="rl-knopf rc-plus" aria-label={tx.nachmelden} onClick={() => setNachmeldung(true)}><span aria-hidden="true">+</span></button>
-        <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
-        <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>
+        {aktionen('breit')}
+        {/* Smartphone: Zieleingabe unten, mit einer Hand erreichbar (design/screens/iPhoneRaceControl) */}
+        <div className="rc-eingabe-unten">
+          <button type="button" className="rc-kamera" onClick={oeffneKamera}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
+            {tx.kamera}
+          </button>
+          <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>
+        </div>
       </div>
 
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}

@@ -72,7 +72,7 @@ export const rennen = {
       ausserWertung: 'a. W.',
       offen: 'offen'
     },
-    zuletzt: 'Zuletzt im Ziel · Antippen zum Zurücknehmen',
+    zuletzt: { kurz: 'Zuletzt im Ziel', zusatz: ' · Antippen zum Zurücknehmen' },
     zuruecknehmen: (name: string) => `${name} zurücknehmen`,
     zurueckgenommen: (name: string) => `${name} zurückgenommen`,
     beenden: 'Rennen beenden',
@@ -139,7 +139,9 @@ export const rennen = {
     offen: 'noch nicht gezählt · siehe Hinweis',
     unbekannt: 'Unbekannter oder ungültiger QR-Code',
     unbekanntText: 'gehört zu keiner Startnummer dieses Events',
-    fuss: 'Die Kamera bleibt offen. Die Zeit zählt in dem Moment, in dem der Code erkannt wird. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.',
+    fuss: 'Die Kamera bleibt offen. Die Zeit zählt in dem Moment, in dem der Code erkannt wird. Falsche Person? Mit ↶ zurücknehmen.',
+    zurueck: (name: string) => `${name} zurücknehmen`,
+    zurueckgenommen: (name: string) => `${name} zurückgenommen`,
     keineErlaubnis: {
       titel: 'Kein Zugriff auf die Kamera',
       text: 'LAPS darf die Kamera gerade nicht benutzen. Tippe auf „Erneut versuchen“ und wähle „Erlauben“. Erscheint keine Frage, erlaube die Kamera in den Einstellungen des Geräts unter Safari → Kamera. Bis dahin geht die Zieleingabe per Antippen oder Startnummer.'

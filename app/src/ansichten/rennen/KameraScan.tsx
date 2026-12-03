@@ -17,7 +17,7 @@ const tx = t.rennen.kamera;
 /** Die Person ist schon erfasst – das ist beim Scannen kein Fehler, sie steht nur noch im Bild. */
 const SCHON_ERFASST: Grund[] = ['im-ziel', 'schon-erfasst', 'doppelt'];
 
-interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt'; wer: string; text: string }
+interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt' | 'zurueck'; wer: string; text: string; /** erfasst: wer sich direkt zurücknehmen lässt */ person?: { id: string; name: string } }
 
 export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: () => void }) {
   const { s, erfasse, ton } = leit;
@@ -40,7 +40,7 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: ()
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer: p.id, quelle: 'scan', zeit: Date.now() }, () => 'vorab');
     if (!vorab.ok && !vorab.offen && SCHON_ERFASST.includes(vorab.grund)) { setMeldung({ art: 'hinweis', wer, text: grundText(vorab.grund) }); return; }
     void erfasse(p.id, 'scan').then(a => {
-      if (a.ok) setMeldung({ art: 'erfasst', wer: '✓ ' + wer, text: tx.erfasst(fmtZeit(s.rennen.regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)) });
+      if (a.ok) setMeldung({ art: 'erfasst', wer: '✓ ' + wer, text: tx.erfasst(fmtZeit(s.rennen.regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)), person: { id: p.id, name: p.name } });
       else setMeldung({ art: a.offen ? 'offen' : 'hinweis', wer, text: a.offen ? tx.offen : grundText(a.grund) });
     });
   });
@@ -67,7 +67,14 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: ()
       </div>
       <span className="nf-ziellinie">{tx.ziellinie}</span>
       <div className={'nf-scan ' + (meldung?.art ?? 'leer')} role="status">
-        {meldung ? <><b>{meldung.wer}</b> <span>{meldung.text}</span></> : <span>{tx.bereit}</span>}
+        <span className="nf-scan-text">{meldung ? <><b>{meldung.wer}</b> <span>{meldung.text}</span></> : <span>{tx.bereit}</span>}</span>
+        {/* Falsche Person gescannt? Direkt hier zurücknehmen, ohne die Kamera zu schließen (design/screens/Scan). */}
+        {meldung?.art === 'erfasst' && meldung.person && (
+          <button type="button" aria-label={tx.zurueck(meldung.person.name)} onClick={() => {
+            const wer = meldung.person!;
+            void s.eingabe({ art: 'zurueck', teilnehmer: wer.id }).then(a => { if (a.ok) setMeldung({ art: 'zurueck', wer: wer.name, text: tx.zurueckgenommen('').trim() }); });
+          }}>↶</button>
+        )}
       </div>
       <span className="nf-fuss">{tx.fuss}</span>
     </>
