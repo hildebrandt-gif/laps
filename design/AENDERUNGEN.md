@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 02.12.2026 (zuletzt: Rückmeldungen nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 04.12.2026 (zuletzt: Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -171,6 +171,29 @@ Aus Michis Gerätetest von Druck und Kamera. Gilt zusätzlich und geht den Absch
 **Nach Teilpaket 2.7 (03.12.2026), von Michi am selben Tag korrigiert:** Der erste Start zeigt bewusst **alle geplanten Formate von Version 1**, nicht nur die der Beta (Ausblick; im Assistenten steht dazu die Kachel „Weitere Wettkampfformate folgen“): Tafel 1 mit Klassischem Rennen, Pace Up, Pace Race, Last One Standing, Schätzlauf und Spendenlauf und der Überschrift „Sechs Formate, vom Sprint bis zum Spendenlauf.“; der Einleitungstext „Vom Lauftreff-Abend bis zum Spendenlauf“ und die Tafel „Leaderboard“ mit Last One Standing bleiben. Tafel Startnummern: „A5 oder A4“ · „QR-Code inklusive“ · „Auf jedem Drucker“. Nummerneingabe, leeres Feld: oben „Nummer eintippen“, Unterzeile „An der Ziellinie bestätigen“. **„Startnummer mit QR-Code gleich drucken“ in der Nachmeldung kommt schon in die Beta** (Auswahlfeld wie im Screen `Nachmeldung`, standardmäßig aus). „Laufrichtung nach Startnummer“ bei Pace Up bleibt Version 1.
 
 **Formate der Beta (von Michi am 02.12. entschieden):** Last One Standing kommt nicht in die Beta. Stattdessen kommt **Pace Race** als drittes Beta-Format, als eigenes Teilpaket 2.8 nach Prüfpunkt C (Schätzung etwa 2 Arbeitsblöcke); die nächste Runde startet wie in App 2.1 von Hand, kein automatischer Start im Takt in der Beta. Die geprüften Screens und Texte (Kachel und Regeln im Assistenten, `LivePaceRace`) folgen vor Beginn von 2.8.
+
+## Rückmeldungen nach Prüfpunkt C (04.12.2026)
+
+Aus Michis Gerätetest von Paket 2 (iPad und iPhone). Gilt zusätzlich und geht den Abschnitten davor vor. Michi ist grundsätzlich sehr zufrieden; Prüfpunkt C gilt als bestanden, sobald diese Punkte erledigt sind.
+
+| Bereich | Änderung | Umfang |
+| --- | --- | --- |
+| iPhone, App vom Home-Bildschirm | **Fehler:** Der obere Bereich ist abgeschnitten (Statusleiste, Notch). Fenster wie „Regeln“ lassen sich im Hochformat nicht mit ✕ schließen. Sichere Ränder des Geräts überall beachten (oben, unten, seitlich), auch in Fenstern und Blättern; jedes Fenster muss in jeder Lage schließbar sein. Mit Test. | Beta |
+| Hinweis „noch nicht gezählt“ bei offener Kamera oder Nummerneingabe | **Fehler:** Der Hinweis wird vom Fenster verdeckt. Er muss immer sichtbar sein, auf dem Smartphone im oder über dem Fenster. | Beta |
+| Hinweise, dieselbe Person mehrfach | **Pro Person höchstens ein offener Hinweis.** Wird dieselbe Person erneut zu früh erfasst, solange ihr Hinweis offen ist, entsteht kein zweiter Hinweis; der vorhandene zeigt „2× erfasst“ und gilt für die erste Erfassung. Die weiteren Erfassungen bleiben im Protokoll. Gilt auf allen Geräten. Hinweise für verschiedene Personen bleiben einzeln. | Beta |
+| iPhone im Querformat | Nummerneingabe und Kamera sind dort nicht bedienbar. Im Fenster erscheint stattdessen der Hinweis „Bitte das iPhone hochkant halten“; Kacheln und Zeit bleiben nutzbar, nichts geht verloren. Kein eigenes Layout für das Smartphone-Querformat. | Beta |
+| Event-Einstellungen, Datum und Start | **Fehler:** Die Eingabefelder ragen rechts über die Kachel hinaus. | Beta |
+| Zurück-Wege | Jede Ansicht unterhalb von „Meine Events“ hat oben links einen sichtbaren Weg eine Ebene zurück (Pfeil oder „‹ Name“), ohne Umweg über die Startseite. Bitte alle Ansichten und Fenster einmal durchgehen (Drucken, Urkunden, Startnummern, Ergebnis, Siegerehrung, Läufer-Details, App-Einstellungen, Proberennen) und die Liste der ergänzten Stellen melden. | Beta |
+| Event-Einstellungen, Teilnehmer | Vor dem Start dieselbe Bearbeitung wie im Assistenten: per Griff verschieben, Schalter „Startnummern beim Verschieben anpassen“, hinzufügen, entfernen, Namensliste einfügen. Die Startnummer bleibt zusätzlich von Hand änderbar (für feste oder schon gedruckte Nummern). Beim Einschalten des Schalters und vor jeder Änderung, die vorhandene Nummern verschiebt, ein kurzer Hinweis: „Startnummern ändern sich. Schon gedruckte Startnummern müssen neu gedruckt werden.“ mit „Ändern“ und „Abbrechen“. Nach dem Start bleibt es wie gebaut (Reihenfolge und Nummern fest, weitere Teilnehmer über „+“). | Beta |
+| Schritt 2, „Regeln“ | Kein Knopf neben dem Titel. Stattdessen am Ende des Erklärungstexts ein unterstrichener Textlink „Regeln anzeigen“ (Tippfläche mindestens 44 px hoch). Er öffnet dasselbe Fenster. | Beta |
+| Testlauf, „Zieleingabe testen“ | Nur noch Antippen: eine Beispiel-Kachel antippen, kurzer Bestätigungston, Haken. Die Prüfung der Nummerneingabe entfällt wieder. | Beta |
+| Ergebnis als CSV | Die Datei muss sich in Spalten öffnen, nicht alles in einer Spalte. Bitte prüfen und mit Test absichern für Excel (deutsch), Numbers auf dem iPad und Google Tabellen; Trennzeichen und Kopf der Datei so wählen, dass es überall klappt. Wenn das mit einer CSV nicht für alle drei geht, Vorschlag melden. | Beta |
+| „Start zurücknehmen“ | Nur noch als kleines Symbol im Kasten mit der laufenden Zeit, links neben ⇄, und nur in den ersten 30 Sekunden nach dem Start und solange noch kein Zieleinlauf erfasst ist. Mit kurzer Rückfrage. Danach verschwindet es; wer später neu beginnen will, nutzt „Event zurücksetzen“. | Beta |
+| Race Control, Zahlen auf den Kacheln | Eine Stufe leichter setzen (Schriftstärke 600 statt 700 oder 800), gleiche Größe. Michi beurteilt es auf dem Gerät. | Beta |
+| Sonnenmodus | Die grau-beigen Kacheln wirken schwer. Neu: Hintergrund sehr helles Warmweiß (#F6F4EF), Kacheln reinweiß (#FFFFFF) mit feiner Linie (#E3DFD6) statt gefüllter Fläche, Text fast schwarz (#111112), Akzent unverändert. Kontrast für Sonne beibehalten (Text mindestens 7 : 1). | Beta |
+| Meine Events, Kachel „Kostenlose Beta“ | Hochwertiger, im Stil der Beta-Karte in den App-Einstellungen: ruhige Fläche, kleines Etikett „BETA“, ein Satz, „Feedback senden“ als dezenter Knopf. | Beta |
+
+**Nicht umgesetzt:** Ein eigener Testdurchgang im angelegten Event (Proberennen und „Event zurücksetzen“ decken das ab). Ein Pause-Knopf für das ganze Rennen (nicht in der Beta, Entscheidung später). Die Startseite mit geplanten und fertigen Events wird vor Version 1 im Entwurf überarbeitet.
 
 ## Smartphone-Ansichten
 
