@@ -50,7 +50,8 @@ describe('Klassisches Rennen · Strecke', () => {
     expect(tab.info).toBe('Klassisches Rennen · 5 km');
     expect(tab.infoFett).toBe('3 von 4 im Ziel');
     expect(text(tab)).toEqual(['1 Ben | 21:48', '2 Anna | 23:05', '2 Cleo | 23:05', '– Dana | unterwegs', '– Emil | nicht angetreten']);
-    expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'vorn', 'vorn', 'ohne', 'ohne']);
+    // Platz 1 bis 3 schon während des Rennens in Gold, Silber und Bronze; bei Gleichstand dieselbe Farbe (wie in App 2.1)
+    expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'zweiter', 'zweiter', 'ohne', 'ohne']);
     expect(tab.zeilen[0]!.hervor).toBe(true);
     expect(tab.zeilen[4]!.matt).toBe(true);
   });
@@ -171,6 +172,51 @@ describe('Pace Up · während des Rennens', () => {
     expect(text(tab).map(z => z.split(' | ')[0])).toEqual(['1 Anna', '2 Ben', '3 Cleo', '– Emil', '– Dana']);
     expect(tab.zeilen.find(z => z.name === 'Emil')!.zellen.map(c => c.text)).toEqual(['setzt aus', '9:00 / 4:17', '–', 'außer Wertung']);
     expect(tab.zeilen.find(z => z.name === 'Dana')).toMatchObject({ matt: true });
+  });
+});
+
+describe('Pace Up · Platzwechsel im Leaderboard (wie App 2.1)', () => {
+  const lauf = () => {
+    const app = neu({ mode: 'pizza', laps: 4, distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    app.round(T0, { Anna: '5:00', Ben: '5:10', Cleo: '5:20', Dana: '5:30' });
+    return app;
+  };
+  const pfeile = (tab: Tabelle) => Object.fromEntries(tab.zeilen.map(z => [z.name, z.wechsel ?? 0]));
+
+  it('nach der ersten Runde noch keine Pfeile; Platz 1 bis 3 in Gold, Silber und Bronze', () => {
+    const tab = tabelle(sicht(lauf()));
+    expect(pfeile(tab)).toEqual({ Anna: 0, Ben: 0, Cleo: 0, Dana: 0 });
+    expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'zweiter', 'dritter', 'sonst']);
+  });
+
+  it('ab der zweiten abgeschlossenen Runde: Plätze gewonnen (+) oder verloren (−) gegenüber der Runde davor; ohne Änderung nichts', () => {
+    const app = lauf();
+    app.round(T0 + 20 * MIN, { Anna: '4:59', Ben: '5:30', Cleo: '4:20', Dana: '4:50' });
+    const tab = tabelle(sicht(app));
+    const plaetze = Object.fromEntries(tab.zeilen.map(z => [z.name, z.platz]));
+    expect(plaetze).toEqual({ Cleo: '1', Anna: '2', Dana: '3', Ben: '4' });
+    expect(pfeile(tab)).toEqual({ Cleo: 2, Anna: -1, Dana: 1, Ben: -2 });
+  });
+
+  it('verglichen wird nach abgeschlossenen Runden, nicht nach jedem Zieleinlauf: in der laufenden Runde bleiben die Pfeile stehen', () => {
+    const app = lauf();
+    app.round(T0 + 20 * MIN, { Anna: '4:59', Ben: '5:30', Cleo: '4:20', Dana: '4:50' });
+    app.start(T0 + 40 * MIN);
+    app.finish('Ben', T0 + 40 * MIN + t('4:00'));
+    const vorlaeufig = tabelle(sicht(app, { vorlaeufig: true }));
+    expect(vorlaeufig.zeilen[0]!.name).toBe('Ben'); // vorläufig vorn, der Pfeil zeigt trotzdem die letzte abgeschlossene Runde
+    expect(pfeile(vorlaeufig)).toEqual({ Cleo: 2, Anna: -1, Dana: 1, Ben: -2 });
+    expect(pfeile(tabelle(sicht(app, { vorlaeufig: false })))).toEqual({ Cleo: 2, Anna: -1, Dana: 1, Ben: -2 });
+  });
+
+  it('wer aufgibt, hat keinen Pfeil; nach dem Ende stehen keine Pfeile mehr', () => {
+    const app = lauf();
+    app.round(T0 + 20 * MIN, { Anna: '4:59', Ben: '5:30', Cleo: '4:20', Dana: '4:50' });
+    app.setDnf('Ben', true);
+    expect(pfeile(tabelle(sicht(app))).Ben).toBe(0);
+    app.endRace();
+    expect(Object.values(pfeile(tabelle(sicht(app)))).every(d => d === 0)).toBe(true);
+    expect(Object.values(pfeile(tabelle(sicht(app), true))).every(d => d === 0)).toBe(true);
   });
 });
 

@@ -1,18 +1,29 @@
 /*
-  Ergebnis als CSV (für Excel) – Aufbau wie in App 2.1 (docs/rennlogik-2.1.md, Abschnitt 6; dieselben Tests laufen
+  Ergebnisliste – Aufbau wie in App 2.1 (docs/rennlogik-2.1.md, Abschnitt 6; dieselben Tests laufen
   gegen beide Apps): eine Zeile je Person in der Reihenfolge des Leaderboards, Semikolon, Windows-Zeilenenden,
   Startzeichen für Excel. Pace Up mit Strafen und Präzisionswertung; die anderen Formate mit dem Formatnamen in der
   ersten Zeile, Startnummer, geschafften Runden und schnellster Runde. „Kind“ steht in keinem Export.
   Die Plätze kommen aus derselben Wertung wie das Leaderboard – einschließlich der Gleichstands-Auswahl des Events.
   Neu gegenüber 2.1: „Nicht angetreten“ in der Spalte Platz.
+  Die App speichert die Liste als Excel-Datei (`app/src/app/xlsx.ts`, design/AENDERUNGEN.md „Ergebnis exportieren“):
+  Plätze, Runden und Startnummern als Zahlen, Zeiten als Text im angezeigten Format. Die CSV-Fassung bleibt für die
+  gemeinsamen Tests mit App 2.1.
 */
 import { praezision } from './formate/paceUp';
 import { wertung, zustand } from './rennen';
 import type { Rennen } from './rennen';
 import { fmtPace, fmtZeit } from './zeit';
 
-/** Die Tabelle als Zeilen × Zellen (ohne Dateiformat). formatName: Name des Formats in der ersten Zeile, z. B. „Klassisches Rennen“. */
-export function csvZeilen(rennen: Rennen, formatName: string): string[][] {
+export type ErgebnisZelle = string | number;
+
+/** Startnummer als Zahl, wenn sie eine ist (ohne führende Null), sonst als Text. */
+const nummer = (startnummer: string): ErgebnisZelle => (/^[1-9]\d{0,8}$/.test(startnummer) ? Number(startnummer) : startnummer);
+
+/**
+ * Die Ergebnisliste als Zeilen × Zellen (ohne Dateiformat): Zahlen bleiben Zahlen, alles andere ist Text.
+ * formatName: Name des Formats in der ersten Zeile, z. B. „Klassisches Rennen“.
+ */
+export function ergebnisTabelle(rennen: Rennen, formatName: string): ErgebnisZelle[][] {
   const { regeln } = rennen;
   const km = regeln.rundenKm;
   const W = wertung(rennen);
@@ -25,7 +36,7 @@ export function csvZeilen(rennen: Rennen, formatName: string): string[][] {
 
   if (paceUp) {
     const P = new Map(praezision(zustand(rennen), { regeln, teilnehmer: rennen.teilnehmer }, W).liste.map(e => [e.zeile.teilnehmer.id, e]));
-    const zeilen: string[][] = [['Platz', 'Name', ...rundenKopf, 'Strafen', 'Gesamtzeit', 'Präzision Platz', 'Präzision Verstöße', 'Präzision Differenz R1–letzte Runde']];
+    const zeilen: ErgebnisZelle[][] = [['Platz', 'Name', ...rundenKopf, 'Strafen', 'Gesamtzeit', 'Präzision Platz', 'Präzision Verstöße', 'Präzision Differenz R1–letzte Runde']];
     for (const z of W.zeilen) {
       const platz = z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Fertig' : z.status === 'ausser-wertung' ? 'a. W.' : z.platz ?? '';
       const zeile: (string | number)[] = [platz, z.teilnehmer.name];
@@ -38,16 +49,16 @@ export function csvZeilen(rennen: Rennen, formatName: string): string[][] {
       zeile.push(fmtZeit(z.strafen), fmtZeit(z.gesamt ?? summe));
       const p = P.get(z.teilnehmer.id);
       if (p?.dabei) zeile.push(p.platz ?? '', p.verstoesse ?? '', fmtZeit(p.differenz)); else zeile.push('', '', '');
-      zeilen.push(zeile.map(String));
+      zeilen.push(zeile);
     }
     return zeilen;
   }
 
   const klassisch = regeln.format === 'klassisch';
   const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', 'Gesamtzeit'];
-  const zeilen: string[][] = [[formatName], kopf];
+  const zeilen: ErgebnisZelle[][] = [[formatName], kopf];
   for (const z of W.zeilen) {
-    const zeile: (string | number)[] = [z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : ''), z.teilnehmer.name, z.teilnehmer.startnummer, z.runden];
+    const zeile: (string | number)[] = [z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : ''), z.teilnehmer.name, nummer(z.teilnehmer.startnummer), z.runden];
     if (!klassisch) zeile.push(z.aus ? z.aus.runde + 1 : '', z.aus ? (z.aus.grund === 'aufgabe' ? 'aufgegeben' : 'Zeitlimit') : '');
     for (let i = 0; i < L; i++) {
       const a = z.abschnitte[i];
@@ -55,10 +66,13 @@ export function csvZeilen(rennen: Rennen, formatName: string): string[][] {
       else zeile.push(a?.zustand === 'gestoppt' ? 'aufgegeben' : a?.zustand === 'zu-spaet' ? 'nicht im Ziel' : '', '');
     }
     zeile.push(z.beste != null ? fmtZeit(z.beste) : '', z.runden ? fmtZeit(z.gesamt) : '');
-    zeilen.push(zeile.map(String));
+    zeilen.push(zeile);
   }
   return zeilen;
 }
+
+/** Dieselbe Tabelle, jede Zelle als Text (CSV, Tests gegen App 2.1). */
+export const csvZeilen = (rennen: Rennen, formatName: string): string[][] => ergebnisTabelle(rennen, formatName).map(zeile => zeile.map(String));
 
 /** Die Datei: Startzeichen für Excel, Semikolon, Windows-Zeilenenden; Zellen mit Semikolon oder Anführungszeichen stehen in Anführungszeichen. */
 export function csvText(rennen: Rennen, formatName: string): string {

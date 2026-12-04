@@ -10,6 +10,10 @@
   --lb-bronze: #D9A273;
   --lb-zeit: #E4E2DD;
   --lb-auf-kreis: #0B0B0C;
+  /* Platznummern 1 bis 3 als Schrift (im Sonnenmodus dunkler, damit sie lesbar bleiben) */
+  --lb-gold-zahl: var(--gold);
+  --lb-silber-zahl: var(--lb-silber);
+  --lb-bronze-zahl: var(--lb-bronze);
 }
 :root[data-thema='sonne'] {
   --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
@@ -18,6 +22,9 @@
   --lb-bronze: #A8642C;
   --lb-zeit: var(--text);
   --lb-auf-kreis: #FFFFFF;
+  --lb-gold-zahl: #8A5F00;
+  --lb-silber-zahl: #5B636D;
+  --lb-bronze-zahl: #8C4A12;
 }
 
 /* ---------- Leaderboard ---------- */
@@ -43,8 +50,15 @@
 .lb-zeile { width: 100%; height: 47px; border-width: 0 0 1px; border-style: solid; border-color: var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .lb-zeile.hervor { background: var(--lb-gold-flaeche); }
 .lb-platz { font-size: 18px; font-weight: 900; color: var(--text-leise); }
-.lb-zeile.erster .lb-platz { color: var(--gold); }
-.lb-zeile.vorn .lb-platz { color: var(--lb-zeit); }
+.lb-platz.lb-fest { flex-direction: column; align-items: flex-start; justify-content: center; }
+/* wie in App 2.1: Platz 1, 2 und 3 in Gold, Silber und Bronze – auch während des Rennens */
+.lb-zeile.erster .lb-platz { color: var(--lb-gold-zahl); }
+.lb-zeile.zweiter .lb-platz { color: var(--lb-silber-zahl); }
+.lb-zeile.dritter .lb-platz { color: var(--lb-bronze-zahl); }
+/* Platzwechsel gegenüber der Runde davor (Pace Up) */
+.lb-wechsel { margin-top: 2px; font-size: 11.5px; font-weight: 800; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+.lb-wechsel.hoch { color: var(--erfolg); }
+.lb-wechsel.runter { color: var(--gefahr); }
 .lb-zeile.vorlaeufig .lb-platz { color: var(--rl-name-matt); }
 .lb-zeile.ohne .lb-platz { color: var(--text-matt); }
 .lb-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }

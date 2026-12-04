@@ -3,7 +3,7 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtPace, fmtZeit, kidsWertung, plaetzeFortlaufend, praezision, rundenSoll, sek, wertungsart } from '../rennlogik';
+import { fmtPace, fmtZeit, kidsWertung, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, sek, wertungsart } from '../rennlogik';
 import type { Abschnitt, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { kopfZeile } from './rennanzeige';
@@ -26,9 +26,12 @@ export interface TabZeile {
   id: string;
   /** „1“, „~3“ (vorläufig) oder „–“ (ohne Platz) */
   platz: string;
-  rang: 'erster' | 'vorn' | 'sonst' | 'vorlaeufig' | 'ohne';
+  /** erster, zweiter, dritter: Platznummer in Gold, Silber, Bronze (fester Platz, auch während des Rennens) */
+  rang: 'erster' | 'zweiter' | 'dritter' | 'sonst' | 'vorlaeufig' | 'ohne';
   /** goldene Zeile */
   hervor: boolean;
+  /** Pace Up während des Rennens: Plätze gewonnen (+) oder verloren (−) in der letzten abgeschlossenen Runde gegenüber der Runde davor */
+  wechsel?: number;
   name: string;
   nr: string;
   /** nicht (mehr) im Rennen */
@@ -39,7 +42,7 @@ export interface Tabelle { info: string; infoFett: string; spalten: Spalte[]; ze
 
 function platzFest(platz: number | null): Pick<TabZeile, 'platz' | 'rang' | 'hervor'> {
   if (platz === null) return { platz: tx.zelle.keine, rang: 'ohne', hervor: false };
-  return { platz: String(platz), rang: platz === 1 ? 'erster' : platz <= 3 ? 'vorn' : 'sonst', hervor: platz === 1 };
+  return { platz: String(platz), rang: platz === 1 ? 'erster' : platz === 2 ? 'zweiter' : platz === 3 ? 'dritter' : 'sonst', hervor: platz === 1 };
 }
 const platzVorlaeufig = (platz: number | null, gold = false): Pick<TabZeile, 'platz' | 'rang' | 'hervor'> =>
   platz === null ? platzFest(null) : { platz: '~' + platz, rang: gold && platz === 1 ? 'erster' : 'vorlaeufig', hervor: gold && platz === 1 };
@@ -175,6 +178,8 @@ function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
   // vorläufige Plätze: gleiche vorläufige Wertungszeit = gleicher Platz; die Gleichstands-Auswahl des Events gilt auch hier
   const roh = stand.map(x => ({ platz: x.mitPlatz ? 1 + stand.filter(o => besser(o, x)).length : null }));
   const vorlaeufigePlaetze = (regeln.gleichstand === 'fortlaufend' ? plaetzeFortlaufend(roh) : roh).map(r => r.platz);
+  // Platzwechsel wie in App 2.1: Platz nach der letzten abgeschlossenen Runde gegenüber dem nach der Runde davor
+  const wechsel = s.st.phase !== 'beendet' ? platzwechsel(s.z, kontext(s)).gesamt : {};
 
   const zeilen: TabZeile[] = stand.map((x, i) => {
     const { z } = x;
@@ -186,6 +191,7 @@ function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
       : { text: z.runden ? kurz(z.gesamt) : '', art: 'gross rechts' };
     return {
       id: z.teilnehmer.id, name: z.teilnehmer.name, nr: nr(z.teilnehmer), matt: z.status === 'raus' || z.status === 'nicht-angetreten', ...platz,
+      ...(z.status === 'gewertet' && wechsel[z.teilnehmer.id] ? { wechsel: wechsel[z.teilnehmer.id] } : {}),
       zellen: [
         ...Array.from({ length: n }, (_, i) => rundenZelle(z.abschnitte[i], km, laeuft && i === r)),
         z.strafen > 0 ? { text: '+' + kurz(z.strafen), art: 'rechts rot fett' } : { text: tx.zelle.keine, art: 'rechts matt' },

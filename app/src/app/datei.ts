@@ -31,6 +31,17 @@ export async function speichereDateien(dateien: { name: string; blob: Blob }[]):
   }
 }
 
+/**
+ * Lesbarer Dateiname aus Eventname und Datum, z. B. „Lauftreff-Abend 2026-12-04.xlsx“. Nur Zeichen, die ein
+ * Dateisystem nicht erlaubt, werden ersetzt. datum: JJJJ-MM-TT des Events, sonst der heutige Tag.
+ */
+export function eventDateiName(eventName: string, datum: string, endung: string, ersatz: string, jetzt = new Date()): string {
+  const name = eventName.replace(/[\u0000-\u001F\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').replace(/^[\s.-]+|[\s.-]+$/g, '').slice(0, 60) || ersatz;
+  const tag = /^\d{4}-\d\d-\d\d$/.test(datum) ? datum
+    : `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
+  return `${name} ${tag}.${endung}`;
+}
+
 /** Dateiname ohne Sonderzeichen, z. B. „laps-sicherung-lauftreff-abend-2027-01-16.json“. */
 export function dateiName(vorsilbe: string, eventName: string, jetzt = new Date(), endung = 'json'): string {
   const kurz = eventName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'event';

@@ -1,7 +1,7 @@
 /*
   Teilpaket 2.7: Abschluss von Paket 2.
   - Der große Offline-Test: App einmal laden, Netz trennen, dann ein Rennen anlegen, messen (Antippen, Nummer, Kamera),
-    korrigieren, werten, Startnummern und Urkunden drucken, Ergebnis teilen, CSV und Sicherung speichern – alles ohne Netz,
+    korrigieren, werten, Startnummern und Urkunden drucken, Ergebnis teilen, Ergebnisliste und Sicherung speichern – alles ohne Netz,
     auch über ein Neuladen mitten im Rennen hinweg. Für beide Beta-Formate.
   - Race Control auf dem Smartphone mit einer Hand: Zieleingabe unten, seltene Aktionen unter der Liste, Meldungen oben.
   - Sonnenmodus in allen Ansichten.
@@ -112,16 +112,16 @@ test.describe('Der große Offline-Test', () => {
     await page.getByRole('button', { name: 'Urkunde teilen' }).click();
     expect((await bild).suggestedFilename()).toMatch(/^laps-urkunde-anna-im-funkloch-.*\.png$/);
 
-    // Ergebnis teilen, CSV und Sicherung – alles entsteht auf dem Gerät
+    // Ergebnis teilen, Ergebnisliste und Sicherung – alles entsteht auf dem Gerät
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
     await page.getByRole('button', { name: /Endstand/ }).click();
     const ergebnis = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();
     expect((await ergebnis).suggestedFilename()).toMatch(/^laps-ergebnis-im-funkloch-.*\.png$/);
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
-    const csv = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Ergebnis als CSV' }).click();
-    expect((await csv).suggestedFilename()).toMatch(/\.csv$/);
+    const liste = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();
+    expect((await liste).suggestedFilename()).toMatch(/^Im Funkloch .*\.xlsx$/);
     const sicherung = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Sicherung speichern' }).click();
     expect((await sicherung).suggestedFilename()).toMatch(/^laps-sicherung-im-funkloch-/);

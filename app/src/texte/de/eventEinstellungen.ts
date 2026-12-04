@@ -99,9 +99,13 @@ export const eventEinstellungen = {
 
   daten: {
     hinweis: 'alles wird nach jeder Eingabe auf diesem Gerät gespeichert',
-    csv: 'Ergebnis als CSV',
-    csvDatei: 'laps-ergebnis',
-    csvGespeichert: 'Ergebnis als CSV gespeichert',
+    export: {
+      titel: 'Ergebnisliste exportieren',
+      text: 'Excel-Datei · öffnet auch in Numbers und Google Tabellen',
+      gespeichert: 'Ergebnisliste gespeichert',
+      /** Name des Tabellenblatts und Dateiname, wenn das Event keinen Namen hat */
+      blatt: 'Ergebnisliste'
+    },
     sichern: 'Sicherung speichern',
     laden: 'Sicherung laden',
     text: 'Die Sicherung ist eine zusätzliche Kopie als Datei, z. B. für ein zweites Gerät. Zum Ausprobieren gibt es das Proberennen in „Meine Events“.'

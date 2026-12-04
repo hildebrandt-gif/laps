@@ -154,7 +154,10 @@ function Tafel({ tab, endstand, onZeile }: { tab: Tabelle; endstand?: boolean; o
         </div>
         {tab.zeilen.map(z => (
           <button key={z.id} type="button" className={'lb-zeile ' + z.rang + (z.hervor ? ' hervor' : '') + (z.matt ? ' matt' : '')} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
-            <b className="lb-platz lb-fest eins">{z.platz}</b>
+            <b className="lb-platz lb-fest eins">
+              {z.platz}
+              {z.wechsel ? <span className={'lb-wechsel ' + (z.wechsel > 0 ? 'hoch' : 'runter')} role="img" aria-label={tx.wechsel.lang(z.wechsel)}>{tx.wechsel.kurz(z.wechsel)}</span> : null}
+            </b>
             <span className="lb-name lb-fest zwei"><b>{z.name}</b><span>{z.nr}</span></span>
             {z.zellen.map((c, i) => <span key={i} className={'lb-zelle ' + (c.art ?? '')}>{c.text}</span>)}
           </button>

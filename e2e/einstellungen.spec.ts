@@ -1,9 +1,10 @@
 /*
   Browser-Tests für Teilpaket 2.6: Event-Einstellungen (eine scrollbare Seite), „Event zurücksetzen“ und „Event
-  löschen“, App-Einstellungen, Proberennen, Offline-Status, Bildschirm wach halten und CSV-Export.
+  löschen“, App-Einstellungen, Proberennen, Offline-Status, Bildschirm wach halten und „Ergebnisliste exportieren“ (Excel-Datei).
   Nur erfundene Namen. Auf dem Gerät zu prüfen bleiben: Teilen-Menü, Wachhalten im Freien, Bluetooth-Scanner.
 */
 import { readFileSync } from 'node:fs';
+import ExcelJS from 'exceljs';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { bisRennenBereit, ERSTER_START, kachel, karte, legeEventAn, merkeToene, neuLaden, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zuMeineEvents, zumEvent } from './hilfen';
@@ -211,7 +212,7 @@ test.describe('Event-Einstellungen', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Daten: Ergebnis als CSV für Excel, mit der Gleichstands-Auswahl des Events', async ({ page }) => {
+  test('Daten: „Ergebnisliste exportieren“ speichert eine Excel-Datei mit einer Spalte pro Wert und der Gleichstands-Auswahl des Events', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Sonntagslauf', {
       teilnehmer: ['Anna', 'Ben', 'Cleo'],
@@ -232,17 +233,23 @@ test.describe('Event-Einstellungen', () => {
     await page.clock.fastForward(30_000);
     await kachel(page, 'Cleo').click();
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    const knopf = page.getByRole('button', { name: /^Ergebnisliste exportieren/ });
+    await expect(knopf).toContainText('Excel-Datei · öffnet auch in Numbers und Google Tabellen');
+    await expect(page.getByRole('button', { name: /CSV/ })).toHaveCount(0);
     const laden = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Ergebnis als CSV' }).click();
+    await knopf.click();
     const datei = await laden;
-    expect(datei.suggestedFilename()).toMatch(/^laps-ergebnis-sonntagslauf-\d{4}-\d\d-\d\d\.csv$/);
-    const text = readFileSync(await datei.path(), 'utf8');
-    expect(text.charCodeAt(0)).toBe(0xfeff);
-    const zeilen = text.slice(1).split('\r\n').map(z => z.split(';'));
-    expect(zeilen[0]).toEqual(['Klassisches Rennen']);
-    expect(zeilen[1]!.slice(0, 4)).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft']);
-    expect(zeilen.slice(2).map(z => [z[0], z[1], z[2]])).toEqual([['1', 'Anna', '1'], ['1', 'Ben', '2'], ['2', 'Cleo', '3']]);
-    await expect(page.getByText('Ergebnis als CSV gespeichert')).toBeVisible();
+    expect(datei.suggestedFilename()).toMatch(/^Sonntagslauf \d{4}-\d\d-\d\d\.xlsx$/);
+    // die Datei wieder einlesen: ein Blatt, eine Spalte pro Wert, Plätze und Startnummern als Zahlen, Zeiten als Text
+    const buch = new ExcelJS.Workbook();
+    await buch.xlsx.readFile(await datei.path());
+    const blatt = buch.worksheets[0]!;
+    const zeile = (r: number) => (blatt.getRow(r).values as unknown[]).slice(1);
+    expect(zeile(1)).toEqual(['Klassisches Rennen']);
+    expect(zeile(2).slice(0, 4)).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft']);
+    expect([3, 4, 5].map(r => zeile(r).slice(0, 3))).toEqual([[1, 'Anna', 1], [1, 'Ben', 2], [2, 'Cleo', 3]]);
+    expect(zeile(3)[4]).toMatch(/^\d\d:\d\d$/);
+    await expect(page.getByText('Ergebnisliste gespeichert')).toBeVisible();
   });
 });
 

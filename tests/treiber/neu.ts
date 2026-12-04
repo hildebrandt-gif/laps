@@ -9,7 +9,7 @@
   decide(), open(), log(), kids().
 */
 import {
-  ausfuehren, csvText, csvZeilen, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
+  ausfuehren, csvText, csvZeilen, ergebnisTabelle, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
   nummernStellen, parseZeit, platzwechsel, praezision, pruefeNummer, sek, standardRegeln, status as statusVon, wertung, zustand
 } from '../../app/src/rennlogik';
 import type { Abschnitt, Ausgang, Kommando, Quelle, Regeln, Rennen, Teilnehmer, Wertungsart, Zeile } from '../../app/src/rennlogik';
@@ -173,6 +173,8 @@ export function openApp() {
     // CSV-Export: Aufbau wie in 2.1; der Formatname der ersten Zeile heißt in der neuen App anders (Klassisches Rennen statt Normales Rennen)
     csv: () => csvZeilen(rennen, modusName()),
     csvText: () => csvText(rennen, modusName()),
+    // Ergebnisliste mit Zahlen als Zahlen (für die Excel-Datei)
+    tabelle: () => ergebnisTabelle(rennen, modusName()),
     // Kids-Wertung: dieselben Kriterien wie die Gesamtwertung, nur unter den Kindern
     kids: () => listView(kidsWertung(wertung(rennen)).map(rowView)),
 

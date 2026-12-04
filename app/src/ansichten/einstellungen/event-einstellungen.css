@@ -153,6 +153,10 @@ button.ee-eingabe { cursor: pointer; }
 /* Daten und Zurücksetzen */
 .ee-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ee-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ee-export { width: 100%; min-height: 64px; padding: 8px 18px; border-radius: 14px; border: 0; background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.ee-export:active { background: var(--feld-aktiv); }
+.ee-export b { font-size: 15px; }
+.ee-export span { font-size: 12.5px; color: var(--text-leise); }
 .ee-gefahr { min-height: 64px; padding: 8px 18px; border-radius: 14px; border: 1px solid var(--rl-gefahr-rand, #5A2A30); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .ee-gefahr b { font-size: 15px; }
 .ee-gefahr span { font-size: 12.5px; color: var(--text-leise); }

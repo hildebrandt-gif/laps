@@ -596,3 +596,91 @@ test.describe('Aussehen nach Prüfpunkt C', () => {
     await pruefeAnsicht(page);
   });
 });
+
+test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
+  const leaderboard = (page: Page) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
+  const zeile = (page: Page, name: string) => page.locator('.lb-zeile').filter({ hasText: name });
+  const farbe = (ort: Locator) => ort.evaluate(el => getComputedStyle(el).color);
+  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(205, 210, 217)', BRONZE = 'rgb(217, 162, 115)';
+
+  test('Klassisches Rennen: Platz 1, 2 und 3 schon live in Gold, Silber und Bronze; wer noch läuft, bleibt grau', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Abendlauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await starten(page);
+    for (const name of ['Ben', 'Anna', 'Cleo']) { await page.clock.fastForward(30_000); await kachel(page, name).click(); }
+    await leaderboard(page);
+    await expect(zeile(page, 'Ben').locator('.lb-platz')).toHaveText('1');
+    expect(await farbe(zeile(page, 'Ben').locator('.lb-platz'))).toBe(GOLD);
+    expect(await farbe(zeile(page, 'Anna').locator('.lb-platz'))).toBe(SILBER);
+    expect(await farbe(zeile(page, 'Cleo').locator('.lb-platz'))).toBe(BRONZE);
+    expect([GOLD, SILBER, BRONZE]).not.toContain(await farbe(zeile(page, 'Dana').locator('.lb-platz')));
+    await expect(page.locator('.lb-wechsel')).toHaveCount(0); // beim Klassischen Rennen keine Pfeile
+    await pruefeAnsicht(page);
+  });
+
+  test('Pace Up: ab der zweiten Runde ▲ grün und ▼ rot gegenüber der Runde davor; im Sonnenmodus dunkler und gut lesbar', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', 'Cleo'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 3) });
+    await starten(page);
+    for (const [name, nach] of [['Anna', 60], ['Ben', 10], ['Cleo', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await expect(page.getByText('Runde 1 abgeschlossen')).toBeVisible();
+    await leaderboard(page);
+    await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
+    await expect(page.locator('.lb-wechsel')).toHaveCount(0); // nach der ersten Runde noch keine Pfeile
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await starten(page);
+    // Runde 2: Cleo 0:50 (schneller), Anna 0:55 (schneller), Ben 1:15 (nicht schneller → Strafe)
+    for (const [name, nach] of [['Cleo', 50], ['Anna', 5], ['Ben', 20]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    await expect(page.getByText('Runde 2 abgeschlossen')).toBeVisible();
+    await leaderboard(page);
+
+    await expect(zeile(page, 'Cleo').locator('.lb-wechsel')).toHaveText('▲1');
+    await expect(zeile(page, 'Cleo').getByRole('img', { name: '1 Platz gewonnen' })).toBeVisible();
+    await expect(zeile(page, 'Ben').locator('.lb-wechsel')).toHaveText('▼1');
+    await expect(zeile(page, 'Anna').locator('.lb-wechsel')).toHaveCount(0); // ohne Änderung nichts
+    await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
+    await expect(zeile(page, 'Cleo').locator('.lb-platz')).toHaveText('2▲1');
+    expect(await farbe(zeile(page, 'Anna').locator('.lb-platz'))).toBe(GOLD);
+    expect(await farbe(zeile(page, 'Cleo').locator('.lb-platz'))).toBe(SILBER);
+    expect(await farbe(zeile(page, 'Ben').locator('.lb-platz'))).toBe(BRONZE);
+    const gruen = await farbe(zeile(page, 'Cleo').locator('.lb-wechsel'));
+    const rot = await farbe(zeile(page, 'Ben').locator('.lb-wechsel'));
+    const [rg, gg] = gruen.match(/\d+/g)!.map(Number);
+    const [rr, gr] = rot.match(/\d+/g)!.map(Number);
+    expect(gg!).toBeGreaterThan(rg!);
+    expect(rr!).toBeGreaterThan(gr!);
+    // die Pfeile passen in die Platzspalte, ohne die Zeile zu sprengen
+    const kasten = await zeile(page, 'Cleo').evaluate(el => {
+      const z = el.getBoundingClientRect(), p = el.querySelector('.lb-wechsel')!.getBoundingClientRect(), n = el.querySelector('.lb-name')!.getBoundingClientRect();
+      return { innen: p.top >= z.top && p.bottom <= z.bottom, vorName: p.right <= n.left + 1 };
+    });
+    expect(kasten).toEqual({ innen: true, vorName: true });
+    await pruefeAnsicht(page);
+
+    // Runde 3 läuft: die Pfeile bleiben beim Stand nach Runde 2, auch wenn sich die vorläufige Reihenfolge ändert
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await starten(page);
+    await page.clock.fastForward(40_000);
+    await kachel(page, 'Ben').click();
+    await leaderboard(page);
+    await expect(zeile(page, 'Ben').locator('.lb-platz')).toContainText('~1');
+    await expect(zeile(page, 'Ben').locator('.lb-wechsel')).toHaveText('▼1');
+    await expect(zeile(page, 'Cleo').locator('.lb-wechsel')).toHaveText('▲1');
+
+    // Sonnenmodus: dunklere Farben mit gut lesbarem Kontrast
+    await page.goto('/#/einstellungen');
+    await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
+    await page.goBack();
+    await page.getByRole('switch', { name: 'Vorläufige Plätze anzeigen' }).click(); // bestätigter Stand: Gold, Silber, Bronze
+    await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
+    const kontrast = await page.evaluate(() => {
+      const hell = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).map(Number).map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+      const L = (rgb: string) => { const [r, g, b] = hell(rgb); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+      const k = (a: string, b: string) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+      const grund = getComputedStyle(document.querySelector('.lb-tafel')!).backgroundColor;
+      return [...document.querySelectorAll<HTMLElement>('.lb-zeile:is(.erster, .zweiter, .dritter) .lb-platz, .lb-wechsel')].map(el => k(getComputedStyle(el).color, grund.startsWith('rgba(0, 0, 0, 0)') ? 'rgb(255, 255, 255)' : grund));
+    });
+    expect(kontrast.length).toBeGreaterThanOrEqual(5);
+    for (const k of kontrast) expect(k).toBeGreaterThanOrEqual(4.5);
+  });
+});

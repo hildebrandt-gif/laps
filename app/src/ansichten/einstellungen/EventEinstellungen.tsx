@@ -7,7 +7,8 @@
 */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react';
-import { dateiName, speichereDatei } from '../../app/datei';
+import { dateiName, eventDateiName, speichereBlob, speichereDatei } from '../../app/datei';
+import { XLSX_TYP, xlsxDatei } from '../../app/xlsx';
 import { useApp } from '../../app/kontext';
 import { kachelStand } from '../../app/rennanzeige';
 import { useScanner } from '../../app/scanner';
@@ -22,7 +23,7 @@ import { anzeigeName, nummeriere, SpeicherProblem } from '../../daten';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { csvText, leseScan, scanCodeFuer, TESTCODE } from '../../rennlogik';
+import { ergebnisTabelle, leseScan, scanCodeFuer, TESTCODE } from '../../rennlogik';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
@@ -155,8 +156,10 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
     melde(t.event.sicherungGespeichert);
   }
   async function exportiere() {
-    await speichereDatei(dateiName(tx.daten.csvDatei, event.name, new Date(), 'csv'), csvText(s.rennen, t.formate[format].name), 'text/csv');
-    melde(tx.daten.csvGespeichert);
+    const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name);
+    const datei = xlsxDatei(zeilen, { blatt: tx.daten.export.blatt, kopfzeile: Math.max(0, zeilen.findIndex(z => z[0] === 'Platz')) });
+    await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', tx.daten.export.blatt), new Blob([datei], { type: XLSX_TYP }));
+    melde(tx.daten.export.gespeichert);
   }
   async function setzeZurueck() {
     setFrage(null);
@@ -278,8 +281,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
           </Abschnitt>
 
           <Abschnitt id="daten" titel={tx.nav.daten} neben={tx.daten.hinweis}>
-            <div className="ee-drei">
-              <button type="button" className="ee-knopf" onClick={() => void exportiere()}>{tx.daten.csv}</button>
+            <button type="button" className="ee-export" onClick={() => void exportiere()}><b>{tx.daten.export.titel}</b><span>{tx.daten.export.text}</span></button>
+            <div className="ee-zwei">
               <button type="button" className="ee-knopf" onClick={() => void sichere()}>{tx.daten.sichern}</button>
               <button type="button" className="ee-knopf" onClick={sicherung.oeffnen}>{tx.daten.laden}</button>
             </div>
