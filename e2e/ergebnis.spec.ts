@@ -236,7 +236,8 @@ test.describe('Leaderboard · Pace Up', () => {
     await pruefeAnsicht(page);
 
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
-    for (const spalte of ['Zeit', 'Strafe', 'Präzision', 'Wertung']) await expect(tafel(page).getByText(spalte, { exact: true })).toBeVisible();
+    // als Spaltenkopf oder, auf dem Smartphone, als „Zeit 1:55“ unter dem Namen
+    for (const spalte of ['Zeit', 'Strafe', 'Präzision', 'Wertung']) await expect(tafel(page).getByText(new RegExp(`^${spalte}( |$)`)).first()).toBeVisible();
     // Anna: 1:00 + 0:55, jede Runde schneller, keine Strafe
     await expect(zeile(page, 'Anna')).toContainText('1:55');
     await expect(page.getByText('Präzisionspreis')).toBeVisible();

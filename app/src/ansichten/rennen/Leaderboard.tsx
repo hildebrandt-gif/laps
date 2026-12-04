@@ -10,7 +10,8 @@ import type { FormEvent } from 'react';
 import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
 import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/ergebnis';
-import type { Platzierte, Tabelle } from '../../app/ergebnis';
+import type { Platzierte, TabZeile, Tabelle } from '../../app/ergebnis';
+import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
 import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
@@ -80,7 +81,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         </div>
         <div className={'lb-spalten' + (breit ? ' breit' : '')}>
           <div className="lb-haupt-spalte">
-            <Tafel tab={tab} endstand onZeile={setGewaehlt} />
+            <Tafel tab={tab} endstand kompakt={!alleRunden} onZeile={setGewaehlt} />
           </div>
           <aside className="lb-seite">
             {/* Die hervorgehobene Sieger-Karte gehört zum Endstand, nicht zu „Alle Runden“. */}
@@ -141,28 +142,76 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   );
 }
 
-/** Die Tabelle. Beim Querscrollen bleiben Platz, Name und Startnummer stehen. */
-function Tafel({ tab, endstand, onZeile }: { tab: Tabelle; endstand?: boolean; onZeile: (id: string) => void }) {
-  const spalten = `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${tab.spalten.map(sp => sp.breite).join(' ')}`;
+/**
+ * Die Tabelle. Beim Querscrollen bleiben Platz, Name und Startnummer stehen; ist sie breiter als der Bildschirm, zeigt
+ * rechts ein Verlauf mit „Wischen für mehr ›“, dass es weitergeht. Der Endstand passt auf dem Smartphone ohne Wischen:
+ * Die Hauptzahl (z. B. Wertung) steht rechts, die übrigen Werte klein unter dem Namen (design/AENDERUNGEN.md).
+ */
+function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: boolean; kompakt?: boolean; onZeile: (id: string) => void }) {
+  const schmal = useMedium(SCHMAL);
+  const knapp = !!kompakt && schmal && tab.spalten.length > 1;
+  const rollen = useRef<HTMLDivElement>(null);
+  const [mehr, setMehr] = useState(false);
+  useEffect(() => {
+    const el = rollen.current;
+    if (!el) return;
+    const pruefe = () => setMehr(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    pruefe();
+    el.addEventListener('scroll', pruefe, { passive: true });
+    const beobachter = new ResizeObserver(pruefe);
+    beobachter.observe(el);
+    if (el.firstElementChild) beobachter.observe(el.firstElementChild);
+    return () => { el.removeEventListener('scroll', pruefe); beobachter.disconnect(); };
+  }, [tab, knapp]);
+
+  // die Hauptspalte: die mit der großen Zahl (Wertung, Gesamt, Runden …), sonst die letzte
+  const gross = tab.zeilen.map(z => z.zellen.findIndex(c => c.art?.includes('gross'))).find(i => i >= 0);
+  const haupt = gross ?? tab.spalten.length - 1;
+  const spalten = knapp
+    ? '30px minmax(0, 1fr) auto'
+    : `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${tab.spalten.map(sp => sp.breite).join(' ')}`;
+  const platz = (z: TabZeile) => (
+    <b className="lb-platz lb-fest eins">
+      {z.platz}
+      {z.wechsel ? <span className={'lb-wechsel ' + (z.wechsel > 0 ? 'hoch' : 'runter')} role="img" aria-label={tx.wechsel.lang(z.wechsel)}>{tx.wechsel.kurz(z.wechsel)}</span> : null}
+    </b>
+  );
   return (
-    <section className={'lb-tafel' + (endstand ? ' endstand' : '')} aria-label={tx.liste}>
-      <div className="lb-rollen">
+    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '')} aria-label={tx.liste}>
+      <div className="lb-rollen" ref={rollen}>
         <div className="lb-kopfzeile" style={{ gridTemplateColumns: spalten }}>
           <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tx.spalten.platz}</span>
           <span className="lb-fest zwei">{tx.spalten.name}</span>
-          {tab.spalten.map(sp => <span key={sp.titel} className={sp.rechts ? 'rechts' : ''}>{sp.titel}</span>)}
+          {knapp
+            ? <span className="rechts">{tab.spalten[haupt]?.titel}</span>
+            : tab.spalten.map(sp => <span key={sp.titel} className={sp.rechts ? 'rechts' : ''}>{sp.titel}</span>)}
         </div>
-        {tab.zeilen.map(z => (
-          <button key={z.id} type="button" className={'lb-zeile ' + z.rang + (z.hervor ? ' hervor' : '') + (z.matt ? ' matt' : '')} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
-            <b className="lb-platz lb-fest eins">
-              {z.platz}
-              {z.wechsel ? <span className={'lb-wechsel ' + (z.wechsel > 0 ? 'hoch' : 'runter')} role="img" aria-label={tx.wechsel.lang(z.wechsel)}>{tx.wechsel.kurz(z.wechsel)}</span> : null}
-            </b>
-            <span className="lb-name lb-fest zwei"><b>{z.name}</b><span>{z.nr}</span></span>
-            {z.zellen.map((c, i) => <span key={i} className={'lb-zelle ' + (c.art ?? '')}>{c.text}</span>)}
-          </button>
-        ))}
+        {tab.zeilen.map(z => {
+          const klasse = 'lb-zeile ' + z.rang + (z.hervor ? ' hervor' : '') + (z.matt ? ' matt' : '');
+          if (knapp) {
+            const hauptZelle = z.zellen[haupt];
+            const neben = z.zellen.map((c, i) => ({ c, sp: tab.spalten[i] })).filter(({ c }, i) => i !== haupt && c.text);
+            return (
+              <button key={z.id} type="button" className={klasse} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
+                {platz(z)}
+                <span className="lb-name lb-fest zwei">
+                  <span className="lb-name-zeile"><b>{z.name}</b><span>{z.nr}</span></span>
+                  {neben.length > 0 && <span className="lb-neben">{neben.map(({ c, sp }, i) => <span key={i} className={c.art ?? ''}>{sp ? `${sp.titel} ` : ''}{c.text}</span>)}</span>}
+                </span>
+                {hauptZelle ? <span className={'lb-zelle ' + (hauptZelle.art ?? '')}>{hauptZelle.text}</span> : <span />}
+              </button>
+            );
+          }
+          return (
+            <button key={z.id} type="button" className={klasse} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
+              {platz(z)}
+              <span className="lb-name lb-fest zwei"><b>{z.name}</b><span>{z.nr}</span></span>
+              {z.zellen.map((c, i) => <span key={i} className={'lb-zelle ' + (c.art ?? '')}>{c.text}</span>)}
+            </button>
+          );
+        })}
       </div>
+      {mehr && <span className="lb-wischen" aria-hidden="true">{tx.wischen}</span>}
       {endstand && tab.fuss && <div className="lb-fuss">{tab.fuss}</div>}
     </section>
   );

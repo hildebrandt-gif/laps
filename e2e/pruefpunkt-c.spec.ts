@@ -601,7 +601,7 @@ test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
   const leaderboard = (page: Page) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
   const zeile = (page: Page, name: string) => page.locator('.lb-zeile').filter({ hasText: name });
   const farbe = (ort: Locator) => ort.evaluate(el => getComputedStyle(el).color);
-  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(205, 210, 217)', BRONZE = 'rgb(217, 162, 115)';
+  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(169, 180, 194)', BRONZE = 'rgb(217, 162, 115)';
 
   test('Klassisches Rennen: Platz 1, 2 und 3 schon live in Gold, Silber und Bronze; wer noch läuft, bleibt grau', async ({ page }) => {
     await page.clock.install();
@@ -688,7 +688,7 @@ test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
 test.describe('Endstand und „Alle Runden“: Platz 1 bis 3 in Gold, Silber und Bronze', () => {
   const zeile = (page: Page, name: string) => page.locator('.lb-zeile').filter({ hasText: name }).locator('.lb-platz');
   const farbe = (ort: Locator) => ort.evaluate(el => getComputedStyle(el).color);
-  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(205, 210, 217)', BRONZE = 'rgb(217, 162, 115)';
+  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(169, 180, 194)', BRONZE = 'rgb(217, 162, 115)';
   const pruefe = async (page: Page, reihe: [string, string][]) => {
     for (const [name, soll] of reihe) await expect.poll(() => farbe(zeile(page, name)), `${name}`).toBe(soll);
   };
@@ -730,4 +730,83 @@ test.describe('Endstand und „Alle Runden“: Platz 1 bis 3 in Gold, Silber und
       await pruefeAnsicht(page);
     });
   }
+});
+
+test.describe('Silber und Bronze deutlicher; Endstand auf dem iPhone', () => {
+  const zeile = (page: Page, name: string) => page.locator('.lb-zeile').filter({ hasText: name });
+  const stil = (ort: Locator) => ort.evaluate(el => ({ farbe: getComputedStyle(el.querySelector('.lb-platz')!).color, flaeche: getComputedStyle(el).backgroundColor }));
+
+  async function endstand(page: Page) {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emilia-Sophie'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 3) });
+    for (const r of [0, 1, 2]) {
+      await starten(page);
+      for (const [name, nach] of [['Anna', 60 - r * 5], ['Ben', 10], ['Cleo', 10 + r * 15], ['Dana', 5], ['Emilia-Sophie', 5 + r * 30]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
+    }
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
+  }
+
+  test('Platz 2 und 3 haben wie Platz 1 eine zarte Fläche in ihrer Farbe; Silber als Zahl kühler (#A9B4C2) – auch im Sonnenmodus', async ({ page }) => {
+    await endstand(page);
+    for (const ansicht of ['Endstand', 'Alle Runden'] as const) {
+      await page.getByRole('radio', { name: ansicht }).click();
+      const [eins, zwei, drei, vier] = await Promise.all(['Anna', 'Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
+      expect(zwei!.farbe, ansicht).toBe('rgb(169, 180, 194)');
+      expect(drei!.farbe, ansicht).toBe('rgb(217, 162, 115)');
+      expect(eins!.flaeche, ansicht).not.toBe(vier!.flaeche);
+      expect(zwei!.flaeche, ansicht).toBe('rgba(190, 200, 215, 0.08)');
+      expect(drei!.flaeche, ansicht).toBe('rgba(217, 162, 115, 0.08)');
+      expect(vier!.flaeche, ansicht).toBe('rgba(0, 0, 0, 0)');
+    }
+    await page.evaluate(() => { document.documentElement.dataset.thema = 'sonne'; });
+    const [zwei, drei, vier] = await Promise.all(['Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
+    expect([zwei!.farbe, drei!.farbe]).toEqual(['rgb(91, 99, 109)', 'rgb(140, 74, 18)']);
+    expect(zwei!.flaeche).not.toBe(vier!.flaeche);
+    expect(drei!.flaeche).not.toBe(vier!.flaeche);
+  });
+
+  test('Endstand: alle Spalten ohne seitliches Wischen sichtbar; nichts verdeckt „Ergebnis teilen“', async ({ page }) => {
+    await setzeRaender(page, { oben: 47, unten: 34 });
+    await endstand(page);
+    await page.getByRole('radio', { name: 'Endstand' }).click();
+    const rollen = page.locator('.lb-rollen');
+    expect(await rollen.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(page.getByText('Wischen für mehr ›')).toHaveCount(0);
+    // jede Zeile zeigt Laufzeit, Strafe, Präzision und Wertung – vollständig im Bild
+    const breite = page.viewportSize()!.width;
+    for (const name of ['Anna', 'Cleo', 'Emilia-Sophie']) {
+      const z = zeile(page, name);
+      // auf dem Smartphone stehen die Werte mit Namen unter dem Namen, sonst in eigenen Spalten
+      if (breite <= 640) for (const teil of ['Zeit', 'Strafe', 'Präzision']) await expect(z).toContainText(teil);
+      const rechts = await z.evaluate(el => Math.max(...[...el.querySelectorAll('*')].map(k => k.getBoundingClientRect().right)));
+      expect(rechts, name).toBeLessThanOrEqual(breite);
+    }
+    await expect(zeile(page, 'Cleo')).toContainText('+1:50');
+    await expect(page.locator('.lb-kopfzeile')).toContainText(/Wertung/i);
+    if (breite > 640) for (const teil of ['Zeit', 'Strafe', 'Präzision']) await expect(page.locator('.lb-kopfzeile')).toContainText(teil);
+    // „Ergebnis teilen“ ist an jeder Stelle selbst das oberste Element
+    const knopf = page.getByRole('button', { name: 'Ergebnis teilen' });
+    await knopf.scrollIntoViewIfNeeded();
+    const frei = await knopf.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const punkte = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]];
+      return punkte.every(([x, y]) => { const oben = document.elementFromPoint(r.left + r.width * x!, r.top + r.height * y!); return !!oben && (oben === el || el.contains(oben)); });
+    });
+    expect(frei).toBe(true);
+    await innerhalbDerRaender(page, 'Endstand');
+    await pruefeAnsicht(page);
+  });
+
+  test('„Alle Runden“ breiter als der Bildschirm: „Wischen für mehr ›“, nach dem Wischen verschwindet der Hinweis', async ({ page }) => {
+    await endstand(page);
+    await page.getByRole('radio', { name: 'Alle Runden' }).click();
+    const rollen = page.locator('.lb-rollen');
+    const zuBreit = await rollen.evaluate(el => el.scrollWidth > el.clientWidth + 2);
+    test.skip(!zuBreit, 'passt auf diesen Bildschirm ganz');
+    await expect(page.getByText('Wischen für mehr ›')).toBeVisible();
+    await rollen.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    await expect(page.getByText('Wischen für mehr ›')).toHaveCount(0);
+  });
 });

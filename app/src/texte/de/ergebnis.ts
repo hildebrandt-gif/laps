@@ -5,6 +5,8 @@ const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
 
 export const ergebnis = {
   liste: 'Leaderboard',
+  /** Hinweis, wenn die Tabelle breiter ist als der Bildschirm */
+  wischen: 'Wischen für mehr ›',
   /** Platzwechsel gegenüber der Runde davor, z. B. „▲2“ (gewonnen) oder „▼1“ (verloren) */
   wechsel: {
     kurz: (d: number) => (d > 0 ? `▲${d}` : `▼${-d}`),

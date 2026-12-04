@@ -12,8 +12,11 @@
   --lb-auf-kreis: #0B0B0C;
   /* Platznummern 1 bis 3 als Schrift (im Sonnenmodus dunkler, damit sie lesbar bleiben) */
   --lb-gold-zahl: var(--gold);
-  --lb-silber-zahl: var(--lb-silber);
+  /* Silber als Zahl kühler und klar grau, damit es sich von weißer Schrift abhebt (design/AENDERUNGEN.md) */
+  --lb-silber-zahl: #A9B4C2;
   --lb-bronze-zahl: var(--lb-bronze);
+  --lb-silber-flaeche: rgba(190, 200, 215, 0.08);
+  --lb-bronze-flaeche: rgba(217, 162, 115, 0.08);
 }
 :root[data-thema='sonne'] {
   --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
@@ -25,6 +28,8 @@
   --lb-gold-zahl: #8A5F00;
   --lb-silber-zahl: #5B636D;
   --lb-bronze-zahl: #8C4A12;
+  --lb-silber-flaeche: rgba(91, 110, 135, 0.1);
+  --lb-bronze-flaeche: rgba(168, 100, 44, 0.1);
 }
 
 /* ---------- Leaderboard ---------- */
@@ -42,13 +47,18 @@
 .lb-schalter[aria-checked='true'] { background: var(--akzent); }
 .lb-schalter[aria-checked='true'] span { left: 26px; }
 
-.lb-tafel { flex: 1; min-height: 0; border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
+.lb-tafel { position: relative; flex: 1; min-height: 0; border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
+/* breiter als der Bildschirm: Verlauf am rechten Rand und „Wischen für mehr ›“ */
+.lb-tafel.mehr::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 44px; z-index: 2; pointer-events: none; background: linear-gradient(to right, transparent, var(--flaeche)); }
+.lb-wischen { position: absolute; top: 7px; right: 8px; z-index: 3; padding: 4px 9px; border-radius: 999px; background: var(--feld); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 1px var(--linie); }
 .lb-rollen { overflow-x: auto; }
 .lb-kopfzeile, .lb-zeile { display: grid; column-gap: 8px; align-items: center; min-width: min-content; padding: 0 16px; border-bottom: 1px solid var(--linie); }
 .lb-kopfzeile { padding-top: 11px; padding-bottom: 11px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
 .lb-kopfzeile .rechts { text-align: right; }
 .lb-zeile { width: 100%; height: 47px; border-width: 0 0 1px; border-style: solid; border-color: var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .lb-zeile.hervor { background: var(--lb-gold-flaeche); }
+.lb-zeile.zweiter { background: var(--lb-silber-flaeche); }
+.lb-zeile.dritter { background: var(--lb-bronze-flaeche); }
 .lb-platz { font-size: 18px; font-weight: 900; color: var(--text-leise); }
 .lb-platz.lb-fest { flex-direction: column; align-items: flex-start; justify-content: center; }
 /* wie in App 2.1: Platz 1, 2 und 3 in Gold, Silber und Bronze – auch während des Rennens */
@@ -85,6 +95,22 @@
 .lb-tafel.endstand .lb-fest.eins { margin-left: -18px; padding-left: 18px; }
 .lb-tafel.endstand .lb-fest.zwei { left: 48px; }
 .lb-zeile.hervor .lb-fest { background: linear-gradient(var(--lb-gold-flaeche), var(--lb-gold-flaeche)), var(--flaeche); }
+.lb-zeile.zweiter .lb-fest { background: linear-gradient(var(--lb-silber-flaeche), var(--lb-silber-flaeche)), var(--flaeche); }
+.lb-zeile.dritter .lb-fest { background: linear-gradient(var(--lb-bronze-flaeche), var(--lb-bronze-flaeche)), var(--flaeche); }
+
+/* Endstand auf dem Smartphone: alles ohne Wischen – Hauptzahl rechts, die übrigen Werte klein unter dem Namen */
+.lb-tafel.endstand.knapp .lb-kopfzeile, .lb-tafel.endstand.knapp .lb-zeile { min-width: 0; padding-left: 14px; padding-right: 14px; column-gap: 8px; }
+.lb-tafel.endstand.knapp .lb-zeile { height: auto; min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
+.lb-tafel.knapp .lb-fest { position: static; background: none; }
+.lb-tafel.endstand.knapp .lb-fest.eins { margin-left: 0; padding-left: 0; }
+.lb-tafel.knapp .lb-name { flex-direction: column; align-items: stretch; justify-content: center; gap: 3px; }
+.lb-tafel.knapp .lb-name .lb-name-zeile { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: inherit; color: var(--text); }
+.lb-tafel.knapp .lb-name .lb-name-zeile span { font-size: 12.5px; color: var(--text-leise); }
+.lb-tafel.knapp .lb-name .lb-neben { display: flex; flex-wrap: wrap; row-gap: 1px; column-gap: 12px; font-size: 13px; line-height: 1.3; color: var(--text-leise); }
+.lb-tafel.knapp .lb-name .lb-neben > span { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
+.lb-tafel.knapp .lb-name .lb-neben > .rot { color: var(--rl-gefahr-text); font-weight: 700; }
+.lb-tafel.knapp .lb-name .lb-neben > .gruen { color: var(--erfolg); }
+.lb-tafel.knapp .lb-zelle { text-align: right; }
 
 /* Ziel-Leiste (Klassisches Rennen): Zieleinlauf direkt im Leaderboard erfassen */
 .lb-leiste { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 6px 0 calc(2px + var(--sicher-unten)); background: var(--grund); }
