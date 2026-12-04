@@ -748,7 +748,7 @@ test.describe('Silber und Bronze deutlicher; Endstand auf dem iPhone', () => {
     await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
   }
 
-  test('Platz 2 und 3 haben wie Platz 1 eine zarte Fläche in ihrer Farbe; Silber als Zahl kühler (#A9B4C2) – auch im Sonnenmodus', async ({ page }) => {
+  test('nur Platz 1 hat eine zarte Fläche; Platz 2 und 3 nur die farbige Zahl, Silber kühler (#A9B4C2) – auch im Sonnenmodus', async ({ page }) => {
     await endstand(page);
     for (const ansicht of ['Endstand', 'Alle Runden'] as const) {
       await page.getByRole('radio', { name: ansicht }).click();
@@ -756,15 +756,13 @@ test.describe('Silber und Bronze deutlicher; Endstand auf dem iPhone', () => {
       expect(zwei!.farbe, ansicht).toBe('rgb(169, 180, 194)');
       expect(drei!.farbe, ansicht).toBe('rgb(217, 162, 115)');
       expect(eins!.flaeche, ansicht).not.toBe(vier!.flaeche);
-      expect(zwei!.flaeche, ansicht).toBe('rgba(190, 200, 215, 0.08)');
-      expect(drei!.flaeche, ansicht).toBe('rgba(217, 162, 115, 0.08)');
-      expect(vier!.flaeche, ansicht).toBe('rgba(0, 0, 0, 0)');
+      expect([zwei!.flaeche, drei!.flaeche, vier!.flaeche], ansicht).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
     }
     await page.evaluate(() => { document.documentElement.dataset.thema = 'sonne'; });
-    const [zwei, drei, vier] = await Promise.all(['Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
+    const [eins, zwei, drei, vier] = await Promise.all(['Anna', 'Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
     expect([zwei!.farbe, drei!.farbe]).toEqual(['rgb(91, 99, 109)', 'rgb(140, 74, 18)']);
-    expect(zwei!.flaeche).not.toBe(vier!.flaeche);
-    expect(drei!.flaeche).not.toBe(vier!.flaeche);
+    expect(eins!.flaeche).not.toBe(vier!.flaeche);
+    expect([zwei!.flaeche, drei!.flaeche]).toEqual([vier!.flaeche, vier!.flaeche]);
   });
 
   test('Endstand: alle Spalten ohne seitliches Wischen sichtbar; nichts verdeckt „Ergebnis teilen“', async ({ page }) => {

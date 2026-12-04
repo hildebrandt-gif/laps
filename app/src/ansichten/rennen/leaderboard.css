@@ -15,8 +15,6 @@
   /* Silber als Zahl kühler und klar grau, damit es sich von weißer Schrift abhebt (design/AENDERUNGEN.md) */
   --lb-silber-zahl: #A9B4C2;
   --lb-bronze-zahl: var(--lb-bronze);
-  --lb-silber-flaeche: rgba(190, 200, 215, 0.08);
-  --lb-bronze-flaeche: rgba(217, 162, 115, 0.08);
 }
 :root[data-thema='sonne'] {
   --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
@@ -28,8 +26,6 @@
   --lb-gold-zahl: #8A5F00;
   --lb-silber-zahl: #5B636D;
   --lb-bronze-zahl: #8C4A12;
-  --lb-silber-flaeche: rgba(91, 110, 135, 0.1);
-  --lb-bronze-flaeche: rgba(168, 100, 44, 0.1);
 }
 
 /* ---------- Leaderboard ---------- */
@@ -57,8 +53,6 @@
 .lb-kopfzeile .rechts { text-align: right; }
 .lb-zeile { width: 100%; height: 47px; border-width: 0 0 1px; border-style: solid; border-color: var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .lb-zeile.hervor { background: var(--lb-gold-flaeche); }
-.lb-zeile.zweiter { background: var(--lb-silber-flaeche); }
-.lb-zeile.dritter { background: var(--lb-bronze-flaeche); }
 .lb-platz { font-size: 18px; font-weight: 900; color: var(--text-leise); }
 .lb-platz.lb-fest { flex-direction: column; align-items: flex-start; justify-content: center; }
 /* wie in App 2.1: Platz 1, 2 und 3 in Gold, Silber und Bronze – auch während des Rennens */
@@ -95,8 +89,6 @@
 .lb-tafel.endstand .lb-fest.eins { margin-left: -18px; padding-left: 18px; }
 .lb-tafel.endstand .lb-fest.zwei { left: 48px; }
 .lb-zeile.hervor .lb-fest { background: linear-gradient(var(--lb-gold-flaeche), var(--lb-gold-flaeche)), var(--flaeche); }
-.lb-zeile.zweiter .lb-fest { background: linear-gradient(var(--lb-silber-flaeche), var(--lb-silber-flaeche)), var(--flaeche); }
-.lb-zeile.dritter .lb-fest { background: linear-gradient(var(--lb-bronze-flaeche), var(--lb-bronze-flaeche)), var(--flaeche); }
 
 /* Endstand auf dem Smartphone: alles ohne Wischen – Hauptzahl rechts, die übrigen Werte klein unter dem Namen */
 .lb-tafel.endstand.knapp .lb-kopfzeile, .lb-tafel.endstand.knapp .lb-zeile { min-width: 0; padding-left: 14px; padding-right: 14px; column-gap: 8px; }
