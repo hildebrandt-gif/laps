@@ -193,6 +193,9 @@ Aus Michis Gerätetest von Paket 2 (iPad und iPhone). Gilt zusätzlich und geht 
 | Sonnenmodus | Die grau-beigen Kacheln wirken schwer. Neu: Hintergrund sehr helles Warmweiß (#F6F4EF), Kacheln reinweiß (#FFFFFF) mit feiner Linie (#E3DFD6) statt gefüllter Fläche, Text fast schwarz (#111112), Akzent unverändert. Kontrast für Sonne beibehalten (Text mindestens 7 : 1). | Beta |
 | Meine Events, Kachel „Kostenlose Beta“ | Hochwertiger, im Stil der Beta-Karte in den App-Einstellungen: ruhige Fläche, kleines Etikett „BETA“, ein Satz, „Feedback senden“ als dezenter Knopf. | Beta |
 
+| Leaderboard während des Rennens, Plätze 1 bis 3 | Wie in App 2.1: Die Platznummer von Platz 1, 2 und 3 ist schon während des Rennens in Gold, Silber und Bronze eingefärbt (dieselben Farben wie in Endstand und Siegerehrung), alle Formate. Bei Gleichstand bekommen alle auf demselben Platz dieselbe Farbe. Vorläufige Plätze bei Pace Up bleiben grau. | Beta |
+| Leaderboard während des Rennens, Platzwechsel | Wie in App 2.1 (`rankMoves`/`fmtMove`; die Regel ist als `platzwechsel` schon übertragen): Ab der zweiten abgeschlossenen Runde steht bei der Platznummer klein „▲2“ in Grün, wer gegenüber der Runde davor Plätze gewonnen hat, oder „▼1“ in Rot, wer verloren hat; ohne Änderung nichts. Verglichen wird der Platz nach der letzten abgeschlossenen Runde mit dem nach der Runde davor, nicht nach jedem einzelnen Zieleinlauf. Bei Pace Up; beim Klassischen Rennen nicht, weil die Läufer dort nicht gemeinsam Runden abschließen. Im Sonnenmodus in den abgedunkelten Farben. | Beta |
+
 **Nicht umgesetzt:** Ein eigener Testdurchgang im angelegten Event (Proberennen und „Event zurücksetzen“ decken das ab). Ein Pause-Knopf für das ganze Rennen (nicht in der Beta, Entscheidung später). Die Startseite mit geplanten und fertigen Events wird vor Version 1 im Entwurf überarbeitet.
 
 ## Smartphone-Ansichten
