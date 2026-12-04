@@ -684,3 +684,50 @@ test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
     for (const k of kontrast) expect(k).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+test.describe('Endstand und „Alle Runden“: Platz 1 bis 3 in Gold, Silber und Bronze', () => {
+  const zeile = (page: Page, name: string) => page.locator('.lb-zeile').filter({ hasText: name }).locator('.lb-platz');
+  const farbe = (ort: Locator) => ort.evaluate(el => getComputedStyle(el).color);
+  const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(205, 210, 217)', BRONZE = 'rgb(217, 162, 115)';
+  const pruefe = async (page: Page, reihe: [string, string][]) => {
+    for (const [name, soll] of reihe) await expect.poll(() => farbe(zeile(page, name)), `${name}`).toBe(soll);
+  };
+
+  for (const format of ['Klassisches Rennen', 'Pace Up'] as const) {
+    test(`${format}: dieselben Farben wie während des Rennens, auch bei Gleichstand; ab Platz 4 grau`, async ({ page }) => {
+      await page.clock.install();
+      const paceUp = format === 'Pace Up';
+      await bisRennenBereit(page, 'Abendlauf', {
+        ...(paceUp ? { format: 'Pace Up' as const } : {}), teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'],
+        strecke: async p => { if (!paceUp) await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); }
+      });
+      for (let runde = 0; runde < 2; runde++) {
+        if (paceUp || runde === 0) await starten(page); // Pace Up: jede Runde startet neu; Klassisch: ein Start für alle Runden
+        await page.clock.fastForward(60_000 - runde * 5_000);
+        // Ben und Cleo in derselben Sekunde: gleicher Platz 2
+        for (const [name, nach] of [['Anna', 0], ['Ben', 4_000], ['Cleo', 0], ['Dana', 4_000], ['Emil', 4_000]] as const) {
+          if (nach) await page.clock.fastForward(nach);
+          if (name === 'Ben') await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+          await kachel(page, name).click();
+          if (name === 'Cleo') await page.clock.resume();
+        }
+      }
+      if (!paceUp) await expect(page.getByRole('link', { name: 'Zur Siegerehrung' })).toBeVisible();
+      await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
+      await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+      await expect(zeile(page, 'Anna')).toHaveText('1');
+      await expect(zeile(page, 'Ben')).toHaveText('2');
+      await expect(zeile(page, 'Cleo')).toHaveText('2');
+      const reihe: [string, string][] = [['Anna', GOLD], ['Ben', SILBER], ['Cleo', SILBER]];
+      await pruefe(page, reihe);
+      // „1, 1, 3“: nach zwei auf Platz 2 kommt Platz 4 – grau
+      await expect(zeile(page, 'Dana')).toHaveText('4');
+      expect([GOLD, SILBER, BRONZE]).not.toContain(await farbe(zeile(page, 'Dana')));
+      await page.getByRole('radio', { name: 'Alle Runden' }).click();
+      await expect(page.getByRole('radio', { name: 'Alle Runden' })).toBeChecked();
+      await pruefe(page, reihe);
+      expect([GOLD, SILBER, BRONZE]).not.toContain(await farbe(zeile(page, 'Dana')));
+      await pruefeAnsicht(page);
+    });
+  }
+});
