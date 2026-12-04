@@ -73,7 +73,7 @@
 .lb-zeile.hervor .lb-fest { background: linear-gradient(var(--lb-gold-flaeche), var(--lb-gold-flaeche)), var(--flaeche); }
 
 /* Ziel-Leiste (Klassisches Rennen): Zieleinlauf direkt im Leaderboard erfassen */
-.lb-leiste { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 6px 0 calc(2px + env(safe-area-inset-bottom)); background: var(--grund); }
+.lb-leiste { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 6px 0 calc(2px + var(--sicher-unten)); background: var(--grund); }
 .lb-leiste .rl-marke { flex: none; letter-spacing: 0.14em; }
 .lb-leiste-knoepfe { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; padding: 2px 0; }
 .lb-leiste-knoepfe button { flex: none; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
@@ -125,6 +125,8 @@
 .lb-kids.gross .name { font-size: 17px; font-weight: 700; }
 .lb-kids.gross .wert { font-size: 14px; }
 .lb-kopf-ende { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lb-kopf-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
+.lb-zurueck { min-height: 44px; padding: 0 4px 0 0; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .lb-aktionen { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .lb-aktionen .lb-haupt, .lb-aktionen .rl-knopf { height: 52px; padding: 0 18px; border-radius: 14px; font-size: 15.5px; white-space: nowrap; }
 .lb-haupt { height: 56px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -168,7 +170,7 @@
 /* ---------- Läufer-Details ---------- */
 .ld-grund { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.7); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px 16px; overflow-y: auto; }
 .ld { position: relative; width: min(660px, 100%); padding: 28px 30px; border-radius: 24px; background: var(--flaeche); color: var(--text); display: flex; flex-direction: column; gap: 14px; outline: none; }
-.ld-zu { position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
+.ld-zu { position: sticky; top: 8px; z-index: 2; flex: none; align-self: flex-end; margin: -10px -12px -62px 0; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
 .ld h2 { margin: 0; padding-right: 60px; font-size: 38px; line-height: 1.05; font-weight: 900; letter-spacing: 0.01em; font-family: var(--schrift-titel); text-transform: uppercase; overflow-wrap: anywhere; }
 .ld-nr { margin-top: 4px; font-size: 14px; color: var(--text-leise); letter-spacing: 0.05em; }
 .ld-stand { margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: var(--akzent); text-transform: uppercase; }
@@ -233,7 +235,7 @@ button.ld-zeile { cursor: pointer; }
   .se-stufe.platz-2 .se-block { height: 120px; }
   .se-stufe.platz-3 .se-block { height: 84px; }
   .ld-grund { padding: 0; align-items: stretch; }
-  .ld { border-radius: 0; min-height: 100dvh; padding: 22px 16px; }
+  .ld { border-radius: 0; min-height: 100%; padding: 22px 16px; }
   .ld-zeile { grid-template-columns: 70px 80px minmax(0, 1fr); }
   .ld-pace { display: none; }
   .ld-werte > div { padding: 12px; }

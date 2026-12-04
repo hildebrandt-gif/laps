@@ -3,7 +3,7 @@
 .kopf {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: var(--a2);
-  min-height: 76px; padding: 10px var(--rand); padding-top: calc(10px + env(safe-area-inset-top));
+  min-height: 76px; padding: 10px var(--rand); padding-top: calc(10px + var(--sicher-oben));
   background: var(--grund); border-bottom: 1px solid var(--linie);
 }
 .kopf-rechts { display: flex; align-items: center; gap: var(--a1); min-width: 0; }
@@ -14,8 +14,8 @@
 
 .seite {
   width: 100%; max-width: 1180px; margin: 0 auto;
-  padding: var(--a3) var(--rand) calc(var(--a4) + env(safe-area-inset-bottom));
-  padding-left: max(var(--rand), env(safe-area-inset-left)); padding-right: max(var(--rand), env(safe-area-inset-right));
+  padding: var(--a3) var(--rand) calc(var(--a4) + var(--sicher-unten));
+  padding-left: var(--rand); padding-right: var(--rand);
   display: flex; flex-direction: column; gap: var(--a3);
 }
 .seite.schmal { max-width: 720px; padding-top: 15vh; }

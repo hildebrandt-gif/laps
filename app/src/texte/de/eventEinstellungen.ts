@@ -24,6 +24,15 @@ export const eventEinstellungen = {
     titel: 'Teilnehmer',
     hinweis: 'Namen und Startnummern auch während des Rennens änderbar',
     gruppen: { titel: 'Wertungsgruppen', aus: 'zeigt die Spalte „Kind“ · eigene Kids-Wertung', an: 'Kinder bekommen eine eigene Kids-Wertung', gesperrt: 'bei Pace Up nach dem Start nicht mehr änderbar' },
+    nummern: {
+      titel: 'Startnummern beim Verschieben anpassen',
+      an: 'Nummern laufen nach dem Verschieben wieder von oben nach unten durch',
+      aus: 'Aus: Jede Person behält beim Verschieben ihre Nummer',
+      frage: { titel: 'Startnummern ändern sich.', text: 'Schon gedruckte Startnummern müssen neu gedruckt werden.', ja: 'Ändern' }
+    },
+    griff: (name: string) => `${name} verschieben`,
+    griffHilfe: 'Gedrückt halten und ziehen oder mit den Pfeiltasten nach oben und unten verschieben.',
+    verschoben: (name: string, stelle: number, von: number) => `${name} steht jetzt an Stelle ${stelle} von ${von}.`,
     spalten: { nr: 'Nr.', name: 'Name', kind: 'Kind', status: 'Status' },
     liste: 'Teilnehmerliste',
     nummerVon: (name: string) => `Startnummer von ${name}`,

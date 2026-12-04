@@ -12,7 +12,7 @@ const klassen = (...k: (string | false | null | undefined)[]) => k.filter(Boolea
 
 /* ---------- Logo ---------- */
 
-export function Logo({ zusatz, href }: { zusatz?: string; href?: string }) {
+export function Logo({ zusatz, href, label }: { zusatz?: string; href?: string; /** wohin das Logo führt, zum Vorlesen */ label?: string }) {
   const inhalt = (
     <>
       <span className="logo-streifen" aria-hidden="true"><span /><span /><span /></span>
@@ -22,7 +22,7 @@ export function Logo({ zusatz, href }: { zusatz?: string; href?: string }) {
       </span>
     </>
   );
-  return href ? <a className="logo" href={href}>{inhalt}</a> : <span className="logo">{inhalt}</span>;
+  return href ? <a className="logo" href={href} aria-label={label}>{inhalt}</a> : <span className="logo">{inhalt}</span>;
 }
 
 /* ---------- Knopf ---------- */

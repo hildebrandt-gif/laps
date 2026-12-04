@@ -3,7 +3,7 @@
   Vorsilbe: ae
 */
 .ae { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grund); color: var(--text); line-height: normal; font-variant-numeric: tabular-nums; }
-.ae-kopf { min-height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; padding-top: env(safe-area-inset-top); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid var(--linie); }
+.ae-kopf { min-height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; padding-top: var(--sicher-oben); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid var(--linie); }
 .ae-logo { justify-self: start; min-height: 44px; display: flex; flex-direction: column; justify-content: center; line-height: 1; color: var(--text); text-decoration: none; }
 .ae-logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
 .ae-logo-zusatz { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: var(--text-leise); text-transform: uppercase; }
@@ -52,7 +52,7 @@
   .ae-kopf { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 640px) {
-  .ae-kopf { grid-template-columns: auto minmax(0, 1fr); padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+  .ae-kopf { grid-template-columns: auto minmax(0, 1fr); padding-top: calc(6px + var(--sicher-oben)); padding-bottom: 6px; }
   .ae-kopf h1 { justify-self: end; text-align: right; font-size: 17px; }
   .ae-kopf h1 span, .ae-version { display: none; }
   .ae-inhalt { padding: 12px; }

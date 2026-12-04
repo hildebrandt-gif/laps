@@ -3,7 +3,7 @@
   Event-Einstellungen: dieselben Felder, dieselben Grenzen, dieselben Schalter. Jede Eingabe wird sofort gespeichert.
 */
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useApp } from '../../app/kontext';
 import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
@@ -167,7 +167,7 @@ export function ZahlFeld({ titel, text, einheit, hinweis, dezimal, weniger, mehr
 const ARTEN: Wertungsart[] = ['strecke', 'runden', 'zeit'];
 
 /** Umschalter „Wie wird gewertet?“ mit einem Satz Erklärung. Pfeiltasten wechseln wie bei Auswahlknöpfen. */
-export function Umschalter({ wert, onWahl }: { wert: Wertungsart; onWahl: (art: Wertungsart) => void }) {
+export function Umschalter({ wert, onWahl, danach }: { wert: Wertungsart; onWahl: (art: Wertungsart) => void; /** steht am Ende des Erklärungstexts, z. B. der Link „Regeln anzeigen“ */ danach?: ReactNode }) {
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     const weiter = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!weiter) return;
@@ -186,7 +186,7 @@ export function Umschalter({ wert, onWahl }: { wert: Wertungsart; onWahl: (art: 
           </button>
         ))}
       </div>
-      <span className="sr-wahl-text">{tx.wertung.erklaerung[wert]}</span>
+      <span className="sr-wahl-text">{tx.wertung.erklaerung[wert]}{danach && <> {danach}</>}</span>
     </div>
   );
 }

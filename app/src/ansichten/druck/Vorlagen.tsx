@@ -4,7 +4,7 @@
   auf die Breite des Bildschirms, im Druck auf die echte Papiergröße. So sieht der Ausdruck aus wie die Vorschau.
   In der Beta gibt es nur diese Vorlage; weitere lassen sich später daneben stellen.
 */
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { urkundenName } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
@@ -29,7 +29,8 @@ export function Skaliert({ k, hoehe, children }: { k: number; hoehe: number; chi
 export function Vorschau({ hoehe, titel, children }: { hoehe: number; titel: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(1);
-  useEffect(() => {
+  // vor dem ersten Zeichnen messen, sonst steht das Blatt einen Moment lang in voller Breite da
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const messe = () => setK(Math.min(1.4, el.clientWidth / ENTWURF.breite));

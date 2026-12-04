@@ -3,7 +3,7 @@
 */
 .me { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grund); color: var(--text); }
 .me-kopf {
-  flex: none; min-height: 72px; padding: 0 32px; padding-top: env(safe-area-inset-top);
+  flex: none; min-height: 72px; padding: 0 32px; padding-top: var(--sicher-oben);
   display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--linie);
 }
 .me-logo { display: flex; flex-direction: column; line-height: 1; }
@@ -13,13 +13,13 @@
 .me-beta { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--blau-rand); color: var(--blau); font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .me-zahnrad { width: 48px; height: 48px; flex: none; border-radius: 14px; background: var(--flaeche); color: var(--text-weich); display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .me-zahnrad:active { color: var(--text); }
-.me-probe { margin-top: 8px; border: 1px dashed var(--linie-stark); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.me-leise.me-probe { border-style: dashed; cursor: pointer; }
 .me-neu {
   height: 46px; padding: 0 20px; border-radius: 12px; background: var(--akzent); color: var(--auf-akzent);
   font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap;
 }
 
-.me-inhalt { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 32px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 22px; }
+.me-inhalt { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 32px calc(22px + var(--sicher-unten)); display: flex; flex-direction: column; gap: 22px; }
 .me-oben { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
 .me-oben > :only-child { grid-column: 1 / -1; }
 .me-marke { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
@@ -49,11 +49,14 @@
 .me-knopf.gross { flex: 1; height: 62px; border-color: var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-size: 19px; font-weight: 800; }
 
 /* Bereich neben dem nächsten Event */
-.me-seite { padding: 22px 24px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.me-seite .me-marke { margin-bottom: 8px; }
-.me-seite-kopf { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
-.me-seite-text { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--text-weich); }
-.me-seite .me-knopf { margin-top: auto; align-self: flex-start; }
+/* „Kostenlose Beta“: wie die Beta-Karte der App-Einstellungen – ruhige Fläche, feiner blauer Rand, kleines Label, ein Satz, dezente Knöpfe */
+.me-seite { padding: 22px 24px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--blau-rand); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.me-seite-marke { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--blau); text-transform: uppercase; }
+.me-seite-kopf { margin: 0; font-family: var(--schrift-titel); font-size: 30px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+.me-seite-text { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
+.me-seite-knoepfe { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+.me-leise { min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 13px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+.me-leise:active { background: var(--feld); }
 
 /* Alle Events */
 .me-alle { display: flex; flex-direction: column; gap: 14px; }
@@ -74,7 +77,7 @@
 .me-fuss { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: auto; }
 .me-fuss button, .me-fuss a { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-leise); font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; }
 
-:root[data-thema='sonne'] .me-held-angaben > div, :root[data-thema='sonne'] .me-seite, :root[data-thema='sonne'] .me-karte, :root[data-thema='sonne'] .me-zahnrad { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] .me-held-angaben > div, :root[data-thema='sonne'] .me-karte, :root[data-thema='sonne'] .me-zahnrad { border: 1px solid var(--linie); }
 
 @media (max-width: 1000px) {
   .me-kopf { padding-left: 20px; padding-right: 20px; }
@@ -87,7 +90,7 @@
   .me-kopf-rechts { gap: 8px; }
   .me-beta { padding: 6px 10px; font-size: 11.5px; }
   .me-neu { padding: 0 14px; font-size: 15px; }
-  .me-inhalt { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); gap: 18px; }
+  .me-inhalt { padding: 16px 16px calc(20px + var(--sicher-unten)); gap: 18px; }
   .me-held { padding: 20px; }
   .me-held-titel { font-size: 32px; hyphens: auto; }
   .me-held-angaben { grid-template-columns: 1fr; gap: 8px; }

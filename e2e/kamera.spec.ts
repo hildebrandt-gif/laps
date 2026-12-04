@@ -100,15 +100,15 @@ test.describe('Zieleingabe mit der Kamera', () => {
     const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
 
     await zeigeCode(page, 'LAPS003');
-    await expect(fenster.getByRole('status')).toContainText('03 · Cleo');
-    await expect(fenster.getByRole('status')).toContainText('noch nicht gezählt · siehe Hinweis');
+    await expect(fenster.locator('.nf-scan')).toContainText('03 · Cleo');
+    await expect(fenster.locator('.nf-scan')).toContainText('noch nicht gezählt · siehe Hinweis');
     await expect(fenster.getByText('Kamera aktiv · weiter scannen')).toBeVisible();
     await expect(page.getByRole('status', { name: 'Offene Erfassung' })).toBeVisible();
     await expect(kachel(page, 'Cleo')).not.toContainText('✓');
 
     // weitere Scans sind jederzeit möglich
     await zeigeCode(page, 'LAPS001');
-    await expect(fenster.getByRole('status')).toContainText('01 · Anna');
+    await expect(fenster.locator('.nf-scan')).toContainText('01 · Anna');
     await expect(page.getByText('2 offen').first()).toBeVisible();
     await pruefeAnsicht(page);
   });

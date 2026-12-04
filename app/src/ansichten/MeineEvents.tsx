@@ -86,12 +86,15 @@ export function MeineEvents() {
         <div className="me-oben">
           {held && <Held u={held} jetzt={jetzt} uhr={uhr} />}
           <section className="me-seite" aria-label={t.meineEvents.kostenlos.titel}>
-            <h2 className="me-marke">{t.meineEvents.kostenlos.titel}</h2>
-            <p className="me-seite-kopf">{t.meineEvents.kostenlos.kopf}</p>
+            {/* im Stil der Beta-Karte der App-Einstellungen: ruhige Fläche, kleines Label, ein Satz, dezenter Knopf (Rückmeldungen nach Prüfpunkt C) */}
+            <span className="me-seite-marke">{t.meineEvents.kostenlos.marke}</span>
+            <h2 className="me-seite-kopf">{t.meineEvents.kostenlos.kopf}</h2>
             <p className="me-seite-text">{t.meineEvents.kostenlos.text}</p>
-            <a className="me-knopf" href={feedbackLink()}>{t.meineEvents.kostenlos.feedback}</a>
-            {/* „Proberennen starten“ steht immer unten im Bereich (design/AENDERUNGEN.md) */}
-            <button type="button" className="me-knopf me-probe" onClick={probe.oeffnen}>{t.appEinstellungen.probe.knopf}</button>
+            <div className="me-seite-knoepfe">
+              <a className="me-leise" href={feedbackLink()}>{t.meineEvents.kostenlos.feedback}</a>
+              {/* „Proberennen starten“ steht immer unten im Bereich (design/AENDERUNGEN.md) */}
+              <button type="button" className="me-leise me-probe" onClick={probe.oeffnen}>{t.appEinstellungen.probe.knopf}</button>
+            </div>
           </section>
         </div>
 

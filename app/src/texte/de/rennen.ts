@@ -79,6 +79,12 @@ export const rennen = {
     korrekturAus: 'Korrekturmodus',
     nachmelden: 'Teilnehmer nachmelden',
     seiteWechseln: 'Zieleingabe auf die andere Seite stellen',
+    startZurueck: {
+      knopf: 'Start zurücknehmen',
+      frage: { titel: 'Start zurücknehmen?', text: 'Die Zeit wird gelöscht. Danach lässt sich neu starten.', ja: 'Start zurücknehmen' },
+      erledigt: 'Start zurückgenommen',
+      zuSpaet: 'Der Start lässt sich nicht mehr zurücknehmen: Es ist schon jemand erfasst.'
+    },
     zuletztLeiste: 'Zuletzt im Ziel',
     erfasst: (name: string, text: string) => `${name} · ${text}`,
     erfasstRunde: (runde: number, zeit: string) => `Runde ${runde} · ${zeit}`,
@@ -108,6 +114,8 @@ export const rennen = {
     schliessen: 'Schließen',
     leer: 'Nummer eintippen',
     leerText: 'An der Ziellinie bestätigen',
+    /* Smartphone im Querformat: Nummerneingabe und Kamera sind dort nicht bedienbar */
+    hochkant: 'Bitte das iPhone hochkant halten',
     erfasst: (name: string, zeit: string) => `✓ ${name} · ${zeit} erfasst`,
     bereit: 'bereit für die nächste Nummer',
     unbekannt: 'Unbekannte Nummer',
@@ -167,6 +175,7 @@ export const rennen = {
     beendet: 'das Rennen ist beendet',
     'zeit-abgelaufen': 'die Laufzeit ist abgelaufen · Runde zählt nicht',
     doppelt: 'gerade erst erfasst · nicht doppelt gezählt',
+    'schon-offen': 'noch einmal zu früh erfasst · gehört zum offenen Hinweis',
     'ungueltige-zeit': 'Zeitpunkt passt nicht · nicht gezählt'
   } as Partial<Record<Grund, string>>,
   grundSonst: 'wird nicht gezählt',
@@ -181,6 +190,10 @@ export const rennen = {
     text: (seit: string, runde: number | null) => ({ vor: runde ? `Runde ${runde} läuft erst seit ` : 'Das Rennen läuft erst seit ', zeit: seit, nach: '. Die Erfassung zählt noch nicht. Du kannst währenddessen normal weiter erfassen.' }),
     ausgeschaltet: 'Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.',
     festgehalten: (uhrzeit: string) => `festgehalten um ${uhrzeit}`,
+    /* dieselbe Person mehrfach zu früh erfasst: ein Hinweis, er gilt für die erste Erfassung */
+    mehrfach: (n: number) => `${n}× erfasst`,
+    nochNicht: 'noch nicht gezählt',
+    weitereKurz: (n: number) => `+ ${n} weitere`,
     verwerfen: 'Verwerfen',
     zaehlen: 'Trotzdem zählen',
     nur: (name: string) => `Die Bestätigung gilt nur für ${name}. Weitere auffällige Erfassungen werden wieder zurückgehalten.`,

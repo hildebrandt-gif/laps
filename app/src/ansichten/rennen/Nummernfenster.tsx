@@ -8,8 +8,10 @@
   allein über ✕ und bleibt nach einer Erfassung bereit.
 */
 import { useCallback, useEffect, useState } from 'react';
+import { useHandyQuer } from '../../app/bildschirm';
 import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { Hinweiskarte } from './Hinweiskarte';
 import { KameraScan } from './KameraScan';
 import type { Leitstand } from './Rennleitung';
 
@@ -25,8 +27,11 @@ export function Zieleingabe({ leit, art, onArt, onSchliessen }: { leit: Leitstan
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen]);
 
+  // Smartphone im Querformat: kein eigenes Layout, nur der Hinweis. Die Kamera ist solange aus; Kacheln und Zeit bleiben nutzbar.
+  const quer = useHandyQuer();
+
   return (
-    <section className={'nf ' + art} role="dialog" aria-label={tx.fenster}>
+    <section className={'nf ' + art + (quer ? ' quer' : '')} role="dialog" aria-label={tx.fenster}>
       <div className="nf-kopf">
         <div className="nf-reiter" role="tablist" aria-label={tx.fenster}>
           <button type="button" role="tab" aria-selected={art === 'nummer'} onClick={() => onArt('nummer')}>{tx.titel}</button>
@@ -34,7 +39,10 @@ export function Zieleingabe({ leit, art, onArt, onSchliessen }: { leit: Leitstan
         </div>
         <button type="button" className="nf-zu" aria-label={tx.schliessen} onClick={onSchliessen}>✕</button>
       </div>
-      {art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={() => onArt('nummer')} />}
+      {/* Offene Erfassung: Wo das Fenster die Karte verdecken würde (iPad hoch, Smartphone), steht der Hinweis hier im Fenster. */}
+      {leit.s.st.offen.length > 0 && <Hinweiskarte leit={leit} imFenster />}
+      {quer ? <p className="nf-hochkant" role="status">{tx.hochkant}</p>
+        : art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={() => onArt('nummer')} />}
     </section>
   );
 }

@@ -10,8 +10,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { kachelStand, kopfZeile, zuletztImZiel } from '../../app/rennanzeige';
 import type { ZuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
-import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
+import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
+import { fmtZeit, kannStartZurueck, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
 import { Nachmeldung } from './Nachmeldung';
@@ -93,6 +93,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
   const [filter, setFilter] = useState<Filter>('alle');
   const [beenden, setBeenden] = useState(false);
   const [nachmeldung, setNachmeldung] = useState(false);
+  const [startFrage, setStartFrage] = useState(false);
 
   const klassisch = regeln.format === 'klassisch';
   const art = klassisch ? wertungsart(regeln) : null;
@@ -124,6 +125,14 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
     else melde(t.rennen.nichtGezaehlt(name, t.rennen.grund[a.grund] ?? t.rennen.grundSonst), true);
   }
 
+  // „Start zurücknehmen“: nur in den ersten 30 Sekunden und solange niemand erfasst ist (Rückmeldungen nach Prüfpunkt C)
+  const startZurueck = kannStartZurueck(s.rennen, jetzt);
+  async function nimmStartZurueck() {
+    setStartFrage(false);
+    const a = await s.eingabe({ art: 'start-zurueck' });
+    melde(a.ok ? tx.startZurueck.erledigt : tx.startZurueck.zuSpaet, !a.ok);
+  }
+
   const aktionen = (wo: 'breit' | 'schmal') => (
     <div className={'rc-aktionen ' + wo}>
       <button type="button" className="rl-knopf rc-plus" aria-label={tx.nachmelden} onClick={() => setNachmeldung(true)}><span aria-hidden="true">+</span></button>
@@ -138,6 +147,11 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
         <section className="rc-uhr">
           {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
           <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
+          {startZurueck && (
+            <button type="button" className="rc-start-zurueck" aria-label={tx.startZurueck.knopf} title={tx.startZurueck.knopf} onClick={() => setStartFrage(true)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>
+            </button>
+          )}
           <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
           <div className="rc-uhr-zeile">
             <div className="rc-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(laufzeit)}</div>
@@ -210,6 +224,14 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
 
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}
       {nachmeldung && <Nachmeldung leit={leit} onSchliessen={() => setNachmeldung(false)} />}
+      {startFrage && (
+        <Dialog titel={tx.startZurueck.frage.titel} onSchliessen={() => setStartFrage(false)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setStartFrage(false)}>{t.app.abbrechen}</Knopf>
+            <Knopf onClick={() => void nimmStartZurueck()}>{tx.startZurueck.frage.ja}</Knopf>
+          </>
+        }>{tx.startZurueck.frage.text}</Dialog>
+      )}
     </main>
   );
 }

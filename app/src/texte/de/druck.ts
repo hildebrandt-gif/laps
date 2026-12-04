@@ -1,7 +1,8 @@
 // Startnummern und Urkunden drucken (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14)
 
 export const druck = {
-  zurueck: '‹ Zurück',
+  zurueck: (wohin: string) => `‹ ${wohin}`,
+  zurueckAllgemein: 'Zurück',
   vorherige: 'Vorherige Person',
   naechste: 'Nächste Person',
   vonAnzahl: (n: number, von: number) => `${n} von ${von}`,

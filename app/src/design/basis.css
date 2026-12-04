@@ -11,6 +11,14 @@
   --schrift-titel: 'Barlow Condensed', Inter, system-ui, sans-serif;
   /* Rand der Seite: schmal am Smartphone, breiter am Tablet und Desktop */
   --rand: clamp(16px, 3.5vw, 48px);
+  /*
+    Sichere Ränder des Geräts (Statusleiste, Notch, Home-Balken) – vor allem für die vom Home-Bildschirm gestartete App
+    auf dem iPhone. Alle Ansichten und Fenster rechnen mit diesen vier Werten; die Browser-Tests setzen sie von Hand.
+  */
+  --sicher-oben: env(safe-area-inset-top, 0px);
+  --sicher-unten: env(safe-area-inset-bottom, 0px);
+  --sicher-links: env(safe-area-inset-left, 0px);
+  --sicher-rechts: env(safe-area-inset-right, 0px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -30,6 +38,18 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
+
+/* Seitliche Ränder (Notch im Querformat): Der ganze Inhalt rückt ein, der Hintergrund reicht bis an den Rand. */
+body { padding-left: var(--sicher-links); padding-right: var(--sicher-rechts); }
+/*
+  Fenster über der ganzen Seite: Der abgedunkelte Grund reicht bis an den Rand, das Fenster selbst bleibt innerhalb der
+  sicheren Ränder – so sind ✕ und Knöpfe in jeder Lage erreichbar (durchsichtiger Rand, der Abstand des Fensters bleibt).
+*/
+:is(.dialog-grund, .rl-schleier, .cd, .nm-grund, .ld-grund, .fr-grund, .tn-fenster-grund) {
+  border: solid transparent; border-width: var(--sicher-oben) var(--sicher-rechts) var(--sicher-unten) var(--sicher-links);
+}
+/* Ansichten ohne feste Leiste am unteren Rand: Die letzte Zeile und die Knöpfe bleiben über dem Home-Balken. */
+:is(.rb, .rp, .kr, .se, .dr, .ae-inhalt, .ee-inhalt, .fertig, .lb:not(:has(.lb-leiste))) { border-bottom: var(--sicher-unten) solid transparent; }
 
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }

@@ -5,8 +5,8 @@
   gespeichert. Später: Einladung, Logo & Farbe, Check-in, Vorlagen, QR-Karten, getrennte Namen.
   Die App-Einstellungen (Standards für neue Events) stehen getrennt hinter dem Zahnrad in „Meine Events“.
 */
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent, ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { dateiName, speichereDatei } from '../../app/datei';
 import { useApp } from '../../app/kontext';
 import { kachelStand } from '../../app/rennanzeige';
@@ -18,7 +18,7 @@ import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import type { RennenSicht } from '../../app/useRennen';
 import { geheZu, wegZu } from '../../app/weg';
-import { anzeigeName, SpeicherProblem } from '../../daten';
+import { anzeigeName, nummeriere, SpeicherProblem } from '../../daten';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
@@ -27,6 +27,7 @@ import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
 import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
+import { useZiehen } from '../assistent/ziehen';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { EventRahmen } from '../rennen/EventRahmen';
 import '../assistent/strecke.css';
@@ -328,9 +329,19 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   const [name, setName] = useState('');
   const [fenster, setFenster] = useState(false);
   const [nummerFrage, setNummerFrage] = useState<{ p: Teilnahme; neu: string } | null>(null);
+  /** Rückfrage, bevor sich vorhandene Startnummern ändern: beim Einschalten des Schalters und vor dem Verschieben */
+  const [aendernFrage, setAendernFrage] = useState<{ tun: () => void } | null>(null);
+  /** Reihenfolge direkt nach dem Loslassen, bis der Speicher sie bestätigt hat */
+  const [vorlaeufig, setVorlaeufig] = useState<string[] | null>(null);
+  const [ansage, setAnsage] = useState('');
   const feld = useRef<HTMLInputElement>(null);
+  const tabelle = useRef<HTMLDivElement>(null);
+  const fokusNach = useRef<string | null>(null);
+  const hilfeId = useId();
+  const anpassen = event.nummernAnpassen !== false;
 
-  const liste = [...teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  const sortiert = [...teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  const liste = vorlaeufig ? vorlaeufig.flatMap(id => sortiert.filter(x => x.id === id)) : sortiert;
   const mitSuche = liste.length >= SUCHE_AB;
   const q = mitSuche ? suche.trim().toLowerCase() : '';
   const sichtbar = q ? liste.filter(p => anzeigeName(p).toLowerCase().includes(q) || p.startnummer.padStart(3, '0').includes(q)) : liste;
@@ -352,6 +363,42 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
     if (!neu) { melde(tt.nameLeer, true); return; }
     if (neu !== anzeigeName(p)) void speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }));
   };
+  /* Verschieben am Griff (nur vor dem Start, wie im Assistenten). Ändern sich dadurch vorhandene Nummern, fragt die App vorher nach. */
+  const verschiebe = (id: string, nach: number, danach?: () => void) => {
+    const ids = liste.filter(x => x.id !== id);
+    ids.splice(nach, 0, liste.find(x => x.id === id)!);
+    const tun = () => {
+      setVorlaeufig(ids.map(x => x.id));
+      void speichere(() => speicher.teilnehmerVerschieben(id, nach)).then(() => { setVorlaeufig(null); danach?.(); });
+    };
+    const aendertNummern = anpassen && nummeriere(ids).some((x, i) => x.startnummer !== ids[i]!.startnummer);
+    if (aendertNummern) setAendernFrage({ tun }); else tun();
+  };
+  const verschiebbar = !gestartet && !q;
+  const { zug, zieht, griff, versatz } = useZiehen({
+    zeile: '.ee-zeile', gesperrt: !!vorlaeufig,
+    // breite Ansicht: Der Inhalt rollt in seinem eigenen Bereich, sonst die ganze Seite
+    rolle: zeile => { const el = zeile.closest<HTMLElement>('.ee-inhalt'); return el && getComputedStyle(el).overflowY === 'auto' ? el : null; },
+    onAblegen: (id, _von, nach) => verschiebe(id, nach)
+  });
+  const griffTaste = (e: KeyboardEvent, id: string, stelle: number, wer: string) => {
+    const richtung = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!richtung) return;
+    e.preventDefault();
+    const ziel = stelle + richtung;
+    if (ziel < 0 || ziel >= liste.length) return;
+    verschiebe(id, ziel, () => { fokusNach.current = id; setAnsage(tt.verschoben(wer, ziel + 1, liste.length)); });
+  };
+  useEffect(() => {
+    if (!fokusNach.current) return;
+    tabelle.current?.querySelector<HTMLElement>(`[data-griff="${fokusNach.current}"]`)?.focus();
+    fokusNach.current = null;
+  }, [ansage]);
+  const schalteAnpassen = () => {
+    const tun = () => void speichere(() => speicher.eventAendern(event.id, { nummernAnpassen: !anpassen }));
+    if (!anpassen && liste.length) setAendernFrage({ tun }); else tun();
+  };
+
   const hinzufuegen = (e: FormEvent) => {
     e.preventDefault();
     const neu = name.trim();
@@ -369,6 +416,12 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
           <button type="button" className="sr-schalter" role="switch" aria-checked={gruppen} aria-label={tt.gruppen.titel} disabled={gruppenGesperrt}
             onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
         </div>
+        {!gestartet && (
+          <div className="ee-schalterkarte">
+            <span><b>{tt.nummern.titel}</b><span>{anpassen ? tt.nummern.an : tt.nummern.aus}</span></span>
+            <button type="button" className="sr-schalter" role="switch" aria-checked={anpassen} aria-label={tt.nummern.titel} onClick={schalteAnpassen}><span /></button>
+          </div>
+        )}
         {mitSuche && (
           <label className="ee-suche">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -377,14 +430,18 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         )}
       </div>
 
-      <div className={'ee-tabelle' + (gruppen ? ' mit-kind' : '')}>
-        <div className="ee-spalten" aria-hidden="true"><span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span>{gruppen && <span>{tt.spalten.kind}</span>}<span>{tt.spalten.status}</span><span /></div>
-        <div role="list" aria-label={tt.liste}>
-          {sichtbar.map(p => {
+      <div className={'ee-tabelle' + (gruppen ? ' mit-kind' : '') + (gestartet ? '' : ' mit-griff') + (zieht ? ' zieht' : '')}>
+        <div className="ee-spalten" aria-hidden="true">{!gestartet && <span />}<span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span>{gruppen && <span>{tt.spalten.kind}</span>}<span>{tt.spalten.status}</span><span /></div>
+        <div role="list" aria-label={tt.liste} ref={tabelle}>
+          {sichtbar.map((p, stelle) => {
             const wer = anzeigeName(p);
             const person = sicht.get(p.id);
             return (
-              <div key={p.id} role="listitem" className="ee-zeile">
+              <div key={p.id} role="listitem" className={'ee-zeile' + (zug?.id === p.id ? ' gezogen' : '')} style={versatz(stelle)}>
+                {!gestartet && (
+                  <button type="button" className="ee-griff" data-griff={p.id} aria-label={tt.griff(wer)} aria-describedby={hilfeId} disabled={!verschiebbar}
+                    {...griff(p.id, stelle, sichtbar.length)} onKeyDown={e => griffTaste(e, p.id, stelle, wer)}><span aria-hidden="true">⋮⋮</span></button>
+                )}
                 <Zelle klasse="ee-nr" wert={p.startnummer.padStart(3, '0')} label={tt.nummerVon(wer)} zahl onFertig={v => nummerEingabe(p, v)} />
                 <Zelle klasse="ee-name" wert={wer} label={tt.nameVon(wer)} onFertig={v => nameEingabe(p, v)} />
                 {gruppen && <button type="button" className="ee-kind" aria-pressed={p.kind} aria-label={tt.kindFuer(wer)} onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tt.kind}</button>}
@@ -401,6 +458,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
           <p className="ee-nachstart">{tt.nachStart.vor}<a href={wegZu.event(event.id)}>{tt.nachStart.link}</a>{tt.nachStart.nach}</p>
         ) : (
           <form className="ee-zeile ee-neu" onSubmit={hinzufuegen}>
+            <span />
             <span className="ee-nr-neu">{String(naechste).padStart(3, '0')}</span>
             <input ref={feld} value={name} onChange={e => setName(e.target.value)} aria-label={tt.neu} placeholder={tt.neuPlatzhalter}
               autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={80} />
@@ -414,6 +472,16 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
       </div>
 
       {fenster && <NamenslisteFenster onSchliessen={() => setFenster(false)} onHinzufuegen={namen => { setFenster(false); void speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n })))).then(() => melde(tt.hinzugefuegt(namen.length))); }} />}
+      <span id={hilfeId} hidden>{tt.griffHilfe}</span>
+      <span className="nur-vorlesen" role="status">{ansage}</span>
+      {aendernFrage && (
+        <Dialog titel={tt.nummern.frage.titel} onSchliessen={() => setAendernFrage(null)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setAendernFrage(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf onClick={() => { const f = aendernFrage; setAendernFrage(null); f.tun(); }}>{tt.nummern.frage.ja}</Knopf>
+          </>
+        }>{tt.nummern.frage.text}</Dialog>
+      )}
       {nummerFrage && (
         <Dialog titel={tt.nummer.frage.titel} onSchliessen={() => setNummerFrage(null)} knoepfe={
           <>

@@ -8,6 +8,7 @@ import '@fontsource/inter/latin-800.css';
 import '@fontsource/inter/latin-ext-400.css';
 import '@fontsource/inter/latin-ext-600.css';
 import '@fontsource/inter/latin-ext-700.css';
+import '@fontsource/barlow-condensed/latin-600.css'; // Startnummern auf den Kacheln in Race Control
 import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/barlow-condensed/latin-900.css';
 import '@fontsource/barlow-condensed/latin-900-italic.css';

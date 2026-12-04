@@ -86,7 +86,7 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
   return (
     <div className="assistent">
       <header className="assistent-kopf">
-        <Logo zusatz={t.assistent.neuesEvent} href={wegZu.events} />
+        <Logo zusatz={t.assistent.zurueckOben} href={wegZu.events} label={t.assistent.zurueckObenLang} />
         <nav className="assistent-schritte" aria-label={t.assistent.schritte.titel}>
           {t.assistent.schritte.namen.map(name => (
             <span key={name} className="erledigt">

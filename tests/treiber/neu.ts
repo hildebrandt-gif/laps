@@ -233,8 +233,8 @@ export function openApp() {
       const a = run({ art: 'entscheidung', erfassung, ergebnis, zeit: 0 });
       return a.ok ? { ok: true } : fail(a);
     },
-    // Offene Erfassungen: [{ name, zeit, grund, id }]
-    open: () => statusVon(rennen).offen.map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, grund: e.grund, id: e.id })),
+    // Offene Erfassungen: [{ name, zeit, grund, id, weitere? }] – weitere: wie oft die Person danach noch einmal zu früh erfasst wurde
+    open: () => statusVon(rennen).offen.map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, grund: e.grund, id: e.id, ...(e.weitere ? { weitere: e.weitere } : {}) })),
     // Erfassungsverlauf: alle Erfassungen mit Zustand
     log: () => erfassungsverlauf(rennen).map(e => ({ name: name(e.teilnehmer), zeit: e.zeit, quelle: e.quelle, zustand: e.zustand, ...(e.grund ? { grund: e.grund } : {}), ...(e.urspruenglich !== undefined ? { urspruenglich: e.urspruenglich } : {}), ...(e.umgebuchtVon ? { umgebuchtVon: name(e.umgebuchtVon) } : {}) })),
     // Neu berechnen nur aus dem Protokoll (so, als wäre die App geschlossen und wieder geöffnet worden)

@@ -12,7 +12,7 @@ import { useMeldung } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
 import type { Gleichstand } from '../../rennlogik';
 import { t } from '../../texte/de';
-import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
+import { FormatRegeln } from '../FormatRegeln';
 import { EventFeld, GleichstandZeile, Umschalter, useRegelnBearbeiten } from './regelTeile';
 import type { Schalter } from './regelTeile';
 import { AssistentRahmen } from './Rahmen';
@@ -96,6 +96,9 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
     geheZu(wegZu.anlegen(id, 3));
   };
 
+  // Kein Knopf neben dem Titel: Die Regeln öffnet ein Textlink am Ende des Erklärungstexts (Rückmeldungen nach Prüfpunkt C).
+  const regelnLink = <button type="button" className="sr-regeln-link" aria-haspopup="dialog" onClick={() => setRegelnOffen(true)}>{tx.regelnAnzeigen}</button>;
+
   return (
     <AssistentRahmen schritt={2} zurueck={wegZu.anlegen(id, 1)} weiter={{ text: t.assistent.weiter(t.assistent.schritte.namen[2]), onClick: () => void weiter() }}>
       <div className="sr">
@@ -105,7 +108,6 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <div className="sr-titelzeile">
               <h1 className="schritt-titel"><span className="sr-punkt" style={{ background: `var(--format-${format})` }} aria-hidden="true" />{t.formate[format].name}</h1>
               <a href={wegZu.anlegen(id, 1)}>{tx.formatAendern}</a>
-              <RegelnKnopf format={format} onClick={() => setRegelnOffen(true)} />
             </div>
           </div>
 
@@ -131,11 +133,11 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             {paceUp ? (
               <>
                 <div className="sr-felder">{feldRunde}{feldAnzahl}</div>
-                <p className="sr-hinweis">{tx.wertung.paceUpHinweis}</p>
+                <p className="sr-hinweis">{tx.wertung.paceUpHinweis} {regelnLink}</p>
               </>
             ) : (
               <>
-                <Umschalter wert={stand.art} onWahl={art => { if (art !== aktuell.current.art) setze({ art }); }} />
+                <Umschalter wert={stand.art} onWahl={art => { if (art !== aktuell.current.art) setze({ art }); }} danach={regelnLink} />
                 <div className="sr-felder">
                   {stand.art === 'strecke' ? feldStrecke : <>{feldRunde}{stand.art === 'runden' ? feldAnzahl : feldMinuten}</>}
                 </div>

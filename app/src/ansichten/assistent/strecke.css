@@ -60,6 +60,9 @@
 .sr-zahl-einheit { flex: none; width: 56px; font-size: 14px; font-weight: 600; color: var(--text-leise); }
 .sr-zahl-hinweis { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
 .sr-hinweis { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-weich); }
+/* Textlink „Regeln anzeigen“: unterstrichen, im Fließtext; die Tippfläche ist mindestens 44 px hoch */
+.sr-regeln-link { position: relative; display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.sr-regeln-link::before { content: ''; position: absolute; inset: -14px -6px; }
 
 /* Rechte Spalte: Startnummer, Kennzahl, Regel, Optionen */
 .sr-rechts { min-width: 0; min-height: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 18px; }
@@ -84,10 +87,11 @@
 .sr-fenster-grund { position: fixed; inset: 0; z-index: 40; line-height: normal; }
 .sr-schleier { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--sr-schleier); cursor: pointer; }
 .sr-fenster {
-  position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); padding: 26px 28px; padding-top: calc(26px + env(safe-area-inset-top)); padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); padding: 0 28px 26px; padding-bottom: calc(26px + var(--sicher-unten)); padding-right: calc(28px + var(--sicher-rechts));
   background: var(--flaeche); box-shadow: var(--sr-fenster-schatten); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain;
 }
-.sr-fenster-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+/* Der Kopf mit ✕ bleibt beim Scrollen oben stehen – unterhalb von Statusleiste und Notch. */
+.sr-fenster-kopf { flex: none; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(26px + var(--sicher-oben)) 0 8px; background: var(--flaeche); }
 .sr-fenster-kopf h2 { margin: 0; font-family: var(--schrift-titel); font-weight: 800; font-size: 32px; line-height: normal; text-transform: uppercase; }
 .sr-fenster-kopf button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--feld); color: var(--text); font-size: 17px; cursor: pointer; }
 .sr-fenster-text { margin: 0 0 6px; font-size: 13.5px; line-height: 1.45; color: var(--text-leise); }
@@ -136,5 +140,5 @@
   .sr-felder { grid-template-columns: minmax(0, 1fr); }
   .sr-rechts { display: flex; }
   .sr-startnummer { align-self: center; width: min(100%, 356px); padding: 4px 4px 6px; }
-  .sr-fenster { padding-left: 20px; padding-right: 20px; }
+  .sr-fenster { padding-left: 20px; padding-right: calc(20px + var(--sicher-rechts)); }
 }

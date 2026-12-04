@@ -7,7 +7,7 @@
 .dr-links { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .dr-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .dr-kopf > span { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
-.dr-kopf a { min-height: 44px; margin: -13px 0; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--akzent-text); text-decoration: none; }
+.dr-kopf a { min-height: 44px; margin: -13px 0; display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; color: var(--akzent-text); text-decoration: none; white-space: nowrap; }
 .dr-vorschau { width: 100%; max-width: 997px; }
 .dr-skaliert { overflow: hidden; border-radius: 10px; }
 .dr-leer { margin: 0; padding: 26px; border-radius: 18px; border: 1px dashed var(--linie-stark); font-size: 16px; line-height: 1.5; color: var(--text-weich); }

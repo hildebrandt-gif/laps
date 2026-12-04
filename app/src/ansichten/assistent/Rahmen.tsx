@@ -27,7 +27,7 @@ export function AssistentRahmen({ schritt, zurueck, hinweis, weiter, children }:
   return (
     <div className="assistent">
       <header className="assistent-kopf">
-        <Logo zusatz={t.assistent.neuesEvent} href={wegZu.events} />
+        <Logo zusatz={t.assistent.zurueckOben} href={wegZu.events} label={t.assistent.zurueckObenLang} />
         <nav className="assistent-schritte" aria-label={t.assistent.schritte.titel}>
           {namen.map((name, i) => {
             const n = i + 1;

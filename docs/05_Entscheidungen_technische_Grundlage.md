@@ -361,6 +361,18 @@ Von Michi nach Prüfpunkt B entschieden (siehe auch `design/AENDERUNGEN.md`, „
 
 **Markierung „Kind“ nur mit „Wertungsgruppen“.** Ist der Schalter „Wertungsgruppen“ aus, hat die Markierung „Kind“ keine Wirkung: keine Kids-Wertung und bei Pace Up kein getrennter Vergleich von Kindern und Erwachsenen bei den Strafen. Die Markierungen bleiben gespeichert und gelten wieder, sobald der Schalter eingeschaltet wird. Bei Pace Up ist der Schalter nach dem Start gesperrt, weil er die Strafen bestimmt; bei den übrigen Formaten bleibt er frei. Umgesetzt an einer Stelle (`alsRennen` in `app/src/daten/pruefung.ts`); Tests in `tests/neu/speicher.test.ts`.
 
+## Entscheidungen vom 04.12.2026
+
+Von Michi nach Prüfpunkt C entschieden (siehe `design/AENDERUNGEN.md`, „Rückmeldungen nach Prüfpunkt C“).
+
+**Höchstens ein offener Hinweis pro Person.** Wird jemand erneut erfasst, solange für sie oder ihn schon ein Hinweis offen ist („noch nicht gezählt“ oder die Sicherheitsnachfrage), entsteht kein zweiter Hinweis. Der vorhandene zählt mit („2× erfasst“) und behält die Zeit der ersten Erfassung; „Trotzdem zählen“ wertet diese erste Zeit. Gilt für Antippen, Nummer, Kamera und Bluetooth-Scanner. Der Doppelscanschutz von 5 Sekunden bleibt davor. In der Rennlogik meldet die Erfassung dafür `schon-offen` (`app/src/rennlogik/rennen.ts`); Tests in `tests/neu/schutz.test.ts`. Der Hinweis steht bei offener Kamera oder Nummerneingabe im Fenster selbst.
+
+**„Start zurücknehmen“ nur in den ersten 30 Sekunden.** In der Oberfläche gibt es „Start zurücknehmen“ nur als kleines Symbol im Zeit-Kasten, nur in den ersten 30 Sekunden nach dem Start (bei Pace Up: nach dem Start der Runde) und nur, solange noch niemand erfasst ist und kein Hinweis offen ist; mit kurzer Rückfrage. Danach bleibt „Event zurücksetzen“ in den Event-Einstellungen. App 2.1 kannte keine Frist. Die Regel steht an einer Stelle (`kannStartZurueck`, `START_ZURUECK_MS`); Tests in `tests/neu/start-zurueck.test.ts`.
+
+**Teilnehmer in den Event-Einstellungen vor dem Start wie im Assistenten.** Verschieben am Griff (auch mit den Pfeiltasten), Schalter „Startnummern beim Verschieben anpassen“, Hinzufügen, Entfernen, Namensliste; die Startnummer bleibt von Hand änderbar. Beim Einschalten des Schalters und vor jeder Änderung, die schon vergebene Startnummern verschiebt, fragt die App: „Startnummern ändern sich. Schon gedruckte Startnummern müssen neu gedruckt werden.“ („Ändern“ / „Abbrechen“). Nach dem Start bleibt es wie gebaut (Namen frei, neue Startnummer mit Rückfrage, kein Verschieben, Entfernen oder Hinzufügen).
+
+**Ergebnis als CSV: offen.** Die Datei muss in Excel (deutsch), Numbers auf dem iPad und Google Tabellen ohne Nacharbeit in Spalten stehen. Mit einer einzigen CSV ist das hier nicht für alle drei belegbar; der Vorschlag (eine Excel-Datei) liegt bei Michi, bis zur Entscheidung bleibt die CSV unverändert.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

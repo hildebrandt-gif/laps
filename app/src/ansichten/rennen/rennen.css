@@ -40,7 +40,7 @@
 /* ---------- Event-Leiste ---------- */
 .el { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grund); color: var(--text); position: relative; }
 .el-kopf {
-  flex: none; position: sticky; top: 0; z-index: 20; min-height: 72px; padding: 0 24px; padding-top: env(safe-area-inset-top);
+  flex: none; position: sticky; top: 0; z-index: 20; min-height: 72px; padding: 0 24px; padding-top: var(--sicher-oben);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid var(--linie); background: var(--grund);
 }
 .el-logo { justify-self: start; display: flex; flex-direction: column; line-height: 1; color: var(--text); text-decoration: none; min-width: 0; min-height: 44px; justify-content: center; }
@@ -140,6 +140,10 @@
 /* Seitenwechsel der angedockten Zieleingabe: kleines graues Symbol, Tippfläche 44 × 44 px; nur im Querformat */
 .rc-seite { display: none; position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-matt); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
 .rc-seite:active { color: var(--text); }
+/* „Start zurücknehmen“: kleines Symbol oben rechts im Zeit-Kasten, links neben ⇄; nur in den ersten 30 Sekunden */
+.rc-start-zurueck { position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.rc-start-zurueck:active { color: var(--text); }
+.rc-uhr:has(.rc-start-zurueck) .rl-zeile { padding-right: 34px; }
 .rc-uhr-zeile { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .rc-zeit { font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; font-family: var(--schrift-titel); }
 .rc-stand { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 6px; font-size: 17px; color: var(--text-leise); text-align: right; }
@@ -171,7 +175,8 @@
   width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; column-gap: 10px; height: 80px; padding: 0 14px 0 12px;
   border-radius: 16px; text-align: left; font: inherit; color: var(--text); cursor: pointer; background: var(--feld); border: 1px solid var(--linie-stark);
 }
-.rc-kachel .nr { font-family: var(--schrift-titel); font-size: 46px; font-weight: 900; line-height: 1; letter-spacing: 0.01em; }
+/* Zahlen eine Stufe leichter, gleiche Größe (Rückmeldungen nach Prüfpunkt C) */
+.rc-kachel .nr { font-family: var(--schrift-titel); font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; }
 .rc-kachel .wer { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .rc-kachel .name { font-size: 19px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rc-kachel .stand { font-size: 13.5px; font-weight: 700; color: var(--text-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -185,7 +190,7 @@
 .rc-kachel.raus .nr, .rc-kachel.raus .name { color: var(--text-leise); }
 .rc-kachel.offen { border-color: var(--rl-gold-rand); }
 .rc-kachel.offen .stand { color: var(--gold); }
-.rc-unten { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: flex-end; gap: 12px; padding: 10px 0 calc(2px + env(safe-area-inset-bottom)); background: var(--grund); }
+.rc-unten { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: flex-end; gap: 12px; padding: 10px 0 calc(2px + var(--sicher-unten)); background: var(--grund); }
 .rc-zuletzt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 /* seitlich wischbar bis zu den letzten 20 Zieleinläufen; der angeschnittene Eintrag am Rand zeigt, dass es weitergeht */
 .rc-zuletzt > div { position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; min-height: 50px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
@@ -211,7 +216,7 @@
 
 /* ---------- Nummernfenster ---------- */
 .nf {
-  position: fixed; z-index: 30; top: calc(84px + env(safe-area-inset-top)); right: 16px; bottom: 16px; width: 430px; max-width: calc(100vw - 32px); padding: 18px 20px; border-radius: 26px;
+  position: fixed; z-index: 30; top: calc(84px + var(--sicher-oben)); right: 16px; bottom: 16px; width: 430px; max-width: calc(100vw - 32px); padding: 18px 20px; border-radius: 26px;
   background: var(--flaeche); border: 1px solid var(--linie-stark); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; gap: 12px;
 }
 .nf-kopf { display: flex; align-items: center; gap: 8px; }
@@ -292,6 +297,8 @@
   .el:has(.nf) .nf { box-shadow: none; }
   .rc-seite { display: block; }
   .rc-uhr .rl-zeile { padding-right: 34px; }
+  .rc-start-zurueck { right: 50px; }
+  .rc-uhr:has(.rc-start-zurueck) .rl-zeile { padding-right: 78px; }
   /* Zieleingabe links, Kacheln rechts (merkt sich das Gerät) */
   :root[data-eingabe='links'] .el:has(.nf) .rc { padding-right: 24px; padding-left: calc(430px + 32px); }
   :root[data-eingabe='links'] .el:has(.nf) .rl-weiter { margin-right: 24px; margin-left: calc(430px + 32px); }
@@ -301,7 +308,7 @@
 
 /* ---------- Hinweiskarte: offene Erfassung ---------- */
 .hk {
-  position: fixed; z-index: 25; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 520px; max-width: calc(100vw - 32px); padding: 28px; border-radius: 26px;
+  position: fixed; z-index: 25; right: 24px; bottom: calc(24px + var(--sicher-unten)); width: 520px; max-width: calc(100vw - 32px); padding: 28px; border-radius: 26px;
   background: var(--flaeche); border: 1px solid var(--linie-stark); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; gap: 16px;
 }
 .hk.links { right: auto; left: 24px; width: min(520px, calc(100vw - 430px - 64px)); }
@@ -312,6 +319,14 @@
 .hk-wer { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: var(--feld); font-size: 20px; }
 .hk-wer .nr { font-size: 15px; color: var(--text-leise); }
 .hk-wer span { margin-left: auto; font-size: 14px; color: var(--text-leise); }
+.hk-mehrfach { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--rl-gold-weich); color: var(--gold); font-size: 13px; font-weight: 800; font-style: normal; white-space: nowrap; }
+/* Knappe Fassung im Fenster der Zieleingabe – nur wo das Fenster die Karte verdecken würde (siehe „Schmaler“) */
+.hk-fenster { display: none; flex: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--rl-gold-weich); border: 1px solid var(--rl-gold-rand); }
+.hk-fenster-text { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; line-height: 1.3; }
+.hk-fenster-text svg { flex: none; color: var(--gold); }
+.hk-fenster-text span { color: var(--text-weich); }
+.hk-fenster-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hk-fenster-knoepfe .hk-zaehlen, .hk-fenster-knoepfe .rl-knopf { height: 48px; border-radius: 12px; font-size: 15.5px; }
 .hk-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .hk-knoepfe .rl-knopf { height: 60px; border-radius: 16px; font-weight: 700; }
 .hk-zaehlen { height: 60px; border-radius: 16px; border: 0; background: var(--text); color: var(--grund); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
@@ -355,7 +370,7 @@
 /* ---------- Nachmeldung ---------- */
 .nm-grund { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.72); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px 16px; overflow-y: auto; }
 .nm { position: relative; width: min(940px, 100%); padding: 32px 28px; border-radius: 28px; background: var(--flaeche); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; }
-.nm-zu { position: absolute; top: 16px; right: 16px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 17px; cursor: pointer; }
+.nm-zu { position: sticky; top: 8px; z-index: 2; grid-column: 1 / -1; justify-self: end; margin: -16px -12px -72px 0; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 17px; cursor: pointer; }
 .nm-links { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .nm-links h2 { margin: -6px 0 0; font-family: var(--schrift-titel); font-weight: 900; font-size: 30px; line-height: 1.1; text-transform: uppercase; }
 .nm-feld { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-weich); }
@@ -457,10 +472,13 @@
 
 :root[data-thema='sonne'] :is(.rb-stand, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
 :root[data-thema='sonne'] .rc-kachel.raus, :root[data-thema='sonne'] .rb-kachel.fehlt { opacity: 0.6; }
+/* Sonnenmodus: Kacheln reinweiß mit feiner Linie statt gefüllter Fläche (Rückmeldungen nach Prüfpunkt C) */
+:root[data-thema='sonne'] :is(.rc-kachel, .rb-kachel, .rp-kachel) { background: var(--flaeche); }
+:root[data-thema='sonne'] .rc-kachel.im-ziel { background: transparent; }
 
 /* ---------- Schmaler: iPad hoch ---------- */
 @media (max-width: 1000px) {
-  .el-kopf { grid-template-columns: 1fr auto; row-gap: 8px; padding: 8px 16px 10px; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .el-kopf { grid-template-columns: 1fr auto; row-gap: 8px; padding: 8px 16px 10px; padding-top: calc(8px + var(--sicher-oben)); }
   .el-reiter { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
   .el-reiter a, .el-reiter span { flex: 1; justify-content: center; padding: 0 8px; }
   .rb, .rc { padding-left: 16px; padding-right: 16px; }
@@ -475,15 +493,17 @@
   .rc-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rp { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
   .rp-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .nf { top: calc(124px + env(safe-area-inset-top)); }
-  .hk.links { left: 16px; width: min(520px, calc(100vw - 32px)); bottom: auto; top: calc(124px + env(safe-area-inset-top)); }
+  .nf { top: calc(124px + var(--sicher-oben)); }
+  /* Neben dem Fenster ist kein Platz für die Karte: Der Hinweis steht im Fenster. */
+  .hk.links { display: none; }
+  .hk-fenster { display: flex; }
   /* Korrekturmodus: Die Auswahl erscheint als Blatt von unten, der Verlauf bleibt darüber sichtbar. */
   .kr { padding-left: 16px; padding-right: 16px; }
   .kr-spalten { grid-template-columns: 1fr; }
   .kr-verlauf { max-height: none; }
   .kr-seite:not(.offen) { display: none; }
   .kr-suche { flex: 1 1 220px; width: auto; }
-  .kr-seite.offen { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 72dvh; overflow-y: auto; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--grund); border-top: 1px solid var(--linie-stark); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5); }
+  .kr-seite.offen { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 72dvh; overflow-y: auto; padding: 12px 16px calc(14px + var(--sicher-unten)); border-radius: 26px 26px 0 0; background: var(--grund); border-top: 1px solid var(--linie-stark); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5); }
   .kr-zu { display: block; }
   .kr:has(.kr-seite.offen) .kr-zeilen { padding-bottom: 60dvh; }
 }
@@ -525,7 +545,7 @@
   .rc-eingabe-unten { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; }
   .rc-eingabe-unten .rc-nummer, .rc-eingabe-unten .rc-kamera { height: 58px; font-size: 17px; border-radius: 16px; }
   .rc-zusatz { display: none; }
-  .rc-unten { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .rc-unten { padding-top: 8px; padding-bottom: calc(8px + var(--sicher-unten)); }
   .rc-zuletzt { gap: 5px; }
   .rc-zuletzt > div { min-height: 44px; }
   .rc-zuletzt button { height: 44px; font-size: 15px; padding: 0 10px 0 12px; gap: 8px; }
@@ -537,10 +557,10 @@
   .rc-kachel .nr { font-size: 38px; } .rc-kachel .name { font-size: 17px; } .rc-kachel .stand { font-size: 12.5px; }
   .rc-unten { flex-wrap: wrap; gap: 8px; }
   .rc-zuletzt { flex: 1 1 100%; }
-  .nf { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: calc(100dvh - 60px); border-radius: 26px 26px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+  .nf { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: calc(100dvh - 60px - var(--sicher-oben)); border-radius: 26px 26px 0 0; padding: 14px 14px calc(14px + var(--sicher-unten)); gap: 10px; }
   .nf-fuss { display: none; }
   .nf-tasten { grid-auto-rows: minmax(54px, 1fr); }
-  .hk, .hk.links { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-width: none; padding: 18px; gap: 12px; }
+  .hk, .hk.links { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--sicher-unten)); width: auto; max-width: none; padding: 18px; gap: 12px; }
   /* Am Smartphone knapp, damit die Kacheln darüber erreichbar bleiben */
   .hk h2 { font-size: 22px; } .hk p, .hk-klein:not(.hk-aus-text) { display: none; }
   .hk-wer { padding: 10px 12px; font-size: 18px; }
@@ -550,7 +570,7 @@
   .rp-zeit { font-size: 72px; }
   .rp-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nm-grund { padding: 0; align-items: stretch; }
-  .nm { grid-template-columns: 1fr; border-radius: 0; padding: 22px 16px; min-height: 100dvh; align-content: start; }
+  .nm { grid-template-columns: 1fr; border-radius: 0; padding: 22px 16px; min-height: 100%; align-content: start; }
   .nm-knoepfe > * { flex: 1 1 100%; }
   .cd-titel { font-size: 15px; }
   .kr { padding: 12px; gap: 10px; }
@@ -563,5 +583,17 @@
   .kr-zeile { grid-template-columns: 62px 30px minmax(0, 1fr) 54px; gap: 8px; padding: 0 12px; }
   .kr-quelle { display: none; }
   .kr-runde { font-size: 12px; letter-spacing: 0.04em; }
-  .kr-seite.offen { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .kr-seite.offen { padding: 10px 12px calc(12px + var(--sicher-unten)); }
+}
+/* ---------- Smartphone im Querformat: kein eigenes Layout; die Zieleingabe bittet, das Gerät hochkant zu halten ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Leisten laufen mit dem Inhalt mit, sonst bleibt zwischen ihnen kein Platz für Zeit und Kacheln */
+  .el-kopf, .rc-unten { position: static; }
+  .nf.quer { top: auto; bottom: calc(12px + var(--sicher-unten)); right: max(12px, var(--sicher-rechts)); width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px 14px; gap: 10px; }
+  .nf.quer .nf-reiter { visibility: hidden; }
+  .nf-hochkant { margin: 0; padding: 6px 4px 10px; font-size: 18px; font-weight: 800; line-height: 1.3; text-align: center; }
+  .hk, .hk.links { left: auto; right: max(12px, var(--sicher-rechts)); top: auto; bottom: calc(12px + var(--sicher-unten)); width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 14px; gap: 10px; }
+  .hk h2 { font-size: 20px; } .hk p, .hk-klein:not(.hk-aus-text) { display: none; }
+  .hk-wer { padding: 8px 12px; font-size: 17px; }
+  .hk-knoepfe .rl-knopf, .hk-zaehlen { height: 50px; }
 }

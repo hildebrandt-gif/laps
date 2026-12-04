@@ -31,6 +31,8 @@ export const assistentStrecke = {
     },
     paceUpHinweis: 'Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.'
   },
+  /* Textlink am Ende des Erklärungstexts, öffnet „So funktioniert’s“ */
+  regelnAnzeigen: 'Regeln anzeigen',
 
   feld: {
     strecke: { titel: 'Länge der Strecke', hinweis: 'Unter 1 km in Metern, z. B. 100 m für einen Sprint.' },

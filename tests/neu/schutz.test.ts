@@ -142,10 +142,21 @@ describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
   it('Klassisches Rennen mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
     const app = neu({ mode: 'race', laps: 5, distanceKm: 0.4, participants: ['Anna'] });
     app.start(T0);
-    expect(app.capture('Anna', 'scan', t('0:35')).ergebnis).toBe('offen'); // 400 m: unter 36 s
+    const frueh = app.capture('Anna', 'scan', t('0:35'));
+    expect(frueh.ergebnis).toBe('offen'); // 400 m: unter 36 s
+    app.decide(frueh.id!, 'verworfen');
     expect(app.capture('Anna', 'scan', t('1:30')).ergebnis).toBe('gezaehlt');
     expect(app.capture('Anna', 'scan', t('2:05')).ergebnis).toBe('offen'); // 35 s nach der letzten Durchfahrt
     expect(app.capture('Anna', 'scan', t('3:00')).ergebnis).toBe('gezaehlt');
+  });
+
+  it('… ist der erste Hinweis noch offen, kommt für dieselbe Person kein zweiter dazu', () => {
+    const app = neu({ mode: 'race', laps: 5, distanceKm: 0.4, participants: ['Anna'] });
+    app.start(T0);
+    expect(app.capture('Anna', 'scan', t('0:35')).ergebnis).toBe('offen');
+    expect(app.capture('Anna', 'scan', t('1:30')).ergebnis).toBe('gezaehlt'); // die frühe Durchfahrt ließe sich noch nachträglich zählen: Ihr Hinweis bleibt offen
+    expect(app.capture('Anna', 'scan', t('2:05'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-offen' });
+    expect(app.open()).toMatchObject([{ name: 'Anna', zeit: t('0:35'), weitere: 1 }]);
   });
 
   // Der Anlass für die gleichen Grenzwerte (design/AENDERUNGEN.md, „Rückmeldungen nach Teilpaket 2.5“):
@@ -356,6 +367,88 @@ describe('Offene Erfassungen: gemeinsame Bedienlogik von Scansperre und Sicherhe
     expect(app.decide(frueh.id!, 'bestaetigt')).toEqual({ ok: true });
     expect(app.splits().Anna).toEqual([20000, 100000]);
     expect(app.standings().by.Anna.laps.map((l: any) => l.sec)).toEqual([20, 80]);
+  });
+});
+
+describe('Pro Person höchstens ein offener Hinweis (Rückmeldungen nach Prüfpunkt C)', () => {
+  const paceUp = (o: Opt = {}) => { const app = neu({ mode: 'pizza', laps: 2, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem'], ...o }); app.start(T0); return app; };
+
+  it('dieselbe Person zweimal zu früh gescannt: ein Hinweis, er zählt mit („2× erfasst“) und gilt für die erste Erfassung', () => {
+    const app = paceUp();
+    const erste = app.capture('Anna', 'scan', t('1:00'));
+    expect(erste).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+    expect(app.capture('Anna', 'scan', t('1:30'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-offen' });
+    expect(app.open()).toEqual([{ name: 'Anna', zeit: t('1:00'), grund: 'scansperre', id: erste.id, weitere: 1 }]);
+    expect(app.capture('Anna', 'tippen', t('2:00'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-offen' }); // gleich mit welcher Eingabe
+    expect(app.open()).toMatchObject([{ name: 'Anna', zeit: t('1:00'), weitere: 2 }]);
+    app.decide(erste.id!, 'bestaetigt');
+    expect(app.open()).toEqual([]);
+    expect(app.roundData(1)!.finishes).toEqual({ Anna: 60000 }); // die Zeit der ersten Erfassung
+  });
+
+  it('die weiteren Erfassungen bleiben mit Zeitpunkt und Quelle im Erfassungsverlauf', () => {
+    const app = paceUp();
+    app.capture('Anna', 'scan', t('1:00'));
+    app.capture('Anna', 'nummer', t('1:30'));
+    expect(app.log().filter(e => e.name === 'Anna')).toEqual([
+      { name: 'Anna', zeit: t('1:00'), quelle: 'scan', zustand: 'offen', grund: 'scansperre' },
+      { name: 'Anna', zeit: t('1:30'), quelle: 'nummer', zustand: 'abgelehnt', grund: 'schon-offen' }
+    ]);
+  });
+
+  it('Hinweise für verschiedene Personen bleiben einzeln', () => {
+    const app = paceUp();
+    app.capture('Anna', 'scan', t('1:00'));
+    app.capture('Ben', 'scan', t('1:10'));
+    app.capture('Anna', 'scan', t('1:30'));
+    expect(app.open().map(o => [o.name, o.weitere ?? 0])).toEqual([['Anna', 1], ['Ben', 0]]);
+  });
+
+  it('innerhalb von 5 Sekunden greift weiter der Doppelscanschutz – auch nach einer weiteren zu frühen Erfassung; das zählt nicht mit', () => {
+    const app = paceUp();
+    app.capture('Anna', 'scan', t('1:00'));
+    expect(app.capture('Anna', 'scan', t('1:03'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'doppelt' });
+    expect(app.capture('Anna', 'scan', t('1:30'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-offen' });
+    expect(app.capture('Anna', 'scan', t('1:32'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'doppelt' }); // bleibt im Kamerabild stehen
+    expect(app.open()).toMatchObject([{ name: 'Anna', weitere: 1 }]);
+  });
+
+  it('nach „Verwerfen“ öffnet die nächste zu frühe Erfassung wieder einen Hinweis – ohne Zähler', () => {
+    const app = paceUp();
+    const erste = app.capture('Anna', 'scan', t('1:00'));
+    app.capture('Anna', 'scan', t('1:30'));
+    app.decide(erste.id!, 'verworfen');
+    expect(app.open()).toEqual([]);
+    const neue = app.capture('Anna', 'scan', t('2:00'));
+    expect(neue).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
+    expect(app.open()).toEqual([{ name: 'Anna', zeit: t('2:00'), grund: 'scansperre', id: neue.id }]);
+  });
+
+  it('ist die Person inzwischen spät genug dran, zählt die neue Erfassung normal und der alte Hinweis erledigt sich', () => {
+    const app = paceUp();
+    app.capture('Anna', 'scan', t('1:00'));
+    expect(app.capture('Anna', 'scan', t('9:00')).ergebnis).toBe('gezaehlt');
+    expect(app.open()).toEqual([]);
+    expect(app.roundData(1)!.finishes).toEqual({ Anna: 540000 });
+  });
+
+  it('Klassisches Rennen mit Runden: genauso, auch mit Antippen (Sicherheitsnachfrage)', () => {
+    const app = neu({ mode: 'race', laps: 5, distanceKm: 1, participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    const erste = app.capture('Anna', 'tippen', t('0:40'));
+    expect(erste).toMatchObject({ ergebnis: 'offen', grund: 'nachfrage' });
+    expect(app.capture('Anna', 'tippen', t('0:50'))).toMatchObject({ ergebnis: 'abgelehnt', grund: 'schon-offen' });
+    expect(app.open()).toMatchObject([{ name: 'Anna', weitere: 1 }]);
+    app.decide(erste.id!, 'bestaetigt');
+    expect(app.splits().Anna).toEqual([40000]);
+  });
+
+  it('der Zähler steht nach dem Neuberechnen aus dem Protokoll genauso da', () => {
+    const app = paceUp();
+    app.capture('Anna', 'scan', t('1:00'));
+    app.capture('Anna', 'scan', t('1:30'));
+    app.replay();
+    expect(app.open()).toMatchObject([{ name: 'Anna', zeit: t('1:00'), weitere: 1 }]);
   });
 });
 

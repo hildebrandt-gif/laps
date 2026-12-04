@@ -63,37 +63,39 @@
 :root[data-thema='sonne'] {
   color-scheme: light;
 
-  --grund: #FFFFFF;
-  --flaeche: #F1F0EC;
-  --feld: #E6E4DE;
-  --feld-aktiv: #D6D3CB;
-  --linie: #BDBAB2;
+  /* Seit Prüfpunkt C heller und ruhiger: warmer heller Grund, Kacheln reinweiß mit feiner Linie statt gefüllter Fläche.
+     Text auf Grund und Kachel mindestens 7:1 (Text 17:1, Beschriftungen 10:1, Statusfarben über 7:1). */
+  --grund: #F6F4EF;
+  --flaeche: #FFFFFF;
+  --feld: #EEEBE4;
+  --feld-aktiv: #E3DFD6;
+  --linie: #E3DFD6;
   --linie-stark: #8F8C84;
   --linie-2: #A9A69E;
   --linie-3: #8F8C84;
   --linie-4: #6B6861;
-  --flaeche-tief: #E0DED8;
+  --flaeche-tief: #EEEBE4;
 
-  --text: #000000;
+  --text: #111112;
   --text-weich: #2A2926;
   --text-leise: #3B3A37;
-  --text-hell: #000000;
+  --text-hell: #111112;
   --text-matt: #6B6861;
 
   --akzent: #C42D00;
   --auf-akzent: #FFFFFF;
   --akzent-weich: rgba(196, 45, 0, 0.10);
   --akzent-rand: rgba(196, 45, 0, 0.6);
-  --akzent-text: #A32500;
-  --blau: #1F5FBF;
+  --akzent-text: #9C2400;
+  --blau: #1A4F9E;
   --blau-weich: rgba(31, 95, 191, 0.08);
   --blau-rand: rgba(31, 95, 191, 0.6);
   --erfolg-weich: rgba(11, 107, 52, 0.10);
   --erfolg-rand: rgba(11, 107, 52, 0.5);
   --schleier: rgba(0, 0, 0, 0.45);
-  --erfolg: #0B6B34;
+  --erfolg: #0A5C2D;
   --gold: #A87400;
-  --gefahr: #B3122B;
+  --gefahr: #9E0F25;
   --auf-gefahr: #FFFFFF;
 
   --format-pace-up: #C42D00;

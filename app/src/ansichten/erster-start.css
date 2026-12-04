@@ -45,6 +45,8 @@
   background: radial-gradient(900px 520px at 85% 20%, var(--es-schein), transparent 60%), var(--grund);
   display: grid; grid-template-columns: minmax(0, 1fr) 520px; grid-template-rows: 1fr auto; column-gap: 40px; row-gap: 22px;
 }
+/* Sichere Ränder oben und unten (Statusleiste, Home-Balken): durchsichtiger Rand, der Hintergrund reicht bis an die Kante */
+.es { border: solid transparent; border-width: var(--sicher-oben) 0 var(--sicher-unten); }
 .es p { margin: 0; }
 .es { line-height: normal; }  /* wie im Entwurf: Zeilenhöhe nur dort gesetzt, wo sie angegeben ist */
 

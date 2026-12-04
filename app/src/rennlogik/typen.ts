@@ -140,6 +140,8 @@ export interface ErfassungsStand {
   urspruenglich?: number;
   /** Für wen ursprünglich erfasst wurde, falls der Zieleinlauf umgebucht wurde. */
   umgebuchtVon?: string;
+  /** Offene Erfassung: wie oft die Person danach noch einmal zu früh erfasst wurde (pro Person gibt es nur einen offenen Hinweis). */
+  weitere?: number;
 }
 
 export interface Zustand {
@@ -252,7 +254,7 @@ export type Grund =
   | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'reihenfolge'
   | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen'
   /* Schutz vor Fehlerfassungen */
-  | 'doppelt' | 'scansperre' | 'nachfrage' | 'offene-erfassungen' | 'schon-entschieden';
+  | 'doppelt' | 'scansperre' | 'nachfrage' | 'schon-offen' | 'offene-erfassungen' | 'schon-entschieden';
 
 export type Fehler = { ok: false; grund: Grund };
 export type Erfolg<T = unknown> = { ok: true } & T;

@@ -5,7 +5,7 @@
   Beta: „Wertungsgruppen“ blendet nur die Spalte „Kind“ ein; „Mehrere hinzufügen“ öffnet direkt die Namensliste.
 */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { useApp } from '../../app/kontext';
 import { geheZu, wegZu } from '../../app/weg';
 import { anzeigeName } from '../../daten';
@@ -15,21 +15,12 @@ import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
+import { useZiehen } from './ziehen';
 import './teilnehmer.css';
 
 /** Ab so vielen Personen erscheint das Suchfeld (bei kurzen Listen nicht). */
 export const SUCHE_AB = 15;
 const zweistellig = (nummer: string | number) => String(nummer).padStart(2, '0');
-
-interface Zug {
-  id: string;
-  /** Stelle beim Anfassen und Stelle, an der die Zeile beim Loslassen landet */
-  von: number;
-  nach: number;
-  /** Verschiebung der gezogenen Zeile in px */
-  dy: number;
-  hoehe: number;
-}
 
 export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const { speicher } = useApp();
@@ -44,7 +35,6 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const [suche, setSuche] = useState('');
   const [fenster, setFenster] = useState(false);
   const [name, setName] = useState('');
-  const [zug, setZug] = useState<Zug | null>(null);
   /** Reihenfolge direkt nach dem Loslassen, bis der Speicher sie bestätigt hat */
   const [vorlaeufig, setVorlaeufig] = useState<string[] | null>(null);
   const [ansage, setAnsage] = useState('');
@@ -52,7 +42,6 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const feld = useRef<HTMLInputElement>(null);
   const tabelle = useRef<HTMLDivElement>(null);
   const mehrKnopf = useRef<HTMLButtonElement>(null);
-  const zugStand = useRef<{ id: string; von: number; nach: number; anzahl: number; hoehe: number; startY: number; zeigerY: number } | null>(null);
   const fokusNach = useRef<string | null>(null);
   const feldZeigen = useRef(false);
   const hilfeId = useId();
@@ -125,61 +114,15 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
 
   /* ---------- Verschieben ---------- */
 
-  const zugLage = useCallback(() => {
-    const z = zugStand.current;
-    if (!z) return;
-    const dy = Math.max(-z.von * z.hoehe, Math.min((z.anzahl - 1 - z.von) * z.hoehe, z.zeigerY + window.scrollY - z.startY));
-    z.nach = z.von + Math.round(dy / z.hoehe);
-    setZug({ id: z.id, von: z.von, nach: z.nach, dy, hoehe: z.hoehe });
-  }, []);
-
-  const zugStart = (e: PointerEvent<HTMLButtonElement>, id: string, von: number) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const zeile = e.currentTarget.closest<HTMLElement>('.tn-zeile');
-    if (!zeile || zugStand.current || vorlaeufig) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    zugStand.current = { id, von, nach: von, anzahl: sichtbar.length, hoehe: zeile.getBoundingClientRect().height, startY: e.clientY + window.scrollY, zeigerY: e.clientY };
-    zugLage();
-  };
-  const zugBewegt = (e: PointerEvent) => {
-    if (!zugStand.current) return;
-    zugStand.current.zeigerY = e.clientY;
-    zugLage();
-  };
-  const zugEnde = async (ablegen: boolean) => {
-    const z = zugStand.current;
-    if (!z) return;
-    zugStand.current = null;
-    setZug(null);
-    if (!ablegen || z.nach === z.von) return;
-    const ids = liste.map(x => x.id);
-    ids.splice(z.nach, 0, ...ids.splice(z.von, 1));
-    setVorlaeufig(ids);
-    await speichere(() => speicher.teilnehmerVerschieben(z.id, z.nach));
-    setVorlaeufig(null);
-  };
-
-  // Lange Listen: Wer beim Ziehen an den oberen oder unteren Rand kommt, lässt die Seite mitlaufen.
-  const zieht = zug !== null;
-  useEffect(() => {
-    if (!zieht) return;
-    let bild = 0;
-    const schritt = () => {
-      const z = zugStand.current;
-      if (z) {
-        const oben = 90, unten = window.innerHeight - 130;
-        const weg = z.zeigerY < oben ? -Math.min(16, (oben - z.zeigerY) / 4 + 2) : z.zeigerY > unten ? Math.min(16, (z.zeigerY - unten) / 4 + 2) : 0;
-        if (weg) {
-          const vorher = window.scrollY;
-          window.scrollBy(0, weg);
-          if (window.scrollY !== vorher) zugLage();
-        }
-      }
-      bild = requestAnimationFrame(schritt);
-    };
-    bild = requestAnimationFrame(schritt);
-    return () => cancelAnimationFrame(bild);
-  }, [zieht, zugLage]);
+  const { zug, zieht, griff, versatz } = useZiehen({
+    zeile: '.tn-zeile', gesperrt: !!vorlaeufig,
+    onAblegen: (id, von, nach) => {
+      const ids = liste.map(x => x.id);
+      ids.splice(nach, 0, ...ids.splice(von, 1));
+      setVorlaeufig(ids);
+      void speichere(() => speicher.teilnehmerVerschieben(id, nach)).then(() => setVorlaeufig(null));
+    }
+  });
 
   const griffTaste = async (e: KeyboardEvent, id: string, stelle: number, wer: string) => {
     const richtung = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
@@ -190,15 +133,6 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     fokusNach.current = id;
     await speichere(() => speicher.teilnehmerVerschieben(id, ziel));
     setAnsage(tx.verschoben(wer, ziel + 1, liste.length));
-  };
-
-  /** Wie weit eine Zeile ausweicht, solange eine andere über sie gezogen wird */
-  const versatz = (stelle: number): CSSProperties | undefined => {
-    if (!zug) return undefined;
-    if (stelle === zug.von) return { transform: `translateY(${zug.dy}px)` };
-    if (stelle > zug.von && stelle <= zug.nach) return { transform: `translateY(${-zug.hoehe}px)` };
-    if (stelle < zug.von && stelle >= zug.nach) return { transform: `translateY(${zug.hoehe}px)` };
-    return undefined;
   };
 
   /* ---------- Weiter ---------- */
@@ -244,8 +178,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                   <div key={p.id} role="listitem" className={'tn-zeile' + (zug?.id === p.id ? ' gezogen' : '')} style={versatz(stelle)}>
                     <button
                       type="button" className="tn-griff" data-griff={p.id} aria-label={tx.griff(wer)} aria-describedby={hilfeId}
-                      onPointerDown={e => zugStart(e, p.id, stelle)} onPointerMove={zugBewegt}
-                      onPointerUp={() => void zugEnde(true)} onPointerCancel={() => void zugEnde(false)}
+                      {...griff(p.id, stelle, sichtbar.length)}
                       onKeyDown={e => void griffTaste(e, p.id, stelle, wer)}
                     ><span aria-hidden="true">⋮⋮</span></button>
                     <span className="tn-nr">{zweistellig(p.startnummer)}</span>

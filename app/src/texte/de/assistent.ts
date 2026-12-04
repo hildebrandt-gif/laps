@@ -1,6 +1,9 @@
 // Texte des Assistenten „Neues Event“: Rahmen (Schrittleiste, Zurück, Weiter).
 export const assistent = {
   neuesEvent: 'Neues Event',
+  // oben links, mit Pfeil: führt eine Ebene zurück zu „Meine Events“
+  zurueckOben: '‹ Neues Event',
+  zurueckObenLang: 'Zurück zu „Meine Events“',
   schritte: { titel: 'Schritte', namen: ['Format', 'Strecke & Regeln', 'Teilnehmer', 'Testlauf'] },
   zurueck: 'Zurück',
   weiter: (ziel: string) => `Weiter: ${ziel}`,

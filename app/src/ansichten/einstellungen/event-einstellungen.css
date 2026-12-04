@@ -27,6 +27,10 @@
 .ee-feld { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-leise); }
 .ee-feld > span:first-of-type { position: relative; display: block; }
 .ee-feld input { height: 50px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid var(--feld); background: var(--feld); color: var(--text); font: inherit; font-size: 17px; font-weight: 600; }
+/* Datum und Uhrzeit: Safari auf iPad und iPhone gibt diesen Feldern sonst eine eigene Mindestbreite, sie ragen dann rechts über die Kachel hinaus. */
+.ee-feld input[type='date'], .ee-feld input[type='time'] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; line-height: 48px; }
+.ee-feld input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.ee-feld input::-webkit-datetime-edit { padding: 0; }
 .ee-feld input.mit-einheit { padding-right: 78px; }
 .ee-feld input:disabled { opacity: 0.6; }
 .ee-feld input:focus-visible, .ee-zeile input:focus-visible { outline: 2px solid var(--akzent); outline-offset: -1px; }
@@ -72,6 +76,17 @@
 .ee-zeile { display: grid; grid-template-columns: var(--ee-spalten); gap: 10px; align-items: center; min-height: 54px; padding: 0 4px; border-top: 1px solid var(--linie); }
 .ee-zeile input { height: 44px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid var(--feld); background: var(--feld); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; }
 .ee-zeile input.ee-nr { padding: 0 10px; text-align: center; }
+/* Vor dem Start: Griff zum Verschieben wie im Assistenten (Tippfläche 44 px, über die ganze Zeilenhöhe) */
+.ee-tabelle.mit-griff { --ee-spalten: 32px 76px minmax(0, 1fr) 150px 40px; }
+.ee-tabelle.mit-griff.mit-kind { --ee-spalten: 32px 76px minmax(0, 1fr) 84px 150px 40px; }
+.ee-griff { width: 44px; height: 50px; margin: 0 -6px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-leise); font: inherit; font-size: 18px; letter-spacing: -3px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ee-griff > span { display: block; padding-right: 3px; }
+.ee-griff:focus-visible { outline-offset: -3px; color: var(--text); }
+.ee-griff:disabled { visibility: hidden; }
+.ee-tabelle.zieht { user-select: none; -webkit-user-select: none; }
+.ee-tabelle.zieht .ee-zeile { transition: transform 0.14s ease; }
+.ee-tabelle.zieht .ee-zeile.gezogen { transition: none; position: relative; z-index: 2; background: var(--feld-aktiv); border-radius: 12px; box-shadow: var(--schatten); }
+.ee-zeile.gezogen .ee-griff { cursor: grabbing; color: var(--text); }
 .ee-kind { height: 44px; border-radius: 12px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text-leise); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .ee-kind[aria-pressed='true'] { background: var(--text); color: var(--grund); border-color: var(--text); }
 .ee-status { font-size: 13.5px; font-weight: 600; color: var(--text-leise); }
@@ -169,6 +184,9 @@ button.ee-eingabe { cursor: pointer; }
   .ee-karten { grid-template-columns: minmax(0, 1fr); }
   .ee-tabelle { --ee-spalten: 62px minmax(0, 1fr) 40px; }
   .ee-tabelle.mit-kind { --ee-spalten: 62px minmax(0, 1fr) 64px 40px; }
+  .ee-tabelle.mit-griff { --ee-spalten: 30px 58px minmax(0, 1fr) 40px; }
+  .ee-tabelle.mit-griff.mit-kind { --ee-spalten: 30px 54px minmax(0, 1fr) 60px 40px; }
+  .ee-spalten, .ee-zeile { gap: 8px; }
   .ee-status, .ee-spalten span:nth-last-child(2) { display: none; }
   .ee-zeile input { padding: 0 10px; }
   .ee-eingaben { grid-template-columns: repeat(2, minmax(0, 1fr)); }

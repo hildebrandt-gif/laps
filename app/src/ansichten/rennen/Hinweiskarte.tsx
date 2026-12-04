@@ -3,6 +3,10 @@
   design/AENDERUNGEN.md Design-Check 2). Scansperre und Sicherheitsnachfrage sehen gleich aus und arbeiten gleich:
   Die Karte unten rechts hält nichts auf, blendet sich nicht von selbst aus und bietet „Verwerfen“ und
   „Trotzdem zählen“. Die Erfassung behält ihren Zeitpunkt und zählt erst nach der Bestätigung.
+
+  Pro Person gibt es höchstens einen offenen Hinweis: Wird sie erneut zu früh erfasst, zeigt er „2× erfasst“ und gilt
+  weiter für die erste Erfassung. Ist die Zieleingabe (Nummer oder Kamera) offen und kein Platz daneben – iPad hoch,
+  Smartphone –, steht der Hinweis knapp im Fenster selbst (Rückmeldungen nach Prüfpunkt C).
 */
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/kontext';
@@ -15,7 +19,11 @@ import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.hinweis;
 
-export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links rücken, damit die Nummerneingabe frei bleibt */ links: boolean }) {
+export function Hinweiskarte({ leit, links = false, imFenster = false }: {
+  leit: Leitstand;
+  /** nach links rücken, damit die Nummerneingabe frei bleibt */ links?: boolean;
+  /** knappe Fassung im Fenster der Zieleingabe */ imFenster?: boolean;
+}) {
   const { s } = leit;
   const { speicher } = useApp();
   const melde = useMeldung();
@@ -41,6 +49,24 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
     else melde(tx.nichtMoeglich(name, t.rennen.grund[a.grund] ?? t.rennen.grundSonst), true);
   }
 
+  const nr = p?.startnummer.padStart(2, '0');
+  const mehrfach = e.weitere ? tx.mehrfach(e.weitere + 1) : null;
+  if (imFenster) {
+    return (
+      <section className="hk-fenster" role="status" aria-label={tx.bereich}>
+        <span className="hk-fenster-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v5M12 18h.01" /></svg>
+          <b>{nr} · {name}</b>
+          <span>{tx.nochNicht}{mehrfach ? ' · ' + mehrfach : ''}{s.st.offen.length > 1 ? ' · ' + tx.weitereKurz(s.st.offen.length - 1) : ''}</span>
+        </span>
+        <div className="hk-fenster-knoepfe">
+          <button type="button" className="hk-zaehlen" onClick={() => void entscheide('bestaetigt')}>{tx.zaehlen}</button>
+          <button type="button" className="rl-knopf" onClick={() => void entscheide('verworfen')}>{tx.verwerfen}</button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={'hk' + (links ? ' links' : '')} role="status" aria-label={tx.bereich}>
       <span className="hk-marke">
@@ -50,7 +76,8 @@ export function Hinweiskarte({ leit, links }: { leit: Leitstand; /** nach links 
       <h2>{sorte.titel(name)}</h2>
       <p>{text.vor}<b>{text.zeit}</b>{text.nach}</p>
       <div className="hk-wer">
-        <b className="nr">{p?.startnummer.padStart(2, '0')}</b><b>{name}</b>
+        <b className="nr">{nr}</b><b>{name}</b>
+        {mehrfach && <em className="hk-mehrfach">{mehrfach}</em>}
         <span>{tx.festgehalten(uhrzeit(e.zeit))}</span>
       </div>
       <div className="hk-knoepfe">

@@ -81,17 +81,6 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
   const id = daten.event.id;
 
   const [getippt, setGetippt] = useState(false);
-  // Zieleingabe per Startnummer: die Nummer des Probe-Läufers eintippen und bestätigen
-  const [eingabe, setEingabe] = useState('');
-  const [nummerOk, setNummerOk] = useState(false);
-  const [falsch, setFalsch] = useState(false);
-  const pruefeNummer = () => {
-    if (!eingabe) return;
-    const passt = parseInt(eingabe, 10) === parseInt(tt.antippen.nummer, 10);
-    setNummerOk(ok => ok || passt);
-    setFalsch(!passt);
-    setEingabe('');
-  };
   const [scan, setScan] = useState<{ code: string; nummer: number; name?: string } | null>(null);
   const [unbekannt, setUnbekannt] = useState<string | null>(null);
   const [testGelesen, setTestGelesen] = useState(false);
@@ -136,23 +125,17 @@ export function AssistentTestlauf({ daten }: SchrittProps) {
     {
       id: 'antippen',
       name: tt.antippen.name,
-      text: falsch ? tt.antippen.falsch(tt.antippen.nummer) : getippt || nummerOk ? tt.antippen.stand(getippt, nummerOk) : tt.antippen.offen,
-      erledigt: getippt && nummerOk,
+      text: getippt ? tt.antippen.erledigt : tt.antippen.offen,
+      erledigt: getippt,
       aktion: (
-        <span className="test-scanner test-eingabe">
-          <button type="button" className={'test-laeufer' + (getippt ? ' im-ziel' : '')} aria-label={tt.antippen.knopf(tt.antippen.nummer, tt.antippen.laeufer)} onClick={() => setGetippt(true)}>
-            <span className="nr">{tt.antippen.nummer}</span>
-            <span className="wer">
-              <span className="name">{tt.antippen.laeufer}</span>
-              <span className="stand">{getippt ? tt.antippen.imZiel : tt.antippen.unterwegs}</span>
-            </span>
-          </button>
-          <form className={'test-nummer' + (nummerOk ? ' im-ziel' : '')} onSubmit={e => { e.preventDefault(); pruefeNummer(); }}>
-            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off" aria-label={tt.antippen.feld} placeholder={tt.antippen.platzhalter}
-              value={eingabe} onChange={e => { setEingabe(e.target.value.replace(/\D/g, '')); setFalsch(false); }} />
-            <button type="submit" className="test-aktion" disabled={!eingabe}>{tt.antippen.bestaetigen}</button>
-          </form>
-        </span>
+        // wie im Rennen: Tipp auf die Kachel, kurzer Bestätigungston, Haken (Rückmeldungen nach Prüfpunkt C)
+        <button type="button" className={'test-laeufer' + (getippt ? ' im-ziel' : '')} aria-label={tt.antippen.knopf(tt.antippen.nummer, tt.antippen.laeufer)} onClick={() => { spieleTon('ziel'); setGetippt(true); }}>
+          <span className="nr">{tt.antippen.nummer}</span>
+          <span className="wer">
+            <span className="name">{tt.antippen.laeufer}</span>
+            <span className="stand">{getippt ? tt.antippen.imZiel : tt.antippen.unterwegs}</span>
+          </span>
+        </button>
       )
     },
     ...(mitScanner ? [

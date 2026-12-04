@@ -154,7 +154,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
         const text = a.imZiel ? c.erfasstZiel(fmtZeit(a.gesamt)) : wertungsart(regeln) === 'strecke' ? c.erfasstZiel(fmtZeit(a.gesamt)) : c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek)) + (letzteRunde ? ' · ' + c.letzteRunde : '');
         melde(c.erfasst(name, text));
       }
-    } else if (!a.offen) {
+    } else if (!a.offen && a.grund !== 'schon-offen') { // noch einmal zu früh erfasst: Der offene Hinweis der Person zählt mit
       // Offene Erfassungen zeigt die Hinweiskarte; alles andere wird kurz gemeldet. Nichts geht verloren: Der Eintrag steht im Verlauf.
       melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
     }

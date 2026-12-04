@@ -13,7 +13,7 @@ import type { BlattFormat } from '../../app/druck';
 import { formatFarbeJetzt, urkundeBild, urkundenPdf } from '../../app/urkundeBild';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
-import { wegZu } from '../../app/weg';
+import { leseWeg, wegZu, woher } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
 import { t } from '../../texte/de';
@@ -39,6 +39,26 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
   }
   const probe = stand.daten.event.probe ? { format: stand.daten.lauf.regeln.format, nachNeustart: neuLaden } : undefined;
   return <EventRahmen id={id} name={stand.daten.event.name} reiter="einstellungen" probe={probe}>{children(stand.daten, neuLaden)}</EventRahmen>;
+}
+
+/**
+ * Oben links ein Weg eine Ebene zurück (design/AENDERUNGEN.md, „Zurück-Wege“): dorthin, woher man kam – Race Control,
+ * Leaderboard, „Event fertig“ oder „Meine Events“ –, sonst zu den Einstellungen des Events, zu denen die Druckseiten gehören.
+ */
+function Zurueck({ id }: { id: string }) {
+  const [ziel] = useState(() => {
+    const von = woher();
+    const w = von ? leseWeg(von) : null;
+    const l = t.rennen.leiste;
+    if (von && w?.seite === 'events') return { href: wegZu.events, name: t.appEinstellungen.zurueck };
+    if (von && w && 'id' in w && w.id === id) {
+      if (w.seite === 'event') return { href: von, name: l.raceControl };
+      if (w.seite === 'event-stand') return { href: von, name: l.leaderboard };
+      if (w.seite === 'fertig') return { href: von, name: tx.zurueckAllgemein };
+    }
+    return { href: wegZu.eventEinstellungen(id), name: l.einstellungen };
+  });
+  return <a className="dr-zurueck" href={ziel.href}>{tx.zurueck(ziel.name)}</a>;
 }
 
 /** Vor und zurück durch die Liste. */
@@ -73,7 +93,7 @@ function Startnummern({ daten }: { daten: EventDaten }) {
   return (
     <main className="dr">
       <section className="dr-links">
-        <div className="dr-kopf"><span>{s.vorschau(s.formate[format].name)}</span></div>
+        <div className="dr-kopf"><Zurueck id={daten.event.id} /><span>{s.vorschau(s.formate[format].name)}</span></div>
         {p ? (
           <>
             <Vorschau hoehe={ENTWURF.startnummer} titel={s.titel}><StartnummerBlatt kopf={kopf} p={p} blattMm={blatt.breite} qrCm={qr} /></Vorschau>
@@ -146,7 +166,7 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   return (
     <main className="dr">
       <section className="dr-links">
-        <div className="dr-kopf"><span>{u.vorschau}</span></div>
+        <div className="dr-kopf"><Zurueck id={daten.event.id} /><span>{u.vorschau}</span></div>
         {!beendet ? <p className="dr-leer">{u.nochNicht}</p> : !p ? <p className="dr-leer">{u.keine}</p> : (
           <>
             <Vorschau hoehe={ENTWURF.urkunde} titel={u.titel}><UrkundeBlatt kopf={kopf} u={p} /></Vorschau>

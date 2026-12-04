@@ -54,6 +54,22 @@ export const wegZu = {
   bausteine: '#/bausteine'
 };
 
+/*
+  Woher man kam: Unterseiten wie „Startnummern drucken“ erreicht man von mehreren Stellen (Einstellungen, Rennende,
+  „Event fertig“). Ihr Zurück-Weg oben links führt dorthin zurück, nicht über „Meine Events“. Gemerkt wird nur der
+  Weg innerhalb dieser Sitzung; nach einem Neuladen gilt der feste Weg der Ansicht.
+*/
+const verlauf: string[] = typeof window === 'undefined' ? [] : [window.location.hash];
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    const jetzt = window.location.hash;
+    if (verlauf[verlauf.length - 2] === jetzt) verlauf.pop(); // einen Schritt zurück
+    else if (verlauf[verlauf.length - 1] !== jetzt) verlauf.push(jetzt);
+  });
+}
+/** Die Ansicht, aus der man hierher kam (Adresse hinter dem #), oder null. */
+export const woher = (): string | null => (verlauf.length > 1 ? verlauf[verlauf.length - 2]! : null);
+
 export function geheZu(ziel: string): void {
   window.location.hash = ziel;
   window.scrollTo(0, 0);

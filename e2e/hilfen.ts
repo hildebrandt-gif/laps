@@ -244,3 +244,88 @@ export async function zeigeCode(page: Page, inhalt: string | null, lage: CodeLag
 }
 /** Zahl der gerade geöffneten Kameras (0 = die App hat die Kamera wieder freigegeben). */
 export const kamerasOffen = (page: Page) => page.evaluate(() => (window as unknown as KameraFenster).__kamera.offen());
+
+/* ---------- Sichere Ränder des Geräts ---------- */
+
+export interface Raender { oben?: number; unten?: number; links?: number; rechts?: number }
+/**
+ * Sichere Ränder wie bei der vom Home-Bildschirm gestarteten App auf dem iPhone (Statusleiste und Notch oben,
+ * Home-Balken unten; im Querformat der Notch an der Seite). Der Test-Browser kennt keine solchen Ränder; die App
+ * rechnet überall mit vier Werten (`--sicher-…`), die hier von Hand gesetzt werden. Vor dem Öffnen der App aufrufen.
+ */
+export async function setzeRaender(page: Page, raender: Raender) {
+  await page.addInitScript(r => {
+    // Das Skript läuft, bevor die Seite gelesen ist: Die Werte kommen an das fertige <html>, sobald es da ist.
+    const setze = () => { for (const [seite, wert] of Object.entries(r)) document.documentElement?.style.setProperty('--sicher-' + seite, wert + 'px'); };
+    setze();
+    new MutationObserver(setze).observe(document, { childList: true });
+    document.addEventListener('DOMContentLoaded', setze);
+  }, raender);
+}
+
+/**
+ * Nichts Bedienbares und kein Text liegt in den unsicheren Rändern: oben und seitlich nie; unten nichts, was fest am
+ * Bildschirmrand steht oder nach dem Scrollen ans Ende dort liegen bleibt. Was von einer festen Leiste verdeckt
+ * wird (weggescrollter Inhalt), zählt nicht.
+ */
+export async function innerhalbDerRaender(page: Page, wo: string) {
+  const messe = () => page.evaluate(async () => {
+    const st = getComputedStyle(document.documentElement);
+    const px = (seite: string) => parseFloat(st.getPropertyValue('--sicher-' + seite)) || 0;
+    const R = { oben: px('oben'), unten: px('unten'), links: px('links'), rechts: px('rechts') };
+    if (!(R.oben || R.unten || R.links || R.rechts)) return ['keine Ränder gesetzt – setzeRaender() vor dem Öffnen der App aufrufen'];
+    const bedienbar = 'button, a, input:not([type=hidden]), select, textarea, [role=tab], [role=switch], [role=radio]';
+    const hatText = (el: Element) => [...el.childNodes].some(n => n.nodeType === 3 && (n.textContent ?? '').trim().length > 0);
+    const fest = (el: Element | null): boolean => { for (; el && el !== document.body; el = el.parentElement) { const p = getComputedStyle(el).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+    // Inhalt in einem eigenen Scrollbereich (z. B. ein langes Blatt): Was sich noch weiterscrollen lässt, liegt nicht fest im Rand.
+    const scrollt = (el: Element | null, richtung: 'hoch' | 'runter'): boolean => {
+      for (el = el?.parentElement ?? null; el && el !== document.documentElement; el = el.parentElement) {
+        const s = getComputedStyle(el).overflowY;
+        if ((s === 'auto' || s === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          if (richtung === 'runter' ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+        }
+      }
+      return false;
+    };
+    const quer = (el: Element | null): boolean => {
+      for (el = el?.parentElement ?? null; el && el !== document.documentElement; el = el.parentElement) {
+        const sx = getComputedStyle(el).overflowX;
+        if ((sx === 'auto' || sx === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
+      }
+      return false;
+    };
+    const name = (el: Element) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 32) + ' <' + el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') + '>';
+    const pruefe = (unten: 'fest' | 'alle') => {
+      const liste: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+        if (el.closest('.nur-vorlesen, .dr-druck, svg, video')) continue;
+        const knopf = el.matches(bedienbar);
+        if (!knopf && !hatText(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue;
+        const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+        const oben = document.elementFromPoint(cx, cy);
+        if (!oben || !(el.contains(oben) || oben.contains(el))) continue; // verdeckt
+        // oben zählt, was beim Öffnen der Ansicht dort steht oder fest am Bildschirm hängt – nicht, was gerade hindurchscrollt
+        if (R.oben && r.top < R.oben - 0.5 && (scrollY === 0 || fest(el)) && !scrollt(el, 'hoch')) liste.push('oben: ' + name(el));
+        // in einer Leiste, die sich seitlich wischen lässt (Reiter, Knopfreihe), darf etwas bis an den Rand reichen
+        if (R.links && r.left < R.links - 0.5 && !quer(el)) liste.push('links: ' + name(el));
+        if (R.rechts && r.right > innerWidth - R.rechts + 0.5 && !quer(el)) liste.push('rechts: ' + name(el));
+        if (R.unten && r.bottom > innerHeight - R.unten + 0.5 && knopf && (unten === 'alle' || fest(el)) && !scrollt(el, 'runter')) liste.push('unten: ' + name(el));
+      }
+      return liste;
+    };
+    const erste = pruefe('fest');
+    // ans Ende scrollen: Dann darf auch vom normalen Inhalt nichts Bedienbares im unteren Rand liegen bleiben
+    const start = scrollY;
+    scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise(r => requestAnimationFrame(() => r(null)));
+    const amEnde = document.querySelector('.dialog-grund, .rl-schleier, .nm-grund, .ld-grund, .fr-grund, .tn-fenster-grund, .sr-fenster-grund, .cd') ? [] : pruefe('alle').filter(x => x.startsWith('unten'));
+    scrollTo(0, start);
+    return [...new Set([...erste, ...amEnde])];
+  });
+  // Eine Ansicht, die gerade noch aufbaut, wird noch einmal gemessen; es zählt, was stehen bleibt.
+  let fehler = await messe();
+  for (let i = 0; i < 3 && fehler.length; i++) { await page.waitForTimeout(200); fehler = await messe(); }
+  expect.soft(fehler, wo + ': außerhalb der sicheren Ränder').toEqual([]); // „soft“: Der Rundgang nennt alle Stellen auf einmal
+}

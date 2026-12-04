@@ -41,7 +41,10 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: ()
     if (!vorab.ok && !vorab.offen && SCHON_ERFASST.includes(vorab.grund)) { setMeldung({ art: 'hinweis', wer, text: grundText(vorab.grund) }); return; }
     void erfasse(p.id, 'scan').then(a => {
       if (a.ok) setMeldung({ art: 'erfasst', wer: '✓ ' + wer, text: tx.erfasst(fmtZeit(s.rennen.regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)), person: { id: p.id, name: p.name } });
-      else setMeldung({ art: a.offen ? 'offen' : 'hinweis', wer, text: a.offen ? tx.offen : grundText(a.grund) });
+      else {
+        const offen = a.offen || a.grund === 'schon-offen'; // noch einmal zu früh gescannt: gehört zum offenen Hinweis der Person
+        setMeldung({ art: offen ? 'offen' : 'hinweis', wer, text: offen ? tx.offen : grundText(a.grund) });
+      }
     });
   });
 

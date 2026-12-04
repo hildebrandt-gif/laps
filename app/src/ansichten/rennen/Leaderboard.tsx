@@ -63,15 +63,18 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
       <main className="lb ende">
         {/* Kopf: links der Umschalter, rechts die Aktionen – einzeilig, nicht am Seitenende („Rückmeldungen nach Teilpaket 2.5“) */}
         <div className="lb-kopf-ende">
-          {hatAlleRunden(s) ? (
-            <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
-              <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
-              <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
-            </div>
-          ) : <span />}
+          <div className="lb-kopf-links">
+            {/* oben links eine Ebene zurück: zur Siegerehrung, aus der man hierher kam („Zurück-Wege“) */}
+            <button type="button" className="lb-zurueck" onClick={() => setEhrung(true)}>‹ {tx.ende.siegerehrung}</button>
+            {hatAlleRunden(s) && (
+              <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
+                <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
+                <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
+              </div>
+            )}
+          </div>
           <div className="lb-aktionen">
             <a className="lb-haupt" href={wegZu.eventUrkunden(s.id)}>{tx.ende.urkundenAlle}</a>
-            <button type="button" className="rl-knopf" onClick={() => setEhrung(true)}>{tx.ende.siegerehrung}</button>
             <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
           </div>
         </div>

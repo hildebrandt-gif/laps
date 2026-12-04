@@ -4,7 +4,7 @@
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
 import { test, expect } from '@playwright/test';
-import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
+import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
   test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
@@ -214,8 +214,14 @@ test.describe('Event anlegen im Assistenten', () => {
   test('Optionen: nur was zum Format passt; Änderungen gelten für dieses Event und bleiben gespeichert', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Sprinttag', { bis: 2 });
-    // dieselbe Anleitung wie auf der Formatkachel, hier nur zum Nachlesen
-    await page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' }).click();
+    // dieselbe Anleitung wie auf der Formatkachel, hier nur zum Nachlesen: kein Knopf neben dem Titel, sondern ein
+    // unterstrichener Textlink am Ende des Erklärungstexts
+    await expect(page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' })).toHaveCount(0);
+    const link = page.getByRole('button', { name: 'Regeln anzeigen' });
+    await expect(page.locator('.sr-wahl-text')).toContainText('Wer zuerst ankommt, gewinnt. Regeln anzeigen');
+    expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('underline');
+    await pruefeAnsicht(page); // Tippfläche mindestens 44 px hoch
+    await link.click();
     await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Eine Distanz von Start bis Ziel');
     await expect(page.getByRole('button', { name: 'Dieses Format wählen' })).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -415,18 +421,14 @@ test.describe('Testlauf', () => {
     await expect(page.getByText('Bis zum Start lässt sich alles noch ändern. Danach bleiben Nachmeldungen, Korrekturen und unkritische Einstellungen möglich.')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem')).toHaveCount(3);
     await page.getByRole('button', { name: 'Probe-Läufer mit Startnummer 16 antippen' }).click();
-    await expect(page.getByText('Antippen ✓ · Startnummer noch offen')).toBeVisible();
-    // Zieleingabe per Startnummer: Eine fremde Nummer zählt nicht, die 16 des Probe-Läufers schon.
-    const feld = page.getByLabel('Startnummer des Probe-Läufers');
-    await expect(page.getByRole('button', { name: 'Im Ziel', exact: true })).toBeDisabled();
-    await feld.fill('7');
-    await feld.press('Enter');
-    await expect(page.getByText('Unbekannte Startnummer. Der Probe-Läufer hat die 16.')).toBeVisible();
-    await feld.fill('16');
-    await page.getByRole('button', { name: 'Im Ziel', exact: true }).click();
-    await expect(page.getByText('Antippen ✓ · Startnummer ✓')).toBeVisible();
+    // nur Antippen (Rückmeldungen nach Prüfpunkt C): kurzer Bestätigungston und Haken, keine Nummerneingabe
+    await expect(page.getByText('Probe-Läufer erfasst – genau so geht es im Rennen.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Probe-Läufer mit Startnummer 16 antippen' })).toContainText('✓ im Ziel');
+    expect(await toene(page)).toEqual(['ziel']);
+    await toeneLeeren(page);
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Zieleingabe testen' })).toContainText('(erledigt)');
-    await expect(feld).toHaveValue('');
+    await expect(page.getByLabel('Startnummer des Probe-Läufers')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Im Ziel', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Anleitung' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Automatische Sperre');
     await page.getByRole('button', { name: 'Verstanden' }).click();
@@ -588,7 +590,7 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await page.getByRole('link', { name: 'App-Einstellungen' }).click();
     await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 244, 239)'); // #F6F4EF
     await pruefeAnsicht(page);
     await neuLaden(page);
     await expect(page.getByRole('switch', { name: 'Sonnenmodus' })).toBeChecked();

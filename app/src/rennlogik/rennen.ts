@@ -115,6 +115,12 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
         r = zaehle(z, voll, e.teilnehmer, e.zeit);
         if (!r.ok) { stand.zustand = 'abgelehnt'; stand.grund = r.grund; }
       }
+      if (stand.grund === 'schon-offen') {
+        // gehört zum offenen Hinweis dieser Person: Der zählt mit („2× erfasst“) und gilt weiter für die erste Erfassung
+        const erste = z.erfassungen.find(x => x.teilnehmer === e.teilnehmer && x.zustand === 'offen');
+        if (erste) erste.weitere = (erste.weitere ?? 0) + 1;
+        z.letzte[e.teilnehmer] = e.zeit;
+      }
       z.erfassungen.push(stand);
       if (stand.zustand === 'gueltig' || stand.zustand === 'offen') z.letzte[e.teilnehmer] = e.zeit;
       if (stand.zustand === 'gueltig') raeumeAuf(z, voll, e.teilnehmer);
@@ -292,6 +298,8 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
       const p = pruefe(k.regeln, eintrag.quelle, bezug === null ? null : eintrag.zeit - bezug, letzte === undefined ? null : eintrag.zeit - letzte);
       eintrag.zustand = p.zustand;
       eintrag.grund = p.grund;
+      // Pro Person höchstens ein offener Hinweis: Eine weitere zu frühe Erfassung steht im Protokoll, öffnet aber keinen zweiten.
+      if (p.zustand === 'offen' && offene(z).some(e => e.teilnehmer === id)) { eintrag.zustand = 'abgelehnt'; eintrag.grund = 'schon-offen'; }
     }
   }
 
@@ -365,6 +373,24 @@ export const kidsWertung = (W: Wertung): Zeile[] => teilwertung(W, p => p.kind);
 export function kannRausZurueck(rennen: Rennen, id: string): boolean {
   const z = zustand(rennen);
   return !z.dns[id] && FORMATE[rennen.regeln.format].kannRausZurueck(z, sicht(z, kontext(rennen)), id);
+}
+
+/** So lange nach dem Start bietet die Oberfläche „Start zurücknehmen“ an (design/AENDERUNGEN.md, Rückmeldungen nach Prüfpunkt C). */
+export const START_ZURUECK_MS = 30_000;
+
+/**
+ * „Start zurücknehmen“ anbieten? Nur in den ersten 30 Sekunden nach dem Start (bei Runden-Formaten: der laufenden
+ * Runde) und solange niemand erfasst ist – auch kein offener Hinweis. Danach hilft nur „Event zurücksetzen“.
+ */
+export function kannStartZurueck(rennen: Rennen, jetzt: number): boolean {
+  const z = zustand(rennen);
+  if (z.beendet) return false;
+  const klassisch = rennen.regeln.format === 'klassisch';
+  const runde = z.runden[z.runden.length - 1];
+  const beginn = klassisch ? z.start : runde?.start ?? null;
+  if (beginn === null || jetzt - beginn >= START_ZURUECK_MS) return false;
+  const gezaehlt = klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
+  return gezaehlt === 0 && offene(z).length === 0;
 }
 
 /** Alle Erfassungen mit ihrem aktuellen Zustand, in der Reihenfolge der Eingabe (Erfassungsverlauf). */
