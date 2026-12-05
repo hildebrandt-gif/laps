@@ -667,6 +667,33 @@
    "w": 1180,
    "x": 12600,
    "y": 4708
+  },
+  "RaceControlNeu.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "Beta ★ iPad · Race Control NEU (14 · 38 · 100 Läufer)",
+   "w": 1180,
+   "x": 10080,
+   "y": 940
+  },
+  "RaceControlNeuSonne.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "Beta ★ iPad · Race Control NEU, Sonnenmodus",
+   "w": 1180,
+   "x": 11340,
+   "y": 940
+  },
+  "iPhoneRaceControlNeu.dc.html": {
+   "h": 844,
+   "is_interactive": false,
+   "radius": 44,
+   "title": "Beta ★ iPhone · Race Control NEU",
+   "w": 390,
+   "x": 12600,
+   "y": 940
   }
  },
  "createdOnFiles": {
@@ -851,6 +878,9 @@
   "AssistentTest.dc.html",
   "AssistentPrognose.dc.html",
   "RaceControl.dc.html",
+  "RaceControlNeu.dc.html",
+  "iPhoneRaceControlNeu.dc.html",
+  "RaceControlNeuSonne.dc.html",
   "Druck.dc.html",
   "DruckStartnummern.dc.html",
   "Spendenlauf.dc.html",

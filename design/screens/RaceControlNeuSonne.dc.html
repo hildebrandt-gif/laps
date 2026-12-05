@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Race Control neu – Sonnenmodus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #F6F4EF; color: #111112; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #DDD8CD">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #111112; text-decoration: none">
+      <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #5E5C63">‹ LAUFTREFF-ABEND</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #FFFFFF">
+      <a href="Leaderboard.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #5E5C63; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Leaderboard</a>
+      <span style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: #E9E5DC; box-shadow: inset 0 0 0 1px #DDD8CD; color: #111112; font-size: 15px; font-weight: 600; display: flex; align-items: center">Race Control</span>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #5E5C63; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <div style="justify-self: end; display: flex; align-items: center; gap: 8px">
+      
+      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 3 von 5</span>
+    </div>
+  </header>
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 14px 24px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: {{cols}}; gap: 14px">
+
+    <div style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+      <section style="flex: none; position: relative; box-sizing: border-box; height: 96px; padding: 0 22px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; gap: 20px">
+        <span style="font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-family: 'Barlow Condensed', Inter, sans-serif">04:12</span>
+        <span style="display: flex; flex-direction: column; gap: 5px"><span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: #5E5C63">PACE UP · RUNDE 3 VON 5 · 1 KM</span><span style="font-size: 16px; color: #5E5C63"><b style="color: #111112; font-size: 21px">{{doneN}}</b> von {{allN}} im Ziel</span></span>
+        <span style="flex: 1; align-self: stretch; display: flex; align-items: center"><span aria-hidden="true" style="width: 100%; height: 8px; border-radius: 999px; background: #E9E5DC; overflow: hidden; display: block"><span style="display: block; width: {{pct}}; height: 100%; background: #1E7A4B"></span></span></span>
+        <button aria-label="Zieleingabe auf die andere Seite stellen" style="width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: #7A7880; font: inherit; font-size: 20px; cursor: pointer">⇄</button>
+      </section>
+
+      <div style="flex: none; display: flex; align-items: center; gap: 8px">
+        <label style="flex: 1; min-width: 120px; display: flex; align-items: center; gap: 9px; height: 40px; box-sizing: border-box; padding: 0 13px; border-radius: 12px; background: #FFFFFF; color: #5E5C63">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input aria-label="Name oder Nummer suchen" placeholder="Suchen" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #111112; font: inherit; font-size: 14.5px; outline: none">
+        </label>
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="flex: none; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{f.t}}<b style="font-weight: 800; color: {{f.nc}}">{{f.n}}</b></span></sc-for>
+        <sc-if value="{{few}}" hint-placeholder-val="{{true}}">
+          <span style="flex: none; display: flex; gap: 8px">
+            <button style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #CFCABF; background: #E9E5DC; color: #111112; font: inherit; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer"><span style="padding: 1px 5px; border-radius: 5px; border: 1.5px solid currentColor; font-size: 10.5px; font-weight: 900">123</span>Startnummer</button>
+            <button style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #CFCABF; background: #E9E5DC; color: #111112; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer">Kamera</button>
+          </span>
+        </sc-if>
+      </div>
+
+      <div aria-label="Teilnehmer im Rennen" style="position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat({{gc}}, minmax(0, 1fr)); grid-template-rows: {{rowsCss}}; grid-auto-rows: 54px; align-content: start; gap: {{gap}}">
+        <sc-for list="{{tiles}}" as="p" hint-placeholder-count="14">
+          <button style="min-height: 0; min-width: 0; box-sizing: border-box; border-radius: {{p.rad}}; padding: {{p.pad}}; text-align: left; font: inherit; color: #111112; cursor: pointer; background: {{p.bg}}; border: 1px solid {{p.border}}; box-shadow: {{p.ring}}; display: flex; flex-direction: {{p.dir}}; align-items: {{p.ai}}; justify-content: {{p.jc}}; gap: {{p.g}}; overflow: hidden">
+            <span style="flex: none; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: {{p.ns}}; font-weight: 600; line-height: 0.9; color: {{p.nc}}">{{p.bib}}</span>
+            <span style="min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: {{p.fs}}; font-weight: 800; line-height: 1.1; color: {{p.tc}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+              <span style="font-size: {{p.ss}}; font-weight: 700; color: {{p.sc}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.sub}}</span>
+            </span>
+          </button>
+        </sc-for>
+        <sc-if value="{{scroll}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(rgba(11,11,12,0), #F6F4EF 70%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 13px; font-weight: 700; color: #5E5C63; pointer-events: none">↓ weitere Teilnehmer · wischen</span></sc-if>
+      </div>
+
+
+    </div>
+
+    <sc-if value="{{many}}" hint-placeholder-val="{{false}}">
+      <aside aria-label="Zieleingabe" style="min-height: 0; box-sizing: border-box; padding: 18px 20px; border-radius: 26px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+        <div style="flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #F6F4EF">
+          <span style="height: 44px; border-radius: 10px; background: #E9E5DC; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 800">Startnummer</span>
+          <span style="height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 600; color: #5E5C63">Kamera</span>
+        </div>
+        <div style="flex: none; height: 122px; border-radius: 18px; background: #F6F4EF; border: 1px solid #1E7A4B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 76px; font-weight: 800; line-height: 1">27</span>
+          <span style="font-size: 14.5px; font-weight: 700; color: #1E7A4B">Jonas · unterwegs</span>
+        </div>
+        <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 7px">
+          <sc-for list="{{keys}}" as="k" hint-placeholder-count="12"><button style="min-height: 0; border-radius: 14px; border: 0; background: {{k.bg}}; color: {{k.c}}; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: {{k.s}}; font-weight: 700; cursor: pointer">{{k.t}}</button></sc-for>
+        </div>
+        <button style="flex: none; height: 84px; border-radius: 20px; border: 0; background: #1E7A4B; color: #FFFFFF; font: inherit; font-size: 23px; font-weight: 900; cursor: pointer">Im Ziel ✓</button>
+        <span style="flex: none; text-align: center; font-size: 12.5px; color: #5E5C63">Die Zeit zählt beim Bestätigen.</span>
+      </aside>
+    </sc-if>
+    </div>
+    <div style="flex: none; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #E9E5DC">
+      <span style="flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #7A7880">ZULETZT</span>
+      <div style="flex: 1; min-width: 0; display: flex; gap: 8px; overflow: hidden">
+        <sc-for list="{{recent}}" as="c" hint-placeholder-count="3">
+          <button style="flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 10px 0 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid {{c.border}}; color: #111112; font: inherit; font-size: 15.5px; cursor: pointer"><b>{{c.name}}</b><span style="color: #5E5C63; font-weight: 600">{{c.t}}</span><span style="padding-left: 9px; border-left: 1px solid #DDD8CD; color: #FF5A2C; font-size: 18px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
+        </sc-for>
+      </div>
+      <button aria-label="Teilnehmer nachmelden" style="flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid #DDD8CD; background: transparent; color: #3A383E; font: inherit; font-size: 22px; cursor: pointer">+</button>
+      <button style="flex: none; height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #DDD8CD; background: transparent; color: #3A383E; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Korrekturmodus</button>
+      <button style="flex: none; height: 46px; padding: 0 8px; border: 0; background: transparent; color: #5E5C63; font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Rennen beenden</button>
+    </div>
+  </main>
+  <span style="position: absolute; top: 20px; left: 806px; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 4px 0 10px; border-radius: 999px; border: 1px dashed #CFCABF; white-space: nowrap">
+    <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #5E5C63">ENTWURF</span>
+    <sc-for list="{{demos}}" as="d" hint-placeholder-count="3"><button aria-pressed="{{d.on}}" aria-label="{{d.l}}" onClick="{{d.pick}}" style="height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: #111112; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">{{d.t}}</button></sc-for>
+  </span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = (this.state && this.state.st) || 'few', many = st !== 'few', huge = st === 'huge';
+    const N = ['Clara', 'Kai', 'Lars', 'Emilia', 'Andi', 'Lena', 'Stefan', 'Leopold', 'Greta', 'Hannah', 'Katja', 'Sebastian', 'Michi', 'Bernd', 'Paula', 'Timo', 'Nora', 'Felix', 'Ida', 'Jan', 'Mia', 'Ole', 'Pia', 'Ben', 'Lea', 'Tom', 'Jonas', 'Eva', 'Max', 'Zoe', 'Nils', 'Ava', 'Leo', 'Uma', 'Finn', 'Kim', 'Rob', 'Sara'];
+    const n = huge ? 100 : many ? 38 : 14;
+    // Raster füllt die Fläche: Spalten und Zeilen richten sich nach der Zahl der Teilnehmer im Rennen
+    const gc = 5, gr = Math.ceil(n / gc), big = !many;
+    const doneSet = huge ? Array.from({ length: 37 }, (_, k) => (k * 7 + 2) % 100).sort((x, y) => x - y) : many ? [0, 2, 3, 6, 9, 13, 20] : [1, 3, 4, 6, 7, 9, 11, 12];
+    const slower = many ? [9] : [6];
+    const last = huge ? 9 : many ? 20 : 12;
+    const t0 = many ? ['03:41', '03:48', '03:52', '03:55', '04:01', '04:03', '04:08'] : ['03:38', '03:44', '03:49', '03:53', '03:57', '04:02', '04:06', '04:09'];
+    const tiles = Array.from({ length: n }, (_, i) => {
+      const bib = String(i + 1 + (i >= 6 && !many ? 1 : 0) + (i >= 11 && !many ? 1 : 0)).padStart(2, '0');
+      const di = doneSet.indexOf(i), done = di >= 0, slow = slower.includes(i);
+      return {
+        bib, name: N[i % N.length], sub: done ? '✓ ' + (t0[di] || '04:1' + (di % 10)) + (big ? (slow ? ' · nicht schneller' : ' · schneller') : '') : (big ? 'unterwegs' : ''),
+        bg: done ? 'transparent' : '#FFFFFF', border: done ? '#E3DFD6' : '#BDB7AA', ring: i === last ? 'inset 0 0 0 2px #1E7A4B' : 'none',
+        nc: done ? '#B4AFA4' : '#111112', tc: done ? '#5E5C63' : '#111112', sc: done ? (slow ? '#C2410C' : '#1E7A4B') : '#5E5C63',
+        dir: big ? 'column' : 'row', ai: big ? 'flex-start' : 'center', jc: big ? 'space-between' : 'flex-start', g: big ? '6px' : '9px',
+        pad: big ? '16px 18px' : '0 10px', rad: big ? '20px' : '13px', ns: big ? '68px' : '32px', fs: big ? '22px' : '14.5px', ss: big ? '14.5px' : '12px'
+      };
+    });
+    const doneN = doneSet.length;
+    const key = (t, sp) => ({ t, bg: sp ? 'transparent' : '#E9E5DC', c: sp ? '#5E5C63' : '#111112', s: sp ? '22px' : '36px' });
+    return {
+      many, few: !many, scroll: huge, tiles, gc, gap: big ? '12px' : '7px', rowsCss: huge ? 'none' : 'repeat(' + gr + ', minmax(0, 1fr))', cols: many ? 'minmax(0, 1fr) 430px' : 'minmax(0, 1fr)',
+      filters: [['Alle', n, 1], ['Unterwegs', n - doneSet.length], ['Im Ziel', doneSet.length]].map(([t, c, on]) => ({ t, n: c, bg: on ? 'rgba(255,90,44,0.12)' : 'transparent', border: on ? '#FF5A2C' : '#DDD8CD', c: on ? '#111112' : '#5E5C63', nc: on ? '#111112' : '#5E5C63' })),
+      doneN, allN: n, openN: n - doneN, pct: Math.round(100 * doneN / n) + '%',
+      recent: many ? [{ name: 'Mia', t: '04:08', border: '#1E7A4B' }, { name: 'Bernd', t: '04:03', border: '#DDD8CD' }, { name: 'Hannah', t: '04:01', border: '#DDD8CD' }, { name: 'Stefan', t: '03:55', border: '#DDD8CD' }, { name: 'Emilia', t: '03:52', border: '#DDD8CD' }] : [{ name: 'Michi', t: '04:09', border: '#1E7A4B' }, { name: 'Sebastian', t: '04:06', border: '#DDD8CD' }, { name: 'Hannah', t: '04:02', border: '#DDD8CD' }],
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(t => key(t)).concat([key('löschen', 1), key('0'), key('⌫', 1)]),
+      demos: [['few', '14'], ['many', '38'], ['huge', '100']].map(([k, t]) => { const a = k === st; return { t, l: t + ' Läufer', on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#CFCABF', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ st: k }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
