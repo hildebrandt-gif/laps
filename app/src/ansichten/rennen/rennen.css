@@ -597,3 +597,91 @@
   .hk-wer { padding: 8px 12px; font-size: 17px; }
   .hk-knoepfe .rl-knopf, .hk-zaehlen { height: 50px; }
 }
+
+/* ---------- Pace Race in Race Control (design/screens/LivePaceRace) ---------- */
+/* Groß die Zeit bis zum Zielschluss, daneben der Kasten „Das Limit wird kürzer“; die Zieleingabe sitzt in der Filterzeile. */
+.rc-oben.pr { grid-template-columns: minmax(0, 1fr) 400px; }
+.pr-zeit { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
+.pr-neben { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; font-size: 15px; color: var(--text-leise); min-width: 0; }
+.pr-neben b, .pr-start b { color: var(--text); }
+.pr-bis { font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--akzent-text); }
+/* die letzten 10 Sekunden vor dem Zielschluss: Zahl und Balken rot */
+.pr-uhr.knapp .rc-zeit, .pr-uhr.knapp .pr-bis { color: var(--rl-gefahr-text); }
+.pr-uhr.knapp .rc-balken > div { background: var(--gefahr); }
+.pr-uhr .rc-balken > div { transition: width 0.2s linear; }
+/* Runde abgeschlossen: grün umrandet, mit dem Knopf für die nächste Runde */
+.pr-ruht { display: flex; align-items: center; gap: 22px; border-color: var(--rl-erfolg-rand); }
+.pr-ruht-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pr-ruht .rl-zeile { color: var(--erfolg); }
+.pr-bilanz { font-family: var(--schrift-titel); font-size: 30px; line-height: 1.1; font-weight: 800; text-transform: uppercase; }
+.pr-ruht p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
+.pr-ruht p b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pr-start { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: center; font-size: 13.5px; color: var(--text-leise); }
+.pr-starten { height: 64px; padding: 0 26px; border-radius: 18px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 19px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.pr-starten:active { transform: translateY(1px); filter: brightness(0.94); }
+/* „Das Limit wird kürzer“: je Runde Limit, Balken, Runde und Pace; die Pace-Zeile ist grau und etwas kleiner */
+.pr-kasten { padding: 14px 18px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pr-kasten-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; font-size: 13px; color: var(--text-leise); }
+.pr-kasten-kopf .rl-marke { letter-spacing: 0.14em; }
+.pr-kasten-raster { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 50px repeat(8, minmax(0, 1fr)); column-gap: 6px; align-content: end; font-variant-numeric: tabular-nums; }
+.pr-kasten-raster li { display: grid; grid-template-rows: 17px 40px 14px 17px; row-gap: 4px; justify-items: center; align-items: center; min-width: 0; }
+.pr-kasten-namen { justify-items: start !important; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-leise); }
+.pr-kasten-limit { font-size: 13.5px; font-weight: 600; color: var(--text-weich); white-space: nowrap; }
+.pr-kasten-balken { width: 100%; height: 40px; display: flex; align-items: flex-end; }
+.pr-kasten-balken span { width: 100%; border-radius: 5px; background: color-mix(in srgb, var(--format-pace-race) 40%, transparent); }
+.pr-kasten-runde { font-size: 11.5px; font-weight: 700; color: var(--text-leise); }
+.pr-kasten-pace { font-size: 13px; font-weight: 600; color: var(--text-leise); white-space: nowrap; }
+.pr-kasten-raster li.jetzt .pr-kasten-limit { font-weight: 800; color: var(--text); }
+.pr-kasten-raster li.jetzt .pr-kasten-balken span { background: var(--format-pace-race); }
+.pr-kasten-raster li.jetzt .pr-kasten-runde { color: var(--format-pace-race); }
+.pr-kasten-raster li.jetzt .pr-kasten-pace { font-weight: 800; color: var(--text); }
+.pr-kasten-raster li.vorbei .pr-kasten-limit, .pr-kasten-raster li.vorbei .pr-kasten-pace, .pr-kasten-raster li.vorbei .pr-kasten-runde { opacity: 0.65; }
+.pr-kasten-raster li.vorbei .pr-kasten-balken span { background: var(--linie-stark); }
+/* Zieleingabe am rechten Ende der Filterzeile */
+.rc-filter-eingabe { margin-left: auto; display: flex; gap: 10px; }
+.rc-luecke { flex: 1; }
+.rc-filter-eingabe .rc-nummer, .rc-filter-eingabe .rc-kamera { height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15px; }
+.rc-filter-eingabe .rc-nummer > span { font-size: 11px; }
+/* Kacheln in der Pause: wer weiter ist, wer frisch ausgeschieden ist (eine Pause lang hervorgehoben) */
+div.rc-kachel { cursor: default; }
+.rc-kachel.weiter .stand { color: var(--erfolg); }
+.rc-kachel.raus.frisch { opacity: 1; border-color: var(--akzent-rand); }
+.rc-kachel.raus.frisch .stand { color: var(--akzent-text); }
+:root[data-thema='sonne'] .pr-kasten { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] .rc-kachel.raus.frisch { opacity: 1; }
+
+@media (min-width: 1001px) {
+  /* angedockte Zieleingabe: Der Platz gehört den Kacheln – Limit und Tempo der Runde stehen im Zeit-Kasten */
+  .el:has(.nf) .rc-oben.pr { grid-template-columns: minmax(0, 1fr); }
+  .el:has(.nf) .pr-kasten, .el:has(.nf) .rc-filter-eingabe { display: none; }
+}
+@media (max-width: 1000px) {
+  /* iPad hoch: Zeit-Kasten und Limit-Kasten untereinander */
+  .rc-oben.pr { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pr-kasten { padding: 12px 16px; }
+  .pr-kasten-raster li { grid-template-rows: 17px 26px 14px 17px; }
+  .pr-kasten-balken { height: 26px; }
+  .rc-filter-eingabe { gap: 8px; }
+  .rc-filter-eingabe .rc-nummer, .rc-filter-eingabe .rc-kamera { padding: 0 12px; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .rc-filter:has(.rc-filter-eingabe) .rl-suche { flex: 1 1 110px; min-width: 110px; }
+}
+@media (max-width: 640px) {
+  /* Smartphone: oben knapp die Zeit bis zum Zielschluss, die Zieleingabe liegt unten beim Daumen */
+  .pr-kasten, .rc-filter-eingabe { display: none; }
+  .pr-uhr .rc-uhr-zeile { flex-wrap: wrap; row-gap: 2px; column-gap: 12px; }
+  .pr-zeit { gap: 10px; }
+  .pr-neben { gap: 1px; padding-bottom: 4px; font-size: 13px; }
+  .pr-bis { font-size: 10.5px; letter-spacing: 0.1em; }
+  .pr-uhr .rc-stand { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 0; padding-bottom: 0; font-size: 13px; text-align: left; }
+  .pr-uhr .rc-stand b { font-size: 15px; }
+  .pr-uhr .rc-stand .klein { font-size: 13px; }
+  .pr-ruht { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .pr-bilanz { font-size: 24px; }
+  .pr-ruht p { font-size: 14px; }
+  .pr-starten { height: 58px; }
+  .rc-unten.ruht { display: none; }
+  /* „Ausgeschieden 9“ ist länger als die anderen Filter: Die Knöpfe richten sich nach ihrem Text */
+  .rc-filter.pr .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; }
+}

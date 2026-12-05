@@ -40,7 +40,7 @@ export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart:
   }, [ton]);
 
   const regeln = s.rennen.regeln;
-  const titel = regeln.format === 'pace-up' ? tx.runde((s.st.naechste ?? 0) + 1) : tx.rennen;
+  const titel = regeln.format !== 'klassisch' ? tx.runde((s.st.naechste ?? 0) + 1) : tx.rennen;
   const los = rest === 0;
   return (
     <div className="cd" role="dialog" aria-modal="true" aria-label={titel}>

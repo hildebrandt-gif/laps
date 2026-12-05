@@ -391,6 +391,8 @@ Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace
 
 **Vorschlagswerte:** Rundenlänge 1.000 m, Limit in Runde 1 8:00 (Schritte 0:30, mindestens 1:00), jede Runde 30 s kürzer (Schritte 5 s, mindestens 5 s). Proberennen: 400 m, Limit 2:00, jede Runde 0:30 kürzer.
 
+**Zielschluss nach der Uhr der App.** Ist das Limit einer Runde abgelaufen, schließt die App die Runde von selbst. Ins Protokoll kommt der Zielschluss mit seinem eigenen Zeitpunkt (Rundenstart + Limit), nicht mit dem Moment, in dem die App ihn bemerkt: War der Bildschirm gesperrt, die App geschlossen oder eine andere Ansicht offen, wird er beim nächsten Öffnen von Race Control oder Leaderboard sofort nachgeholt, mit demselben Ergebnis. Erfassungen nach dem Limit lehnt die Rennlogik in jedem Fall ab. Ist beim Zielschluss noch eine zurückgehaltene Erfassung offen („ungewöhnlich schnell“, Scansperre), wartet der Zielschluss, bis sie bestätigt oder verworfen ist – sie zählt mit ihrem ursprünglichen Zeitpunkt und kann die Runde der Person noch retten (wie beim Ablauf der festen Zeit im Klassischen Rennen).
+
 **Tempo zum Limit.** Überall, wo ein Limit steht, steht das nötige Tempo in min/km dabei, berechnet aus Rundenlänge und Limit. Ohne Rundenlänge entfällt es.
 
 ## Weiteres Vorgehen

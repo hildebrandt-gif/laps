@@ -19,7 +19,7 @@ import type { Schritt } from '../../app/weg';
 import { startnummern, startnummerVon } from '../../app/druck';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -123,8 +123,9 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   /** Ton nach einem Zieleinlauf, der unmittelbar davor erklang: kurz warten, damit sich die Töne nicht überlagern. */
   const letzterZielton = useRef(0);
   // („Nicht schneller“ dauert etwa eine Sekunde – der Ton zum Rundenende wartet entsprechend länger.)
-  const tonDanach = useCallback((name: Ton, abstand: number) => {
-    const warte = Math.max(0, abstand - (performance.now() - letzterZielton.current));
+  // „spaeter“ hängt einen zweiten Ton hinter den ersten (Millisekunden).
+  const tonDanach = useCallback((name: Ton, abstand: number, spaeter = 0) => {
+    const warte = Math.max(0, abstand - (performance.now() - letzterZielton.current)) + spaeter;
     if (warte) setTimeout(() => ton(name), warte); else ton(name);
   }, [ton]);
 
@@ -143,7 +144,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     const name = p?.name ?? '';
     if (a.ok) {
       const c = tx.control;
-      if (regeln.format === 'pace-up') {
+      if (regeln.format !== 'klassisch') {
         melde(c.erfasst(name, c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek))));
       } else {
         const soll = rundenSoll(regeln);
@@ -183,15 +184,45 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     void s.eingabe({ art: 'ende', zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (!a.ok) beendetBei.current = null; });
   }, [laeuft, st.endeUm, st.offen.length, jetzt, s]);
 
-  // Runde abgeschlossen (Pace Up) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
+  // Pace Race: Mit dem Zielschluss ist die Runde von selbst abgeschlossen – nach der Uhr der App. Der Zeitpunkt im
+  // Protokoll ist der Zielschluss selbst, nicht der Moment, in dem die App es bemerkt: Nach einer Bildschirmsperre oder
+  // einem Neuladen wird er sofort nachgeholt. Solange eine zurückgehaltene Erfassung offen ist, wartet der Zielschluss
+  // auf die Entscheidung (sie kann die Runde noch retten); neue Erfassungen lehnt die Rennlogik nach dem Limit ohnehin ab.
+  const paceRace = mitAusscheiden(regeln.format);
+  const zielschluss = paceRace && laeuft ? st.zielschlussUm : undefined;
+  const geschlossenBei = useRef<number | null>(null);
+  useEffect(() => {
+    if (zielschluss === undefined || jetzt < zielschluss || st.offen.length) return;
+    if (geschlossenBei.current === zielschluss) return;
+    geschlossenBei.current = zielschluss;
+    void s.eingabe({ art: 'zielschluss', zeit: zielschluss, quelle: 'automatik' }).then(a => { if (!a.ok) geschlossenBei.current = null; });
+  }, [zielschluss, st.offen.length, jetzt, s]);
+  // In den letzten 3 Sekunden vor dem Zielschluss tickt der Countdown (design/AENDERUNGEN.md, „Pace Race für die Beta“).
+  const getickt = useRef('');
+  useEffect(() => {
+    if (zielschluss === undefined) return;
+    const rest = Math.ceil((zielschluss - jetzt) / 1000);
+    if (rest < 1 || rest > 3) return;
+    const marke = zielschluss + '/' + rest;
+    if (getickt.current === marke) return;
+    getickt.current = marke;
+    ton('countdown');
+  }, [zielschluss, jetzt, ton]);
+
+  // Runde abgeschlossen (Pace Up, Pace Race) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
+  // Pace Race: Scheidet mit der Runde jemand aus, folgt auf „Runde abgeschlossen“ der Ton „Hinweis“.
   const vorher = useRef(st.phase);
+  const ausgeschieden = paceRace && st.phase === 'pause' ? s.W.zeilen.some(zeile => zeile.aus?.grund === 'zeit' && zeile.aus.runde === st.runde) : false;
   useEffect(() => {
     const war = vorher.current;
     vorher.current = st.phase;
     if (war === st.phase || war === 'bereit') return;
     if (st.phase === 'beendet') tonDanach('ende', 450);
-    else if (st.phase === 'pause' && war === 'laeuft') tonDanach('runde', 450);
-  }, [st.phase, tonDanach]);
+    else if (st.phase === 'pause' && war === 'laeuft') {
+      tonDanach('runde', 450);
+      if (ausgeschieden) tonDanach('hinweis', 450, 900);
+    }
+  }, [st.phase, ausgeschieden, tonDanach]);
 
   // Bluetooth-Scanner: nur wenn für das Event eingeschaltet und das Rennen läuft
   useScanner(optionen.scanner && laeuft, roh => {
@@ -212,9 +243,9 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
       {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && !korrektur && !stand && <span className="el-marke akzent"><span />{regeln.format === 'pace-up' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {laeuft && !korrektur && !stand && <span className="el-marke akzent"><span />{regeln.format !== 'klassisch' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
       {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit. */}
-      {laeuft && (korrektur || stand) && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format === 'pace-up' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
+      {laeuft && (korrektur || stand) && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format !== 'klassisch' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
       {st.phase === 'beendet' && <span className="el-marke">{m.beendet}</span>}
       {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}
@@ -233,8 +264,9 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       )}
       {korrektur && <Korrektur leit={leit} onEnde={() => setKorrektur(false)} />}
       {stand && <Leaderboard leit={leit} />}
-      {laeuft && !korrektur && !stand && <RaceControl leit={leit} />}
-      {st.phase === 'pause' && !korrektur && !stand && <RundenPause leit={leit} />}
+      {/* Pace Race: Die Pause zwischen zwei Runden steht in derselben Ansicht (design/screens/LivePaceRace). */}
+      {(laeuft || (paceRace && st.phase === 'pause')) && !korrektur && !stand && <RaceControl leit={leit} />}
+      {st.phase === 'pause' && !paceRace && !korrektur && !stand && <RundenPause leit={leit} />}
       {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}

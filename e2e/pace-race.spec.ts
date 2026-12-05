@@ -3,10 +3,13 @@
   Teil 1 · Anlegen: Kachel und Anleitung im Assistenten, Schritt 2 mit drei Feldern und der Vorschau „So wird das Limit
   kürzer“, Optionen mit den festen Regeln, Event-Einstellungen, Proberennen, Erster Start.
   Überall, wo ein Limit steht, steht das nötige Tempo in min/km dabei.
+  Teil 2 · Durchführen: Race Control mit der Zeit bis zum Zielschluss, automatischer Zielschluss nach der Uhr der App
+  (auch nach Bildschirmsperre, Neuladen und ohne Netz), Pause mit „Runde n starten“, Töne, Nachmelden gesperrt,
+  Aufgabe, „Rennen beenden“.
 */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { bisRennenBereit, legeEventAn, neuLaden, pruefeAnsicht, start, starten, trageEin, zuMeineEvents } from './hilfen';
+import { bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
 
 const feld = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const tippe = async (page: Page, name: string, wert: string) => { await feld(page, name).fill(wert); await feld(page, name).press('Enter'); };
@@ -202,5 +205,306 @@ test.describe('Pace Race ausprobieren', () => {
     await start(page);
     const zeile = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' }).locator('.es-format').filter({ hasText: 'Pace Race' });
     await expect(zeile).toContainText('Das Limit wird jede Runde kürzer.');
+  });
+});
+
+/* ---------- Teil 2: Rennen durchführen ---------- */
+
+const zielschluss = (page: Page) => page.getByRole('timer', { name: 'Zeit bis zum Zielschluss' });
+const limitKasten = (page: Page) => page.getByRole('region', { name: 'Das Limit wird kürzer' });
+const person = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('listitem').filter({ hasText: name });
+const marke = (page: Page, text: string) => page.locator('.el-marke', { hasText: text });
+/**
+ * Hält die Uhr der Seite an: Ab jetzt vergeht Zeit nur noch über fastForward und runFor – auf die Sekunde genau.
+ * (fastForward springt wie nach einer Pause; runFor lässt die Zeit ablaufen, sodass jede Sekunde angezeigt wird.)
+ */
+const halteUhrAn = async (page: Page) => page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
+const VIER = ['Anna', 'Ben', 'Cleo', 'Dana'];
+
+test.describe('Pace Race durchführen', () => {
+  test('ein ganzes Rennen mit Antippen, Nummer und Kamera: Zeit bis zum Zielschluss, Limit mit Tempo, automatischer Zielschluss, Pause, Töne, Aufgabe, Rennende', async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const handy = info.project.name === 'Smartphone';
+    await merkeKamera(page);
+    await merkeToene(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: VIER });
+    await halteUhrAn(page);
+    await starten(page);
+
+    // Runde 1 läuft: groß die Zeit bis zum Zielschluss, daneben Limit mit Tempo und die Rundenzeit
+    const kasten = page.locator('.pr-uhr');
+    await expect(zielschluss(page)).toHaveText('08:00');
+    await expect(kasten).toContainText('Pace Race · Runde 1 · 1 km');
+    await expect(kasten).toContainText('Bis zum Zielschluss');
+    await expect(kasten).toContainText('Limit 8:00 · 8:00 min/km');
+    await expect(kasten).toContainText('Rundenzeit 00:00');
+    await expect(kasten).toContainText('0 von 4 im Ziel');
+    await expect(kasten).toContainText('4 von 4 noch im Rennen');
+    await expect(marke(page, 'Runde 1')).toBeVisible();
+    if (!handy) {
+      // „Das Limit wird kürzer“: je Runde Limit und Tempo, die aktuelle Runde hervorgehoben
+      await expect(limitKasten(page)).toContainText('jede Runde −0:30');
+      await expect(limitKasten(page).getByRole('listitem')).toHaveCount(8);
+      await expect(limitKasten(page).locator('[aria-current]')).toHaveAttribute('aria-label', 'Runde 1: Limit 8:00, 8:00 min/km');
+      await expect(limitKasten(page).getByRole('listitem').nth(2)).toHaveAttribute('aria-label', 'Runde 3: Limit 7:00, 7:00 min/km');
+    } else await expect(limitKasten(page)).toBeHidden(); // Smartphone: der Platz gehört den Kacheln
+    await pruefeAnsicht(page);
+
+    // Antippen: Zeit und Abstand zum Limit (Minus heißt unter dem Limit)
+    await page.clock.fastForward(287_000);
+    await expect(zielschluss(page)).toHaveText('03:13');
+    await expect(kasten).toContainText('Rundenzeit 04:47');
+    // der Balken leert sich bis zum Zielschluss: 3:13 von 8:00 sind noch übrig
+    await expect(kasten.locator('.rc-balken > div')).toHaveAttribute('style', /width: 40\.2\d*%/);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('✓ 04:47 · −3:13');
+    await expect(kasten).toContainText('1 von 4 im Ziel');
+
+    // Nummerneingabe
+    await page.clock.fastForward(13_000);
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await fenster.getByRole('button', { name: 'Ziffer 2' }).click();
+    await expect(fenster).toContainText('unterwegs in Runde 1');
+    await fenster.getByRole('button', { name: '✓ Ben im Ziel' }).click();
+    await expect(kachel(page, 'Ben')).toContainText('✓ 05:00 · −3:00');
+
+    // Kamera
+    await page.clock.fastForward(60_000);
+    await fenster.getByRole('tab', { name: 'Kamera' }).click();
+    await zeigeCode(page, 'LAPS003');
+    await expect(async () => { await page.clock.runFor(300); await expect(fenster.getByRole('status')).toContainText('✓ 03 · Cleo', { timeout: 500 }); }).toPass();
+    await zeigeCode(page, null);
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kachel(page, 'Cleo')).toContainText(/✓ 06:0\d · −(2:00|1:5\d)/);
+    await expect(page.getByRole('button', { name: 'Unterwegs 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Im Ziel 3' })).toBeVisible();
+
+    // Dana bleibt draußen. Die letzten 10 Sekunden: Zahl und Balken rot; die letzten 3 Sekunden ticken.
+    await expect(kasten).not.toHaveClass(/knapp/);
+    const rest = async () => { const [m, sek] = (await zielschluss(page).textContent())!.split(':').map(Number); return m! * 60 + sek!; };
+    await page.clock.fastForward((await rest() - 12) * 1000);
+    await toeneLeeren(page);
+    await page.clock.runFor(3_000);
+    await expect(zielschluss(page)).toHaveText(/00:(09|10)/);
+    await expect(kasten).toHaveClass(/knapp/);
+    expect(await toene(page)).toEqual([]);
+    await page.clock.runFor(8_000);
+    await expect(zielschluss(page)).toHaveText(/00:0[12]/);
+    expect((await toene(page)).filter(x => x === 'countdown').length).toBeGreaterThanOrEqual(2);
+    await page.clock.runFor(2_500);
+
+    // Zielschluss: Die Runde ist von selbst abgeschlossen; Dana ist raus
+    const ruht = page.locator('.pr-ruht');
+    await expect(page.getByRole('button', { name: 'Runde 2 starten' })).toBeVisible();
+    await page.clock.runFor(2_000);
+    expect(await toene(page)).toEqual(['countdown', 'countdown', 'countdown', 'runde', 'hinweis']);
+    await expect(ruht).toContainText('Runde 1 abgeschlossen');
+    await expect(ruht).toContainText('3 weiter · 1 ausgeschieden');
+    await expect(ruht).toContainText('Dana war beim Zielschluss nicht zurück.');
+    await expect(ruht).toContainText(/Pause seit 00:0\d\. Die nächste Runde startest du, wenn alle bereit sind\./);
+    await expect(ruht).toContainText('Limit 7:30 · schneller als 7:30 min/km');
+    await expect(marke(page, 'Pause')).toBeVisible();
+    await expect(person(page, 'Anna')).toContainText('weiter · 1 Runde');
+    await expect(person(page, 'Dana')).toContainText('raus in Runde 1');
+    await expect(person(page, 'Dana').locator('.rc-kachel')).toHaveClass(/frisch/);
+    // in der Pause wird nichts erfasst: keine Zieleingabe, die Kacheln sind keine Knöpfe
+    await expect(page.getByRole('button', { name: /Startnummer/ })).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('button')).toHaveCount(0);
+    // Filter in der Pause
+    await expect(page.getByRole('button', { name: 'Alle 4' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Ausgeschieden 1' }).click();
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Im Rennen 3' }).click();
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(3);
+    if (!handy) await expect(limitKasten(page).locator('[aria-current]')).toHaveAttribute('aria-label', 'Runde 2: Limit 7:30, 7:30 min/km');
+    await page.clock.fastForward(100_000);
+    await expect(ruht).toContainText(/Pause seit 01:4\d/);
+    await pruefeAnsicht(page);
+
+    // „Rennen beenden“ in der Pause: gewertet werden die geschafften Runden
+    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Gewertet werden die bisher geschafften Runden.');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Weiterlaufen lassen' }).click();
+
+    // Runde 2 von Hand starten: kürzeres Limit, der Filter steht wieder auf „Alle“
+    await toeneLeeren(page);
+    await page.getByRole('button', { name: 'Runde 2 starten' }).click();
+    await expect(zielschluss(page)).toHaveText('07:30');
+    await expect(kasten).toContainText('Pace Race · Runde 2 · 1 km');
+    await expect(kasten).toContainText('Limit 7:30 · 7:30 min/km');
+    await expect(kasten).toContainText('0 von 3 im Ziel');
+    await expect(kasten).toContainText('3 von 4 noch im Rennen');
+    await expect(page.getByRole('button', { name: 'Alle 4' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(kachel(page, 'Dana')).toContainText('raus in Runde 1');
+    await expect(kachel(page, 'Dana')).not.toHaveClass(/frisch/);
+    expect(await toene(page)).toEqual(['start']);
+
+    // Nachmelden ist nach dem ersten Start gesperrt, mit Hinweis
+    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
+    await expect(page.getByText('Bei Pace Race ist Nachmelden nur bis zum Start der ersten Runde möglich.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hinzufügen', exact: true })).toBeDisabled();
+    await page.keyboard.press('Escape');
+
+    // Wer ausgeschieden ist, wird nicht mehr gezählt
+    await page.clock.fastForward(120_000);
+    await kachel(page, 'Dana').click();
+    await expect(page.getByText('Dana: ausgeschieden · wird nicht gezählt')).toBeVisible();
+
+    // Aufgabe im Korrekturmodus
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await page.getByRole('button', { name: 'Person wählen' }).click();
+    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
+    await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await expect(kachel(page, 'Cleo')).toContainText('aufgegeben');
+    await expect(kasten).toContainText('0 von 2 im Ziel');
+
+    // Sind alle Verbliebenen vor dem Zielschluss zurück, ist die Runde sofort abgeschlossen (ohne „Hinweis“-Ton)
+    await toeneLeeren(page);
+    await page.clock.fastForward(180_000);
+    await kachel(page, 'Anna').click();
+    await kachel(page, 'Ben').click();
+    await expect(page.getByRole('button', { name: 'Runde 3 starten' })).toBeVisible();
+    await page.clock.runFor(2_000);
+    expect(await toene(page)).toEqual(['ziel', 'ziel', 'runde']);
+    await expect(ruht).toContainText('2 weiter · 1 ausgeschieden');
+    await expect(ruht).toContainText('Cleo hat aufgegeben.');
+    await expect(ruht).toContainText('Limit 7:00 · schneller als 7:00 min/km');
+    await expect(person(page, 'Anna')).toContainText('weiter · 2 Runden');
+    await expect(person(page, 'Cleo').locator('.rc-kachel')).toHaveClass(/frisch/);
+    await expect(person(page, 'Dana').locator('.rc-kachel')).not.toHaveClass(/frisch/);
+
+    // Runde 3: Nur Anna schafft es. Mit dem Zielschluss ist höchstens eine Person übrig: Das Rennen endet von selbst.
+    await page.getByRole('button', { name: 'Runde 3 starten' }).click();
+    await expect(zielschluss(page)).toHaveText('07:00');
+    await page.clock.fastForward(200_000);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('✓ 03:20 · −3:40');
+    await toeneLeeren(page);
+    await page.clock.fastForward(230_000);
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await page.clock.runFor(2_000);
+    expect(await toene(page)).toEqual(['ende']);
+    await zuMeineEvents(page);
+    await expect(page.locator('.me-karte', { has: page.getByRole('heading', { name: 'Lauftreff-Abend', exact: true }) })).toContainText('Abgeschlossen');
+  });
+
+  test('der Zielschluss kommt nach der Uhr der App: nach Bildschirmsperre, von einer anderen Ansicht aus und nach Neuladen ohne Netz', async ({ page, context }) => {
+    test.setTimeout(120_000);
+    await page.clock.install();
+    await start(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: [...VIER, 'Emil'] });
+    await context.setOffline(true);
+    await halteUhrAn(page);
+    await starten(page);
+    await page.clock.fastForward(300_000);
+    for (const name of VIER) await kachel(page, name).click();
+    await expect(page.locator('.pr-uhr')).toContainText('4 von 5 im Ziel');
+
+    // Bildschirmsperre: Die Uhr des Geräts läuft weiter, in der App läuft nichts. Beim Entsperren (10:00 nach dem Start)
+    // holt die App den Zielschluss sofort nach – eingetragen wird er zu seinem Zeitpunkt (8:00), nicht zum Entsperren.
+    await page.clock.setSystemTime(await page.evaluate(() => Date.now()) + 300_000);
+    await page.clock.runFor(400);
+    const ruht = page.locator('.pr-ruht');
+    await expect(ruht).toContainText('Runde 1 abgeschlossen');
+    await expect(ruht).toContainText('4 weiter · 1 ausgeschieden');
+    await expect(ruht).toContainText('Emil war beim Zielschluss nicht zurück.');
+    await expect(ruht).toContainText('Pause seit 02:00');
+
+    // Runde 2 (Limit 7:30): Während des Zielschlusses stehen die Einstellungen offen. Zurück in Race Control ist die Runde abgeschlossen.
+    await page.getByRole('button', { name: 'Runde 2 starten' }).click();
+    await page.clock.fastForward(240_000);
+    for (const name of ['Anna', 'Ben', 'Cleo']) await kachel(page, name).click();
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    await expect(page.getByLabel('Eventname')).toBeVisible();
+    await page.clock.fastForward(240_000); // 8:00 nach dem Start der Runde
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await page.clock.runFor(400);
+    await expect(ruht).toContainText('Runde 2 abgeschlossen');
+    await expect(ruht).toContainText('Dana war beim Zielschluss nicht zurück.');
+    await expect(ruht).toContainText('Pause seit 00:30');
+
+    // Runde 3 (Limit 7:00): Neuladen mitten in der Runde, ohne Netz – die Zeit bis zum Zielschluss stimmt weiter.
+    await page.getByRole('button', { name: 'Runde 3 starten' }).click();
+    await page.clock.fastForward(180_000);
+    await kachel(page, 'Anna').click();
+    await neuLaden(page);
+    await page.clock.runFor(400);
+    await expect(page.getByText('Rennen läuft weiter.')).toBeVisible();
+    await expect(zielschluss(page)).toHaveText(/03:5\d|04:00/);
+    await expect(kachel(page, 'Anna')).toContainText('✓ 03:00 · −4:00');
+    await kachel(page, 'Ben').click();
+    await expect(kachel(page, 'Ben')).toContainText('✓');
+
+    // Die App wird während des Zielschlusses neu geladen: Beim Öffnen ist die Runde abgeschlossen, Cleo ist raus.
+    await page.clock.fastForward(300_000);
+    await neuLaden(page);
+    await page.clock.runFor(400);
+    await expect(ruht).toContainText('Runde 3 abgeschlossen');
+    await expect(ruht).toContainText('2 weiter · 1 ausgeschieden');
+    await expect(ruht).toContainText('Cleo war beim Zielschluss nicht zurück.');
+    await expect(page.getByRole('button', { name: 'Runde 4 starten' })).toBeVisible();
+    await expect(ruht).toContainText('Limit 6:30 · schneller als 6:30 min/km');
+    await context.setOffline(false);
+  });
+
+  test('eine zurückgehaltene Erfassung hält den Zielschluss auf, bis sie entschieden ist; nach dem Zielschluss wird nichts mehr gezählt', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: ['Anna', 'Ben', 'Cleo'], aus: ['Start-Countdown'] });
+    await halteUhrAn(page);
+    await starten(page);
+    await page.clock.fastForward(60_000);
+    await kachel(page, 'Anna').click(); // 1 km in einer Minute: ungewöhnlich schnell
+    const karte = page.getByRole('status', { name: 'Offene Erfassung' });
+    await expect(karte).toContainText('Anna war ungewöhnlich schnell zurück');
+    await page.clock.fastForward(240_000);
+    await kachel(page, 'Ben').click();
+    await expect(kachel(page, 'Ben')).toContainText('✓ 05:00 · −3:00');
+
+    // Zielschluss erreicht, die Entscheidung steht aus: Die Runde bleibt offen
+    await page.clock.fastForward(200_000);
+    await page.clock.runFor(400);
+    await expect(zielschluss(page)).toHaveText('00:00');
+    await expect(page.locator('.pr-uhr')).toContainText('Zielschluss · erst die offene Erfassung entscheiden');
+    await expect(page.locator('.pr-uhr')).toContainText('Rundenzeit 08:00');
+    await kachel(page, 'Cleo').click();
+    await expect(page.getByText('Cleo: nach dem Zielschluss · wird nicht gezählt')).toBeVisible();
+
+    // „Trotzdem zählen“: Annas Erfassung zählt mit ihrem Zeitpunkt; danach schließt die Runde, Cleo ist raus
+    await karte.getByRole('button', { name: 'Trotzdem zählen' }).click();
+    await page.clock.runFor(400);
+    const ruht = page.locator('.pr-ruht');
+    await expect(ruht).toContainText('2 weiter · 1 ausgeschieden');
+    await expect(ruht).toContainText('Cleo war beim Zielschluss nicht zurück.');
+    await expect(person(page, 'Anna')).toContainText('weiter · 1 Runde');
+  });
+
+  test('„Rennen beenden“ während einer Runde: Rückfrage nennt, wer unterwegs ist; mit Countdown startet die nächste Runde', async ({ page }) => {
+    await merkeToene(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: ['Anna', 'Ben', 'Cleo'], aus: ['Hinweis bei zu schnellen Zeiten'] });
+    await halteUhrAn(page);
+    await starten(page);
+    // Start-Countdown 3, 2, 1 mit der Runde im Titel
+    await expect(page.getByRole('dialog', { name: 'Runde 1' })).toBeVisible();
+    await page.clock.runFor(4_500);
+    await expect(zielschluss(page)).toBeVisible();
+    await page.clock.fastForward(240_000);
+    for (const name of ['Anna', 'Ben', 'Cleo']) await kachel(page, name).click();
+    await page.getByRole('button', { name: 'Runde 2 starten' }).click();
+    await expect(page.getByRole('dialog', { name: 'Runde 2' })).toBeVisible();
+    await page.clock.runFor(4_500);
+    await expect(zielschluss(page)).toHaveText(/07:2\d/);
+    await page.clock.fastForward(200_000);
+    await kachel(page, 'Anna').click();
+
+    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    const frage = page.getByRole('alertdialog');
+    await expect(frage).toContainText('2 Läufer sind noch unterwegs: Ben (02), Cleo (03). Wer noch unterwegs ist, wird für Runde 2 nicht gewertet.');
+    await frage.getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
   });
 });

@@ -10,7 +10,8 @@ import type { FormEvent } from 'react';
 import { useApp } from '../../app/kontext';
 import { SpeicherProblem } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { nachmeldenMoeglich } from '../../rennlogik';
+import { mitAusscheiden, nachmeldenMoeglich } from '../../rennlogik';
+import type { Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
@@ -43,8 +44,11 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const naechste = String(Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1);
   const moeglich = nachmeldenMoeglich(s.rennen);
   const gestartet = s.st.phase !== 'bereit';
-  const hinweis = !moeglich.ok ? tx.gesperrt[moeglich.grund] ?? tx.fehler.sonst
-    : regeln.format === 'last-one-standing' ? tx.hinweis.los
+  // Pace Race: Nachmelden nur bis zum Start der ersten Runde (docs/05, Entscheidungen vom 05.12.2026)
+  const formatName = t.formate[regeln.format].name;
+  const gesperrt = (grund: Grund): string => (grund === 'zu-spaet' ? tx.gesperrtAusscheiden(formatName) : tx.gesperrt[grund] ?? tx.fehler.sonst);
+  const hinweis = !moeglich.ok ? gesperrt(moeglich.grund)
+    : mitAusscheiden(regeln.format) ? tx.hinweis.ausscheiden(formatName)
     : !gestartet ? null
     : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1) : tx.hinweis.klassisch;
 
@@ -55,7 +59,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     setLaeuft(true);
     try {
       const a = await speicher.nachmelden(event.id, { name, kind, ...(nummer !== null ? { startnummer: nummer } : {}) });
-      if (!a.ok) { melde(tx.gesperrt[a.grund] ?? tx.fehler.sonst, true); return; }
+      if (!a.ok) { melde(gesperrt(a.grund), true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
       if (drucken) leit.druckeStartnummer(a.teilnahme!);

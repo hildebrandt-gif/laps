@@ -27,7 +27,43 @@ export const rennen = {
   /** Pace Race: Wo ein Limit steht, steht das nötige Tempo dabei (ohne Rundenlänge entfällt es) */
   limit: {
     tempo: (limit: string, tempo: string) => (tempo ? `Limit ${limit} · ${tempo} min/km` : `Limit ${limit}`),
-    schneller: (limit: string, tempo: string) => (tempo ? `Limit ${limit} · schneller als ${tempo} min/km` : `Limit ${limit}`)
+    schneller: (limit: string, tempo: string) => (tempo ? `Limit ${limit} · schneller als ${tempo} min/km` : `Limit ${limit}`),
+    /** dieselbe Angabe in Teilen, damit die Zahl des Limits hervorgehoben werden kann */
+    teile: (limit: string, tempo: string, schneller: boolean) => ({ vor: 'Limit ', limit, nach: tempo ? ` · ${schneller ? 'schneller als ' : ''}${tempo} min/km` : '' })
+  },
+
+  /** Pace Race in Race Control (design/screens/LivePaceRace) */
+  paceRace: {
+    zielschluss: 'Zeit bis zum Zielschluss',
+    bis: 'Bis zum Zielschluss',
+    /** Der Zielschluss ist erreicht, aber eine zurückgehaltene Erfassung ist noch nicht entschieden */
+    wartet: 'Zielschluss · erst die offene Erfassung entscheiden',
+    rundenzeit: 'Rundenzeit',
+    nochImRennen: (n: number, von: number) => `${n} von ${von} noch im Rennen`,
+    kasten: { titel: 'Das Limit wird kürzer', jedeRunde: (schritt: string) => `jede Runde −${schritt}`, limit: 'Limit', pace: 'Pace', runde: (n: number) => `R${n}`, zeile: (runde: number, limit: string, tempo: string) => (tempo ? `Runde ${runde}: Limit ${limit}, ${tempo} min/km` : `Runde ${runde}: Limit ${limit}`) },
+    kachel: {
+      /** Zeit und Abstand zum Limit: Minus heißt unter dem Limit */
+      imZiel: (zeit: string, abstand: string) => `✓ ${zeit} · ${abstand}`,
+      raus: (runde: number) => `raus in Runde ${runde}`,
+      weiter: (n: number) => `weiter · ${runden(n)}`,
+      /** nach dem Rennende: wer bis zuletzt dabei war */
+      geschafft: (n: number) => runden(n)
+    },
+    filter: { imRennen: (n: number) => `Im Rennen ${n}`, ausgeschieden: (n: number) => `Ausgeschieden ${n}` },
+    pause: {
+      abgeschlossen: (n: number) => `Runde ${n} abgeschlossen`,
+      bilanz: (weiter: number, raus: number) => `${weiter} weiter · ${raus} ausgeschieden`,
+      /** Wer beim Zielschluss nicht zurück war: bis zu drei Namen, sonst „und 2 weitere“ */
+      nichtZurueck: (namen: string[]) => {
+        if (!namen.length) return 'Alle waren rechtzeitig zurück.';
+        if (namen.length === 1) return `${namen[0]} war beim Zielschluss nicht zurück.`;
+        const liste = namen.length <= 3 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : `${namen.slice(0, 2).join(', ')} und ${namen.length - 2} weitere`;
+        return `${liste} waren beim Zielschluss nicht zurück.`;
+      },
+      aufgegeben: (namen: string[]) => (namen.length === 1 ? `${namen[0]} hat aufgegeben.` : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]} haben aufgegeben.`),
+      pauseSeit: { vor: 'Pause seit ', nach: '. Die nächste Runde startest du, wenn alle bereit sind.' },
+      starten: (n: number) => `Runde ${n} starten`
+    }
   },
 
   bereit: {
@@ -113,6 +149,12 @@ export const rennen = {
     rundeLaeuftText: 'Das gilt auch für alle, die in dieser Runde schon im Ziel sind.',
     gewertet: (n: number) => (n === 0 ? 'Es ist noch keine Runde abgeschlossen: Es gäbe keine Wertung.' : n === 1 ? 'Gewertet wird die eine abgeschlossene Runde.' : `Gewertet werden die ${n} abgeschlossenen Runden.`),
     entfallen: (n: number) => (n === 1 ? 'Die letzte Runde entfällt.' : `Die restlichen ${n} Runden entfallen.`),
+    /* Pace Race: Beenden während einer Runde ist ein sofortiger Zielschluss */
+    paceRace: {
+      unterwegs: (n: number) => (n === 1 ? '1 Läufer ist noch unterwegs:' : `${n} Läufer sind noch unterwegs:`),
+      folge: (runde: number) => `Wer noch unterwegs ist, wird für Runde ${runde} nicht gewertet.`,
+      alleDa: 'Gewertet werden die bisher geschafften Runden.'
+    },
     weiterPace: 'Weiterlaufen'
   },
 
@@ -182,6 +224,7 @@ export const rennen = {
     'keine-runde': 'gerade läuft keine Runde',
     beendet: 'das Rennen ist beendet',
     'zeit-abgelaufen': 'die Laufzeit ist abgelaufen · Runde zählt nicht',
+    'limit-ueberschritten': 'nach dem Zielschluss · wird nicht gezählt',
     doppelt: 'gerade erst erfasst · nicht doppelt gezählt',
     'schon-offen': 'noch einmal zu früh erfasst · gehört zum offenen Hinweis',
     'ungueltige-zeit': 'Zeitpunkt passt nicht · nicht gezählt'
@@ -323,10 +366,11 @@ export const rennen = {
     hinweis: {
       klassisch: 'Die Zeit zählt ab dem gemeinsamen Start.',
       paceUp: (runde: number) => `Läuft ab Runde ${runde} mit · außer Wertung`,
-      los: 'Last One Standing: Nachmelden ist nur bis zum Start der ersten Runde möglich.'
+      ausscheiden: (format: string) => `${format}: Nachmelden ist nur bis zum Start der ersten Runde möglich.`
     },
+    /** Pace Race: nach dem ersten Start gesperrt */
+    gesperrtAusscheiden: (format: string) => `Bei ${format} ist Nachmelden nur bis zum Start der ersten Runde möglich.`,
     gesperrt: {
-      'zu-spaet': 'Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.',
       beendet: 'Das Rennen ist beendet. Nachmelden ist nicht mehr möglich.',
       'keine-runde-uebrig': 'Die letzte Runde läuft schon. Nachmelden ist nicht mehr möglich.'
     } as Partial<Record<Grund, string>>,

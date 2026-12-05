@@ -3,7 +3,7 @@
   Kachel, „Zuletzt im Ziel“ und die Angaben zu offenen Erfassungen. Reine Funktionen, mit Tests abgesichert.
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
-import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, rundenSoll, sek, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, wertungsart } from '../rennlogik';
 import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
@@ -26,7 +26,19 @@ export function limitText(regeln: Regeln, limitSek: number, schneller = false): 
   return (schneller ? tx.limit.schneller : tx.limit.tempo)(fmtLimit(limitSek), tempo);
 }
 
-export type KachelArt = 'unterwegs' | 'im-ziel' | 'raus';
+/** Limit in Teilen („Limit “, „6:00“, „ · 5:00 min/km“), damit die Ansicht die Zahl hervorheben kann. */
+export function limitTeile(regeln: Regeln, limitSek: number, schneller = false): { vor: string; limit: string; nach: string } {
+  return tx.limit.teile(fmtLimit(limitSek), regeln.rundenKm > 0 ? fmtPace(limitSek, regeln.rundenKm) : '', schneller);
+}
+
+/** Abstand einer Rundenzeit zum Limit: „−1:13“ unter dem Limit, „+0:14“ darüber, „±0:00“ genau im Limit. */
+export function abstandZumLimit(sekunden: number, limitSek: number): string {
+  const d = sekunden - limitSek;
+  return (d > 0 ? '+' : d < 0 ? '−' : '±') + fmtLimit(Math.abs(d));
+}
+
+/** „weiter“: Pace Race in der Pause – steht für die nächste Runde am Start */
+export type KachelArt = 'unterwegs' | 'im-ziel' | 'raus' | 'weiter';
 export interface KachelStand {
   art: KachelArt;
   text: string;
@@ -34,6 +46,8 @@ export interface KachelStand {
   offen: boolean;
   /** Pace Up: in dieser Runde nicht schneller als in der davor */
   nichtSchneller?: boolean;
+  /** Pace Race: in der gerade abgeschlossenen Runde ausgeschieden (eine Pause lang hervorgehoben) */
+  frisch?: boolean;
 }
 
 /** Stand einer Person für ihre Kachel in Race Control. */
@@ -55,6 +69,20 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
     return mitOffen({ art: 'unterwegs', text: soll > 1 ? k.runde(sp.length + 1, soll) : k.unterwegs, offen });
   }
 
+  // Pace Race: „✓ 04:47 · −1:13“ (Abstand zum Limit), „raus in Runde 4“, „aufgegeben“, in der Pause „weiter · 5 Runden“
+  if (mitAusscheiden(regeln.format)) {
+    const pr = tx.paceRace.kachel;
+    const r = st.runde;
+    const ruht = st.phase !== 'laeuft';
+    const aus = zeile?.aus;
+    if (aus) return { art: 'raus', text: aus.grund === 'aufgabe' ? k.aufgegeben : pr.raus(aus.runde + 1), offen, frisch: st.phase === 'pause' && r !== undefined && aus.runde >= r };
+    if (r === undefined) return { art: 'unterwegs', text: k.unterwegs, offen };
+    if (ruht) return { art: 'weiter', text: (st.phase === 'beendet' ? pr.geschafft : pr.weiter)(zeile?.runden ?? 0), offen: false };
+    const a = zeile?.abschnitte[r];
+    if (a?.sek !== undefined) return { art: 'im-ziel', text: pr.imZiel(fmtZeit(a.sek), abstandZumLimit(a.sek, st.limit ?? a.limit ?? a.sek)), offen };
+    return mitOffen({ art: 'unterwegs', text: k.unterwegs, offen });
+  }
+
   // Rundenformate: Stand in der laufenden bzw. zuletzt gelaufenen Runde
   const a = st.runde !== undefined ? zeile?.abschnitte[st.runde] : undefined;
   const aw = zeile?.status === 'ausser-wertung' ? ' · ' + k.ausserWertung : '';
@@ -68,6 +96,38 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
     return { art: 'im-ziel', text: k.imZiel(zeit) + aw, offen };
   }
   return mitOffen({ art: 'unterwegs', text: k.unterwegs + aw, offen });
+}
+
+/** Pace Race, Runde abgeschlossen: wer weiter ist, wer ausgeschieden ist und seit wann die Pause läuft. */
+export interface PaceRacePause {
+  /** die abgeschlossene Runde (0 = erste) */
+  runde: number;
+  weiter: number;
+  raus: number;
+  /** Namen derer, die beim Zielschluss nicht (rechtzeitig) zurück waren */
+  nichtZurueck: string[];
+  /** Namen derer, die in oder nach dieser Runde aufgegeben haben */
+  aufgegeben: string[];
+  /** Zeitpunkt, an dem die Runde abgeschlossen war: der Zielschluss oder, wenn alle vorher zurück waren, der letzte Zieleinlauf */
+  seit: number;
+}
+
+export function paceRacePause(s: RennenSicht): PaceRacePause | null {
+  const { st, z } = s;
+  const r = st.runde;
+  const runde = r === undefined ? undefined : z.runden[r];
+  if (r === undefined || !runde || st.phase === 'laeuft' || st.phase === 'bereit') return null;
+  const frisch = s.W.zeilen.filter(zeile => zeile.aus && zeile.aus.runde >= r).sort((a, b) => nachStartnummer(a.teilnehmer, b.teilnehmer));
+  const aktive = st.aktive ?? [];
+  const alleZurueck = aktive.every(id => runde.zeiten[id] !== undefined);
+  return {
+    runde: r,
+    weiter: s.W.zeilen.filter(zeile => !zeile.aus && zeile.status !== 'nicht-angetreten' && !z.dns[zeile.teilnehmer.id]).length,
+    raus: frisch.length,
+    nichtZurueck: frisch.filter(zeile => zeile.aus!.grund === 'zeit').map(zeile => zeile.teilnehmer.name),
+    aufgegeben: frisch.filter(zeile => zeile.aus!.grund === 'aufgabe').map(zeile => zeile.teilnehmer.name),
+    seit: alleZurueck && aktive.length ? runde.start + Math.max(...aktive.map(id => runde.zeiten[id]!)) : st.zielschlussUm ?? runde.start
+  };
 }
 
 export interface ZuletztImZiel { erfassung: string; teilnehmer: string; name: string; zeit: string }
