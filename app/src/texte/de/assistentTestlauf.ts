@@ -49,7 +49,7 @@ export const assistentTestlauf = {
     knopf: 'Anleitung',
     verstanden: 'Verstanden',
     schritte: [
-      'Einstellungen des Geräts öffnen: „Anzeige & Helligkeit“ → „Automatische Sperre“ → „Nie“. So geht der Bildschirm während des Rennens nicht aus.',
+      'Auf iPad und iPhone: Einstellungen des Geräts öffnen, dann „Anzeige & Helligkeit“ → „Automatische Sperre“ → „Nie“. So geht der Bildschirm während des Rennens nicht aus.',
       'Akku über 50 % oder Ladegerät bzw. Powerbank bereithalten.',
       'Helligkeit hoch stellen; in der Sonne hilft der Sonnenmodus der App.',
       'Nach dem Rennen die automatische Sperre wieder einschalten.'

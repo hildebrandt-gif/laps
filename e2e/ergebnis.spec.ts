@@ -268,9 +268,9 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(page.getByText('Ergebnisbild erzeugt.')).toBeVisible();
   });
 
-  test('ohne „Wertungsgruppen“ keine Kids-Wertung; ohne die Option keine Präzisionswertung', async ({ page }) => {
+  test('ohne „Wertungsgruppen“ keine Kids-Wertung; die Präzisionswertung ist immer dabei', async ({ page }) => {
     await page.clock.install();
-    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten', 'Präzisionswertung'], strecke: p => rundenSetzen(p, 2) });
+    await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 2) });
     await starten(page);
     for (const [name, nach] of [['Anna', 60], ['Ben', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
     await starten(page);
@@ -278,8 +278,8 @@ test.describe('Leaderboard · Pace Up', () => {
     await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
     await expect(page.getByText('Kids-Wertung')).toHaveCount(0);
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
-    await expect(tafel(page).getByText('Präzision', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('Präzisionspreis')).toHaveCount(0);
+    await expect(tafel(page)).toContainText('Präzision'); // als Spalte, auf dem Smartphone unter dem Namen
+    await expect(page.getByText('Präzisionspreis')).toBeVisible();
     for (const spaeter of ['Live-Link', 'Serie', 'QR-Karten', 'Nur neue drucken']) await expect(page.getByText(spaeter)).toHaveCount(0); // kommt später
   });
 });

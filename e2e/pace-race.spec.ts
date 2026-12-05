@@ -26,16 +26,18 @@ test.describe('Pace Race anlegen', () => {
     await start(page);
     await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
     const kachel = page.getByRole('radio', { name: /Pace Race/ });
-    await expect(kachel).toContainText('Das Zeitlimit wird jede Runde kürzer. Wer es nicht schafft, ist raus.');
-    await expect(kachel).toContainText('Zeitlimit · Ausscheiden · für Fitte');
+    await expect(kachel).toContainText('Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.');
+    await expect(kachel).toContainText('Gegen die Uhr · Ausscheiden · ähnliches Tempo');
     await expect(page.getByText('In der Beta gibt es drei Formate.')).toBeVisible();
     // Last One Standing bleibt angekündigt, nicht wählbar
     await expect(page.getByRole('radio', { name: /Last One Standing/ })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Regeln zu Pace Race' }).click();
     const fenster = page.getByRole('dialog', { name: 'Pace Race' });
-    await expect(fenster).toContainText('Alle laufen dieselbe Runde immer wieder. Das Zeitlimit wird jede Runde kürzer, bis nur noch eine Person übrig ist.');
-    for (const abschnitt of ['Ablauf', 'Limit', 'Ausscheiden', 'Wertung', 'Gut für']) await expect(fenster.getByText(abschnitt, { exact: true })).toBeVisible();
+    await expect(fenster).toContainText('Alle laufen gegen dasselbe Zeitlimit, und das wird jede Runde kürzer. Wer es nicht schafft, scheidet aus, bis nur noch eine Person übrig ist.');
+    await expect(fenster).toContainText('Gruppen mit ähnlichem Tempo: Das Limit gilt für alle, deshalb sollten die Tempos nicht zu weit auseinanderliegen. Gemütlicher Beginn, spannendes Ende.');
+    await expect(fenster).toContainText('Pace Up. Dort läuft jeder gegen die eigene Vorrunde, eine langsame Runde kostet nur Strafzeit, und alle bleiben bis zum Schluss dabei.');
+    for (const abschnitt of ['Ablauf', 'Limit', 'Ausscheiden', 'Wertung', 'Gut für', 'Nicht verwechseln mit']) await expect(fenster.getByText(abschnitt, { exact: true })).toBeVisible();
     await expect(fenster).toContainText('gleiche Rundenzahl ist derselbe Platz');
     await pruefeAnsicht(page);
     await fenster.getByRole('button', { name: 'Dieses Format wählen' }).click();
@@ -196,7 +198,7 @@ test.describe('Pace Race ausprobieren', () => {
     await start(page);
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button', { name: /Pace Race/ })).toContainText('Das Zeitlimit wird jede Runde kürzer. Wer es nicht schafft, ist raus.');
+    await expect(wahl.getByRole('button', { name: /Pace Race/ })).toContainText('Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.');
     await pruefeAnsicht(page);
     await wahl.getByRole('button', { name: /Pace Race/ }).click();
     await expect(page.getByRole('region', { name: 'Proberennen' })).toContainText('Proberennen · Pace Race');

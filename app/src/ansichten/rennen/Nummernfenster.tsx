@@ -43,7 +43,7 @@ export function Zieleingabe({ leit, art, onArt, onSchliessen }: { leit: Leitstan
       </div>
       {/* Offene Erfassung: Wo das Fenster die Karte verdecken würde (iPad hoch, Smartphone), steht der Hinweis hier im Fenster. */}
       {leit.s.st.offen.length > 0 && <Hinweiskarte leit={leit} imFenster />}
-      {quer ? <p className="nf-hochkant" role="status">{tx.hochkant}</p>
+      {quer ? <p className="nf-hochkant" role="status"><b>{tx.hochkant}</b><span>{tx.hochkantText}</span></p>
         : art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={optionen.nummer ? () => onArt('nummer') : undefined} />}
     </section>
   );

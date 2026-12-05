@@ -120,7 +120,14 @@ test.describe('Event anlegen im Assistenten', () => {
     const fenster = page.getByRole('dialog', { name: 'Pace Up' });
     await expect(fenster).toContainText('So funktioniert’s');
     await expect(fenster).toContainText('Kinder und Erwachsene werden getrennt verglichen.');
-    for (const abschnitt of ['Ablauf', 'Strafzeit', 'Wertung', 'Gut für']) await expect(fenster.getByText(abschnitt, { exact: true })).toBeVisible();
+    // der Unterschied zu Pace Race steht an erster Stelle; der Präzisionspreis ist immer dabei; letzte Zeile „Nicht verwechseln mit“
+    await expect(page.getByRole('radio', { name: /Pace Up/ })).toContainText('Jede Runde schneller als deine eigene letzte – sonst gibt’s Strafzeit.');
+    await expect(page.getByRole('radio', { name: /Pace Up/ })).toContainText('Gegen dich selbst · gemischte Gruppen · Klassiker');
+    await expect(fenster).toContainText('Jeder läuft gegen die eigene Vorrunde: Jede Runde muss schneller sein als die davor. Ausscheiden kann niemand, alle kommen gemeinsam ins Ziel.');
+    await expect(fenster.locator('dt')).toHaveText(['Ablauf', 'Strafzeit', 'Wertung', 'Präzisionspreis', 'Gut für', 'Nicht verwechseln mit']);
+    await expect(fenster).toContainText('Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.');
+    await expect(fenster).toContainText('Gemischte Gruppen: Weil jeder gegen sich selbst läuft, hat auch die langsamste Person echte Siegchancen.');
+    await expect(fenster).toContainText('Pace Race. Dort gilt ein gemeinsames Limit, und wer es nicht schafft, scheidet aus. Bei Pace Up kostet eine langsame Runde nur Zeit.');
     await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked(); // Ansehen wählt noch nichts
     await pruefeAnsicht(page);
     await fenster.getByRole('button', { name: 'Dieses Format wählen' }).click();
@@ -129,6 +136,7 @@ test.describe('Event anlegen im Assistenten', () => {
 
     await page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' }).click();
     await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Feste Rundenzahl');
+    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).not.toContainText('Nicht verwechseln mit'); // nur bei Pace Up und Pace Race
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('radio', { name: /Pace Up/ })).toBeChecked();
@@ -149,6 +157,15 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(page.getByRole('heading', { name: 'Dein Rennen', exact: true })).toBeVisible();
     await expect(page.getByText('Schritt 2 · Strecke & Regeln')).toBeVisible(); // die Zeile bleibt auf allen Geräten
     await pruefeAnsicht(page);
+    // Optionen: Der Präzisionspreis ist immer dabei – kein Schalter, dafür eine feste Zeile
+    await page.getByRole('button', { name: /^Optionen/ }).click();
+    const optionen = page.getByRole('dialog', { name: 'Optionen' });
+    await expect(optionen.getByRole('switch', { name: 'Vorläufiger Platz während der Runde' })).toBeVisible();
+    await expect(optionen.getByRole('switch', { name: /Präzision/ })).toHaveCount(0);
+    await expect(optionen.locator('.sr-info')).toHaveText([/Präzisionspreis\s*zweite Wertung, immer dabei/, /Bei Gleichstand/]);
+    await pruefeAnsicht(page);
+    await page.keyboard.press('Escape');
+    await expect(optionen).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
     for (const n of ['Anna Muster', 'Ben', 'Kim']) await trageEin(page, n);
@@ -434,7 +451,7 @@ test.describe('Testlauf', () => {
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Gerät vorbereiten' })).toHaveCount(1);
     await expect(page.getByText(/iPad/)).toHaveCount(0);
     await page.getByRole('button', { name: 'Anleitung' }).click();
-    await expect(page.getByRole('alertdialog', { name: 'Gerät vorbereiten' })).toContainText('Automatische Sperre');
+    await expect(page.getByRole('alertdialog', { name: 'Gerät vorbereiten' })).toContainText('Auf iPad und iPhone: Einstellungen des Geräts öffnen, dann „Anzeige & Helligkeit“ → „Automatische Sperre“ → „Nie“.');
     await page.getByRole('button', { name: 'Verstanden' }).click();
     await expect(page.getByText('Anleitung gelesen · Automatische Sperre aus, Akku über 50 %')).toBeVisible(); // abgehakt
     await expect(page.getByRole('list', { name: 'Prüfungen' }).locator('.erledigt')).toHaveCount(2);
@@ -528,7 +545,7 @@ test.describe('Seite des Events', () => {
     await page.getByLabel('Ort (für Urkunden)').fill('Sportplatz');
     await page.getByLabel('Ort (für Urkunden)').blur();
     await page.getByRole('radio', { name: 'Pace Up', exact: true }).click();
-    await expect(page.getByText('Jede Runde schneller als die davor – sonst gibt’s Strafe.')).toBeVisible();
+    await expect(page.getByText('Jede Runde schneller als deine eigene letzte – sonst gibt’s Strafzeit.')).toBeVisible();
 
     await neuLaden(page);
     await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff im Park');

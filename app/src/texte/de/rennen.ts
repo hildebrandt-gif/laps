@@ -167,7 +167,8 @@ export const rennen = {
     leer: 'Nummer eintippen',
     leerText: 'An der Ziellinie bestätigen',
     /* Smartphone im Querformat: Nummerneingabe und Kamera sind dort nicht bedienbar */
-    hochkant: 'Bitte das iPhone hochkant halten',
+    hochkant: 'Bitte hochkant halten',
+    hochkantText: 'Nummerneingabe und Kamera gehen nur im Hochformat. Antippen geht weiter.',
     erfasst: (name: string, zeit: string) => `✓ ${name} · ${zeit} erfasst`,
     bereit: 'bereit für die nächste Nummer',
     unbekannt: 'Unbekannte Nummer',

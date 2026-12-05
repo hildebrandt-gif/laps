@@ -271,6 +271,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
                 <Schalterzeile key={x.name} name={t.assistent.strecke.optionen.schalter[x.name].name} text={t.assistent.strecke.optionen.schalter[x.name].text} an={x.an} onSchalte={x.schalte} />
               ))}
               <Schalterzeile name={tx.optionen.sonne.name} text={tx.optionen.sonne.text} an={sonne} onSchalte={() => setThema(sonne ? 'dunkel' : 'sonne')} />
+              {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
               <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />
             </div>
             <ToeneTesten />

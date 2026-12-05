@@ -55,7 +55,7 @@ test.describe('Event-Einstellungen', () => {
 
     // Format wechseln: Pace Up mit eigenen Feldern und der Format-Erklärung
     await page.getByRole('radio', { name: 'Pace Up', exact: true }).click();
-    await expect(page.getByText('Jede Runde schneller als die davor – sonst gibt’s Strafe.')).toBeVisible();
+    await expect(page.getByText('Jede Runde schneller als deine eigene letzte – sonst gibt’s Strafzeit.')).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Feste Zeit' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Regeln zu Pace Up' }).click();
     const regeln = page.getByRole('dialog', { name: 'Pace Up' });
@@ -172,8 +172,10 @@ test.describe('Event-Einstellungen', () => {
     await start(page);
     await legeEventAn(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna'] });
     await zumEvent(page, 'Pace-Abend');
-    for (const name of ['Vorläufiger Platz während der Runde', 'Präzisionswertung', 'Start-Countdown', 'Töne', 'Hinweis bei zu schnellen Zeiten', 'Sonnenmodus']) await expect(page.getByRole('switch', { name, exact: true })).toBeVisible();
-    for (const name of ['Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Check-in vor dem Start', 'Glocke zur letzten Runde']) await expect(page.getByRole('switch', { name })).toHaveCount(0);
+    for (const name of ['Vorläufiger Platz während der Runde', 'Start-Countdown', 'Töne', 'Hinweis bei zu schnellen Zeiten', 'Sonnenmodus']) await expect(page.getByRole('switch', { name, exact: true })).toBeVisible();
+    // der Präzisionspreis ist bei Pace Up immer dabei: kein Schalter, dafür eine feste Zeile
+    await expect(page.locator('.ee-optionen .sr-info').filter({ hasText: 'Präzisionspreis' })).toHaveText('Präzisionspreiszweite Wertung, immer dabei');
+    for (const name of ['Präzisionswertung', 'Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Check-in vor dem Start', 'Glocke zur letzten Runde']) await expect(page.getByRole('switch', { name })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Hinweis bei zu schnellen Zeiten' }).click();
     await page.getByRole('switch', { name: 'Start-Countdown' }).click();
     await page.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();

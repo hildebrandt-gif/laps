@@ -8,8 +8,8 @@ export const assistentFormat = {
   /** Stichworte unter der Grundregel */
   stichworte: {
     klassisch: 'Strecke · Runden · feste Zeit',
-    'pace-up': 'Runden · Strafen · unser Klassiker',
-    'pace-race': 'Zeitlimit · Ausscheiden · für Fitte'
+    'pace-up': 'Gegen dich selbst · gemischte Gruppen · Klassiker',
+    'pace-race': 'Gegen die Uhr · Ausscheiden · ähnliches Tempo'
   },
   /** Beta: Hinweis auf die Formate, die mit der ersten Vollversion kommen */
   folgen: { marke: 'Beta', titel: 'Weitere Wettkampfformate folgen', text: 'In der Beta gibt es drei Formate. Diese kommen mit der ersten Vollversion dazu:', formate: [['Last One Standing', 'last-one-standing'], ['Schätzlauf', 'schaetzlauf'], ['Spendenlauf', 'spendenlauf']] },

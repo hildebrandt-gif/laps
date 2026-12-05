@@ -216,8 +216,9 @@ function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
 const kontext = (s: RennenSicht) => ({ regeln: s.rennen.regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) });
 const laufzeit = (z: Zeile): number => z.abschnitte.reduce((summe, a) => summe + (a?.sek ?? 0), 0);
 
-function paceUpEnde(s: RennenSicht, mitPraezision: boolean): Tabelle {
-  const prae = mitPraezision ? new Map(praezision(s.z, kontext(s), s.W).liste.map(e => [e.zeile.teilnehmer.id, e])) : null;
+/** Endstand Pace Up – die Präzisionswertung ist immer dabei (Entscheidung vom 05.12.2026). */
+function paceUpEnde(s: RennenSicht): Tabelle {
+  const prae = new Map(praezision(s.z, kontext(s), s.W).liste.map(e => [e.zeile.teilnehmer.id, e]));
   return {
     info: formatZeile(s), infoFett: tx.info.endstandRunden(s.W.abgeschlossen),
     spalten: [
@@ -319,7 +320,7 @@ export function tabelle(s: RennenSicht, alleRunden = false): Tabelle {
   if (mitAusscheiden(s.rennen.regeln.format)) return paceRaceTabelle(s, alleRunden && s.st.phase === 'beendet');
   if (s.st.phase !== 'beendet') return paceUpLive(s, s.optionen.vorlaeufig);
   // „Alle Runden“: dieselbe Tabelle wie im laufenden Rennen, mit den endgültigen Plätzen
-  return alleRunden ? { ...paceUpLive(s, false), info: formatZeile(s), infoFett: tx.info.endstandRunden(s.W.abgeschlossen), fuss: tx.ende.regelPaceUp } : paceUpEnde(s, s.optionen.praezision);
+  return alleRunden ? { ...paceUpLive(s, false), info: formatZeile(s), infoFett: tx.info.endstandRunden(s.W.abgeschlossen), fuss: tx.ende.regelPaceUp } : paceUpEnde(s);
 }
 
 /** Gibt es auf der Ergebnisseite den Umschalter „Endstand / Alle Runden“? (bei mehreren Runden) */
@@ -371,7 +372,7 @@ export function karten(s: RennenSicht, mitKids: boolean): Karten {
     sieg = { namen: erste.map(x => x.teilnehmer.name), text };
   }
   let preis: Karten['praezision'] = null;
-  if (regeln.format === 'pace-up' && s.optionen.praezision) {
+  if (regeln.format === 'pace-up') {
     const beste = praezision(s.z, kontext(s), s.W).liste.filter(e => e.dabei && e.platz === 1);
     if (beste.length) preis = { namen: beste.map(e => e.zeile.teilnehmer.name), text: tx.ende.abweichung(beste[0]!.differenz ?? 0) };
   }

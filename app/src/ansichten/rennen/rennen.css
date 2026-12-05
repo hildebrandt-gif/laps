@@ -594,7 +594,9 @@
   .el-kopf, .rc-unten { position: static; }
   .nf.quer { top: auto; bottom: calc(12px + var(--sicher-unten)); right: max(12px, var(--sicher-rechts)); width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px 14px; gap: 10px; }
   .nf.quer .nf-reiter { visibility: hidden; }
-  .nf-hochkant { margin: 0; padding: 6px 4px 10px; font-size: 18px; font-weight: 800; line-height: 1.3; text-align: center; }
+  .nf-hochkant { margin: 0; padding: 6px 4px 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; line-height: 1.3; }
+  .nf-hochkant b { font-size: 18px; font-weight: 800; }
+  .nf-hochkant span { font-size: 14px; font-weight: 600; color: var(--text-weich); }
   .hk, .hk.links { left: auto; right: max(12px, var(--sicher-rechts)); top: auto; bottom: calc(12px + var(--sicher-unten)); width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 14px; gap: 10px; }
   .hk h2 { font-size: 20px; } .hk p, .hk-klein:not(.hk-aus-text) { display: none; }
   .hk-wer { padding: 8px 12px; font-size: 17px; }

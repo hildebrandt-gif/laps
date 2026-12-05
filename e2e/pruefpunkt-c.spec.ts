@@ -110,7 +110,9 @@ test.describe('Smartphone im Querformat', () => {
     await expect(kachel(page, 'Ben')).toContainText('✓');
 
     await page.setViewportSize({ width: 844, height: 390 }); // das Gerät wird gedreht
-    await expect(fenster(page)).toContainText('Bitte das iPhone hochkant halten');
+    // ohne Gerätewort (die App läuft auch auf anderen Smartphones), darunter ein Satz zur Erklärung
+    await expect(fenster(page).getByRole('status').filter({ hasText: 'hochkant' })).toHaveText('Bitte hochkant haltenNummerneingabe und Kamera gehen nur im Hochformat. Antippen geht weiter.');
+    await expect(fenster(page)).not.toContainText('iPhone');
     await expect(fenster(page).getByRole('button', { name: 'Ziffer 2' })).toHaveCount(0);
     await unverdeckt(fenster(page).getByRole('button', { name: 'Schließen' }));
     await expect(page.getByRole('timer', { name: 'Rennzeit' })).toBeVisible();
@@ -125,7 +127,8 @@ test.describe('Smartphone im Querformat', () => {
 
     // die Kamera ist quer ebenfalls nicht bedienbar – und läuft dort auch nicht
     await page.getByRole('button', { name: 'Kamera', exact: true }).first().click();
-    await expect(fenster(page)).toContainText('Bitte das iPhone hochkant halten');
+    await expect(fenster(page)).toContainText('Bitte hochkant halten');
+    await expect(fenster(page)).toContainText('Nummerneingabe und Kamera gehen nur im Hochformat.');
     await expect(fenster(page).locator('video')).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 }); // wieder hochkant

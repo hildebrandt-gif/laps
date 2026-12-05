@@ -110,7 +110,6 @@ export const assistentStrecke = {
     weitere: (n: number) => `+${n}`,
     schalter: {
       vorlaeufig: { name: 'Vorläufiger Platz während der Runde', text: 'grau mit „Strafen folgen“, endgültig nach Rundenende', kurz: 'Vorläufiger Platz' },
-      praezision: { name: 'Präzisionswertung', text: 'zweite Wertung: wer seine Runden am gleichmäßigsten steigert', kurz: 'Präzisionswertung' },
       glocke: { name: 'Glocke zur letzten Runde', text: 'sobald die führende Person in die letzte Runde geht', kurz: 'Glocke' },
       countdown: { name: 'Start-Countdown', text: 'ab 3 Sekunden (3, 2, 1), dann das Startsignal', kurz: 'Countdown' },
       toene: { name: 'Töne', text: 'Countdown, Startsignal, Zieleinlauf, Hinweise', kurz: 'Töne' },
@@ -118,8 +117,10 @@ export const assistentStrecke = {
       hinweise: { name: 'Hinweis bei zu schnellen Zeiten', text: 'Ungewöhnlich schnelle Zeiten werden zurückgehalten und zählen erst nach „Trotzdem zählen“. Keine Erfassung geht verloren.', kurz: 'Hinweise' },
       scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Testen im Testlauf oder in den App-Einstellungen.', kurz: 'Bluetooth-Scanner' }
     },
-    /* Pace Race: feste Regeln als Zeilen, nicht einstellbar */
+    /* feste Regeln des Formats als Zeilen, nicht einstellbar */
     fest: {
+      // der Präzisionspreis ist bei Pace Up immer dabei, ohne Schalter (Entscheidung vom 05.12.2026)
+      'pace-up': [['Präzisionspreis', 'zweite Wertung, immer dabei']],
       'pace-race': [
         ['Nächste Runde', 'startest du von Hand'],
         ['Rennende', 'automatisch, wenn höchstens eine Person übrig ist'],

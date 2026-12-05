@@ -1,4 +1,4 @@
-// „So funktioniert’s“: die ganze Anleitung eines Formats in vier kurzen Abschnitten (design/screens/Assistent,
+// „So funktioniert’s“: die ganze Anleitung eines Formats in wenigen kurzen Abschnitten (design/screens/Assistent,
 // design/AENDERUNGEN.md „Rückmeldungen nach Teilpaket 2.3“). Eine Quelle für alle Stellen: Formatkachel,
 // „Strecke & Regeln“ und „Regeln zeigen“ in „Rennen bereit“.
 import type { FormatId } from '../../rennlogik';
@@ -14,12 +14,15 @@ export const formatRegeln = {
   waehlen: 'Dieses Format wählen',
   formate: {
     'pace-up': {
-      kurz: 'Alle laufen dieselbe Runde mehrmals. Jede Runde muss schneller sein als die eigene davor.',
+      kurz: 'Jeder läuft gegen die eigene Vorrunde: Jede Runde muss schneller sein als die davor. Ausscheiden kann niemand, alle kommen gemeinsam ins Ziel.',
       abschnitte: [
         { titel: 'Ablauf', text: 'Alle starten jede Runde gemeinsam. Zwischen den Runden ist Pause, die nächste Runde startest du von Hand.' },
         { titel: 'Strafzeit', text: 'Wer eine Runde nicht schneller läuft als die eigene davor, bekommt Strafzeit: die langsamste Zeit der Runde minus die eigene. Kinder und Erwachsene werden getrennt verglichen.' },
         { titel: 'Wertung', text: 'Alle Rundenzeiten plus Strafzeiten. Die kleinste Gesamtzeit gewinnt. Wer langsam anfängt und sich steigert, hat echte Chancen.' },
-        { titel: 'Gut für', text: 'Lauftreffs und gemischte Gruppen: Es zählt die Steigerung, nicht das Grundtempo.' }
+        // immer dabei, ohne Schalter (design/AENDERUNGEN.md „Pace Up: Präzisionspreis immer dabei“)
+        { titel: 'Präzisionspreis', text: 'Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.' },
+        { titel: 'Gut für', text: 'Gemischte Gruppen: Weil jeder gegen sich selbst läuft, hat auch die langsamste Person echte Siegchancen.' },
+        { titel: 'Nicht verwechseln mit', text: 'Pace Race. Dort gilt ein gemeinsames Limit, und wer es nicht schafft, scheidet aus. Bei Pace Up kostet eine langsame Runde nur Zeit.' }
       ]
     },
     klassisch: {
@@ -42,13 +45,14 @@ export const formatRegeln = {
     },
     // design/screens/Assistent, RULES.pacerace (Teilpaket 2.8)
     'pace-race': {
-      kurz: 'Alle laufen dieselbe Runde immer wieder. Das Zeitlimit wird jede Runde kürzer, bis nur noch eine Person übrig ist.',
+      kurz: 'Alle laufen gegen dasselbe Zeitlimit, und das wird jede Runde kürzer. Wer es nicht schafft, scheidet aus, bis nur noch eine Person übrig ist.',
       abschnitte: [
         { titel: 'Ablauf', text: 'Alle starten jede Runde gemeinsam. Wer im Limit zurück ist, hat Pause, bis du die nächste Runde startest.' },
         { titel: 'Limit', text: 'Du legst das Limit für Runde 1 fest und um wie viel es jede Runde kürzer wird, zum Beispiel 8:00 und dann jede Runde 30 Sekunden weniger.' },
         { titel: 'Ausscheiden', text: 'Wer beim Zielschluss nicht zurück ist oder aufgibt, ist raus. Die geschafften Runden zählen.' },
         { titel: 'Wertung', text: 'Wer als Letzte oder Letzter übrig bleibt, gewinnt. Dahinter zählt die Zahl der Runden; gleiche Rundenzahl ist derselbe Platz.' },
-        { titel: 'Gut für', text: 'Fitte Gruppen und Lauftreffs: gemütlicher Beginn, spannendes Ende.' }
+        { titel: 'Gut für', text: 'Gruppen mit ähnlichem Tempo: Das Limit gilt für alle, deshalb sollten die Tempos nicht zu weit auseinanderliegen. Gemütlicher Beginn, spannendes Ende.' },
+        { titel: 'Nicht verwechseln mit', text: 'Pace Up. Dort läuft jeder gegen die eigene Vorrunde, eine langsame Runde kostet nur Strafzeit, und alle bleiben bis zum Schluss dabei.' }
       ]
     }
   } satisfies Record<FormatId, Anleitung>

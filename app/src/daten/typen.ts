@@ -46,8 +46,6 @@ export interface Optionen {
   toene: boolean;
   /** Pace Up: vorläufiger Platz während der Runde. */
   vorlaeufig: boolean;
-  /** Pace Up: Präzisionswertung als zweite Wertung. */
-  praezision: boolean;
   /** Klassisches Rennen: Glocke zur letzten Runde. */
   glocke: boolean;
   /** Zieleingabe mit Bluetooth-Scanner. Standard: aus; nur eingeschaltet hört die App auf Scanner-Eingaben. */
@@ -58,7 +56,7 @@ export interface Optionen {
   kamera: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false, nummer: true, kamera: true };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true };
 
 export interface Lauf {
   id: string;

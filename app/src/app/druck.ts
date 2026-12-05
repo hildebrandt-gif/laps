@@ -117,7 +117,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean): { kopf: UrkundenKopf
   const km = regeln.rundenKm;
   const w = tx.urkunden.werte;
   const kids = mitKids ? new Map(kidsWertung(s.W).map(z => [z.teilnehmer.id, z.platz])) : new Map<string, number | null>();
-  const preis = paceUp && s.optionen.praezision
+  const preis = paceUp
     ? new Set(praezision(s.z, { regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) }, s.W).liste.filter(e => e.dabei && e.platz === 1).map(e => e.zeile.teilnehmer.id))
     : new Set<string>();
 

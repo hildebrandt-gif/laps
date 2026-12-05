@@ -238,7 +238,8 @@ describe('Pace Up · Endergebnis', () => {
     expect(text(tab)[0]).toBe('1 Anna | 29:30 | – | 0:20 | 29:30');
     // Ben war in Runde 2 nicht schneller: Strafe = langsamste Zeit der Runde (13:30) minus eigene Zeit (10:20)
     expect(text(tab)[1]).toBe('2 Ben | 30:30 | +3:10 | 0:10 | 33:40');
-    expect(titel(tabelle(sicht(lauf(), { praezision: false })))).toEqual(['Zeit', 'Strafe', 'Wertung']);
+    // die Präzisionswertung ist immer dabei – auch bei Events von früher, in denen der Schalter aus war
+    expect(titel(tabelle(sicht(lauf(), { praezision: false } as never)))).toEqual(['Zeit', 'Strafe', 'Präzision', 'Wertung']);
     expect(tab.fuss).toContain('Wertung = Laufzeit + Strafen.');
   });
 
@@ -249,7 +250,7 @@ describe('Pace Up · Endergebnis', () => {
     expect(k.praezision).toEqual({ namen: ['Anna', 'Kim'], text: 'nur 20 s Abweichung zwischen erster und letzter Runde' });
     expect(k.kids.map(x => `${x.platz} ${x.name} ${x.text}`)).toEqual(['1 Kim 38:30', '2 Lio 41:10']);
     expect(karten(sicht(lauf(true)), false).kids).toEqual([]); // ohne „Wertungsgruppen“ keine Kids-Wertung
-    expect(karten(sicht(lauf(true), { praezision: false }), true).praezision).toBeNull();
+    expect(karten(sicht(lauf(true), { praezision: false } as never), true).praezision).toEqual(k.praezision);
   });
 
   it('von Hand in Runde 1 beendet: keine Wertung, kein Sieg', () => {

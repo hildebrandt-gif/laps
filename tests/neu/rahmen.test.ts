@@ -63,11 +63,14 @@ describe('Zentrale Texte', () => {
   });
 
   it('kein „iPad“ in nutzerseitigen Texten: Die App läuft auch auf Smartphone und Laptop, dort heißt es „Gerät“', () => {
+    // einzige Ausnahme: Der Weg zur automatischen Sperre gilt nur dort und sagt das auch (Entscheidung vom 05.12.2026)
+    const AUSNAHME = 'Auf iPad und iPhone:';
     const ordner = fileURLToPath(new URL('../../app/src/texte/', import.meta.url));
     const dateien = (readdirSync(ordner, { recursive: true }) as string[]).filter(d => d.endsWith('.ts'));
     expect(dateien.length).toBeGreaterThan(10);
-    const fundstellen = dateien.flatMap(d => readFileSync(join(ordner, d), 'utf8').split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /ipad/i.test(z.zeile)).map(z => z.ort));
+    const fundstellen = dateien.flatMap(d => readFileSync(join(ordner, d), 'utf8').split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /ipad/i.test(z.zeile.replace(AUSNAHME, ''))).map(z => z.ort));
     expect(fundstellen).toEqual([]);
+    expect(de.assistent.testlauf.geraet.schritte[0]).toMatch(/^Auf iPad und iPhone: /);
     expect(de.assistent.testlauf.geraet.name).toBe('Gerät vorbereiten');
   });
 });

@@ -403,6 +403,8 @@ Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace
 
 **Platz 1 ohne eingefärbte Zeile (alle Formate).** Gold, Silber und Bronze zeigen sich nur an der Platznummer – live, im Endstand und in „Alle Runden“. Die Sieger-Karte im Endstand bleibt.
 
+**Präzisionspreis bei Pace Up immer dabei.** Die Präzisionswertung ist keine Option mehr: Es gibt keinen Schalter (`Optionen.praezision` entfällt), die Wertung erscheint in Endstand, Siegerehrung und auf der Urkunde immer. Ein gespeicherter Wert aus früheren Events oder Sicherungen wird nicht mehr gelesen – auch dort erscheint die Wertung. Die Berechnung bleibt wie in App 2.1.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

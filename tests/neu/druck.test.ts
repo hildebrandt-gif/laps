@@ -106,7 +106,8 @@ describe('Urkunden', () => {
     app.round(T0, { Anna: '10:00', Ben: '11:00' });
     app.round(T0 + 20 * MIN, { Anna: '9:59', Ben: '10:00' });
     expect(urkunden(sicht(app), false).liste.map(u => `${u.name}: ${u.zusatz.join()}`)).toEqual(['Anna: Präzisionspreis', 'Ben: ']);
-    expect(urkunden(sicht(app, { praezision: false }), false).liste[0]!.zusatz).toEqual([]);
+    // immer dabei: Auch ein Event von früher, in dem der Schalter aus war, zeigt den Präzisionspreis
+    expect(urkunden(sicht(app, { praezision: false } as never), false).liste[0]!.zusatz).toEqual(['Präzisionspreis']);
   });
 });
 

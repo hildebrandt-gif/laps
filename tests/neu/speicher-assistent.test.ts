@@ -49,7 +49,7 @@ describe('Event anlegen und Angaben ändern', () => {
   it('neue Events übernehmen die Standards der App-Einstellungen; danach gehören sie zum Event', async () => {
     const erstes = await sp.eventAnlegen({ name: 'Eins', format: 'pace-up' }, T0);
     expect(erstes.lauf.regeln).toMatchObject({ nachfrage: true, scansperre: true });
-    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false, nummer: true, kamera: true }); // der Bluetooth-Scanner ist standardmäßig aus
+    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true }); // der Bluetooth-Scanner ist standardmäßig aus
     await sp.einstellungSetzen('standards', { countdown: false, toene: true, nachfrage: false, scansperre: true });
     const zweites = await sp.eventAnlegen({ name: 'Zwei', format: 'pace-up' }, T0);
     expect(zweites.lauf.regeln).toMatchObject({ nachfrage: false, scansperre: true });
@@ -59,8 +59,8 @@ describe('Event anlegen und Angaben ändern', () => {
 
   it('Optionen ändern gilt nur für dieses Event', async () => {
     const { event } = await sp.eventAnlegen({ name: 'Testlauf', format: 'pace-up' }, T0);
-    await sp.optionenAendern(event.id, { praezision: false });
-    expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ praezision: false, countdown: true });
+    await sp.optionenAendern(event.id, { vorlaeufig: false });
+    expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ vorlaeufig: false, countdown: true });
   });
 
   it('Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ sind an – auch bei Events von vorher – und einzeln abschaltbar', async () => {

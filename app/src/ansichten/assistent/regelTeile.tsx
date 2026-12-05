@@ -423,7 +423,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const hinweise: Schalter = { name: 'hinweise', an: hinweiseAn, schalte: () => void speichere(() => speicher.regelnAendern(id, { nachfrage: !hinweiseAn, scansperre: !hinweiseAn })) };
   const gleichstand: Gleichstand = lauf.regeln.gleichstand ?? 'ueberspringen';
   const schalter: Schalter[] = [
-    ...(paceUp ? [option('vorlaeufig'), option('praezision')] : klassisch && stand.art === 'runden' ? [option('glocke')] : []),
+    ...(paceUp ? [option('vorlaeufig')] : klassisch && stand.art === 'runden' ? [option('glocke')] : []),
     option('countdown'), option('toene'), hinweise,
     option('scanner')
   ];
@@ -431,7 +431,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   return {
     stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, format, regel, schalter, gleichstand,
     /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
-    fest: (paceRace ? tx.optionen.fest['pace-race'] : []) as readonly (readonly [string, string])[],
+    fest: (paceRace ? tx.optionen.fest['pace-race'] : paceUp ? tx.optionen.fest['pace-up'] : []) as readonly (readonly [string, string])[],
     /** Pace Race: Limit und nötiges Tempo der ersten acht Runden */
     verlauf: paceRace ? <LimitVerlauf rundeM={stand.rundeM} limitSek={stand.limitSek} kuerzerSek={stand.kuerzerSek} /> : null,
     setzeGleichstand: (g: Gleichstand) => void speichere(() => speicher.regelnAendern(id, { gleichstand: g })),
