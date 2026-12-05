@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Race Control neu – Smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 54px 14px 22px; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+
+  <div style="flex: none; display: flex; align-items: center; gap: 10px">
+    <span style="display: flex; flex-direction: column; line-height: 1"><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 24px">LAPS</span><span style="margin-top: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; color: #8D8C93; white-space: nowrap">‹ LAUFTREFF-ABEND</span></span>
+    <span style="margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #141416">
+      <span style="padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #8D8C93">Tabelle</span>
+      <span style="padding: 7px 10px; border-radius: 8px; background: #26262B; font-size: 13px; font-weight: 800">Rennen</span>
+      <span style="padding: 7px 9px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #8D8C93">⚙</span>
+    </span>
+  </div>
+
+  <section style="flex: none; box-sizing: border-box; padding: 10px 16px 12px; border-radius: 20px; background: #141416; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: flex-end; gap: 14px">
+      <span style="font-size: 58px; line-height: 0.95; font-weight: 800; letter-spacing: -0.02em; font-family: 'Barlow Condensed', Inter, sans-serif">04:12</span>
+      <span style="display: flex; flex-direction: column; gap: 3px; padding-bottom: 4px"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">PACE UP · RUNDE 3/5</span><span style="font-size: 14.5px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 18px">8</b> von 14 im Ziel</span></span>
+    </div>
+    <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #1C1C20; overflow: hidden; display: block"><span style="display: block; width: 57%; height: 100%; background: #7ED3A2"></span></span>
+  </section>
+
+  <div style="flex: none; display: flex; align-items: center; gap: 6px">
+    <label style="flex: none; width: 44px; height: 38px; border-radius: 11px; background: #141416; color: #8D8C93; display: flex; align-items: center; justify-content: center" aria-label="Suchen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </label>
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="flex: none; height: 38px; box-sizing: border-box; padding: 0 11px; border-radius: 11px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap">{{f.t}}<b style="font-weight: 800">{{f.n}}</b></span></sc-for>
+  </div>
+
+  <div aria-label="Teilnehmer im Rennen" style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 7px">
+    <sc-for list="{{tiles}}" as="p" hint-placeholder-count="14">
+      <button style="min-height: 0; min-width: 0; box-sizing: border-box; border-radius: 14px; padding: 0 12px; text-align: left; font: inherit; color: #F4F2ED; cursor: pointer; background: {{p.bg}}; border: 1px solid {{p.border}}; box-shadow: {{p.ring}}; display: flex; align-items: center; gap: 10px; overflow: hidden">
+        <span style="flex: none; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 38px; font-weight: 600; line-height: 0.9; color: {{p.nc}}">{{p.bib}}</span>
+        <span style="min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 16px; font-weight: 800; line-height: 1.1; color: {{p.tc}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+          <span style="font-size: 12px; font-weight: 700; color: {{p.sc}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.sub}}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="flex: none; display: flex; align-items: center; gap: 7px; overflow: hidden">
+    <span style="flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; color: #6E6D74">ZULETZT</span>
+    <sc-for list="{{recent}}" as="c" hint-placeholder-count="3">
+      <button style="flex: none; display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 9px 0 12px; border-radius: 11px; background: #141416; border: 1px solid {{c.border}}; color: #F4F2ED; font: inherit; font-size: 14.5px; cursor: pointer"><b>{{c.name}}</b><span style="color: #8D8C93; font-weight: 600">{{c.t}}</span><span style="padding-left: 8px; border-left: 1px solid #222226; color: #FF5A2C; font-size: 17px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
+    </sc-for>
+  </div>
+
+  <div style="flex: none; display: grid; grid-template-columns: 1fr 1fr 48px; gap: 8px">
+    <button style="height: 60px; border-radius: 17px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg>Kamera</button>
+    <button style="height: 60px; border-radius: 17px; border: 1px solid #2E2E34; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><span style="padding: 1px 5px; border-radius: 5px; border: 1.5px solid currentColor; font-size: 11px; font-weight: 900">123</span>Startnummer</button>
+    <button aria-label="Mehr: Nachmelden, Korrekturmodus, Rennen beenden" style="height: 60px; border-radius: 17px; border: 1px solid #222226; background: transparent; color: #C9C7CF; font: inherit; font-size: 22px; cursor: pointer">⋯</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const N = ['Clara', 'Kai', 'Lars', 'Emilia', 'Andi', 'Lena', 'Stefan', 'Leopold', 'Greta', 'Hannah', 'Katja', 'Sebastian', 'Michi', 'Bernd'];
+    const B = ['01', '02', '03', '04', '05', '06', '08', '09', '10', '11', '12', '14', '15', '16'];
+    const doneSet = [1, 3, 4, 6, 7, 9, 11, 12], t0 = ['03:38', '03:44', '03:49', '03:53', '03:57', '04:02', '04:06', '04:09'];
+    const tiles = N.map((name, i) => { const di = doneSet.indexOf(i), done = di >= 0, slow = i === 6;
+      return { bib: B[i], name, sub: done ? (slow ? t0[di] + ' · Strafe' : '✓ ' + t0[di]) : 'unterwegs', bg: done ? 'transparent' : '#1C1C20', border: done ? '#1C1C20' : '#2E2E34', ring: i === 12 ? 'inset 0 0 0 2px #7ED3A2' : 'none', nc: done ? '#4A4A52' : '#F4F2ED', tc: done ? '#8D8C93' : '#F4F2ED', sc: done ? (slow ? '#FF7A52' : '#7ED3A2') : '#8D8C93' }; });
+    return { tiles,
+      filters: [['Im Rennen', 14, 1], ['Unterwegs', 6], ['Raus', 2]].map(([t, n, on]) => ({ t, n, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF' })),
+      recent: [{ name: 'Michi', t: '04:09', border: '#7ED3A2' }, { name: 'Sebastian', t: '04:06', border: '#222226' }, { name: 'Hannah', t: '04:02', border: '#222226' }] };
+  }
+}
+</script>
+</body>
+</html>
