@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard – Pace Race</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF7A52}a:hover{color:#FF9A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <header style="height: 72px; flex: none; box-sizing: border-box; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-bottom: 1px solid #222226">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; flex-direction: column; line-height: 1; color: #F4F2ED; text-decoration: none">
+      <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1">LAPS</span>
+      <span style="margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: #8D8C93">‹ LAUFTREFF-ABEND</span>
+    </a>
+    <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #141416">
+      <button style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #1C1C20; box-shadow: inset 0 0 0 1px #222226; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 600">Leaderboard</button>
+      <a href="LivePaceRace.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Race Control</a>
+      <a href="EventEinstellungen.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 10px; color: #8D8C93; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Einstellungen</a>
+    </nav>
+    <div style="justify-self: end; display: flex; align-items: center; gap: 10px">
+      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid {{chipBorder}}; font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{chipDot}}"></span>{{chip}}</span>
+    </div>
+  </header>
+
+  <div style="flex: none; box-sizing: border-box; padding: 14px 24px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: stretch">
+    <sc-if value="{{running}}" hint-placeholder-val="{{true}}">
+      <section style="box-sizing: border-box; padding: 10px 20px; border-radius: 20px; background: #141416; border: 1px solid rgba(255,90,44,0.5); display: flex; align-items: center; gap: 18px">
+        <span aria-label="Zeit bis zum Zielschluss" style="font-size: 60px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-family: 'Barlow Condensed', Inter, sans-serif">01:12</span>
+        <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #FF7A52">BIS ZUM ZIELSCHLUSS · RUNDE 5</span><span style="font-size: 15px; color: #8D8C93">Limit <b style="color: #F4F2ED">6:00</b> · 5:00 min/km · Rundenzeit <b style="color: #F4F2ED">04:48</b></span></span>
+        <span style="flex: 1"></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px"><span style="font-size: 16px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 20px">4</b> von 6 im Ziel</span><span style="font-size: 14px; color: #8D8C93">danach Runde 6: Limit 5:30 · 4:35 min/km</span></span>
+      </section>
+    </sc-if>
+    <sc-if value="{{paused}}" hint-placeholder-val="{{false}}">
+      <section style="box-sizing: border-box; padding: 10px 20px; border-radius: 20px; background: #141416; border: 1px solid rgba(126,211,162,0.45); display: flex; align-items: center; gap: 18px">
+        <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #7ED3A2">RUNDE 5 ABGESCHLOSSEN · PAUSE SEIT 01:40</span><span style="font-size: 26px; line-height: 1.1; font-weight: 800; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase">5 weiter · 1 ausgeschieden</span></span>
+        <span style="flex: 1"></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NÄCHSTE RUNDE</span><span style="font-size: 16px; color: #8D8C93">Limit <b style="color: #F4F2ED; font-size: 20px">5:30</b> · schneller als <b style="color: #FF9CC6">4:35 min/km</b></span></span>
+        <a href="LivePaceRace.dc.html" style="flex: none; height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 16.5px; font-weight: 900; display: flex; align-items: center; text-decoration: none">Runde 6 starten</a>
+      </section>
+    </sc-if>
+    <button aria-haspopup="listbox" style="align-self: center; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: #141416; border: 1px solid #222226; color: #F4F2ED; font: inherit; font-size: 15px; cursor: pointer"><span style="color: #8D8C93; font-weight: 600">Wertung</span><b style="font-weight: 800">Gesamt</b><span style="color: #8D8C93">▾</span></button>
+  </div>
+
+  <div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 0 24px">
+    <div style="display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 120px; column-gap: 10px; align-items: center; height: 40px; padding: 0 14px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; color: #8D8C93; border-bottom: 1px solid #222226">
+      <span>PL.</span><span>TEILNEHMER</span>
+      <sc-for list="{{heads}}" as="h" hint-placeholder-count="3"><span style="color: {{h.color}}">{{h.t}}<span style="display: block; font-size: 10px; margin-top: 2px">{{h.s}}</span></span></sc-for>
+      <span style="text-align: right">RUNDEN</span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+      <a href="LaeuferDetail.dc.html" style="color: #F4F2ED; text-decoration: none; display: grid; grid-template-columns: 56px minmax(150px, 1.4fr) repeat(3, minmax(0, 1fr)) 120px; column-gap: 10px; align-items: center; height: 49px; padding: 0 14px; border-bottom: 1px solid #222226; background: {{r.bg}}; opacity: {{r.op}}">
+        <span style="font-size: 26px; font-weight: 900; color: {{r.rankColor}}">{{r.rank}}</span>
+        <span style="display: flex; flex-direction: column; min-width: 0">
+          <span style="font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #8D8C93">{{r.sub}}</span>
+        </span>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+          <span style="box-sizing: border-box; height: 40px; margin-left: -8px; padding: 0 8px; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; line-height: 1.1; background: {{c.bg}}; box-shadow: {{c.ring}}; outline: {{c.outline}}; outline-offset: -1px">
+            <b style="font-size: 18px; font-weight: 700; color: {{c.color}}">{{c.t}}</b>
+            <span style="font-size: 12px; font-weight: 600; color: {{c.subColor}}">{{c.s}}</span>
+          </span>
+        </sc-for>
+        <span style="text-align: right; display: flex; flex-direction: column; line-height: 1.1">
+          <b style="font-size: 22px; font-weight: 800">{{r.laps}}</b>
+          <span style="font-size: 12px; font-weight: 600; color: #8D8C93">{{r.best}}</span>
+        </span>
+      </a>
+    </sc-for>
+  </div>
+
+  <footer style="flex: none; box-sizing: border-box; padding: 10px 24px 14px; border-top: 1px solid #222226; background: rgba(11,11,12,0.96); display: flex; align-items: center; gap: 10px">
+    <span style="flex: none; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">{{footLabel}}</span>
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+        <button style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; border-radius: 12px; font: inherit; text-align: left; cursor: pointer; background: {{c.bg}}; border: 1px solid {{c.border}}; color: #F4F2ED">
+          <b style="font-size: 15px; font-weight: 800; color: #8D8C93">{{c.bib}}</b>
+          <span style="flex: 1; font-size: 17px; font-weight: 700; color: {{c.color}}">{{c.name}}</span>
+          <span style="font-size: 17px; font-weight: 800; color: #7ED3A2">{{c.mark}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </footer>
+    <span style="position: absolute; right: 24px; bottom: 88px; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 5px 0 12px; border-radius: 999px; border: 1px dashed #34343A; background: #0B0B0C">
+    <span style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93">NUR IM ENTWURF</span>
+    <sc-for list="{{demos}}" as="d" hint-placeholder-count="2"><button aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: #F4F2ED; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">{{d.t}}</button></sc-for>
+  </span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = (this.state && this.state.st) || 'run', run = st === 'run';
+    const ok = (t, s) => ({ t, s: '+' + s + ' ✓', color: '#F4F2ED', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
+    const fresh = (t, s) => ({ t, s: '+' + s + ' ✓', color: '#F4F2ED', subColor: '#7ED3A2', bg: 'transparent', ring: 'none', outline: 'none' });
+    const away = () => ({ t: 'unterwegs', s: '', color: '#8D8C93', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
+    const out = t => ({ t: t || '—', s: '✕ raus', color: '#F4F2ED', subColor: '#FF5A2C', bg: 'rgba(255,90,44,0.13)', ring: 'inset 0 0 0 1px rgba(255,90,44,0.5)', outline: 'none' });
+    const none = () => ({ t: '', s: '', color: '#F4F2ED', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
+    const medal = ['#F1C54E', '#A9B4C2', '#D9A273'];
+    // [Name, Unterzeile, Runde 3, Runde 4, Runde 5, geschaffte Runden, beste Runde, ausgeschieden]
+    const data = [
+      ['Andi', '05', [ok('05:12', '1:48'), ok('04:58', '1:32'), fresh('04:10', '1:50')], 5, '04:10'],
+      ['Michi', '16', [ok('05:20', '1:40'), ok('05:05', '1:25'), fresh('04:21', '1:39')], 5, '04:21'],
+      ['Stefan', '08', [ok('05:31', '1:29'), ok('05:18', '1:12'), fresh('04:39', '1:21')], 5, '04:39'],
+      ['Lena', '06', [ok('05:44', '1:16'), ok('05:30', '1:00'), fresh('04:47', '1:13')], 5, '04:47'],
+      run ? ['Kai', '02', [ok('06:02', '0:58'), ok('05:51', '0:39'), away()], 4, '05:51'] : ['Kai', '02', [ok('06:02', '0:58'), ok('05:51', '0:39'), fresh('05:31', '0:29')], 5, '05:31'],
+      run ? ['Sebastian', '14', [ok('06:21', '0:39'), ok('06:12', '0:18'), away()], 4, '06:12'] : ['Sebastian', '14 · raus in Runde 5', [ok('06:21', '0:39'), ok('06:12', '0:18'), out('')], 4, '06:12', true],
+      ['Clara', '01 · raus in Runde 4', [ok('06:48', '0:12'), out(''), none()], 3, '06:48', true],
+      ['Lars', '03 · raus in Runde 4', [ok('06:55', '0:05'), out('06:44'), none()], 3, '06:55', true],
+      ['Katja', '13 · raus in Runde 4', [ok('06:41', '0:19'), out(''), none()], 3, '06:41', true]
+    ];
+    const rows = data.map(([name, sub, cells, laps, best, gone]) => {
+      const rank = 1 + data.filter(o => o[3] > laps).length; // nur die Rundenzahl zählt, gleiche Rundenzahl = gleicher Platz
+      return { rank, name, sub, cells, laps, best: 'beste ' + best, rankColor: !gone && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: !gone && rank === 1 ? 'rgba(241,197,78,0.07)' : 'transparent', op: gone ? 0.55 : 1 };
+    });
+    const chip = (bib, name, done) => ({ bib, name, mark: done ? '✓' : '', bg: done ? 'transparent' : '#1C1C20', border: done ? '#222226' : '#26262B', color: done ? '#8D8C93' : '#F4F2ED' });
+    return {
+      running: run, paused: !run, rows,
+      chip: run ? 'Runde 5' : 'Pause', chipDot: run ? '#FF5A2C' : '#7ED3A2', chipBorder: run ? 'rgba(255,90,44,0.5)' : 'rgba(126,211,162,0.5)',
+      heads: [{ t: 'RUNDE 3', s: 'LIMIT 7:00 · 5:50/KM', color: '#8D8C93' }, { t: 'RUNDE 4', s: 'LIMIT 6:30 · 5:25/KM', color: '#8D8C93' }, { t: 'RUNDE 5', s: (run ? 'LÄUFT · ' : '') + 'LIMIT 6:00 · 5:00/KM', color: run ? '#FF5A2C' : '#8D8C93' }],
+      footLabel: run ? 'IM ZIEL ANTIPPEN' : 'IM RENNEN',
+      chips: run ? [chip('02', 'Kai'), chip('05', 'Andi', 1), chip('06', 'Lena', 1), chip('08', 'Stefan', 1), chip('14', 'Sebastian'), chip('16', 'Michi', 1)]
+                 : [chip('02', 'Kai', 1), chip('05', 'Andi', 1), chip('06', 'Lena', 1), chip('08', 'Stefan', 1), chip('16', 'Michi', 1)],
+      demos: [['run', 'Runde läuft'], ['pause', 'Pause']].map(([k, t]) => { const a = k === st; return { t, on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#34343A', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ st: k }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -68,10 +68,11 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       </sc-if>
 
       <section aria-label="So wird das Limit kürzer" style="padding: 14px 18px; border-radius: 24px; background: #141416; display: flex; flex-direction: column; gap: 8px">
-        <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">DAS LIMIT WIRD KÜRZER</span><span style="font-size: 13px; color: #8D8C93">Limit · darunter min/km</span></div>
-        <div style="flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap"><span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">DAS LIMIT WIRD KÜRZER</span><span style="font-size: 13px; color: #8D8C93">jede Runde −0:30</span></div>
+        <div style="flex: 1; display: grid; grid-template-columns: 50px repeat(8, minmax(0, 1fr)); column-gap: 6px; align-content: end">
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #8D8C93"><span style="height: 17px; display: flex; align-items: center">LIMIT</span><span style="height: 40px"></span><span style="height: 14px"></span><span style="height: 17px; display: flex; align-items: center; color: #FF9CC6">MIN/KM</span></div>
           <sc-for list="{{limits}}" as="l" hint-placeholder-count="8">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: {{l.w}}; color: {{l.tc}}">{{l.t}}</span><span style="width: 100%; height: {{l.h}}; border-radius: 5px; background: {{l.c}}; box-shadow: {{l.ring}}"></span><span style="font-size: 11.5px; font-weight: 700; color: {{l.rc}}">R{{l.r}}</span><span style="font-size: 12px; font-weight: {{l.w}}; color: {{l.pc}}">{{l.p}}</span></div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="height: 17px; font-size: 13.5px; font-weight: {{l.w}}; color: {{l.tc}}">{{l.t}}</span><span style="width: 100%; height: 40px; display: flex; align-items: flex-end"><span style="width: 100%; height: {{l.h}}; border-radius: 5px; background: {{l.c}}"></span></span><span style="height: 14px; font-size: 11.5px; font-weight: 700; color: {{l.rc}}">R{{l.r}}</span><span style="height: 17px; font-size: 13px; font-weight: {{l.w}}; color: {{l.pc}}">{{l.p}}</span></div>
           </sc-for>
         </div>
       </section>
@@ -132,7 +133,7 @@ class Component extends DCLogic {
     const mmss = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
     const cur = run ? 5 : 6; // in der Pause ist Runde 6 die nächste
     const limits = [1, 2, 3, 4, 5, 6, 7, 8].map(r => { const v = 480 - (r - 1) * 30, past = r < cur, now = r === cur;
-      return { r, t: mmss(v), p: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(Math.round(v / 1.2)), pc: now ? '#FF9CC6' : past ? '#6E6D74' : '#A9A7AF', h: Math.round(10 + 34 * v / 480) + 'px', c: now ? '#FF7EB6' : past ? '#34343A' : 'rgba(255,126,182,0.4)', ring: 'none', w: now ? 800 : 600, tc: now ? '#F4F2ED' : past ? '#6E6D74' : '#C9C7CF', rc: now ? '#FF7EB6' : '#8D8C93' }; });
+      return { r, t: mmss(v), p: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(Math.round(v / 1.2)), pc: now ? '#FF9CC6' : past ? '#6E6D74' : '#C98BA9', h: Math.round(8 + 32 * v / 480) + 'px', c: now ? '#FF7EB6' : past ? '#34343A' : 'rgba(255,126,182,0.4)', ring: 'none', w: now ? 800 : 600, tc: now ? '#F4F2ED' : past ? '#6E6D74' : '#C9C7CF', rc: now ? '#FF7EB6' : '#8D8C93' }; });
     const ok = (bib, name, t, buf, last) => ({ bib, name, sub: '✓ ' + t + ' · +' + buf, subColor: '#7ED3A2', nameColor: '#A9A7AF', bg: 'transparent', border: '#222226', ring: last ? 'inset 0 0 0 2px #7ED3A2' : 'none', op: 1 });
     const away = (bib, name) => ({ bib, name, sub: 'unterwegs', subColor: '#8D8C93', nameColor: '#F4F2ED', bg: '#1C1C20', border: '#26262B', ring: 'none', op: 1 });
     const ready = (bib, name) => ({ bib, name, sub: 'weiter · 5 Runden', subColor: '#7ED3A2', nameColor: '#F4F2ED', bg: '#1C1C20', border: '#26262B', ring: 'none', op: 1 });

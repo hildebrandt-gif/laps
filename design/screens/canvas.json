@@ -658,6 +658,15 @@
    "w": 1180,
    "x": 6300,
    "y": 11004
+  },
+  "LeaderboardPaceRace.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "Beta ★ iPad · Pace Race Leaderboard (Runde läuft · Pause)",
+   "w": 1180,
+   "x": 12600,
+   "y": 4708
   }
  },
  "createdOnFiles": {
@@ -869,6 +878,7 @@
   "RundenPause.dc.html",
   "LiveNormal.dc.html",
   "LivePaceRace.dc.html",
+  "LeaderboardPaceRace.dc.html",
   "LivePizza.dc.html",
   "SchaetzlaufLive.dc.html",
   "Korrektur.dc.html",
