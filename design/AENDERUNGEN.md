@@ -219,6 +219,7 @@ Screens: `Assistent` (Kachel und Fenster „So funktioniert’s“), **neu `Stre
 | Erster Start | Tafel 1 wie gebaut mit sechs Formaten; Zeile Pace Race: „Das Limit wird jede Runde kürzer.“ |
 | Platz 1 im Leaderboard (alle Formate, von Michi am 05.12. entschieden) | Die Zeile von Platz 1 wird nicht mehr eingefärbt, weder live noch im Endstand oder in „Alle Runden“. Gold, Silber und Bronze zeigen sich nur an der farbigen Platznummer. Die hervorgehobene Sieger-Karte im Endstand bleibt. |
 | Event-Einstellungen | Die drei Felder wie im Assistenten; nach dem Start gesperrt wie bei den anderen Formaten. |
+| Check-in (alle Formate, von Michi am 05.12. entschieden) | **Check-in kommt nicht in Version 1.** Die Zeilen 22 und 82 oben und der Check-in-Bereich in `RennenBereit` gelten nicht mehr; es bleibt beim Knopf „nicht angetreten“ auf der Person, wie in der Beta gebaut. Auch keine Option in den Einstellungen. |
 | Zieleingabe abschaltbar (alle Formate, von Michi am 05.12. angeregt) | In den Event-Einstellungen unter „Zieleingabe“ zwei Schalter, beide standardmäßig an: **„Startnummer eintippen“** und **„Kamera-Scan“**, neben dem vorhandenen Schalter für den Bluetooth-Scanner. Ist einer aus, verschwindet der zugehörige Knopf in Race Control (iPad und Smartphone) und im Testlauf; sind beide aus, entfällt das Fenster ganz und die Kacheln nutzen den Platz. Antippen bleibt immer möglich. Die Schalter lassen sich auch im laufenden Rennen umstellen. Keine Frage im Assistenten. |
 
 ## Smartphone-Ansichten
