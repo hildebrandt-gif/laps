@@ -195,12 +195,12 @@ test.describe('Event-Einstellungen', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Zieleingabe: Antippen, Nummer und Kamera sind immer an; „Scanner testen“ liest Startnummern und den Test-QR-Code', async ({ page }) => {
+  test('Zieleingabe: Antippen ist immer an, Nummer und Kamera sind voreingestellt an; „Scanner testen“ liest Startnummern und den Test-QR-Code', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zumEvent(page, 'Lauftreff-Abend');
     const gruppe = page.getByRole('group', { name: 'Zieleingabe' });
-    for (const name of ['✓ Antippen', '✓ Nummer tippen', '✓ Kamera-Scan']) await expect(gruppe.getByText(name)).toBeVisible();
+    for (const name of ['✓ Antippen', '✓ Startnummer eintippen', '✓ Kamera-Scan']) await expect(gruppe.getByText(name)).toBeVisible();
     await page.getByRole('button', { name: 'Scanner testen' }).click();
     const fenster = page.getByRole('alertdialog', { name: 'Bluetooth-Scanner testen' });
     await expect(fenster.getByRole('img', { name: 'Test-QR-Code für den Scanner' })).toBeVisible();

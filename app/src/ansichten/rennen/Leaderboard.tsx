@@ -1,8 +1,8 @@
 /*
-  Reiter „Leaderboard“ (design/screens: LiveNormal, LivePizza, PizzaErgebnis, Siegerehrung, LaeuferDetail;
-  design/AENDERUNGEN.md Nr. 3, 11 und Design-Check 2).
-  Während des Rennens die Live-Tabelle des Formats – beim Klassischen Rennen mit der Ziel-Leiste, bei Pace Up mit
-  dem Schalter „Vorläufige Plätze“. Nach dem Ende die Siegerehrung und, mit einem Tipp, der ganze Endstand.
+  Reiter „Leaderboard“ (design/screens: LiveNormal, LivePizza, LeaderboardPaceRace, PizzaErgebnis, Siegerehrung,
+  LaeuferDetail; design/AENDERUNGEN.md Nr. 3, 11, Design-Check 2 und „Pace Race für die Beta“).
+  Während des Rennens die Live-Tabelle des Formats – beim Klassischen Rennen und bei Pace Race mit der Ziel-Leiste,
+  bei Pace Up mit dem Schalter „Vorläufige Plätze“, bei Pace Race mit demselben Kopf wie in Race Control. Nach dem Ende die Siegerehrung und, mit einem Tipp, der ganze Endstand.
   Antippen einer Zeile öffnet die Läufer-Details. Alle Zahlen kommen aus derselben Rennlogik wie Race Control.
 */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -10,13 +10,14 @@ import type { FormEvent } from 'react';
 import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
 import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/ergebnis';
-import type { Platzierte, TabZeile, Tabelle } from '../../app/ergebnis';
+import type { Platzierte, TabZeile, Tabelle, Zelle } from '../../app/ergebnis';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
 import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
+import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, parseZeit, rundenSoll } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
@@ -31,6 +32,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const phase = s.st.phase;
   const beendet = phase === 'beendet';
   const paceUp = s.rennen.regeln.format === 'pace-up';
+  const paceRace = mitAusscheiden(s.rennen.regeln.format);
   const mitKids = !!s.daten.event.wertungsgruppen;
   // Nach dem Ende zuerst die Siegerehrung; mit einem Tipp zum ganzen Endstand und zurück.
   const [ehrungAn, setEhrung] = useState(true);
@@ -121,6 +123,8 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
               onClick={() => void speicher.optionenAendern(s.id, { vorlaeufig: !s.optionen.vorlaeufig }).then(s.neuLaden)}><span /></button>
           </span>
         </div>
+      ) : paceRace && phase !== 'bereit' ? (
+        <PaceRaceKopf leit={leit} />
       ) : (
         <div className="lb-info"><span>{tab.info} · <b>{tab.infoFett}</b></span></div>
       )}
@@ -134,11 +138,61 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
               return <button key={p.id} type="button" aria-label={tx.zielLeiste.knopf(nummer, p.name)} onClick={() => void leit.erfasse(p.id, 'tippen')}><span>{nummer}</span> {p.name}</button>;
             })}
           </div>
-          <button type="button" className="lb-123" aria-label={tx.zielLeiste.nummerLang} onClick={leit.oeffneNummer}>{tx.zielLeiste.nummer}</button>
+          {s.optionen.nummer && <button type="button" className="lb-123" aria-label={tx.zielLeiste.nummerLang} onClick={leit.oeffneNummer}>{tx.zielLeiste.nummer}</button>}
         </div>
       )}
       {fenster}
     </main>
+  );
+}
+
+/**
+ * Pace Race: über der Tabelle derselbe Kopf wie in Race Control (design/screens/LeaderboardPaceRace). Läuft eine Runde,
+ * steht groß die Zeit bis zum Zielschluss mit Limit und Tempo; in der Pause die Bilanz der Runde, das nächste Limit
+ * und der Knopf „Runde n starten“.
+ */
+function PaceRaceKopf({ leit }: { leit: Leitstand }) {
+  const { s, jetzt } = leit;
+  const { st } = s;
+  const regeln = s.rennen.regeln;
+  const p = tx.paceRace;
+  const pr = t.rennen.paceRace;
+  const ruht = paceRacePause(s);
+  if (ruht) {
+    const naechste = st.naechste ?? ruht.runde + 1;
+    const teile = limitTeile(regeln, st.naechstesLimit ?? limitFuer(regeln, naechste), true);
+    return (
+      <section className="lb-pr ruht">
+        <div className="lb-pr-text">
+          <span className="lb-pr-marke">{p.abgeschlossen(ruht.runde + 1)} <span role="timer">{fmtZeit(Math.max(0, sek(jetzt - ruht.seit)))}</span></span>
+          <b className="lb-pr-bilanz">{pr.pause.bilanz(ruht.weiter, ruht.raus)}</b>
+        </div>
+        <div className="lb-pr-neben">
+          <span className="lb-pr-marke leise">{p.naechste}</span>
+          <span>{teile.vor}<b>{teile.limit}</b>{teile.nach}</span>
+        </div>
+        <button type="button" className="lb-pr-starten" onClick={leit.starte}>{pr.pause.starten(naechste + 1)}</button>
+      </section>
+    );
+  }
+  const r = st.runde ?? 0;
+  const limit = st.limit ?? limitFuer(regeln, r);
+  const rest = st.zielschlussUm !== undefined ? Math.max(0, Math.ceil((st.zielschlussUm - jetzt) / 1000)) : 0;
+  const laufzeit = Math.max(0, sek(jetzt - (s.z.runden[r]?.start ?? jetzt)));
+  const teile = limitTeile(regeln, limit);
+  const imZiel = t.rennen.control.imZiel(st.imZiel?.length ?? 0, st.aktive?.length ?? 0);
+  return (
+    <section className={'lb-pr' + (rest <= 10 ? ' knapp' : '')}>
+      <div className="lb-pr-zeit" role="timer" aria-label={pr.zielschluss}>{fmtZeit(rest)}</div>
+      <div className="lb-pr-text">
+        <span className="lb-pr-marke">{rest === 0 && st.offen.length > 0 ? pr.wartet : p.bis(r + 1)}</span>
+        <span>{teile.vor}<b>{teile.limit}</b>{teile.nach} · {p.rundenzeit} <b>{fmtZeit(Math.min(laufzeit, limit))}</b></span>
+      </div>
+      <div className="lb-pr-neben">
+        <span><b>{imZiel.zahl}</b> {imZiel.rest}</span>
+        <span className="klein">{p.danach(r + 2, limitText(regeln, limitFuer(regeln, r + 1)))}</span>
+      </div>
+    </section>
   );
 }
 
@@ -150,6 +204,10 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
 function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: boolean; kompakt?: boolean; onZeile: (id: string) => void }) {
   const schmal = useMedium(SCHMAL);
   const knapp = !!kompakt && schmal && tab.spalten.length > 1;
+  // Smartphone während des Rennens (Pace Race): von den Rundenspalten nur die neueste – sie passt ohne Wischen neben Platz, Name und Runden
+  const neueste = tab.spalten.map(sp => !!sp.nurBreit).lastIndexOf(true);
+  const gezeigt = tab.spalten.map((sp, i) => i).filter(i => !(schmal && !endstand && tab.spalten[i]!.nurBreit && i !== neueste));
+  const zelle = (c: Zelle) => (c.unter !== undefined ? <><b>{c.text}</b><span>{c.unter}</span></> : c.text);
   const rollen = useRef<HTMLDivElement>(null);
   const [mehr, setMehr] = useState(false);
   useEffect(() => {
@@ -167,9 +225,12 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
   // die Hauptspalte: die mit der großen Zahl (Wertung, Gesamt, Runden …), sonst die letzte
   const gross = tab.zeilen.map(z => z.zellen.findIndex(c => c.art?.includes('gross'))).find(i => i >= 0);
   const haupt = gross ?? tab.spalten.length - 1;
+  // Smartphone, Pace Race im Rennen: Platz, Name, die neueste Runde und die Rundenzahl passen ohne Wischen
+  const eng = schmal && !endstand && !!tab.zweizeilig;
   const spalten = knapp
     ? '30px minmax(0, 1fr) auto'
-    : `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${tab.spalten.map(sp => sp.breite).join(' ')}`;
+    : eng ? `36px minmax(96px, 1.6fr) ${gezeigt.map(i => (tab.spalten[i]!.nurBreit ? 'minmax(84px, 1fr)' : '58px')).join(' ')}`
+    : `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${gezeigt.map(i => tab.spalten[i]!.breite).join(' ')}`;
   const platz = (z: TabZeile) => (
     <b className="lb-platz lb-fest eins">
       {z.platz}
@@ -177,36 +238,37 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
     </b>
   );
   return (
-    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '')} aria-label={tx.liste}>
+    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '')} aria-label={tx.liste}>
       <div className="lb-rollen" ref={rollen}>
         <div className="lb-kopfzeile" style={{ gridTemplateColumns: spalten }}>
           <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tx.spalten.platz}</span>
           <span className="lb-fest zwei">{tx.spalten.name}</span>
           {knapp
             ? <span className="rechts">{tab.spalten[haupt]?.titel}</span>
-            : tab.spalten.map(sp => <span key={sp.titel} className={sp.rechts ? 'rechts' : ''}>{sp.titel}</span>)}
+            : gezeigt.map(i => tab.spalten[i]!).map(sp => <span key={sp.titel} className={(sp.rechts ? 'rechts' : '') + (sp.laeuft ? ' laeuft' : '')}>{sp.titel}{sp.unter && <span className="lb-kopf-unter">{sp.unter}</span>}</span>)}
         </div>
         {tab.zeilen.map(z => {
-          const klasse = 'lb-zeile ' + z.rang + (z.hervor ? ' hervor' : '') + (z.matt ? ' matt' : '');
+          const klasse = 'lb-zeile ' + z.rang + (z.matt ? ' matt' : '');
+          const nummer = z.zusatz ? `${z.nr} · ${z.zusatz}` : z.nr;
           if (knapp) {
             const hauptZelle = z.zellen[haupt];
-            const neben = z.zellen.map((c, i) => ({ c, sp: tab.spalten[i] })).filter(({ c }, i) => i !== haupt && c.text);
+            const neben = z.zellen.map((c, i) => ({ c, sp: tab.spalten[i] })).filter(({ c, sp }, i) => i !== haupt && c.text && !sp?.nurBreit);
             return (
               <button key={z.id} type="button" className={klasse} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
                 {platz(z)}
                 <span className="lb-name lb-fest zwei">
-                  <span className="lb-name-zeile"><b>{z.name}</b><span>{z.nr}</span></span>
+                  <span className="lb-name-zeile"><b>{z.name}</b><span>{nummer}</span></span>
                   {neben.length > 0 && <span className="lb-neben">{neben.map(({ c, sp }, i) => <span key={i} className={c.art ?? ''}>{sp ? `${sp.titel} ` : ''}{c.text}</span>)}</span>}
                 </span>
-                {hauptZelle ? <span className={'lb-zelle ' + (hauptZelle.art ?? '')}>{hauptZelle.text}</span> : <span />}
+                {hauptZelle ? <span className={'lb-zelle ' + (hauptZelle.art ?? '') + (hauptZelle.unter !== undefined ? ' zwei' : '')}>{zelle(hauptZelle)}</span> : <span />}
               </button>
             );
           }
           return (
             <button key={z.id} type="button" className={klasse} style={{ gridTemplateColumns: spalten }} onClick={() => onZeile(z.id)}>
               {platz(z)}
-              <span className="lb-name lb-fest zwei"><b>{z.name}</b><span>{z.nr}</span></span>
-              {z.zellen.map((c, i) => <span key={i} className={'lb-zelle ' + (c.art ?? '')}>{c.text}</span>)}
+              <span className="lb-name lb-fest zwei"><b>{z.name}</b><span>{nummer}</span></span>
+              {gezeigt.map(i => z.zellen[i]!).map((c, i) => <span key={i} className={'lb-zelle ' + (c.art ?? '') + (c.unter !== undefined ? ' zwei' : '')}>{zelle(c)}</span>)}
             </button>
           );
         })}
@@ -304,10 +366,13 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
   const p = d.teilnehmer;
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
-  const strecke = !paceUp && rundenSoll(regeln) === 1;
+  const klassisch = regeln.format === 'klassisch';
+  const strecke = klassisch && rundenSoll(regeln) === 1;
   const raus = s.z.raus[p.id] !== undefined;
-  const imZiel = !paceUp && (s.z.durchfahrten[p.id]?.length ?? 0) >= rundenSoll(regeln);
-  const kannAufgeben = !raus && !s.z.dns[p.id] && s.st.phase !== 'beendet' && s.st.phase !== 'bereit' && !imZiel;
+  const imZiel = klassisch && (s.z.durchfahrten[p.id]?.length ?? 0) >= rundenSoll(regeln);
+  // Pace Race: Wer am Zeitlimit ausgeschieden ist, kann nicht mehr aufgeben.
+  const ausgeschieden = !!s.W.zeilen.find(zeile => zeile.teilnehmer.id === p.id)?.aus;
+  const kannAufgeben = !raus && !ausgeschieden && !s.z.dns[p.id] && s.st.phase !== 'beendet' && s.st.phase !== 'bereit' && !imZiel;
   const fehlerText = (grund: keyof typeof k.fehler) => k.fehler[grund] ?? t.rennen.grund[grund] ?? k.fehlerSonst;
   const mitZeit = d.runden.filter(r => r.sek !== undefined);
   const gewaehlt = mitZeit.find(r => r.runde - 1 === wahl) ?? mitZeit[mitZeit.length - 1];

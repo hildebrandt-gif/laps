@@ -27,22 +27,24 @@ export function Zieleingabe({ leit, art, onArt, onSchliessen }: { leit: Leitstan
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen]);
 
+  const { optionen } = leit.s;
   // Smartphone im Querformat: kein eigenes Layout, nur der Hinweis. Die Kamera ist solange aus; Kacheln und Zeit bleiben nutzbar.
   const quer = useHandyQuer();
 
   return (
     <section className={'nf ' + art + (quer ? ' quer' : '')} role="dialog" aria-label={tx.fenster}>
       <div className="nf-kopf">
-        <div className="nf-reiter" role="tablist" aria-label={tx.fenster}>
-          <button type="button" role="tab" aria-selected={art === 'nummer'} onClick={() => onArt('nummer')}>{tx.titel}</button>
-          <button type="button" role="tab" aria-selected={art === 'kamera'} onClick={() => onArt('kamera')}>{t.rennen.kamera.reiter}</button>
+        {/* nur die Eingaben, die für das Event eingeschaltet sind */}
+        <div className={'nf-reiter' + (optionen.nummer && optionen.kamera ? '' : ' eine')} role="tablist" aria-label={tx.fenster}>
+          {optionen.nummer && <button type="button" role="tab" aria-selected={art === 'nummer'} onClick={() => onArt('nummer')}>{tx.titel}</button>}
+          {optionen.kamera && <button type="button" role="tab" aria-selected={art === 'kamera'} onClick={() => onArt('kamera')}>{t.rennen.kamera.reiter}</button>}
         </div>
         <button type="button" className="nf-zu" aria-label={tx.schliessen} onClick={onSchliessen}>✕</button>
       </div>
       {/* Offene Erfassung: Wo das Fenster die Karte verdecken würde (iPad hoch, Smartphone), steht der Hinweis hier im Fenster. */}
       {leit.s.st.offen.length > 0 && <Hinweiskarte leit={leit} imFenster />}
       {quer ? <p className="nf-hochkant" role="status">{tx.hochkant}</p>
-        : art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={() => onArt('nummer')} />}
+        : art === 'nummer' ? <Nummer leit={leit} /> : <KameraScan leit={leit} zurNummer={optionen.nummer ? () => onArt('nummer') : undefined} />}
     </section>
   );
 }

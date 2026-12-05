@@ -52,9 +52,13 @@ export interface Optionen {
   glocke: boolean;
   /** Zieleingabe mit Bluetooth-Scanner. Standard: aus; nur eingeschaltet hört die App auf Scanner-Eingaben. */
   scanner: boolean;
+  /** Zieleingabe „Startnummer eintippen“ anbieten. Standard: an; aus verschwindet der Knopf (Antippen bleibt immer). */
+  nummer: boolean;
+  /** Zieleingabe „Kamera-Scan“ anbieten. Standard: an. */
+  kamera: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false, nummer: true, kamera: true };
 
 export interface Lauf {
   id: string;

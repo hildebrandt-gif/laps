@@ -43,6 +43,31 @@ export const ergebnis = {
     schalter: 'Vorläufige Plätze',
     schalterLang: 'Vorläufige Plätze anzeigen'
   },
+  /* Pace Race: Tabelle wie design/screens/LeaderboardPaceRace */
+  paceRace: {
+    /** zweite Zeile im Spaltenkopf einer Runde: „Limit 6:00 · 5:00/km“, die laufende Runde mit „läuft · “ davor */
+    limit: (limit: string, tempo: string, laeuft: boolean) => `${laeuft ? 'läuft · ' : ''}Limit ${limit}${tempo ? ` · ${tempo}/km` : ''}`,
+    /** unter der Rundenzeit: Abstand zum Limit */
+    imLimit: (abstand: string) => `${abstand} ✓`,
+    raus: (abstand: string) => (abstand ? `${abstand} ✕ raus` : '✕ raus'),
+    keineZeit: '—',
+    beste: (zeit: string) => `beste ${zeit}`,
+    /* Kopf über der Tabelle */
+    bis: (runde: number) => `Bis zum Zielschluss · Runde ${runde}`,
+    rundenzeit: 'Rundenzeit',
+    danach: (runde: number, limit: string) => `danach Runde ${runde}: ${limit}`,
+    abgeschlossen: (runde: number) => `Runde ${runde} abgeschlossen · Pause seit`,
+    naechste: 'Nächste Runde',
+    /* Ergebnis */
+    letztesLimit: (limit: string) => `Limit in der letzten Runde: ${limit}`,
+    alsLetzte: 'Als Letzte(r) im Rennen',
+    ausgeschieden: 'Ausgeschieden',
+    inRunde: (runde: number) => `Runde ${runde}`,
+    /* Läufer-Details */
+    note: (limit: string, text: string) => `Limit ${limit} · ${text}`,
+    nichtImZiel: 'nicht im Ziel · ✕ raus',
+    regel: 'Wer als Letzte oder Letzter im Rennen bleibt, gewinnt. Dahinter zählt die Zahl der geschafften Runden; gleiche Rundenzahl = gleicher Platz.'
+  },
   zielLeiste: { titel: 'Ziel-Leiste', nummer: '123', nummerLang: 'Startnummer eingeben', knopf: (nr: string, name: string) => `${nr} ${name} im Ziel erfassen` },
   /* Endergebnis */
   ende: {

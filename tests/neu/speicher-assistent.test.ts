@@ -49,7 +49,7 @@ describe('Event anlegen und Angaben ändern', () => {
   it('neue Events übernehmen die Standards der App-Einstellungen; danach gehören sie zum Event', async () => {
     const erstes = await sp.eventAnlegen({ name: 'Eins', format: 'pace-up' }, T0);
     expect(erstes.lauf.regeln).toMatchObject({ nachfrage: true, scansperre: true });
-    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false }); // der Bluetooth-Scanner ist standardmäßig aus
+    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, praezision: true, glocke: true, scanner: false, nummer: true, kamera: true }); // der Bluetooth-Scanner ist standardmäßig aus
     await sp.einstellungSetzen('standards', { countdown: false, toene: true, nachfrage: false, scansperre: true });
     const zweites = await sp.eventAnlegen({ name: 'Zwei', format: 'pace-up' }, T0);
     expect(zweites.lauf.regeln).toMatchObject({ nachfrage: false, scansperre: true });
@@ -61,6 +61,18 @@ describe('Event anlegen und Angaben ändern', () => {
     const { event } = await sp.eventAnlegen({ name: 'Testlauf', format: 'pace-up' }, T0);
     await sp.optionenAendern(event.id, { praezision: false });
     expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ praezision: false, countdown: true });
+  });
+
+  it('Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ sind an – auch bei Events von vorher – und einzeln abschaltbar', async () => {
+    const { event, lauf } = await sp.eventAnlegen({ name: 'Testlauf' }, T0);
+    // ein Event aus einer älteren Fassung oder Sicherung kennt die beiden Schalter noch nicht
+    expect(optionenVon({ ...lauf, optionen: { countdown: true, toene: true } as typeof lauf.optionen })).toMatchObject({ nummer: true, kamera: true });
+    await sp.optionenAendern(event.id, { kamera: false });
+    expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ nummer: true, kamera: false });
+    await sp.optionenAendern(event.id, { nummer: false });
+    expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ nummer: false, kamera: false });
+    await sp.optionenAendern(event.id, { nummer: true, kamera: true });
+    expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ nummer: true, kamera: true });
   });
 
   it('Format wechseln: Regeln beginnen mit den Voreinstellungen des neuen Formats, die Sicherheitsoptionen bleiben', async () => {

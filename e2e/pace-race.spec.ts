@@ -6,9 +6,13 @@
   Teil 2 · Durchführen: Race Control mit der Zeit bis zum Zielschluss, automatischer Zielschluss nach der Uhr der App
   (auch nach Bildschirmsperre, Neuladen und ohne Netz), Pause mit „Runde n starten“, Töne, Nachmelden gesperrt,
   Aufgabe, „Rennen beenden“.
+  Teil 3 · Ergebnisse: Leaderboard mit der Zeit bis zum Zielschluss, je Runde Zeit und Abstand zum Limit, Pause,
+  Läufer-Details, Siegerehrung, Endstand, „Alle Runden“, Urkunde und Excel-Datei – gewertet nach Rundenzahl.
+  Für alle Formate: die Schalter „Startnummer eintippen“ und „Kamera-Scan“; keine eingefärbte Zeile für Platz 1.
 */
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import ExcelJS from 'exceljs';
 import { bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
 
 const feld = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
@@ -506,5 +510,325 @@ test.describe('Pace Race durchführen', () => {
     await expect(frage).toContainText('2 Läufer sind noch unterwegs: Ben (02), Cleo (03). Wer noch unterwegs ist, wird für Runde 2 nicht gewertet.');
     await frage.getByRole('button', { name: 'Rennen beenden' }).click();
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+  });
+});
+
+const reiter = (page: Page, name: 'Leaderboard' | 'Race Control' | 'Einstellungen') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
+const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
+const zeile = (page: Page, name: string) => tafel(page).getByRole('button', { name: new RegExp(name) });
+const glatt = (text: string) => text.replace(/\s+/g, ' ').trim();
+const zeileText = async (page: Page, name: string) => glatt(await zeile(page, name).innerText());
+const kopfzeile = async (page: Page) => glatt(await page.locator('.lb-kopfzeile').innerText());
+const stil = (ort: Locator) => ort.evaluate(el => ({ farbe: getComputedStyle(el.querySelector('.lb-platz')!).color, flaeche: getComputedStyle(el).backgroundColor }));
+const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(169, 180, 194)', BRONZE = 'rgb(217, 162, 115)', OHNE = 'rgba(0, 0, 0, 0)';
+const SIEBEN = ['Andi', 'Michi', 'Stefan', 'Lena', 'Kai', 'Sebastian', 'Clara'];
+
+test.describe('Pace Race · Ergebnisse', () => {
+  test('vom Leaderboard im Rennen bis zur Urkunde: Zeit bis zum Zielschluss, Limit mit Tempo, Pause mit „Runde n starten“, Siegerehrung und Endstand nach Rundenzahl, Excel ohne „Gesamtzeit“', async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const handy = info.project.name === 'Smartphone';
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: SIEBEN });
+    await halteUhrAn(page);
+    /** Tippt die Kacheln zu den Rundenzeiten in Sekunden an; liefert die zuletzt erreichte Rundenzeit. */
+    const runde = async (zeiten: [string, number][]) => {
+      let t = 0;
+      for (const [name, sek] of zeiten) { await page.clock.fastForward((sek - t) * 1000); t = sek; await kachel(page, name).click(); }
+      return t;
+    };
+    const bisZielschluss = async (limit: number, t: number) => { await page.clock.fastForward((limit - t) * 1000); await page.clock.runFor(1000); };
+
+    // vor dem Start: die Liste ohne Plätze, noch keine Zeit bis zum Zielschluss
+    await reiter(page, 'Leaderboard');
+    await expect(zielschluss(page)).toHaveCount(0);
+    await expect(page.locator('.lb-pr')).toHaveCount(0);
+    await reiter(page, 'Race Control');
+
+    // Runde 1 (Limit 8:00): alle im Limit · Runde 2 (7:30): Clara kommt nicht · Runde 3 (7:00): vier sind im Ziel
+    await starten(page);
+    await runde([['Andi', 312], ['Michi', 320], ['Stefan', 331], ['Lena', 344], ['Kai', 362], ['Sebastian', 381], ['Clara', 408]]);
+    await page.getByRole('button', { name: 'Runde 2 starten' }).click();
+    await bisZielschluss(450, await runde([['Andi', 298], ['Michi', 305], ['Stefan', 318], ['Lena', 330], ['Kai', 351], ['Sebastian', 372]]));
+    await page.getByRole('button', { name: 'Runde 3 starten' }).click();
+    await runde([['Andi', 250], ['Michi', 261], ['Stefan', 279], ['Lena', 287]]);
+    await reiter(page, 'Leaderboard');
+    await page.clock.runFor(1000);
+
+    // der Kopf: groß die Zeit bis zum Zielschluss (nicht die Rundenzeit), daneben Limit mit Tempo
+    const kopf = page.locator('.lb-pr');
+    await expect(zielschluss(page)).toHaveText('02:12');
+    await expect(kopf).toContainText('Bis zum Zielschluss · Runde 3');
+    await expect(kopf).toContainText('Limit 7:00 · 7:00 min/km');
+    await expect(kopf).toContainText('Rundenzeit 04:48');
+    await expect(kopf).toContainText('4 von 6 im Ziel');
+    await expect(kopf).toContainText('danach Runde 4: Limit 6:30 · 6:30 min/km');
+    // die Tabelle: je Runde Zeit und Abstand zum Limit; wer im Limit zurück ist, hat die Runde schon
+    expect(await kopfzeile(page)).toMatch(/RUNDE 3 LÄUFT · LIMIT 7:00 · 7:00\/KM RUNDEN$/);
+    if (handy) {
+      // Smartphone: nur die laufende Runde, ohne Wischen
+      expect(await kopfzeile(page)).toBe('PL. NAME RUNDE 3 LÄUFT · LIMIT 7:00 · 7:00/KM RUNDEN');
+      expect(await zeileText(page, 'Andi')).toBe('1 Andi 01 04:10 −2:50 ✓ 3 beste 04:10');
+      expect(await zeileText(page, 'Kai')).toBe('5 Kai 05 unterwegs 2 beste 05:51');
+      expect(await zeileText(page, 'Clara')).toBe('7 Clara 07 · raus in Runde 2 1 beste 06:48');
+      expect(await page.locator('.lb-rollen').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    } else {
+      expect(await kopfzeile(page)).toBe('PL. NAME RUNDE 1 LIMIT 8:00 · 8:00/KM RUNDE 2 LIMIT 7:30 · 7:30/KM RUNDE 3 LÄUFT · LIMIT 7:00 · 7:00/KM RUNDEN');
+      expect(await zeileText(page, 'Andi')).toBe('1 Andi 01 05:12 −2:48 ✓ 04:58 −2:32 ✓ 04:10 −2:50 ✓ 3 beste 04:10');
+      expect(await zeileText(page, 'Kai')).toBe('5 Kai 05 06:02 −1:58 ✓ 05:51 −1:39 ✓ unterwegs 2 beste 05:51');
+      expect(await zeileText(page, 'Clara')).toBe('7 Clara 07 · raus in Runde 2 06:48 −1:12 ✓ — ✕ raus 1 beste 06:48');
+    }
+    // Gold nur an der Platznummer; keine Zeile ist eingefärbt, auch Platz 1 nicht
+    const [andi, kai, clara] = await Promise.all(['Andi', 'Kai', 'Clara'].map(n => stil(zeile(page, n))));
+    expect(andi!.farbe).toBe(GOLD);
+    expect(kai!.farbe).not.toBe(GOLD);
+    expect([andi!.flaeche, kai!.flaeche, clara!.flaeche]).toEqual([OHNE, OHNE, OHNE]);
+    await pruefeAnsicht(page);
+
+    // Läufer-Details: jede Runde mit Limit und Abstand; wer am Limit ausgeschieden ist, kann nicht mehr aufgeben
+    await zeile(page, 'Clara').click();
+    const details = page.getByRole('dialog', { name: 'Clara' });
+    await expect(details).toContainText('Platz 7 · raus in Runde 2');
+    await expect(details).toContainText('Limit 8:00 · −1:12 ✓');
+    await expect(details).toContainText('nicht im Ziel · ✕ raus');
+    await expect(details).toContainText('Ausgeschieden');
+    await expect(details.getByRole('button', { name: 'Aufgeben' })).toHaveCount(0);
+    await expect(details).not.toContainText('Gesamtzeit');
+    await pruefeAnsicht(page);
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+
+    // Ziel-Leiste wie bei den anderen Formaten: wer noch unterwegs ist, wird direkt hier erfasst
+    await expect(page.getByRole('button', { name: /im Ziel erfassen/ })).toHaveCount(2);
+    await page.getByRole('button', { name: '05 Kai im Ziel erfassen' }).click();
+    await expect(zeile(page, 'Kai')).toContainText('04:48');
+    await expect(zeile(page, 'Kai')).toContainText('−2:12 ✓');
+    expect(await zeileText(page, 'Kai')).toMatch(/^1 Kai 05 .* 3 beste 04:48$/);
+    await expect(kopf).toContainText('5 von 6 im Ziel');
+    await expect(page.getByRole('button', { name: /im Ziel erfassen/ })).toHaveCount(1);
+
+    // Zielschluss: Sebastian ist raus; die Pause steht im Kopf, die nächste Runde startet von Hand – auch von hier
+    await page.clock.fastForward(132_000); await page.clock.runFor(1000);
+    await expect(kopf).toContainText('Runde 3 abgeschlossen · Pause seit');
+    await expect(kopf).toContainText('5 weiter · 1 ausgeschieden');
+    await expect(kopf).toContainText('Limit 6:30 · schneller als 6:30 min/km');
+    await expect(zielschluss(page)).toHaveCount(0);
+    await expect(page.getByText('Ziel-Leiste')).toHaveCount(0);
+    expect(await zeileText(page, 'Sebastian')).toMatch(handy ? /^6 Sebastian 06 · raus in Runde 3 — ✕ raus 2 beste 06:12$/ : /^6 Sebastian 06 · raus in Runde 3 06:21 −1:39 ✓ 06:12 −1:18 ✓ — ✕ raus 2 beste 06:12$/);
+    await pruefeAnsicht(page);
+    await page.getByRole('button', { name: 'Runde 4 starten' }).click();
+    await expect(zielschluss(page)).toHaveText('06:30');
+    await expect(kopf).toContainText('Bis zum Zielschluss · Runde 4');
+    await expect(kopf).toContainText('Limit 6:30 · 6:30 min/km');
+
+    // Runde 4 (6:30): nur Andi und Michi · Runde 5 (6:00): nur Andi – damit endet das Rennen von selbst
+    await reiter(page, 'Race Control');
+    await bisZielschluss(390, await runde([['Andi', 240], ['Michi', 262]]));
+    await page.getByRole('button', { name: 'Runde 5 starten' }).click();
+    await bisZielschluss(360, await runde([['Andi', 235]]));
+    await reiter(page, 'Leaderboard');
+
+    // Siegerehrung: Rundenzahl statt Gesamtzeit, das Limit der letzten Runde, „Als Letzte(r) im Rennen“
+    const seite = page.locator('main');
+    await expect(seite).toContainText('Pace Race · Endstand nach 5 Runden');
+    await expect(seite).toContainText('Andi gewinnt!');
+    await expect(seite).toContainText('5 Runden · 5 km · Limit in der letzten Runde: 6:00 · schnellste Runde 3:55');
+    await expect(seite).toContainText('Als Letzte(r) im Rennen');
+    await expect(seite).toContainText('raus in Runde 5');
+    await expect(seite).toContainText('3 km · geteilter Platz'); // Stefan, Lena und Kai: gleiche Rundenzahl, gleicher Platz
+    await expect(seite).not.toContainText('Gesamtzeit');
+    expect(glatt(await seite.innerText())).toMatch(/6 Sebastian 2 Runden 7 Clara 1 Runde/);
+    await pruefeAnsicht(page);
+
+    // Endstand: die letzten drei Runden, „Runden“ mit der besten Runde; Sieger-Karte bleibt, keine Zeile eingefärbt
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    if (handy) {
+      expect(await kopfzeile(page)).toBe('# NAME RUNDEN');
+      expect(await zeileText(page, 'Michi')).toBe('2 Michi 02 · raus in Runde 5 4 beste 04:21');
+    } else {
+      expect(await kopfzeile(page)).toBe('# NAME RUNDE 3 LIMIT 7:00 · 7:00/KM RUNDE 4 LIMIT 6:30 · 6:30/KM RUNDE 5 LIMIT 6:00 · 6:00/KM RUNDEN');
+      expect(await zeileText(page, 'Andi')).toBe('1 Andi 01 04:10 −2:50 ✓ 04:00 −2:30 ✓ 03:55 −2:05 ✓ 5 beste 03:55');
+      expect(await zeileText(page, 'Michi')).toBe('2 Michi 02 · raus in Runde 5 04:21 −2:39 ✓ 04:22 −2:08 ✓ — ✕ raus 4 beste 04:21');
+      expect(await zeileText(page, 'Kai')).toBe('3 Kai 05 · raus in Runde 4 04:48 −2:12 ✓ — ✕ raus 3 beste 04:48');
+    }
+    expect(await zeileText(page, 'Sebastian')).toMatch(/^6 Sebastian 06 · raus in Runde 3 .*2 beste 06:12$/);
+    await expect(page.locator('.lb-sieg')).toContainText('Andi');
+    await expect(page.locator('.lb-sieg')).toContainText('5 Runden · Limit in der letzten Runde: 6:00 · Als Letzte(r) im Rennen');
+    await expect(seite).toContainText('Wer als Letzte oder Letzter im Rennen bleibt, gewinnt. Dahinter zählt die Zahl der geschafften Runden; gleiche Rundenzahl = gleicher Platz.');
+    await expect(page.locator('.lb-kopfzeile')).not.toContainText(/Gesamt|Zeit/);
+    for (const ansicht of ['Endstand', 'Alle Runden'] as const) {
+      await page.getByRole('radio', { name: ansicht }).click();
+      const [eins, zwei, drei, drei2, sechs] = await Promise.all(['Andi', 'Michi', 'Stefan', 'Kai', 'Sebastian'].map(n => stil(zeile(page, n))));
+      expect([eins!.farbe, zwei!.farbe, drei!.farbe, drei2!.farbe], ansicht).toEqual([GOLD, SILBER, BRONZE, BRONZE]);
+      expect([eins!.flaeche, zwei!.flaeche, drei!.flaeche, sechs!.flaeche], ansicht).toEqual([OHNE, OHNE, OHNE, OHNE]);
+    }
+    // „Alle Runden“: jede Runde mit Limit und Tempo im Spaltenkopf
+    expect(await kopfzeile(page)).toBe('# NAME RUNDE 1 LIMIT 8:00 · 8:00/KM RUNDE 2 LIMIT 7:30 · 7:30/KM RUNDE 3 LIMIT 7:00 · 7:00/KM RUNDE 4 LIMIT 6:30 · 6:30/KM RUNDE 5 LIMIT 6:00 · 6:00/KM RUNDEN');
+    expect(await zeileText(page, 'Clara')).toBe('7 Clara 07 · raus in Runde 2 06:48 −1:12 ✓ — ✕ raus 1 beste 06:48');
+    await pruefeAnsicht(page);
+
+    // Urkunde: Runden, das letzte Limit mit Tempo und die schnellste Runde – keine Zielzeit
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
+    await expect(vorschau).toContainText('Andi');
+    await expect(vorschau).toContainText('Als Letzte(r) im Rennen');
+    await expect(vorschau).toContainText('Gesamtwertung');
+    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 5 5 km LETZTES LIMIT 6:00 Runde 5 · 6:00 min\/km SCHNELLSTE RUNDE 3:55 Runde 5 · 3:55 min\/km/);
+    // die geschafften Runden einzeln mit ihrer Zeit
+    expect(glatt(await vorschau.innerText())).toMatch(/R1 5:12 R2 4:58 R3 4:10 R4 4:00 R5 3:55/);
+    await expect(vorschau).not.toContainText('Zielzeit');
+    await expect(vorschau).not.toContainText('Gesamtzeit');
+    // die drei Werte stehen nebeneinander, ohne sich zu überdecken
+    const kanten = await vorschau.evaluate(el => {
+      const marken = [...el.querySelectorAll('*')].filter(k => k.children.length === 0 && ['Runden', 'Letztes Limit', 'Schnellste Runde'].includes(k.textContent!.trim()));
+      return marken.map(k => { const r = k.getBoundingClientRect(); return [r.left, r.right]; });
+    });
+    expect(kanten).toHaveLength(3);
+    expect(kanten[0]![1]!).toBeLessThanOrEqual(kanten[1]![0]!);
+    expect(kanten[1]![1]!).toBeLessThanOrEqual(kanten[2]![0]!);
+    await page.getByRole('button', { name: 'Nächste Person' }).click();
+    await expect(vorschau).toContainText('Michi');
+    await expect(vorschau).not.toContainText('Als Letzte(r) im Rennen');
+    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 · 6:30 min\/km SCHNELLSTE RUNDE 4:21/);
+    await pruefeAnsicht(page);
+
+    // Excel: Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace, schnellste Runde – keine „Gesamtzeit“
+    await reiter(page, 'Leaderboard');
+    await reiter(page, 'Einstellungen');
+    const laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();
+    const buch = new ExcelJS.Workbook();
+    await buch.xlsx.readFile(await (await laden).path());
+    const blatt = buch.worksheets[0]!;
+    const werte = (r: number) => (blatt.getRow(r).values as unknown[]).slice(1);
+    expect(werte(1)).toEqual(['Pace Race']);
+    expect(werte(2)).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Ausgeschieden in Runde', 'Grund', ...[1, 2, 3, 4, 5].flatMap(r => [`Runde ${r} Zeit`, `Runde ${r} Pace`]), 'Schnellste Runde']);
+    expect(werte(3).slice(0, 4)).toEqual([1, 'Andi', 1, 5]);
+    expect(werte(4).slice(0, 6)).toEqual([2, 'Michi', 2, 4, 5, 'Zeitlimit']);
+    expect([5, 6, 7].map(r => werte(r)[0])).toEqual([3, 3, 3]);
+    expect(werte(9).slice(0, 5)).toEqual([7, 'Clara', 7, 1, 2]);
+  });
+});
+
+test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
+  const gruppe = (page: Page) => page.getByRole('group', { name: 'Zieleingabe' });
+  const schalter = (page: Page, name: 'Startnummer eintippen' | 'Kamera-Scan') => gruppe(page).getByRole('button', { name });
+  const nummerKnopf = (page: Page) => page.getByRole('button', { name: /Startnummer/ });
+  const kameraKnopf = (page: Page) => page.getByRole('button', { name: 'Kamera', exact: true });
+
+  test('beide sind an; ausgeschaltet verschwindet der Knopf in Race Control, im Leaderboard und im Korrekturmodus – auch im laufenden Rennen; sind beide aus, entfällt das Fenster und Antippen bleibt', async ({ page }, info) => {
+    const handy = info.project.name === 'Smartphone';
+    await merkeKamera(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: VIER });
+    await halteUhrAn(page);
+    // Voreinstellung: beide an – im Assistenten gab es dazu keine Frage
+    await reiter(page, 'Einstellungen');
+    await expect(schalter(page, 'Startnummer eintippen')).toHaveAttribute('aria-pressed', 'true');
+    await expect(schalter(page, 'Kamera-Scan')).toHaveAttribute('aria-pressed', 'true');
+    await expect(gruppe(page).getByText('✓ Antippen')).toBeVisible();
+    await expect(gruppe(page).getByRole('button', { name: 'Antippen' })).toHaveCount(0); // Antippen lässt sich nicht abschalten
+    await expect(page.getByText('Was aus ist, verschwindet aus Race Control – Antippen geht immer.')).toBeVisible();
+    await reiter(page, 'Race Control');
+    await starten(page);
+    await expect(nummerKnopf(page)).toHaveCount(1);
+    await expect(kameraKnopf(page)).toHaveCount(1);
+    if (!handy) await expect(page.getByText('Kachel antippen, Startnummer eintippen oder QR-Code scannen.')).toBeVisible();
+
+    // im laufenden Rennen: Kamera aus – nur noch „Startnummer“, im Fenster kein Reiter „Kamera“
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Kamera-Scan').click();
+    await expect(schalter(page, 'Kamera-Scan')).toHaveAttribute('aria-pressed', 'false');
+    await expect(schalter(page, 'Kamera-Scan')).toContainText('aus · antippen zum Einschalten');
+    await pruefeAnsicht(page);
+    await reiter(page, 'Race Control');
+    await expect(kameraKnopf(page)).toHaveCount(0);
+    await expect(nummerKnopf(page)).toHaveCount(1);
+    if (!handy) await expect(page.getByText('Kachel antippen oder Startnummer eintippen.')).toBeVisible();
+    await pruefeAnsicht(page);
+    await nummerKnopf(page).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await expect(fenster.getByRole('tab')).toHaveCount(1);
+    await expect(fenster.getByRole('tab', { name: /Kamera/ })).toHaveCount(0);
+    await page.clock.fastForward(60_000);
+    await fenster.getByRole('button', { name: 'Ziffer 1' }).click();
+    await fenster.getByRole('button', { name: '✓ Anna im Ziel' }).click();
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kachel(page, 'Anna')).toContainText('01:00');
+
+    // umgekehrt: Nummer aus, Kamera an – „123“ fehlt auch im Leaderboard und im Korrekturmodus
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Kamera-Scan').click();
+    await schalter(page, 'Startnummer eintippen').click();
+    await expect(schalter(page, 'Startnummer eintippen')).toHaveAttribute('aria-pressed', 'false');
+    await reiter(page, 'Race Control');
+    await expect(nummerKnopf(page)).toHaveCount(0);
+    await expect(kameraKnopf(page)).toHaveCount(1);
+    if (!handy) await expect(page.getByText('Kachel antippen oder QR-Code scannen.')).toBeVisible();
+    await pruefeAnsicht(page);
+    await kameraKnopf(page).click();
+    await expect(fenster.getByRole('tab')).toHaveCount(1);
+    await expect(fenster.getByRole('tab', { name: /Nummer/ })).toHaveCount(0);
+    await expect(fenster.getByRole('button', { name: /Nummer eintippen|Zur Nummer/ })).toHaveCount(0);
+    await zeigeCode(page, 'LAPS002');
+    await expect(async () => { await page.clock.runFor(300); await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben', { timeout: 500 }); }).toPass();
+    await zeigeCode(page, null);
+    await expect(kachel(page, 'Ben')).toContainText(/01:0\d/);
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await expect(nummerKnopf(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await reiter(page, 'Leaderboard');
+    await expect(page.getByRole('button', { name: /im Ziel erfassen/ })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Startnummer eingeben' })).toHaveCount(0);
+    // auch im laufenden Rennen ist die Zeile von Platz 1 nicht eingefärbt
+    const [anna, cleo] = await Promise.all(['Anna', 'Cleo'].map(n => stil(zeile(page, n))));
+    expect(anna!.farbe).toBe(GOLD);
+    expect([anna!.flaeche, cleo!.flaeche]).toEqual([OHNE, OHNE]);
+
+    // beide aus: kein Knopf, kein Fenster „Zieleingabe“ – die Kacheln nutzen den Platz, Antippen geht weiter
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Kamera-Scan').click();
+    await expect(schalter(page, 'Kamera-Scan')).toHaveAttribute('aria-pressed', 'false');
+    await reiter(page, 'Race Control');
+    await expect(nummerKnopf(page)).toHaveCount(0);
+    await expect(kameraKnopf(page)).toHaveCount(0);
+    await expect(page.locator('.rc-eingabe')).toHaveCount(0);
+    await expect(page.locator('.rc-eingabe-unten')).toHaveCount(0);
+    await expect(page.getByText(/Kachel antippen/)).toHaveCount(0);
+    await pruefeAnsicht(page);
+    await page.clock.fastForward(30_000);
+    await kachel(page, 'Cleo').click();
+    await expect(kachel(page, 'Cleo')).toContainText(/01:3\d/);
+
+    // die Auswahl bleibt nach dem Neuladen; wieder eingeschaltet sind die Knöpfe zurück
+    await neuLaden(page);
+    await expect(nummerKnopf(page)).toHaveCount(0);
+    await expect(kameraKnopf(page)).toHaveCount(0);
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Startnummer eintippen').click();
+    await schalter(page, 'Kamera-Scan').click();
+    await reiter(page, 'Race Control');
+    await expect(nummerKnopf(page)).toHaveCount(1);
+    await expect(kameraKnopf(page)).toHaveCount(1);
+  });
+
+  test('Pace Race: ohne „Startnummer eintippen“ und „Kamera-Scan“ stehen über den Kacheln keine Knöpfe', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: VIER });
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Startnummer eintippen').click();
+    await reiter(page, 'Race Control');
+    await starten(page);
+    await expect(nummerKnopf(page)).toHaveCount(0);
+    await expect(kameraKnopf(page)).toHaveCount(1);
+    await reiter(page, 'Einstellungen');
+    await schalter(page, 'Kamera-Scan').click();
+    await reiter(page, 'Race Control');
+    await expect(kameraKnopf(page)).toHaveCount(0);
+    await expect(page.locator('.rc-filter-eingabe')).toHaveCount(0);
+    await pruefeAnsicht(page);
+    await page.clock.fastForward(240_000);
+    await kachel(page, 'Anna').click();
+    await expect(kachel(page, 'Anna')).toContainText('✓ 04:00');
   });
 });

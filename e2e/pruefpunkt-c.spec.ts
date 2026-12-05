@@ -748,21 +748,26 @@ test.describe('Silber und Bronze deutlicher; Endstand auf dem iPhone', () => {
     await expect(zeile(page, 'Anna').locator('.lb-platz')).toHaveText('1');
   }
 
-  test('nur Platz 1 hat eine zarte Fläche; Platz 2 und 3 nur die farbige Zahl, Silber kühler (#A9B4C2) – auch im Sonnenmodus', async ({ page }) => {
+  // Teilpaket 2.8: Auch die Zeile von Platz 1 wird nicht mehr eingefärbt – Gold, Silber und Bronze zeigen sich nur an der Platznummer.
+  test('keine Zeile ist eingefärbt, auch Platz 1 nicht; Gold, Silber (#A9B4C2) und Bronze nur an der Platznummer – auch im Sonnenmodus', async ({ page }) => {
     await endstand(page);
+    const OHNE = 'rgba(0, 0, 0, 0)';
     for (const ansicht of ['Endstand', 'Alle Runden'] as const) {
       await page.getByRole('radio', { name: ansicht }).click();
       const [eins, zwei, drei, vier] = await Promise.all(['Anna', 'Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
-      expect(zwei!.farbe, ansicht).toBe('rgb(169, 180, 194)');
-      expect(drei!.farbe, ansicht).toBe('rgb(217, 162, 115)');
-      expect(eins!.flaeche, ansicht).not.toBe(vier!.flaeche);
-      expect([zwei!.flaeche, drei!.flaeche, vier!.flaeche], ansicht).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
+      expect([eins!.farbe, zwei!.farbe, drei!.farbe], ansicht).toEqual(['rgb(241, 197, 78)', 'rgb(169, 180, 194)', 'rgb(217, 162, 115)']);
+      expect([eins!.flaeche, zwei!.flaeche, drei!.flaeche, vier!.flaeche], ansicht).toEqual([OHNE, OHNE, OHNE, OHNE]);
+      // auch die beim Wischen feststehenden Zellen (Platz, Name) von Platz 1 sehen aus wie in jeder anderen Zeile
+      const fest = (name: string) => zeile(page, name).locator('.lb-fest').first().evaluate(el => getComputedStyle(el).backgroundImage + ' ' + getComputedStyle(el).backgroundColor);
+      expect(await fest('Anna'), ansicht).toBe(await fest('Dana'));
     }
+    // die hervorgehobene Sieger-Karte im Endstand bleibt
+    await page.getByRole('radio', { name: 'Endstand' }).click();
+    await expect(page.locator('.lb-sieg')).toContainText('Anna');
     await page.evaluate(() => { document.documentElement.dataset.thema = 'sonne'; });
     const [eins, zwei, drei, vier] = await Promise.all(['Anna', 'Ben', 'Cleo', 'Dana'].map(n => stil(zeile(page, n))));
-    expect([zwei!.farbe, drei!.farbe]).toEqual(['rgb(91, 99, 109)', 'rgb(140, 74, 18)']);
-    expect(eins!.flaeche).not.toBe(vier!.flaeche);
-    expect([zwei!.flaeche, drei!.flaeche]).toEqual([vier!.flaeche, vier!.flaeche]);
+    expect([eins!.farbe, zwei!.farbe, drei!.farbe]).toEqual(['rgb(138, 95, 0)', 'rgb(91, 99, 109)', 'rgb(140, 74, 18)']);
+    expect([eins!.flaeche, zwei!.flaeche, drei!.flaeche]).toEqual([vier!.flaeche, vier!.flaeche, vier!.flaeche]);
   });
 
   test('Endstand: alle Spalten ohne seitliches Wischen sichtbar; nichts verdeckt „Ergebnis teilen“', async ({ page }) => {

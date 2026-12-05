@@ -5,11 +5,11 @@
 */
 import { anzeigeName } from '../daten';
 import type { EventDaten, Teilnahme } from '../daten';
-import { fmtPace, kidsWertung, praezision, rundenSoll, scanCodeFuer, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, kidsWertung, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { leseDatum } from './datum';
-import { kurz } from './ergebnis';
+import { alsLetzteImRennen, kurz } from './ergebnis';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
 import { laengeText } from './zahl';
@@ -111,7 +111,9 @@ function datumLang(iso: string): string {
 export function urkunden(s: RennenSicht, mitKids: boolean): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number } {
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
-  const art = paceUp ? null : wertungsart(regeln);
+  // Pace Race: statt einer Gesamtzeit die geschafften Runden und das Limit der letzten (design/AENDERUNGEN.md)
+  const ausscheiden = mitAusscheiden(regeln.format);
+  const art = paceUp || ausscheiden ? null : wertungsart(regeln);
   const km = regeln.rundenKm;
   const w = tx.urkunden.werte;
   const kids = mitKids ? new Map(kidsWertung(s.W).map(z => [z.teilnehmer.id, z.platz])) : new Map<string, number | null>();
@@ -121,19 +123,30 @@ export function urkunden(s: RennenSicht, mitKids: boolean): { kopf: UrkundenKopf
 
   const liste: UrkundeDaten[] = s.W.zeilen.filter(z => z.abschnitte.some(a => a?.sek !== undefined)).map(z => {
     const p = z.teilnehmer;
-    const zeiten = z.abschnitte.map((a, i) => ({ nr: i + 1, sek: a?.sek })).filter((r): r is { nr: number; sek: number } => r.sek !== undefined);
-    const laengste = Math.max(...zeiten.map(r => r.sek));
-    const schnellste = zeiten.reduce((a, b) => (b.sek < a.sek ? b : a));
+    // Pace Race: nur die geschafften Runden (im Limit); eine Runde über dem Limit steht nicht auf der Urkunde
+    const zeiten = z.abschnitte.map((a, i) => ({ nr: i + 1, sek: ausscheiden && !a?.imLimit ? undefined : a?.sek })).filter((r): r is { nr: number; sek: number } => r.sek !== undefined);
+    const laengste = Math.max(0, ...zeiten.map(r => r.sek));
+    const schnellste = zeiten.length ? zeiten.reduce((a, b) => (b.sek < a.sek ? b : a)) : null;
     const kidsPlatz = kids.get(p.id) ?? null;
     const platz = z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: tx.urkunden.gesamtwertung }
       : kidsPlatz !== null && kidsPlatz <= 3 ? { zahl: kidsPlatz, wertung: tx.urkunden.kidsWertung } : null;
     const zusatz = [
+      ...(ausscheiden && alsLetzteImRennen(s, z) ? [tx.urkunden.alsLetzte] : []),
       ...(kidsPlatz !== null && kidsPlatz <= 3 && platz?.wertung !== tx.urkunden.kidsWertung ? [tx.urkunden.auchKids(kidsPlatz)] : []),
       ...(preis.has(p.id) ? [tx.urkunden.praezision] : [])
     ];
     const laufzeit = zeiten.reduce((summe, r) => summe + r.sek, 0);
-    const rundeInfo = { titel: w.schnellsteRunde, wert: kurz(schnellste.sek), unter: w.rundePace(schnellste.nr, km > 0 ? fmtPace(schnellste.sek, km) : '') };
-    const werte = art === 'strecke'
+    const rundeInfo = schnellste
+      ? { titel: w.schnellsteRunde, wert: kurz(schnellste.sek), unter: w.rundePace(schnellste.nr, km > 0 ? fmtPace(schnellste.sek, km) : '') }
+      : { titel: w.schnellsteRunde, wert: '–', unter: '' };
+    const letztesLimit = z.runden > 0 ? s.z.runden[z.runden - 1]?.limit || limitFuer(regeln, z.runden - 1) : null;
+    const werte = ausscheiden
+      ? [
+        { titel: w.runden, wert: String(z.runden), unter: laengeText(z.runden * km) },
+        { titel: w.letztesLimit, wert: letztesLimit !== null ? fmtLimit(letztesLimit) : '–', unter: letztesLimit !== null ? w.rundePace(z.runden, km > 0 ? fmtPace(letztesLimit, km) : '') : '' },
+        rundeInfo
+      ]
+      : art === 'strecke'
       ? [{ titel: w.strecke, wert: laengeText(km) || '–', unter: '' }, { titel: w.zielzeit, wert: kurz(laufzeit), unter: '' }, { titel: w.pace, wert: km > 0 ? fmtPace(laufzeit, km) : '–', unter: km > 0 ? 'min/km' : '' }]
       : [
         { titel: w.runden, wert: String(zeiten.length), unter: laengeText(zeiten.length * km) },
@@ -146,7 +159,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean): { kopf: UrkundenKopf
     return {
       id: p.id, name: p.name, unter: tx.urkunden.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name),
       platz, gesamtPlatz: z.platz, zusatz,
-      runden: rundenSoll(regeln) === 1 && !paceUp ? [] : zeiten.map(r => ({ nr: r.nr, zeit: kurz(r.sek), anteil: laengste ? r.sek / laengste : 1, schnellste: r === schnellste && zeiten.length > 1 })),
+      runden: rundenSoll(regeln) === 1 && !paceUp && !ausscheiden ? [] : zeiten.map(r => ({ nr: r.nr, zeit: kurz(r.sek), anteil: laengste ? r.sek / laengste : 1, schnellste: r === schnellste && zeiten.length > 1 })),
       werte
     };
   });

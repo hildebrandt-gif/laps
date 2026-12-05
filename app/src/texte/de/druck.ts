@@ -50,11 +50,14 @@ export const druck = {
     kidsWertung: 'Kids-Wertung',
     auchKids: (n: number) => `Kids-Wertung: ${n}. Platz`,
     praezision: 'Präzisionspreis',
+    alsLetzte: 'Als Letzte(r) im Rennen',
     deineRunden: (n: number) => (n === 1 ? 'Deine Runde' : `Deine ${n} Runden`),
     schnellste: 'schnellste Runde',
     werte: {
       runden: 'Runden', gesamtzeit: 'Gesamtzeit', wertung: 'Wertung', schnellsteRunde: 'Schnellste Runde', strecke: 'Strecke', zielzeit: 'Zielzeit', pace: 'Pace', laufzeit: 'Laufzeit',
       proKm: (pace: string) => `${pace} min/km`, rundePace: (runde: number, pace: string) => (pace ? `Runde ${runde} · ${pace} min/km` : `Runde ${runde}`),
+      /* Pace Race: Limit der letzten geschafften Runde – kurz, damit es in die Spalte passt; darunter „Runde 5 · 6:00 min/km“ */
+      letztesLimit: 'Letztes Limit',
       ohneStrafe: 'ohne Strafe', mitStrafe: (zeit: string) => `inkl. +${zeit} Strafe`, minuten: (min: number) => `${min} Minuten`, ausserWertung: 'außer Wertung'
     }
   }

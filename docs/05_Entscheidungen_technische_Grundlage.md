@@ -395,6 +395,14 @@ Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace
 
 **Tempo zum Limit.** Überall, wo ein Limit steht, steht das nötige Tempo in min/km dabei, berechnet aus Rundenlänge und Limit. Ohne Rundenlänge entfällt es.
 
+**Ergebnisse ohne Gesamtzeit.** Leaderboard, Siegerehrung, Endstand, Läufer-Details, Urkunde und Ergebnisbild zeigen beim Pace Race die Zahl der geschafften Runden, je Runde die Zeit mit dem Abstand zum Limit und die beste Runde – nirgends eine Gesamtzeit. Die Excel-Liste hat für Pace Race keine Spalte „Gesamtzeit“ (von Michi am 05.12.2026 entschieden); Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace und die schnellste Runde bleiben. Der CSV-Aufbau aus App 2.1 (nur noch für die gemeinsamen Tests) behält die Spalte.
+
+**Live-Tabelle zählt die laufende Runde mit.** Im Leaderboard gilt eine Runde als geschafft, sobald die Person im Limit zurück ist – Platz und Rundenzahl ändern sich sofort, nicht erst beim Zielschluss. Die endgültige Wertung der Rennlogik (nur abgeschlossene Runden) bleibt davon unberührt; nach dem Zielschluss stimmen beide überein.
+
+**Zieleingabe abschaltbar (alle Formate).** Pro Event zwei Schalter unter „Zieleingabe“, beide standardmäßig an: „Startnummer eintippen“ und „Kamera-Scan“ (`Optionen.nummer`, `Optionen.kamera`). Ist einer aus, fehlt der Knopf in Race Control, im Leaderboard („123“), im Korrekturmodus und im Fenster „Zieleingabe“; sind beide aus, entfällt der Kasten ganz. Antippen und der Bluetooth-Scanner sind davon unabhängig. Umschalten geht auch im laufenden Rennen; im Assistenten gibt es dazu keine Frage.
+
+**Platz 1 ohne eingefärbte Zeile (alle Formate).** Gold, Silber und Bronze zeigen sich nur an der Platznummer – live, im Endstand und in „Alle Runden“. Die Sieger-Karte im Endstand bleibt.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

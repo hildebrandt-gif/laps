@@ -15,6 +15,8 @@
   /* Silber als Zahl kühler und klar grau, damit es sich von weißer Schrift abhebt (design/AENDERUNGEN.md) */
   --lb-silber-zahl: #A9B4C2;
   --lb-bronze-zahl: var(--lb-bronze);
+  --lb-pr-rand: rgba(255, 90, 44, 0.5);
+  --lb-raus-rand: rgba(255, 90, 44, 0.5);
 }
 :root[data-thema='sonne'] {
   --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
@@ -26,6 +28,8 @@
   --lb-gold-zahl: #8A5F00;
   --lb-silber-zahl: #5B636D;
   --lb-bronze-zahl: #8C4A12;
+  --lb-pr-rand: rgba(196, 45, 0, 0.5);
+  --lb-raus-rand: rgba(196, 45, 0, 0.45);
 }
 
 /* ---------- Leaderboard ---------- */
@@ -52,10 +56,9 @@
 .lb-kopfzeile { padding-top: 11px; padding-bottom: 11px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
 .lb-kopfzeile .rechts { text-align: right; }
 .lb-zeile { width: 100%; height: 47px; border-width: 0 0 1px; border-style: solid; border-color: var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.lb-zeile.hervor { background: var(--lb-gold-flaeche); }
 .lb-platz { font-size: 18px; font-weight: 900; color: var(--text-leise); }
 .lb-platz.lb-fest { flex-direction: column; align-items: flex-start; justify-content: center; }
-/* wie in App 2.1: Platz 1, 2 und 3 in Gold, Silber und Bronze – auch während des Rennens */
+/* wie in App 2.1: Platz 1, 2 und 3 in Gold, Silber und Bronze – auch während des Rennens. Nur die Platznummer ist farbig, die Zeile von Platz 1 wird nicht eingefärbt. */
 .lb-zeile.erster .lb-platz { color: var(--lb-gold-zahl); }
 .lb-zeile.zweiter .lb-platz { color: var(--lb-silber-zahl); }
 .lb-zeile.dritter .lb-platz { color: var(--lb-bronze-zahl); }
@@ -80,6 +83,43 @@
 .lb-zelle.rot { color: var(--rl-gefahr-text); }
 .lb-zelle.matt { color: var(--text-leise); }
 .lb-zelle.gross.weich { color: var(--rl-name-matt); }
+/* Pace Race: zweite Zeile im Spaltenkopf (Limit und Tempo), Zellen mit Rundenzeit und Abstand zum Limit */
+.lb-kopf-unter { display: block; margin-top: 2px; font-size: 10px; letter-spacing: 0.1em; }
+.lb-kopfzeile .laeuft { color: var(--akzent-text); }
+.lb-zelle.zwei { display: flex; flex-direction: column; justify-content: center; line-height: 1.12; }
+.lb-zelle.zwei b { font-size: 16.5px; font-weight: 700; color: var(--text); }
+.lb-zelle.zwei span { font-size: 12px; font-weight: 600; color: var(--text-leise); }
+.lb-zelle.zwei.frisch span { color: var(--erfolg); }
+.lb-zelle.zwei.raus { align-self: center; height: 40px; margin-left: -8px; padding: 0 8px; border-radius: 9px; background: var(--akzent-weich); box-shadow: inset 0 0 0 1px var(--lb-raus-rand); }
+.lb-zelle.zwei.raus span { color: var(--rl-gefahr-text); font-weight: 700; }
+.lb-zelle.zwei.gross { align-items: flex-end; }
+.lb-zelle.zwei.gross b { font-size: 21px; font-weight: 800; }
+.lb-zeile.matt .lb-zelle.zwei b { color: var(--text-weich); }
+.lb-tafel.knapp .lb-zelle.zwei { align-items: flex-end; }
+/* Pace Race: Startnummer und „raus in Runde 4“ stehen unter dem Namen */
+.lb-tafel.zweizeilig:not(.knapp) .lb-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.15; }
+.lb-tafel.zweizeilig:not(.knapp) .lb-name b, .lb-tafel.zweizeilig:not(.knapp) .lb-name span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-tafel.zweizeilig .lb-zeile { height: 49px; }
+
+/* Pace Race: Kopf über der Tabelle wie in Race Control (design/screens/LeaderboardPaceRace) */
+.lb-pr { flex: none; margin-top: 14px; padding: 10px 20px; border-radius: 20px; background: var(--flaeche); border: 1px solid var(--lb-pr-rand); display: flex; align-items: center; gap: 18px; min-width: 0; }
+.lb-pr.ruht { border-color: var(--rl-erfolg-rand); }
+.lb-pr-zeit { flex: none; font-family: var(--schrift-titel); font-size: 60px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lb-pr-text, .lb-pr-neben { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 15px; color: var(--text-leise); }
+.lb-pr-text { flex: 1; }
+.lb-pr-neben { flex: none; align-items: flex-end; text-align: right; font-size: 16px; }
+.lb-pr-neben .klein { font-size: 14px; }
+.lb-pr b { color: var(--text); font-variant-numeric: tabular-nums; }
+.lb-pr-neben > span:first-child b { font-size: 20px; }
+.lb-pr-marke { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--akzent-text); font-variant-numeric: tabular-nums; }
+.lb-pr.ruht .lb-pr-marke { color: var(--erfolg); }
+.lb-pr .lb-pr-marke.leise { color: var(--text-leise); }
+.lb-pr-bilanz { font-family: var(--schrift-titel); font-size: 26px; line-height: 1.1; font-weight: 800; text-transform: uppercase; }
+.lb-pr-starten { flex: none; height: 52px; padding: 0 20px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 16.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.lb-pr-starten:active { transform: translateY(1px); filter: brightness(0.94); }
+/* die letzten 10 Sekunden vor dem Zielschluss */
+.lb-pr.knapp .lb-pr-zeit, .lb-pr.knapp .lb-pr-marke { color: var(--rl-gefahr-text); }
+
 .lb-fuss { margin-top: auto; padding: 10px 18px; font-size: 13px; line-height: 1.45; color: var(--text-leise); border-top: 1px solid var(--linie); }
 
 /* Beim Querscrollen bleiben Platz, Name und Startnummer stehen. */
@@ -88,7 +128,6 @@
 .lb-fest.zwei { left: 52px; padding-right: 8px; }
 .lb-tafel.endstand .lb-fest.eins { margin-left: -18px; padding-left: 18px; }
 .lb-tafel.endstand .lb-fest.zwei { left: 48px; }
-.lb-zeile.hervor .lb-fest { background: linear-gradient(var(--lb-gold-flaeche), var(--lb-gold-flaeche)), var(--flaeche); }
 
 /* Endstand auf dem Smartphone: alles ohne Wischen – Hauptzahl rechts, die übrigen Werte klein unter dem Namen */
 .lb-tafel.endstand.knapp .lb-kopfzeile, .lb-tafel.endstand.knapp .lb-zeile { min-width: 0; padding-left: 14px; padding-right: 14px; column-gap: 8px; }
@@ -242,6 +281,7 @@ button.ld-zeile { cursor: pointer; }
   .lb-spalten { grid-template-columns: 1fr; }
   .lb-hinweis { flex-wrap: wrap; }
   .lb-hinweis-text { flex: 1 1 60%; }
+  .lb-pr { flex-wrap: wrap; row-gap: 10px; }
   .se { grid-template-columns: 1fr; padding: 20px 16px; }
 }
 @media (max-width: 640px) {
@@ -252,6 +292,22 @@ button.ld-zeile { cursor: pointer; }
   .lb-info { font-size: 14px; min-height: 46px; }
   .lb-hinweis { gap: 10px; }
   .lb-hinweis-text { flex: 1 1 100%; font-size: 14px; }
+  .lb-pr { margin-top: 10px; padding: 10px 14px; gap: 12px; }
+  .lb-pr-zeit { font-size: 46px; }
+  .lb-pr-text { flex: 1 1 55%; font-size: 14px; }
+  .lb-pr-neben { flex: 1 1 100%; align-items: flex-start; text-align: left; font-size: 14px; }
+  .lb-pr.ruht .lb-pr-text { flex: 1 1 100%; }
+  .lb-pr.ruht .lb-pr-neben { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  /* Pace Race im Rennen: schmale Spalten, der Spaltenkopf mit Limit und Tempo bricht um */
+  .lb-tafel.eng .lb-kopfzeile, .lb-tafel.eng .lb-zeile { min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .lb-tafel.eng .lb-fest.eins { margin-left: -12px; padding-left: 12px; }
+  .lb-tafel.eng .lb-kopfzeile { align-items: start; }
+  .lb-tafel.eng .lb-kopf-unter { white-space: normal; letter-spacing: 0.06em; line-height: 1.25; }
+  .lb-tafel.eng .lb-zelle.zwei.raus { margin-left: -6px; margin-right: 8px; padding: 0 6px; }
+  /* Endstand: Startnummer und „raus in Runde 4“ unter dem Namen */
+  .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile b, .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-pr-starten { flex: 1 1 100%; }
   .lb-name b { font-size: 16px; }
   .lb-fest.zwei { left: 40px; }
   .lb-leiste { flex-wrap: wrap; }

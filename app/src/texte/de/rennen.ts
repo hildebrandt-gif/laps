@@ -95,7 +95,9 @@ export const rennen = {
     abgelaufen: 'Zeit abgelaufen',
     bis: (uhrzeit: string) => `bis ${uhrzeit}`,
     zieleingabe: 'Zieleingabe',
-    zieleingabeText: 'Kachel antippen, Startnummer eintippen oder QR-Code scannen.',
+    /** je nachdem, welche Eingaben für das Event eingeschaltet sind */
+    zieleingabeText: (nummer: boolean, kamera: boolean) =>
+      nummer && kamera ? 'Kachel antippen, Startnummer eintippen oder QR-Code scannen.' : nummer ? 'Kachel antippen oder Startnummer eintippen.' : 'Kachel antippen oder QR-Code scannen.',
     startnummer: 'Startnummer',
     kamera: 'Kamera',
     suchen: 'Name oder Nummer suchen',

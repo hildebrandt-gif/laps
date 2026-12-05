@@ -8,6 +8,8 @@
   Die App speichert die Liste als Excel-Datei (`app/src/app/xlsx.ts`, design/AENDERUNGEN.md „Ergebnis exportieren“):
   Plätze, Runden und Startnummern als Zahlen, Zeiten als Text im angezeigten Format. Die CSV-Fassung bleibt für die
   gemeinsamen Tests mit App 2.1.
+  Pace Race und Last One Standing: Die Excel-Datei hat keine Spalte „Gesamtzeit“ – gewertet wird nur nach Rundenzahl
+  (Entscheidung vom 05.12.2026). Die CSV-Fassung behält sie, damit sie wie in 2.1 aufgebaut bleibt.
 */
 import { praezision } from './formate/paceUp';
 import { wertung, zustand } from './rennen';
@@ -22,8 +24,9 @@ const nummer = (startnummer: string): ErgebnisZelle => (/^[1-9]\d{0,8}$/.test(st
 /**
  * Die Ergebnisliste als Zeilen × Zellen (ohne Dateiformat): Zahlen bleiben Zahlen, alles andere ist Text.
  * formatName: Name des Formats in der ersten Zeile, z. B. „Klassisches Rennen“.
+ * wie21: Aufbau genau wie in App 2.1 – bei Pace Race und Last One Standing mit der Spalte „Gesamtzeit“.
  */
-export function ergebnisTabelle(rennen: Rennen, formatName: string): ErgebnisZelle[][] {
+export function ergebnisTabelle(rennen: Rennen, formatName: string, wie21 = false): ErgebnisZelle[][] {
   const { regeln } = rennen;
   const km = regeln.rundenKm;
   const W = wertung(rennen);
@@ -55,7 +58,8 @@ export function ergebnisTabelle(rennen: Rennen, formatName: string): ErgebnisZel
   }
 
   const klassisch = regeln.format === 'klassisch';
-  const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', 'Gesamtzeit'];
+  const mitGesamt = klassisch || wie21;
+  const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', ...(mitGesamt ? ['Gesamtzeit'] : [])];
   const zeilen: ErgebnisZelle[][] = [[formatName], kopf];
   for (const z of W.zeilen) {
     const zeile: (string | number)[] = [z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : ''), z.teilnehmer.name, nummer(z.teilnehmer.startnummer), z.runden];
@@ -65,14 +69,14 @@ export function ergebnisTabelle(rennen: Rennen, formatName: string): ErgebnisZel
       if (a?.sek != null) zeile.push(fmtZeit(a.sek) + (a.zustand === 'zu-spaet' ? ' (zu spät)' : ''), km > 0 ? fmtPace(a.sek, km) : '');
       else zeile.push(a?.zustand === 'gestoppt' ? 'aufgegeben' : a?.zustand === 'zu-spaet' ? 'nicht im Ziel' : '', '');
     }
-    zeile.push(z.beste != null ? fmtZeit(z.beste) : '', z.runden ? fmtZeit(z.gesamt) : '');
+    zeile.push(z.beste != null ? fmtZeit(z.beste) : '', ...(mitGesamt ? [z.runden ? fmtZeit(z.gesamt) : ''] : []));
     zeilen.push(zeile);
   }
   return zeilen;
 }
 
 /** Dieselbe Tabelle, jede Zelle als Text (CSV, Tests gegen App 2.1). */
-export const csvZeilen = (rennen: Rennen, formatName: string): string[][] => ergebnisTabelle(rennen, formatName).map(zeile => zeile.map(String));
+export const csvZeilen = (rennen: Rennen, formatName: string): string[][] => ergebnisTabelle(rennen, formatName, true).map(zeile => zeile.map(String));
 
 /** Die Datei: Startzeichen für Excel, Semikolon, Windows-Zeilenenden; Zellen mit Semikolon oder Anführungszeichen stehen in Anführungszeichen. */
 export function csvText(rennen: Rennen, formatName: string): string {

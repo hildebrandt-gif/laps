@@ -87,7 +87,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const jetzt = useUhr(laeuft || st.phase === 'pause');
   const [countdown, setCountdown] = useState(false);
   const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
-  const nummer = eingabe !== null;
+  const nummer = eingabe !== null && optionen[eingabe];
   const [korrekturAn, setKorrektur] = useState(false);
   // Solange das Rennen läuft (auch in der Pause zwischen zwei Runden und im Countdown), bleibt der Bildschirm an.
   useWachhalten(laeuft || st.phase === 'pause' || countdown);
@@ -270,7 +270,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
-      {laeuft && eingabe && <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} />}
+      {/* Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht. */}
+      {laeuft && eingabe && optionen[eingabe] && <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} />}
       {countdown && <Countdown leit={leit} onStart={() => void starteJetzt()} onEnde={() => setCountdown(false)} />}
       {druckBereich}
     </EventRahmen>

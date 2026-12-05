@@ -246,9 +246,16 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
 
           <Abschnitt id="zieleingabe" titel={tx.nav.zieleingabe} neben={tx.zieleingabe.hinweis}>
             <div className="ee-eingaben" role="group" aria-label={tx.zieleingabe.gruppe}>
-              {([tx.zieleingabe.antippen, tx.zieleingabe.nummer, tx.zieleingabe.kamera] as const).map(z => (
-                <div key={z.name} className="ee-eingabe an"><b>✓ {z.name}</b><span>{z.text}</span></div>
-              ))}
+              <div className="ee-eingabe an"><b>✓ {tx.zieleingabe.antippen.name}</b><span>{tx.zieleingabe.antippen.text}</span></div>
+              {/* „Startnummer eintippen“ und „Kamera-Scan“ lassen sich abschalten – auch im laufenden Rennen */}
+              {(['nummer', 'kamera'] as const).map(art => {
+                const an = s.optionen[art], z = tx.zieleingabe[art];
+                return (
+                  <button key={art} type="button" className={'ee-eingabe' + (an ? ' an' : '')} aria-pressed={an} aria-label={z.name} onClick={() => void speichere(() => speicher.optionenAendern(id, { [art]: !an }))}>
+                    <b>{an ? '✓ ' : ''}{z.name}</b><span>{an ? z.an : z.aus}</span>
+                  </button>
+                );
+              })}
               {scannerAn && (
                 <button type="button" className={'ee-eingabe' + (scannerAn.an ? ' an' : '')} aria-pressed={scannerAn.an} aria-label={tx.zieleingabe.scanner.name} onClick={scannerAn.schalte}>
                   <b>{scannerAn.an ? '✓ ' : ''}{tx.zieleingabe.scanner.name}</b><span>{scannerAn.an ? tx.zieleingabe.scanner.an : tx.zieleingabe.scanner.aus}</span>

@@ -157,6 +157,9 @@
 .rc-rest-zeit { margin-top: 2px; font-size: 36px; line-height: 1.1; font-weight: 900; color: var(--akzent); font-family: var(--schrift-titel); }
 .rc-eingabe-text { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
 .rc-eingabe-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* nur eine der beiden Eingaben ist eingeschaltet; sind beide aus, entfällt der Kasten und die Uhr nutzt die Breite */
+.rc-eingabe-knoepfe.eine, .rc-eingabe-unten.eine, .nf-reiter.eine { grid-template-columns: 1fr !important; }
+.rc-oben.allein { grid-template-columns: minmax(0, 1fr) !important; }
 .rc-nummer {
   height: 56px; border-radius: 14px; border: 2px solid var(--akzent); background: var(--akzent-weich); color: var(--text); font: inherit;
   font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;

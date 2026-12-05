@@ -101,7 +101,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
     <main className="kr">
       <div className="kr-banner">
         <span>{laeuft ? <>{tx.banner.vor}<b>{tx.banner.fett}</b>{tx.banner.nach}</> : tx.bannerRuhe}</span>
-        {laeuft && <button type="button" className="rl-knopf kr-nummer" onClick={oeffneNummer}><b>123</b>{t.rennen.control.startnummer}</button>}
+        {laeuft && s.optionen.nummer && <button type="button" className="rl-knopf kr-nummer" onClick={oeffneNummer}><b>123</b>{t.rennen.control.startnummer}</button>}
         <button type="button" className="kr-beenden" onClick={onEnde}>{tx.beenden}</button>
       </div>
 

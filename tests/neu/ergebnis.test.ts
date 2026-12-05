@@ -52,7 +52,8 @@ describe('Klassisches Rennen · Strecke', () => {
     expect(text(tab)).toEqual(['1 Ben | 21:48', '2 Anna | 23:05', '2 Cleo | 23:05', '– Dana | unterwegs', '– Emil | nicht angetreten']);
     // Platz 1 bis 3 schon während des Rennens in Gold, Silber und Bronze; bei Gleichstand dieselbe Farbe (wie in App 2.1)
     expect(tab.zeilen.map(z => z.rang)).toEqual(['erster', 'zweiter', 'zweiter', 'ohne', 'ohne']);
-    expect(tab.zeilen[0]!.hervor).toBe(true);
+    // nur die Platznummer ist farbig – die Zeile von Platz 1 wird nicht eingefärbt
+    expect(tab.zeilen[0]).not.toHaveProperty('hervor');
     expect(tab.zeilen[4]!.matt).toBe(true);
   });
 
@@ -135,7 +136,7 @@ describe('Pace Up · während des Rennens', () => {
     const tab = tabelle(sicht(lauf()));
     expect(tab.infoFett).toBe('Plätze mit ~ sind vorläufig');
     expect(text(tab).map(z => z.split(' | ')[0])).toEqual(['~1 Cleo', '~2 Anna', '~3 Ben']);
-    expect(tab.zeilen[0]).toMatchObject({ rang: 'erster', hervor: true });
+    expect(tab.zeilen[0]).toMatchObject({ rang: 'erster' });
     expect(tab.zeilen[0]!.zellen.at(-1)!.text).toBe('32:40'); // 12:00 + 11:40 + 9:00, Strafen der Runde folgen
     expect(tab.zeilen[1]!.zellen.at(-1)!.text).toBe('19:50 +');
   });

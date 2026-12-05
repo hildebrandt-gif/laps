@@ -19,7 +19,7 @@ const SCHON_ERFASST: Grund[] = ['im-ziel', 'schon-erfasst', 'doppelt'];
 
 interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt' | 'zurueck'; wer: string; text: string; /** erfasst: wer sich direkt zurücknehmen lässt */ person?: { id: string; name: string } }
 
-export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: () => void }) {
+export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, wenn „Startnummer eintippen“ für das Event aus ist */ zurNummer?: () => void }) {
   const { s, erfasse, ton } = leit;
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   // Die Eckmarken leuchten bei jedem erkannten Code kurz grün auf.
@@ -54,7 +54,7 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; zurNummer: ()
       <div className="nf-ohne" role="alert">
         <h2>{k.titel}</h2>
         <p>{k.text}</p>
-        <button type="button" className="nf-ok" onClick={zurNummer}>{tx.zurNummer}</button>
+        {zurNummer && <button type="button" className="nf-ok" onClick={zurNummer}>{tx.zurNummer}</button>}
         <button type="button" className="nf-loeschen" onClick={neu}>{tx.nochmal}</button>
       </div>
     );

@@ -67,10 +67,11 @@ export const eventEinstellungen = {
     hinweis: 'was Race Control anbietet',
     gruppe: 'Zieleingabe',
     antippen: { name: 'Antippen', text: 'immer an' },
-    nummer: { name: 'Nummer tippen', text: 'Ziffernblock' },
-    kamera: { name: 'Kamera-Scan', text: 'QR mit dem iPad' },
+    /* abschaltbar: Ist eine Eingabe aus, verschwindet ihr Knopf in Race Control (design/AENDERUNGEN.md, „Zieleingabe abschaltbar“) */
+    nummer: { name: 'Startnummer eintippen', an: 'Ziffernblock', aus: 'aus · antippen zum Einschalten' },
+    kamera: { name: 'Kamera-Scan', an: 'QR-Code mit der Kamera', aus: 'aus · antippen zum Einschalten' },
     scanner: { name: 'Bluetooth-Scanner', an: 'eingeschaltet', aus: 'aus · antippen zum Einschalten' },
-    text: 'Der Bluetooth-Scanner tippt wie eine Tastatur. Eingeschaltet hört die App im Rennen auf Scans der Startnummern.',
+    text: 'Was aus ist, verschwindet aus Race Control – Antippen geht immer. Der Bluetooth-Scanner tippt wie eine Tastatur; eingeschaltet hört die App im Rennen auf Scans der Startnummern.',
     testen: 'Scanner testen',
     test: {
       titel: 'Bluetooth-Scanner testen',

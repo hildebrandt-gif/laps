@@ -142,6 +142,17 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
 
   const klassisch = regeln.format === 'klassisch';
   const paceRace = mitAusscheiden(regeln.format);
+  // Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ lassen sich pro Event abschalten; Antippen bleibt immer.
+  const mitNummer = s.optionen.nummer, mitKamera = s.optionen.kamera;
+  const mitEingabe = mitNummer || mitKamera;
+  const nummerKnopf = mitNummer && <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>;
+  const kameraKnopf = mitKamera && (
+    <button type="button" className="rc-kamera" onClick={oeffneKamera}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
+      {tx.kamera}
+    </button>
+  );
+  const eine = mitNummer !== mitKamera ? ' eine' : '';
   /** Pace Race: Die Runde ist abgeschlossen, die nächste startet von Hand. */
   const ruht = paceRace ? paceRacePause(s) : null;
   const art = klassisch ? wertungsart(regeln) : null;
@@ -249,7 +260,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
           <LimitKasten regeln={regeln} runde={ruht ? st.naechste ?? ruht.runde + 1 : st.runde ?? 0} />
         </div>
       ) : (
-        <div className="rc-oben">
+        <div className={'rc-oben' + (!mitEingabe && rest === null ? ' allein' : '')}>
           <section className="rc-uhr">
             {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
             <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
@@ -268,7 +279,8 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
             </div>
             <div className="rc-balken" aria-hidden="true"><div style={{ width: `${Math.round(anteil * 100)}%` }} /></div>
           </section>
-          <section className="rc-eingabe">
+          {/* sind beide Eingaben aus, entfällt der Kasten (außer bei fester Zeit: dort steht die Restzeit) */}
+          {(mitEingabe || rest !== null) && <section className="rc-eingabe">
             {rest !== null ? (
               <div className="rc-rest">
                 <div><div className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</div><div className="rc-rest-zeit">{fmtZeit(rest)}</div></div>
@@ -276,17 +288,11 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
               </div>
             ) : (
               <div className="rc-rest">
-                <div><div className="rl-marke">{tx.zieleingabe}</div><div className="rc-eingabe-text">{tx.zieleingabeText}</div></div>
+                <div><div className="rl-marke">{tx.zieleingabe}</div><div className="rc-eingabe-text">{tx.zieleingabeText(mitNummer, mitKamera)}</div></div>
               </div>
             )}
-            <div className="rc-eingabe-knoepfe">
-              <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>
-              <button type="button" className="rc-kamera" onClick={oeffneKamera}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
-                {tx.kamera}
-              </button>
-            </div>
-          </section>
+            {mitEingabe && <div className={'rc-eingabe-knoepfe' + eine}>{nummerKnopf}{kameraKnopf}</div>}
+          </section>}
         </div>
       )}
 
@@ -297,15 +303,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
         </label>
         {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={() => setFilter(f)}>{text}</button>)}
         {/* Pace Race: Die Zieleingabe sitzt in der Filterzeile – der Platz daneben gehört dem Limit (auf dem Smartphone unten). */}
-        {paceRace && !ruht && (
-          <div className="rc-filter-eingabe">
-            <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>
-            <button type="button" className="rc-kamera" onClick={oeffneKamera}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
-              {tx.kamera}
-            </button>
-          </div>
-        )}
+        {paceRace && !ruht && mitEingabe && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
       </div>
 
       <div className="rc-liste" role="list" aria-label={tx.liste}>
@@ -337,13 +335,7 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
         {ruht ? <span className="rc-luecke" /> : <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} />}
         {aktionen('breit')}
         {/* Smartphone: Zieleingabe unten, mit einer Hand erreichbar (design/screens/iPhoneRaceControl) */}
-        {!ruht && <div className="rc-eingabe-unten">
-          <button type="button" className="rc-kamera" onClick={oeffneKamera}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
-            {tx.kamera}
-          </button>
-          <button type="button" className="rc-nummer" onClick={oeffneNummer}><span>123</span>{tx.startnummer}</button>
-        </div>}
+        {!ruht && mitEingabe && <div className={'rc-eingabe-unten' + eine}>{kameraKnopf}{nummerKnopf}</div>}
       </div>
 
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}
