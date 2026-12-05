@@ -13,7 +13,7 @@
 import { test, expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
 
 const feld = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const tippe = async (page: Page, name: string, wert: string) => { await feld(page, name).fill(wert); await feld(page, name).press('Enter'); };
@@ -252,13 +252,8 @@ test.describe('Pace Race durchführen', () => {
     await expect(kasten).toContainText('0 von 4 im Ziel');
     await expect(kasten).toContainText('4 von 4 noch im Rennen');
     await expect(marke(page, 'Runde 1')).toBeVisible();
-    if (!handy) {
-      // „Das Limit wird kürzer“: je Runde Limit und Tempo, die aktuelle Runde hervorgehoben
-      await expect(limitKasten(page)).toContainText('jede Runde −0:30');
-      await expect(limitKasten(page).getByRole('listitem')).toHaveCount(8);
-      await expect(limitKasten(page).locator('[aria-current]')).toHaveAttribute('aria-label', 'Runde 1: Limit 8:00, 8:00 min/km');
-      await expect(limitKasten(page).getByRole('listitem').nth(2)).toHaveAttribute('aria-label', 'Runde 3: Limit 7:00, 7:00 min/km');
-    } else await expect(limitKasten(page)).toBeHidden(); // Smartphone: der Platz gehört den Kacheln
+    // „Das Limit wird kürzer“ steht seit 2.9 nur noch in der Pause und im Leaderboard: in der Runde kein zweiter Kasten
+    await expect(limitKasten(page)).toHaveCount(0);
     await pruefeAnsicht(page);
 
     // Antippen: Zeit und Abstand zum Limit (Minus heißt unter dem Limit)
@@ -328,13 +323,19 @@ test.describe('Pace Race durchführen', () => {
     await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(1);
     await page.getByRole('button', { name: 'Im Rennen 3' }).click();
     await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(3);
-    if (!handy) await expect(limitKasten(page).locator('[aria-current]')).toHaveAttribute('aria-label', 'Runde 2: Limit 7:30, 7:30 min/km');
+    if (!handy) {
+      // „Das Limit wird kürzer“: je Runde Limit und Tempo, die nächste Runde hervorgehoben
+      await expect(limitKasten(page)).toContainText('jede Runde −0:30');
+      await expect(limitKasten(page).getByRole('listitem')).toHaveCount(8);
+      await expect(limitKasten(page).locator('[aria-current]')).toHaveAttribute('aria-label', 'Runde 2: Limit 7:30, 7:30 min/km');
+      await expect(limitKasten(page).getByRole('listitem').nth(2)).toHaveAttribute('aria-label', 'Runde 3: Limit 7:00, 7:00 min/km');
+    } else await expect(limitKasten(page)).toBeHidden(); // Smartphone: der Platz gehört den Kacheln
     await page.clock.fastForward(100_000);
     await expect(ruht).toContainText(/Pause seit 01:4\d/);
     await pruefeAnsicht(page);
 
     // „Rennen beenden“ in der Pause: gewertet werden die geschafften Runden
-    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await aktion(page, 'Rennen beenden');
     await expect(page.getByRole('alertdialog')).toContainText('Gewertet werden die bisher geschafften Runden.');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Weiterlaufen lassen' }).click();
 
@@ -352,7 +353,7 @@ test.describe('Pace Race durchführen', () => {
     expect(await toene(page)).toEqual(['start']);
 
     // Nachmelden ist nach dem ersten Start gesperrt, mit Hinweis
-    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
+    await aktion(page, 'Teilnehmer nachmelden');
     await expect(page.getByText('Bei Pace Race ist Nachmelden nur bis zum Start der ersten Runde möglich.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Hinzufügen', exact: true })).toBeDisabled();
     await page.keyboard.press('Escape');
@@ -363,7 +364,7 @@ test.describe('Pace Race durchführen', () => {
     await expect(page.getByText('Dana: ausgeschieden · wird nicht gezählt')).toBeVisible();
 
     // Aufgabe im Korrekturmodus
-    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await aktion(page, 'Korrekturmodus');
     await page.getByRole('button', { name: 'Person wählen' }).click();
     await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
@@ -480,7 +481,8 @@ test.describe('Pace Race durchführen', () => {
     await expect(zielschluss(page)).toHaveText('00:00');
     await expect(page.locator('.pr-uhr')).toContainText('Zielschluss · erst die offene Erfassung entscheiden');
     await expect(page.locator('.pr-uhr')).toContainText('Rundenzeit 08:00');
-    await kachel(page, 'Cleo').click();
+    // die Hinweiskarte liegt wie bisher unten rechts über den Kacheln: getippt wird auf den sichtbaren Teil der Kachel
+    await kachel(page, 'Cleo').click({ position: { x: 24, y: 24 } });
     await expect(page.getByText('Cleo: nach dem Zielschluss · wird nicht gezählt')).toBeVisible();
 
     // „Trotzdem zählen“: Annas Erfassung zählt mit ihrem Zeitpunkt; danach schließt die Runde, Cleo ist raus
@@ -511,7 +513,7 @@ test.describe('Pace Race durchführen', () => {
     await page.clock.fastForward(200_000);
     await kachel(page, 'Anna').click();
 
-    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await aktion(page, 'Rennen beenden');
     const frage = page.getByRole('alertdialog');
     await expect(frage).toContainText('2 Läufer sind noch unterwegs: Ben (02), Cleo (03). Wer noch unterwegs ist, wird für Runde 2 nicht gewertet.');
     await frage.getByRole('button', { name: 'Rennen beenden' }).click();
@@ -721,8 +723,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
   const nummerKnopf = (page: Page) => page.getByRole('button', { name: /Startnummer/ });
   const kameraKnopf = (page: Page) => page.getByRole('button', { name: 'Kamera', exact: true });
 
-  test('beide sind an; ausgeschaltet verschwindet der Knopf in Race Control, im Leaderboard und im Korrekturmodus – auch im laufenden Rennen; sind beide aus, entfällt das Fenster und Antippen bleibt', async ({ page }, info) => {
-    const handy = info.project.name === 'Smartphone';
+  test('beide sind an; ausgeschaltet verschwindet der Knopf in Race Control, im Leaderboard und im Korrekturmodus – auch im laufenden Rennen; sind beide aus, entfällt das Fenster und Antippen bleibt', async ({ page }) => {
     await merkeKamera(page);
     await page.clock.install();
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: VIER });
@@ -738,7 +739,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await starten(page);
     await expect(nummerKnopf(page)).toHaveCount(1);
     await expect(kameraKnopf(page)).toHaveCount(1);
-    if (!handy) await expect(page.getByText('Kachel antippen, Startnummer eintippen oder QR-Code scannen.')).toBeVisible();
+    await expect(page.getByText('Kachel antippen, Startnummer eintippen oder QR-Code scannen.')).toHaveCount(0); // der Kasten „Zieleingabe“ mit seinem Satz entfällt (2.9)
 
     // im laufenden Rennen: Kamera aus – nur noch „Startnummer“, im Fenster kein Reiter „Kamera“
     await reiter(page, 'Einstellungen');
@@ -749,7 +750,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await reiter(page, 'Race Control');
     await expect(kameraKnopf(page)).toHaveCount(0);
     await expect(nummerKnopf(page)).toHaveCount(1);
-    if (!handy) await expect(page.getByText('Kachel antippen oder Startnummer eintippen.')).toBeVisible();
+    await expect(page.getByText(/Kachel antippen/)).toHaveCount(0);
     await pruefeAnsicht(page);
     await nummerKnopf(page).click();
     const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
@@ -769,7 +770,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await reiter(page, 'Race Control');
     await expect(nummerKnopf(page)).toHaveCount(0);
     await expect(kameraKnopf(page)).toHaveCount(1);
-    if (!handy) await expect(page.getByText('Kachel antippen oder QR-Code scannen.')).toBeVisible();
+    await expect(page.getByText(/Kachel antippen/)).toHaveCount(0);
     await pruefeAnsicht(page);
     await kameraKnopf(page).click();
     await expect(fenster.getByRole('tab')).toHaveCount(1);
@@ -780,7 +781,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await zeigeCode(page, null);
     await expect(kachel(page, 'Ben')).toContainText(/01:0\d/);
     await fenster.getByRole('button', { name: 'Schließen' }).click();
-    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await aktion(page, 'Korrekturmodus');
     await expect(nummerKnopf(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
     await reiter(page, 'Leaderboard');

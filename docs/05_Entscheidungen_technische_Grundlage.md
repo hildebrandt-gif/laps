@@ -405,6 +405,26 @@ Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace
 
 **Präzisionspreis bei Pace Up immer dabei.** Die Präzisionswertung ist keine Option mehr: Es gibt keinen Schalter (`Optionen.praezision` entfällt), die Wertung erscheint in Endstand, Siegerehrung und auf der Urkunde immer. Ein gespeicherter Wert aus früheren Events oder Sicherungen wird nicht mehr gelesen – auch dort erscheint die Wertung. Die Berechnung bleibt wie in App 2.1.
 
+### Race Control neu gestaltet (Teilpaket 2.9, von Michi am 05.12.2026 freigegeben)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Race Control neu gestaltet“. Bedienung, Regeln und Texte bleiben; die Rennlogik ist nicht berührt. Was beim Umsetzen festgelegt wurde:
+
+**Raster aus dem Platz, nicht aus festen Zahlen.** Die App misst die Fläche der Kacheln und wählt die größte Stufe, bei der alle angezeigten Teilnehmer hineinpassen (`app/src/app/kachelraster.ts`, `tests/neu/kachelraster.test.ts`): groß (mindestens 140 × 108 px, Nummer über dem Namen), kompakt (mindestens 120 × 54 px, Nummer neben dem Namen), sonst feste 54 px Höhe und die Liste wischt. Eine Kachel ist nie schmaler als 120 px und nie höher als 220 px; bei wenigen Teilnehmern bleiben es mindestens drei Spalten. Auf dem iPad quer heißt das etwa: bis 28 groß, bis 64 kompakt; mit offenem Fenster bis 16 groß, bis 40 kompakt. Smartphone: immer zwei Spalten mit 64 px Höhe.
+
+**Kacheln springen nie während einer Runde.** Reihenfolge nach Startnummer, wer nicht mehr im Rennen ist (ausgeschieden, aufgegeben, „läuft nicht mehr mit“, nicht angetreten), am Ende. Die Reihenfolge und – beim Filter „Alle“ – das Raster werden mit dem Start einer Runde bzw. einer Pause festgelegt und bleiben bis zu deren Ende stehen, auch über den Wechsel ins Leaderboard oder in den Korrekturmodus. Wer nachgemeldet wird, kommt ans Ende; passt die neue Kachel nicht mehr in die Fläche, wischt die Liste, statt dass alle Kacheln kleiner werden. Nur die Größe der Fläche (Fenster öffnen, Gerät drehen) baut das Raster neu. Die Festlegung lebt im Arbeitsspeicher: Nach dem Neuladen der App wird einmal neu einsortiert. Bewusste Ausnahmen: die Filter „Unterwegs“ und „Im Ziel“ (Kacheln rücken zusammen) und die Suche.
+
+**Tippflächen bleiben bei 44 px.** Wo der Entwurf 38–42 px zeichnet (Filter, Suche, Einträge in „Zuletzt“), bleibt es bei mindestens 44 px.
+
+**Sonnenmodus.** Flächen und Linien wie in `RaceControlNeuSonne` (unterwegs weiß mit Linie #BDB7AA, im Ziel im warmen Grund mit Linie #E3DFD6 und Nummer #B4AFA4). Die Texte bleiben bei den bisherigen Farben mit Kontrast ≥ 7 : 1, wo der Entwurf schwächere Grautöne zeigt; allein die Nummer einer Im-Ziel-Kachel ist bewusst leise.
+
+**Kurztext „… · Strafe“ (Smartphone, Pace Up).** Wie im Entwurf steht bei „nicht schneller“ in der laufenden Runde „03:53 · Strafe“. Die Höhe der Strafe steht erst mit dem Ende der Runde fest (Regel unverändert); wer selbst die langsamste Zeit läuft, bekommt keine. In der Pause steht „· Strafe“ nur bei denen, die wirklich eine bekommen haben.
+
+**Smartphone.** „⋯“ fasst Nachmelden, Korrekturmodus und Rennen beenden zusammen. In der Pause (Pace Up und Pace Race) liegt an der Stelle der Zieleingabe der Knopf für die nächste Runde. Sind „Startnummer eintippen“ und „Kamera-Scan“ beide aus, stehen die drei Aktionen direkt unten. Im Querformat wischt die Seite als Ganzes (kein eigenes Layout, wie bisher).
+
+**Pause in der neuen Form** (nicht gezeichnet, aus der gebauten Pause abgeleitet). Pace Up: Kasten „Runde n abgeschlossen“ mit Pausenzeit und dem Start der nächsten Runde, darunter die Kacheln derer, die am Start stehen (Zeit der Runde in Grün, mit Strafe in Orange), daneben „Strafen in Runde n“ und „Stand nach Runde n“ (iPad hoch: darunter; Smartphone: darunter, der Kasten bleibt oben stehen), unten die Leiste mit den seltenen Aktionen. Pace Race: wie in 2.8, im neuen Raster; der Kasten „Das Limit wird kürzer“ steht in Race Control nur noch hier.
+
+**Zieleingabe-Fenster.** Ab 1001 px Breite dockt es in Race Control neben Zeit-Kasten und Kacheln an und endet über der unteren Leiste; schmaler (iPad hoch) überlagert es wie bisher und endet ebenfalls über der Leiste; auf dem Smartphone bleibt es das Blatt von unten.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

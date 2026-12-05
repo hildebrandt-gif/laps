@@ -131,10 +131,12 @@ export interface Aufbau {
   aus?: string[];
   /** weitere Eingaben in „Strecke & Regeln“ */
   strecke?: (page: Page) => Promise<void>;
+  /** viele Teilnehmer auf einmal, über „Mehrere hinzufügen“ (zusätzlich zu `teilnehmer`) */
+  liste?: string[];
 }
 
 /** Legt ein Event an und geht über „Zum Start“ zu „Rennen bereit“. Ohne weitere Angabe ohne Countdown und ohne Sicherheitsnachfrage. */
-export async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke }: Aufbau) {
+export async function bisRennenBereit(page: Page, name: string, { format, teilnehmer, aus = ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke, liste }: Aufbau) {
   await start(page);
   await legeEventAn(page, name, { format, bis: 2 });
   if (strecke) await strecke(page);
@@ -148,6 +150,12 @@ export async function bisRennenBereit(page: Page, name: string, { format, teilne
   }
   await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
   for (const p of teilnehmer) await trageEin(page, typeof p === 'string' ? p : p.name);
+  if (liste?.length) {
+    await page.getByRole('button', { name: 'Mehrere hinzufügen' }).click();
+    await page.getByRole('dialog').getByLabel('Namensliste').fill(liste.join('\n'));
+    await page.getByRole('dialog').getByRole('button', { name: `${liste.length} Teilnehmer hinzufügen` }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
   const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
   if (kinder.length) {
     await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
@@ -160,6 +168,20 @@ export async function bisRennenBereit(page: Page, name: string, { format, teilne
 }
 
 export const starten = (page: Page) => page.getByRole('button', { name: /Starten/ }).click();
+/** „⋯“ in Race Control auf dem Smartphone: dahinter liegen Nachmelden, Korrekturmodus und Rennen beenden. */
+export const mehr = (page: Page) => page.getByRole('button', { name: /^Mehr:/ });
+/**
+ * Seltene Aktion in Race Control und in der Pause: auf iPad und Desktop rechts in der unteren Leiste („+“ heißt
+ * „Teilnehmer nachmelden“), auf dem Smartphone hinter „⋯“. Gibt den Knopf zurück, nachdem er sichtbar ist.
+ */
+export async function aktionsKnopf(page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden') {
+  const knopf = page.getByRole('main').getByRole('button', { name, exact: true });
+  await expect(knopf.or(mehr(page)).first()).toBeVisible();
+  if (!(await knopf.isVisible())) await mehr(page).click();
+  await expect(knopf).toBeVisible();
+  return knopf;
+}
+export const aktion = async (page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden') => (await aktionsKnopf(page, name)).click();
 export const kachel = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('button', { name: new RegExp(name) });
 export const uhr = (page: Page) => page.getByRole('timer', { name: 'Rennzeit' });
 export const rundenSetzen = async (page: Page, n: number) => {

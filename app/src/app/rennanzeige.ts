@@ -42,6 +42,10 @@ export type KachelArt = 'unterwegs' | 'im-ziel' | 'raus' | 'weiter';
 export interface KachelStand {
   art: KachelArt;
   text: string;
+  /** Kurztext für das Smartphone („✓ 03:38“, „03:53 · Strafe“); fehlt er, gilt `text` */
+  kurz?: string;
+  /** Kürzester Text für kompakte Kacheln: nur die Zeit („✓ 03:41“); fehlt er, gilt `text` */
+  knapp?: string;
   /** Es gibt eine offene Erfassung für diese Person (zählt noch nicht). */
   offen: boolean;
   /** Pace Up: in dieser Runde nicht schneller als in der davor */
@@ -79,7 +83,7 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
     if (r === undefined) return { art: 'unterwegs', text: k.unterwegs, offen };
     if (ruht) return { art: 'weiter', text: (st.phase === 'beendet' ? pr.geschafft : pr.weiter)(zeile?.runden ?? 0), offen: false };
     const a = zeile?.abschnitte[r];
-    if (a?.sek !== undefined) return { art: 'im-ziel', text: pr.imZiel(fmtZeit(a.sek), abstandZumLimit(a.sek, st.limit ?? a.limit ?? a.sek)), offen };
+    if (a?.sek !== undefined) return { art: 'im-ziel', text: pr.imZiel(fmtZeit(a.sek), abstandZumLimit(a.sek, st.limit ?? a.limit ?? a.sek)), knapp: k.imZiel(fmtZeit(a.sek)), offen };
     return mitOffen({ art: 'unterwegs', text: k.unterwegs, offen });
   }
 
@@ -91,8 +95,8 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
   if (a.zustand === 'raus' || a.zustand === 'gestoppt' || a.zustand === 'zu-spaet') return { art: 'raus', text: regeln.format === 'pace-up' ? k.fertig : k.aufgegeben, offen };
   if (a.sek !== undefined) {
     const zeit = fmtZeit(a.sek);
-    if (a.vergleich === 'schneller') return { art: 'im-ziel', text: k.schneller(zeit) + aw, offen };
-    if (a.vergleich === 'nicht-schneller') return { art: 'im-ziel', text: k.nichtSchneller(zeit) + aw, offen, nichtSchneller: true };
+    if (a.vergleich === 'schneller') return { art: 'im-ziel', text: k.schneller(zeit) + aw, kurz: k.imZiel(zeit), knapp: k.imZiel(zeit), offen };
+    if (a.vergleich === 'nicht-schneller') return { art: 'im-ziel', text: k.nichtSchneller(zeit) + aw, kurz: k.strafeKurz(zeit), knapp: k.imZiel(zeit), offen, nichtSchneller: true };
     return { art: 'im-ziel', text: k.imZiel(zeit) + aw, offen };
   }
   return mitOffen({ art: 'unterwegs', text: k.unterwegs + aw, offen });

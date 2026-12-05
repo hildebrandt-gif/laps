@@ -1,16 +1,19 @@
 /*
-  Race Control (design/screens/RaceControl, design/AENDERUNGEN.md Nr. 8 und Design-Check 2).
-  Oben fest: Uhr und Stand des Rennens, daneben die Zieleingabe. Darunter die Läufer als Kacheln in fester
-  Reihenfolge nach Startnummer: Antippen erfasst den Zieleinlauf im Moment des Tipps. Wer im Ziel ist, ändert
-  das Aussehen, springt aber nicht. Unten „Zuletzt im Ziel“ zum direkten Zurücknehmen und „Rennen beenden“.
-  Gezeichnet ist der Screen für Last One Standing; für Klassisches Rennen und Pace Up gilt derselbe Aufbau mit
-  den Angaben des jeweiligen Formats (kein Zielschluss).
+  Race Control (design/screens/RaceControlNeu und iPhoneRaceControlNeu, design/AENDERUNGEN.md „Race Control neu gestaltet“).
+  Oben der Zeit-Kasten in einer Zeile: groß die Uhr, daneben Format, Runde und Strecke, der Stand und ein Balken.
+  Darunter Suche und Filter, dann die Läufer als Kacheln, die die Fläche füllen: Antippen erfasst den Zieleinlauf im
+  Moment des Tipps. Wer im Ziel ist, tritt zurück, springt aber nicht – die Reihenfolge wird nur zwischen den Runden
+  neu einsortiert. Unten über die ganze Breite „Zuletzt“ zum direkten Zurücknehmen und die seltenen Aktionen.
+  Das Zieleingabe-Fenster dockt auf iPad und Desktop neben Zeit-Kasten und Kacheln an und endet über der unteren Leiste.
 
-  Pace Race (design/screens/LivePaceRace, design/AENDERUNGEN.md „Pace Race für die Beta“): Groß steht die Zeit bis
-  zum Zielschluss, daneben der Kasten „Das Limit wird kürzer“; die Knöpfe der Zieleingabe sitzen in der Filterzeile.
-  Die Pause zwischen zwei Runden steht in derselben Ansicht: Abschluss der Runde, „Runde n starten“ mit Limit und Tempo.
+  Pace Race: Groß steht die Zeit bis zum Zielschluss, daneben Limit, Tempo und Rundenzeit. Die Pause zwischen zwei
+  Runden steht in derselben Ansicht: Abschluss der Runde, „Runde n starten“ mit Limit und Tempo und daneben der Kasten
+  „Das Limit wird kürzer“ (in Race Control nur noch hier, nicht mehr neben der laufenden Zeit).
 */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { SCHMAL, useMedium } from '../../app/bildschirm';
+import { folgeDerRunde } from '../../app/kachelraster';
 import { kachelStand, kopfZeile, limitTeile, paceRacePause, zuletztImZiel } from '../../app/rennanzeige';
 import type { ZuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
@@ -21,6 +24,7 @@ import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
+import { Aktionen, Kachelfeld, Mehr, useGroesse } from './rcTeile';
 
 const tx = t.rennen.control;
 const pr = t.rennen.paceRace;
@@ -79,7 +83,7 @@ function ZuletztLeiste({ zuletzt, nimmZurueck }: { zuletzt: ZuletztImZiel[]; nim
 
   return (
     <div className="rc-zuletzt">
-      <span className="rl-marke">{tx.zuletzt.kurz}<span className="rc-zusatz">{tx.zuletzt.zusatz}</span></span>
+      <span className="rc-zuletzt-marke" aria-hidden="true">{tx.zuletzt}</span>
       <div ref={leiste} role="group" aria-label={tx.zuletztLeiste} onScroll={merke} onPointerDown={beruehrt} onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') beruehrt(); }} onTouchMove={beruehrt} onWheel={beruehrt}>
         {zuletzt.map((c, i) => (
           <button key={c.erfassung} data-erfassung={c.erfassung} type="button" className={i === 0 ? 'neu' : ''} aria-label={tx.zuruecknehmen(c.name)}
@@ -129,7 +133,13 @@ function LimitKasten({ regeln, runde }: { regeln: Regeln; runde: number }) {
   );
 }
 
-export function RaceControl({ leit }: { leit: Leitstand }) {
+
+/** Unter dieser Breite steht der Zeit-Kasten in drei Zeilen (Kopfzeile, Uhr mit Stand, Balken) statt in einer. */
+const GESTAPELT_UNTER = 600;
+/** Pace Race trägt mehr im Zeit-Kasten (Limit, Tempo, Rundenzeit): Die eine Zeile braucht mehr Platz. */
+const GESTAPELT_UNTER_PACE_RACE = 900;
+
+export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedockte Zieleingabe-Fenster, solange es offen ist */ fenster?: ReactNode }) {
   const { s, jetzt, erfasse, starte, oeffneNummer, oeffneKamera } = leit;
   const melde = useMeldung();
   const { z, st } = s;
@@ -139,6 +149,8 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
   const [beenden, setBeenden] = useState(false);
   const [nachmeldung, setNachmeldung] = useState(false);
   const [startFrage, setStartFrage] = useState(false);
+  const handy = useMedium(SCHMAL);
+  const [feld, groesse] = useGroesse();
 
   const klassisch = regeln.format === 'klassisch';
   const paceRace = mitAusscheiden(regeln.format);
@@ -152,7 +164,6 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
       {tx.kamera}
     </button>
   );
-  const eine = mitNummer !== mitKamera ? ' eine' : '';
   /** Pace Race: Die Runde ist abgeschlossen, die nächste startet von Hand. */
   const ruht = paceRace ? paceRacePause(s) : null;
   const art = klassisch ? wertungsart(regeln) : null;
@@ -160,8 +171,14 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
   const beginn = klassisch ? z.start ?? jetzt : runde?.start ?? jetzt;
   const laufzeit = Math.max(0, sek(jetzt - beginn));
 
-  // Feste Reihenfolge nach Startnummer: Kacheln behalten während der Erfassung ihren Platz.
-  const laeufer = useMemo(() => [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p) })), [s]);
+  // Reihenfolge nach Startnummer, wer nicht mehr im Rennen ist, am Ende. Innerhalb einer Runde behält jede Kachel
+  // ihren Platz; neu einsortiert wird nur zwischen den Runden (der Schlüssel wechselt mit jedem Start und jeder Pause).
+  const rundenSchluessel = `${st.phase}|${klassisch ? z.start : `${z.runden.length}:${runde?.start}`}`;
+  const laeufer = useMemo(() => {
+    const nachNummer = [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p) }));
+    const wer = new Map(nachNummer.map(l => [l.p.id, l]));
+    return folgeDerRunde(s.id, rundenSchluessel, nachNummer.map(l => ({ id: l.p.id, raus: l.stand.art === 'raus' }))).map(id => wer.get(id)!);
+  }, [s, rundenSchluessel]);
   const zahl = (wie: Filter) => (wie === 'alle' ? laeufer.length : laeufer.filter(l => l.stand.art === wie).length);
   // Pace Race in der Pause: „Alle · Im Rennen · Ausgeschieden“, sonst „Alle · Unterwegs · Im Ziel“
   const filterWahl: [Filter, string][] = ruht
@@ -203,139 +220,123 @@ export function RaceControl({ leit }: { leit: Leitstand }) {
     melde(a.ok ? tx.startZurueck.erledigt : tx.startZurueck.zuSpaet, !a.ok);
   }
 
-  const aktionen = (wo: 'breit' | 'schmal') => (
-    <div className={'rc-aktionen ' + wo}>
-      <button type="button" className="rl-knopf rc-plus" aria-label={tx.nachmelden} onClick={() => setNachmeldung(true)}><span aria-hidden="true">+</span></button>
-      <button type="button" className="rl-knopf" onClick={leit.oeffneKorrektur}>{tx.korrekturAus}</button>
-      <button type="button" className="rc-beenden" onClick={() => setBeenden(true)}>{tx.beenden}</button>
-    </div>
-  );
+  const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true) };
+  // Zeit-Kasten: eine Zeile, solange der Platz reicht – sonst Kopfzeile, Uhr mit Stand und Balken untereinander
+  const breite = groesse?.b ?? window.innerWidth - 48;
+  const gestapelt = breite < (paceRace ? GESTAPELT_UNTER_PACE_RACE : GESTAPELT_UNTER);
+  const naechste = (st.naechste ?? (ruht?.runde ?? 0) + 1) + 1;
+  const starten = ruht && <button type="button" className="pr-starten" onClick={starte}>{pr.pause.starten(naechste)}</button>;
 
   return (
-    <main className="rc">
-      {paceRace ? (
-        <div className="rc-oben pr">
+    <main className={'rc' + (fenster ? ' mit-fenster' : '')}>
+      <div className="rc-mitte">
+        <div className="rc-links">
           {ruht ? (
-            <section className="rc-uhr pr-ruht">
-              <div className="pr-ruht-text">
-                <div className="rl-zeile">{pr.pause.abgeschlossen(ruht.runde + 1)}</div>
-                <div className="pr-bilanz">{pr.pause.bilanz(ruht.weiter, ruht.raus)}</div>
-                <p>
-                  {[ruht.nichtZurueck.length || !ruht.aufgegeben.length ? pr.pause.nichtZurueck(ruht.nichtZurueck) : '', ruht.aufgegeben.length ? pr.pause.aufgegeben(ruht.aufgegeben) : ''].filter(Boolean).join(' ')}
-                  {' '}{pr.pause.pauseSeit.vor}<b role="timer">{fmtZeit(Math.max(0, sek(jetzt - ruht.seit)))}</b>{pr.pause.pauseSeit.nach}
-                </p>
-              </div>
-              <div className="pr-start">
-                <button type="button" className="pr-starten" onClick={starte}>{pr.pause.starten((st.naechste ?? ruht.runde + 1) + 1)}</button>
-                <LimitAngabe regeln={regeln} limitSek={st.naechstesLimit ?? limit} schneller />
-              </div>
-            </section>
+            <div className="rc-ruht">
+              <section className="rc-uhr pr-ruht">
+                <div className="pr-ruht-text">
+                  <div className="rl-zeile">{pr.pause.abgeschlossen(ruht.runde + 1)}</div>
+                  <div className="pr-bilanz">{pr.pause.bilanz(ruht.weiter, ruht.raus)}</div>
+                  <p>
+                    {[ruht.nichtZurueck.length || !ruht.aufgegeben.length ? pr.pause.nichtZurueck(ruht.nichtZurueck) : '', ruht.aufgegeben.length ? pr.pause.aufgegeben(ruht.aufgegeben) : ''].filter(Boolean).join(' ')}
+                    {' '}{pr.pause.pauseSeit.vor}<b role="timer">{fmtZeit(Math.max(0, sek(jetzt - ruht.seit)))}</b>{pr.pause.pauseSeit.nach}
+                  </p>
+                </div>
+                {/* Smartphone: Der Knopf für die nächste Runde liegt unten beim Daumen, hier bleiben Limit und Tempo. */}
+                <div className="pr-start">
+                  {!handy && starten}
+                  <LimitAngabe regeln={regeln} limitSek={st.naechstesLimit ?? limit} schneller />
+                </div>
+              </section>
+              <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />
+            </div>
           ) : (
-            <section className={'rc-uhr pr-uhr' + (restSchluss <= 10 ? ' knapp' : '')}>
-              {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
-              <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
+            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '')}>
+              <div className="rc-zeit" role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>
+              {paceRace && (
+                <div className="pr-neben">
+                  <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : pr.bis}</span>
+                  <LimitAngabe regeln={regeln} limitSek={limit} />
+                  <span>{pr.rundenzeit} <b>{fmtZeit(Math.min(laufzeit, limit))}</b></span>
+                </div>
+              )}
+              <div className="rc-kopf">
+                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
+                <div className="rc-stand">
+                  {imZielText && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
+                  {/* feste Zeit: die Restzeit steht hier, wo sonst „x von y im Ziel“ steht */}
+                  {rest !== null && <span className="rc-rest"><span className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</span><b className="rc-rest-zeit">{fmtZeit(rest)}</b><span className="klein">{tx.bis(uhrzeit(st.endeUm!))}</span></span>}
+                  {fuehrung !== null && <span className="klein">{tx.fuehrung(fuehrung, soll)}</span>}
+                  {paceRace && <span className="klein">{pr.nochImRennen(aktive, imRennen)}</span>}
+                  {handy && imZielText && !paceRace && fuehrung === null && <span className="klein">{tx.nochUnterwegs(Math.max(0, aktive - imZiel))}</span>}
+                </div>
+              </div>
+              <div className="rc-balken" aria-hidden="true">
+                <div style={{ width: paceRace ? `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` : `${Math.round(anteil * 100)}%` }} />
+              </div>
               {startZurueck && (
                 <button type="button" className="rc-start-zurueck" aria-label={tx.startZurueck.knopf} title={tx.startZurueck.knopf} onClick={() => setStartFrage(true)}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>
                 </button>
               )}
-              <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
-              <div className="rc-uhr-zeile">
-                <div className="pr-zeit">
-                  <div className="rc-zeit" role="timer" aria-label={pr.zielschluss}>{fmtZeit(restSchluss)}</div>
-                  <div className="pr-neben">
-                    <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : pr.bis}</span>
-                    <LimitAngabe regeln={regeln} limitSek={limit} />
-                    <span>{pr.rundenzeit} <b>{fmtZeit(Math.min(laufzeit, limit))}</b></span>
-                  </div>
-                </div>
-                <div className="rc-stand">
-                  {imZielText && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
-                  <span className="klein">{pr.nochImRennen(aktive, imRennen)}</span>
-                </div>
-              </div>
-              <div className="rc-balken" aria-hidden="true"><div style={{ width: `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` }} /></div>
+              {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
+              <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
             </section>
           )}
-          <LimitKasten regeln={regeln} runde={ruht ? st.naechste ?? ruht.runde + 1 : st.runde ?? 0} />
-        </div>
-      ) : (
-        <div className={'rc-oben' + (!mitEingabe && rest === null ? ' allein' : '')}>
-          <section className="rc-uhr">
-            {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
-            <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
-            {startZurueck && (
-              <button type="button" className="rc-start-zurueck" aria-label={tx.startZurueck.knopf} title={tx.startZurueck.knopf} onClick={() => setStartFrage(true)}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>
-              </button>
-            )}
-            <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
-            <div className="rc-uhr-zeile">
-              <div className="rc-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(laufzeit)}</div>
-              <div className="rc-stand">
-                {imZielText && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
-                {fuehrung !== null && <span className="klein">{tx.fuehrung(fuehrung, soll)}</span>}
-              </div>
+
+          <div className={'rc-filter' + (ruht ? ' ruht' : '')}>
+            <label className="rl-suche">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
+            </label>
+            <div className="rc-filterknoepfe">
+              {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={() => setFilter(f)}>{text}</button>)}
             </div>
-            <div className="rc-balken" aria-hidden="true"><div style={{ width: `${Math.round(anteil * 100)}%` }} /></div>
-          </section>
-          {/* sind beide Eingaben aus, entfällt der Kasten (außer bei fester Zeit: dort steht die Restzeit) */}
-          {(mitEingabe || rest !== null) && <section className="rc-eingabe">
-            {rest !== null ? (
-              <div className="rc-rest">
-                <div><div className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</div><div className="rc-rest-zeit">{fmtZeit(rest)}</div></div>
-                <span>{tx.bis(uhrzeit(st.endeUm!))}</span>
-              </div>
-            ) : (
-              <div className="rc-rest">
-                <div><div className="rl-marke">{tx.zieleingabe}</div><div className="rc-eingabe-text">{tx.zieleingabeText(mitNummer, mitKamera)}</div></div>
-              </div>
-            )}
-            {mitEingabe && <div className={'rc-eingabe-knoepfe' + eine}>{nummerKnopf}{kameraKnopf}</div>}
-          </section>}
-        </div>
-      )}
-
-      <div className={'rc-filter' + (paceRace ? ' pr' : '')}>
-        <label className="rl-suche">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
-        </label>
-        {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={() => setFilter(f)}>{text}</button>)}
-        {/* Pace Race: Die Zieleingabe sitzt in der Filterzeile – der Platz daneben gehört dem Limit (auf dem Smartphone unten). */}
-        {paceRace && !ruht && mitEingabe && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
-      </div>
-
-      <div className="rc-liste" role="list" aria-label={tx.liste}>
-        {sichtbar.map(({ p, stand }) => (
-          <div key={p.id} role="listitem">
-            {ruht ? (
-              // in der Pause läuft keine Runde: Die Kacheln zeigen den Stand, erfassen lässt sich nichts
-              <div className={'rc-kachel ' + stand.art + (stand.frisch ? ' frisch' : '')}>
-                <span className="nr">{p.startnummer.padStart(2, '0')}</span>
-                <span className="wer"><span className="name">{p.name}</span><span className="stand">{stand.text}</span></span>
-              </div>
-            ) : (
-              <button type="button" className={'rc-kachel ' + stand.art + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
-                onClick={() => void erfasse(p.id, 'tippen')}>
-                <span className="nr">{p.startnummer.padStart(2, '0')}</span>
-                <span className="wer"><span className="name">{p.name}</span><span className="stand">{stand.text}</span></span>
-              </button>
-            )}
+            {/* iPad und Desktop: Solange das Zieleingabe-Fenster zu ist, stehen hier seine beiden Knöpfe (auf dem Smartphone unten). */}
+            {!handy && !ruht && mitEingabe && !fenster && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
           </div>
-        ))}
-        {sichtbar.length === 0 && <p className="rc-leer">{tx.nichtsGefunden}</p>}
+
+          {/* „Alle“: Raster und Reihenfolge stehen für die Runde fest. Bei „Unterwegs“ und „Im Ziel“ rücken die Kacheln bewusst zusammen. */}
+          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} label={tx.liste}>
+            {stufe => (
+              <>
+                {sichtbar.map(({ p, stand }) => {
+                  // große Kacheln tragen den vollen Text, kompakte nur die Zeit, das Smartphone den Kurztext
+                  const text = stufe === 'gross' ? stand.text : stufe === 'handy' ? stand.kurz ?? stand.text : stand.knapp ?? stand.text;
+                  // kompakt: „unterwegs“ steht nicht da (die helle Kachel sagt es), wird aber weiter vorgelesen
+                  const still = stufe === 'kompakt' && stand.text === tx.kachel.unterwegs;
+                  const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{p.name}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
+                  return (
+                    <div key={p.id} role="listitem">
+                      {ruht ? (
+                        // in der Pause läuft keine Runde: Die Kacheln zeigen den Stand, erfassen lässt sich nichts
+                        <div className={'rc-kachel ' + stand.art + (stand.frisch ? ' frisch' : '')}>{inhalt}</div>
+                      ) : (
+                        <button type="button" className={'rc-kachel ' + stand.art + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
+                          onClick={() => void erfasse(p.id, 'tippen')}>{inhalt}</button>
+                      )}
+                    </div>
+                  );
+                })}
+                {sichtbar.length === 0 && <p className="rc-leer">{tx.nichtsGefunden}</p>}
+              </>
+            )}
+          </Kachelfeld>
+        </div>
+        {fenster}
       </div>
 
-      {/* Smartphone: die seltenen Aktionen stehen unter der Liste, damit unten nur liegt, was man im Zieleinlauf mit dem Daumen braucht */}
-      {aktionen('schmal')}
-
+      {/* Untere Leiste über die ganze Breite, auch bei offenem Fenster: links „Zuletzt“, rechts die seltenen Aktionen. */}
       <div className={'rc-unten' + (ruht ? ' ruht' : '')}>
         {/* Pace Race in der Pause: Es läuft keine Runde, also gibt es nichts zurückzunehmen. */}
-        {ruht ? <span className="rc-luecke" /> : <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} />}
-        {aktionen('breit')}
-        {/* Smartphone: Zieleingabe unten, mit einer Hand erreichbar (design/screens/iPhoneRaceControl) */}
-        {!ruht && mitEingabe && <div className={'rc-eingabe-unten' + eine}>{kameraKnopf}{nummerKnopf}</div>}
+        {!ruht && <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} />}
+        {handy && (ruht || mitEingabe) ? (
+          // Smartphone: unten liegt, was der Daumen braucht – die Zieleingabe bzw. der Start der nächsten Runde; „⋯“ für das Seltene
+          <div className={'rc-daumen' + (ruht || mitNummer !== mitKamera ? ' eine' : '')}>
+            {ruht ? starten : <>{nummerKnopf}{kameraKnopf}</>}
+            <Mehr {...aktionen} />
+          </div>
+        ) : <Aktionen {...aktionen} />}
       </div>
 
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}

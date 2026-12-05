@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { bisRennenBereit, ERSTER_START, kachel, karte, legeEventAn, merkeToene, neuLaden, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zuMeineEvents, zumEvent } from './hilfen';
+import { aktion, bisRennenBereit, ERSTER_START, kachel, karte, legeEventAn, merkeToene, neuLaden, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zuMeineEvents, zumEvent } from './hilfen';
 
 const einstellungen = (page: Page) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
 const raceControl = (page: Page) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
@@ -261,7 +261,7 @@ test.describe('Event zurücksetzen und löschen', () => {
     await page.getByRole('button', { name: 'Cleo: am Start' }).click(); // nicht angetreten
     await starten(page);
     await kachel(page, 'Anna').click();
-    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
+    await aktion(page, 'Teilnehmer nachmelden');
     await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Dana');
     await page.getByRole('dialog').getByRole('button', { name: 'Dana hinzufügen' }).click();
     await expect(kachel(page, 'Dana')).toBeVisible();

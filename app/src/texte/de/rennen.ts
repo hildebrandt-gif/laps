@@ -90,20 +90,20 @@ export const rennen = {
   control: {
     rennzeit: 'Rennzeit',
     imZiel: (n: number, von: number) => ({ zahl: String(n), rest: `von ${von} im Ziel` }),
+    /** Smartphone: unter „8 von 14 im Ziel“ */
+    nochUnterwegs: (n: number) => `${n} unterwegs`,
     fuehrung: (runde: number, von: number) => `Führung: Runde ${runde} von ${von}`,
     noch: 'Noch',
     abgelaufen: 'Zeit abgelaufen',
     bis: (uhrzeit: string) => `bis ${uhrzeit}`,
-    zieleingabe: 'Zieleingabe',
-    /** je nachdem, welche Eingaben für das Event eingeschaltet sind */
-    zieleingabeText: (nummer: boolean, kamera: boolean) =>
-      nummer && kamera ? 'Kachel antippen, Startnummer eintippen oder QR-Code scannen.' : nummer ? 'Kachel antippen oder Startnummer eintippen.' : 'Kachel antippen oder QR-Code scannen.',
     startnummer: 'Startnummer',
     kamera: 'Kamera',
     suchen: 'Name oder Nummer suchen',
     filter: { alle: (n: number) => `Alle ${n}`, unterwegs: (n: number) => `Unterwegs ${n}`, imZiel: (n: number) => `Im Ziel ${n}` },
     liste: 'Läufer',
     nichtsGefunden: 'Niemand gefunden.',
+    /** am unteren Rand der Kacheln, wenn nicht alle auf einmal zu sehen sind */
+    weitere: '↓ weitere Teilnehmer · wischen',
     kachel: {
       unterwegs: 'unterwegs',
       runde: (n: number, von: number) => `Runde ${n} von ${von}`,
@@ -111,6 +111,8 @@ export const rennen = {
       imZiel: (zeit: string) => `✓ ${zeit}`,
       schneller: (zeit: string) => `✓ ${zeit} · schneller`,
       nichtSchneller: (zeit: string) => `✓ ${zeit} · nicht schneller`,
+      /** Kurztext auf kleinen Kacheln (Smartphone): Pace Up, nicht schneller und deshalb mit Strafzeit */
+      strafeKurz: (zeit: string) => `${zeit} · Strafe`,
       aufgegeben: 'aufgegeben',
       fertig: 'fertig',
       setztAus: 'setzt aus',
@@ -118,12 +120,15 @@ export const rennen = {
       ausserWertung: 'a. W.',
       offen: 'offen'
     },
-    zuletzt: { kurz: 'Zuletzt im Ziel', zusatz: ' · Antippen zum Zurücknehmen' },
+    zuletzt: 'Zuletzt',
     zuruecknehmen: (name: string) => `${name} zurücknehmen`,
     zurueckgenommen: (name: string) => `${name} zurückgenommen`,
     beenden: 'Rennen beenden',
     korrekturAus: 'Korrekturmodus',
     nachmelden: 'Teilnehmer nachmelden',
+    /** Smartphone: „⋯“ fasst die seltenen Aktionen zusammen */
+    mehr: 'Mehr: Nachmelden, Korrekturmodus, Rennen beenden',
+    mehrTitel: 'Mehr',
     seiteWechseln: 'Zieleingabe auf die andere Seite stellen',
     startZurueck: {
       knopf: 'Start zurücknehmen',
@@ -263,11 +268,6 @@ export const rennen = {
     pauseSeit: 'Pause seit',
     fakten: { langsamste: 'Langsamste Zeit', strafen: 'Strafen in dieser Runde', dabei: 'Am Start', keine: 'keine' },
     amStart: (n: number) => `Am Start für Runde ${n}`,
-    zeit: (runde: number, zeit: string) => `R${runde}: ${zeit}`,
-    schneller: '✓ schneller',
-    strafe: (zeit: string) => `✗ +${zeit} Strafe`,
-    nichtSchneller: '✗ nicht schneller',
-    erste: '✓',
     fertig: 'läuft nicht mehr mit',
     strafenTitel: (n: number) => `Strafen in Runde ${n}`,
     alleSchneller: 'Alle waren schneller als in der Runde davor.',

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
+import { aktion, bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
 
 interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[] }
 /** Merkt sich jeden Druckauftrag: Zahl der Bögen und Blätter, Papierformat, Namen und QR-Codes auf den Blättern. */
@@ -193,7 +193,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
 
     // beim nächsten Öffnen ist der Haken wieder aus; im laufenden Rennen geht es genauso
     await starten(page);
-    await page.getByRole('button', { name: 'Teilnehmer nachmelden' }).click();
+    await aktion(page, 'Teilnehmer nachmelden');
     await expect(haken).not.toBeChecked();
     await haken.check();
     await fenster.getByLabel('Name', { exact: true }).fill('Finn');

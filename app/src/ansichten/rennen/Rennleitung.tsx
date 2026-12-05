@@ -232,7 +232,10 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     else { ton('hinweis'); melde(tx.nichtGezaehlt(tx.nummer.unbekannt, tx.nummer.unbekanntText), true); }
   });
 
+  // Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht.
+  const fensterOffen = laeuft && eingabe !== null && optionen[eingabe];
   const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer };
+  const zieleingabe = fensterOffen && eingabe ? <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} /> : null;
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
   const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
@@ -265,13 +268,13 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {korrektur && <Korrektur leit={leit} onEnde={() => setKorrektur(false)} />}
       {stand && <Leaderboard leit={leit} />}
       {/* Pace Race: Die Pause zwischen zwei Runden steht in derselben Ansicht (design/screens/LivePaceRace). */}
-      {(laeuft || (paceRace && st.phase === 'pause')) && !korrektur && !stand && <RaceControl leit={leit} />}
+      {(laeuft || (paceRace && st.phase === 'pause')) && !korrektur && !stand && <RaceControl leit={leit} fenster={zieleingabe} />}
       {st.phase === 'pause' && !paceRace && !korrektur && !stand && <RundenPause leit={leit} />}
       {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
-      {/* Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht. */}
-      {laeuft && eingabe && optionen[eingabe] && <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} />}
+      {/* In Race Control dockt das Fenster in der Ansicht selbst an (neben Zeit-Kasten und Kacheln, über der unteren Leiste). */}
+      {(korrektur || stand) && zieleingabe}
       {countdown && <Countdown leit={leit} onStart={() => void starteJetzt()} onEnde={() => setCountdown(false)} />}
       {druckBereich}
     </EventRahmen>

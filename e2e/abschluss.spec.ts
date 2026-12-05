@@ -9,7 +9,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode } from './hilfen';
+import { aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
 
 /** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. */
 async function merkeDruck(page: Page) {
@@ -173,7 +173,7 @@ test.describe('Der große Offline-Test', () => {
 test.describe('Race Control auf dem Smartphone mit einer Hand', () => {
   const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil', 'Finn', 'Greta', 'Hanna', 'Ida', 'Jon', 'Kira', 'Lars'];
 
-  test('Zieleingabe liegt unten beim Daumen, seltene Aktionen stehen unter der Liste, Meldungen verdecken nichts', async ({ page }) => {
+  test('Zieleingabe liegt unten beim Daumen, seltene Aktionen hinter „⋯“, Meldungen verdecken nichts', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
     await page.clock.install();
     await start(page);
@@ -194,9 +194,9 @@ test.describe('Race Control auf dem Smartphone mit einer Hand', () => {
     const nummer = await kasten(/Startnummer/), kamera = await kasten('Kamera');
     const meldung = (await page.locator('.meldung').first().boundingBox())!;
     if (width > 640) {
-      // iPad und Desktop: Zieleingabe oben rechts neben der Uhr
+      // iPad und Desktop: Zieleingabe oben rechts in der Zeile mit Suche und Filtern
       expect(nummer.y).toBeLessThan(height / 2);
-      await expect(page.getByRole('button', { name: 'Rennen beenden' })).toBeInViewport();
+      await expect(page.getByRole('button', { name: 'Rennen beenden', exact: true })).toBeInViewport();
       // Die Meldung ist noch zu sehen; ein Tipp an ihrer Stelle erreicht trotzdem, was darunter liegt.
       await expect(page.locator('.meldung').first()).toBeVisible();
       const darunter = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.meldung') === null, { x: meldung.x + meldung.width / 2, y: meldung.y + meldung.height / 2 });
@@ -224,12 +224,15 @@ test.describe('Race Control auf dem Smartphone mit einer Hand', () => {
     // „Zuletzt im Ziel“ bleibt direkt über der Zieleingabe erreichbar
     await page.getByRole('button', { name: 'Anna zurücknehmen' }).click();
     await expect(kachel(page, 'Anna')).not.toContainText('✓');
-    // die seltenen Aktionen stehen unter der Läuferliste
-    await page.getByRole('button', { name: 'Rennen beenden' }).scrollIntoViewIfNeeded();
-    const beenden = await kasten('Rennen beenden');
-    const letzte = (await kachel(page, 'Lars').boundingBox())!;
-    expect(beenden.y).toBeGreaterThan(letzte.y + letzte.height - 1);
-    for (const name of ['Teilnehmer nachmelden', 'Korrekturmodus', 'Rennen beenden']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(1);
+    // die seltenen Aktionen liegen hinter „⋯“ rechts neben der Zieleingabe – unten bleibt, was der Daumen im Zieleinlauf braucht
+    for (const name of ['Teilnehmer nachmelden', 'Korrekturmodus', 'Rennen beenden']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+    const punkte = (await mehr(page).boundingBox())!;
+    expect(punkte.x).toBeGreaterThan(kamera.x + kamera.width - 1);
+    expect(punkte.height).toBeGreaterThanOrEqual(56);
+    await mehr(page).click();
+    for (const name of ['Teilnehmer nachmelden', 'Korrekturmodus', 'Rennen beenden']) await expect(page.getByRole('button', { name, exact: true })).toBeInViewport();
+    await pruefeAnsicht(page);
+    await page.keyboard.press('Escape');
     await pruefeAnsicht(page);
     // Nummerneingabe als Blatt von unten: der grüne Knopf liegt unten
     await page.getByRole('button', { name: /Startnummer/ }).click();
@@ -293,7 +296,7 @@ test.describe('Sonnenmodus überall', () => {
     await page.getByRole('dialog').getByRole('tab', { name: '123 Nummer' }).click();
     await hell('Nummerneingabe');
     await page.getByRole('dialog').getByRole('button', { name: 'Schließen' }).click();
-    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await aktion(page, 'Korrekturmodus');
     await hell('Korrekturmodus');
     await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();

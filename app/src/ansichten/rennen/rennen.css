@@ -19,6 +19,12 @@
   --kr-gold-flaeche: rgba(241, 197, 78, 0.08);
   --kr-gold-rand: rgba(241, 197, 78, 0.45);
   --kr-auf-gold: #1A1406;
+  /* Race Control neu (design/screens/RaceControlNeu): Kachel unterwegs, ihre Linie, zurücktretende Linie und Nummer, stille Beschriftung */
+  --rc-kachel: #1C1C20;
+  --rc-rand: #2E2E34;
+  --rc-rand-leise: #1C1C20;
+  --rc-nr-leise: #4A4A52;
+  --rl-still: #6E6D74;
 }
 :root[data-thema='sonne'] {
   --rl-gold-weich: rgba(168, 116, 0, 0.14);
@@ -35,6 +41,12 @@
   --kr-gold-flaeche: rgba(168, 116, 0, 0.08);
   --kr-gold-rand: rgba(168, 116, 0, 0.55);
   --kr-auf-gold: #FFFFFF;
+  /* design/screens/RaceControlNeuSonne: unterwegs weiß mit kräftigerer Linie, im Ziel tritt in den warmen Grund zurück */
+  --rc-kachel: #FFFFFF;
+  --rc-rand: #BDB7AA;
+  --rc-rand-leise: #E3DFD6;
+  --rc-nr-leise: #B4AFA4;
+  --rl-still: var(--text-leise);
 }
 
 /* ---------- Event-Leiste ---------- */
@@ -133,81 +145,124 @@
 .cd-text { font-size: 16px; font-weight: 700; color: var(--text-leise); }
 .cd-abbrechen { height: 56px; padding: 0 28px; border-radius: 14px; border: 1px solid var(--linie-4); background: var(--flaeche); color: var(--text); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 
-/* ---------- Race Control ---------- */
-.rc { flex: 1; min-height: 0; padding: 16px 24px 14px; display: flex; flex-direction: column; gap: 12px; }
-.rc-oben { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
-.rc-uhr { position: relative; padding: 16px 24px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--akzent-rand); min-width: 0; }
-/* Seitenwechsel der angedockten Zieleingabe: kleines graues Symbol, Tippfläche 44 × 44 px; nur im Querformat */
-.rc-seite { display: none; position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-matt); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
-.rc-seite:active { color: var(--text); }
-/* „Start zurücknehmen“: kleines Symbol oben rechts im Zeit-Kasten, links neben ⇄; nur in den ersten 30 Sekunden */
-.rc-start-zurueck { position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.rc-start-zurueck:active { color: var(--text); }
-.rc-uhr:has(.rc-start-zurueck) .rl-zeile { padding-right: 34px; }
-.rc-uhr-zeile { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.rc-zeit { font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; font-family: var(--schrift-titel); }
-.rc-stand { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 6px; font-size: 17px; color: var(--text-leise); text-align: right; }
-.rc-stand b { color: var(--text); font-size: 22px; }
-.rc-stand .klein { font-size: 15px; }
-.rc-balken { margin-top: 10px; height: 8px; border-radius: 999px; background: var(--feld); overflow: hidden; }
-.rc-balken > div { height: 100%; background: var(--akzent); transition: width 0.3s; }
-.rc-eingabe { padding: 16px 20px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
-.rc-rest { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.rc-rest > span { padding-bottom: 6px; font-size: 14px; color: var(--text-leise); text-align: right; }
-.rc-rest-zeit { margin-top: 2px; font-size: 36px; line-height: 1.1; font-weight: 900; color: var(--akzent); font-family: var(--schrift-titel); }
-.rc-eingabe-text { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
-.rc-eingabe-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-/* nur eine der beiden Eingaben ist eingeschaltet; sind beide aus, entfällt der Kasten und die Uhr nutzt die Breite */
-.rc-eingabe-knoepfe.eine, .rc-eingabe-unten.eine, .nf-reiter.eine { grid-template-columns: 1fr !important; }
-.rc-oben.allein { grid-template-columns: minmax(0, 1fr) !important; }
-.rc-nummer {
-  height: 56px; border-radius: 14px; border: 2px solid var(--akzent); background: var(--akzent-weich); color: var(--text); font: inherit;
-  font-size: 16.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+/* ---------- Race Control (design/screens/RaceControlNeu, iPhoneRaceControlNeu) ---------- */
+/* Die Ansicht füllt den Bildschirm: Kopfzeile, Zeit-Kasten und untere Leiste stehen fest, gewischt wird nur in den Kacheln. */
+.el:has(> .rc) { height: 100dvh; }
+.rc { flex: 1; min-height: 0; padding: 14px 24px calc(12px + var(--sicher-unten)); display: flex; flex-direction: column; gap: 12px; }
+.rc-mitte { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; }
+.rc-links { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+/* Zeit-Kasten: eine Zeile – groß die Uhr, daneben Format, Runde und Strecke, der Stand, ein Balken, rechts ⇄ */
+.rc-uhr { flex: none; position: relative; min-height: 96px; padding: 8px 22px; border-radius: 22px; background: var(--flaeche); display: flex; align-items: center; gap: 20px; min-width: 0; }
+.rc-zeit { flex: none; font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-family: var(--schrift-titel); font-variant-numeric: tabular-nums; }
+.rc-kopf { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.rc-uhr .rl-zeile { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-stand { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; font-size: 16px; color: var(--text-leise); }
+.rc-stand b { color: var(--text); font-size: 21px; }
+.rc-stand .klein { font-size: 14.5px; }
+/* feste Zeit: die Restzeit neben dem Stand */
+.rc-rest { display: inline-flex; align-items: baseline; gap: 8px; }
+.rc-stand .rc-rest-zeit { color: var(--akzent); font-family: var(--schrift-titel); font-size: 28px; line-height: 1; font-weight: 900; }
+.rc-balken { flex: 1; min-width: 48px; height: 8px; border-radius: 999px; background: var(--feld); overflow: hidden; }
+.rc-balken > div { height: 100%; background: var(--erfolg); transition: width 0.3s; }
+/* Seitenwechsel der angedockten Zieleingabe (nur im Querformat) und „Start zurücknehmen“ (nur in den ersten 30 Sekunden): kleine Zeichen, Tippfläche 44 × 44 px */
+.rc-seite, .rc-start-zurueck { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.rc-seite { display: none; margin-right: -10px; color: var(--rl-still); font: inherit; font-size: 20px; line-height: 1; }
+.rc-start-zurueck { margin-right: -8px; color: var(--text-leise); }
+.rc-start-zurueck + .rc-seite { margin-left: -12px; }
+.rc-seite:active, .rc-start-zurueck:active { color: var(--text); }
+/* Schmal (Smartphone; Pace Race auch neben dem angedockten Fenster): Kopfzeile, darunter Uhr und Stand, darunter der Balken */
+.rc-uhr.gestapelt { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'kopf kopf' 'zeit stand' 'balken balken'; align-items: end; column-gap: 12px; row-gap: 9px; min-height: 0; padding: 12px 16px 14px; border-radius: 20px; }
+.rc-uhr.gestapelt .rc-kopf { display: contents; }
+.rc-uhr.gestapelt .rl-zeile { grid-area: kopf; align-self: start; font-size: 11px; letter-spacing: 0.14em; }
+.rc-uhr.gestapelt .rc-zeit { grid-area: zeit; font-size: 66px; line-height: 0.9; }
+.rc-uhr.gestapelt .rc-stand { grid-area: stand; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 2px; padding-bottom: 2px; font-size: 15px; text-align: right; }
+.rc-uhr.gestapelt .rc-stand b { font-size: 22px; }
+.rc-uhr.gestapelt .rc-stand .klein { font-size: 13px; }
+.rc-uhr.gestapelt .rc-balken { grid-area: balken; height: 7px; min-width: 0; }
+.rc-uhr.gestapelt :is(.rc-seite, .rc-start-zurueck) { position: absolute; top: 0; right: 6px; margin: 0; }
+.rc-uhr.gestapelt:has(.rc-start-zurueck) .rl-zeile { padding-right: 36px; }
+/* Suche und Filter in einer Zeile; bei geschlossenem Fenster rechts daneben „Startnummer“ und „Kamera“ */
+/* reicht die Breite nicht (schmales Fenster, Smartphone quer), rücken die beiden Knöpfe in eine zweite Zeile */
+.rc-filter { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rc-filter .rl-suche { flex: 1 1 160px; min-width: 120px; max-width: none; padding: 0 13px; gap: 9px; }
+.rc-filter-eingabe { margin-left: auto; }
+.rc-filter .rl-suche input { font-size: 14.5px; text-overflow: ellipsis; }
+.rc-filterknoepfe, .rc-filter-eingabe { flex: none; display: flex; gap: 8px; }
+.rc-filterknopf { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie); background: transparent; color: var(--rl-name-matt); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rc-filterknopf[aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-weich); color: var(--text); }
+.rc-nummer, .rc-kamera {
+  height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--rc-rand); background: var(--feld); color: var(--text); font: inherit;
+  font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap;
 }
-.rc-nummer > span { padding: 2px 6px; border-radius: 6px; border: 1.5px solid currentColor; font-size: 12px; font-weight: 900; letter-spacing: 0.04em; }
-.rc-kamera {
-  height: 56px; border-radius: 14px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit;
-  font-size: 16.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-}
-.rc-filter { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rc-filterknopf { height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-.rc-filterknopf[aria-pressed='true'] { border: 2px solid var(--akzent); background: var(--akzent-weich); }
-.rc-liste { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-content: start; padding-bottom: 12px; }
+.rc-nummer > span { padding: 1px 5px; border-radius: 5px; border: 1.5px solid currentColor; font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em; }
+/* Kacheln füllen die Fläche: Spalten, Zeilenhöhe und Schrift kommen aus dem berechneten Raster (app/kachelraster.ts) */
+.rc-feld { position: relative; flex: 1; min-height: 0; }
+.rc-liste { height: 100%; display: grid; align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rc-liste::-webkit-scrollbar { display: none; }
+.rc-liste > [role='listitem'] { min-width: 0; min-height: 0; display: grid; }
+/* ohne feste Höhe (Smartphone quer, Pause auf dem Smartphone): Die Seite wischt als Ganzes */
+.rc-feld.frei { flex: none; }
+.rc-feld.frei .rc-liste { height: auto; overflow: visible; }
 .rc-leer { grid-column: 1 / -1; margin: 0; color: var(--text-leise); }
+/* nicht alle auf einmal zu sehen: Verlauf und Hinweis am unteren Rand; Tipps gehen hindurch */
+.rc-weitere { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; padding-bottom: 4px; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(transparent, var(--grund) 70%); font-size: 13px; font-weight: 700; color: var(--rl-name-matt); pointer-events: none; }
+/* kompakt (und beim Wischen): Nummer und Name nebeneinander */
 .rc-kachel {
-  width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; column-gap: 10px; height: 80px; padding: 0 14px 0 12px;
-  border-radius: 16px; text-align: left; font: inherit; color: var(--text); cursor: pointer; background: var(--feld); border: 1px solid var(--linie-stark);
+  box-sizing: border-box; min-width: 0; min-height: 0; width: 100%; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 var(--k-rand, 10px); border-radius: 13px; overflow: hidden;
+  text-align: left; font: inherit; color: var(--text); cursor: pointer; background: var(--rc-kachel); border: 1px solid var(--rc-rand);
 }
-/* Zahlen eine Stufe leichter, gleiche Größe (Rückmeldungen nach Prüfpunkt C) */
-.rc-kachel .nr { font-family: var(--schrift-titel); font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; }
-.rc-kachel .wer { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.rc-kachel .name { font-size: 19px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-kachel .stand { font-size: 13.5px; font-weight: 700; color: var(--text-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-kachel:active { transform: translateY(1px); }
-.rc-kachel.im-ziel { background: transparent; border-color: var(--linie); }
-.rc-kachel.im-ziel .nr, .rc-kachel.im-ziel .name { color: var(--rl-name-matt); }
-.rc-kachel.im-ziel .stand { color: var(--erfolg); }
-.rc-kachel.im-ziel.langsamer .stand { color: var(--rl-gefahr-text); }
+.rc-kachel .nr { flex: none; font-family: var(--schrift-titel); font-size: var(--k-nr, 32px); font-weight: 600; line-height: 0.9; letter-spacing: 0.01em; }
+.rc-kachel .wer { display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 100%; }
+.rc-kachel .name { font-size: var(--k-name, 14.5px); font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-kachel .stand { font-size: var(--k-stand, 12px); font-weight: 700; line-height: 1.25; color: var(--text-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-kachel .stand:empty { display: none; }
+button.rc-kachel:active { transform: translateY(1px); }
+div.rc-kachel { cursor: default; }
+/* groß: Nummer groß oben, Name und Status darunter */
+.rc-liste.gross .rc-kachel { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 2px; padding: var(--k-rand, 16px) 18px; border-radius: 20px; }
+.rc-liste.gross .rc-kachel .wer { gap: 3px; }
+.rc-liste.handy .rc-kachel { gap: 10px; border-radius: 14px; }
+/* Gewichtung: unterwegs hell; im Ziel tritt zurück (transparent, Nummer grau) mit Zeit und Zusatz; zuletzt erfasst mit grünem Rahmen */
+.rc-kachel.im-ziel { background: transparent; border-color: var(--rc-rand-leise); }
+.rc-kachel.im-ziel .nr { color: var(--rc-nr-leise); }
+.rc-kachel.im-ziel .name { color: var(--text-leise); }
+.rc-kachel.im-ziel .stand, .rc-kachel.weiter .stand { color: var(--erfolg); }
+.rc-kachel.im-ziel.langsamer .stand { color: var(--akzent-text); }
 .rc-kachel.zuletzt { box-shadow: inset 0 0 0 2px var(--erfolg); }
-.rc-kachel.raus { background: transparent; border-color: var(--linie); opacity: 0.4; }
-.rc-kachel.raus .nr, .rc-kachel.raus .name { color: var(--text-leise); }
+/* nicht mehr im Rennen (ausgeschieden, aufgegeben, nicht angetreten): am Ende des Rasters und am leisesten */
+.rc-kachel.raus { background: transparent; border-color: var(--rc-rand-leise); opacity: 0.5; }
+.rc-kachel.raus .nr { color: var(--rc-nr-leise); }
+.rc-kachel.raus .name { color: var(--text-leise); }
 .rc-kachel.offen { border-color: var(--rl-gold-rand); }
 .rc-kachel.offen .stand { color: var(--gold); }
-.rc-unten { flex: none; position: sticky; bottom: 0; z-index: 5; display: flex; align-items: flex-end; gap: 12px; padding: 10px 0 calc(2px + var(--sicher-unten)); background: var(--grund); }
-.rc-zuletzt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+/* Pace Race in der Pause: wer frisch ausgeschieden ist, bleibt eine Pause lang hervorgehoben */
+.rc-kachel.raus.frisch { opacity: 1; border-color: var(--akzent-rand); }
+.rc-kachel.raus.frisch .stand { color: var(--akzent-text); }
+/* Untere Leiste über die ganze Breite: links „Zuletzt“, rechts die seltenen Aktionen */
+.rc-unten { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--rc-rand-leise); }
+.rc-zuletzt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.rc-zuletzt-marke { flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rl-still); }
 /* seitlich wischbar bis zu den letzten 20 Zieleinläufen; der angeschnittene Eintrag am Rand zeigt, dass es weitergeht */
-.rc-zuletzt > div { position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; min-height: 50px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.rc-zuletzt > div { flex: 1; min-width: 0; position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; min-height: 46px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .rc-zuletzt > div::-webkit-scrollbar { display: none; }
-.rc-plus { flex: none; width: 50px; padding: 0; font-size: 24px; font-weight: 600; }
-/* Aktionen neben der Leiste; auf dem Smartphone stehen sie unter der Läuferliste (.schmal) und die Zieleingabe unten */
-.rc-aktionen.breit { display: contents; }
-.rc-aktionen.schmal, .rc-eingabe-unten { display: none; }
-.rc-zuletzt button { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 12px 0 16px; border-radius: 12px; background: var(--feld); border: 1px solid var(--linie); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+.rc-zuletzt button { flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 10px 0 14px; border-radius: 12px; background: var(--flaeche); border: 1px solid var(--linie); color: var(--text); font: inherit; font-size: 15.5px; cursor: pointer; }
 .rc-zuletzt button.neu { border-color: var(--erfolg); }
 .rc-zuletzt button span { color: var(--text-leise); font-weight: 600; }
-.rc-zuletzt button .pfeil { padding-left: 10px; border-left: 1px solid var(--linie); color: var(--akzent); font-size: 19px; font-weight: 700; }
-.rc-beenden { height: 50px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--akzent-rand); background: var(--akzent-weich); color: var(--akzent-text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.rc-unten .rl-knopf { border-radius: 12px; border-color: transparent; }
+.rc-zuletzt button .pfeil { padding-left: 9px; border-left: 1px solid var(--linie); color: var(--akzent); font-size: 18px; font-weight: 700; }
+.rc-aktionen { flex: none; margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.rc-leise { height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linie); background: transparent; color: var(--text-weich); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.rc-plus { width: 46px; padding: 0; font-size: 22px; }
+/* „Rennen beenden“: unauffällig als Textlink (Rückfrage wie bisher) */
+.rc-beenden { height: 46px; padding: 0 8px; border: 0; background: transparent; color: var(--text-leise); font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+/* Smartphone: „⋯“ öffnet Nachmelden, Korrekturmodus und Rennen beenden */
+.rc-mehr { position: relative; min-width: 0; }
+.rc-mehr-knopf { width: 100%; height: 62px; padding: 0; border-radius: 17px; border: 1px solid var(--linie); background: transparent; color: var(--text-weich); font: inherit; font-size: 22px; cursor: pointer; }
+.rc-mehr-grund { position: fixed; inset: 0; z-index: 34; background: var(--rl-schleier); }
+.rc-mehr-blatt { position: absolute; z-index: 35; right: 0; bottom: calc(100% + 8px); width: min(300px, calc(100vw - 28px)); padding: 6px; border-radius: 18px; background: var(--flaeche); border: 1px solid var(--linie-stark); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 4px; }
+.rc-mehr-blatt button { min-height: 54px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16.5px; font-weight: 700; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.rc-mehr-blatt button:active { background: var(--feld); }
+.rc-mehr-blatt button.beenden { color: var(--text-weich); font-weight: 600; }
+.rc-daumen { display: none; }
 .rc-frage { width: min(560px, 100%); padding: 26px 28px; border-radius: 26px; background: var(--flaeche); border: 1px solid var(--linie-stark); display: flex; flex-direction: column; gap: 14px; }
 .rc-frage h2 { margin: 0; font-size: 26px; font-weight: 900; }
 .rc-frage p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text-weich); }
@@ -224,6 +279,8 @@
 }
 .nf-kopf { display: flex; align-items: center; gap: 8px; }
 .nf-reiter { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--rl-tief); }
+/* nur eine der beiden Eingaben ist eingeschaltet */
+.nf-reiter.eine { grid-template-columns: 1fr; }
 .nf-reiter button { height: 44px; border-radius: 10px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .nf-reiter button[aria-selected='true'] { background: var(--feld-aktiv); }
 .nf-zu { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 17px; cursor: pointer; }
@@ -283,28 +340,23 @@
 .nf-ohne p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; color: var(--text-weich); }
 
 /*
-  iPad und Desktop im Querformat: Die Nummerneingabe (später auch die Kamera) überlagert die Kacheln nicht, sondern
-  dockt rechts an. Kacheln, Suche und Filter rücken nach links und bleiben in voller Höhe bedienbar – mit weniger
-  Spalten, die Kacheln bleiben gleich groß. Schmaler bleibt es beim überlagernden Fenster bzw. Blatt von unten.
+  iPad und Desktop im Querformat: Das Zieleingabe-Fenster überlagert die Kacheln nicht, sondern dockt in Race Control
+  neben Zeit-Kasten und Kacheln an – 430 px breit, nicht kleiner – und endet über der unteren Leiste, die über die
+  ganze Breite geht. Die Kacheln bekommen entsprechend weniger Spalten. Schmaler bleibt es beim überlagernden
+  Fenster bzw. Blatt von unten. In Leaderboard und Korrekturmodus liegt das Fenster wie bisher am Rand.
 */
 @media (min-width: 1001px) {
-  .el:has(.nf) .rc { padding-right: calc(430px + 32px); }
-  .el:has(.nf) .rl-weiter { margin-right: calc(430px + 32px); }
-  .el:has(.nf) .rc-oben { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .el:has(.nf) .rc-eingabe { display: none; }
-  .el:has(.nf) .rc-eingabe:has(.rc-rest-zeit) { display: flex; padding: 12px 24px; }
-  .el:has(.nf) .rc-eingabe-knoepfe { display: none; }
-  .el:has(.nf) .rc-liste { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .el:has(.nf) .rc-unten { flex-wrap: wrap; }
-  .el:has(.nf) .rc-zuletzt { flex: 1 1 100%; }
-  .el:has(.nf) .nf { box-shadow: none; }
-  .rc-seite { display: block; }
-  .rc-uhr .rl-zeile { padding-right: 34px; }
-  .rc-start-zurueck { right: 50px; }
-  .rc-uhr:has(.rc-start-zurueck) .rl-zeile { padding-right: 78px; }
+  .rc.mit-fenster .rc-mitte { grid-template-columns: minmax(0, 1fr) 430px; }
+  .rc-mitte > .nf { position: static; width: auto; max-width: none; min-height: 0; overflow-y: auto; box-shadow: none; }
+  .el:has(> .nf) .rl-weiter { margin-right: calc(430px + 32px); }
+  .rc-seite { display: flex; }
+  .rc-uhr.gestapelt .rc-start-zurueck { right: 50px; }
+  .rc-uhr.gestapelt .rl-zeile { padding-right: 36px; }
+  .rc-uhr.gestapelt:has(.rc-start-zurueck) .rl-zeile { padding-right: 80px; }
   /* Zieleingabe links, Kacheln rechts (merkt sich das Gerät) */
-  :root[data-eingabe='links'] .el:has(.nf) .rc { padding-right: 24px; padding-left: calc(430px + 32px); }
-  :root[data-eingabe='links'] .el:has(.nf) .rl-weiter { margin-right: 24px; margin-left: calc(430px + 32px); }
+  :root[data-eingabe='links'] .rc.mit-fenster .rc-mitte { grid-template-columns: 430px minmax(0, 1fr); }
+  :root[data-eingabe='links'] .rc-mitte > .nf { order: -1; }
+  :root[data-eingabe='links'] .el:has(> .nf) .rl-weiter { margin-right: 24px; margin-left: calc(430px + 32px); }
   :root[data-eingabe='links'] .nf { right: auto; left: 16px; }
   :root[data-eingabe='links'] .hk.links { left: auto; right: 24px; }
 }
@@ -338,33 +390,35 @@
 .hk-aus input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--akzent); }
 .hk-aus-text { margin-top: -8px; }
 
-/* ---------- Pause zwischen den Runden ---------- */
-.rp { flex: 1; min-height: 0; padding: 20px 24px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-.rp-links { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.rp-karte { padding: 22px 28px; border-radius: 24px; background: var(--flaeche); border: 1px solid var(--erfolg-rand); display: flex; align-items: center; gap: 28px; }
-.rp-abschluss { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.rp-marke { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--erfolg); text-transform: uppercase; }
-.rp-text { font-size: 16px; color: var(--text-weich); margin-bottom: 10px; }
-.rp-zeit { font-size: 96px; line-height: 0.95; font-weight: 900; letter-spacing: -0.03em; font-family: var(--schrift-titel); }
-.rp-rechts { margin-left: auto; display: flex; flex-direction: column; gap: 10px; width: 260px; flex: none; }
-.rp-rechts .rb-start { min-height: 120px; }
-.rp-fakt { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
-.rp-fakt span { color: var(--text-leise); }
-.rp-kacheln { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.rp-kachel { height: 96px; padding: 12px 14px; border-radius: 16px; background: var(--feld); border: 1px solid var(--linie-stark); display: flex; flex-direction: column; min-width: 0; }
-.rp-kachel .nr { font-size: 13px; font-weight: 800; color: var(--text-leise); }
-.rp-kachel b { font-size: 21px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-kachel .stand { margin-top: auto; font-size: 13px; color: var(--erfolg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-kachel.langsamer .stand { color: var(--rl-gefahr-text); }
-.rp-seite { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.rp-strafen { padding: 16px 18px; border-radius: 24px; background: var(--rl-gefahr-flaeche); border: 1px solid var(--rl-gefahr-rand); display: flex; flex-direction: column; gap: 8px; }
+/* ---------- Pause zwischen den Runden bei Pace Up, in der Form von Race Control ---------- */
+/* Links der Kasten „Runde n abgeschlossen“ und die Kacheln derer, die am Start stehen; rechts Strafen und Stand; unten die Leiste. */
+.rp-mitte { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'uhr seite' 'feld seite'; gap: 12px 14px; }
+.rp-uhr { grid-area: uhr; padding: 10px 12px 10px 22px; border: 1px solid var(--rl-erfolg-rand); }
+.rp-pause { flex: none; display: flex; flex-direction: column; gap: 3px; }
+.rp-pause .rc-zeit { font-size: 62px; }
+.rp-uhr .rc-kopf { flex: 1; }
+.rp-uhr .rl-zeile { color: var(--erfolg); white-space: normal; }
+.rp-text { font-size: 15px; line-height: 1.4; color: var(--text-weich); }
+.rp-uhr .rb-start { flex: none; width: 240px; min-height: 84px; border-radius: 18px; gap: 1px; }
+.rp-uhr .rb-start-oben { font-size: 12.5px; }
+.rp-uhr .rb-start-wort { font-size: 28px; line-height: 1.05; }
+.rp-uhr .rb-start-unten { font-size: 12px; }
+.rp-feld { grid-area: feld; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.rp-zeile { flex: none; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.rp-fakten { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--text-leise); }
+.rp-fakten b { color: var(--text); }
+.rp .rc-kachel.langsamer .stand { color: var(--akzent-text); }
+.rp-seite { grid-area: seite; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 12px; }
+.rp-seite::-webkit-scrollbar { display: none; }
+.rp-seite > section { flex: none; }
+.rp-strafen { padding: 14px 18px; border-radius: 22px; background: var(--rl-gefahr-flaeche); border: 1px solid var(--rl-gefahr-rand); display: flex; flex-direction: column; gap: 8px; }
 .rp-strafen .rl-marke { color: var(--rl-gefahr-text); }
 .rp-strafen > div:not(.rl-marke) { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; }
 .rp-strafen > div span { color: var(--text-weich); font-size: 14px; }
 .rp-strafen p { margin: 0; font-size: 15px; color: var(--text-weich); }
 .rp-strafen.keine { background: var(--rl-erfolg-flaeche); border-color: var(--rl-erfolg-rand); }
 .rp-strafen.keine .rl-marke { color: var(--erfolg); }
-.rp-stand { padding: 16px 18px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; }
+.rp-stand { padding: 14px 18px; border-radius: 22px; background: var(--flaeche); display: flex; flex-direction: column; }
 .rp-stand > div:not(.rl-marke) { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linie); font-size: 15.5px; }
 .rp-stand > div b { display: inline-block; width: 26px; color: var(--text-leise); }
 .rp-stand > div span + span { font-size: 13.5px; color: var(--text-leise); text-align: right; }
@@ -471,13 +525,12 @@
 .kr-wahl-liste { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .kr-wahl-liste button { flex: none; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .kr-wahl-liste button span { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
-.rb-knoepfe, .rp-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
+.rb-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 
-:root[data-thema='sonne'] :is(.rb-stand, .rc-eingabe, .rp-stand, .rc-kachel, .rb-kachel, .rp-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] :is(.rb-stand, .rp-stand, .rb-kachel, .nf, .hk, .nm, .el-reiter, .kr-verlauf, .kr-weitere) { border: 1px solid var(--linie); }
 :root[data-thema='sonne'] .rc-kachel.raus, :root[data-thema='sonne'] .rb-kachel.fehlt { opacity: 0.6; }
-/* Sonnenmodus: Kacheln reinweiß mit feiner Linie statt gefüllter Fläche (Rückmeldungen nach Prüfpunkt C) */
-:root[data-thema='sonne'] :is(.rc-kachel, .rb-kachel, .rp-kachel) { background: var(--flaeche); }
-:root[data-thema='sonne'] .rc-kachel.im-ziel { background: transparent; }
+/* Sonnenmodus: Kacheln reinweiß mit feiner Linie statt gefüllter Fläche (Rückmeldungen nach Prüfpunkt C); Race Control: Farben in --rc-… */
+:root[data-thema='sonne'] .rb-kachel { background: var(--flaeche); }
 
 /* ---------- Schmaler: iPad hoch ---------- */
 @media (max-width: 1000px) {
@@ -486,17 +539,14 @@
   .el-reiter a, .el-reiter span { flex: 1; justify-content: center; padding: 0 8px; }
   .rb, .rc { padding-left: 16px; padding-right: 16px; }
   .rl-weiter { margin: 12px 16px 0; }
-  .rb-oben, .rc-oben { grid-template-columns: minmax(0, 1fr) 260px; }
-  .rc-unten { flex-wrap: wrap; row-gap: 8px; }
-  .rc-zuletzt { flex: 1 1 100%; }
-  .rc-oben { grid-template-columns: minmax(0, 1fr) 310px; }
-  .rc-eingabe-knoepfe { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px; }
-  .rc-nummer, .rc-kamera { font-size: 15px; gap: 6px; padding: 0 6px; }
+  .rb-oben { grid-template-columns: minmax(0, 1fr) 260px; }
   .rb-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .rc-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rp { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
-  .rp-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Pause bei Pace Up: Strafen und Stand unter den Kacheln, nebeneinander */
+  .rp-mitte { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'uhr' 'feld' 'seite'; }
+  .rp-seite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; max-height: 32dvh; }
   .nf { top: calc(124px + var(--sicher-oben)); }
+  /* Race Control: Das überlagernde Fenster endet über der unteren Leiste – „Zuletzt“ bleibt erreichbar. */
+  .rc-mitte > .nf { bottom: calc(81px + var(--sicher-unten)); }
   /* Neben dem Fenster ist kein Platz für die Karte: Der Hinweis steht im Fenster. */
   .hk.links { display: none; }
   .hk-fenster { display: flex; }
@@ -517,10 +567,8 @@
   .el-probe button { padding: 0 10px; }
   .el-marke { padding: 7px 10px; font-size: 13px; }
   .el-reiter a, .el-reiter span { font-size: 14px; }
-  .rb, .rc, .rp { padding: 12px 12px 12px; gap: 12px; }
-  .rb-oben, .rc-oben { grid-template-columns: 1fr; gap: 10px; }
-  .rc-eingabe-knoepfe { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .rc-nummer, .rc-kamera { font-size: 16.5px; gap: 8px; }
+  .rb { padding: 12px 12px 12px; gap: 12px; }
+  .rb-oben { grid-template-columns: 1fr; gap: 10px; }
   .rb-stand { padding: 16px 18px; }
   .rb-titel span:first-child { font-size: 44px; }
   .rb-titel span + span { font-size: 24px; }
@@ -530,37 +578,33 @@
   .rb-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .rb-unten > * { flex: 1; }
   .rb-unten .rl-knopf { min-height: 54px; padding: 0 10px; }
-  /* Race Control mit einer Hand: oben knapp, in der Mitte möglichst viele Kacheln, unten die Zieleingabe */
-  .rc { gap: 8px; padding-top: 8px; }
-  .rc-uhr { padding: 8px 14px 10px; border-radius: 18px; }
-  .rc-uhr .rl-zeile { font-size: 11px; letter-spacing: 0.12em; }
-  .rc-zeit { font-size: 46px; margin-top: 2px; }
-  .rc-stand { font-size: 14px; padding-bottom: 2px; } .rc-stand b { font-size: 18px; }
-  .rc-balken { margin-top: 6px; height: 5px; }
-  .rc-eingabe { padding: 8px 14px; border-radius: 18px; }
-  .rc-eingabe:not(:has(.rc-rest-zeit)) { display: none; }
-  .rc-eingabe-knoepfe { display: none; }
-  .rc-rest-zeit { font-size: 30px; }
-  .rc-aktionen.breit { display: none; }
-  .rc-aktionen.schmal { display: flex; gap: 8px; padding: 4px 0 8px; }
-  .rc-aktionen.schmal .rl-knopf, .rc-aktionen.schmal .rc-beenden { flex: 1; height: 50px; padding: 0 10px; font-size: 15px; border-radius: 12px; }
-  .rc-aktionen.schmal .rc-plus { flex: none; width: 50px; padding: 0; font-size: 24px; }
-  .rc-eingabe-unten { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; }
-  .rc-eingabe-unten .rc-nummer, .rc-eingabe-unten .rc-kamera { height: 58px; font-size: 17px; border-radius: 16px; }
-  .rc-zusatz { display: none; }
-  .rc-unten { padding-top: 8px; padding-bottom: calc(8px + var(--sicher-unten)); }
-  .rc-zuletzt { gap: 5px; }
-  .rc-zuletzt > div { min-height: 44px; }
-  .rc-zuletzt button { height: 44px; font-size: 15px; padding: 0 10px 0 12px; gap: 8px; }
+  /* Race Control mit einer Hand (design/screens/iPhoneRaceControlNeu): Zeit-Kasten fest, Suche als offenes Feld, drei gleich breite
+     Filter, zwei Spalten Kacheln; unten fest „Zuletzt“, darunter „Startnummer“ als Hauptknopf, „Kamera“ und „⋯“ */
+  .rc { padding: 8px 14px calc(10px + var(--sicher-unten)); gap: 10px; }
+  .rc-links { gap: 10px; }
+  .rc-filter { flex-wrap: wrap; gap: 8px 6px; }
+  .rc-filter .rl-suche { flex: 1 1 100%; padding: 0 14px; gap: 10px; }
+  .rc-filter .rl-suche input { font-size: 16px; }
+  .rc-filterknoepfe { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .rc-filterknopf { padding: 0 4px; border-radius: 11px; font-size: 13.5px; }
+  .rc-weitere { height: 44px; padding-bottom: 0; font-size: 12px; background: linear-gradient(transparent, var(--grund) 80%); }
+  .rc-unten { flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+  .rc-zuletzt { flex: 1 1 100%; gap: 7px; }
+  .rc-zuletzt-marke { font-size: 10.5px; }
+  .rc-zuletzt > div { min-height: 44px; gap: 7px; }
+  .rc-zuletzt button { height: 44px; padding: 0 9px 0 12px; gap: 7px; font-size: 14.5px; }
+  .rc-zuletzt button .pfeil { padding-left: 8px; font-size: 17px; }
+  .rc-daumen { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 48px; gap: 8px; }
+  .rc-daumen.eine { grid-template-columns: minmax(0, 1fr) 48px; }
+  /* „Startnummer“ ist der Hauptknopf: oranger Rahmen und zarte Fläche; „Kamera“ kleiner und neutral daneben */
+  .rc-daumen .rc-nummer { height: 62px; border-radius: 17px; border: 2px solid var(--akzent); background: var(--akzent-weich); font-size: 17px; font-weight: 800; }
+  .rc-daumen .rc-nummer > span { font-size: 11px; }
+  .rc-daumen .rc-kamera { height: 62px; padding: 0 8px; border-radius: 17px; background: var(--flaeche); color: var(--text-weich); font-size: 15.5px; gap: 7px; }
+  .rc-daumen .rc-kamera svg { width: 18px; height: 18px; }
+  .rc-daumen .pr-starten { height: 62px; border-radius: 17px; }
+  .rc-aktionen { flex: 1 1 100%; margin-left: 0; justify-content: space-between; }
   .kr-beenden { white-space: normal; line-height: 1.15; }
-  .rc-filter .rl-suche { flex: 1 1 100%; max-width: none; }
-  .rc-filterknopf { flex: 1; padding: 0 8px; font-size: 14px; }
-  .rc-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .rc-kachel { height: 72px; grid-template-columns: 44px minmax(0, 1fr); column-gap: 8px; padding: 0 10px 0 10px; }
-  .rc-kachel .nr { font-size: 38px; } .rc-kachel .name { font-size: 17px; } .rc-kachel .stand { font-size: 12.5px; }
-  .rc-unten { flex-wrap: wrap; gap: 8px; }
-  .rc-zuletzt { flex: 1 1 100%; }
-  .nf { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: calc(100dvh - 60px - var(--sicher-oben)); border-radius: 26px 26px 0 0; padding: 14px 14px calc(14px + var(--sicher-unten)); gap: 10px; }
+  .nf, .rc-mitte > .nf { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: calc(100dvh - 60px - var(--sicher-oben)); border-radius: 26px 26px 0 0; padding: 14px 14px calc(14px + var(--sicher-unten)); gap: 10px; }
   .nf-fuss { display: none; }
   .nf-tasten { grid-auto-rows: minmax(54px, 1fr); }
   .hk, .hk.links { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--sicher-unten)); width: auto; max-width: none; padding: 18px; gap: 12px; }
@@ -568,10 +612,21 @@
   .hk h2 { font-size: 22px; } .hk p, .hk-klein:not(.hk-aus-text) { display: none; }
   .hk-wer { padding: 10px 12px; font-size: 18px; }
   .hk-knoepfe .rl-knopf, .hk-zaehlen { height: 54px; }
-  .rp-karte { flex-direction: column; align-items: stretch; padding: 18px; gap: 16px; }
-  .rp-rechts { width: auto; margin-left: 0; }
-  .rp-zeit { font-size: 72px; }
-  .rp-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Pause bei Pace Up: Der Kasten bleibt oben stehen, darunter wischen Kacheln, Strafen und Stand; der Start liegt unten beim Daumen */
+  .rp-mitte { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .rp-mitte::-webkit-scrollbar { display: none; }
+  .rp-mitte > * { flex: none; }
+  .rp-uhr { position: sticky; top: 0; z-index: 2; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; min-height: 0; padding: 12px 16px 14px; border-radius: 20px; box-shadow: 0 0 0 10px var(--grund); }
+  .rp-uhr .rc-kopf { display: contents; }
+  .rp-uhr .rl-zeile { order: -1; flex: 1 1 100%; font-size: 11px; letter-spacing: 0.14em; }
+  .rp-pause .rc-zeit { font-size: 54px; line-height: 0.9; }
+  .rp-text { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
+  .rp-fakten { font-size: 13px; }
+  .rp-seite { display: flex; max-height: none; overflow: visible; gap: 10px; }
+  .rc-daumen .rb-start { min-height: 62px; border-radius: 17px; flex-direction: row; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 1px 8px; padding: 0 8px; }
+  .rc-daumen .rb-start-oben { font-size: 13px; letter-spacing: 0.14em; }
+  .rc-daumen .rb-start-wort { font-size: 24px; line-height: 1; }
+  .rc-daumen .rb-start-unten { flex: 1 1 100%; text-align: center; font-size: 11.5px; }
   .nm-grund { padding: 0; align-items: stretch; }
   .nm { grid-template-columns: 1fr; border-radius: 0; padding: 22px 16px; min-height: 100%; align-content: start; }
   .nm-knoepfe > * { flex: 1 1 100%; }
@@ -590,8 +645,10 @@
 }
 /* ---------- Smartphone im Querformat: kein eigenes Layout; die Zieleingabe bittet, das Gerät hochkant zu halten ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
-  /* Leisten laufen mit dem Inhalt mit, sonst bleibt zwischen ihnen kein Platz für Zeit und Kacheln */
-  .el-kopf, .rc-unten { position: static; }
+  /* Die Seite wischt als Ganzes: Zwischen festen Leisten bliebe kein Platz für Zeit und Kacheln. */
+  .el-kopf { position: static; }
+  .el:has(> .rc) { height: auto; }
+  .rc-mitte { flex: none; }
   .nf.quer { top: auto; bottom: calc(12px + var(--sicher-unten)); right: max(12px, var(--sicher-rechts)); width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px 14px; gap: 10px; }
   .nf.quer .nf-reiter { visibility: hidden; }
   .nf-hochkant { margin: 0; padding: 6px 4px 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; line-height: 1.3; }
@@ -603,21 +660,25 @@
   .hk-knoepfe .rl-knopf, .hk-zaehlen { height: 50px; }
 }
 
-/* ---------- Pace Race in Race Control (design/screens/LivePaceRace) ---------- */
-/* Groß die Zeit bis zum Zielschluss, daneben der Kasten „Das Limit wird kürzer“; die Zieleingabe sitzt in der Filterzeile. */
-.rc-oben.pr { grid-template-columns: minmax(0, 1fr) 400px; }
-.pr-zeit { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
-.pr-neben { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; font-size: 15px; color: var(--text-leise); min-width: 0; }
+/* ---------- Pace Race in Race Control (design/screens/LivePaceRace, in der Form von RaceControlNeu) ---------- */
+/* Groß die Zeit bis zum Zielschluss, daneben Limit, Tempo und Rundenzeit – alles im einen Zeit-Kasten. */
+.pr-neben { flex: none; display: flex; flex-direction: column; gap: 3px; font-size: 15px; color: var(--text-leise); min-width: 0; max-width: 250px; }
 .pr-neben b, .pr-start b { color: var(--text); }
 .pr-bis { font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--akzent-text); }
+.pr-uhr .rc-balken > div { background: var(--akzent); transition: width 0.2s linear; }
 /* die letzten 10 Sekunden vor dem Zielschluss: Zahl und Balken rot */
 .pr-uhr.knapp .rc-zeit, .pr-uhr.knapp .pr-bis { color: var(--rl-gefahr-text); }
 .pr-uhr.knapp .rc-balken > div { background: var(--gefahr); }
-.pr-uhr .rc-balken > div { transition: width 0.2s linear; }
-/* Runde abgeschlossen: grün umrandet, mit dem Knopf für die nächste Runde */
-.pr-ruht { display: flex; align-items: center; gap: 22px; border-color: var(--rl-erfolg-rand); }
+/* neben dem angedockten Fenster und im Hochformat: Kopfzeile, darunter Zeit, Limit und Stand, darunter der Balken */
+.rc-uhr.pr-uhr.gestapelt { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'kopf kopf kopf' 'zeit neben stand' 'balken balken balken'; column-gap: 16px; padding: 12px 22px 14px; border-radius: 22px; }
+.rc-uhr.pr-uhr.gestapelt .rc-zeit { font-size: 76px; }
+.rc-uhr.pr-uhr.gestapelt .pr-neben { grid-area: neben; padding-bottom: 3px; }
+.rc-uhr.pr-uhr.gestapelt .rl-zeile { font-size: 12.5px; letter-spacing: 0.16em; }
+/* Runde abgeschlossen: grün umrandet, mit dem Knopf für die nächste Runde; daneben „Das Limit wird kürzer“ */
+.rc-ruht { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; }
+.pr-ruht { gap: 22px; padding: 14px 22px; border: 1px solid var(--rl-erfolg-rand); }
 .pr-ruht-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.pr-ruht .rl-zeile { color: var(--erfolg); }
+.pr-ruht .rl-zeile { color: var(--erfolg); white-space: normal; }
 .pr-bilanz { font-family: var(--schrift-titel); font-size: 30px; line-height: 1.1; font-weight: 800; text-transform: uppercase; }
 .pr-ruht p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text-weich); }
 .pr-ruht p b { color: var(--text); font-variant-numeric: tabular-nums; }
@@ -625,7 +686,7 @@
 .pr-starten { height: 64px; padding: 0 26px; border-radius: 18px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 19px; font-weight: 900; cursor: pointer; white-space: nowrap; }
 .pr-starten:active { transform: translateY(1px); filter: brightness(0.94); }
 /* „Das Limit wird kürzer“: je Runde Limit, Balken, Runde und Pace; die Pace-Zeile ist grau und etwas kleiner */
-.pr-kasten { padding: 14px 18px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pr-kasten { padding: 14px 18px; border-radius: 22px; background: var(--flaeche); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .pr-kasten-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; font-size: 13px; color: var(--text-leise); }
 .pr-kasten-kopf .rl-marke { letter-spacing: 0.14em; }
 .pr-kasten-raster { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 50px repeat(8, minmax(0, 1fr)); column-gap: 6px; align-content: end; font-variant-numeric: tabular-nums; }
@@ -642,51 +703,31 @@
 .pr-kasten-raster li.jetzt .pr-kasten-pace { font-weight: 800; color: var(--text); }
 .pr-kasten-raster li.vorbei .pr-kasten-limit, .pr-kasten-raster li.vorbei .pr-kasten-pace, .pr-kasten-raster li.vorbei .pr-kasten-runde { opacity: 0.65; }
 .pr-kasten-raster li.vorbei .pr-kasten-balken span { background: var(--linie-stark); }
-/* Zieleingabe am rechten Ende der Filterzeile */
-.rc-filter-eingabe { margin-left: auto; display: flex; gap: 10px; }
-.rc-luecke { flex: 1; }
-.rc-filter-eingabe .rc-nummer, .rc-filter-eingabe .rc-kamera { height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15px; }
-.rc-filter-eingabe .rc-nummer > span { font-size: 11px; }
-/* Kacheln in der Pause: wer weiter ist, wer frisch ausgeschieden ist (eine Pause lang hervorgehoben) */
-div.rc-kachel { cursor: default; }
-.rc-kachel.weiter .stand { color: var(--erfolg); }
-.rc-kachel.raus.frisch { opacity: 1; border-color: var(--akzent-rand); }
-.rc-kachel.raus.frisch .stand { color: var(--akzent-text); }
 :root[data-thema='sonne'] .pr-kasten { border: 1px solid var(--linie); }
-:root[data-thema='sonne'] .rc-kachel.raus.frisch { opacity: 1; }
 
-@media (min-width: 1001px) {
-  /* angedockte Zieleingabe: Der Platz gehört den Kacheln – Limit und Tempo der Runde stehen im Zeit-Kasten */
-  .el:has(.nf) .rc-oben.pr { grid-template-columns: minmax(0, 1fr); }
-  .el:has(.nf) .pr-kasten, .el:has(.nf) .rc-filter-eingabe { display: none; }
-}
 @media (max-width: 1000px) {
-  /* iPad hoch: Zeit-Kasten und Limit-Kasten untereinander */
-  .rc-oben.pr { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* iPad hoch: Abschluss der Runde und Limit-Kasten untereinander */
+  .rc-ruht { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .pr-kasten { padding: 12px 16px; }
   .pr-kasten-raster li { grid-template-rows: 17px 26px 14px 17px; }
   .pr-kasten-balken { height: 26px; }
-  .rc-filter-eingabe { gap: 8px; }
-  .rc-filter-eingabe .rc-nummer, .rc-filter-eingabe .rc-kamera { padding: 0 12px; }
-}
-@media (min-width: 641px) and (max-width: 1000px) {
-  .rc-filter:has(.rc-filter-eingabe) .rl-suche { flex: 1 1 110px; min-width: 110px; }
 }
 @media (max-width: 640px) {
-  /* Smartphone: oben knapp die Zeit bis zum Zielschluss, die Zieleingabe liegt unten beim Daumen */
-  .pr-kasten, .rc-filter-eingabe { display: none; }
-  .pr-uhr .rc-uhr-zeile { flex-wrap: wrap; row-gap: 2px; column-gap: 12px; }
-  .pr-zeit { gap: 10px; }
-  .pr-neben { gap: 1px; padding-bottom: 4px; font-size: 13px; }
+  /* Smartphone: Zeit bis zum Zielschluss und Limit nebeneinander, der Stand darunter; die Zieleingabe liegt unten beim Daumen */
+  .pr-kasten { display: none; }
+  .rc-uhr.pr-uhr.gestapelt { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'kopf kopf' 'zeit neben' 'stand stand' 'balken balken'; column-gap: 12px; row-gap: 6px; padding: 12px 16px 14px; border-radius: 20px; }
+  .rc-uhr.pr-uhr.gestapelt .rc-zeit { font-size: 60px; }
+  .rc-uhr.pr-uhr.gestapelt .rl-zeile { font-size: 11px; letter-spacing: 0.14em; }
+  .rc-uhr.pr-uhr.gestapelt .pr-neben { gap: 1px; padding-bottom: 2px; font-size: 13px; }
   .pr-bis { font-size: 10.5px; letter-spacing: 0.1em; }
-  .pr-uhr .rc-stand { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 0; padding-bottom: 0; font-size: 13px; text-align: left; }
-  .pr-uhr .rc-stand b { font-size: 15px; }
-  .pr-uhr .rc-stand .klein { font-size: 13px; }
-  .pr-ruht { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .rc-uhr.pr-uhr.gestapelt .rc-stand { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; padding-bottom: 0; font-size: 13px; text-align: left; }
+  .rc-uhr.pr-uhr.gestapelt .rc-stand b { font-size: 15px; }
+  /* Pause: Der Knopf für die nächste Runde liegt unten, im Kasten bleiben Limit und Tempo */
+  .pr-ruht { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px; border-radius: 20px; min-height: 0; }
   .pr-bilanz { font-size: 24px; }
   .pr-ruht p { font-size: 14px; }
-  .pr-starten { height: 58px; }
-  .rc-unten.ruht { display: none; }
+  .pr-start { text-align: left; }
   /* „Ausgeschieden 9“ ist länger als die anderen Filter: Die Knöpfe richten sich nach ihrem Text */
-  .rc-filter.pr .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; }
+  .rc-filter.ruht .rc-filterknoepfe { display: flex; }
+  .rc-filter.ruht .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; }
 }

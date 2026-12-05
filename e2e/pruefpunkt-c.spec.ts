@@ -5,7 +5,7 @@
 */
 import { test, expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { bisRennenBereit, innerhalbDerRaender, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, setzeRaender, start, starten, trageEin, zeigeCode, zumEvent } from './hilfen';
+import { aktion, bisRennenBereit, innerhalbDerRaender, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, setzeRaender, start, starten, trageEin, zeigeCode, zumEvent } from './hilfen';
 
 /** Liegt das Element oben, also von nichts verdeckt? Geprüft an seiner Mitte und an seinen vier Ecken (leicht eingerückt). */
 async function unverdeckt(ziel: Locator) {
@@ -212,10 +212,10 @@ test.describe('Sichere Ränder: iPhone, App vom Home-Bildschirm', () => {
       await zu('Zieleingabe');
       await kachel(page, 'Ben').click();
     }
-    await page.getByRole('button', { name: 'Rennen beenden' }).click();
+    await aktion(page, 'Rennen beenden');
     await pruefe('Rückfrage „Rennen beenden“');
     await page.getByRole('alertdialog').getByRole('button', { name: /Abbrechen|Weiterlaufen|Zurück/ }).click();
-    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await aktion(page, 'Korrekturmodus');
     await pruefe('Korrekturmodus');
     await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
@@ -548,17 +548,18 @@ test.describe('Aussehen nach Prüfpunkt C', () => {
     return (x! + 0.05) / (y! + 0.05);
   };
 
-  test('Race Control: Die Zahlen auf den Kacheln sind eine Stufe leichter (600), gleich groß', async ({ page }) => {
+  test('Race Control: Die Zahlen auf den Kacheln sind eine Stufe leichter (600); ihre Größe richtet sich seit 2.9 nach der Kachel', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     const nr = kachel(page, 'Anna').locator('.nr');
     await expect(nr).toHaveCSS('font-weight', '600');
-    await expect(nr).toHaveCSS('font-size', page.viewportSize()!.width <= 640 ? '38px' : '46px');
+    // zwei Läufer: die größte Kachel (220 px) mit der größten Nummer; auf dem Smartphone feste 38 px
+    await expect(nr).toHaveCSS('font-size', page.viewportSize()!.width <= 640 ? '38px' : '76px');
     // die Schrift in dieser Stärke liegt auf dem Gerät (offline), sie wird nicht nachgebaut
     await expect.poll(() => page.evaluate(() => document.fonts.check('600 46px "Barlow Condensed"'))).toBe(true);
   });
 
-  test('Sonnenmodus: heller Grund #F6F4EF, Kacheln reinweiß mit feiner Linie #E3DFD6, Text #111112 mit Kontrast über 7:1', async ({ page }) => {
+  test('Sonnenmodus: heller Grund #F6F4EF, Kacheln reinweiß mit kräftigerer Linie #BDB7AA (unterwegs, seit 2.9), Text #111112 mit Kontrast über 7:1', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     await expect(kachel(page, 'Anna')).toBeVisible();
@@ -569,10 +570,10 @@ test.describe('Aussehen nach Prüfpunkt C', () => {
       return {
         grund: st('.el').backgroundColor, text: st('.el').color,
         kachel: k.backgroundColor, linie: k.borderTopColor, linienbreite: k.borderTopWidth, kachelText: k.color,
-        kasten: st('.rc-uhr').backgroundColor, stand: st('.rc-kachel .stand').color, akzent: st('.rc-beenden').color
+        kasten: st('.rc-uhr').backgroundColor, stand: st('.rc-kachel .stand').color
       };
     });
-    expect(farben).toMatchObject({ grund: rgb('#F6F4EF'), text: rgb('#111112'), kachel: rgb('#FFFFFF'), linie: rgb('#E3DFD6'), linienbreite: '1px', kachelText: rgb('#111112'), kasten: rgb('#FFFFFF') });
+    expect(farben).toMatchObject({ grund: rgb('#F6F4EF'), text: rgb('#111112'), kachel: rgb('#FFFFFF'), linie: rgb('#BDB7AA'), linienbreite: '1px', kachelText: rgb('#111112'), kasten: rgb('#FFFFFF') });
     expect(kontrast(farben.text, farben.grund)).toBeGreaterThanOrEqual(7);
     expect(kontrast(farben.kachelText, farben.kachel)).toBeGreaterThanOrEqual(7);
     expect(kontrast(farben.stand, farben.kachel), 'Beschriftung auf der Kachel').toBeGreaterThanOrEqual(7);
