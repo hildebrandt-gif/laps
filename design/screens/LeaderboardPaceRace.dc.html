@@ -44,7 +44,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <section style="box-sizing: border-box; padding: 10px 20px; border-radius: 20px; background: #141416; border: 1px solid rgba(126,211,162,0.45); display: flex; align-items: center; gap: 18px">
         <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #7ED3A2">RUNDE 5 ABGESCHLOSSEN · PAUSE SEIT 01:40</span><span style="font-size: 26px; line-height: 1.1; font-weight: 800; font-family: 'Barlow Condensed', Inter, sans-serif; text-transform: uppercase">5 weiter · 1 ausgeschieden</span></span>
         <span style="flex: 1"></span>
-        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NÄCHSTE RUNDE</span><span style="font-size: 16px; color: #8D8C93">Limit <b style="color: #F4F2ED; font-size: 20px">5:30</b> · schneller als <b style="color: #FF9CC6">4:35 min/km</b></span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">NÄCHSTE RUNDE</span><span style="font-size: 16px; color: #8D8C93">Limit <b style="color: #F4F2ED; font-size: 20px">5:30</b> · schneller als <b style="color: #F4F2ED">4:35 min/km</b></span></span>
         <a href="LivePaceRace.dc.html" style="flex: none; height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 16.5px; font-weight: 900; display: flex; align-items: center; text-decoration: none">Runde 6 starten</a>
       </section>
     </sc-if>
@@ -100,10 +100,10 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 class Component extends DCLogic {
   renderVals() {
     const st = (this.state && this.state.st) || 'run', run = st === 'run';
-    const ok = (t, s) => ({ t, s: '+' + s + ' ✓', color: '#F4F2ED', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
-    const fresh = (t, s) => ({ t, s: '+' + s + ' ✓', color: '#F4F2ED', subColor: '#7ED3A2', bg: 'transparent', ring: 'none', outline: 'none' });
+    const ok = (t, s) => ({ t, s: '−' + s + ' ✓', color: '#F4F2ED', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
+    const fresh = (t, s) => ({ t, s: '−' + s + ' ✓', color: '#F4F2ED', subColor: '#7ED3A2', bg: 'transparent', ring: 'none', outline: 'none' });
     const away = () => ({ t: 'unterwegs', s: '', color: '#8D8C93', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
-    const out = t => ({ t: t || '—', s: '✕ raus', color: '#F4F2ED', subColor: '#FF5A2C', bg: 'rgba(255,90,44,0.13)', ring: 'inset 0 0 0 1px rgba(255,90,44,0.5)', outline: 'none' });
+    const out = (t, over) => ({ t: t || '—', s: (over ? '+' + over + ' ' : '') + '✕ raus', color: '#F4F2ED', subColor: '#FF5A2C', bg: 'rgba(255,90,44,0.13)', ring: 'inset 0 0 0 1px rgba(255,90,44,0.5)', outline: 'none' });
     const none = () => ({ t: '', s: '', color: '#F4F2ED', subColor: '#8D8C93', bg: 'transparent', ring: 'none', outline: 'none' });
     const medal = ['#F1C54E', '#A9B4C2', '#D9A273'];
     // [Name, Unterzeile, Runde 3, Runde 4, Runde 5, geschaffte Runden, beste Runde, ausgeschieden]
@@ -115,12 +115,12 @@ class Component extends DCLogic {
       run ? ['Kai', '02', [ok('06:02', '0:58'), ok('05:51', '0:39'), away()], 4, '05:51'] : ['Kai', '02', [ok('06:02', '0:58'), ok('05:51', '0:39'), fresh('05:31', '0:29')], 5, '05:31'],
       run ? ['Sebastian', '14', [ok('06:21', '0:39'), ok('06:12', '0:18'), away()], 4, '06:12'] : ['Sebastian', '14 · raus in Runde 5', [ok('06:21', '0:39'), ok('06:12', '0:18'), out('')], 4, '06:12', true],
       ['Clara', '01 · raus in Runde 4', [ok('06:48', '0:12'), out(''), none()], 3, '06:48', true],
-      ['Lars', '03 · raus in Runde 4', [ok('06:55', '0:05'), out('06:44'), none()], 3, '06:55', true],
+      ['Lars', '03 · raus in Runde 4', [ok('06:55', '0:05'), out('06:44', '0:14'), none()], 3, '06:55', true],
       ['Katja', '13 · raus in Runde 4', [ok('06:41', '0:19'), out(''), none()], 3, '06:41', true]
     ];
     const rows = data.map(([name, sub, cells, laps, best, gone]) => {
       const rank = 1 + data.filter(o => o[3] > laps).length; // nur die Rundenzahl zählt, gleiche Rundenzahl = gleicher Platz
-      return { rank, name, sub, cells, laps, best: 'beste ' + best, rankColor: !gone && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: !gone && rank === 1 ? 'rgba(241,197,78,0.07)' : 'transparent', op: gone ? 0.55 : 1 };
+      return { rank, name, sub, cells, laps, best: 'beste ' + best, rankColor: !gone && rank <= 3 ? medal[rank - 1] : '#F4F2ED', bg: 'transparent', op: gone ? 0.55 : 1 };
     });
     const chip = (bib, name, done) => ({ bib, name, mark: done ? '✓' : '', bg: done ? 'transparent' : '#1C1C20', border: done ? '#222226' : '#26262B', color: done ? '#8D8C93' : '#F4F2ED' });
     return {
