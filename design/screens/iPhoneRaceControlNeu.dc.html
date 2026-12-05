@@ -80,7 +80,7 @@ class Component extends DCLogic {
     const tiles = N.map((name, i) => { const di = doneSet.indexOf(i), done = di >= 0, slow = i === 6;
       return { bib: B[i], name, sub: done ? (slow ? t0[di] + ' · Strafe' : '✓ ' + t0[di]) : 'unterwegs', bg: done ? 'transparent' : '#1C1C20', border: done ? '#1C1C20' : '#2E2E34', ring: i === 12 ? 'inset 0 0 0 2px #7ED3A2' : 'none', nc: done ? '#4A4A52' : '#F4F2ED', tc: done ? '#8D8C93' : '#F4F2ED', sc: done ? (slow ? '#FF7A52' : '#7ED3A2') : '#8D8C93' }; });
     return { tiles,
-      filters: [['Im Rennen', 14, 1], ['Unterwegs', 6], ['Nicht dabei', 2]].map(([t, n, on]) => ({ t, n, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF' })),
+      filters: [['Alle', 14, 1], ['Unterwegs', 6], ['Im Ziel', 8]].map(([t, n, on]) => ({ t, n, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF' })),
       recent: [{ name: 'Michi', t: '04:09', border: '#7ED3A2' }, { name: 'Sebastian', t: '04:06', border: '#222226' }, { name: 'Hannah', t: '04:02', border: '#222226' }] };
   }
 }
