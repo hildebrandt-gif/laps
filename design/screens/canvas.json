@@ -667,6 +667,15 @@
    "w": 1180,
    "x": 12600,
    "y": 4708
+  },
+  "RaceControlNeu.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "ENTWURF · Race Control neu (14 Läufer · 38 Läufer mit Nummerneingabe)",
+   "w": 1180,
+   "x": 10080,
+   "y": 940
   }
  },
  "createdOnFiles": {
@@ -851,6 +860,7 @@
   "AssistentTest.dc.html",
   "AssistentPrognose.dc.html",
   "RaceControl.dc.html",
+  "RaceControlNeu.dc.html",
   "Druck.dc.html",
   "DruckStartnummern.dc.html",
   "Spendenlauf.dc.html",
