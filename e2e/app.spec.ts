@@ -215,10 +215,12 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await legeEventAn(page, 'Sprinttag', { bis: 2 });
     // dieselbe Anleitung wie auf der Formatkachel, hier nur zum Nachlesen: kein Knopf neben dem Titel, sondern ein
-    // unterstrichener Textlink am Ende des Erklärungstexts
+    // unterstrichener Textlink rechts in „Dein Rennen“, am Ende des Textes – nicht mehr im Erklärungstext links
     await expect(page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' })).toHaveCount(0);
     const link = page.getByRole('button', { name: 'Regeln anzeigen' });
-    await expect(page.locator('.sr-wahl-text')).toContainText('Wer zuerst ankommt, gewinnt. Regeln anzeigen');
+    await expect(page.locator('.sr-wahl-text')).toHaveText('Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.');
+    await expect(page.locator('.sr-links').getByRole('button', { name: 'Regeln anzeigen' })).toHaveCount(0);
+    await expect(page.locator('.sr-regel > :last-child')).toHaveText('Regeln anzeigen');
     expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('underline');
     await pruefeAnsicht(page); // Tippfläche mindestens 44 px hoch
     await link.click();
@@ -414,7 +416,7 @@ test.describe('Teilnehmer im Assistenten', () => {
 });
 
 test.describe('Testlauf', () => {
-  test('Töne und Zieleingabe lassen sich ausprobieren, dazu der Hinweis „iPad vorbereiten“; nichts davon ist Pflicht', async ({ page }) => {
+  test('Töne und Zieleingabe lassen sich ausprobieren, dazu der Hinweis „Gerät vorbereiten“; nichts davon ist Pflicht', async ({ page }) => {
     await merkeToene(page);
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
@@ -429,8 +431,10 @@ test.describe('Testlauf', () => {
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Zieleingabe testen' })).toContainText('(erledigt)');
     await expect(page.getByLabel('Startnummer des Probe-Läufers')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Im Ziel', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Gerät vorbereiten' })).toHaveCount(1);
+    await expect(page.getByText(/iPad/)).toHaveCount(0);
     await page.getByRole('button', { name: 'Anleitung' }).click();
-    await expect(page.getByRole('alertdialog')).toContainText('Automatische Sperre');
+    await expect(page.getByRole('alertdialog', { name: 'Gerät vorbereiten' })).toContainText('Automatische Sperre');
     await page.getByRole('button', { name: 'Verstanden' }).click();
     await expect(page.getByText('Anleitung gelesen · Automatische Sperre aus, Akku über 50 %')).toBeVisible(); // abgehakt
     await expect(page.getByRole('list', { name: 'Prüfungen' }).locator('.erledigt')).toHaveCount(2);

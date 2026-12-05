@@ -72,9 +72,8 @@
 .sr-verlauf-pace { font-size: 12px; font-weight: 600; color: var(--text-leise); white-space: nowrap; }
 .sr-zusatz { font-size: 14px; font-weight: 700; color: var(--text); }
 .sr-hinweis { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-weich); }
-/* Textlink „Regeln anzeigen“: unterstrichen, im Fließtext; die Tippfläche ist mindestens 44 px hoch */
-.sr-regeln-link { position: relative; display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
-.sr-regeln-link::before { content: ''; position: absolute; inset: -14px -6px; }
+/* Textlink „Regeln anzeigen“: unterstrichen, als eigene Zeile am Ende von „Dein Rennen“; die Tippfläche ist 44 px hoch */
+.sr-regeln-link { align-self: flex-start; margin-top: 2px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text-weich); font: inherit; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
 
 /* Rechte Spalte: Startnummer, Kennzahl, Regel, Optionen */
 .sr-rechts { min-width: 0; min-height: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 18px; }

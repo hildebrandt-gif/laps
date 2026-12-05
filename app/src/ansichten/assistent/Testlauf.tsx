@@ -1,6 +1,6 @@
 /*
   Assistent, Schritt 4: Testlauf (design/screens/AssistentTest, AENDERUNGEN Nr. 6).
-  Links die Prüfungen als Liste (Töne, Zieleingabe, Bluetooth-Scanner nur wenn eingeschaltet, Hinweis „iPad vorbereiten“),
+  Links die Prüfungen als Liste (Töne, Zieleingabe, Bluetooth-Scanner nur wenn eingeschaltet, Hinweis „Gerät vorbereiten“),
   rechts die Zusammenfassung des Events.
   Nichts ist Pflicht, und die Ergebnisse der Prüfungen gelten nur für diesen Besuch der Seite.
 */

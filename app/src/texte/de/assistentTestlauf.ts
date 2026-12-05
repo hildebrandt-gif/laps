@@ -43,7 +43,7 @@ export const assistentTestlauf = {
   },
 
   geraet: {
-    name: 'iPad vorbereiten',
+    name: 'Gerät vorbereiten',
     text: 'Hinweis: Automatische Sperre aus · Akku über 50 %',
     erledigt: 'Anleitung gelesen · Automatische Sperre aus, Akku über 50 %',
     knopf: 'Anleitung',

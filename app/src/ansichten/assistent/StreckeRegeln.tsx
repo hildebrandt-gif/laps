@@ -97,7 +97,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
     geheZu(wegZu.anlegen(id, 3));
   };
 
-  // Kein Knopf neben dem Titel: Die Regeln öffnet ein Textlink am Ende des Erklärungstexts (Rückmeldungen nach Prüfpunkt C).
+  // Kein Knopf neben dem Titel: Die Regeln öffnet ein Textlink rechts in „Dein Rennen“, am Ende des Textes (design/AENDERUNGEN.md, 05.12.2026).
   const regelnLink = <button type="button" className="sr-regeln-link" aria-haspopup="dialog" onClick={() => setRegelnOffen(true)}>{tx.regelnAnzeigen}</button>;
 
   return (
@@ -134,18 +134,18 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             {paceUp ? (
               <>
                 <div className="sr-felder">{feldRunde}{feldAnzahl}</div>
-                <p className="sr-hinweis">{tx.wertung.paceUpHinweis} {regelnLink}</p>
+                <p className="sr-hinweis">{tx.wertung.paceUpHinweis}</p>
               </>
             ) : !klassisch ? (
               <>
                 {/* Pace Race: Rundenlänge und Limit, darunter die Verkürzung und die Vorschau der Limits mit dem nötigen Tempo */}
                 <div className="sr-felder">{feldRunde}{feldLimit}</div>
                 <div className="sr-felder">{feldKuerzer}{verlauf}</div>
-                <p className="sr-hinweis">{tx.wertung.paceRaceHinweis} {regelnLink}</p>
+                <p className="sr-hinweis">{tx.wertung.paceRaceHinweis}</p>
               </>
             ) : (
               <>
-                <Umschalter wert={stand.art} onWahl={art => { if (art !== aktuell.current.art) setze({ art }); }} danach={regelnLink} />
+                <Umschalter wert={stand.art} onWahl={art => { if (art !== aktuell.current.art) setze({ art }); }} />
                 <div className="sr-felder">
                   {stand.art === 'strecke' ? feldStrecke : <>{feldRunde}{stand.art === 'runden' ? feldAnzahl : feldMinuten}</>}
                 </div>
@@ -167,6 +167,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <span className="sr-kennzahl">{regel.kennzahl} <span>{regel.name}</span></span>
             <p>{regel.text}</p>
             {regel.zusatz && <span className="sr-zusatz">{regel.zusatz}</span>}
+            {regelnLink}
           </div>
           <button type="button" className="sr-optionen" aria-haspopup="dialog" onClick={() => setOptionenOffen(true)}>
             <span><b>{tx.optionen.titel}</b><span>{vorschau}</span></span>

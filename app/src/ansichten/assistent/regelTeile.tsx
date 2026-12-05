@@ -187,7 +187,7 @@ export function ZahlFeld({ titel, text, einheit, hinweis, dezimal, weniger, mehr
 const ARTEN: Wertungsart[] = ['strecke', 'runden', 'zeit'];
 
 /** Umschalter „Wie wird gewertet?“ mit einem Satz Erklärung. Pfeiltasten wechseln wie bei Auswahlknöpfen. */
-export function Umschalter({ wert, onWahl, danach }: { wert: Wertungsart; onWahl: (art: Wertungsart) => void; /** steht am Ende des Erklärungstexts, z. B. der Link „Regeln anzeigen“ */ danach?: ReactNode }) {
+export function Umschalter({ wert, onWahl }: { wert: Wertungsart; onWahl: (art: Wertungsart) => void }) {
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     const weiter = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!weiter) return;
@@ -206,7 +206,7 @@ export function Umschalter({ wert, onWahl, danach }: { wert: Wertungsart; onWahl
           </button>
         ))}
       </div>
-      <span className="sr-wahl-text">{tx.wertung.erklaerung[wert]}{danach && <> {danach}</>}</span>
+      <span className="sr-wahl-text">{tx.wertung.erklaerung[wert]}</span>
     </div>
   );
 }

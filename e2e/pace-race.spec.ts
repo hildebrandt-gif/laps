@@ -71,6 +71,10 @@ test.describe('Pace Race anlegen', () => {
     await expect(page.locator('.sr-kennzahl')).toHaveText('8:00 Limit in Runde 1');
     await expect(page.getByText('Jede Runde à 1 km muss im Limit geschafft sein. Es beginnt bei 8:00 und wird jede Runde 30 s kürzer. Wer zuletzt übrig ist, gewinnt.')).toBeVisible();
     await expect(page.getByText('Nötig in Runde 1: schneller als 8:00 min/km')).toBeVisible();
+    // „Regeln anzeigen“ steht rechts in „Dein Rennen“ am Ende des Textes, unter „Nötig in Runde 1: …“ – nicht im Erklärungstext links
+    await expect(page.locator('.sr-regel > *').last()).toHaveText('Regeln anzeigen');
+    await expect(page.locator('.sr-regel > *').nth(-2)).toHaveText('Nötig in Runde 1: schneller als 8:00 min/km');
+    await expect(page.locator('.sr-links').getByRole('button', { name: 'Regeln anzeigen' })).toHaveCount(0);
     await expect(page.getByLabel('Vorschau der Startnummer')).toContainText('Pace Race · 8:00');
     await expect(page.getByText('Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.')).toBeVisible();
 

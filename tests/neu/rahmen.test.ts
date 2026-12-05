@@ -1,6 +1,9 @@
 /*
   Kleine Bausteine des App-Rahmens: Freischalt-Liste, Wege (Adressen der Ansichten), Dateinamen, QR-Inhalt.
 */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect, afterEach } from 'vitest';
 import { dateiName } from '../../app/src/app/datei';
 import { leseWeg, wegZu } from '../../app/src/app/weg';
@@ -57,5 +60,14 @@ describe('Zentrale Texte', () => {
   it('jedes Format hat Namen und Kurzregel; die Eigennamen stimmen', () => {
     expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-race', 'pace-up']);
     expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Klassisches Rennen', 'Pace Race', 'Last One Standing']);
+  });
+
+  it('kein „iPad“ in nutzerseitigen Texten: Die App läuft auch auf Smartphone und Laptop, dort heißt es „Gerät“', () => {
+    const ordner = fileURLToPath(new URL('../../app/src/texte/', import.meta.url));
+    const dateien = (readdirSync(ordner, { recursive: true }) as string[]).filter(d => d.endsWith('.ts'));
+    expect(dateien.length).toBeGreaterThan(10);
+    const fundstellen = dateien.flatMap(d => readFileSync(join(ordner, d), 'utf8').split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /ipad/i.test(z.zeile)).map(z => z.ort));
+    expect(fundstellen).toEqual([]);
+    expect(de.assistent.testlauf.geraet.name).toBe('Gerät vorbereiten');
   });
 });
