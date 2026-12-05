@@ -102,7 +102,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(2);
+    await expect(page.getByRole('radio')).toHaveCount(3); // Klassisches Rennen, Pace Up, Pace Race
     await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet

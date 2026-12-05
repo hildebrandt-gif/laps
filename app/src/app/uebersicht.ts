@@ -9,7 +9,7 @@ import { t } from '../texte/de';
 import { tageBis } from './datum';
 import { laengeText } from './zahl';
 
-/** Strecke und Regeln in einer Zeile, z. B. „5 km“, „12 × 400 m“, „30 min · 400 m“. */
+/** Strecke und Regeln in einer Zeile, z. B. „5 km“, „12 × 400 m“, „30 min · 400 m“, „Runden à 1 km“. */
 export function streckeText(r: Regeln): string {
   const laenge = laengeText(r.rundenKm);
   if (r.format === 'klassisch') {
@@ -18,7 +18,7 @@ export function streckeText(r: Regeln): string {
     return art === 'runden' && laenge ? t.meineEvents.mal(r.runden, laenge) : laenge;
   }
   if (r.format === 'pace-up') return laenge ? t.meineEvents.mal(r.runden, laenge) : '';
-  return laenge;
+  return laenge ? t.meineEvents.rundenA(laenge) : '';
 }
 
 const RANG = { laeuft: 0, startbereit: 1, 'in-vorbereitung': 1, 'nicht-lesbar': 2, abgeschlossen: 3 } as const;

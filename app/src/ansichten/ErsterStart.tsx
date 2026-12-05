@@ -117,7 +117,7 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
 const FORMATE = [
   { farbe: 'klassisch', name: t.formate.klassisch.name, regel: tt.formate.regeln.klassisch },
   { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
-  { farbe: 'pace-race', name: tt.formate.paceRace, regel: tt.formate.regeln.paceRace },
+  { farbe: 'pace-race', name: t.formate['pace-race'].name, regel: tt.formate.regeln.paceRace },
   { farbe: 'last-one-standing', name: LOS, regel: tt.formate.regeln.lastOneStanding },
   { farbe: 'schaetzlauf', name: tt.formate.schaetzlauf, regel: tt.formate.regeln.schaetzlauf },
   { farbe: 'spendenlauf', name: tt.formate.spendenlauf, regel: tt.formate.regeln.spendenlauf }

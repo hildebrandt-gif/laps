@@ -8,10 +8,11 @@ export const assistentFormat = {
   /** Stichworte unter der Grundregel */
   stichworte: {
     klassisch: 'Strecke · Runden · feste Zeit',
-    'pace-up': 'Runden · Strafen · unser Klassiker'
+    'pace-up': 'Runden · Strafen · unser Klassiker',
+    'pace-race': 'Zeitlimit · Ausscheiden · für Fitte'
   },
   /** Beta: Hinweis auf die Formate, die mit der ersten Vollversion kommen */
-  folgen: { marke: 'Beta', titel: 'Weitere Wettkampfformate folgen', text: 'In der Beta gibt es zwei Formate. Diese kommen mit der ersten Vollversion dazu:', formate: [['Last One Standing', 'last-one-standing'], ['Schätzlauf', 'schaetzlauf'], ['Spendenlauf', 'spendenlauf']] },
+  folgen: { marke: 'Beta', titel: 'Weitere Wettkampfformate folgen', text: 'In der Beta gibt es drei Formate. Diese kommen mit der ersten Vollversion dazu:', formate: [['Last One Standing', 'last-one-standing'], ['Schätzlauf', 'schaetzlauf'], ['Spendenlauf', 'spendenlauf']] },
   gewaehlt: (format: string) => `Gewählt: ${format}`,
   fehler: 'Das Format ließ sich nicht speichern. Bitte noch einmal versuchen.'
 } as const;

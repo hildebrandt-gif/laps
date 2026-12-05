@@ -3,7 +3,7 @@
   Kachel, „Zuletzt im Ziel“ und die Angaben zu offenen Erfassungen. Reine Funktionen, mit Tests abgesichert.
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
-import { fmtZeit, rundenSoll, sek, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, rundenSoll, sek, wertungsart } from '../rennlogik';
 import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
@@ -16,7 +16,14 @@ const tx = t.rennen;
 export function kopfZeile(regeln: Regeln, runde?: number): string {
   const format = t.formate[regeln.format].name;
   if (regeln.format === 'pace-up') return tx.kopf.runde(format, (runde ?? 0) + 1, regeln.runden, laengeText(regeln.rundenKm));
+  if (mitAusscheiden(regeln.format) && runde !== undefined) return tx.kopf.rundeOffen(format, runde + 1, laengeText(regeln.rundenKm));
   return tx.kopf.einfach(format, streckeText(regeln));
+}
+
+/** Limit mit dem nötigen Tempo: „Limit 6:00 · 5:00 min/km“; mit schneller: „Limit 5:30 · schneller als 4:35 min/km“. */
+export function limitText(regeln: Regeln, limitSek: number, schneller = false): string {
+  const tempo = regeln.rundenKm > 0 ? fmtPace(limitSek, regeln.rundenKm) : '';
+  return (schneller ? tx.limit.schneller : tx.limit.tempo)(fmtLimit(limitSek), tempo);
 }
 
 export type KachelArt = 'unterwegs' | 'im-ziel' | 'raus';

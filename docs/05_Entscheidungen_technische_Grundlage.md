@@ -377,6 +377,22 @@ Von Michi nach Prüfpunkt C entschieden (siehe `design/AENDERUNGEN.md`, „Rück
 
 **Ergebnistabelle auf dem Smartphone.** Der Endstand passt ohne seitliches Wischen: rechts die Hauptzahl (Wertung, Gesamt, Runden …), die übrigen Werte klein unter dem Namen („Zeit 2:45 · Strafe – · Präzision 0:10“). Tabellen, die breiter sind als der Bildschirm („Alle Runden“, Live-Tabellen), zeigen rechts einen Verlauf und „Wischen für mehr ›“, bis man ans Ende gewischt hat.
 
+## Entscheidungen vom 05.12.2026
+
+Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace Race für die Beta“).
+
+**Pace Race ist das dritte Format der Beta.** Die Regeln stammen aus App 2.1 und sind dort getestet (`tests/pace-race.test.js`, läuft für beide Apps): Limit in Runde r = Startlimit − (r − 1) × Verkürzung, nie unter 1:00; genau im Limit zählt noch; beim Zielschluss scheidet aus, wer noch unterwegs ist; sind alle vorher zurück, ist die Runde sofort abgeschlossen; nach dem Zielschluss werden Erfassungen abgelehnt. Technisch ist Pace Race ein eigenes Format (`pace-race`) auf demselben Regel-Baustein wie Last One Standing (`app/src/rennlogik/formate/lastOneStanding.ts`). Last One Standing bleibt in der Beta unsichtbar.
+
+**Drei Abweichungen von App 2.1** (`tests/neu/pace-race.test.ts`):
+
+1. **Wertung nur nach der Rundenzahl.** Wer als Letzte oder Letzter übrig bleibt, gewinnt allein. Dahinter zählt nur die Zahl der geschafften Runden; gleiche Rundenzahl ist derselbe Platz, mit der Gleichstands-Auswahl des Events (1, 1, 3 oder 1, 1, 2). Scheiden die letzten Verbliebenen in derselben Runde aus, teilen sie sich Platz 1. In 2.1 entschied bei gleicher Rundenzahl die Summe der Rundenzeiten. Es gibt deshalb keine Gesamtzeit, auch nicht im Export.
+2. **Die nächste Runde startet nur von Hand.** Kein automatischer Start im Takt in der Beta, keine Einstellung dafür.
+3. **Nachmelden nur bis zum Start der ersten Runde.** Danach ist es gesperrt, mit Hinweis (wie für Last One Standing am 01.12.2026 entschieden).
+
+**Vorschlagswerte:** Rundenlänge 1.000 m, Limit in Runde 1 8:00 (Schritte 0:30, mindestens 1:00), jede Runde 30 s kürzer (Schritte 5 s, mindestens 5 s). Proberennen: 400 m, Limit 2:00, jede Runde 0:30 kürzer.
+
+**Tempo zum Limit.** Überall, wo ein Limit steht, steht das nötige Tempo in min/km dabei, berechnet aus Rundenlänge und Limit. Ohne Rundenlänge entfällt es.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

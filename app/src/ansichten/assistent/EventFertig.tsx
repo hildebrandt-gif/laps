@@ -13,7 +13,7 @@ import { anzeigeName, optionenVon } from '../../daten/typen';
 import type { EventDaten } from '../../daten';
 import { Logo } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
-import { wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { PfeilRechts } from './Rahmen';
@@ -33,6 +33,10 @@ const laenge = (km: number): string => (km > 0 ? (km < 1 ? tx.meter(Math.round(k
 /** Strecke und Regeln als Satzteil hinter dem Formatnamen, dazu die Regel in einem Satz. */
 function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
   const runde = laenge(regeln.rundenKm);
+  if (mitAusscheiden(regeln.format)) {
+    const limit = limitFuer(regeln, 0);
+    return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.paceRace(fmtLimit(limit), regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '', regeln.limitSchritt) };
+  }
   if (regeln.format !== 'klassisch') return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
   const art = wertungsart(regeln);
   if (art === 'strecke') return { strecke: tx.strecke.strecke(runde), regel: tx.regel.strecke };
@@ -135,7 +139,7 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
                 name={erste ? anzeigeName(erste) : tx.karte.beispielName}
                 event={event.name}
                 zeile={[t.formate[format].name, karteDatum, event.ort.trim() || startzeit].filter(Boolean).join(' · ')}
-                farbe={format === 'klassisch' ? 'var(--format-klassisch)' : 'var(--format-pace-up)'}
+                farbe={`var(--format-${format})`}
                 neigung={-5}
                 titel={tx.karte.titel}
               />

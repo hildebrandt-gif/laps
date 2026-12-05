@@ -1,5 +1,5 @@
 /*
-  Assistent, Schritt 2 „Strecke & Regeln“ (design/screens/StreckeNormal und StreckePizza, design/AENDERUNGEN.md Nr. 5):
+  Assistent, Schritt 2 „Strecke & Regeln“ (design/screens/StreckeNormal, StreckePizza und StreckePaceRace, design/AENDERUNGEN.md Nr. 5):
   links die Karte mit Event (zweizeilig) und „Strecke & Wertung“, rechts die Startnummer als Vorschau mit Kennzahl
   und einem Satz Regel, darunter der Knopf „Optionen“, der ein Seitenfenster öffnet.
   Jede Eingabe wird sofort gespeichert (Textfelder beim Verlassen oder mit Enter).
@@ -22,7 +22,7 @@ import './strecke.css';
 const tx = t.assistent.strecke;
 
 /** Seitenfenster mit allen Optionen dieses Events. Schließt über ✕, Tippen daneben und Escape. */
-function OptionenFenster({ schalter, gleichstand, onGleichstand, onSchliessen }: { schalter: Schalter[]; gleichstand: Gleichstand; onGleichstand: (g: Gleichstand) => void; onSchliessen: () => void }) {
+function OptionenFenster({ schalter, fest, gleichstand, onGleichstand, onSchliessen }: { schalter: Schalter[]; /** feste Regeln des Formats (Name, Wert) */ fest: readonly (readonly [string, string])[]; gleichstand: Gleichstand; onGleichstand: (g: Gleichstand) => void; onSchliessen: () => void }) {
   const id = useId();
   const zu = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -56,6 +56,7 @@ function OptionenFenster({ schalter, gleichstand, onGleichstand, onSchliessen }:
             <button type="button" className="sr-schalter" role="switch" aria-checked={s.an} aria-label={tx.optionen.schalter[s.name].name} onClick={s.schalte}><span /></button>
           </div>
         ))}
+        {fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
         <GleichstandZeile gleichstand={gleichstand} onGleichstand={onGleichstand} />
       </section>
     </div>
@@ -72,8 +73,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
-  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten } = felder;
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
+  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, kuerzer: feldKuerzer } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
   const [regelnOffen, setRegelnOffen] = useState(false);
@@ -84,7 +85,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const eventName = nameLive?.trim() || event.name;
 
   const kurz = (s: Schalter) => (s.an ? tx.optionen.an : tx.optionen.aus)(tx.optionen.schalter[s.name].kurz);
-  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + 1)] : [])].join(' · ');
+  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + fest.length + 1)] : [])].join(' · ');
 
   const weiter = async () => {
     // Ein Feld, in dem noch getippt wird, speichert beim Verlassen – auch wenn das Tippen auf „Weiter“ es nicht verlässt (iPad).
@@ -135,6 +136,13 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 <div className="sr-felder">{feldRunde}{feldAnzahl}</div>
                 <p className="sr-hinweis">{tx.wertung.paceUpHinweis} {regelnLink}</p>
               </>
+            ) : !klassisch ? (
+              <>
+                {/* Pace Race: Rundenlänge und Limit, darunter die Verkürzung und die Vorschau der Limits mit dem nötigen Tempo */}
+                <div className="sr-felder">{feldRunde}{feldLimit}</div>
+                <div className="sr-felder">{feldKuerzer}{verlauf}</div>
+                <p className="sr-hinweis">{tx.wertung.paceRaceHinweis} {regelnLink}</p>
+              </>
             ) : (
               <>
                 <Umschalter wert={stand.art} onWahl={art => { if (art !== aktuell.current.art) setze({ art }); }} danach={regelnLink} />
@@ -158,6 +166,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
           <div className="sr-regel">
             <span className="sr-kennzahl">{regel.kennzahl} <span>{regel.name}</span></span>
             <p>{regel.text}</p>
+            {regel.zusatz && <span className="sr-zusatz">{regel.zusatz}</span>}
           </div>
           <button type="button" className="sr-optionen" aria-haspopup="dialog" onClick={() => setOptionenOffen(true)}>
             <span><b>{tx.optionen.titel}</b><span>{vorschau}</span></span>
@@ -165,7 +174,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
           </button>
         </aside>
       </div>
-      {optionenOffen && <OptionenFenster schalter={schalter} gleichstand={gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
+      {optionenOffen && <OptionenFenster schalter={schalter} fest={fest} gleichstand={gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
       {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
     </AssistentRahmen>
   );

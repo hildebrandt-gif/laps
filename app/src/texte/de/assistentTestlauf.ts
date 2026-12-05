@@ -57,7 +57,9 @@ export const assistentTestlauf = {
   },
 
   zusammenfassung: 'Zusammenfassung',
-  zeile: { format: 'Format', strecke: 'Strecke', laufzeit: 'Laufzeit', runde: 'Runde', start: 'Start', teilnehmer: 'Teilnehmer' },
+  zeile: { format: 'Format', strecke: 'Strecke', laufzeit: 'Laufzeit', runde: 'Runde', limit: 'Limit', start: 'Start', teilnehmer: 'Teilnehmer' },
+  /** Pace Race: Limit in Runde 1 mit dem nötigen Tempo und der Verkürzung */
+  limit: (limit: string, tempo: string, kuerzer: number) => `${limit} in Runde 1 (${tempo} min/km), jede Runde ${kuerzer} s kürzer`,
   /** Streckenlänge: unter 1 km in Metern */
   laenge: (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString('de-DE', { maximumFractionDigits: 2 })} km`),
   rundenA: (runden: number, laenge: string) => (runden === 1 ? `1 Runde à ${laenge}` : `${runden} Runden à ${laenge}`),

@@ -483,7 +483,7 @@ test.describe('Proberennen', () => {
     await start(page);
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Klassisches Rennen/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Klassisches Rennen/, /Pace Race/, 'Abbrechen']);
     await pruefeAnsicht(page);
     await wahl.getByRole('button', { name: /Klassisches Rennen/ }).click();
 

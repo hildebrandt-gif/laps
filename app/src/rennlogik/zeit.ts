@@ -17,6 +17,9 @@ export function fmtZeit(s: number | null | undefined): string {
   return mm + ':' + String(x).padStart(2, '0');
 }
 
+/** Zeitlimit ohne führende Null: 480 → „8:00“, 90 → „1:30“, 3750 → „1:02:30“. */
+export const fmtLimit = (s: number): string => fmtZeit(s).replace(/^0(?=\d:)/, '');
+
 /** Pace in min/km aus Rundenzeit (Sekunden) und Rundenlänge: 580 s auf 2,1 km → „4:36“. */
 export function fmtPace(s: number | null | undefined, km: number): string {
   if (!s || !(km > 0)) return '–';

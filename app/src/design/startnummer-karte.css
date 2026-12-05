@@ -6,7 +6,7 @@
   container-type: inline-size; width: 100%;
   /* Wie gedruckt: Das Band behält auch im Sonnenmodus die kräftigen Farben, damit die dunkle Schrift darauf lesbar bleibt. */
   --akzent: #FF5A2C; --event-farbe: #FF5A2C;
-  --format-pace-up: #FF5A2C; --format-klassisch: #6EA8FE; --format-last-one-standing: #F1C54E; --format-schaetzlauf: #C49BFF; --format-spendenlauf: #7ED3A2;
+  --format-pace-up: #FF5A2C; --format-pace-race: #FF7EB6; --format-klassisch: #6EA8FE; --format-last-one-standing: #F1C54E; --format-schaetzlauf: #C49BFF; --format-spendenlauf: #7ED3A2;
 }
 .snk-karte {
   --e: calc(100cqw / 330);

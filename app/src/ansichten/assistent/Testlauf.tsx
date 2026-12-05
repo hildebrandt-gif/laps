@@ -14,7 +14,7 @@ import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { leseScan, TESTCODE, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { AssistentRahmen } from './Rahmen';
@@ -40,6 +40,10 @@ function streckenZeilen(regeln: Regeln): [string, string][] {
     const art = wertungsart(regeln);
     if (art === 'strecke') return [[tt.zeile.strecke, laenge]];
     if (art === 'zeit') return [[tt.zeile.laufzeit, tt.dauer(regeln.dauerSek ?? 0)], [tt.zeile.runde, laenge]];
+  }
+  if (mitAusscheiden(regeln.format)) {
+    const limit = limitFuer(regeln, 0);
+    return [[tt.zeile.runde, laenge], [tt.zeile.limit, tt.limit(fmtLimit(limit), fmtPace(limit, regeln.rundenKm), regeln.limitSchritt)]];
   }
   return [[tt.zeile.strecke, tt.rundenA(regeln.runden, laenge)]];
 }

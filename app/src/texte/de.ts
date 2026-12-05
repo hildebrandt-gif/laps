@@ -42,7 +42,8 @@ export const de = {
   formate: {
     'pace-up': { name: 'Pace Up', regel: 'Jede Runde schneller als die davor – sonst gibt’s Strafe.' },
     klassisch: { name: 'Klassisches Rennen', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
-    'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' }
+    'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' },
+    'pace-race': { name: 'Pace Race', regel: 'Das Zeitlimit wird jede Runde kürzer. Wer es nicht schafft, ist raus.' }
   } satisfies Record<FormatId, { name: string; regel: string }>,
 
   /* Bereiche mit vielen Texten liegen als eigene Dateien im Ordner de/ */

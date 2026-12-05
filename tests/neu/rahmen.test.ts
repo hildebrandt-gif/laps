@@ -55,7 +55,7 @@ describe('Dateien und QR-Inhalt', () => {
 
 describe('Zentrale Texte', () => {
   it('jedes Format hat Namen und Kurzregel; die Eigennamen stimmen', () => {
-    expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-up']);
-    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Klassisches Rennen', 'Last One Standing']);
+    expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-race', 'pace-up']);
+    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Klassisches Rennen', 'Pace Race', 'Last One Standing']);
   });
 });

@@ -36,7 +36,7 @@ import './event-einstellungen.css';
 
 const tx = t.eventEinstellungen;
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
-const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch'];
+const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race'];
 const ABSCHNITTE = ['event', 'format', 'teilnehmer', 'zieleingabe', 'optionen', 'druck', 'daten', 'reset'] as const;
 type AbschnittId = typeof ABSCHNITTE[number];
 const TOENE: Ton[] = ['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende'];
@@ -182,7 +182,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   );
   const formate = [...new Set([...BETA_FORMATE, format])];
   const e = r.eingaben;
-  const felder = r.paceUp ? [e.runde, e.anzahl] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
+  const felder = r.paceUp ? [e.runde, e.anzahl] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
   const sonne = thema === 'sonne';
   const scannerAn = r.schalter.find(x => x.name === 'scanner');
   const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
@@ -219,7 +219,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               ))}
             </div>
             <div className="ee-claim"><span>{t.formate[format].regel}</span><RegelnKnopf format={format} onClick={() => setRegelnOffen(true)} /></div>
-            {!r.paceUp && (
+            {r.klassisch && (
               <div className="ee-regelzeile">
                 <span className="ee-regel-titel">{t.assistent.strecke.wertung.frage}</span>
                 <div className="ee-wahl" role="radiogroup" aria-label={t.assistent.strecke.wertung.frage}>
@@ -234,9 +234,11 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               {felder.map(f => <Feld key={f.titel} titel={f.titel} wert={f.text} einheit={f.einheit} hinweis={f.hinweis} gesperrt={gestartet} zahl onSpeichern={f.onEingabe} />)}
             </div>
             {r.paceUp && <span className="ee-klein">{t.assistent.strecke.wertung.paceUpHinweis}</span>}
+            {r.verlauf && <div className="ee-verlauf">{r.verlauf}</div>}
+            {r.paceRace && <span className="ee-klein">{t.assistent.strecke.wertung.paceRaceHinweis}</span>}
             <div className="ee-summe" aria-label={tx.format.soLaeuft}>
               <span><span>{r.regel.name}</span><b>{r.regel.kennzahl}</b></span>
-              <span>{r.regel.text}</span>
+              <span>{r.regel.text}{r.regel.zusatz && <> <span className="ee-zusatz">{r.regel.zusatz}</span></>}</span>
             </div>
           </Abschnitt>
 

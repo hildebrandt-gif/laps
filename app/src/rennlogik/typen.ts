@@ -10,7 +10,11 @@
   Übernommen aus App 2.1 (dort getestet). Abweichungen nur, wo docs/05 sie verlangt.
 */
 
-export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing';
+/**
+ * 'pace-race' und 'last-one-standing' teilen sich einen Baustein (formate/lastOneStanding.ts): Wer das Zeitlimit nicht
+ * schafft, scheidet aus. Pace Race: Das Limit wird jede Runde kürzer, die nächste Runde startet von Hand.
+ */
+export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race';
 
 export interface Regeln {
   format: FormatId;
@@ -18,11 +22,11 @@ export interface Regeln {
   runden: number;
   /** Rundenlänge in Kilometern. */
   rundenKm: number;
-  /** Last One Standing: Zeitlimit je Runde in Sekunden. */
+  /** Pace Race, Last One Standing: Zeitlimit in Runde 1 in Sekunden. */
   limitSek: number;
-  /** Last One Standing: Verkürzung des Limits je Runde in Sekunden (0 = festes Limit). Wird in V1 nicht angeboten. */
+  /** Pace Race: Verkürzung des Limits je Runde in Sekunden (Last One Standing: 0 = festes Limit). */
   limitSchritt: number;
-  /** Last One Standing: nächste Runde startet automatisch zum Zielschluss. */
+  /** Last One Standing: nächste Runde startet automatisch zum Zielschluss. Pace Race: immer von Hand (false). */
   autoStart: boolean;
   /** Scansperre bei zu frühen Rundenerfassungen (docs/05, Entscheidung 7). */
   scansperre: boolean;

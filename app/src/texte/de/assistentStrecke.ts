@@ -1,4 +1,4 @@
-// Assistent, Schritt 2: Strecke & Regeln (design/screens/StreckeNormal, StreckePizza)
+// Assistent, Schritt 2: Strecke & Regeln (design/screens/StreckeNormal, StreckePizza, StreckePaceRace)
 
 /** Zahl mit Komma und höchstens drei Nachkommastellen, ohne Nullen am Ende: 5 · 2,5 · 8,76 · 1,234 */
 const zahl = (n: number): string => String(Math.round(n * 1000) / 1000).replace('.', ',');
@@ -29,7 +29,8 @@ export const assistentStrecke = {
       runden: 'Alle laufen gleich viele Runden. Jede Zieldurchfahrt wird erfasst, die App zählt mit.',
       zeit: 'Gelaufen wird eine feste Zeit. Wer die meisten Runden schafft, gewinnt.'
     },
-    paceUpHinweis: 'Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.'
+    paceUpHinweis: 'Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.',
+    paceRaceHinweis: 'Wer das Limit nicht schafft, scheidet aus. Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.'
   },
   /* Textlink am Ende des Erklärungstexts, öffnet „So funktioniert’s“ */
   regelnAnzeigen: 'Regeln anzeigen',
@@ -39,11 +40,24 @@ export const assistentStrecke = {
     runde: { titel: 'Länge einer Runde' },
     anzahl: { titel: 'Anzahl Runden', hinweisPaceUp: 'Runde 1 ist die Ausgangsrunde ohne Strafe' },
     laufzeit: { titel: 'Laufzeit', hinweis: 'danach zählt die letzte vollständige Runde' },
-    einheit: { m: 'm', km: 'km', min: 'min', runden: (n: number) => (n === 1 ? 'Runde' : 'Runden') },
+    limit: { titel: 'Zeitlimit in Runde 1', hinweis: 'so lange haben alle für die erste Runde' },
+    kuerzer: { titel: 'Jede Runde kürzer um', hinweis: 'in Sekunden' },
+    einheit: { m: 'm', km: 'km', min: 'min', s: 's', runden: (n: number) => (n === 1 ? 'Runde' : 'Runden') },
     verringern: (feld: string) => `${feld} verringern`,
     erhoehen: (feld: string) => `${feld} erhöhen`,
     /** Wert im Eingabefeld der Streckenlänge, wenn sie in Kilometern steht */
     kilometer: zahl
+  },
+
+  /* Pace Race: Vorschau der ersten acht Runden – je Runde das Limit und darunter das nötige Tempo */
+  verlauf: {
+    titel: 'So wird das Limit kürzer',
+    limit: 'Limit',
+    pace: 'Pace',
+    runde: (r: number) => `R${r}`,
+    hinweis: 'Pace in min/km, die für die Runde mindestens nötig ist',
+    /** zum Vorlesen, eine Runde */
+    zeile: (r: number, limit: string, pace: string) => `Runde ${r}: Limit ${limit}, ${pace} min/km`
   },
 
   vorschau: {
@@ -76,6 +90,14 @@ export const assistentStrecke = {
       name: 'Gesamtstrecke',
       text: (rundeM: number, anzahl: number) =>
         `${runden(anzahl)} à ${distanz(rundeM)}. Jede Runde muss schneller sein als die eigene davor – sonst Strafe: langsamste Zeit der Runde minus eigene Zeit, für Kinder und Erwachsene getrennt. Die kleinste Gesamtzeit gewinnt.`
+    },
+    paceRace: {
+      kennzahl: (limit: string) => limit,
+      name: 'Limit in Runde 1',
+      text: (rundeM: number, limit: string, kuerzer: number) =>
+        `Jede Runde à ${distanz(rundeM)} muss im Limit geschafft sein. Es beginnt bei ${limit} und wird jede Runde ${kuerzer} s kürzer. Wer zuletzt übrig ist, gewinnt.`,
+      /** Wo ein Limit steht, steht das nötige Tempo dabei */
+      tempo: (pace: string) => `Nötig in Runde 1: schneller als ${pace} min/km`
     }
   },
 
@@ -95,6 +117,14 @@ export const assistentStrecke = {
       // ein Schalter für Scansperre und Sicherheitsnachfrage (Entscheidung vom 02.12.2026); der Doppelscanschutz bleibt immer an
       hinweise: { name: 'Hinweis bei zu schnellen Zeiten', text: 'Ungewöhnlich schnelle Zeiten werden zurückgehalten und zählen erst nach „Trotzdem zählen“. Keine Erfassung geht verloren.', kurz: 'Hinweise' },
       scanner: { name: 'Bluetooth-Scanner', text: 'QR-Codes mit einem Handscanner erfassen. Testen im Testlauf oder in den App-Einstellungen.', kurz: 'Bluetooth-Scanner' }
+    },
+    /* Pace Race: feste Regeln als Zeilen, nicht einstellbar */
+    fest: {
+      'pace-race': [
+        ['Nächste Runde', 'startest du von Hand'],
+        ['Rennende', 'automatisch, wenn höchstens eine Person übrig ist'],
+        ['Kürzestes Limit', '1:00, danach bleibt es gleich']
+      ]
     },
     gleichstand: {
       titel: 'Bei Gleichstand',

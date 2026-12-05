@@ -9,7 +9,7 @@
   Zeitpunkt im Protokoll und lassen sich nachträglich bestätigen.
 */
 import { FORMATE } from './formate';
-import { finde, leererZustand, nachStartnummer, rundenSoll } from './gemeinsam';
+import { finde, leererZustand, mitAusscheiden, nachStartnummer, rundenSoll } from './gemeinsam';
 import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
@@ -26,9 +26,10 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     format,
     runden: format === 'pace-up' ? 5 : 1,
     rundenKm: 0,
-    limitSek: 900,
-    limitSchritt: 0,
-    autoStart: true,
+    // Pace Race: 8:00 in Runde 1, jede Runde 30 s kürzer, Start von Hand (design/AENDERUNGEN.md, Teilpaket 2.8)
+    limitSek: format === 'pace-race' ? 480 : 900,
+    limitSchritt: format === 'pace-race' ? 30 : 0,
+    autoStart: format !== 'pace-race',
     scansperre: true,
     nachfrage: true,
     laufrichtung: false,
@@ -63,14 +64,14 @@ const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeit
  *   Klassisches Rennen  jederzeit, die Zeit zählt ab dem gemeinsamen Start.
  *   Pace Up             regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde
  *                       „außer Wertung“ mit (die verpassten Runden gelten als ausgesetzt).
- *   Last One Standing   nur bis zum Start der ersten Runde.
+ *   Pace Race, Last One Standing   nur bis zum Start der ersten Runde.
  * Die Person ist beim Aufruf noch nicht in der Sicht der Formate.
  */
 function einsteigen(z: Zustand, k: Kontext, id: string): Ergebnis<{ runde: number }> {
   const st = FORMATE[k.regeln.format].status(z, sicht(z, k));
   if (st.phase === 'bereit') return { ok: true, runde: 0 };
   if (st.phase === 'beendet') return fehler('beendet');
-  if (k.regeln.format === 'last-one-standing') return fehler('zu-spaet');
+  if (mitAusscheiden(k.regeln.format)) return fehler('zu-spaet');
   if (k.regeln.format === 'pace-up') {
     const n = z.runden.length; // schon gestartete Runden, einschließlich der laufenden
     if (n >= k.regeln.runden) return fehler('keine-runde-uebrig');
@@ -424,7 +425,7 @@ export function nachmeldenMoeglich(rennen: Rennen): { ok: true } | Fehler {
   const st = status(rennen);
   if (st.phase === 'bereit') return { ok: true };
   if (st.phase === 'beendet') return fehler('beendet');
-  if (rennen.regeln.format === 'last-one-standing') return fehler('zu-spaet');
+  if (mitAusscheiden(rennen.regeln.format)) return fehler('zu-spaet');
   if (rennen.regeln.format === 'pace-up' && zustand(rennen).runden.length >= rennen.regeln.runden) return fehler('keine-runde-uebrig');
   return { ok: true };
 }

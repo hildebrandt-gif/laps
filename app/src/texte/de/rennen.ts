@@ -19,7 +19,15 @@ export const rennen = {
   /** Zeile über der großen Zahl: Format und das Wichtigste der Strecke */
   kopf: {
     runde: (format: string, runde: number, von: number, strecke: string) => `${format} · Runde ${runde} von ${von}${strecke ? ' · ' + strecke : ''}`,
+    /** Pace Race: Die Rundenzahl steht nicht fest */
+    rundeOffen: (format: string, runde: number, strecke: string) => `${format} · Runde ${runde}${strecke ? ' · ' + strecke : ''}`,
     einfach: (format: string, strecke: string) => (strecke ? `${format} · ${strecke}` : format)
+  },
+
+  /** Pace Race: Wo ein Limit steht, steht das nötige Tempo dabei (ohne Rundenlänge entfällt es) */
+  limit: {
+    tempo: (limit: string, tempo: string) => (tempo ? `Limit ${limit} · ${tempo} min/km` : `Limit ${limit}`),
+    schneller: (limit: string, tempo: string) => (tempo ? `Limit ${limit} · schneller als ${tempo} min/km` : `Limit ${limit}`)
   },
 
   bereit: {

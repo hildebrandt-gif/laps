@@ -59,6 +59,18 @@
 .sr-zahl-wert input { height: 54px; width: 110px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--schrift-titel); font-size: 32px; font-weight: 800; line-height: 1.2; text-align: right; outline: none; }
 .sr-zahl-einheit { flex: none; width: 56px; font-size: 14px; font-weight: 600; color: var(--text-leise); }
 .sr-zahl-hinweis { font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+/* Pace Race: „So wird das Limit kürzer“ – acht Runden, links beschriftet; die Pace-Zeile grau und kleiner, nicht eingefärbt */
+.sr-verlauf { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.sr-verlauf-raster { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 44px repeat(8, minmax(0, 1fr)); column-gap: 5px; font-variant-numeric: tabular-nums; }
+.sr-verlauf-raster li { display: grid; grid-template-rows: 16px 18px 13px 16px; row-gap: 3px; justify-items: center; align-items: center; min-width: 0; }
+.sr-verlauf-namen { justify-items: start !important; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-leise); }
+.sr-verlauf-limit { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.sr-verlauf-balken { width: 100%; height: 18px; display: flex; align-items: flex-end; }
+.sr-verlauf-balken span { width: 100%; border-radius: 4px; background: color-mix(in srgb, var(--format-pace-race) 45%, transparent); }
+.sr-verlauf-balken span.erste { background: var(--format-pace-race); }
+.sr-verlauf-runde { font-size: 10.5px; font-weight: 700; color: var(--text-leise); }
+.sr-verlauf-pace { font-size: 12px; font-weight: 600; color: var(--text-leise); white-space: nowrap; }
+.sr-zusatz { font-size: 14px; font-weight: 700; color: var(--text); }
 .sr-hinweis { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-weich); }
 /* Textlink „Regeln anzeigen“: unterstrichen, im Fließtext; die Tippfläche ist mindestens 44 px hoch */
 .sr-regeln-link { position: relative; display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }

@@ -7,5 +7,7 @@ import { lastOneStanding } from './lastOneStanding';
 export const FORMATE: Record<FormatId, Format> = {
   'pace-up': paceUp,
   klassisch,
-  'last-one-standing': lastOneStanding
+  'last-one-standing': lastOneStanding,
+  // Pace Race: derselbe Baustein mit kürzer werdendem Limit (limitSchritt > 0) und Start von Hand (autoStart aus)
+  'pace-race': lastOneStanding
 };

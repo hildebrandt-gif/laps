@@ -5,7 +5,7 @@
   „+ Nachmeldung“ und „Regeln zeigen“ (der Kasten „Ansage vor dem Start“ entfällt, Entscheidung vom 02.12.2026).
 */
 import { useState } from 'react';
-import { kopfZeile } from '../../app/rennanzeige';
+import { kopfZeile, limitText } from '../../app/rennanzeige';
 import type { Speicher } from '../../daten';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
@@ -41,10 +41,11 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
             {fehlen > 0 && <span className="gold">{tx.fehlen(fehlen)}</span>}
             <span className={toene ? 'gruen' : 'leise'}>{toene ? tx.toeneAn : tx.toeneAus}</span>
             {scanner && <span className="gruen">{tx.scannerBereit}</span>}
+            {s.st.naechstesLimit !== undefined && <span className="leise">{limitText(regeln, s.st.naechstesLimit, true)}</span>}
           </div>
         </section>
         <button type="button" className="rb-start" onClick={starte} disabled={dabei === 0}>
-          <span className="rb-start-oben">{regeln.format === 'pace-up' ? st.runde(1) : st.rennen}</span>
+          <span className="rb-start-oben">{regeln.format === 'klassisch' ? st.rennen : st.runde(1)}</span>
           <span className="rb-start-wort">{st.starten}</span>
           <span className="rb-start-unten">{countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
         </button>

@@ -8,8 +8,8 @@ import { useApp } from '../../app/kontext';
 import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { wertungsart } from '../../rennlogik';
-import type { Gleichstand, Regeln, Wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, KUERZESTES_LIMIT, limitFuer, parseZeit, wertungsart } from '../../rennlogik';
+import type { FormatId, Gleichstand, Regeln, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 
 const tx = t.assistent.strecke;
@@ -25,26 +25,40 @@ interface Stand {
   anzahl: number;
   /** Klassisches Rennen mit fester Zeit */
   minuten: number;
+  /** Pace Race: Zeitlimit in Runde 1 und Verkürzung je Runde, in Sekunden */
+  limitSek: number;
+  kuerzerSek: number;
 }
 
 /** Startwerte, solange noch nichts eingestellt ist (design/AENDERUNGEN.md: „Die Startwerte in den Screens sind ein Entwurf“). */
-const START = { streckeM: 5000, rundeM: 400, anzahl: 12, minuten: 30, paceUpRundeM: 1000 };
+const START = { streckeM: 5000, rundeM: 400, anzahl: 12, minuten: 30, paceUpRundeM: 1000, paceRaceRundeM: 1000, limitSek: 480, kuerzerSek: 30 };
 
 /** Grenzen der Eingaben. ab = kleinster Wert, den − noch erreicht (wie im Entwurf); min/max gelten fürs Eintippen. */
 const GRENZEN = {
   strecke: { ab: 100, min: 10, max: 999_000 },
   runde: { weite: 50, ab: 50, min: 50, max: 99_000 },
   anzahl: { weite: 1, max: 999 },
-  minuten: { weite: 5, ab: 5, min: 1, max: 1440 }
+  minuten: { weite: 5, ab: 5, min: 1, max: 1440 },
+  // Pace Race: Limit in Schritten von 0:30, mindestens 1:00; Verkürzung in Schritten von 5 s, mindestens 5 s
+  limit: { weite: 30, ab: KUERZESTES_LIMIT, min: KUERZESTES_LIMIT, max: 4 * 3600 },
+  kuerzer: { weite: 5, ab: 5, min: 5, max: 600 }
 };
 
 function standAus(regeln: Regeln): Stand {
   const meter = Math.round(regeln.rundenKm * 1000);
+  const limit = { limitSek: START.limitSek, kuerzerSek: START.kuerzerSek };
   if (regeln.format === 'pace-up') {
-    return { art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceUpRundeM, anzahl: Math.max(2, regeln.runden), minuten: START.minuten };
+    return { art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceUpRundeM, anzahl: Math.max(2, regeln.runden), minuten: START.minuten, ...limit };
+  }
+  if (regeln.format === 'pace-race' || regeln.format === 'last-one-standing') {
+    return {
+      art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceRaceRundeM, anzahl: START.anzahl, minuten: START.minuten,
+      limitSek: Math.max(KUERZESTES_LIMIT, regeln.limitSek), kuerzerSek: regeln.format === 'pace-race' ? Math.max(GRENZEN.kuerzer.min, regeln.limitSchritt) : regeln.limitSchritt
+    };
   }
   const art = wertungsart(regeln);
   return {
+    ...limit,
     art,
     streckeM: art === 'strecke' && meter > 0 ? meter : START.streckeM,
     rundeM: art !== 'strecke' && meter > 0 ? meter : START.rundeM,
@@ -53,8 +67,9 @@ function standAus(regeln: Regeln): Stand {
   };
 }
 
-function regelnAus(s: Stand, paceUp: boolean): Partial<Regeln> {
-  if (paceUp) return { rundenKm: s.rundeM / 1000, runden: s.anzahl };
+function regelnAus(s: Stand, format: FormatId): Partial<Regeln> {
+  if (format === 'pace-up') return { rundenKm: s.rundeM / 1000, runden: s.anzahl };
+  if (format === 'pace-race' || format === 'last-one-standing') return { rundenKm: s.rundeM / 1000, limitSek: s.limitSek, limitSchritt: s.kuerzerSek };
   if (s.art === 'strecke') return { wertungsart: 'strecke', runden: 1, rundenKm: s.streckeM / 1000 };
   if (s.art === 'runden') return { wertungsart: 'runden', rundenKm: s.rundeM / 1000, runden: s.anzahl };
   return { wertungsart: 'zeit', rundenKm: s.rundeM / 1000, dauerSek: s.minuten * 60 };
@@ -81,6 +96,11 @@ function leseLaenge(text: string, einheit: 'm' | 'km'): number | null {
   // In Metern ist ein Punkt ein Tausenderpunkt (1.500 m), in Kilometern ein Komma (1.5 km).
   const n = Number(e === 'm' ? ziffern.replace(/\./g, '').replace(',', '.') : ziffern.replace(',', '.'));
   return Number.isFinite(n) ? Math.round(e === 'km' ? n * 1000 : n) : null;
+}
+/** Liest ein Zeitlimit in Sekunden: „8:30“, „8,30“, „830“; eine oder zwei Ziffern allein sind Minuten („8“ = 8:00). */
+function leseLimit(text: string): number | null {
+  const s = text.trim().replace(/\s*min$/i, '');
+  return /^\d{1,2}$/.test(s) ? Number(s) * 60 : parseZeit(s);
 }
 const leseGanz = (text: string): number | null => (/^\d{1,6}$/.test(text.trim()) ? Number(text.trim()) : null);
 const zwischen = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
@@ -233,6 +253,35 @@ export function GleichstandZeile({ gleichstand, onGleichstand }: { gleichstand: 
   );
 }
 
+/**
+ * Pace Race: „So wird das Limit kürzer“ – Runde 1 bis 8, je Runde das Limit und darunter das nötige Tempo in min/km.
+ * Die Zeilen sind links beschriftet („Limit“, „Pace“); die Pace-Zeile ist grau und kleiner (design/screens/StreckePaceRace).
+ */
+export function LimitVerlauf({ rundeM, limitSek, kuerzerSek }: { rundeM: number; limitSek: number; kuerzerSek: number }) {
+  const v = tx.verlauf;
+  const runden = Array.from({ length: 8 }, (_, r) => {
+    const limit = limitFuer({ limitSek, limitSchritt: kuerzerSek }, r);
+    return { r: r + 1, limit, text: fmtLimit(limit), pace: fmtPace(limit, rundeM / 1000) };
+  });
+  return (
+    <div className="sr-verlauf">
+      <span className="sr-zahl-titel" id="sr-verlauf-titel">{v.titel}</span>
+      <ol className="sr-verlauf-raster" aria-labelledby="sr-verlauf-titel">
+        <li className="sr-verlauf-namen" aria-hidden="true"><span>{v.limit}</span><span /><span /><span>{v.pace}</span></li>
+        {runden.map(x => (
+          <li key={x.r} aria-label={v.zeile(x.r, x.text, x.pace)}>
+            <span className="sr-verlauf-limit" aria-hidden="true">{x.text}</span>
+            <span className="sr-verlauf-balken" aria-hidden="true"><span className={x.r === 1 ? 'erste' : undefined} style={{ height: Math.round(6 + (12 * x.limit) / limitSek) }} /></span>
+            <span className="sr-verlauf-runde" aria-hidden="true">{v.runde(x.r)}</span>
+            <span className="sr-verlauf-pace" aria-hidden="true">{x.pace}</span>
+          </li>
+        ))}
+      </ol>
+      <span className="sr-zahl-hinweis">{v.hinweis}</span>
+    </div>
+  );
+}
+
 /* ---------- Bearbeiten ---------- */
 
 /** Alles, was „Strecke & Wertung“ und „Optionen“ brauchen: Felder, Kennzahl mit Regel in einem Satz und die Schalter. */
@@ -256,13 +305,13 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     const neu = { ...aktuell.current, ...aenderung };
     aktuell.current = neu;
     setStand(neu);
-    void speichere(() => speicher.regelnAendern(id, regelnAus(neu, paceUp)));
+    void speichere(() => speicher.regelnAendern(id, regelnAus(neu, format)));
   };
 
   // Ein neues Event hat noch keine Streckenlänge: Die Startwerte gelten, sobald der Schritt zum ersten Mal erscheint.
   const ohneStrecke = !(lauf.regeln.rundenKm > 0);
   useEffect(() => {
-    if (ohneStrecke) void speichere(() => speicher.regelnAendern(id, regelnAus(aktuell.current, paceUp)));
+    if (ohneStrecke) void speichere(() => speicher.regelnAendern(id, regelnAus(aktuell.current, format)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ohneStrecke, id]);
 
@@ -304,6 +353,22 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       onEingabe={text => { const n = leseGanz(text); if (n !== null) setze({ minuten: zwischen(n, g.minuten.min, g.minuten.max) }); }}
     />
   );
+  const feldLimit = (
+    <ZahlFeld
+      titel={tx.feld.limit.titel} text={fmtLimit(stand.limitSek)} einheit={tx.feld.einheit.min} hinweis={tx.feld.limit.hinweis} dezimal
+      weniger={anders(stufe(stand.limitSek, g.limit.weite, -1, g.limit.ab, g.limit.max), stand.limitSek, () => setze({ limitSek: stufe(aktuell.current.limitSek, g.limit.weite, -1, g.limit.ab, g.limit.max) }))}
+      mehr={anders(stufe(stand.limitSek, g.limit.weite, 1, g.limit.ab, g.limit.max), stand.limitSek, () => setze({ limitSek: stufe(aktuell.current.limitSek, g.limit.weite, 1, g.limit.ab, g.limit.max) }))}
+      onEingabe={text => { const n = leseLimit(text); if (n !== null) setze({ limitSek: zwischen(n, g.limit.min, g.limit.max) }); }}
+    />
+  );
+  const feldKuerzer = (
+    <ZahlFeld
+      titel={tx.feld.kuerzer.titel} text={String(stand.kuerzerSek)} einheit={tx.feld.einheit.s} hinweis={tx.feld.kuerzer.hinweis}
+      weniger={anders(stufe(stand.kuerzerSek, g.kuerzer.weite, -1, g.kuerzer.ab, g.kuerzer.max), stand.kuerzerSek, () => setze({ kuerzerSek: stufe(aktuell.current.kuerzerSek, g.kuerzer.weite, -1, g.kuerzer.ab, g.kuerzer.max) }))}
+      mehr={anders(stufe(stand.kuerzerSek, g.kuerzer.weite, 1, g.kuerzer.ab, g.kuerzer.max), stand.kuerzerSek, () => setze({ kuerzerSek: stufe(aktuell.current.kuerzerSek, g.kuerzer.weite, 1, g.kuerzer.ab, g.kuerzer.max) }))}
+      onEingabe={text => { const n = leseGanz(text.replace(/\s*s$/i, '')); if (n !== null) setze({ kuerzerSek: zwischen(n, g.kuerzer.min, g.kuerzer.max) }); }}
+    />
+  );
 
   /* Dieselben Angaben als schlichte Felder mit Einheit (Event-Einstellungen: ohne − und +) */
   const eingaben = {
@@ -323,11 +388,26 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     minuten: {
       titel: tx.feld.laufzeit.titel, hinweis: tx.feld.laufzeit.hinweis as string | undefined, text: String(stand.minuten), einheit: tx.feld.einheit.min,
       onEingabe: (text: string) => { const n = leseGanz(text); if (n !== null) setze({ minuten: zwischen(n, g.minuten.min, g.minuten.max) }); }
+    },
+    limit: {
+      titel: tx.feld.limit.titel, hinweis: tx.feld.limit.hinweis as string | undefined, text: fmtLimit(stand.limitSek), einheit: tx.feld.einheit.min,
+      onEingabe: (text: string) => { const n = leseLimit(text); if (n !== null) setze({ limitSek: zwischen(n, g.limit.min, g.limit.max) }); }
+    },
+    kuerzer: {
+      titel: tx.feld.kuerzer.titel, hinweis: tx.feld.kuerzer.hinweis as string | undefined, text: String(stand.kuerzerSek), einheit: tx.feld.einheit.s,
+      onEingabe: (text: string) => { const n = leseGanz(text.replace(/\s*s$/i, '')); if (n !== null) setze({ kuerzerSek: zwischen(n, g.kuerzer.min, g.kuerzer.max) }); }
     }
   };
 
   /* Kennzahl und Regel in einem Satz */
-  const regel = paceUp
+  const paceRace = format === 'pace-race';
+  const klassisch = format === 'klassisch';
+  const regel: { kennzahl: string; name: string; text: string; zusatz?: string } = paceRace
+    ? {
+        kennzahl: tx.regel.paceRace.kennzahl(fmtLimit(stand.limitSek)), name: tx.regel.paceRace.name, text: tx.regel.paceRace.text(stand.rundeM, fmtLimit(stand.limitSek), stand.kuerzerSek),
+        zusatz: tx.regel.paceRace.tempo(fmtPace(stand.limitSek, stand.rundeM / 1000))
+      }
+    : paceUp
     ? { kennzahl: tx.regel.paceUp.kennzahl(stand.rundeM, stand.anzahl), name: tx.regel.paceUp.name, text: tx.regel.paceUp.text(stand.rundeM, stand.anzahl) }
     : stand.art === 'strecke'
       ? { kennzahl: tx.regel.strecke.kennzahl(stand.streckeM), name: tx.regel.strecke.name, text: tx.regel.strecke.text }
@@ -336,7 +416,6 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
         : { kennzahl: tx.regel.zeit.kennzahl(stand.minuten), name: tx.regel.zeit.name, text: tx.regel.zeit.text(stand.rundeM) };
 
   /* Optionen: zuerst die Extras des Formats, dann die allgemeinen */
-  const regelnJetzt: Regeln = { ...lauf.regeln, ...regelnAus(stand, paceUp) };
   const optionen = optionenVon(lauf);
   const option = (name: keyof Optionen & SchalterName): Schalter => ({ name, an: optionen[name], schalte: () => void speichere(() => speicher.optionenAendern(id, { [name]: !optionen[name] })) });
   // Scansperre und Sicherheitsnachfrage erscheinen als ein Schalter; die Grenzwerte bleiben je Erfassungsart verschieden.
@@ -344,14 +423,18 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const hinweise: Schalter = { name: 'hinweise', an: hinweiseAn, schalte: () => void speichere(() => speicher.regelnAendern(id, { nachfrage: !hinweiseAn, scansperre: !hinweiseAn })) };
   const gleichstand: Gleichstand = lauf.regeln.gleichstand ?? 'ueberspringen';
   const schalter: Schalter[] = [
-    ...(paceUp ? [option('vorlaeufig'), option('praezision')] : stand.art === 'runden' ? [option('glocke')] : []),
+    ...(paceUp ? [option('vorlaeufig'), option('praezision')] : klassisch && stand.art === 'runden' ? [option('glocke')] : []),
     option('countdown'), option('toene'), hinweise,
     option('scanner')
   ];
 
   return {
-    stand, aktuell, setze, speichere, paceUp, format, regel, schalter, gleichstand,
+    stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, format, regel, schalter, gleichstand,
+    /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
+    fest: (paceRace ? tx.optionen.fest['pace-race'] : []) as readonly (readonly [string, string])[],
+    /** Pace Race: Limit und nötiges Tempo der ersten acht Runden */
+    verlauf: paceRace ? <LimitVerlauf rundeM={stand.rundeM} limitSek={stand.limitSek} kuerzerSek={stand.kuerzerSek} /> : null,
     setzeGleichstand: (g: Gleichstand) => void speichere(() => speicher.regelnAendern(id, { gleichstand: g })),
-    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten }, eingaben
+    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, kuerzer: feldKuerzer }, eingaben
   };
 }

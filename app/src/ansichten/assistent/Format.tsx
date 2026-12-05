@@ -13,7 +13,7 @@ import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
 /** Formate der Beta, das einfachste zuerst. */
-const FORMATE = ['klassisch', 'pace-up'] as const;
+const FORMATE = ['klassisch', 'pace-up', 'pace-race'] as const;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
@@ -25,6 +25,13 @@ function Symbol({ format }: { format: Wahl }) {
           <path d="M16 56V8" />
           <path d="M16 10h40v24H16" />
           <path d="M16 10h10v8H16zM36 10h10v8H36zM26 18h10v8H26zM46 18h10v8H46zM16 26h10v8H16zM36 26h10v8H36z" fill="currentColor" stroke="none" />
+        </>
+      ) : format === 'pace-race' ? (
+        <>
+          {/* absteigende Stufen mit Pfeil: Das Limit wird jede Runde kürzer */}
+          <path d="M12 12h14v12h14v12h14v12h14" strokeLinejoin="round" />
+          <path d="M54 8v14M47 16l7 7 7-7" strokeLinejoin="round" />
+          <path d="M2 30h6M0 40h8M4 50h5" />
         </>
       ) : (
         <>

@@ -11,12 +11,13 @@ import { t } from '../texte/de';
 import { useApp } from './kontext';
 import { geheZu, wegZu } from './weg';
 
-/** Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m. */
+/** Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde 0:30 kürzer. */
 const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
-  'pace-up': { runden: 3, rundenKm: 0.4 }
+  'pace-up': { runden: 3, rundenKm: 0.4 },
+  'pace-race': { rundenKm: 0.4, limitSek: 120, limitSchritt: 30 }
 };
-const FORMATE: FormatId[] = ['pace-up', 'klassisch'];
+const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race'];
 
 export function useProberennen(): { oeffnen: () => void; teile: ReactNode } {
   const { speicher } = useApp();

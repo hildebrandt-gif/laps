@@ -72,5 +72,7 @@ export const meineEvents = {
   /** Strecke und Regeln in einer Zeile */
   mal: (n: number, laenge: string) => `${n} × ${laenge}`,
   minuten: (min: number, laenge: string) => (laenge ? `${min} min · ${laenge}` : `${min} min`),
+  /** Pace Race: Die Rundenzahl steht nicht fest */
+  rundenA: (laenge: string) => `Runden à ${laenge}`,
   fuss: { sicherungLaden: 'Sicherung laden', bausteine: 'Design-Bausteine ansehen' }
 } as const;

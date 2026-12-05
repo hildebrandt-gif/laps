@@ -39,6 +39,17 @@ export const formatRegeln = {
         { titel: 'Wertung', text: 'Wer als Letzte oder Letzter übrig bleibt, gewinnt. Dahinter zählt nur die Zahl der Runden; gleiche Rundenzahl ist derselbe Platz.' },
         { titel: 'Gut für', text: 'Fitte Gruppen, die sich messen wollen, ohne dass das Tempo entscheidet.' }
       ]
+    },
+    // design/screens/Assistent, RULES.pacerace (Teilpaket 2.8)
+    'pace-race': {
+      kurz: 'Alle laufen dieselbe Runde immer wieder. Das Zeitlimit wird jede Runde kürzer, bis nur noch eine Person übrig ist.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Alle starten jede Runde gemeinsam. Wer im Limit zurück ist, hat Pause, bis du die nächste Runde startest.' },
+        { titel: 'Limit', text: 'Du legst das Limit für Runde 1 fest und um wie viel es jede Runde kürzer wird, zum Beispiel 8:00 und dann jede Runde 30 Sekunden weniger.' },
+        { titel: 'Ausscheiden', text: 'Wer beim Zielschluss nicht zurück ist oder aufgibt, ist raus. Die geschafften Runden zählen.' },
+        { titel: 'Wertung', text: 'Wer als Letzte oder Letzter übrig bleibt, gewinnt. Dahinter zählt die Zahl der Runden; gleiche Rundenzahl ist derselbe Platz.' },
+        { titel: 'Gut für', text: 'Fitte Gruppen und Lauftreffs: gemütlicher Beginn, spannendes Ende.' }
+      ]
     }
   } satisfies Record<FormatId, Anleitung>
 } as const;

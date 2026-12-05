@@ -80,7 +80,7 @@ export function openApp() {
     if (row.aus !== undefined) r.out = row.aus ? { round: row.aus.runde + 1, reason: row.aus.grund === 'zeit' ? 'time' : 'quit' } : null;
     return r;
   }
-  const modusName = () => (rennen.regeln.format === 'klassisch' ? 'Klassisches Rennen' : rennen.regeln.format === 'pace-up' ? 'Pace Up' : rennen.regeln.limitSchritt ? 'Pace Race' : 'Last One Standing');
+  const modusName = () => ({ klassisch: 'Klassisches Rennen', 'pace-up': 'Pace Up', 'pace-race': 'Pace Race', 'last-one-standing': 'Last One Standing' })[rennen.regeln.format];
   const listView = (rows: Record<string, any>[]) => ({ rows, order: rows.map(r => r.name as string), by: Object.fromEntries(rows.map(r => [r.name as string, r])) as Record<string, any> });
 
   const app = {
@@ -89,10 +89,10 @@ export function openApp() {
     /* ---------- Vorbereitung ---------- */
 
     setup({ mode = 'pizza', participants = [], laps = 5, distanceKm = 2.1, limitSec = 900, limitStep = 30, autoStart, scansperre = true, nachfrage = true, wertungsart, dauerSec, gleichstand }: Setup = {}) {
-      const format = mode === 'pizza' ? 'pace-up' : mode === 'race' ? 'klassisch' : 'last-one-standing';
+      const format = mode === 'pizza' ? 'pace-up' : mode === 'race' ? 'klassisch' : mode === 'pace' ? 'pace-race' : 'last-one-standing';
       const regeln: Regeln = {
         ...standardRegeln(format), runden: laps, rundenKm: distanceKm, limitSek: limitSec,
-        limitSchritt: mode === 'pace' ? limitStep : 0,           // „Pace Race“ aus 2.1 = Last One Standing mit kürzer werdendem Limit
+        limitSchritt: mode === 'pace' ? limitStep : 0,           // Pace Race: das Limit wird jede Runde kürzer
         autoStart: autoStart ?? mode === 'los',                   // wie in 2.1: Last One Standing automatisch, Pace Race von Hand
         scansperre, nachfrage, ...(gleichstand ? { gleichstand } : {}),
         ...(format === 'klassisch' ? { wertungsart: wertungsart ?? 'runden', dauerSek: dauerSec ?? 1800 } : {})

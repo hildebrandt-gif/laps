@@ -8,12 +8,13 @@
 .formatwahl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 
 .formatwahl-karte {
-  grid-column: span 3; min-height: 216px; padding: 0; border-radius: 24px; border: 2px solid transparent;
+  grid-column: span 2; min-height: 216px; padding: 0; border-radius: 24px; border: 2px solid transparent;
   background: var(--flaeche); color: var(--text); text-align: left; cursor: pointer; overflow: hidden;
   display: flex; flex-direction: column;
 }
 .formatwahl-klassisch { --kennfarbe: var(--format-klassisch); }
 .formatwahl-pace-up { --kennfarbe: var(--format-pace-up); }
+.formatwahl-pace-race { --kennfarbe: var(--format-pace-race); }
 .formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
 
 .formatwahl-karte-kopf {
@@ -43,7 +44,7 @@
 }
 
 /* „ⓘ Regeln“ unten rechts auf jeder Kachel; die Kachel selbst bleibt als Ganzes wählbar */
-.formatwahl-feld { grid-column: span 3; position: relative; display: flex; }
+.formatwahl-feld { grid-column: span 2; position: relative; display: flex; }
 .formatwahl-feld .formatwahl-karte { flex: 1; width: 100%; }
 .formatwahl-regeln { position: absolute; right: 22px; bottom: 14px; }
 .formatwahl-stichworte { padding-right: 96px; }

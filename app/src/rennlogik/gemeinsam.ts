@@ -1,4 +1,4 @@
-import type { Regeln, Teilnehmer, Zustand } from './typen';
+import type { FormatId, Regeln, Teilnehmer, Zustand } from './typen';
 
 export function leererZustand(): Zustand {
   return { runden: [], raus: {}, pausen: {}, start: null, durchfahrten: {}, folge: [], beendet: false, erfassungen: [], letzte: {}, dns: {}, spaeter: {} };
@@ -14,7 +14,10 @@ export function nachStartnummer(a: Teilnehmer, b: Teilnehmer): number {
   return a.name.localeCompare(b.name, 'de');
 }
 
-/** Last One Standing: Zeitlimit für Runde r (0 = erste). Nie kürzer als 1:00; ohne gültige Einstellung 15:00. */
+/** Formate, in denen ausscheidet, wer das Zeitlimit nicht schafft (Pace Race, Last One Standing). */
+export const mitAusscheiden = (format: FormatId): boolean => format === 'pace-race' || format === 'last-one-standing';
+
+/** Pace Race, Last One Standing: Zeitlimit für Runde r (0 = erste). Nie kürzer als 1:00; ohne gültige Einstellung 15:00. */
 export const KUERZESTES_LIMIT = 60;
 export function limitFuer(regeln: { limitSek: number; limitSchritt: number }, r: number): number {
   const basis = regeln.limitSek > 0 ? regeln.limitSek : 900;

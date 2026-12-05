@@ -1,13 +1,16 @@
 /*
-  Last One Standing
-  -----------------
-  Start im festen Takt. Wer nicht vor dem Zielschluss (= nächster Start) zurück ist, scheidet aus.
-  Mit limitSchritt > 0 wird das Limit jede Runde kürzer (in App 2.1 der eigene Modus „Pace Race“).
+  Pace Race und Last One Standing
+  -------------------------------
+  Ein Baustein für beide Formate: Wer nicht vor dem Zielschluss zurück ist, scheidet aus.
+    Pace Race           Das Limit wird jede Runde kürzer (limitSchritt > 0), die nächste Runde startet von Hand.
+    Last One Standing   Festes Limit, Start im festen Takt (Zielschluss = nächster Start). In der Beta nicht angeboten.
 
   Aus 2.1 übernommen. Bewusste Abweichungen (docs/05):
     – Wertung nur nach der Zahl gültig absolvierter Runden; bei gleicher Rundenzahl derselbe Platz.
       Wer als Letzte oder Letzter übrig bleibt, gewinnt allein. (Entscheidung 6)
     – Nach Rundenstart + Limit wird kein Zieleinlauf mehr angenommen, auch nicht 0,5 s später. (Entscheidung 14)
+    – Pace Race in der Beta: Start der nächsten Runde nur von Hand; Nachmelden nur bis zum ersten Start
+      (docs/05, „Entscheidungen vom 05.12.2026“).
 */
 import { finde, limitFuer, nachStartnummer } from '../gemeinsam';
 import { sek } from '../zeit';

@@ -75,8 +75,9 @@
 .marke.ohne-punkt::before { display: none; }
 
 /* ---------- Dialog (Rückfrage) ---------- */
-.dialog-grund { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--a2); background: rgba(0, 0, 0, 0.6); }
-.dialog { width: min(480px, 100%); background: var(--flaeche); border-radius: var(--ecke-karte); padding: var(--a3); display: flex; flex-direction: column; gap: var(--a2); box-shadow: var(--schatten); border: 1px solid var(--linie); }
+/* Passt ein Fenster nicht in die Höhe (Smartphone quer), lässt es sich in sich scrollen: Die Knöpfe bleiben erreichbar. */
+.dialog-grund { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: var(--a2); background: rgba(0, 0, 0, 0.6); }
+.dialog { width: min(480px, 100%); max-height: 100%; overflow-y: auto; background: var(--flaeche); border-radius: var(--ecke-karte); padding: var(--a3); display: flex; flex-direction: column; gap: var(--a2); box-shadow: var(--schatten); border: 1px solid var(--linie); }
 .dialog h2 { font-family: var(--schrift-titel); font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; }
 .dialog-knoepfe { display: flex; flex-wrap: wrap; gap: var(--a1); justify-content: flex-end; margin-top: var(--a1); }
 .dialog-knoepfe .knopf { flex: 1 1 140px; }
