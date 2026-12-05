@@ -32,7 +32,8 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #141416; border: 1px solid rgba(255,90,44,0.5); font-size: 15px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF5A2C"></span>Runde 3 von 5</span>
     </div>
   </header>
-  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 14px 24px 12px; display: grid; grid-template-columns: {{cols}}; gap: 14px">
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 14px 24px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: {{cols}}; gap: 14px">
 
     <div style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px">
       <section style="flex: none; position: relative; box-sizing: border-box; height: 96px; padding: 0 22px; border-radius: 22px; background: #141416; display: flex; align-items: center; gap: 20px">
@@ -43,11 +44,11 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       </section>
 
       <div style="flex: none; display: flex; align-items: center; gap: 8px">
-        <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="flex: none; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{f.t}}<b style="font-weight: 800; color: {{f.nc}}">{{f.n}}</b></span></sc-for>
-        <label style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 40px; box-sizing: border-box; padding: 0 13px; border-radius: 12px; background: #141416; color: #8D8C93">
+        <label style="flex: 1; min-width: 120px; display: flex; align-items: center; gap: 9px; height: 40px; box-sizing: border-box; padding: 0 13px; border-radius: 12px; background: #141416; color: #8D8C93">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
           <input aria-label="Name oder Nummer suchen" placeholder="Suchen" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F4F2ED; font: inherit; font-size: 14.5px; outline: none">
         </label>
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="flex: none; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{f.t}}<b style="font-weight: 800; color: {{f.nc}}">{{f.n}}</b></span></sc-for>
         <sc-if value="{{few}}" hint-placeholder-val="{{true}}">
           <span style="flex: none; display: flex; gap: 8px">
             <button style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #2E2E34; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer"><span style="padding: 1px 5px; border-radius: 5px; border: 1.5px solid currentColor; font-size: 10.5px; font-weight: 900">123</span>Startnummer</button>
@@ -70,17 +71,6 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
       </div>
 
 
-      <div style="flex: none; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #1C1C20">
-        <span style="flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #6E6D74">ZULETZT</span>
-        <div style="flex: 1; min-width: 0; display: flex; gap: 8px; overflow: hidden">
-          <sc-for list="{{recent}}" as="c" hint-placeholder-count="3">
-            <button style="flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 10px 0 14px; border-radius: 12px; background: #141416; border: 1px solid {{c.border}}; color: #F4F2ED; font: inherit; font-size: 15.5px; cursor: pointer"><b>{{c.name}}</b><span style="color: #8D8C93; font-weight: 600">{{c.t}}</span><span style="padding-left: 9px; border-left: 1px solid #222226; color: #FF5A2C; font-size: 18px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
-          </sc-for>
-        </div>
-        <button aria-label="Teilnehmer nachmelden" style="flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid #222226; background: transparent; color: #C9C7CF; font: inherit; font-size: 22px; cursor: pointer">+</button>
-        <button style="flex: none; height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #222226; background: transparent; color: #C9C7CF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Korrekturmodus</button>
-        <button style="flex: none; height: 46px; padding: 0 8px; border: 0; background: transparent; color: #8D8C93; font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Rennen beenden</button>
-      </div>
     </div>
 
     <sc-if value="{{many}}" hint-placeholder-val="{{false}}">
@@ -100,6 +90,18 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
         <span style="flex: none; text-align: center; font-size: 12.5px; color: #8D8C93">Die Zeit zählt beim Bestätigen.</span>
       </aside>
     </sc-if>
+    </div>
+    <div style="flex: none; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #1C1C20">
+      <span style="flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: #6E6D74">ZULETZT</span>
+      <div style="flex: 1; min-width: 0; display: flex; gap: 8px; overflow: hidden">
+        <sc-for list="{{recent}}" as="c" hint-placeholder-count="3">
+          <button style="flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 10px 0 14px; border-radius: 12px; background: #141416; border: 1px solid {{c.border}}; color: #F4F2ED; font: inherit; font-size: 15.5px; cursor: pointer"><b>{{c.name}}</b><span style="color: #8D8C93; font-weight: 600">{{c.t}}</span><span style="padding-left: 9px; border-left: 1px solid #222226; color: #FF5A2C; font-size: 18px; font-weight: 700" aria-label="zurücknehmen">↶</span></button>
+        </sc-for>
+      </div>
+      <button aria-label="Teilnehmer nachmelden" style="flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid #222226; background: transparent; color: #C9C7CF; font: inherit; font-size: 22px; cursor: pointer">+</button>
+      <button style="flex: none; height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #222226; background: transparent; color: #C9C7CF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Korrekturmodus</button>
+      <button style="flex: none; height: 46px; padding: 0 8px; border: 0; background: transparent; color: #8D8C93; font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Rennen beenden</button>
+    </div>
   </main>
   <span style="position: absolute; top: 20px; left: 806px; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 4px 0 10px; border-radius: 999px; border: 1px dashed #34343A; white-space: nowrap">
     <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #8D8C93">ENTWURF</span>
@@ -136,7 +138,7 @@ class Component extends DCLogic {
       many, few: !many, scroll: huge, tiles, gc, gap: big ? '12px' : '7px', rowsCss: huge ? 'none' : 'repeat(' + gr + ', minmax(0, 1fr))', cols: many ? 'minmax(0, 1fr) 430px' : 'minmax(0, 1fr)',
       filters: [['Im Rennen', n, 1], ['Unterwegs', n - doneSet.length], ['Nicht im Rennen', 2]].map(([t, c, on]) => ({ t, n: c, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF', nc: on ? '#F4F2ED' : '#8D8C93' })),
       doneN, allN: n, openN: n - doneN, pct: Math.round(100 * doneN / n) + '%',
-      recent: many ? [{ name: 'Mia', t: '04:08', border: '#7ED3A2' }, { name: 'Bernd', t: '04:03', border: '#222226' }] : [{ name: 'Michi', t: '04:09', border: '#7ED3A2' }, { name: 'Sebastian', t: '04:06', border: '#222226' }, { name: 'Hannah', t: '04:02', border: '#222226' }],
+      recent: many ? [{ name: 'Mia', t: '04:08', border: '#7ED3A2' }, { name: 'Bernd', t: '04:03', border: '#222226' }, { name: 'Hannah', t: '04:01', border: '#222226' }, { name: 'Stefan', t: '03:55', border: '#222226' }, { name: 'Emilia', t: '03:52', border: '#222226' }] : [{ name: 'Michi', t: '04:09', border: '#7ED3A2' }, { name: 'Sebastian', t: '04:06', border: '#222226' }, { name: 'Hannah', t: '04:02', border: '#222226' }],
       keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(t => key(t)).concat([key('löschen', 1), key('0'), key('⌫', 1)]),
       demos: [['few', '14'], ['many', '38'], ['huge', '100']].map(([k, t]) => { const a = k === st; return { t, l: t + ' Läufer', on: a ? 'true' : 'false', border: a ? '#FF5A2C' : '#34343A', bg: a ? 'rgba(255,90,44,0.14)' : 'transparent', pick: () => this.setState({ st: k }) }; })
     };
