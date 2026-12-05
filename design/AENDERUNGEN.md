@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 04.12.2026 (zuletzt: Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 05.12.2026 (zuletzt: Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -198,6 +198,26 @@ Aus Michis Gerätetest von Paket 2 (iPad und iPhone). Gilt zusätzlich und geht 
 | Leaderboard während des Rennens, Platzwechsel | Wie in App 2.1 (`rankMoves`/`fmtMove`; die Regel ist als `platzwechsel` schon übertragen): Ab der zweiten abgeschlossenen Runde steht bei der Platznummer klein „▲2“ in Grün, wer gegenüber der Runde davor Plätze gewonnen hat, oder „▼1“ in Rot, wer verloren hat; ohne Änderung nichts. Verglichen wird der Platz nach der letzten abgeschlossenen Runde mit dem nach der Runde davor, nicht nach jedem einzelnen Zieleinlauf. Bei Pace Up; beim Klassischen Rennen nicht, weil die Läufer dort nicht gemeinsam Runden abschließen. Im Sonnenmodus in den abgedunkelten Farben. | Beta |
 
 **Nicht umgesetzt:** Ein eigener Testdurchgang im angelegten Event (Proberennen und „Event zurücksetzen“ decken das ab). Ein Pause-Knopf für das ganze Rennen (nicht in der Beta, Entscheidung später). Die Startseite mit geplanten und fertigen Events wird vor Version 1 im Entwurf überarbeitet.
+
+## Pace Race für die Beta (Teilpaket 2.8, Entwurf vom 05.12.2026)
+
+Screens: `Assistent` (Kachel und Fenster „So funktioniert’s“), **neu `StreckePaceRace`**, **`LivePaceRace` neu gezeichnet** (zwei Zustände über die Leiste „Nur im Entwurf“), `MiniRennen`, `ErsterStart`. Alles Übrige (Rennen bereit, Countdown, Nummerneingabe, Kamera, Hinweise, Korrektur, Ergebnis, Siegerehrung, Urkunden, Export, Smartphone) verhält sich wie bei den anderen Formaten und folgt den Abschnitten oben. **Gilt erst nach Michis Durchsicht als freigegeben.**
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Format | Name „Pace Race“, Farbe #FF7EB6, Symbol absteigende Stufen mit Pfeil. Kachel: „Das Zeitlimit wird jede Runde kürzer. Wer es nicht schafft, ist raus.“ · „Zeitlimit · Ausscheiden · für Fitte“. Die Beta zeigt damit drei Kacheln nebeneinander; der Hinweis darunter lautet „In der Beta gibt es drei Formate.“ Regeltext für „Regeln anzeigen“ und „Regeln zeigen“: siehe `RULES.pacerace` im Screen `Assistent`. |
+| Strecke & Regeln | Drei Felder: „Länge einer Runde“ (Vorschlag 1.000 m), „Zeitlimit in Runde 1“ (Vorschlag 8:00, Schritte 0:30, mindestens 1:00), „Jede Runde kürzer um“ (Vorschlag 30 s, Schritte 5 s, mindestens 5 s). Daneben die Vorschau „So wird das Limit kürzer“ (Runde 1 bis 8 mit Limit) und das nötige Tempo. Zusammenfassung rechts: Limit in Runde 1 groß, ein Satz zur Regel, „Nötig in Runde 1: schneller als … min/km“. Optionen: Start-Countdown, Töne, Hinweis bei zu schnellen Zeiten, Bluetooth-Scanner, Bei Gleichstand. Feste Regeln als Zeilen: „Nächste Runde: startest du von Hand“, „Rennende: automatisch, wenn höchstens eine Person übrig ist“, „Kürzestes Limit: 1:00, danach bleibt es gleich“. |
+| Regeln (wie App 2.1, getestet in `pace-race.test.js`) | Limit in Runde r = Startlimit − (r − 1) × Verkürzung, nie unter 1:00. Genau im Limit zählt noch. Beim Zielschluss scheidet aus, wer noch unterwegs ist; sind alle vorher zurück, ist die Runde sofort abgeschlossen. Nach dem Zielschluss werden Erfassungen abgelehnt. Aufgeben und Korrektur wie in 2.1. |
+| Abweichungen von 2.1 (wie für Last One Standing in `docs/05` entschieden) | **Wertung:** Wer als Letzte oder Letzter übrig bleibt, gewinnt allein. Dahinter zählt nur die Zahl der geschafften Runden; gleiche Rundenzahl ist derselbe Platz (mit der Gleichstands-Auswahl des Events). Scheiden die letzten Verbliebenen in derselben Runde aus, teilen sie sich Platz 1. **Start der nächsten Runde:** nur von Hand, kein automatischer Start im Takt in der Beta. **Nachmelden:** nur bis zum Start der ersten Runde, danach gesperrt mit Hinweis (wie Last One Standing). |
+| Race Control, Runde läuft | Zeit-Kasten: Kopfzeile „PACE RACE · RUNDE 5 · LIMIT 6:00“, groß die laufende Rundenzeit, daneben „ZIELSCHLUSS IN 01:12“ in Orange, rechts „4 von 6 im Ziel“ und „6 von 14 noch im Rennen“; der Balken zeigt die Zeit bis zum Zielschluss. ⇄ und „Start zurücknehmen“ wie gebaut. Daneben der Kasten „DAS LIMIT WIRD KÜRZER“ mit den Limits der Runden, die aktuelle Runde hervorgehoben, vergangene grau. Kacheln: „unterwegs“, „✓ 04:47 · +1:13“ (Zeit und Abstand zum Limit), „raus in Runde 4“, „aufgegeben“. Filter „Alle · Unterwegs · Im Ziel“. |
+| Race Control, Runde abgeschlossen | Der Zeit-Kasten wird grün umrandet: „RUNDE 5 ABGESCHLOSSEN“, „5 weiter · 1 ausgeschieden“, ein Satz, wer ausgeschieden ist, und „Pause seit 01:40“. Großer Knopf **„Runde 6 starten“**, darunter „Limit 5:30 · schneller als 5:30 min/km“. Kacheln: „weiter · 5 Runden“; frisch Ausgeschiedene eine Runde lang orange umrandet. Filter „Alle · Im Rennen · Ausgeschieden“. Der Start läuft über den normalen Countdown (3, 2, 1). |
+| Töne | Wie bei Pace Up, dazu: in den letzten 3 Sekunden vor dem Zielschluss die Countdown-Ticks, zum Zielschluss der Ton „Runde abgeschlossen“; scheidet dabei jemand aus, zusätzlich der Ton „Hinweis“. Rennende: Ton „Rennende“. |
+| Rennende | Automatisch, sobald höchstens eine Person übrig ist, oder über „Rennen beenden“ (während einer Runde mit Rückfrage; wer unterwegs ist, wird für diese Runde nicht gewertet). Danach wie gewohnt Siegerehrung und Endstand. |
+| Leaderboard und Endstand | Spalten: Platz, Name, Runden, letzte Rundenzeit bzw. Status („raus in Runde 4“, „aufgegeben“). „Alle Runden“ zeigt je Runde Zeit und Limit im Spaltenkopf (z. B. „R5 · 6:00“). Medaillenfarben wie gebaut; keine Platzwechsel-Pfeile. |
+| Urkunde und Ergebnisbild | Statt der Gesamtzeit groß die Zahl der geschafften Runden („7 Runden“), darunter „Limit in der letzten Runde: 5:00“ und die Rundenzeiten. Für die Siegerin oder den Sieger zusätzlich „Als Letzte(r) im Rennen“. |
+| Proberennen | Pace Race als dritte Wahl: 400 m, Limit 2:00, jede Runde 0:30 kürzer. Text: „Das Zeitlimit wird jede Runde kürzer. Wer es nicht schafft, ist raus.“ |
+| Erster Start | Tafel 1 wie gebaut mit sechs Formaten; Zeile Pace Race: „Das Limit wird jede Runde kürzer.“ |
+| Event-Einstellungen | Die drei Felder wie im Assistenten; nach dem Start gesperrt wie bei den anderen Formaten. |
 
 ## Smartphone-Ansichten
 

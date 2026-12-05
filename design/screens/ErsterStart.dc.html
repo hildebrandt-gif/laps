@@ -173,7 +173,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
 const SLIDES = [
-  { kicker: 'WETTKAMPFFORMATE', title: 'Fünf Formate, vom Sprint bis zum Spendenlauf.' },
+  { kicker: 'WETTKAMPFFORMATE', title: 'Sechs Formate, vom Sprint bis zum Spendenlauf.' },
   { kicker: 'STARTNUMMERN', title: 'Startnummern mit QR-Code selbst drucken.' },
   { kicker: 'ZEITERFASSUNG', title: 'Im Ziel antippen, Nummer eintippen oder scannen.' },
   { kicker: 'LEADERBOARD', title: 'Jeder Zieleinlauf landet sofort im Leaderboard.' },
@@ -198,6 +198,7 @@ class Component extends DCLogic {
       formats: [
         { name: 'Klassisches Rennen', rule: 'Wer zuerst im Ziel ist, gewinnt.', c: '#6EA8FE' },
         { name: 'Pace Up', rule: 'Jede Runde schneller als die davor.', c: '#FF5A2C' },
+        { name: 'Pace Race', rule: 'Das Limit wird jede Runde kürzer.', c: '#FF7EB6' },
         { name: 'Last One Standing', rule: 'Jede Runde im Takt. Wer bleibt übrig?', c: '#F1C54E' },
         { name: 'Schätzlauf', rule: 'Ohne Uhr die eigene Zeit treffen.', c: '#C49BFF' },
         { name: 'Spendenlauf', rule: 'Runden sammeln für den guten Zweck.', c: '#7ED3A2' }

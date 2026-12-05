@@ -312,7 +312,7 @@
    "h": 820,
    "is_interactive": true,
    "radius": 24,
-   "title": "iPad · Pace Race live",
+   "title": "Beta ★ iPad · Pace Race live (Runde läuft · Runde abgeschlossen)",
    "w": 1180,
    "x": 6300,
    "y": 4708
@@ -649,6 +649,15 @@
    "w": 1180,
    "x": 5040,
    "y": 11004
+  },
+  "StreckePaceRace.dc.html": {
+   "h": 820,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "Beta ★ iPad · Strecke & Regeln: Pace Race",
+   "w": 1180,
+   "x": 6300,
+   "y": 11004
   }
  },
  "createdOnFiles": {
@@ -892,6 +901,7 @@
   "LiveBahnen.dc.html",
   "StreckeNormal.dc.html",
   "StreckePizza.dc.html",
+  "StreckePaceRace.dc.html",
   "StreckeSchaetz.dc.html",
   "StreckeSpende.dc.html",
   "EventFertig.dc.html",
