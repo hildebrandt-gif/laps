@@ -37,19 +37,19 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
 
       <sc-if value="{{running}}" hint-placeholder-val="{{true}}">
         <section style="position: relative; padding: 16px 24px; border-radius: 24px; background: #141416; border: 1px solid rgba(255,90,44,0.5)">
-          <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PACE RACE · RUNDE 5 · LIMIT 6:00</div>
+          <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">PACE RACE · RUNDE 5 · 1,2 KM</div>
           <button aria-label="Zieleingabe auf die andere Seite stellen" style="position: absolute; top: 8px; right: 12px; width: 44px; height: 44px; border: 0; background: transparent; color: #8D8C93; font: inherit; font-size: 20px; cursor: pointer">⇄</button>
           <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 20px">
-            <div style="display: flex; align-items: baseline; gap: 14px; margin-top: 6px">
-              <span style="font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-family: 'Barlow Condensed', Inter, sans-serif">04:48</span>
-              <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">ZIELSCHLUSS IN</span><span style="font-size: 34px; line-height: 1; font-weight: 900; color: #FF5A2C; font-family: 'Barlow Condensed', Inter, sans-serif">01:12</span></span>
+            <div style="display: flex; align-items: flex-end; gap: 16px; margin-top: 6px">
+              <span aria-label="Zeit bis zum Zielschluss" style="font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-family: 'Barlow Condensed', Inter, sans-serif">01:12</span>
+              <span style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px"><span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; color: #FF7A52">BIS ZUM ZIELSCHLUSS</span><span style="font-size: 15px; color: #8D8C93">Limit <b style="color: #F4F2ED">6:00</b> · 5:00 min/km</span><span style="font-size: 15px; color: #8D8C93">Rundenzeit <b style="color: #F4F2ED">04:48</b></span></span>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 6px">
               <span style="font-size: 17px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 22px">4</b> von 6 im Ziel</span>
               <span style="font-size: 15px; color: #8D8C93">6 von 14 noch im Rennen</span>
             </div>
           </div>
-          <div aria-label="Zeit bis zum Zielschluss" style="margin-top: 10px; height: 8px; border-radius: 999px; background: #1C1C20; overflow: hidden"><div style="width: 80%; height: 100%; background: #FF5A2C"></div></div>
+          <div aria-hidden="true" style="margin-top: 10px; height: 8px; border-radius: 999px; background: #1C1C20; overflow: hidden"><div style="width: 20%; height: 100%; background: #FF5A2C"></div></div>
         </section>
       </sc-if>
 
@@ -62,16 +62,16 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
           </div>
           <div style="flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px">
             <button style="height: 64px; padding: 0 26px; border-radius: 18px; border: 0; background: #FF5A2C; color: #160803; font: inherit; font-size: 19px; font-weight: 900; cursor: pointer">Runde 6 starten</button>
-            <span style="text-align: center; font-size: 13.5px; color: #8D8C93">Limit <b style="color: #F4F2ED">5:30</b> · schneller als 5:30 min/km</span>
+            <span style="text-align: center; font-size: 13.5px; color: #8D8C93">Limit <b style="color: #F4F2ED">5:30</b> · schneller als 4:35 min/km</span>
           </div>
         </section>
       </sc-if>
 
       <section aria-label="So wird das Limit kürzer" style="padding: 14px 18px; border-radius: 24px; background: #141416; display: flex; flex-direction: column; gap: 8px">
-        <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">DAS LIMIT WIRD KÜRZER</span><span style="font-size: 13px; color: #8D8C93">1 km · jede Runde −0:30</span></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">DAS LIMIT WIRD KÜRZER</span><span style="font-size: 13px; color: #8D8C93">Limit · darunter min/km</span></div>
         <div style="flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end">
           <sc-for list="{{limits}}" as="l" hint-placeholder-count="8">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: {{l.w}}; color: {{l.tc}}">{{l.t}}</span><span style="width: 100%; height: {{l.h}}; border-radius: 5px; background: {{l.c}}; box-shadow: {{l.ring}}"></span><span style="font-size: 11.5px; font-weight: 700; color: {{l.rc}}">R{{l.r}}</span></div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: {{l.w}}; color: {{l.tc}}">{{l.t}}</span><span style="width: 100%; height: {{l.h}}; border-radius: 5px; background: {{l.c}}; box-shadow: {{l.ring}}"></span><span style="font-size: 11.5px; font-weight: 700; color: {{l.rc}}">R{{l.r}}</span><span style="font-size: 12px; font-weight: {{l.w}}; color: {{l.pc}}">{{l.p}}</span></div>
           </sc-for>
         </div>
       </section>
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     const mmss = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
     const cur = run ? 5 : 6; // in der Pause ist Runde 6 die nächste
     const limits = [1, 2, 3, 4, 5, 6, 7, 8].map(r => { const v = 480 - (r - 1) * 30, past = r < cur, now = r === cur;
-      return { r, t: mmss(v), h: Math.round(14 + 44 * v / 480) + 'px', c: now ? '#FF7EB6' : past ? '#34343A' : 'rgba(255,126,182,0.4)', ring: 'none', w: now ? 800 : 600, tc: now ? '#F4F2ED' : past ? '#6E6D74' : '#C9C7CF', rc: now ? '#FF7EB6' : '#8D8C93' }; });
+      return { r, t: mmss(v), p: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(Math.round(v / 1.2)), pc: now ? '#FF9CC6' : past ? '#6E6D74' : '#A9A7AF', h: Math.round(10 + 34 * v / 480) + 'px', c: now ? '#FF7EB6' : past ? '#34343A' : 'rgba(255,126,182,0.4)', ring: 'none', w: now ? 800 : 600, tc: now ? '#F4F2ED' : past ? '#6E6D74' : '#C9C7CF', rc: now ? '#FF7EB6' : '#8D8C93' }; });
     const ok = (bib, name, t, buf, last) => ({ bib, name, sub: '✓ ' + t + ' · +' + buf, subColor: '#7ED3A2', nameColor: '#A9A7AF', bg: 'transparent', border: '#222226', ring: last ? 'inset 0 0 0 2px #7ED3A2' : 'none', op: 1 });
     const away = (bib, name) => ({ bib, name, sub: 'unterwegs', subColor: '#8D8C93', nameColor: '#F4F2ED', bg: '#1C1C20', border: '#26262B', ring: 'none', op: 1 });
     const ready = (bib, name) => ({ bib, name, sub: 'weiter · 5 Runden', subColor: '#7ED3A2', nameColor: '#F4F2ED', bg: '#1C1C20', border: '#26262B', ring: 'none', op: 1 });

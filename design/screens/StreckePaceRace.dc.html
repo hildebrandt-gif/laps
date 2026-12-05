@@ -69,9 +69,9 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
                       <input aria-label="{{f.label}}" value="{{f.value}}" style="height: 54px; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1C1C20; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 17px; font-weight: 600">
                     </sc-if>
                     <sc-if value="{{f.isBars}}" hint-placeholder-val="{{false}}">
-                      <div aria-label="{{f.label}}" style="height: 54px; box-sizing: border-box; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end">
+                      <div aria-label="{{f.label}}" style="min-height: 54px; box-sizing: border-box; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end">
                         <sc-for list="{{f.bars}}" as="b" hint-placeholder-count="8">
-                          <div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 12px; font-weight: 700; color: #C9C7CF">{{b.t}}</span><span style="width: 100%; height: {{b.h}}; border-radius: 4px; background: {{b.c}}"></span><span style="font-size: 10.5px; font-weight: 700; color: #8D8C93">R{{b.r}}</span></div>
+                          <div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 12px; font-weight: 700; color: #C9C7CF">{{b.t}}</span><span style="width: 100%; height: {{b.h}}; border-radius: 4px; background: {{b.c}}"></span><span style="font-size: 10.5px; font-weight: 700; color: #8D8C93">R{{b.r}}</span><span style="font-size: 11px; font-weight: 600; color: #FF9CC6">{{b.p}}</span></div>
                         </sc-for>
                       </div>
                     </sc-if>
@@ -216,9 +216,9 @@ class Component extends DCLogic {
       const mmss = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
       const lim = r => Math.max(60, s.limit - (r - 1) * s.shrink);
       const need = r => pace(lim(r) / 60, s.lap / 1000);
-      const bars = [1, 2, 3, 4, 5, 6, 7, 8].map(r => ({ r, t: mmss(lim(r)), h: Math.round(6 + 16 * lim(r) / s.limit) + 'px', c: r === 1 ? CFG.dot : 'rgba(255,126,182,0.45)' }));
+      const bars = [1, 2, 3, 4, 5, 6, 7, 8].map(r => ({ r, t: mmss(lim(r)), p: need(r), h: Math.round(5 + 11 * lim(r) / s.limit) + 'px', c: r === 1 ? CFG.dot : 'rgba(255,126,182,0.45)' }));
       rows.push(grid([fld('lap'), fld('limit', 'so lange haben alle für die erste Runde')]));
-      rows.push(grid([fld('shrink', 'in Sekunden'), { isStepper: false, isText: false, isBars: true, label: 'So wird das Limit kürzer', bars, hasHint: true, hint: 'Runde 8: schneller als ' + need(8) + ' min/km' }]));
+      rows.push(grid([fld('shrink', 'in Sekunden'), { isStepper: false, isText: false, isBars: true, label: 'So wird das Limit kürzer', bars, hasHint: true, hint: 'oben das Limit, unten das nötige Tempo in min/km' }]));
       rows.push(note('Wer das Limit nicht schafft, scheidet aus. Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.'));
       big = mmss(s.limit); label = 'Limit in Runde 1';
       text = 'Jede Runde à ' + dist(s.lap) + ' muss im Limit geschafft sein. Es beginnt bei ' + mmss(s.limit) + ' und wird jede Runde ' + s.shrink + ' s kürzer. Wer zuletzt übrig ist, gewinnt.';
