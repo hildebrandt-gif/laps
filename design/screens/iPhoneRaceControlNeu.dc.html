@@ -34,11 +34,13 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
     <span aria-hidden="true" style="height: 7px; border-radius: 999px; background: #1C1C20; overflow: hidden; display: block"><span style="display: block; width: 57%; height: 100%; background: #7ED3A2"></span></span>
   </section>
 
-  <div style="flex: none; display: flex; align-items: center; gap: 6px">
-    <label style="flex: none; width: 44px; height: 38px; border-radius: 11px; background: #141416; color: #8D8C93; display: flex; align-items: center; justify-content: center" aria-label="Suchen">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-    </label>
-    <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="flex: none; height: 38px; box-sizing: border-box; padding: 0 11px; border-radius: 11px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap">{{f.t}}<b style="font-weight: 800">{{f.n}}</b></span></sc-for>
+  <label style="flex: none; display: flex; align-items: center; gap: 10px; height: 42px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #141416; color: #8D8C93">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input aria-label="Name oder Nummer suchen" placeholder="Name oder Nummer suchen" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F4F2ED; font: inherit; font-size: 15px; outline: none">
+  </label>
+
+  <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><span style="height: 38px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.c}}; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap">{{f.t}}<b style="font-weight: 800">{{f.n}}</b></span></sc-for>
   </div>
 
   <div aria-label="Teilnehmer im Rennen" style="position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 64px; align-content: start; gap: 7px">
@@ -51,7 +53,7 @@ a{color:#FF7A52}a:hover{color:#FF9A7A}
         </span>
       </button>
     </sc-for>
-    <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(rgba(11,11,12,0), #0B0B0C 80%); display: flex; align-items: flex-end; justify-content: center; font-size: 12px; font-weight: 700; color: #A9A7AF; pointer-events: none">↓ 4 weitere · wischen</span>
+    <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(rgba(11,11,12,0), #0B0B0C 80%); display: flex; align-items: flex-end; justify-content: center; font-size: 12px; font-weight: 700; color: #A9A7AF; pointer-events: none">↓ 6 weitere · wischen</span>
   </div>
 
   <div style="flex: none; display: flex; align-items: center; gap: 7px; overflow: hidden">
@@ -78,7 +80,7 @@ class Component extends DCLogic {
     const tiles = N.map((name, i) => { const di = doneSet.indexOf(i), done = di >= 0, slow = i === 6;
       return { bib: B[i], name, sub: done ? (slow ? t0[di] + ' · Strafe' : '✓ ' + t0[di]) : 'unterwegs', bg: done ? 'transparent' : '#1C1C20', border: done ? '#1C1C20' : '#2E2E34', ring: i === 12 ? 'inset 0 0 0 2px #7ED3A2' : 'none', nc: done ? '#4A4A52' : '#F4F2ED', tc: done ? '#8D8C93' : '#F4F2ED', sc: done ? (slow ? '#FF7A52' : '#7ED3A2') : '#8D8C93' }; });
     return { tiles,
-      filters: [['Im Rennen', 14, 1], ['Unterwegs', 6], ['Raus', 2]].map(([t, n, on]) => ({ t, n, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF' })),
+      filters: [['Im Rennen', 14, 1], ['Unterwegs', 6], ['Nicht dabei', 2]].map(([t, n, on]) => ({ t, n, bg: on ? 'rgba(255,90,44,0.13)' : 'transparent', border: on ? '#FF5A2C' : '#222226', c: on ? '#F4F2ED' : '#A9A7AF' })),
       recent: [{ name: 'Michi', t: '04:09', border: '#7ED3A2' }, { name: 'Sebastian', t: '04:06', border: '#222226' }, { name: 'Hannah', t: '04:02', border: '#222226' }] };
   }
 }
