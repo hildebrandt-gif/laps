@@ -164,7 +164,7 @@ export function Startnummer({ nummer, event, fuss, farbe }: { nummer: string; ev
   const zahl = /^\d+$/.test(nummer) ? nummer.padStart(3, '0') : nummer;
   return (
     <div className="startnummer" style={farbe ? ({ '--startnummer-farbe': farbe } as CSSProperties) : undefined}>
-      <div className="startnummer-kopf"><span>{event}</span><LogoBild grund="dunkel" hoehe={12} /></div>
+      <div className="startnummer-kopf"><span>{event}</span><LogoBild einfarbig="dunkel" hoehe={12} /></div>
       <div className="startnummer-zahl">{zahl}</div>
       {fuss && <div className="startnummer-fuss">{fuss}</div>}
     </div>

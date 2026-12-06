@@ -58,7 +58,7 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
   ctx.fillStyle = PAPIER;
   ctx.fillRect(0, 0, B, H);
 
-  // Band in der Farbe des Formats: Eventname, „Urkunde“, Logo (negativ, das Band ist farbig)
+  // Band in der Farbe des Formats: Eventname, „Urkunde“, Logo (einfarbig dunkel wie die Schrift auf dem Band)
   ctx.fillStyle = farbe;
   ctx.fillRect(0, 0, B, 44);
   ctx.fillStyle = TINTE;

@@ -217,8 +217,9 @@ test.describe('Teil 1 · iPad und Desktop', () => {
     // bei offenem Fenster weniger Spalten, weiter in der Mindestgröße
     const spalten = r.spalten;
     await page.getByRole('button', { name: /Startnummer/ }).click();
+    // das Raster folgt der neuen Breite einen Augenblick nach dem Öffnen des Fensters
+    if ((page.viewportSize()?.width ?? 0) > 1000) await expect.poll(async () => (await raster(page)).spalten).toBeLessThan(spalten);
     const mit = await raster(page);
-    if ((page.viewportSize()?.width ?? 0) > 1000) expect(mit.spalten).toBeLessThan(spalten);
     expect(mit).toMatchObject({ wischt: true, hoehe: 54 });
     expect(mit.breite).toBeGreaterThanOrEqual(120);
     await pruefeAnsicht(page);

@@ -94,7 +94,7 @@ describe('Der Name steht an einer Stelle', () => {
   });
 
   it('das Logo ist eingebunden, nicht nachgesetzt: Die Dateien der App sind die aus design/logo', () => {
-    for (const d of ['anyrace-logo-negativ.svg', 'anyrace-logo-positiv.svg', 'anyrace-zeichen-negativ.svg', 'anyrace-zeichen-positiv.svg'])
+    for (const d of ['anyrace-logo-negativ.svg', 'anyrace-logo-positiv.svg', 'anyrace-zeichen-negativ.svg', 'anyrace-zeichen-positiv.svg', 'anyrace-logo-einfarbig-hell.svg', 'anyrace-logo-einfarbig-dunkel.svg'])
       expect(readFileSync(pfad('app/src/design/logo/' + d)).equals(readFileSync(pfad('design/logo/' + d))), d).toBe(true);
     for (const [app, vorlage] of [['favicon.svg', 'favicon.svg'], ['icon-192.png', 'icon-192.png'], ['icon-512.png', 'icon-512.png'], ['apple-touch-icon.png', 'apple-touch-icon-180.png']] as const)
       expect(readFileSync(pfad('app/public/' + app)).equals(readFileSync(pfad('design/logo/' + vorlage))), app).toBe(true);

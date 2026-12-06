@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { aktion, bisRennenBereit, kachel, kamerasOffen, karte, merkeKamera, pruefeAnsicht, scanne, start, starten, zeigeCode, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, kachel, kamerasOffen, karte, legeEventAn, merkeKamera, pruefeAnsicht, scanne, start, starten, zeigeCode, zuMeineEvents } from './hilfen';
 
 const STAND = JSON.parse(readFileSync(new URL('../tests/daten/stand-vor-umbenennung.json', import.meta.url), 'utf8')) as {
   datenbank: { name: string; version: number; speicher: Record<string, { schluessel: unknown[]; werte: unknown[] }> };
@@ -35,6 +35,29 @@ async function logoBild(page: Page, wo?: string) {
 }
 const GANZ = 3.89, ZEICHEN = 1.06;           // Breite : Höhe von Logo und Zeichen
 const NEGATIV = ['#F4F2ED', '#FF5A2C'], POSITIV = ['#0B0B0C', '#FF5A2C']; // Orange steht nur im Haken
+
+const EINFARBIG_DUNKEL = ['#0B0B0C'];      // auf Startnummern und Urkunden: ohne orangen Haken, in der Farbe der Schrift
+
+/** Anteile heller, dunkler und oranger Bildpunkte in einem Ausschnitt [x, y, Breite, Höhe] eines gespeicherten Bildes (Maße bezogen auf `breite`). */
+async function farbenImBild(page: Page, datei: string, breite: number, ausschnitt: [number, number, number, number]) {
+  const png = readFileSync(datei).toString('base64');
+  return page.evaluate(async ([daten, soll, [x, y, w, h]]) => {
+    const b = new Image(); b.src = 'data:image/png;base64,' + daten; await b.decode();
+    const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight;
+    const ctx = c.getContext('2d')!; ctx.drawImage(b, 0, 0);
+    const m = b.naturalWidth / soll;
+    const d = ctx.getImageData(Math.round(x * m), Math.round(y * m), Math.round(w * m), Math.round(h * m)).data;
+    let hell = 0, dunkel = 0, orange = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const [r, g, bl] = [d[i]!, d[i + 1]!, d[i + 2]!];
+      if (r > 235 && g > 232 && bl > 225) hell++;
+      else if (r < 40 && g < 40 && bl < 40) dunkel++;
+      else if (r > 230 && g > 60 && g < 120 && bl < 80) orange++;
+    }
+    const n = d.length / 4;
+    return { hell: hell / n, dunkel: dunkel / n, orange: orange / n };
+  }, [png, breite, ausschnitt] as const);
+}
 
 const sonne = (page: Page, an: boolean) => page.evaluate(a => document.documentElement.setAttribute('data-thema', a ? 'sonne' : 'dunkel'), an);
 
@@ -105,36 +128,51 @@ test.describe('Name und Logo', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Startnummer und Urkunde tragen das Logo im Band; die Druckvorlage heißt „AnyRace“; neue Dateien heißen „anyrace-…“', async ({ page }) => {
+  test('Urkunde und Ergebnisbild tragen das Logo einfarbig, ohne orangen Haken; die Druckvorlage heißt „AnyRace“; neue Dateien heißen „anyrace-…“', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
     await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    // Ergebnisbild: dunkler Grund, helle Schrift – das Logo oben links ist hell und einfarbig
+    const [ergebnis] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Ergebnis teilen' }).click()]);
+    expect(ergebnis.suggestedFilename()).toMatch(/^anyrace-ergebnis-/);
+    const imErgebnis = await farbenImBild(page, await ergebnis.path(), 1080, [67, 62, 272, 70]);
+    expect(imErgebnis.hell).toBeGreaterThan(0.1);
+    expect(imErgebnis.orange).toBe(0);
+
     await page.getByRole('link', { name: 'Urkunden drucken' }).click();
     const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
     await expect(vorschau).toContainText('Anna');
-    expect(await logoBild(page, '.dr-ur-band')).toMatchObject({ form: GANZ, geladen: true, farben: NEGATIV }); // farbiges Band: Negativ-Variante
+    // Band in der Formatfarbe mit dunkler Schrift: das Logo dunkel und einfarbig
+    expect(await logoBild(page, '.dr-ur-band')).toMatchObject({ form: GANZ, geladen: true, farben: EINFARBIG_DUNKEL });
     await expect(page.getByText('AnyRace', { exact: true }).first()).toBeVisible(); // Name der Vorlage
     await expect(page.locator('body')).not.toContainText('LAPS');
     await pruefeAnsicht(page);
-    // auch im gespeicherten Bild steht das Logo im Band: helle Schrift rechts oben, wo vorher „LAPS“ stand
+    // auch im gespeicherten Bild: rechts oben im Band, wo vorher „LAPS“ stand
     const [bild] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Urkunde teilen' }).click()]);
     expect(bild.suggestedFilename()).toMatch(/^anyrace-urkunde-anna-stadtlauf-/);
-    const png = readFileSync(await bild.path()).toString('base64');
-    const hell = await page.evaluate(async daten => {
-      const b = new Image(); b.src = 'data:image/png;base64,' + daten; await b.decode();
-      const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight;
-      const ctx = c.getContext('2d')!; ctx.drawImage(b, 0, 0);
-      const m = b.naturalWidth / 712; // Maßstab des Bildes zur Druckvorlage
-      const d = ctx.getImageData(Math.round(600 * m), Math.round(11 * m), Math.round(85 * m), Math.round(22 * m)).data;
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (d[i]! > 235 && d[i + 1]! > 232 && d[i + 2]! > 225) n++;
-      return n / (d.length / 4);
-    }, png);
-    expect(hell).toBeGreaterThan(0.1); // Schriftzug in #F4F2ED
-    expect(hell).toBeLessThan(0.6);    // … auf dem farbigen Band, nicht eine helle Fläche
+    const inUrkunde = await farbenImBild(page, await bild.path(), 712, [600, 11, 85, 22]);
+    expect(inUrkunde.dunkel).toBeGreaterThan(0.1);
+    expect(inUrkunde.hell).toBe(0);
+    expect(inUrkunde.orange).toBe(0);
   });
+
+  for (const format of ['Klassisches Rennen', 'Pace Up', 'Pace Race'] as const) {
+    test(`Startnummer, ${format}: Das Logo im Band ist einfarbig und so dunkel wie die Schrift daneben – bei jeder Formatfarbe`, async ({ page }) => {
+      await start(page);
+      await legeEventAn(page, 'Stadtlauf', { format, teilnehmer: ['Anna', 'Ben'] });
+      await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+      const band = page.getByRole('img', { name: 'Startnummern drucken' }).locator('.dr-sn-band').first();
+      await expect(band).toContainText('Stadtlauf');
+      const schrift = await band.evaluate(el => getComputedStyle(el).color.match(/\d+/g)!.slice(0, 3).map(Number));
+      expect(Math.max(...schrift), 'dunkle Schrift auf dem Band').toBeLessThan(40);
+      const logoImBand = band.locator('.logo-bild img');
+      await expect(logoImBand).toHaveAttribute('alt', 'AnyRace');
+      const farben = await logoImBand.evaluate((el: HTMLImageElement) => [...new Set(decodeURIComponent(el.currentSrc).match(/fill="#[0-9A-F]{6}"/g))].map(f => f.slice(6, 13)));
+      expect(farben).toEqual(EINFARBIG_DUNKEL); // kein Orange, kein helles Logo neben dunkler Schrift
+    });
+  }
 });
 
 test.describe('QR-Codes', () => {

@@ -48,8 +48,8 @@ const farbe = (format: string): CSSProperties => ({ '--dr-farbe': `var(--format-
 const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
   Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
 
-/** Das Logo im Band: Das Band ist farbig, deshalb die Negativ-Variante (design/AENDERUNGEN.md, „Umbenennung in AnyRace“). */
-const BandMarke = ({ klein }: { klein?: boolean }) => <LogoBild grund="dunkel" hoehe={klein ? 22 : 40} className="dr-marke" />;
+/** Das Logo im Band: einfarbig und dunkel wie die Schrift auf dem Band, bei jeder Formatfarbe (design/AENDERUNGEN.md, „Logo auf Startnummern und Urkunden“). */
+const BandMarke = ({ klein }: { klein?: boolean }) => <LogoBild einfarbig="dunkel" hoehe={klein ? 22 : 40} className="dr-marke" />;
 
 /**
  * Weißer Rand um den QR-Code in Modulen. Drumherum bleibt das helle Papier frei, zusammen mindestens vier Module

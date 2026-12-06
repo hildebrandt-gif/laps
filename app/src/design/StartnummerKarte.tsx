@@ -29,7 +29,7 @@ export function StartnummerKarte({ nummer, name, event, zeile, farbe, neigung = 
       <div className={'snk-karte' + (zahl.length > 3 ? ' lang' : '')}>
         <span className="snk-loch ol" aria-hidden="true" /><span className="snk-loch or" aria-hidden="true" />
         <span className="snk-loch ul" aria-hidden="true" /><span className="snk-loch ur" aria-hidden="true" />
-        <div className="snk-band"><span>{event}</span><LogoBild grund="dunkel" hoehe="calc(15 * var(--e))" /></div>
+        <div className="snk-band"><span>{event}</span><LogoBild einfarbig="dunkel" hoehe="calc(15 * var(--e))" /></div>
         <div className="snk-mitte">
           <span className="snk-zahl">{zahl}</span>
           {code && <span className="snk-qr"><QrCode inhalt={code} groesse="100%" ruhezone={2} /></span>}

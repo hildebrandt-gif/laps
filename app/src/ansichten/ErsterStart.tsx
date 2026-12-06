@@ -150,7 +150,7 @@ function StartnummerBild() {
           <span className="es-loch ol" /><span className="es-loch or" /><span className="es-loch ul" /><span className="es-loch ur" />
           <div className="es-nummer-band">
             <span className="es-nummer-event"><span>{s.event}</span><span>{s.datum}</span></span>
-            <LogoBild grund="dunkel" hoehe="calc(22 * var(--e))" />
+            <LogoBild einfarbig="dunkel" hoehe="calc(22 * var(--e))" />
           </div>
           <div className="es-nummer-mitte">
             <span className="es-nummer-links"><b>{s.nummer.padStart(3, '0')}</b><b>{s.name}</b></span>
@@ -223,7 +223,7 @@ function UrkundeBild() {
     <div className="es-urkunde es-papier">
       <div className="es-urkunde-band">
         <span className="es-urkunde-event"><span>{u.event}</span><span>{u.urkunde}</span></span>
-        <LogoBild grund="dunkel" hoehe="calc(19 * var(--e))" />
+        <LogoBild einfarbig="dunkel" hoehe="calc(19 * var(--e))" />
       </div>
       <div className="es-urkunde-inhalt">
         <div className="es-urkunde-oben">

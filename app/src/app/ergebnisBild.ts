@@ -33,8 +33,8 @@ export async function erzeugeErgebnisBild(d: BildDaten): Promise<Blob> {
   ctx.fillRect(0, 0, B, H);
   ctx.textBaseline = 'alphabetic';
 
-  // Kopf: Logo (negativ, der Grund ist dunkel) und „Ergebnis“
-  const logo = await ladeLogo('dunkel');
+  // Kopf: Logo (einfarbig hell wie die Schrift auf dem dunklen Grund) und „Ergebnis“
+  const logo = await ladeLogo('hell');
   ctx.drawImage(logo, RAND - 5, 62, LOGO_HOEHE * LOGO_FORM.logo, LOGO_HOEHE);
   ctx.textAlign = 'right';
   ctx.fillStyle = FARBE.akzent;
