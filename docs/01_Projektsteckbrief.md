@@ -1,6 +1,6 @@
 # LAPS by THISDAY – Projekt-Steckbrief
 
-Stand: 05.12.2026 · Revision 2.13 · Check-in kommt nicht in Version 1 · Revision 2.12: Freie Zeitmessung (Arbeitstitel) kommt in Version 1 · Revision 2.11: Pace Race kommt als drittes Format in die Beta und damit in Version 1 · Revision 2.10: Startnummern in der Beta A5 und A4 mit festem QR-Code, Last One Standing nicht in der Beta, gleiche Grenzwerte für Scans und Antippen, Countdown ab 3 · Revision 2.9: Gleichstand wählbar (1, 1, 3 oder 1, 1, 2), ein Schalter „Hinweis bei zu schnellen Zeiten“, Rückmeldungen aus Prüfpunkt B · Revision 2.8: Proberennen statt Mini-Rennen, sechs Eventideen in Version 1, zweiter Design-Check der Beta-Screens · Revision 2.7: Namensfeld (ein Feld „Name“, optional getrennt), Nachmeldung · Revision 2.6: Entscheidungen nach Paket 0 (Strafen, Sicherheitsmechanismen, Zeitauflösung) · Formatnamen Pace Up und Klassisches Rennen, Abgleich mit App 2.1 entschieden · Technische Grundlage (Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte), Zeitplan
+Stand: 06.12.2026 · Revision 2.14 · Name AnyRace, Domain anyrace.app · Revision 2.13: Check-in kommt nicht in Version 1 · Revision 2.12: Freie Zeitmessung (Arbeitstitel) kommt in Version 1 · Revision 2.11: Pace Race kommt als drittes Format in die Beta und damit in Version 1 · Revision 2.10: Startnummern in der Beta A5 und A4 mit festem QR-Code, Last One Standing nicht in der Beta, gleiche Grenzwerte für Scans und Antippen, Countdown ab 3 · Revision 2.9: Gleichstand wählbar (1, 1, 3 oder 1, 1, 2), ein Schalter „Hinweis bei zu schnellen Zeiten“, Rückmeldungen aus Prüfpunkt B · Revision 2.8: Proberennen statt Mini-Rennen, sechs Eventideen in Version 1, zweiter Design-Check der Beta-Screens · Revision 2.7: Namensfeld (ein Feld „Name“, optional getrennt), Nachmeldung · Revision 2.6: Entscheidungen nach Paket 0 (Strafen, Sicherheitsmechanismen, Zeitauflösung) · Formatnamen Pace Up und Klassisches Rennen, Abgleich mit App 2.1 entschieden · Technische Grundlage (Event und Lauf, Personen, Startnummern, Teilnehmerdaten, Status, Gleichstand, Texte), Zeitplan
 
 Grundlage: bisheriger Projektsteckbrief vom 24.11.2026, ergänzt um die neue Positionierung und die Entscheidungen zur technischen Grundlage vom 30.11.2026 (Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`). Technische Entscheidungen und V1-Umfang bleiben bestehen.
 
@@ -45,7 +45,7 @@ Diese Punkte sind festgelegt und gelten, bis Michi sie ändert.
 | Thema | Entscheidung |
 | --- | --- |
 | Grundprinzip | Maximale Einfachheit bei optionaler Flexibilität. Der einfachste Fall funktioniert ohne Einstellungen; erweiterte Funktionen erscheinen nur, wenn sie relevant sind oder eingeschaltet wurden. Jede neue Funktion muss drei Fragen bestehen: Braucht der Veranstalter sie wirklich? Kann sie für andere vollständig ausgeblendet bleiben? Rechtfertigt ihr Mehrwert die zusätzliche Komplexität? LAPS darf im Hintergrund komplex sein, aber sich nie komplex anfühlen. Konkret: ohne Wertungsgruppen, Kinder oder Geschlechtsangaben keine entsprechende Auswahl oder Wertung; nur formatspezifisch relevante Einstellungen und Status; keine Pflicht-Stammliste; keine Einstellung für Entscheidungen, die LAPS sinnvoll selbst treffen kann. Ein Rennen unter Freunden braucht nur Namen und Rennregeln. Einfachheit als Standard, Flexibilität bei Bedarf. |
-| Name und Positionierung | Arbeitstitel „LAPS by THISDAY“, Produktkategorie „Race Timing & Management“ (Zeitmessung und Wettkampfmanagement). Das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“); der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Das „Normale Rennen“ heißt jetzt „Klassisches Rennen“. Claim-Vorschlag: „Race day for everyone.“ Markenprüfung und endgültiger Claim offen. |
+| Name und Positionierung | **Name: AnyRace** (entschieden am 06.12.2026, Domain `anyrace.app` gekauft; ersetzt den Arbeitstitel „LAPS by THISDAY“). In Dokumenten, Code und Prototyp steht bis zur Umstellung noch „LAPS“; die Umbenennung ist ein eigenes Arbeitspaket. Produktkategorie „Race Timing & Management“ (Zeitmessung und Wettkampfmanagement). Das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“); der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Das „Normale Rennen“ heißt jetzt „Klassisches Rennen“. Claim-Vorschlag: „Race day for everyone.“ Markenprüfung und endgültiger Claim offen. |
 | Marke und Technik | Unter dem Dach von THISDAY, aber technisch getrennt: eigenes GitHub-Projekt, eigene Datenbank, eigene Konten. |
 | Plattform | Zuerst Web-App (offline nutzbar), später dieselbe App per Capacitor zusätzlich im App Store. |
 | Konten | Optional. Kostenlos und offline ohne Konto. Konto nur für Kauf, Sicherung und Online-Funktionen. Anmeldung per 6-stelligem E-Mail-Code, kein Passwort. Teilnehmer, vor allem Kinder, haben nie ein Konto. |
@@ -114,7 +114,7 @@ LAPS nutzt die Konten, die es für THISDAY schon gibt, aber jeweils mit einem ei
 | Supabase | Konten, Datenbank, Sicherung | Neues Projekt in der THISDAY-Organisation | ca. 10 $ / Monat zusätzlich |
 | Vercel | Web-App und Webseite veröffentlichen | Neues Projekt im bestehenden Pro-Team | 0 € zusätzlich |
 | Paddle | Zahlung und Rechnungen | Eigenes Verkäuferkonto, Prüfung dauert einige Tage | ca. 5 % + 0,50 $ pro Verkauf |
-| Domain | z. B. laps… | Nach Markenprüfung registrieren | ca. 10–30 € / Jahr |
+| Domain | `anyrace.app` (gekauft am 06.12.2026) | Mit dem Vercel-Projekt der neuen App verbinden | laufend, je nach Anbieter |
 | E-Mail-Versand | Anmelde-Codes | In Supabase einstellen | anfangs meist 0 € |
 | Claude Code | Bauen, testen, veröffentlichen | Dasselbe Claude-Konto, eigener Ordner für LAPS | im Tarif |
 
@@ -169,7 +169,9 @@ Als Nächstes steht der Design-Check der V1-Screens an; alles mit Wartezeit läu
 - [ ] Abweichungen zwischen PDF, Konzept und Steckbrief klären (Teilnehmerlimits, Zahlungsweg, Pace-Up-Strafregel, Umfang des Bezahl-Pakets)
 - [x] Abgleich mit App 2.1 entschieden (30.11.2026): Kinder-Strafen bei Pace Up getrennt, „außer Wertung“ bei Pace Up bleibt, QR-Inhalt `LAPS016`; Gleichstand (1, 1, 3) und ganze Sekunden wie in 2.1. Last One Standing: Logik aus 2.1 per Tests festhalten
 - [ ] Belastbarkeit der Zeitmessung unter realistischen Zielankünften, Scanfehlern, Offline-Betrieb und App-Neustart testen
-- [ ] Markenprüfung „LAPS“ (DPMA, EUIPO), Domain und App-Store-Name prüfen
+- [ ] Markenprüfung „AnyRace“ (DPMA, EUIPO) und App-Store-Name prüfen; Domain `anyrace.app` ist gekauft
+- [ ] Umbenennung von LAPS in AnyRace: Schriftzug, App-Texte, QR-Kennung, Prototyp, Dokumente; Domain mit Vercel verbinden
+- [ ] Impressum und Datenschutzerklärung für die Beta: Entwurf vom 06.12.2026 liegt als Dokument vor, fünf Punkte zu bestätigen
 - [ ] Kanzlei für Impressum, Datenschutz, AGB, Widerrufsbelehrung und Kinderdaten anfragen; dazu Löschen und Anonymisieren, Geschlecht als Angabe und Sponsorennamen beim Spendenlauf
 - [ ] Verkäuferkonto bei Paddle anlegen und Gebühren auf der Paddle-Seite prüfen
 - [ ] GitHub-Repository, Supabase-Projekt und Vercel-Projekt anlegen (mit Anleitung)
