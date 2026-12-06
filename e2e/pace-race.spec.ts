@@ -700,7 +700,7 @@ test.describe('Pace Race · Ergebnisse', () => {
     await pruefeAnsicht(page);
 
     // Excel: Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace, schnellste Runde – keine „Gesamtzeit“
-    await reiter(page, 'Leaderboard');
+    await page.getByRole('link', { name: '‹ Leaderboard' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück
     await reiter(page, 'Einstellungen');
     const laden = page.waitForEvent('download');
     await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();

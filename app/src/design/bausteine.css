@@ -2,9 +2,8 @@
 
 /* ---------- Logo ---------- */
 /* Das Logo (design/LogoBild) und darunter die kleine Zeile; auf dem Smartphone steht nur das Zeichen, die Zeile daneben. */
-.logo { display: inline-flex; flex-direction: column; justify-content: center; gap: 8px; color: var(--text); text-decoration: none; min-height: var(--touch); }
-.logo-zusatz { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: var(--text-leise); text-transform: uppercase; }
-@media (max-width: 640px) { .logo { flex-direction: row; align-items: center; gap: 10px; } }
+.zurueck-oben { display: inline-flex; align-items: center; min-height: var(--touch); font-size: 12.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--text-weich); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.zurueck-oben:active { color: var(--text); }
 
 /* ---------- Knopf ---------- */
 .knopf {

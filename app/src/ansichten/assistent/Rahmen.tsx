@@ -4,7 +4,7 @@
   Reihenfolge der Schritte: 1 Format → 2 Strecke & Regeln → 3 Teilnehmer → 4 Testlauf.
 */
 import type { ReactNode } from 'react';
-import { Logo } from '../../design/bausteine';
+import { ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
@@ -27,7 +27,7 @@ export function AssistentRahmen({ schritt, zurueck, hinweis, weiter, children }:
   return (
     <div className="assistent">
       <header className="assistent-kopf">
-        <Logo zusatz={t.assistent.zurueckOben} href={wegZu.events} label={t.assistent.zurueckObenLang} />
+        <ZurueckOben href={wegZu.events} label={t.assistent.zurueckObenLang}>{t.assistent.zurueckOben}</ZurueckOben>
         <nav className="assistent-schritte" aria-label={t.assistent.schritte.titel}>
           {namen.map((name, i) => {
             const n = i + 1;

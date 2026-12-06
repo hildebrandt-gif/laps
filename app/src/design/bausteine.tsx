@@ -11,16 +11,15 @@ import { LogoBild } from './LogoBild';
 
 const klassen = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(' ');
 
-/* ---------- Logo ---------- */
+/* ---------- Zurück-Weg oben links ---------- */
 
-export function Logo({ zusatz, href, label }: { zusatz?: string; href?: string; /** wohin das Logo führt, zum Vorlesen */ label?: string }) {
-  const inhalt = (
-    <>
-      <LogoBild schmal />
-      {zusatz && <span className="logo-zusatz">{zusatz}</span>}
-    </>
-  );
-  return href ? <a className="logo" href={href} aria-label={label}>{inhalt}</a> : <span className="logo">{inhalt}</span>;
+/**
+ * Ansichten mit einem Weg zurück (Assistent, App-Einstellungen, Drucken …) zeigen oben links kein Logo, sondern links bündig
+ * „‹ Ziel“ (design/AENDERUNGEN.md, „Logo nur auf Hauptansichten“). Das Logo steht nur in „Meine Events“, beim ersten Start
+ * und in der Kopfzeile der Event-Ansichten.
+ */
+export function ZurueckOben({ href, children, label }: { href: string; children: ReactNode; /** wohin es geht, zum Vorlesen */ label?: string }) {
+  return <a className="zurueck-oben" href={href} aria-label={label}>{children}</a>;
 }
 
 /* ---------- Knopf ---------- */

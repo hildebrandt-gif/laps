@@ -67,7 +67,7 @@ export function MeineEvents() {
     <div className="me">
       <header className="me-kopf">
         <div className="me-logo">
-          <LogoBild schmal />
+          <LogoBild />
           <span className="me-logo-zusatz">{t.meineEvents.untertitel}</span>
         </div>
         <div className="me-kopf-rechts">

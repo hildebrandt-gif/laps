@@ -6,6 +6,8 @@
   min-height: 76px; padding: 10px var(--rand); padding-top: calc(10px + var(--sicher-oben));
   background: var(--grund); border-bottom: 1px solid var(--linie);
 }
+/* breiter als der Inhalt (1180 px): Der Kopf rückt mit ein, links bündig mit den Inhalten darunter */
+@media (min-width: 1181px) { .kopf { padding-left: calc((100% - 1180px) / 2 + var(--rand)); padding-right: calc((100% - 1180px) / 2 + var(--rand)); } }
 .kopf-rechts { display: flex; align-items: center; gap: var(--a1); min-width: 0; }
 .thema-knopf {
   min-height: var(--touch); padding: 0 14px; border-radius: 999px; border: 1px solid var(--linie-stark);

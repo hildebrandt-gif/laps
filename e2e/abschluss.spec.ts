@@ -62,7 +62,8 @@ test.describe('Der große Offline-Test', () => {
     await expect.poll(() => druck(page)).toEqual([2]);
 
     // messen: Runde 1 mit Antippen, Nummer und Kamera
-    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Race Control' }).click();
+    await page.getByRole('link', { name: '‹ Zurück' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück zu „Event fertig“
+    await page.getByRole('link', { name: /Zum Start/ }).click();
     await starten(page);
     await page.clock.fastForward(300_000);
     await kachel(page, 'Anna').click();
@@ -113,7 +114,7 @@ test.describe('Der große Offline-Test', () => {
     expect((await bild).suggestedFilename()).toMatch(/^anyrace-urkunde-anna-im-funkloch-.*\.png$/);
 
     // Ergebnis teilen, Ergebnisliste und Sicherung – alles entsteht auf dem Gerät
-    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
+    await page.getByRole('link', { name: '‹ Leaderboard' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück
     await page.getByRole('button', { name: /Endstand/ }).click();
     const ergebnis = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();

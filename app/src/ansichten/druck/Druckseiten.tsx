@@ -15,16 +15,16 @@ import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import { leseWeg, wegZu, woher } from '../../app/weg';
 import type { EventDaten } from '../../daten';
-import { KnopfLink, useMeldung } from '../../design/bausteine';
+import { KnopfLink, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
-import { EventRahmen } from '../rennen/EventRahmen';
+import { ProbeLeiste } from '../rennen/EventRahmen';
 import { startnummernBoegen, useDruck } from './drucker';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
 import './druck.css';
 
 const tx = t.druck;
 
-/** Lädt das Event und zeigt den Rahmen mit den drei Reitern; die Druckseiten gehören zu „Einstellungen“. */
+/** Lädt das Event. Die Druckseiten haben einen Weg zurück und zeigen deshalb kein Logo und keine Reiter (design/AENDERUNGEN.md, „Logo nur auf Hauptansichten“). */
 function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, neuLaden: () => Promise<void>) => ReactNode }) {
   const { stand, neuLaden } = useEvent(id);
   if (stand.art === 'laedt') return null;
@@ -37,8 +37,18 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
       </main>
     );
   }
-  const probe = stand.daten.event.probe ? { format: stand.daten.lauf.regeln.format, nachNeustart: neuLaden } : undefined;
-  return <EventRahmen id={id} name={stand.daten.event.name} reiter="einstellungen" probe={probe}>{children(stand.daten, neuLaden)}</EventRahmen>;
+  return <>{children(stand.daten, neuLaden)}</>;
+}
+
+/** Rahmen einer Druckseite: oben links bündig „‹ Ziel“, rechts, was die Vorschau zeigt; bei einem Proberennen darunter dessen Leiste. */
+function Druckrahmen({ daten, neuLaden, was, children }: { daten: EventDaten; neuLaden: () => Promise<void>; was: string; children: ReactNode }) {
+  return (
+    <div className="el">
+      <header className="dr-kopf"><Zurueck id={daten.event.id} /><span>{was}</span></header>
+      {daten.event.probe && <ProbeLeiste id={daten.event.id} format={daten.lauf.regeln.format} nachNeustart={neuLaden} />}
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -58,7 +68,7 @@ function Zurueck({ id }: { id: string }) {
     }
     return { href: wegZu.eventEinstellungen(id), name: l.einstellungen };
   });
-  return <a className="dr-zurueck" href={ziel.href}>{tx.zurueck(ziel.name)}</a>;
+  return <ZurueckOben href={ziel.href}>{tx.zurueck(ziel.name)}</ZurueckOben>;
 }
 
 /** Vor und zurück durch die Liste. */
@@ -75,10 +85,10 @@ function Blaettern({ text, neben, nr, anzahl, setNr }: { text: string; neben: st
 /* ---------- Startnummern ---------- */
 
 export function StartnummernDrucken({ id }: { id: string }) {
-  return <MitEvent id={id}>{daten => <Startnummern daten={daten} />}</MitEvent>;
+  return <MitEvent id={id}>{(daten, neuLaden) => <Startnummern daten={daten} neuLaden={neuLaden} />}</MitEvent>;
 }
 
-function Startnummern({ daten }: { daten: EventDaten }) {
+function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise<void> }) {
   const s = tx.startnummern;
   const { kopf, liste } = startnummern(daten);
   const [format, setFormat] = useState<BlattFormat>('a5');
@@ -91,9 +101,9 @@ function Startnummern({ daten }: { daten: EventDaten }) {
   const boegen = (auswahl: typeof liste) => startnummernBoegen(kopf, auswahl, format);
 
   return (
+    <Druckrahmen daten={daten} neuLaden={neuLaden} was={s.vorschau(s.formate[format].name)}>
     <main className="dr">
       <section className="dr-links">
-        <div className="dr-kopf"><Zurueck id={daten.event.id} /><span>{s.vorschau(s.formate[format].name)}</span></div>
         {p ? (
           <>
             <Vorschau hoehe={ENTWURF.startnummer} titel={s.titel}><StartnummerBlatt kopf={kopf} p={p} blattMm={blatt.breite} qrCm={qr} /></Vorschau>
@@ -125,6 +135,7 @@ function Startnummern({ daten }: { daten: EventDaten }) {
       </aside>
       {bereich}
     </main>
+    </Druckrahmen>
   );
 }
 
@@ -164,9 +175,9 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   };
 
   return (
+    <Druckrahmen daten={daten} neuLaden={neuLaden} was={u.vorschau}>
     <main className="dr">
       <section className="dr-links">
-        <div className="dr-kopf"><Zurueck id={daten.event.id} /><span>{u.vorschau}</span></div>
         {!beendet ? <p className="dr-leer">{u.nochNicht}</p> : !p ? <p className="dr-leer">{u.keine}</p> : (
           <>
             <Vorschau hoehe={ENTWURF.urkunde} titel={u.titel}><UrkundeBlatt kopf={kopf} u={p} /></Vorschau>
@@ -193,5 +204,6 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
       </aside>
       {bereich}
     </main>
+    </Druckrahmen>
   );
 }

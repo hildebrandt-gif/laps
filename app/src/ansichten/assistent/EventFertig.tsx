@@ -11,7 +11,7 @@ import { spieleTon } from '../../app/ton';
 import { wegZu } from '../../app/weg';
 import { anzeigeName, optionenVon } from '../../daten/typen';
 import type { EventDaten } from '../../daten';
-import { Logo } from '../../design/bausteine';
+import { ZurueckOben } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
 import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
@@ -90,7 +90,7 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
   return (
     <div className="assistent">
       <header className="assistent-kopf">
-        <Logo zusatz={t.assistent.zurueckOben} href={wegZu.events} label={t.assistent.zurueckObenLang} />
+        <ZurueckOben href={wegZu.events} label={t.assistent.zurueckObenLang}>{t.assistent.zurueckOben}</ZurueckOben>
         <nav className="assistent-schritte" aria-label={t.assistent.schritte.titel}>
           {t.assistent.schritte.namen.map(name => (
             <span key={name} className="erledigt">

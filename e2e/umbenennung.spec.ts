@@ -116,12 +116,12 @@ test.describe('Name und Logo', () => {
       await expect(page.locator('body')).not.toContainText('LAPS');
       await pruefeAnsicht(page);
     }
-    // das Logo führt weiter zu „Meine Events“; dort und in den App-Einstellungen steht es ebenfalls
+    // das Logo führt weiter zu „Meine Events“; dort steht immer das ganze Logo, auch auf dem Smartphone
     await page.locator('header .el-logo').click();
     await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
     for (const an of [true, false]) {
       await sonne(page, an);
-      expect(await logoBild(page)).toMatchObject({ form: handy ? ZEICHEN : GANZ, farben: an ? POSITIV : NEGATIV });
+      expect(await logoBild(page)).toMatchObject({ form: GANZ, farben: an ? POSITIV : NEGATIV });
     }
     await expect(page.locator('body')).not.toContainText('LAPS');
     await expect(page.getByText(/hilft, AnyRace besser zu machen/)).toBeVisible();
@@ -173,6 +173,142 @@ test.describe('Name und Logo', () => {
       expect(farben).toEqual(EINFARBIG_DUNKEL); // kein Orange, kein helles Logo neben dunkler Schrift
     });
   }
+});
+
+/*
+  Logo nur auf Hauptansichten (design/AENDERUNGEN.md, Teilpaket 2.10a): Das Logo steht in „Meine Events“, beim ersten Start und
+  in der Kopfzeile der Event-Ansichten – links bündig mit den Inhalten darunter, immer als ganzes Logo; nur in der Kopfzeile der
+  Event-Ansichten auf dem Smartphone steht das Zeichen allein, weil daneben der Eventname stehen muss. Ansichten mit einem Weg
+  zurück zeigen kein Logo, sondern links bündig „‹ Ziel“.
+*/
+test.describe('Logo nur auf Hauptansichten', () => {
+  /** linke Kante des Zeichens im Bild: Die Dateien tragen links 8 von 101,28 Einheiten Freiraum */
+  const zeichenLinks = (b: { links: number; hoehe: number }, margin = 0) => b.links + margin + b.hoehe * 8 / 101.28;
+  const links = async (page: Page, wo: string) => (await page.locator(wo).first().boundingBox())!.x;
+  /** im Kopf steht der Name nie als getippter Text, nur als Bild */
+  const keinGetippterName = (page: Page) => expect(page.locator('header').first()).not.toContainText(/anyrace/i);
+
+  /** Ansicht mit Weg zurück: kein Logo; „‹ Ziel“ steht links bündig mit dem Inhalt darunter. */
+  async function ohneLogo(page: Page, ziel: string | RegExp, inhalt?: string) {
+    await expect(page.locator('header .logo-bild')).toHaveCount(0);
+    const weg = page.locator('header a.zurueck-oben');
+    await expect(weg).toHaveCount(1);
+    await expect(weg).toHaveText(ziel);
+    const rand = await page.locator('header').first().evaluate(el => parseFloat(getComputedStyle(el).paddingLeft));
+    expect(Math.abs((await weg.boundingBox())!.x - rand), 'links am Rand der Kopfzeile').toBeLessThanOrEqual(1);
+    if (inhalt) expect(Math.abs((await weg.boundingBox())!.x - await links(page, inhalt)), 'links bündig mit ' + inhalt).toBeLessThanOrEqual(1);
+    expect((await weg.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await keinGetippterName(page);
+    await pruefeAnsicht(page);
+  }
+
+  test('Erster Start und „Meine Events“: das ganze Logo, auch auf dem Smartphone, links bündig mit dem Inhalt', async ({ page }, info) => {
+    const handy = info.project.name === 'Smartphone';
+    await start(page);
+    let bild = await logoBild(page, '.es-kopf');
+    expect(bild).toMatchObject({ form: GANZ, svg: true, farben: NEGATIV });
+    expect(Math.abs(zeichenLinks(bild) - await links(page, '.es-titel'))).toBeLessThanOrEqual(1.5);
+    await expect(page.locator('.es-kopf')).not.toContainText(/anyrace/i);
+
+    await legeEventAn(page, 'Stadtlauf', { teilnehmer: ['Anna'] });
+    await zuMeineEvents(page);
+    for (const breite of handy ? [390, 375, 360] : [page.viewportSize()!.width]) {
+      if (handy) await page.setViewportSize({ width: breite, height: 844 });
+      bild = await logoBild(page);
+      expect(bild, breite + ' px').toMatchObject({ form: GANZ, svg: true, farben: NEGATIV });
+      expect(bild.hoehe).toBe(handy ? 30 : 34);
+      expect(Math.abs(zeichenLinks(bild) - await links(page, '.me-inhalt > *')), 'links bündig, ' + breite + ' px').toBeLessThanOrEqual(1.5);
+      // Zahnrad und „Neues Event“ stehen in derselben Zeile daneben
+      const neu = (await page.getByRole('link', { name: /Neues Event/ }).first().boundingBox())!;
+      expect(neu.y, 'eine Zeile, ' + breite + ' px').toBeLessThan(bild.unten);
+      await expect(page.getByRole('link', { name: 'App-Einstellungen', exact: true })).toBeVisible();
+      await keinGetippterName(page);
+      await pruefeAnsicht(page);
+    }
+  });
+
+  test('Ansichten mit Weg zurück zeigen kein Logo: Assistent, „Event fertig“, Drucken, App-Einstellungen, Stil-Seite', async ({ page }) => {
+    await page.clock.install();
+    await start(page);
+    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
+    await ohneLogo(page, '‹ Neues Event', '.assistent-inhalt > *');
+    await expect(page.getByRole('link', { name: 'Abbrechen' })).toBeVisible(); // rechts die Aktion
+    await page.goto('/#/');
+
+    await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
+    const id = page.url().match(/event\/([^/]+)/)![1]!;
+    for (const schritt of [2, 3, 4]) {
+      await page.goto(`/#/event/${id}/anlegen/${schritt}`);
+      await expect(page.locator('.assistent-schritte [aria-current="step"]')).toContainText(String(schritt));
+      await ohneLogo(page, '‹ Neues Event', '.assistent-inhalt > *');
+    }
+    await page.goto(`/#/event/${id}/fertig`);
+    await expect(page.getByRole('link', { name: /Startnummern drucken/ })).toBeVisible();
+    await ohneLogo(page, '‹ Neues Event'); // der Inhalt steht hier in der Mitte
+
+    // Startnummern drucken: „‹ Ziel“ führt dorthin zurück, woher man kam; rechts steht, was die Vorschau zeigt
+    await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+    await expect(page.getByRole('img', { name: 'Startnummern drucken' })).toBeVisible();
+    await ohneLogo(page, '‹ Zurück', '.dr-links');
+    await expect(page.locator('header')).toContainText('Startnummer · Vorschau · A5 quer');
+    await expect(page.getByRole('navigation', { name: 'Event' })).toHaveCount(0);
+    await page.locator('header a.zurueck-oben').click();
+    await expect(page).toHaveURL(new RegExp(`/event/${id}/fertig$`));
+
+    // Urkunden drucken, nach dem Rennen
+    await page.goto(`/#/event/${id}`);
+    await starten(page);
+    for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toBeVisible();
+    await ohneLogo(page, /^‹ (Race Control|Leaderboard)$/, '.dr-links');
+    await expect(page.locator('header')).toContainText('Urkunde · Vorschau');
+
+    // App-Einstellungen und die Stil-Seite
+    await page.goto('/#/einstellungen');
+    await expect(page.getByRole('heading', { name: /App-Einstellungen/ })).toBeVisible();
+    await ohneLogo(page, '‹ Meine Events', '.ae-inhalt > * > *');
+    await page.goto('/#/bausteine');
+    await expect(page.getByRole('button', { name: /Sonnenmodus/ })).toBeVisible();
+    await ohneLogo(page, '‹ Meine Events', 'main.seite > *');
+    await page.locator('header a.zurueck-oben').click();
+    await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
+  });
+
+  test('Kopfzeile der Event-Ansichten: Logo links bündig, auf dem Smartphone das Zeichen mit dem Eventnamen daneben', async ({ page }, info) => {
+    const handy = info.project.name === 'Smartphone';
+    await page.clock.install();
+    await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
+    const pruefe = async (was: string) => {
+      let kante = 0;
+      // nach dem Wechsel des Reiters wird die Ansicht neu aufgebaut: messen, bis sie steht
+      await expect(async () => {
+        await expect(page.locator('.el-logo-event')).toHaveText('‹ Stadtlauf');
+        await expect(page.locator('.el-logo img').filter({ visible: true })).toHaveCount(1);
+        const bild = await logoBild(page);
+        expect(bild, was).toMatchObject({ form: handy ? ZEICHEN : GANZ, svg: true, hoehe: 34 });
+        // links bündig mit der Zeile darunter (Reiter auf dem Smartphone, sonst der Inhalt der Ansicht)
+        const rand = await page.locator('.el-kopf').evaluate(kopf => parseFloat(getComputedStyle(kopf).paddingLeft));
+        expect(Math.abs(zeichenLinks(bild) - rand), was + ': links bündig').toBeLessThanOrEqual(1.5);
+        kante = zeichenLinks(bild);
+      }).toPass({ timeout: 10_000 });
+      await keinGetippterName(page);
+      return kante;
+    };
+    // … und damit auch mit den Inhalten darunter
+    expect(Math.abs(await pruefe('Rennen bereit') - await links(page, '.rb > *'))).toBeLessThanOrEqual(1.5);
+    const leiste = page.getByRole('navigation', { name: 'Event' });
+    await leiste.getByRole('link', { name: 'Leaderboard' }).click(); await pruefe('Leaderboard');
+    await leiste.getByRole('link', { name: 'Einstellungen' }).click(); await pruefe('Einstellungen');
+    await leiste.getByRole('link', { name: 'Race Control' }).click();
+    await starten(page);
+    // Race Control auf dem Smartphone hat nach dem Entwurf von 2.9 seitlich 14 px, die Kopfzeile 16 px: 2 px Unterschied bleiben
+    expect(Math.abs(await pruefe('Race Control') - await links(page, '.rc > *'))).toBeLessThanOrEqual(handy ? 2 : 1.5);
+    for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await expect(page.getByRole('link', { name: 'Zur Siegerehrung' })).toBeVisible(); await pruefe('Rennen beendet');
+  });
 });
 
 test.describe('QR-Codes', () => {

@@ -19,7 +19,7 @@ export type Reiter = 'leaderboard' | 'race-control' | 'einstellungen';
  * gestrichelte gelbe Leiste mit „PROBERENNEN“, dem Format und den Knöpfen „Neu starten“ (setzt die Probe zurück)
  * und „Beenden“ (löscht sie).
  */
-function ProbeLeiste({ id, format, nachNeustart }: { id: string; format: FormatId; nachNeustart: () => void | Promise<void> }) {
+export function ProbeLeiste({ id, format, nachNeustart }: { id: string; format: FormatId; nachNeustart: () => void | Promise<void> }) {
   const { speicher } = useApp();
   const melde = useMeldung();
   const p = t.proberennen;

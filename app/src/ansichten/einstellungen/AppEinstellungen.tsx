@@ -16,13 +16,12 @@ import { kannWachHalten } from '../../app/wachhalten';
 import { wegZu } from '../../app/weg';
 import { STANDARDS } from '../../daten';
 import type { Standards } from '../../daten';
-import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
+import { Dialog, Knopf, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
 import { leseScan, TESTCODE } from '../../rennlogik';
 import { STAND } from '../../app/version';
 import { t } from '../../texte/de';
 import './app-einstellungen.css';
-import { LogoBild } from '../../design/LogoBild';
 
 const tx = t.appEinstellungen;
 export const FEEDBACK_ADRESSE = 'team@thisdaylab.com'; // vorläufig, bis der Name feststeht (design/AENDERUNGEN.md)
@@ -66,10 +65,7 @@ export function AppEinstellungen() {
   return (
     <div className="ae">
       <header className="ae-kopf">
-        <a className="ae-logo" href={wegZu.events} aria-label={tx.zurueckLang}>
-          <LogoBild schmal />
-          <span className="ae-logo-zusatz">‹ {tx.zurueck}</span>
-        </a>
+        <ZurueckOben href={wegZu.events} label={tx.zurueckLang}>‹ {tx.zurueck}</ZurueckOben>
         <h1><b>{tx.titel}</b> <span>{tx.untertitel}</span></h1>
         <span className="ae-version">{tx.version}</span>
       </header>

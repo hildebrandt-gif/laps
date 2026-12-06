@@ -19,7 +19,7 @@ export function BausteineSeite() {
 
   return (
     <>
-      <Kopf zusatz={b.marke} />
+      <Kopf />
       <main className="seite">
         <div className="seitenkopf">
           <div>

@@ -568,7 +568,7 @@ div.rc-kachel { cursor: default; }
   .el-probe button { padding: 0 10px; }
   .el-marke { padding: 7px 10px; font-size: 13px; }
   .el-reiter a, .el-reiter span { font-size: 14px; }
-  .rb { padding: 12px 12px 12px; gap: 12px; }
+  .rb { padding: 12px 16px 12px; gap: 12px; } /* seitlich wie die Kopfzeile darüber */
   .rb-oben { grid-template-columns: 1fr; gap: 10px; }
   .rb-stand { padding: 16px 18px; }
   .rb-titel span:first-child { font-size: 44px; }

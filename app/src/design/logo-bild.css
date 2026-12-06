@@ -2,6 +2,9 @@
 .logo-bild { display: inline-flex; flex: none; line-height: 0; }
 .logo-bild picture { display: block; }
 .logo-bild img { display: block; height: var(--logo-hoehe, 34px); width: auto; user-select: none; -webkit-user-drag: none; }
+/* links bündig: Die Dateien tragen rundum etwas Freiraum (8 von 101 Einheiten); das Bild rückt um diesen Betrag nach links,
+   damit das Zeichen selbst auf der Kante der Inhalte darunter steht */
+.logo-bild.auto img { margin-left: calc(var(--logo-hoehe, 34px) * -0.079); }
 .logo-bild.auto .hell { display: none; }
 :root[data-thema='sonne'] .logo-bild.auto .dunkel { display: none; }
 :root[data-thema='sonne'] .logo-bild.auto .hell { display: block; }

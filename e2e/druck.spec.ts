@@ -256,7 +256,7 @@ test.describe('Urkunden drucken', () => {
     await pruefeAnsicht(page);
 
     // aus den Läufer-Details direkt zur Urkunde dieser Person
-    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
+    await page.getByRole('link', { name: '‹ Leaderboard' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
     await page.getByRole('region', { name: 'Leaderboard' }).getByRole('button', { name: /Dana/ }).click();
     await page.getByRole('dialog', { name: 'Dana' }).getByRole('link', { name: 'Urkunde' }).click();
