@@ -1,5 +1,6 @@
 // Event-Einstellungen (design/screens/EventEinstellungen, design/AENDERUNGEN.md Nr. 12): eine scrollbare Seite je Event
 
+import { APP_NAME } from '../name';
 export const eventEinstellungen = {
   marke: 'Nur dieses Event',
   titel: 'Einstellungen',
@@ -93,7 +94,7 @@ export const eventEinstellungen = {
   },
 
   druck: {
-    hinweis: 'Vorlage „LAPS“ in der Farbe des Formats',
+    hinweis: `Vorlage „${APP_NAME}“ in der Farbe des Formats`,
     startnummern: { titel: 'Startnummern ›', text: 'A5 oder A4, mit QR-Code · vor dem Start', bild: 'Vorschau der Startnummer' },
     urkunden: { titel: 'Urkunden ›', text: 'Gesamt und Kids · nach dem Rennen', marke: 'Urkunde', platz: (event: string) => `Platz 1 · ${event}`, beispiel: 'Lena' }
   },

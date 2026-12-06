@@ -58,13 +58,14 @@ test.describe('Startnummern drucken', () => {
     const vorschau = page.getByRole('img', { name: 'Startnummern drucken' });
     await expect(vorschau).toContainText('Anna');
     await expect(vorschau).toContainText('Lauftreff-Abend');
-    await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS001, 5 cm' })).toBeVisible();
+    await expect(vorschau.getByRole('img', { name: 'QR-Code AR001, 5 cm' })).toBeVisible();
+    await expect(vorschau.locator('.dr-sn-band .logo-bild img').first()).toHaveAttribute('alt', 'AnyRace'); // das Logo im Band
     await expect(page.getByText('Startnummer · Vorschau · A5 quer')).toBeVisible();
     await expect(page.getByText('1 von 5')).toBeVisible();
     // Ruhezone: rund um den Code bleiben mindestens vier Kästchen hell und frei
     expect(await ruhezone(vorschau)).toBeGreaterThanOrEqual(4);
     // unter dem QR-Code steht nichts mehr: keine Kennung, keine Maßangabe, kein „Im Ziel scannen“
-    for (const weg of ['LAPS001', '5 × 5 cm', 'Im Ziel scannen']) await expect(vorschau.getByText(weg)).toHaveCount(0);
+    for (const weg of ['AR001', '5 × 5 cm', 'Im Ziel scannen']) await expect(vorschau.getByText(weg)).toHaveCount(0);
     // in der Beta zwei Formate, keine eigene Auswahl der QR-Größe
     await expect(page.getByRole('radiogroup', { name: 'Format' }).getByRole('radio')).toHaveText([/A5 quer.*2 pro A4-Blatt/, /A4 quer.*1 pro Blatt, ohne Schneiden/]);
     await expect(page.getByRole('radiogroup', { name: 'QR-Code' })).toHaveCount(0);
@@ -74,17 +75,17 @@ test.describe('Startnummern drucken', () => {
 
     await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(vorschau).toContainText('Ben');
-    await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS002, 5 cm' })).toBeVisible();
+    await expect(vorschau.getByRole('img', { name: 'QR-Code AR002, 5 cm' })).toBeVisible();
 
     // A5 quer: zwei pro A4-Blatt
     await page.getByRole('button', { name: 'Alle 5 Startnummern · 3 Blatt A4' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(1);
     expect((await auftraege(page))[0]).toMatchObject({ boegen: 3, blaetter: 5, seite: 'portrait', namen: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
-    expect((await auftraege(page))[0]!.codes[4]).toBe('QR-Code LAPS005, 5 cm');
+    expect((await auftraege(page))[0]!.codes[4]).toBe('QR-Code AR005, 5 cm');
 
     // A4 quer: eine pro Blatt, QR-Code 6 × 6 cm – auch dieses Blatt wird als A4 hoch gedruckt
     await page.getByRole('radio', { name: /^A4/ }).click();
-    await expect(vorschau.getByRole('img', { name: 'QR-Code LAPS002, 6 cm' })).toBeVisible();
+    await expect(vorschau.getByRole('img', { name: 'QR-Code AR002, 6 cm' })).toBeVisible();
     expect(await ruhezone(vorschau)).toBeGreaterThanOrEqual(4);
     await page.getByRole('button', { name: 'Alle 5 Startnummern · 5 Blatt A4' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(2);
@@ -130,7 +131,7 @@ test.describe('Lange Namen im Druck', () => {
       // der Name reicht nie in die Ruhezone des QR-Codes und bleibt auf dem Blatt
       expect(await ruhezone(nummer)).toBeGreaterThanOrEqual(4);
       expect(await passtIn(nummer, '.dr-sn-name', '.dr-sn')).toBe(true);
-      // Eventname, Datum und LAPS-Schriftzug überlappen sich nicht
+      // Eventname, Datum und Logo überlappen sich nicht
       const band = await nummer.evaluate(el => {
         const k = (s: string) => el.querySelector(s)!.getBoundingClientRect();
         return { event: k('.dr-sn-event').right, marke: k('.dr-sn-band .dr-marke').left };
@@ -180,7 +181,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
     await haken.check();
     await fenster.getByLabel('Name', { exact: true }).fill('Dana');
     await fenster.getByRole('button', { name: 'Hinzufügen & nächste Person' }).click();
-    await expect.poll(() => auftraege(page)).toEqual([{ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Dana'], codes: ['QR-Code LAPS004, 5 cm'] }]);
+    await expect.poll(() => auftraege(page)).toEqual([{ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Dana'], codes: ['QR-Code AR004, 5 cm'] }]);
     await expect(haken).toBeChecked();
     await expect(page.locator('.dr-druck .dr-sn')).toContainText('Sonntagslauf');
 
@@ -189,7 +190,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
     await fenster.getByRole('button', { name: 'Emil hinzufügen' }).click();
     await expect(fenster).toHaveCount(0);
     await expect.poll(async () => (await auftraege(page)).length).toBe(2);
-    expect((await auftraege(page))[1]).toEqual({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Emil'], codes: ['QR-Code LAPS005, 5 cm'] });
+    expect((await auftraege(page))[1]).toEqual({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Emil'], codes: ['QR-Code AR005, 5 cm'] });
 
     // beim nächsten Öffnen ist der Haken wieder aus; im laufenden Rennen geht es genauso
     await starten(page);
@@ -199,7 +200,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
     await fenster.getByLabel('Name', { exact: true }).fill('Finn');
     await fenster.getByRole('button', { name: 'Finn hinzufügen' }).click();
     await expect.poll(async () => (await auftraege(page)).length).toBe(3);
-    expect((await auftraege(page))[2]).toMatchObject({ blaetter: 1, namen: ['Finn'], codes: ['QR-Code LAPS006, 5 cm'] });
+    expect((await auftraege(page))[2]).toMatchObject({ blaetter: 1, namen: ['Finn'], codes: ['QR-Code AR006, 5 cm'] });
     await expect(kachel(page, 'Finn')).toContainText('unterwegs');
   });
 });
@@ -239,7 +240,7 @@ test.describe('Urkunden drucken', () => {
     const bild = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Urkunde teilen' }).click();
     const datei = await bild;
-    expect(datei.suggestedFilename()).toMatch(/^laps-urkunde-cleo-sonntagslauf-\d{4}-\d\d-\d\d\.png$/);
+    expect(datei.suggestedFilename()).toMatch(/^anyrace-urkunde-cleo-sonntagslauf-\d{4}-\d\d-\d\d\.png$/);
     const png = readFileSync(await datei.path());
     expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2136, 1510]); // 712 × 503,4 px, dreifach
@@ -247,7 +248,7 @@ test.describe('Urkunden drucken', () => {
     const alle = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Alle teilen' }).click();
     const pdfDatei = await alle;
-    expect(pdfDatei.suggestedFilename()).toMatch(/^laps-urkunden-sonntagslauf-\d{4}-\d\d-\d\d\.pdf$/);
+    expect(pdfDatei.suggestedFilename()).toMatch(/^anyrace-urkunden-sonntagslauf-\d{4}-\d\d-\d\d\.pdf$/);
     const pdf = readFileSync(await pdfDatei.path()).toString('latin1');
     expect(pdf.startsWith('%PDF-1.4')).toBe(true);
     expect(pdf.match(/\/Type \/Page /g)).toHaveLength(4); // eine Seite je Person

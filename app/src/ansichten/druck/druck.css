@@ -1,5 +1,5 @@
 /*
-  Startnummern und Urkunden: Seiten (Vorschau, Auswahl, Knöpfe) und die Vorlage „LAPS“.
+  Startnummern und Urkunden: Seiten (Vorschau, Auswahl, Knöpfe) und die Vorlage „AnyRace“.
   Die Blätter stehen in den Maßen des Entwurfs (712 px breit) und sehen in beiden Farbmodi gleich aus (wie gedruckt).
   Vorsilbe: dr
 */
@@ -44,19 +44,10 @@
 .dr-link span { font-size: 12.5px; color: var(--text-leise); }
 :root[data-thema='sonne'] :is(.dr-karte, .dr-skaliert) { border: 1px solid var(--linie); }
 
-/* ---------- Vorlage „LAPS“: gemeinsame Teile ---------- */
+/* ---------- Vorlage „AnyRace“: gemeinsame Teile ---------- */
 .dr-sn, .dr-ur { position: relative; width: 712px; overflow: hidden; background: #FAF8F3; color: #141012; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; line-height: normal; text-align: left;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.dr-marke { flex: none; display: flex; align-items: center; gap: 12px; }
-.dr-marke > span { display: flex; flex-direction: column; gap: 4px; }
-.dr-marke i { display: block; height: 4px; background: #141012; }
-.dr-marke i:nth-child(1) { width: 24px; } .dr-marke i:nth-child(2) { width: 17px; } .dr-marke i:nth-child(3) { width: 10px; }
-.dr-marke b { font-family: 'Barlow Condensed', Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 38px; letter-spacing: 0.02em; }
-.dr-marke.klein { gap: 6px; }
-.dr-marke.klein > span { gap: 2px; }
-.dr-marke.klein i { height: 2px; }
-.dr-marke.klein i:nth-child(1) { width: 13px; } .dr-marke.klein i:nth-child(2) { width: 9px; } .dr-marke.klein i:nth-child(3) { width: 5px; }
-.dr-marke.klein b { font-size: 20px; }
+.dr-marke { flex: none; }
 
 /* ---------- Startnummer ---------- */
 .dr-sn { height: 503.486px; } /* 712 × 148,5 / 210 */

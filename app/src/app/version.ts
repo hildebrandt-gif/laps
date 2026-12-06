@@ -2,6 +2,6 @@
   Stand der App: Datum des Bauens und Kurzkennung des Stands (design/AENDERUNGEN.md, „Beta-Kennzeichnung und Feedback“:
   die App-Version steht im Betreff der Feedback-E-Mail). Wird beim Bauen eingesetzt (vite.config.ts).
 */
-declare const __LAPS_STAND__: string | undefined;
+declare const __APP_STAND__: string | undefined;
 
-export const STAND: string = typeof __LAPS_STAND__ === 'string' && __LAPS_STAND__ ? __LAPS_STAND__ : 'Entwicklung';
+export const STAND: string = typeof __APP_STAND__ === 'string' && __APP_STAND__ ? __APP_STAND__ : 'Entwicklung';

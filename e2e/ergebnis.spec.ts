@@ -264,7 +264,7 @@ test.describe('Leaderboard · Pace Up', () => {
     const laden = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();
     const bild = await laden;
-    expect(bild.suggestedFilename()).toMatch(/^laps-ergebnis-pace-abend-\d{4}-\d\d-\d\d\.png$/);
+    expect(bild.suggestedFilename()).toMatch(/^anyrace-ergebnis-pace-abend-\d{4}-\d\d-\d\d\.png$/);
     await expect(page.getByText('Ergebnisbild erzeugt.')).toBeVisible();
   });
 

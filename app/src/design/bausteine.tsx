@@ -1,5 +1,5 @@
 /*
-  Grundbausteine des LAPS-Stils (design/screens/LapsStil). Klein gehalten: Jeder Baustein ist ein
+  Grundbausteine des App-Stils (design/screens/LapsStil). Klein gehalten: Jeder Baustein ist ein
   dünnes Stück Aufbau über den Stilen in bausteine.css. Texte kommen immer von außen (texte/).
 */
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNod
 import './farben.css';
 import './basis.css';
 import './bausteine.css';
+import { LogoBild } from './LogoBild';
 
 const klassen = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(' ');
 
@@ -15,11 +16,8 @@ const klassen = (...k: (string | false | null | undefined)[]) => k.filter(Boolea
 export function Logo({ zusatz, href, label }: { zusatz?: string; href?: string; /** wohin das Logo führt, zum Vorlesen */ label?: string }) {
   const inhalt = (
     <>
-      <span className="logo-streifen" aria-hidden="true"><span /><span /><span /></span>
-      <span className="logo-text">
-        <span className="logo-name">LAPS</span>
-        {zusatz && <span className="logo-zusatz">{zusatz}</span>}
-      </span>
+      <LogoBild schmal />
+      {zusatz && <span className="logo-zusatz">{zusatz}</span>}
     </>
   );
   return href ? <a className="logo" href={href} aria-label={label}>{inhalt}</a> : <span className="logo">{inhalt}</span>;
@@ -166,7 +164,7 @@ export function Startnummer({ nummer, event, fuss, farbe }: { nummer: string; ev
   const zahl = /^\d+$/.test(nummer) ? nummer.padStart(3, '0') : nummer;
   return (
     <div className="startnummer" style={farbe ? ({ '--startnummer-farbe': farbe } as CSSProperties) : undefined}>
-      <div className="startnummer-kopf"><span>{event}</span><span>LAPS</span></div>
+      <div className="startnummer-kopf"><span>{event}</span><LogoBild grund="dunkel" hoehe={12} /></div>
       <div className="startnummer-zahl">{zahl}</div>
       {fuss && <div className="startnummer-fuss">{fuss}</div>}
     </div>

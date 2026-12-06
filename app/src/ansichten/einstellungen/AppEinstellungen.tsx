@@ -22,6 +22,7 @@ import { leseScan, TESTCODE } from '../../rennlogik';
 import { STAND } from '../../app/version';
 import { t } from '../../texte/de';
 import './app-einstellungen.css';
+import { LogoBild } from '../../design/LogoBild';
 
 const tx = t.appEinstellungen;
 export const FEEDBACK_ADRESSE = 'team@thisdaylab.com'; // vorläufig, bis der Name feststeht (design/AENDERUNGEN.md)
@@ -66,7 +67,7 @@ export function AppEinstellungen() {
     <div className="ae">
       <header className="ae-kopf">
         <a className="ae-logo" href={wegZu.events} aria-label={tx.zurueckLang}>
-          <span className="ae-logo-name">{t.app.name}</span>
+          <LogoBild schmal />
           <span className="ae-logo-zusatz">‹ {tx.zurueck}</span>
         </a>
         <h1><b>{tx.titel}</b> <span>{tx.untertitel}</span></h1>

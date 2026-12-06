@@ -1,5 +1,5 @@
 /*
-  Vorlage „LAPS“ für Startnummern und Urkunden (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14).
+  Vorlage „AnyRace“ für Startnummern und Urkunden (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14).
   Die Blätter sind in den Maßen des Entwurfs gesetzt (712 px breit) und werden als Ganzes skaliert: in der Vorschau
   auf die Breite des Bildschirms, im Druck auf die echte Papiergröße. So sieht der Ausdruck aus wie die Vorschau.
   In der Beta gibt es nur diese Vorlage; weitere lassen sich später daneben stellen.
@@ -10,6 +10,7 @@ import { urkundenName } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
+import { LogoBild } from '../../design/LogoBild';
 
 /** Höhen exakt im Seitenverhältnis des Papiers (A5 quer 210 × 148,5 mm, A4 quer 297 × 210 mm), damit die Maße auf den Millimeter stimmen. */
 export const ENTWURF = { breite: 712, startnummer: (712 * 148.5) / 210, urkunde: (712 * 210) / 297 };
@@ -47,9 +48,8 @@ const farbe = (format: string): CSSProperties => ({ '--dr-farbe': `var(--format-
 const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
   Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
 
-function Marke({ klein }: { klein?: boolean }) {
-  return <span className={'dr-marke' + (klein ? ' klein' : '')}><span aria-hidden="true"><i /><i /><i /></span><b>{t.app.name}</b></span>;
-}
+/** Das Logo im Band: Das Band ist farbig, deshalb die Negativ-Variante (design/AENDERUNGEN.md, „Umbenennung in AnyRace“). */
+const BandMarke = ({ klein }: { klein?: boolean }) => <LogoBild grund="dunkel" hoehe={klein ? 22 : 40} className="dr-marke" />;
 
 /**
  * Weißer Rand um den QR-Code in Modulen. Drumherum bleibt das helle Papier frei, zusammen mindestens vier Module
@@ -69,13 +69,13 @@ export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: Startnummer
   const module = p.code ? qrMatrix(p.code).length : 21;
   const qrPx = (qrCm * 10 * (ENTWURF.breite / blattMm) * (module + 2 * QR_RAND)) / module;
   const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
-  // Datum und LAPS-Schriftzug dürfen sich nie überlappen: Ein langer Eventname wird kleiner gesetzt, notfalls gekürzt.
+  // Datum und Logo dürfen sich nie überlappen: Ein langer Eventname wird kleiner gesetzt, notfalls gekürzt.
   const nameBreite = 712 - 104 - 150 - (kopf.datum ? 130 : 0);
   return (
     <div className="dr-sn" style={farbe(kopf.format)}>
       <div className="dr-sn-band">
         <span className="dr-sn-event"><b style={{ fontSize: passend(kopf.event, nameBreite, 40, 20, 0.48) }}>{kopf.event}</b>{kopf.datum && <span>{kopf.datum}</span>}</span>
-        <Marke />
+        <BandMarke />
       </div>
       <span className="dr-loch ol" aria-hidden="true" /><span className="dr-loch or" aria-hidden="true" /><span className="dr-loch ul" aria-hidden="true" /><span className="dr-loch ur" aria-hidden="true" />
       <div className="dr-sn-links" style={{ right: 54 + qrPx + 32 }}>
@@ -104,7 +104,7 @@ export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten 
     <div className="dr-ur" style={farbe(kopf.format)}>
       <div className="dr-ur-band">
         <span className="dr-ur-event"><b style={{ fontSize: passend(kopf.event, 430, 22, 12, 0.48) }}>{kopf.event}</b><span>{tx.urkunde}</span></span>
-        <Marke klein />
+        <BandMarke klein />
       </div>
       <div className="dr-ur-links">
         <span className="dr-ur-fuer">{tx.fuer}</span>

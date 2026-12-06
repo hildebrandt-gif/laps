@@ -1,6 +1,7 @@
 // App-Einstellungen (design/screens/Einstellungen, design/AENDERUNGEN.md): gelten für alle Events; Stand der Beta.
 // Proberennen (ersetzt das Mini-Rennen): ein normales Event mit Beispiel-Läufern, das nie als Event zählt.
 
+import { APP_NAME, DATEI_NAME } from '../name';
 export const appEinstellungen = {
   zurueck: 'Meine Events',
   zurueckLang: 'Zurück zu „Meine Events“',
@@ -13,17 +14,17 @@ export const appEinstellungen = {
   beta: {
     marke: 'Kostenlose Beta',
     titel: 'Alles ist freigeschaltet',
-    text: 'Kein Konto, keine Bezahlfunktionen. Deine Rückmeldung hilft, LAPS besser zu machen.',
+    text: `Kein Konto, keine Bezahlfunktionen. Deine Rückmeldung hilft, ${APP_NAME} besser zu machen.`,
     feedback: 'Feedback senden',
     /** Betreff der Feedback-E-Mail, mit Version und Stand der App */
-    betreff: (version: string, stand: string) => `LAPS Beta – Feedback (${version}, Stand ${stand})`
+    betreff: (version: string, stand: string) => `${APP_NAME} Beta – Feedback (${version}, Stand ${stand})`
   },
 
   daten: {
     titel: 'Daten auf diesem Gerät',
     sichern: { name: 'Sicherung speichern', text: 'alle Events als Datei, z. B. vor einem Gerätewechsel', knopf: 'Speichern' },
     laden: { name: 'Sicherung laden', text: 'Events aus einer gespeicherten Datei zurückholen', knopf: 'Laden' },
-    datei: 'laps-sicherung-alle',
+    datei: `${DATEI_NAME}-sicherung-alle`,
     dateiName: 'events',
     gespeichert: (n: number) => (n === 1 ? 'Sicherung mit 1 Event gespeichert' : `Sicherung mit ${n} Events gespeichert`),
     nichtLesbar: (n: number) => (n === 1 ? ' · 1 Event ließ sich nicht lesen und fehlt in der Datei' : ` · ${n} Events ließen sich nicht lesen und fehlen in der Datei`),

@@ -1,7 +1,7 @@
 /*
   Offline und Updates
   -------------------
-  Der Service Worker legt alle Dateien der App auf dem Gerät ab; danach startet LAPS ohne Internet.
+  Der Service Worker legt alle Dateien der App auf dem Gerät ab; danach startet die App ohne Internet.
   Eine neue Version wird im Hintergrund geladen, aber nie von selbst mitten in der Nutzung übernommen:
   Es erscheint nur ein Hinweis – und der bleibt aus, solange ein Rennen wirklich läuft.
 

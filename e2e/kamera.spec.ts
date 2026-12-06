@@ -23,7 +23,7 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await expect.poll(() => kamerasOffen(page)).toBe(1);
     await pruefeAnsicht(page);
 
-    await zeigeCode(page, 'LAPS002');
+    await zeigeCode(page, 'AR002');
     await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben');
     await expect(fenster.getByRole('status')).toContainText(/erfasst um 01:0\d · Kamera bleibt offen/);
     await expect(kachel(page, 'Ben')).toContainText('✓');
@@ -32,7 +32,7 @@ test.describe('Zieleingabe mit der Kamera', () => {
     expect(await toene(page)).toEqual(['ziel']);
 
     // der nächste Code, ohne Bestätigung dazwischen
-    await zeigeCode(page, 'LAPS001');
+    await zeigeCode(page, 'AR001');
     await expect(fenster.getByRole('status')).toContainText('✓ 01 · Anna');
     await expect(kachel(page, 'Anna')).toContainText('✓');
 
@@ -44,7 +44,7 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await zeigeCode(page, null);
     await page.waitForTimeout(500); // bis kein altes Kamerabild mehr unterwegs ist
     await page.clock.fastForward(20_000);
-    await zeigeCode(page, 'LAPS002');
+    await zeigeCode(page, 'AR002');
     await expect(fenster.getByRole('status')).toContainText('02 · Ben');
     await expect(fenster.getByRole('status')).toContainText('schon im Ziel · wird nicht noch einmal gezählt');
     expect(await toene(page)).toEqual(['ziel', 'ziel', 'hinweis']);
@@ -78,13 +78,13 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await expect(fenster.getByText('Kamera nur auf die Ziellinie richten.')).toBeVisible();
     for (const [i, lage] of lagen.entries()) {
       const nr = String(i + 1).padStart(2, '0');
-      await zeigeCode(page, `LAPS0${nr}`, lage);
+      await zeigeCode(page, `AR0${nr}`, lage);
       await expect(fenster.getByRole('status'), JSON.stringify(lage)).toContainText(`✓ ${nr} · Person${i + 1}`);
     }
     // bei einem erkannten Code leuchten die Eckmarken kurz grün auf und werden wieder weiß
     await zeigeCode(page, null);
     await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(0);
-    await zeigeCode(page, 'LAPS012', { drehung: 20 });
+    await zeigeCode(page, 'AR012', { drehung: 20 });
     await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(1);
     await expect(fenster.locator('.nf-rahmen.erkannt')).toHaveCount(0);
     await pruefeAnsicht(page);
@@ -99,7 +99,7 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await page.getByRole('button', { name: 'Kamera', exact: true }).click();
     const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
 
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(fenster.locator('.nf-scan')).toContainText('03 · Cleo');
     await expect(fenster.locator('.nf-scan')).toContainText('noch nicht gezählt · siehe Hinweis');
     await expect(fenster.getByText('Kamera aktiv · weiter scannen')).toBeVisible();
@@ -107,7 +107,7 @@ test.describe('Zieleingabe mit der Kamera', () => {
     await expect(kachel(page, 'Cleo')).not.toContainText('✓');
 
     // weitere Scans sind jederzeit möglich
-    await zeigeCode(page, 'LAPS001');
+    await zeigeCode(page, 'AR001');
     await expect(fenster.locator('.nf-scan')).toContainText('01 · Anna');
     await expect(page.getByText('2 offen').first()).toBeVisible();
     await pruefeAnsicht(page);
@@ -137,7 +137,7 @@ test.describe('Zieleingabe mit der Kamera: zurücknehmen', () => {
     await starten(page);
     await page.getByRole('button', { name: 'Kamera', exact: true }).click();
     const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
-    await zeigeCode(page, 'LAPS002');
+    await zeigeCode(page, 'AR002');
     await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben');
     await expect(kachel(page, 'Ben')).toContainText('✓');
     await zeigeCode(page, null);
@@ -148,7 +148,7 @@ test.describe('Zieleingabe mit der Kamera: zurücknehmen', () => {
     await expect.poll(() => kamerasOffen(page)).toBe(1);
     await pruefeAnsicht(page);
     // die nächste Person wird ganz normal gelesen
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(fenster.getByRole('status')).toContainText('✓ 03 · Cleo');
   });
 });

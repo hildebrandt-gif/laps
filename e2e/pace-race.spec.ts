@@ -278,7 +278,7 @@ test.describe('Pace Race durchführen', () => {
     // Kamera
     await page.clock.fastForward(60_000);
     await fenster.getByRole('tab', { name: 'Kamera' }).click();
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(async () => { await page.clock.runFor(300); await expect(fenster.getByRole('status')).toContainText('✓ 03 · Cleo', { timeout: 500 }); }).toPass();
     await zeigeCode(page, null);
     await fenster.getByRole('button', { name: 'Schließen' }).click();
@@ -776,7 +776,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await expect(fenster.getByRole('tab')).toHaveCount(1);
     await expect(fenster.getByRole('tab', { name: /Nummer/ })).toHaveCount(0);
     await expect(fenster.getByRole('button', { name: /Nummer eintippen|Zur Nummer/ })).toHaveCount(0);
-    await zeigeCode(page, 'LAPS002');
+    await zeigeCode(page, 'AR002');
     await expect(async () => { await page.clock.runFor(300); await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben', { timeout: 500 }); }).toPass();
     await zeigeCode(page, null);
     await expect(kachel(page, 'Ben')).toContainText(/01:0\d/);

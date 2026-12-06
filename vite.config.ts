@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { APP_NAME } from './app/src/texte/name';
 
 // Nur für die Browser-Tests (läuft allein unter „vite preview“, nie auf Vercel): Mit dem Cookie
 // „laps-test-neue-fassung“ liefert der Testserver einen veränderten Service Worker aus. So sieht der Browser
@@ -19,6 +20,12 @@ const neueFassungImTest = (): Plugin => ({
   }
 });
 
+// Der Name der App steht nur in app/src/texte/name.ts – auch Seitentitel und Home-Bildschirm lesen ihn von dort.
+const nameImSeitentitel = (): Plugin => ({
+  name: 'app-name-im-seitentitel',
+  transformIndexHtml: html => html.replaceAll('%APP_NAME%', APP_NAME)
+});
+
 // Die neue App liegt in app/. Gebaut wird nach app/dist. Das zweite Vercel-Projekt hat app/ als Root Directory
 // und liest app/vercel.json; das Projekt „laps“ (App 2.1) sieht diese Datei nicht.
 // Stand der App für „Feedback senden“ und die App-Einstellungen: Datum des Bauens und Kurzkennung des Stands
@@ -28,8 +35,9 @@ const stand = kennung ? `${heute} · ${kennung}` : heute;
 
 export default defineConfig({
   root: 'app',
-  define: { __LAPS_STAND__: JSON.stringify(stand) },
+  define: { __APP_STAND__: JSON.stringify(stand) },
   plugins: [
+    nameImSeitentitel(),
     neueFassungImTest(),
     react(),
     // Offline: Der Service Worker legt alle Dateien der App auf dem Gerät ab. Dateiliste und Versionen
@@ -39,8 +47,8 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'LAPS',
-        short_name: 'LAPS',
+        name: APP_NAME,
+        short_name: APP_NAME,
         description: 'Zeitmessung und Wettkampfmanagement – auch ohne Internet.',
         lang: 'de',
         start_url: './',

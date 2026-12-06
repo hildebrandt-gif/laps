@@ -1,4 +1,5 @@
 // Meine Events (design/screens/Main)
+import { APP_NAME } from '../name';
 import type { Abstand } from '../../app/datum';
 
 const EINHEIT = {
@@ -45,7 +46,7 @@ export const meineEvents = {
     titel: 'Kostenlose Beta',
     marke: 'Beta',
     kopf: 'Alles ist freigeschaltet',
-    text: 'Kein Konto, keine Bezahlfunktionen – deine Rückmeldung hilft, LAPS besser zu machen.',
+    text: `Kein Konto, keine Bezahlfunktionen – deine Rückmeldung hilft, ${APP_NAME} besser zu machen.`,
     feedback: 'Feedback senden'
   },
   alle: 'Alle Events',

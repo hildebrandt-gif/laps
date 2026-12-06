@@ -61,7 +61,7 @@ export function EventEinstellungen({ id }: { id: string }) {
         <h1 className="t-titel">{t.event.nichtLesbar.titel}</h1>
         <p className="t-text">{t.event.nichtLesbar.text}</p>
         <div className="zeile">
-          <Knopf onClick={() => void speichereDatei(dateiName('laps-rohdaten', 'event'), roh)}>{t.event.nichtLesbar.knopf}</Knopf>
+          <Knopf onClick={() => void speichereDatei(dateiName(t.app.datei.rohdaten, 'event'), roh)}>{t.event.nichtLesbar.knopf}</Knopf>
           <KnopfLink art="neben" href={wegZu.events}>{t.app.zurueck}</KnopfLink>
         </div>
       </main>
@@ -152,7 +152,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   const zu = (abschnitt: AbschnittId) => document.getElementById('ee-' + abschnitt)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   async function sichere() {
-    await speichereDatei(dateiName('laps-sicherung', event.name), JSON.stringify(await speicher.sicherung(id), null, 1));
+    await speichereDatei(dateiName(t.app.datei.sicherung, event.name), JSON.stringify(await speicher.sicherung(id), null, 1));
     melde(t.event.sicherungGespeichert);
   }
   async function exportiere() {

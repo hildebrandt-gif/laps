@@ -1,4 +1,4 @@
-// Rennlogik von LAPS: reine Logik ohne Oberfläche und ohne Speicher.
+// Rennlogik von AnyRace: reine Logik ohne Oberfläche und ohne Speicher.
 export * from './typen';
 export * from './zeit';
 export * from './rennen';

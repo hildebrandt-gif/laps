@@ -625,7 +625,7 @@ test.describe('Neue Version der App', () => {
     await context.addCookies([{ name: 'laps-test-neue-fassung', value: '1', url: baseURL! }]);
     // (während die Seite neu lädt, gibt es kurz keine Antwort)
     const wartet = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting)).catch(() => null);
-    const hinweis = page.getByText('Eine neue Version von LAPS ist bereit.');
+    const hinweis = page.getByText('Eine neue Version von AnyRace ist bereit.');
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect.poll(wartet).toBe(true);
     await expect(hinweis).toHaveCount(0); // das Rennen läuft: kein Hinweis
@@ -650,7 +650,7 @@ test.describe('Bluetooth-Scanner im Rennen', () => {
   test('nur wenn er für das Event eingeschaltet ist, hört die App auf Scans', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
-    await scanne(page, 'LAPS002');
+    await scanne(page, 'AR002');
     await expect(kachel(page, 'Ben')).toContainText('unterwegs'); // Scanner aus: nichts passiert
     await expect(page.getByText('Scanner aktiv')).toHaveCount(0);
 
@@ -659,7 +659,7 @@ test.describe('Bluetooth-Scanner im Rennen', () => {
     await expect(page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.goBack();
     await expect(page.getByText('Scanner aktiv')).toBeVisible();
-    await scanne(page, 'LAPS002');
+    await scanne(page, 'AR002');
     await expect(kachel(page, 'Ben')).toContainText('✓');
   });
 });

@@ -29,7 +29,7 @@ describe('Startnummern', () => {
   it('jede Person mit Nummer, Name und einem QR-Code, den die App wieder lesen kann', () => {
     const { kopf, liste } = startnummern(daten(['Anna', 'Ben']));
     expect(kopf).toEqual({ event: 'Lauftreff-Abend', datum: '04.12.2026', format: 'pace-up', fuss: 'Pace Up · 4 × 2,19 km · Sportplatz am Kurpark' });
-    expect(liste).toEqual([{ id: 't0', nummer: '1', name: 'Anna', code: 'LAPS001' }, { id: 't1', nummer: '2', name: 'Ben', code: 'LAPS002' }]);
+    expect(liste).toEqual([{ id: 't0', nummer: '1', name: 'Anna', code: 'AR001' }, { id: 't1', nummer: '2', name: 'Ben', code: 'AR002' }]);
     expect(leseScan(liste[1]!.code)).toEqual({ art: 'startnummer', nummer: 2 });
   });
 

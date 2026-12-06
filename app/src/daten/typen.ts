@@ -103,6 +103,7 @@ export interface EventDaten {
 
 /** Sicherungsdatei eines Events. */
 export interface Sicherung extends EventDaten {
+  /** Kennung in der Datei. Bleibt nach der Umbenennung in AnyRace bewusst so: Alte und neue Sicherungen werden gleich gelesen. */
   art: 'laps-sicherung';
   version: number;
   erstelltAm: number;

@@ -12,7 +12,7 @@ import { DATEN_VERSION } from './typen';
 import type { EventDaten, Sicherung } from './typen';
 
 export type Befund =
-  | 'kein-objekt' | 'keine-laps-sicherung' | 'version-zu-neu' | 'version-unbekannt'
+  | 'kein-objekt' | 'keine-sicherung' | 'version-zu-neu' | 'version-unbekannt'
   | 'event' | 'lauf' | 'regeln' | 'personen' | 'teilnahmen' | 'protokoll'
   | 'doppelte-kennung' | 'verweis' | 'nicht-berechenbar';
 
@@ -90,7 +90,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
 /** Prüft eine Sicherungsdatei (bereits als Daten eingelesen). */
 export function pruefeSicherung(d: unknown): Befund[] {
   if (!istObjekt(d)) return ['kein-objekt'];
-  if (d.art !== 'laps-sicherung') return ['keine-laps-sicherung'];
+  if (d.art !== 'laps-sicherung') return ['keine-sicherung'];
   if (!Number.isInteger(d.version) || (d.version as number) < 1) return ['version-unbekannt'];
   if ((d.version as number) > DATEN_VERSION) return ['version-zu-neu'];
   return pruefeEventDaten(d);

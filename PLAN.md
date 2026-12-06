@@ -1,6 +1,6 @@
-# PLAN.md · LAPS by THISDAY
+# PLAN.md · AnyRace
 
-Stand: 01.12.2026 · Paket 0 und Paket 1 abgenommen und in `main` · Aktuelles Paket: **2 – in Arbeit** (Branch `claude/busy-euler-m5cp7j`; Plan am 01.12.2026 freigegeben)
+Stand: 06.12.2026 · Name seit Teilpaket 2.10: **AnyRace** (vorher „LAPS by THISDAY“; Repository, Vercel-Projekte und Ordner heißen weiter `laps`; ältere Einträge unten nennen noch die damaligen Codes `LAPS016` und `LAPSTEST`, sie werden weiter gelesen) · Paket 0 und Paket 1 abgenommen und in `main` · Aktuelles Paket: **2 – in Arbeit** (Branch `claude/busy-euler-m5cp7j`; Plan am 01.12.2026 freigegeben)
 
 Arbeitspakete in Reihenfolge. Jedes Paket endet mit einem Prüfpunkt: Michi testet auf dem iPad und gibt das nächste Paket frei. Den Fortschritt hier knapp nachtragen (Häkchen, Datum, offene Punkte).
 
@@ -55,7 +55,7 @@ Ziel: die neue App als tragfähiges Gerüst – Rennlogik, Speicher, Design-Syst
 | Last One Standing: nur Runden zählen, Gleichstand teilt den Platz, die Letzte gewinnt allein | Nr. 5, 6 | `last-one-standing.test.js` |
 | Last One Standing: nach Rundenstart + Limit kein Zieleinlauf mehr | Nr. 14 | `ganze-sekunden.test.js` |
 | Doppelscanschutz, Scansperre, Sicherheitsnachfrage, offene Erfassungen statt 2 Minuten / 1 Minute | Nr. 7, 9 | `neu/schutz.test.ts` |
-| QR-Inhalt `LAPS016`, alte Codes weiter lesbar | Abgleich | `allgemein.test.js` |
+| QR-Inhalt `AR016` (bis 2.10 `LAPS016`), alte Codes weiter lesbar | Abgleich | `allgemein.test.js` |
 | Nachgetragene Durchfahrt steht im Protokoll; jede Eingabe ist ein Eintrag | Nr. 13 | `klassisches-rennen.test.js`, `neu/protokoll.test.ts` |
 | Beschädigter Speicher und Sicherungen: melden, vollständig prüfen, nichts überschreiben | Nr. 11, 12 | `neu/speicher.test.ts` |
 
@@ -148,7 +148,14 @@ Ziel: Ein Klassisches Rennen und ein Pace-Up-Rennen lassen sich vollständig dur
   - [x] **Teil 3 · Sonnenmodus und Abschluss:** Farben nach `RaceControlNeuSonne` (Text mindestens 7 : 1), Pause-Ansichten von Pace Up und Pace Race in der neuen Form (auf Michis Wunsch aus der gebauten Pause abgeleitet, da nicht gezeichnet; Bilder im Abschlussbericht), Proberennen-Leiste, die Schalter „Startnummer eintippen“ und „Kamera-Scan“ (beide aus: keine Knöpfe, kein Fenster).
   - Von Michi mit dem Plan freigegeben: (1) Der Kasten „Zieleingabe“ mit seinem Satz entfällt. (2) Bei fester Zeit steht die Restzeit im Zeit-Kasten an der Stelle von „x von y im Ziel“. (3) Eine Kachel ist nie schmaler als 120 px. (4) Mit dem Filter „Unterwegs“ rücken die Kacheln wie bisher zusammen (bewusste Ausnahme). Einzelheiten und Abweichungen vom Entwurf: `docs/05`, „Race Control neu gestaltet (Teilpaket 2.9 …)“.
   - Geklärt (`design/AENDERUNGEN.md` vom 05.12.2026): Im Leaderboard stehen Limit und Tempo wie in 2.8 gebaut im Kopf, ohne den Kasten „Das Limit wird kürzer“. Unverändert: Die Hinweiskarte „offene Erfassung“ liegt wie bisher unten rechts über den Kacheln.
-  - Offen, an Michi gemeldet (06.12.2026): Die Änderungsliste nennt für die Smartphone-Kachel bei Pace Up jetzt „nicht schneller“ in Orange statt „… · Strafe“; gebaut und in `main` ist noch „03:53 · Strafe“.
+  - Erledigt mit 2.10 (von Michi am 06.12.2026 entschieden): Auf der Smartphone-Kachel bei Pace Up steht während der Runde „nicht schneller“ in Orange statt „03:53 · Strafe“; in der Pause bleibt „03:53 · Strafe“ bei denen, die wirklich eine Strafe bekommen haben.
+- [x] **2.10 Umbenennung in AnyRace** (`design/AENDERUNGEN.md`, „Umbenennung in AnyRace (Teilpaket 2.10)“; Logo-Dateien in `design/logo/`). **Plan von Michi am 06.12.2026 freigegeben, umgesetzt am 06.12.2026; wartet auf Michis Durchsicht der Vorschau, noch nicht in `main`.** Schriften, Farben, Bedienung und Rennlogik bleiben. Tests: `tests/neu/umbenennung.test.ts`, `e2e/umbenennung.spec.ts`; Einzelheiten in `docs/05`, „Umbenennung in AnyRace (Teilpaket 2.10)“.
+  - [x] **Name und Texte:** Der Name steht einmal in `app/src/texte/name.ts` (auch für Seitentitel, Manifest und Dateinamen); kein „LAPS“ und kein „by THISDAY“ mehr in nutzerseitigen Texten (Test). Der Claim „Race day for everyone.“ steht genau einmal: beim ersten Start unter dem Logo. Neue Sicherungs- und Exportdateien heißen „anyrace-…“. Feedback-Adresse unverändert `team@thisdaylab.com`.
+  - [x] **Logo und Symbole:** Die SVG-Dateien aus `design/logo/` unverändert eingebunden (Test vergleicht die Dateien). Kopfzeile: Logo statt Schriftzug, im Sonnenmodus die Positiv-Variante, bis 640 px Breite nur das Zeichen mit dem Eventnamen daneben. Startnummern, Urkunden und Ergebnisbild tragen das Logo im Band (Negativ-Variante), die drei orangen Streifen entfallen. Favicon, Symbole für den Home-Bildschirm (192, 512, 180, maskierbar ohne runde Ecken), Manifest und Seitentitel heißen AnyRace.
+  - [x] **QR-Codes:** Neu `AR016` und `ARTEST`. `LAPS016`, `LAPSTEST` und die Codes aus App 2.1 (`PP07`, `PAP003`, `PPSTART`) werden mit Kamera und Scanner weiter gelesen (Tests).
+  - [x] **Gespeicherte Daten:** Kein Speichername geändert (Datenbank `laps`, Kennung der Sicherungsdatei `laps-sicherung`). Ein Test lädt einen Stand von vor der Umbenennung (`tests/daten/stand-vor-umbenennung.json`: vier Events, davon eines mitten im Rennen) in der Logik und im Browser und vergleicht Liste, Ergebnisse, Einstellungen und Sicherung; alte Sicherungsdateien werden weiter gelesen.
+  - [x] **Adresse:** Keine feste Adresse in Code, Manifest oder Texten (Test); die App läuft unter `go.anyrace.app`. Ohne automatischen Datenumzug: Wer die App unter der alten Vercel-Adresse genutzt hat, findet dort weiter seine Events und zieht sie bei Bedarf mit „Sicherung speichern“ und „Sicherung laden“ um.
+  - Offen, an Michi gemeldet (06.12.2026): Auf dem orangen Band von Pace Up ist der orange Haken des Logos nicht zu sehen (Vorgabe: Negativ-Variante auf farbigem Grund). Installation und Offline-Betrieb unter `go.anyrace.app` prüft Michi am Gerät, sobald der Stand in `main` ist.
 
 **Offen vor der öffentlichen Beta:** Impressum und Datenschutz (Texte oder Links von Michi). Bis dahin stehen die beiden Zeilen nicht in den App-Einstellungen.
 

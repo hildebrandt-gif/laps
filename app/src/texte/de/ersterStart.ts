@@ -1,5 +1,8 @@
 // Erster Start, leere App (design/screens/ErsterStart)
+import { CLAIM } from '../name';
 export const ersterStart = {
+  /** steht nur hier: unter dem Logo */
+  claim: CLAIM,
   titel: 'Dein eigener Wettkampftag. In wenigen Schritten.',
   text: 'Vom Lauftreff-Abend bis zum Spendenlauf: Teilnehmer eintragen, Startschuss, im Ziel antippen. Die App misst, wertet und druckt die Urkunden.',
   schritte: [

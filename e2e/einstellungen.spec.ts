@@ -207,6 +207,7 @@ test.describe('Event-Einstellungen', () => {
     const fenster = page.getByRole('alertdialog', { name: 'Bluetooth-Scanner testen' });
     await expect(fenster.getByRole('img', { name: 'Test-QR-Code für den Scanner' })).toBeVisible();
     await expect(fenster.getByRole('status')).toHaveText('Wartet auf Scan …');
+    // Codes von vor der Umbenennung in AnyRace (gedruckte Startnummern, alter Testcode) werden weiter gelesen
     await scanne(page, 'LAPSTEST');
     await expect(fenster.getByRole('status')).toHaveText('Test-QR-Code gelesen – der Scanner funktioniert.');
     await scanne(page, 'LAPS001');
@@ -282,7 +283,7 @@ test.describe('Event zurücksetzen und löschen', () => {
     await page.getByRole('button', { name: /^Event zurücksetzen/ }).click();
     const sicherung = page.waitForEvent('download');
     await frage.getByRole('button', { name: 'Sicherung speichern' }).click();
-    expect((await sicherung).suggestedFilename()).toMatch(/^laps-sicherung-sonntagslauf-/);
+    expect((await sicherung).suggestedFilename()).toMatch(/^anyrace-sicherung-sonntagslauf-/);
     await frage.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
     await expect(page.getByText('„Sonntagslauf“ steht wieder vor dem Start')).toBeVisible();
 
@@ -371,7 +372,7 @@ test.describe('App-Einstellungen', () => {
     await page.getByRole('link', { name: 'App-Einstellungen' }).click();
     await expect(page.getByRole('heading', { name: /App-Einstellungen/, level: 1 })).toBeVisible();
     await expect(page.getByText('Alles ist freigeschaltet')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=LAPS%20Beta%20%E2%80%93%20Feedback%20\(Version%203\.0%20Beta%2C%20Stand%20\d\d\.\d\d\.\d{4}/); // App-Version im Betreff
+    await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=AnyRace%20Beta%20%E2%80%93%20Feedback%20\(Version%203\.0%20Beta%2C%20Stand%20\d\d\.\d\d\.\d{4}/); // App-Version im Betreff
     await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('Die App ist vollständig geladen und läuft auch ohne Internet.')).toBeVisible();
     for (const name of ['Impressum', 'Datenschutz', 'Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
@@ -416,7 +417,7 @@ test.describe('App-Einstellungen', () => {
     const laden = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Sicherung speichern' }).click();
     const datei = await laden;
-    expect(datei.suggestedFilename()).toMatch(/^laps-sicherung-alle-events-\d{4}-\d\d-\d\d\.json$/);
+    expect(datei.suggestedFilename()).toMatch(/^anyrace-sicherung-alle-events-\d{4}-\d\d-\d\d\.json$/);
     await expect(page.getByText('Sicherung mit 2 Events gespeichert')).toBeVisible();
     const pfad = await datei.path();
     expect(JSON.parse(readFileSync(pfad, 'utf8')).events).toHaveLength(2);

@@ -1,5 +1,6 @@
 // Startnummern und Urkunden drucken (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14)
 
+import { APP_NAME, DATEI_NAME } from '../name';
 export const druck = {
   zurueck: (wohin: string) => `‹ ${wohin}`,
   zurueckAllgemein: 'Zurück',
@@ -28,7 +29,7 @@ export const druck = {
     nochNicht: 'Urkunden gibt es nach dem Ende des Rennens.',
     keine: 'Es gibt noch keine Zeiten für eine Urkunde.',
     design: 'Design',
-    vorlage: 'LAPS',
+    vorlage: APP_NAME,
     vorlageText: 'in der Farbe des Formats · weitere Vorlagen folgen',
     plaetze: 'Platzierungen nur für Platz 1–3',
     kinder: (n: number) => (n === 1 ? '1 Kind in der Kids-Wertung' : `${n} Kinder in der Kids-Wertung`),
@@ -38,8 +39,8 @@ export const druck = {
     alleTeilen: 'Alle teilen',
     teilenText: 'Teilen schickt die Urkunde als Bild, „Alle teilen“ alle zusammen als eine PDF.',
     teilenFehler: 'Die Urkunde ließ sich nicht erzeugen. Bitte noch einmal versuchen.',
-    dateiEine: 'laps-urkunde',
-    dateiAlle: 'laps-urkunden',
+    dateiEine: `${DATEI_NAME}-urkunde`,
+    dateiAlle: `${DATEI_NAME}-urkunden`,
     platzInfo: (n: number) => `Platz ${n}`,
     /* auf der Urkunde */
     urkunde: 'Urkunde',

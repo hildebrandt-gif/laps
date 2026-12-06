@@ -7,8 +7,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--linie);
 }
 .me-logo { display: flex; flex-direction: column; line-height: 1; }
-.me-logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
-.me-logo-zusatz { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
+.me-logo-zusatz { margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.32em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
 .me-kopf-rechts { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .me-beta { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--blau-rand); color: var(--blau); font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .me-zahnrad { width: 48px; height: 48px; flex: none; border-radius: 14px; background: var(--flaeche); color: var(--text-weich); display: flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -98,6 +97,10 @@
   .me-angabe-wert { margin-top: 0; text-align: right; }
   .me-held-knoepfe .me-knopf { flex: 1; }
   .me-karten { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .me-logo { flex-direction: row; align-items: center; gap: 10px; }
+  .me-logo-zusatz { margin-top: 0; }
 }
 @media (max-width: 420px) {
   .me-logo-zusatz { display: none; }

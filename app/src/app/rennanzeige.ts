@@ -96,7 +96,7 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
   if (a.sek !== undefined) {
     const zeit = fmtZeit(a.sek);
     if (a.vergleich === 'schneller') return { art: 'im-ziel', text: k.schneller(zeit) + aw, kurz: k.imZiel(zeit), knapp: k.imZiel(zeit), offen };
-    if (a.vergleich === 'nicht-schneller') return { art: 'im-ziel', text: k.nichtSchneller(zeit) + aw, kurz: k.strafeKurz(zeit), knapp: k.imZiel(zeit), offen, nichtSchneller: true };
+    if (a.vergleich === 'nicht-schneller') return { art: 'im-ziel', text: k.nichtSchneller(zeit) + aw, kurz: k.nichtSchnellerKurz, knapp: k.imZiel(zeit), offen, nichtSchneller: true };
     return { art: 'im-ziel', text: k.imZiel(zeit) + aw, offen };
   }
   return mitOffen({ art: 'unterwegs', text: k.unterwegs + aw, offen });

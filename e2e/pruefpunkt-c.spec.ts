@@ -31,7 +31,7 @@ test.describe('Hinweis „noch nicht gezählt“ bei offener Zieleingabe', () =>
     await page.clock.fastForward(20_000); // eine Runde in 20 Sekunden schafft niemand
     await page.getByRole('button', { name: 'Kamera', exact: true }).click();
 
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(hinweis(page)).toHaveCount(1); // genau eine Fassung ist zu sehen: neben dem Fenster oder im Fenster
     await expect(hinweis(page)).toContainText('Cleo');
     await unverdeckt(hinweis(page));
@@ -44,7 +44,7 @@ test.describe('Hinweis „noch nicht gezählt“ bei offener Zieleingabe', () =>
     // Cleo bleibt im Zielbereich und kommt 10 Sekunden später wieder ins Bild
     await zeigeCode(page, null);
     await page.clock.fastForward(10_000);
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(hinweis(page)).toContainText('2× erfasst');
     await expect(hinweis(page)).toHaveCount(1);
     await expect(page.getByText('1 offen').first()).toBeVisible();
@@ -54,7 +54,7 @@ test.describe('Hinweis „noch nicht gezählt“ bei offener Zieleingabe', () =>
     // eine andere Person bekommt ihren eigenen Hinweis
     await zeigeCode(page, null);
     await page.clock.fastForward(6_000);
-    await zeigeCode(page, 'LAPS001');
+    await zeigeCode(page, 'AR001');
     await expect(page.getByText('2 offen').first()).toBeVisible();
 
     // „Trotzdem zählen“ gilt für die erste Erfassung (20 Sekunden nach dem Start)
@@ -134,7 +134,7 @@ test.describe('Smartphone im Querformat', () => {
     await page.setViewportSize({ width: 390, height: 844 }); // wieder hochkant
     await expect(fenster(page)).not.toContainText('hochkant');
     await expect(fenster(page).locator('video')).toHaveCount(1);
-    await zeigeCode(page, 'LAPS003');
+    await zeigeCode(page, 'AR003');
     await expect(kachel(page, 'Cleo')).toContainText('✓');
   });
 });
@@ -200,7 +200,7 @@ test.describe('Sichere Ränder: iPhone, App vom Home-Bildschirm', () => {
     await pruefe('Race Control');
     if (!quer) {
       await page.getByRole('button', { name: 'Kamera', exact: true }).click();
-      await zeigeCode(page, 'LAPS002');
+      await zeigeCode(page, 'AR002');
       await expect(page.getByRole('dialog').getByRole('status')).toContainText('Ben');
       await pruefe('Zieleingabe: Kamera');
       await page.getByRole('dialog').getByRole('tab', { name: '123 Nummer' }).click();

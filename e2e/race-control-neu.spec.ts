@@ -447,7 +447,7 @@ test.describe('Teil 2 · Smartphone mit einer Hand', () => {
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
   });
 
-  test('Pace Up: zwei Runden mit dem Daumen; „nicht schneller“ steht kurz als „… · Strafe“ in Orange; die Pause mit „Runde 2 Starten“ unten', async ({ page }) => {
+  test('Pace Up: zwei Runden mit dem Daumen; „nicht schneller“ steht kurz und in Orange (in der Pause „… · Strafe“); die Pause mit „Runde 2 Starten“ unten', async ({ page }) => {
     const sechs = namen(6);
     await setzeRaender(page, RAND);
     await page.clock.install();
@@ -486,7 +486,8 @@ test.describe('Teil 2 · Smartphone mit einer Hand', () => {
     await expect(kachel(page, 'Anna')).not.toContainText('schneller');
     await page.clock.fastForward(17_000);
     await kachel(page, 'Ben').click();
-    await expect(kachel(page, 'Ben').locator('.stand')).toHaveText('00:25 · Strafe');
+    // während der Runde steht nur „nicht schneller“: Ob und wie viel Strafe es gibt, steht erst am Rundenende fest
+    await expect(kachel(page, 'Ben').locator('.stand')).toHaveText('nicht schneller');
     expect(await kachel(page, 'Ben').locator('.stand').evaluate(el => getComputedStyle(el).color)).toBe(await farbe(page, 'var(--akzent-text)'));
     expect(await kachel(page, 'Anna').locator('.stand').evaluate(el => getComputedStyle(el).color)).toBe(await farbe(page, 'var(--erfolg)'));
     await pruefeAufteilung(page);

@@ -54,7 +54,7 @@
   --tinte: #141012;
   --tinte-weich: #3A3336;
 
-  /* Eventfarbe: gilt nur für Startnummern, Urkunden, Einladung und Siegerehrung – Race Control bleibt in LAPS-Farben */
+  /* Eventfarbe: gilt nur für Startnummern, Urkunden, Einladung und Siegerehrung – Race Control bleibt in den Farben der App */
   --event-farbe: var(--akzent);
 
   --schatten: 0 24px 60px rgba(0, 0, 0, 0.45);

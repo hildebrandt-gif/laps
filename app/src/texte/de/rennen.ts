@@ -1,5 +1,6 @@
 // Rennen durchführen: Event-Leiste, Rennen bereit, Countdown, Race Control, Nummerneingabe, Hinweise, Pause
 // (design/screens: RennenBereit, Countdown, RaceControl, Startnummer, FehlerZuFrueh, RundenPause; design/AENDERUNGEN.md)
+import { APP_NAME } from '../name';
 import type { Grund } from '../../rennlogik';
 
 const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
@@ -111,7 +112,9 @@ export const rennen = {
       imZiel: (zeit: string) => `✓ ${zeit}`,
       schneller: (zeit: string) => `✓ ${zeit} · schneller`,
       nichtSchneller: (zeit: string) => `✓ ${zeit} · nicht schneller`,
-      /** Kurztext auf kleinen Kacheln (Smartphone): Pace Up, nicht schneller und deshalb mit Strafzeit */
+      /** Kurztext auf kleinen Kacheln (Smartphone), solange die Runde läuft: Ob und wie viel Strafe es gibt, steht erst am Rundenende fest. */
+      nichtSchnellerKurz: 'nicht schneller',
+      /** Kurztext in der Pause, wenn es wirklich eine Strafe gab */
       strafeKurz: (zeit: string) => `${zeit} · Strafe`,
       aufgegeben: 'aufgegeben',
       fertig: 'fertig',
@@ -209,7 +212,7 @@ export const rennen = {
     zurueckgenommen: (name: string) => `${name} zurückgenommen`,
     keineErlaubnis: {
       titel: 'Kein Zugriff auf die Kamera',
-      text: 'LAPS darf die Kamera gerade nicht benutzen. Tippe auf „Erneut versuchen“ und wähle „Erlauben“. Erscheint keine Frage, erlaube die Kamera in den Einstellungen des Geräts unter Safari → Kamera. Bis dahin geht die Zieleingabe per Antippen oder Startnummer.'
+      text: `${APP_NAME} darf die Kamera gerade nicht benutzen. Tippe auf „Erneut versuchen“ und wähle „Erlauben“. Erscheint keine Frage, erlaube die Kamera in den Einstellungen des Geräts unter Safari → Kamera. Bis dahin geht die Zieleingabe per Antippen oder Startnummer.`
     },
     keineKamera: {
       titel: 'Keine Kamera gefunden',

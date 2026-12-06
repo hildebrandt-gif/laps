@@ -62,8 +62,13 @@ export const zumEvent = async (page: Page, name: string) => {
   await expect(page.getByLabel('Eventname')).toHaveValue(name);
 };
 
-/** Keine Seite darf seitlich über den Bildschirm hinausragen. */
+/**
+ * Keine Seite darf seitlich über den Bildschirm hinausragen. Gemessen wird, sobald die Schriften geladen sind: Solange noch
+ * die Ersatzschrift steht, ist mancher Text für einen Augenblick breiter (nachgestellt am 06.12.2026: etwa 3 von 100 Starts
+ * auf dem Smartphone, danach immer in Ordnung).
+ */
 export async function ohneSeitlichesScrollen(page: Page) {
+  await page.evaluate(async () => { await document.fonts.ready; await new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig))); });
   const ueber = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(ueber, 'Seite ragt seitlich über den Bildschirm hinaus').toBeLessThanOrEqual(0);
 }

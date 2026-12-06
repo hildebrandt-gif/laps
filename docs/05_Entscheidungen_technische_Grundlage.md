@@ -1,4 +1,4 @@
-# LAPS | Entscheidungen zur technischen Grundlage
+# AnyRace | Entscheidungen zur technischen Grundlage
 
 Stand: 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
@@ -37,7 +37,7 @@ Folgende Regeln gelten:
 * Automatisch vergebene Startnummern können beim Verschieben angepasst werden.
 * Fest zugewiesene Startnummern bleiben unverändert.
 * Bereits gedruckte Startnummern werden nur nach ausdrücklicher Bestätigung geändert.
-* QR-Codes erhalten eine eindeutige LAPS-Kennzeichnung: `LAPS016` (nur Buchstaben und Ziffern, ohne Doppelpunkt, weil Bluetooth-Scanner wie eine US-Tastatur tippen und Sonderzeichen auf deutschen Tastaturen falsch ankommen können).
+* QR-Codes erhalten eine eindeutige AnyRace-Kennzeichnung: `AR016` (bis Teilpaket 2.10 `LAPS016`; beide werden gelesen, siehe „Umbenennung in AnyRace“; nur Buchstaben und Ziffern, ohne Doppelpunkt, weil Bluetooth-Scanner wie eine US-Tastatur tippen und Sonderzeichen auf deutschen Tastaturen falsch ankommen können).
 * Die Nummer muss einem Teilnehmer des aktuell ausgewählten Events und Laufs zugeordnet sein.
 
 Gedruckte Startnummern und QR-Armbänder sollen wiederverwendbar bleiben. Das Risiko einer falschen Zuordnung alter Startnummern muss bei der Bedienung berücksichtigt werden. Bei wiederverwendbaren QR-Codes kann die App nicht automatisch erkennen, für welches Event sie ursprünglich ausgegeben wurden.
@@ -177,7 +177,7 @@ Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der fo
 
 Intern werden Zeitstempel mit der verfügbaren Auflösung in Millisekunden gespeichert. Das bedeutet nicht, dass die tatsächliche Messgenauigkeit einer Millisekunde entspricht.
 
-Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Klassischen Rennen wählt LAPS die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1.
+Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Klassischen Rennen wählt AnyRace die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1.
 
 Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 
@@ -217,7 +217,7 @@ Konkret bedeutet das:
 * Keine verpflichtende Stammlistenverwaltung.
 * Keine verpflichtenden Teilnehmerkonten.
 * Keine vorzeitige Implementierung späterer Funktionen.
-* Keine unnötigen Konfigurationsmöglichkeiten für Entscheidungen, die LAPS sinnvoll selbst treffen kann.
+* Keine unnötigen Konfigurationsmöglichkeiten für Entscheidungen, die AnyRace sinnvoll selbst treffen kann.
 
 Ein einfaches Rennen unter Freunden soll weiterhin allein durch die Eingabe der Teilnehmernamen und der notwendigen Rennregeln organisiert werden können.
 
@@ -227,7 +227,7 @@ Bei zusätzlichen Funktionen ist stets zu prüfen:
 2. Kann sie für andere Nutzer vollständig ausgeblendet bleiben?
 3. Rechtfertigt ihr Mehrwert die zusätzliche Komplexität?
 
-LAPS soll langfristig umfangreiche Sportveranstaltungen unterstützen können, ohne dass sich die Organisation eines einfachen Rennens kompliziert anfühlt.
+AnyRace soll langfristig umfangreiche Sportveranstaltungen unterstützen können, ohne dass sich die Organisation eines einfachen Rennens kompliziert anfühlt.
 
 **Einfachheit als Standard. Flexibilität bei Bedarf.**
 
@@ -237,7 +237,7 @@ LAPS soll langfristig umfangreiche Sportveranstaltungen unterstützen können, o
 | --- | --- | --- |
 | Kinder bei Pace Up | Kinder zählen bei der langsamsten Zeit der Runde mit und erhöhen so die Strafen aller. | Getrennt: Kinder an der langsamsten Kinderzeit, Erwachsene an der langsamsten Erwachsenenzeit. Bewusste Abweichung. |
 | Aussetzen bei Pace Up | Runde aussetzen, wieder einsteigen, danach „außer Wertung“. | Bleibt wie in 2.1, unauffällig im Menü der Person. |
-| QR-Inhalt | `PP07` (Startnummer), `PAP003` (interne ID), `PPSTART`. | Neu `LAPS016`; die alten Codes werden weiter gelesen. |
+| QR-Inhalt | `PP07` (Startnummer), `PAP003` (interne ID), `PPSTART`. | Neu `AR016` (bis 2.10 `LAPS016`); `LAPS016` und die Codes aus 2.1 werden weiter gelesen. |
 | Gleichstand | Gleiche Wertung = gleicher Platz (1, 1, 3). | Wie 2.1. |
 | Zeit | Wertung und Anzeige in ganzen Sekunden (abgerundet). | Wie 2.1, intern Millisekunden. |
 | Geschlecht | Kein Feld. | Optionales Feld; Spalte erscheint, sobald „Wertungsgruppen“ eingeschaltet ist (weiblich, männlich, divers, keine Angabe). |
@@ -331,7 +331,7 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 
 **Proberennen (ersetzt das Mini-Rennen).** Ein Proberennen ist ein normales Event mit dem Kennzeichen „Probe“ und sechs Beispiel-Teilnehmern; es nutzt dieselben Ansichten und dieselbe Rennlogik wie ein echtes Rennen, keine eigene Mini-Logik. Der Nutzer wählt nur das Format und startet. Scansperre und Sicherheitsnachfrage sind im Proberennen aus, der Doppelscanschutz bleibt. Proberennen sind in jeder Rennansicht eindeutig gekennzeichnet, lassen sich mit einem Tipp neu starten oder beenden (Beenden löscht die Daten), erscheinen nicht in „Alle Events“ und **verbrauchen nie ein Eventkontingent**, auch nicht in späteren Bezahlversionen. Beta.
 
-**Eventideen.** Sechs fertige LAPS-Vorlagen in Version 1 (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge). Technisch sind es Voreinstellungen im Code in derselben Form wie eigene Vorlagen (Format, Strecke, Regeln, Optionen, ohne Teilnehmer); nach dem Übernehmen ist alles änderbar. Keine Bibliothek, keine Online-Funktion.
+**Eventideen.** Sechs fertige AnyRace-Vorlagen in Version 1 (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge). Technisch sind es Voreinstellungen im Code in derselben Form wie eigene Vorlagen (Format, Strecke, Regeln, Optionen, ohne Teilnehmer); nach dem Übernehmen ist alles änderbar. Keine Bibliothek, keine Online-Funktion.
 
 **Nummerneingabe.** Die Länge der Eingabe richtet sich nach der höchsten Startnummer des Events (bis vier Stellen). Gezählt wird nur, wer „im Rennen“ ist; bei „schon im Ziel“, „ausgeschieden“, „nicht angetreten“ oder unbekannter Nummer erscheint ein Hinweis und nichts wird gezählt. Eine getippte, noch nicht bestätigte Nummer hat keinen Zeitpunkt; „Eingabe löschen“ leert nur das Feld, das Fenster bleibt offen und schließt nur über das ✕. Nach einer erfolgreichen Erfassung bleibt es ebenfalls offen und das Feld wird geleert.
 
@@ -417,13 +417,31 @@ Vorgabe: `design/AENDERUNGEN.md`, „Race Control neu gestaltet“. Bedienung, R
 
 **Sonnenmodus.** Flächen und Linien wie in `RaceControlNeuSonne` (unterwegs weiß mit Linie #BDB7AA, im Ziel im warmen Grund mit Linie #E3DFD6 und Nummer #B4AFA4). Die Texte bleiben bei den bisherigen Farben mit Kontrast ≥ 7 : 1, wo der Entwurf schwächere Grautöne zeigt; allein die Nummer einer Im-Ziel-Kachel ist bewusst leise.
 
-**Kurztext „… · Strafe“ (Smartphone, Pace Up).** Wie im Entwurf steht bei „nicht schneller“ in der laufenden Runde „03:53 · Strafe“. Die Höhe der Strafe steht erst mit dem Ende der Runde fest (Regel unverändert); wer selbst die langsamste Zeit läuft, bekommt keine. In der Pause steht „· Strafe“ nur bei denen, die wirklich eine bekommen haben.
+**Kurztext auf der Smartphone-Kachel (Pace Up).** Während der Runde steht bei „nicht schneller“ nur „nicht schneller“ in Orange (von Michi am 06.12.2026 entschieden, umgesetzt mit 2.10; vorher „03:53 · Strafe“). Die Höhe der Strafe steht erst mit dem Ende der Runde fest (Regel unverändert); wer selbst die langsamste Zeit läuft, bekommt keine. In der Pause steht „03:53 · Strafe“ nur bei denen, die wirklich eine bekommen haben.
 
 **Smartphone.** „⋯“ fasst Nachmelden, Korrekturmodus und Rennen beenden zusammen. In der Pause (Pace Up und Pace Race) liegt an der Stelle der Zieleingabe der Knopf für die nächste Runde. Sind „Startnummer eintippen“ und „Kamera-Scan“ beide aus, stehen die drei Aktionen direkt unten. Im Querformat wischt die Seite als Ganzes (kein eigenes Layout, wie bisher).
 
 **Pause in der neuen Form** (nicht gezeichnet, aus der gebauten Pause abgeleitet). Pace Up: Kasten „Runde n abgeschlossen“ mit Pausenzeit und dem Start der nächsten Runde, darunter die Kacheln derer, die am Start stehen (Zeit der Runde in Grün, mit Strafe in Orange), daneben „Strafen in Runde n“ und „Stand nach Runde n“ (iPad hoch: darunter; Smartphone: darunter, der Kasten bleibt oben stehen), unten die Leiste mit den seltenen Aktionen. Pace Race: wie in 2.8, im neuen Raster; der Kasten „Das Limit wird kürzer“ steht in Race Control nur noch hier.
 
 **Zieleingabe-Fenster.** Ab 1001 px Breite dockt es in Race Control neben Zeit-Kasten und Kacheln an und endet über der unteren Leiste; schmaler (iPad hoch) überlagert es wie bisher und endet ebenfalls über der Leiste; auf dem Smartphone bleibt es das Blatt von unten.
+
+## Entscheidungen vom 06.12.2026
+
+### Umbenennung in AnyRace (Teilpaket 2.10, von Michi am 06.12.2026 freigegeben)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Umbenennung in AnyRace (Teilpaket 2.10)“. Schriften, Farben, Bedienung und Rennlogik bleiben.
+
+**Name an einer Stelle.** `app/src/texte/name.ts` enthält den Namen („AnyRace“), den Anfang neuer Dateinamen („anyrace“) und den Claim. Alle Texte, der Seitentitel, das Manifest und die Dateinamen beziehen ihn von dort. Kein Zusatz „by THISDAY“. Der Claim „Race day for everyone.“ steht genau einmal: beim ersten Start unter dem Logo. `tests/neu/umbenennung.test.ts` verhindert neue Fundstellen von „LAPS“ in Texten und Code (Ausnahme: das Lesen alter QR-Codes).
+
+**Gespeicherte Daten bleiben, wo sie sind.** Kein Speichername wurde geändert: Die Datenbank im Browser heißt weiter `laps`, die Kennung in Sicherungsdateien weiter `laps-sicherung`. Neue Sicherungs- und Exportdateien heißen „anyrace-…“, alte Dateien mit „laps-…“ werden weiter gelesen. `tests/daten/stand-vor-umbenennung.json` ist ein mit dem Stand vor der Umbenennung erzeugter Datenbestand (vier Events: zwei abgeschlossen, eines startbereit, ein Pace-Up-Rennen in der Pause; erfundene Namen); Logik- und Browser-Test laden ihn und vergleichen Liste, Ergebnisse, Einstellungen des Geräts und Sicherung. Diese Datei wird nicht neu erzeugt.
+
+**QR-Codes.** Neu gedruckt wird `AR016` (mindestens drei Ziffern), der Testcode heißt `ARTEST`. Gelesen werden weiter `LAPS016`, `LAPSTEST` und die Codes aus App 2.1 (`PP07`, `PAP003`, `PPSTART`), mit Kamera und Bluetooth-Scanner. Bereits gedruckte Startnummern bleiben damit gültig; wer ein bestehendes Event neu druckt, erhält `AR…`-Codes.
+
+**Logo.** Die vier SVG-Dateien aus `design/logo/` liegen unverändert in `app/src/design/logo/` (ein Test vergleicht sie) und werden als Bild eingebunden, nicht nachgesetzt. Kopfzeile: 34 px hoch, darunter wie bisher die Zeile mit dem Eventnamen; im Sonnenmodus die Positiv-Variante; bis 640 px Breite nur das Zeichen, der Eventname steht daneben. Erster Start: 40 px mit dem Claim darunter. Startnummern, Urkunden (Vorschau, Druck und gespeichertes Bild) und Ergebnisbild: Logo im Band in der Negativ-Variante, die drei orangen Streifen daneben entfallen. Offen: Auf dem orangen Band von Pace Up fällt der orange Haken mit dem Grund zusammen.
+
+**Symbole.** `favicon.svg`, `icon-192.png`, `icon-512.png` und `apple-touch-icon-180.png` aus `design/logo/`; das maskierbare Symbol ist `anyrace-app-icon.svg` ohne runde Ecken in 512 px.
+
+**Adresse.** Die App läuft unter `go.anyrace.app`; `anyrace.app` bleibt für die Webseite. Im Code, im Manifest und in den Texten steht keine feste Adresse (Test), `start_url` und `scope` sind relativ. Es gibt keinen automatischen Umzug: Der Browser speichert je Adresse getrennt; Events von der alten Vercel-Adresse lassen sich dort über „Sicherung speichern“ sichern und unter der neuen Adresse laden.
 
 ## Weiteres Vorgehen
 

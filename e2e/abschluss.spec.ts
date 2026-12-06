@@ -57,7 +57,7 @@ test.describe('Der große Offline-Test', () => {
 
     // Startnummern drucken (QR-Codes entstehen auf dem Gerät)
     await page.getByRole('link', { name: /Startnummern drucken/ }).click();
-    await expect(page.getByRole('img', { name: 'QR-Code LAPS001, 5 cm' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'QR-Code AR001, 5 cm' })).toBeVisible();
     await page.getByRole('button', { name: 'Alle 4 Startnummern · 2 Blatt A4' }).click();
     await expect.poll(() => druck(page)).toEqual([2]);
 
@@ -73,7 +73,7 @@ test.describe('Der große Offline-Test', () => {
     await fenster.getByRole('button', { name: '✓ Ben im Ziel' }).click();
     await page.clock.fastForward(10_000);
     await fenster.getByRole('tab', { name: 'Kamera' }).click();
-    await zeigeCode(page, 'LAPS003', { drehung: 20 });
+    await zeigeCode(page, 'AR003', { drehung: 20 });
     await expect(fenster.getByRole('status')).toContainText('✓ 03 · Cleo');
     await zeigeCode(page, null);
     await fenster.getByRole('button', { name: 'Schließen' }).click();
@@ -110,21 +110,21 @@ test.describe('Der große Offline-Test', () => {
     await expect.poll(() => druck(page)).toEqual([4]); // (seit dem Neuladen der erste Druckauftrag)
     const bild = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Urkunde teilen' }).click();
-    expect((await bild).suggestedFilename()).toMatch(/^laps-urkunde-anna-im-funkloch-.*\.png$/);
+    expect((await bild).suggestedFilename()).toMatch(/^anyrace-urkunde-anna-im-funkloch-.*\.png$/);
 
     // Ergebnis teilen, Ergebnisliste und Sicherung – alles entsteht auf dem Gerät
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Leaderboard' }).click();
     await page.getByRole('button', { name: /Endstand/ }).click();
     const ergebnis = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ergebnis teilen' }).click();
-    expect((await ergebnis).suggestedFilename()).toMatch(/^laps-ergebnis-im-funkloch-.*\.png$/);
+    expect((await ergebnis).suggestedFilename()).toMatch(/^anyrace-ergebnis-im-funkloch-.*\.png$/);
     await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
     const liste = page.waitForEvent('download');
     await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();
     expect((await liste).suggestedFilename()).toMatch(/^Im Funkloch .*\.xlsx$/);
     const sicherung = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Sicherung speichern' }).click();
-    expect((await sicherung).suggestedFilename()).toMatch(/^laps-sicherung-im-funkloch-/);
+    expect((await sicherung).suggestedFilename()).toMatch(/^anyrace-sicherung-im-funkloch-/);
 
     // nach einem Neustart ohne Netz ist alles noch da
     await page.goto('/');
@@ -290,7 +290,7 @@ test.describe('Sonnenmodus überall', () => {
     await kachel(page, 'Anna').click();
     await hell('Race Control');
     await page.getByRole('button', { name: 'Kamera', exact: true }).click();
-    await zeigeCode(page, 'LAPS002');
+    await zeigeCode(page, 'AR002');
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Ben');
     await hell('Kamera');
     await page.getByRole('dialog').getByRole('tab', { name: '123 Nummer' }).click();

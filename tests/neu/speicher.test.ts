@@ -350,7 +350,7 @@ describe('Sicherung speichern und laden', () => {
     const { id } = await gelaufen();
     const s = await sp.sicherung(id);
     expect(leseSicherung('Das ist kein Backup')).toEqual({ ok: false, befunde: ['kein-objekt'] });
-    expect(pruefeSicherung({ schema: 1, settings: {}, participants: [], race: { rounds: [], dnf: {} } })).toEqual(['keine-laps-sicherung']); // Backup aus App 2.1
+    expect(pruefeSicherung({ schema: 1, settings: {}, participants: [], race: { rounds: [], dnf: {} } })).toEqual(['keine-sicherung']); // Backup aus App 2.1
     expect(pruefeSicherung({ ...s, version: 99 })).toEqual(['version-zu-neu']);
     expect(pruefeSicherung({ ...s, version: 'eins' })).toEqual(['version-unbekannt']);
     expect(pruefeSicherung(null)).toEqual(['kein-objekt']);

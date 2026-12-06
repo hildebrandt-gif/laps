@@ -1,6 +1,6 @@
 /*
   Rahmen eines Events mit der Event-Leiste (design/screens/RaceControl, design/AENDERUNGEN.md Nr. 12):
-  links LAPS und der Eventname (führt zu „Meine Events“), in der Mitte die drei Reiter
+  links das Logo und der Eventname (führt zu „Meine Events“), in der Mitte die drei Reiter
   Leaderboard · Race Control · Einstellungen, rechts die Statusanzeigen der jeweiligen Ansicht.
 */
 import type { ReactNode } from 'react';
@@ -10,6 +10,7 @@ import { useMeldung } from '../../design/bausteine';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import './rennen.css';
+import { LogoBild } from '../../design/LogoBild';
 
 export type Reiter = 'leaderboard' | 'race-control' | 'einstellungen';
 
@@ -44,7 +45,7 @@ export function EventRahmen({ id, name, reiter, rechts, probe, children }: { id:
     <div className="el">
       <header className="el-kopf">
         <a className="el-logo" href={wegZu.events} aria-label={l.zurueck}>
-          <span className="el-logo-name">{t.app.name}</span>
+          <LogoBild schmal />
           <span className="el-logo-event">‹ {name}</span>
         </a>
         <nav className="el-reiter" aria-label={l.titel}>

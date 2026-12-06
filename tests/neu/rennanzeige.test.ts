@@ -79,7 +79,7 @@ describe('Stand der Kacheln · Pace Up', () => {
     app.finish('Ben', t('15:00') + 670_000);
     // kurz: Text auf dem Smartphone, knapp: Text auf kompakten Kacheln (nur die Zeit; die Farbe sagt „schneller“ oder „nicht schneller“)
     expect(stand(app, 'Anna')).toEqual({ art: 'im-ziel', text: '✓ 09:50 · schneller', kurz: '✓ 09:50', knapp: '✓ 09:50', offen: false });
-    expect(stand(app, 'Ben')).toEqual({ art: 'im-ziel', text: '✓ 11:10 · nicht schneller', kurz: '11:10 · Strafe', knapp: '✓ 11:10', offen: false, nichtSchneller: true });
+    expect(stand(app, 'Ben')).toEqual({ art: 'im-ziel', text: '✓ 11:10 · nicht schneller', kurz: 'nicht schneller', knapp: '✓ 11:10', offen: false, nichtSchneller: true });
     expect(stand(app, 'Cleo')).toMatchObject({ art: 'unterwegs', text: 'unterwegs' });
   });
 

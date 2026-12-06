@@ -1,14 +1,16 @@
 /*
   „Ergebnis teilen“: Das Ergebnisbild entsteht auf dem Gerät (ohne Internet, kein Link) und geht über das
   Teilen-Menü des Geräts hinaus – oder wird als Bild gespeichert. Der Inhalt kommt aus bildDaten() (ergebnis.ts).
-  Das Bild sieht in beiden Farbmodi gleich aus (dunkel, in LAPS-Farben).
+  Das Bild sieht in beiden Farbmodi gleich aus (dunkel, in den Farben der App).
 */
 import type { BildDaten } from './ergebnis';
+import { LOGO_FORM, ladeLogo } from '../design/LogoBild';
 import { t } from '../texte/de';
 
 const B = 1080, H = 1350, RAND = 72;
 const FARBE = { grund: '#0B0B0C', flaeche: '#141416', text: '#F4F2ED', weich: '#C9C7CF', leise: '#8D8C93', akzent: '#FF5A2C', gold: '#F1C54E', goldFlaeche: 'rgba(241, 197, 78, 0.10)', linie: '#222226' };
 const TITEL = '"Barlow Condensed", Inter, sans-serif', TEXT = 'Inter, system-ui, sans-serif';
+const LOGO_HOEHE = 70;
 
 /** Text, der in die Breite passt – sonst mit „…“ gekürzt. */
 function passend(ctx: CanvasRenderingContext2D, text: string, breite: number): string {
@@ -31,10 +33,9 @@ export async function erzeugeErgebnisBild(d: BildDaten): Promise<Blob> {
   ctx.fillRect(0, 0, B, H);
   ctx.textBaseline = 'alphabetic';
 
-  // Kopf: LAPS und „Ergebnis“
-  ctx.fillStyle = FARBE.text;
-  ctx.font = `italic 900 64px ${TITEL}`;
-  ctx.fillText(tx.marke, RAND, 124);
+  // Kopf: Logo (negativ, der Grund ist dunkel) und „Ergebnis“
+  const logo = await ladeLogo('dunkel');
+  ctx.drawImage(logo, RAND - 5, 62, LOGO_HOEHE * LOGO_FORM.logo, LOGO_HOEHE);
   ctx.textAlign = 'right';
   ctx.fillStyle = FARBE.akzent;
   ctx.font = `800 26px ${TEXT}`;

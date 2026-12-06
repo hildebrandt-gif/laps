@@ -1,6 +1,6 @@
 /*
   „Urkunde teilen“: Die Urkunde als Bild, auf dem Gerät gezeichnet (ohne Internet). Der Inhalt kommt aus
-  urkunden() (druck.ts), Aufbau und Maße folgen der Druckvorlage „LAPS“ (ansichten/druck/Vorlagen.tsx, druck.css) –
+  urkunden() (druck.ts), Aufbau und Maße folgen der Druckvorlage „AnyRace“ (ansichten/druck/Vorlagen.tsx, druck.css) –
   gezeichnet in den Maßen des Entwurfs (712 px breit) und dreifach vergrößert. „Alle teilen“ legt die Bilder als
   Seiten in eine PDF (A4 quer, zum Ansehen und Weiterschicken).
 */
@@ -8,11 +8,13 @@ import { urkundenName } from './druck';
 import type { UrkundeDaten, UrkundenKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
+import { LOGO_FORM, ladeLogo } from '../design/LogoBild';
 import { t } from '../texte/de';
 
 const B = 712, H = (712 * 210) / 297, MASS = 3;
 const PAPIER = '#FAF8F3', TINTE = '#141012', GRAU = '#6B645C', BALKEN = '#E9E5DB', LINIE = '#D9D4C8';
 const TITEL = '"Barlow Condensed", Inter, sans-serif', TEXT = 'Inter, system-ui, sans-serif';
+const LOGO_HOEHE = 22;
 type Stift = CanvasRenderingContext2D;
 
 /** Schriftgröße so, dass der Text in die Breite passt – wie in der Druckvorlage. */
@@ -56,7 +58,7 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
   ctx.fillStyle = PAPIER;
   ctx.fillRect(0, 0, B, H);
 
-  // Band in der Farbe des Formats: Eventname, „Urkunde“, LAPS
+  // Band in der Farbe des Formats: Eventname, „Urkunde“, Logo (negativ, das Band ist farbig)
   ctx.fillStyle = farbe;
   ctx.fillRect(0, 0, B, 44);
   ctx.fillStyle = TINTE;
@@ -66,9 +68,8 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
   const eventBreite = sperre(ctx, event, 27, 22 + eventGroesse * 0.34, 0.02, eventGroesse);
   ctx.font = `700 8px ${TEXT}`;
   sperre(ctx, tx.urkunde.toUpperCase(), 27 + eventBreite + 11, 22 + eventGroesse * 0.34, 0.14, 8);
-  ctx.font = `italic 900 20px ${TITEL}`;
-  const marke = sperre(ctx, t.app.name, B - 27, 29, 0.02, 20, true);
-  [13, 9, 5].forEach((breite, i) => ctx.fillRect(B - 27 - marke - 6 - 13, 16 + i * 4, breite, 2));
+  const logo = await ladeLogo('dunkel');
+  ctx.drawImage(logo, B - 27 - LOGO_HOEHE * LOGO_FORM.logo, (44 - LOGO_HOEHE) / 2, LOGO_HOEHE * LOGO_FORM.logo, LOGO_HOEHE);
 
   // links: Name, Unterzeile, Auszeichnungen, Platz
   const unten = H - 54;

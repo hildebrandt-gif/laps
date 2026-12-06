@@ -3,6 +3,7 @@
   Eigennamen wie „Pace Up“ bleiben in jeder Sprache gleich. Die englische Übersetzung kommt später
   als zweite Datei mit denselben Schlüsseln.
 */
+import { APP_NAME, DATEI_NAME } from './name';
 import type { FormatId } from '../rennlogik';
 import { appEinstellungen, proberennen } from './de/appEinstellungen';
 import { assistent } from './de/assistent';
@@ -21,20 +22,21 @@ import { rennen } from './de/rennen';
 
 export const de = {
   app: {
-    name: 'LAPS',
-    zusatz: 'BY THISDAY',
+    name: APP_NAME,
+    /** Anfang der Dateinamen: Sicherung eines Events, Rohdaten eines nicht lesbaren Events */
+    datei: { sicherung: `${DATEI_NAME}-sicherung`, rohdaten: `${DATEI_NAME}-rohdaten` },
     beta: 'BETA',
-    laedt: 'LAPS wird geladen …',
+    laedt: `${APP_NAME} wird geladen …`,
     speicherFehler: {
       titel: 'Der Speicher dieses Geräts lässt sich nicht öffnen',
-      text: 'LAPS speichert alles auf diesem Gerät. Im privaten Modus des Browsers ist das nicht möglich. Bitte LAPS in einem normalen Fenster oder vom Home-Bildschirm öffnen.'
+      text: `${APP_NAME} speichert alles auf diesem Gerät. Im privaten Modus des Browsers ist das nicht möglich. Bitte ${APP_NAME} in einem normalen Fenster oder vom Home-Bildschirm öffnen.`
     },
     zurueck: 'Meine Events',
     nameAendern: (name: string) => `${name}: Name ändern`,
     nameFeld: (name: string) => `Name von ${name}`,
     sonnenmodus: { an: 'Sonnenmodus einschalten', aus: 'Sonnenmodus ausschalten', kurzAn: '☀ Sonne', kurzAus: '☾ Dunkel' },
-    update: { text: 'Eine neue Version von LAPS ist bereit.', knopf: 'Jetzt aktualisieren' },
-    offlineBereit: 'LAPS ist jetzt auch ohne Internet nutzbar.',
+    update: { text: `Eine neue Version von ${APP_NAME} ist bereit.`, knopf: 'Jetzt aktualisieren' },
+    offlineBereit: `${APP_NAME} ist jetzt auch ohne Internet nutzbar.`,
     abbrechen: 'Abbrechen',
     schliessen: 'Schließen'
   },
@@ -95,7 +97,7 @@ export const de = {
     nichtGefunden: { titel: 'Dieses Event gibt es nicht mehr', text: 'Es wurde gelöscht oder liegt auf einem anderen Gerät.' },
     nichtLesbar: {
       titel: 'Dieses Event lässt sich nicht lesen',
-      text: 'Die gespeicherten Daten passen nicht zusammen. LAPS verändert sie nicht. Du kannst die Rohdaten als Datei sichern.',
+      text: `Die gespeicherten Daten passen nicht zusammen. ${APP_NAME} verändert sie nicht. Du kannst die Rohdaten als Datei sichern.`,
       knopf: 'Rohdaten sichern'
     },
     abschnitt: { event: 'Event', format: 'Wettkampfformat', zieleingabe: 'Zieleingabe', teilnehmer: 'Teilnehmer', daten: 'Daten' },
@@ -147,15 +149,15 @@ export const de = {
     },
     fehler: {
       'kein-objekt': 'Diese Datei lässt sich nicht lesen.',
-      'keine-laps-sicherung': 'Diese Datei ist keine Sicherung von LAPS.',
-      'version-zu-neu': 'Diese Sicherung stammt aus einer neueren Version von LAPS. Bitte LAPS aktualisieren.',
-      'version-unbekannt': 'Diese Datei ist keine gültige Sicherung von LAPS.',
+      'keine-sicherung': `Diese Datei ist keine Sicherung von ${APP_NAME}.`,
+      'version-zu-neu': `Diese Sicherung stammt aus einer neueren Version von ${APP_NAME}. Bitte ${APP_NAME} aktualisieren.`,
+      'version-unbekannt': `Diese Datei ist keine gültige Sicherung von ${APP_NAME}.`,
       sonst: 'Diese Sicherung ist beschädigt: Die Angaben passen nicht zusammen. Es wurde nichts geändert.'
     }
   },
 
   bausteine: {
-    titel: 'LAPS Stil',
+    titel: `${APP_NAME} Stil`,
     marke: 'Design-System',
     text: 'Sportlich, ruhig, hochwertig. Wenige Flächen statt vieler Rahmen, große Zahlen in schmaler Schrift, eine Akzentfarbe für die Hauptaktion und eine eigene Farbe pro Format.',
     farben: 'Farben',

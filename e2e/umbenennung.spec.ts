@@ -1,0 +1,267 @@
+/*
+  Umbenennung von LAPS in AnyRace (design/AENDERUNGEN.md, „Umbenennung in AnyRace (Teilpaket 2.10)“):
+  Name und Logo in der App, App-Symbol und Seitentitel, neue QR-Codes – und ein Gerät, auf dem schon Events
+  aus der Zeit vor der Umbenennung liegen (tests/daten/stand-vor-umbenennung.json), zeigt sie unverändert.
+*/
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { aktion, bisRennenBereit, kachel, kamerasOffen, karte, merkeKamera, pruefeAnsicht, scanne, start, starten, zeigeCode, zuMeineEvents } from './hilfen';
+
+const STAND = JSON.parse(readFileSync(new URL('../tests/daten/stand-vor-umbenennung.json', import.meta.url), 'utf8')) as {
+  datenbank: { name: string; version: number; speicher: Record<string, { schluessel: unknown[]; werte: unknown[] }> };
+};
+
+/** Das Logo in der Kopfzeile: welches Bild gerade zu sehen ist, seine Form und seine Farben. */
+const logo = (page: Page, wo = 'header') => page.locator(`${wo} .logo-bild img`).filter({ visible: true });
+async function logoBild(page: Page, wo?: string) {
+  const bild = logo(page, wo);
+  await expect(bild).toHaveCount(1);
+  await expect(bild).toHaveAttribute('alt', 'AnyRace');
+  return bild.evaluate(async (el: HTMLImageElement) => {
+    await el.decode();
+    const quelle = decodeURIComponent(el.currentSrc);
+    const r = el.getBoundingClientRect();
+    const form = r.width / r.height;
+    return {
+      // Breite : Höhe; auf ganze Bildpunkte gerundete Maße dürfen um ein paar Hundertstel abweichen
+      form: [3.89, 1.06].find(f => Math.abs(f - form) < 0.04) ?? Math.round(form * 100) / 100,
+      hoehe: Math.round(r.height), breite: Math.round(r.width), links: Math.round(r.left), oben: Math.round(r.top), unten: Math.round(r.bottom),
+      geladen: el.naturalWidth > 0,
+      farben: [...new Set(quelle.match(/fill="#[0-9A-F]{6}"/g))].map(f => f.slice(6, 13)).sort(),
+      svg: quelle.startsWith('data:image/svg+xml')
+    };
+  });
+}
+const GANZ = 3.89, ZEICHEN = 1.06;           // Breite : Höhe von Logo und Zeichen
+const NEGATIV = ['#F4F2ED', '#FF5A2C'], POSITIV = ['#0B0B0C', '#FF5A2C']; // Orange steht nur im Haken
+
+const sonne = (page: Page, an: boolean) => page.evaluate(a => document.documentElement.setAttribute('data-thema', a ? 'sonne' : 'dunkel'), an);
+
+test.describe('Name und Logo', () => {
+  test('Erster Start: Logo, darunter der Claim – genau einmal; Seitentitel und Home-Bildschirm heißen AnyRace', async ({ page }) => {
+    await start(page);
+    await expect(page).toHaveTitle('AnyRace');
+    expect(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content')).toBe('AnyRace');
+    const bild = await logoBild(page, '.es-kopf');
+    expect(bild).toMatchObject({ form: GANZ, geladen: true, svg: true, farben: NEGATIV });
+    const claim = page.getByText('Race day for everyone.');
+    await expect(claim).toHaveCount(1);
+    const c = (await claim.boundingBox())!, titel = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    expect(c.y).toBeGreaterThanOrEqual(bild.unten);
+    expect(c.y + c.height).toBeLessThanOrEqual(titel.y);
+    await expect(page.locator('body')).not.toContainText(/LAPS|THISDAY/i);
+    // Startnummer und Urkunde in den Bildtafeln tragen das Logo
+    await page.getByRole('button', { name: /Weiter/ }).click();
+    await expect(page.locator('.es-nummer-band .logo-bild img')).toHaveAttribute('alt', 'AnyRace');
+    await pruefeAnsicht(page);
+
+    // Manifest und Symbole: Name AnyRace, alle Symbole werden ausgeliefert, keine feste Adresse
+    const manifest = await page.evaluate(async () => (await fetch(document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href)).json()) as { name: string; short_name: string; start_url: string; scope: string; icons: { src: string; purpose?: string }[] };
+    expect(manifest).toMatchObject({ name: 'AnyRace', short_name: 'AnyRace', start_url: './', scope: './' });
+    expect(manifest.icons.map(i => [i.src, i.purpose ?? ''])).toEqual([['icon-192.png', ''], ['icon-512.png', ''], ['icon-maskierbar-512.png', 'maskable']]);
+    for (const datei of ['favicon.svg', 'apple-touch-icon.png', ...manifest.icons.map(i => i.src)]) {
+      const antwort = await page.request.get('/' + datei);
+      expect(antwort.status(), datei).toBe(200);
+    }
+    // das maskierbare Symbol füllt die ganze Fläche (ohne runde Ecken): Die Ecke ist orange
+    const ecke = await page.evaluate(async () => {
+      const bild = new Image(); bild.src = '/icon-maskierbar-512.png'; await bild.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const ctx = c.getContext('2d')!; ctx.drawImage(bild, 0, 0);
+      return [...ctx.getImageData(1, 1, 1, 1).data];
+    });
+    expect(ecke).toEqual([255, 90, 44, 255]);
+  });
+
+  test('Kopfzeile: auf iPad und Desktop das ganze Logo, auf dem Smartphone nur das Zeichen; im Sonnenmodus die Positiv-Variante', async ({ page }, info) => {
+    const handy = info.project.name === 'Smartphone';
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    for (const an of [false, true]) {
+      await sonne(page, an);
+      // Race Control, Leaderboard, Einstellungen des Events
+      const bild = await logoBild(page);
+      expect(bild, an ? 'Sonne' : 'dunkel').toMatchObject({ form: handy ? ZEICHEN : GANZ, geladen: true, svg: true, farben: an ? POSITIV : NEGATIV });
+      expect(bild.hoehe).toBe(34);
+      // rundum frei: links der Rand der Seite, darunter (bzw. daneben) die Zeile mit dem Eventnamen
+      const zeile = (await page.locator('.el-logo-event').boundingBox())!;
+      if (handy) expect(zeile.x).toBeGreaterThanOrEqual(bild.links + bild.breite + 8);
+      else expect(zeile.y).toBeGreaterThanOrEqual(bild.unten + 8);
+      await expect(page.locator('.el-logo-event')).toContainText('Lauftreff-Abend'); // die Zeile mit dem Eventnamen bleibt
+      await expect(page.locator('body')).not.toContainText('LAPS');
+      await pruefeAnsicht(page);
+    }
+    // das Logo führt weiter zu „Meine Events“; dort und in den App-Einstellungen steht es ebenfalls
+    await page.locator('header .el-logo').click();
+    await expect(page.getByRole('heading', { name: 'Alle Events' })).toBeVisible();
+    for (const an of [true, false]) {
+      await sonne(page, an);
+      expect(await logoBild(page)).toMatchObject({ form: handy ? ZEICHEN : GANZ, farben: an ? POSITIV : NEGATIV });
+    }
+    await expect(page.locator('body')).not.toContainText('LAPS');
+    await expect(page.getByText(/hilft, AnyRace besser zu machen/)).toBeVisible();
+    await pruefeAnsicht(page);
+  });
+
+  test('Startnummer und Urkunde tragen das Logo im Band; die Druckvorlage heißt „AnyRace“; neue Dateien heißen „anyrace-…“', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
+    await starten(page);
+    for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
+    await expect(vorschau).toContainText('Anna');
+    expect(await logoBild(page, '.dr-ur-band')).toMatchObject({ form: GANZ, geladen: true, farben: NEGATIV }); // farbiges Band: Negativ-Variante
+    await expect(page.getByText('AnyRace', { exact: true }).first()).toBeVisible(); // Name der Vorlage
+    await expect(page.locator('body')).not.toContainText('LAPS');
+    await pruefeAnsicht(page);
+    // auch im gespeicherten Bild steht das Logo im Band: helle Schrift rechts oben, wo vorher „LAPS“ stand
+    const [bild] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Urkunde teilen' }).click()]);
+    expect(bild.suggestedFilename()).toMatch(/^anyrace-urkunde-anna-stadtlauf-/);
+    const png = readFileSync(await bild.path()).toString('base64');
+    const hell = await page.evaluate(async daten => {
+      const b = new Image(); b.src = 'data:image/png;base64,' + daten; await b.decode();
+      const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight;
+      const ctx = c.getContext('2d')!; ctx.drawImage(b, 0, 0);
+      const m = b.naturalWidth / 712; // Maßstab des Bildes zur Druckvorlage
+      const d = ctx.getImageData(Math.round(600 * m), Math.round(11 * m), Math.round(85 * m), Math.round(22 * m)).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! > 235 && d[i + 1]! > 232 && d[i + 2]! > 225) n++;
+      return n / (d.length / 4);
+    }, png);
+    expect(hell).toBeGreaterThan(0.1); // Schriftzug in #F4F2ED
+    expect(hell).toBeLessThan(0.6);    // … auf dem farbigen Band, nicht eine helle Fläche
+  });
+});
+
+test.describe('QR-Codes', () => {
+  test('gedruckte Startnummern mit LAPS002 und der alte Testcode werden weiter gelesen, neben AR001 – mit dem Scanner', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await starten(page);
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.goBack();
+    await expect(page.getByText('Scanner aktiv')).toBeVisible();
+    await page.clock.fastForward(60_000);
+    await scanne(page, 'AR001');      // neue Startnummer
+    await expect(kachel(page, 'Anna')).toContainText('01:00');
+    await page.clock.fastForward(5_000);
+    await scanne(page, 'LAPS002');    // vor der Umbenennung gedruckt
+    await expect(kachel(page, 'Ben')).toContainText('01:05');
+    await page.clock.fastForward(5_000);
+    await scanne(page, 'PP03');       // aus App 2.1
+    await expect(kachel(page, 'Cleo')).toContainText('01:10');
+    await scanne(page, 'LAPSTEST');   // Testcodes, alt und neu: zählen nie als Teilnehmer
+    await scanne(page, 'ARTEST');
+    await expect(kachel(page, 'Dana')).toContainText('unterwegs');
+  });
+
+  test('die Kamera liest eine Startnummer von vor der Umbenennung (LAPS004) genauso wie eine neue (AR002)', async ({ page }) => {
+    await merkeKamera(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await starten(page);
+    await page.clock.fastForward(60_000);
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' });
+    await expect.poll(() => kamerasOffen(page)).toBe(1);
+    await zeigeCode(page, 'LAPS004');
+    await expect(fenster.getByRole('status')).toContainText('✓ 04 · Dana');
+    await zeigeCode(page, 'AR002');
+    await expect(fenster.getByRole('status')).toContainText('✓ 02 · Ben');
+    await zeigeCode(page, 'LAPSTEST'); // der alte Testcode: gelesen, aber nie als Zieleinlauf gezählt
+    await page.waitForTimeout(600);
+    await expect(kachel(page, 'Anna')).toContainText('unterwegs');
+    await expect(kachel(page, 'Cleo')).toContainText('unterwegs');
+  });
+});
+
+test.describe('Ein Gerät mit Events von vor der Umbenennung', () => {
+  /** Legt die Browser-Datenbank so an, wie sie vor der Umbenennung auf dem Gerät lag, und startet die App neu. */
+  async function geraetVonFrueher(page: Page) {
+    await start(page); // die App legt ihren (leeren) Speicher an – unter demselben Namen wie bisher
+    expect(await page.evaluate(async () => (await indexedDB.databases()).map(d => d.name))).toEqual([STAND.datenbank.name]);
+    await page.evaluate(async ({ name, speicher }) => {
+      const db = await new Promise<IDBDatabase>((gut, schlecht) => { const o = indexedDB.open(name); o.onsuccess = () => gut(o.result); o.onerror = () => schlecht(o.error); });
+      const tx = db.transaction([...db.objectStoreNames], 'readwrite');
+      for (const [s, inhalt] of Object.entries(speicher)) {
+        const os = tx.objectStore(s);
+        inhalt.werte.forEach((wert, i) => (os.keyPath ? os.put(wert) : os.put(wert, inhalt.schluessel[i] as IDBValidKey)));
+      }
+      await new Promise<void>((gut, schlecht) => { tx.oncomplete = () => gut(); tx.onerror = () => schlecht(tx.error); });
+      db.close();
+    }, STAND.datenbank);
+    await page.reload();
+    // ein Rennen lief gerade: Die App öffnet es wieder, wie nach jedem Neustart
+    await expect(page.getByText('Rennen läuft weiter.')).toBeVisible();
+    await expect(page.getByText('Runde 2 abgeschlossen')).toBeVisible();
+    await zuMeineEvents(page);
+  }
+  const inhalt = (page: Page) => page.evaluate(async name => {
+    const db = await new Promise<IDBDatabase>((gut, schlecht) => { const o = indexedDB.open(name); o.onsuccess = () => gut(o.result); o.onerror = () => schlecht(o.error); });
+    const lies = <T>(a: IDBRequest<T>) => new Promise<T>((gut, schlecht) => { a.onsuccess = () => gut(a.result); a.onerror = () => schlecht(a.error); });
+    const speicher: Record<string, { schluessel: unknown[]; werte: unknown[] }> = {};
+    for (const s of [...db.objectStoreNames]) { const os = db.transaction(s).objectStore(s); speicher[s] = { schluessel: await lies(os.getAllKeys()), werte: await lies(os.getAll()) }; }
+    const version = db.version;
+    db.close();
+    return { version, speicher };
+  }, STAND.datenbank.name);
+
+  test('alle Events sind unverändert da: Liste, Ergebnisse, laufendes Rennen, Einstellungen des Geräts – und nichts wird umgeschrieben', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-06T12:00:00') });
+    await geraetVonFrueher(page);
+    // die Einstellung des Geräts gilt weiter: Sonnenmodus – das Logo steht in der Positiv-Variante
+    await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
+    expect((await logoBild(page)).farben).toEqual(POSITIV);
+    // vier Events mit ihrem Stand
+    for (const name of ['Stadtlauf', 'Limit-Lauf', 'Sommerfest']) await expect(karte(page, name)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lauftreff-Abend' }).first()).toBeVisible(); // läuft gerade: steht oben
+    await expect(page.locator('body')).not.toContainText('LAPS');
+    await pruefeAnsicht(page);
+
+    // abgeschlossenes Klassisches Rennen: dieselben Zeiten und Plätze
+    await karte(page, 'Stadtlauf').getByRole('link', { name: /Ergebnis/ }).first().click();
+    const podest = page.getByRole('list', { name: 'Podest' });
+    await expect(page.getByRole('heading', { name: 'Anna Muster gewinnt!' })).toBeVisible();
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText(/Anna Muster\s*3:05/);
+    await expect(podest.getByRole('listitem', { name: 'Platz 2' })).toContainText(/Kim\s*3:17/);
+    await expect(podest.getByRole('listitem', { name: 'Platz 3' })).toContainText(/Ben\s*3:24/); // mit 7 Sekunden Zeitstrafe
+    await expect(page.getByRole('complementary')).toContainText(/4\s*Cleo\s*3:55/);
+
+    // abgeschlossenes Pace Race: Greta vor Hannes, Ida in Runde 2 ausgeschieden
+    await zuMeineEvents(page);
+    await karte(page, 'Limit-Lauf').getByRole('link', { name: /Ergebnis/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'Greta und Hannes gewinnen!' })).toBeVisible();
+    await expect(podest.getByRole('listitem', { name: 'Platz 1' })).toContainText(/Greta.*Hannes.*2 Runden/);
+    await expect(podest.getByRole('listitem', { name: 'Platz 3' })).toContainText(/Ida\s*raus in Runde 2/);
+
+    // das laufende Pace-Up-Rennen steht weiter in der Pause nach Runde 2 und lässt sich fortsetzen
+    await zuMeineEvents(page);
+    await page.getByRole('link', { name: 'Zur Rennleitung' }).click();
+    await expect(page.getByText('Runde 2 abgeschlossen')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Am Start für Runde 3' }).getByRole('listitem')).toHaveCount(3);
+
+    // bis hierher hat die App nichts an den gespeicherten Daten verändert
+    expect(await inhalt(page)).toEqual({ version: STAND.datenbank.version, speicher: STAND.datenbank.speicher });
+
+    // … und es geht weiter: Runde 3 starten, ein Zieleinlauf mit einer Startnummer von damals
+    await page.getByRole('button', { name: /Runde 3\s*Starten/i }).click();
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    const scanner = page.getByRole('button', { name: 'Bluetooth-Scanner', exact: true });
+    await expect(scanner).toHaveAttribute('aria-pressed', 'false'); // war damals aus
+    await scanner.click();
+    await expect(scanner).toHaveAttribute('aria-pressed', 'true');
+    await page.goBack();
+    await expect(page.getByText('Scanner aktiv')).toBeVisible();
+    await page.clock.fastForward(200_000);
+    await scanne(page, 'LAPS001');
+    await expect(kachel(page, 'Dana')).toContainText('03:20');
+    await aktion(page, 'Rennen beenden');
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+  });
+});

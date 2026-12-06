@@ -467,7 +467,7 @@ test.describe('Testlauf', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'], bis: 4 });
     await expect(page.getByText('Bluetooth-Scanner testen')).toHaveCount(0);
-    await scanne(page, 'LAPS001');
+    await scanne(page, 'AR001');
     await expect(page.getByText(/Zuletzt gescannt/)).toHaveCount(0);
   });
 
@@ -482,8 +482,8 @@ test.describe('Testlauf', () => {
     await page.goto(page.url().replace(/#.*/, '') + page.url().match(/#\/event\/[^/]+/)![0] + '/anlegen/4');
     await expect(page.getByText('Bluetooth-Scanner testen')).toBeVisible();
     // Der Bluetooth-Scanner tippt wie eine Tastatur: Code der Startnummer und Enter
-    await scanne(page, 'LAPS001');
-    await expect(page.getByText('Zuletzt gescannt: LAPS001 · Startnummer 1 · Anna')).toBeVisible();
+    await scanne(page, 'AR001');
+    await expect(page.getByText('Zuletzt gescannt: AR001 · Startnummer 1 · Anna')).toBeVisible();
     await pruefeAnsicht(page);
 
     // „Test-QR-Code zeigen“: großer Code zum Abscannen vom Bildschirm – ein eigener Testcode, der nie als Teilnehmer zählt
@@ -493,7 +493,7 @@ test.describe('Testlauf', () => {
     await expect(fenster).toContainText('zählt nie als Teilnehmer');
     expect((await fenster.getByRole('img').boundingBox())!.width).toBeGreaterThanOrEqual(240);
     await pruefeAnsicht(page);
-    await scanne(page, 'LAPSTEST');
+    await scanne(page, 'ARTEST');
     await expect(fenster).toHaveCount(0); // gelesen: Das Fenster schließt sich
     await expect(page.getByText('Test-QR-Code gelesen – der Scanner funktioniert.')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Prüfungen' }).getByRole('listitem').filter({ hasText: 'Bluetooth-Scanner testen' })).toHaveClass(/erledigt/);
@@ -625,7 +625,7 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await legeEventAn(page, 'Lauftreff-Abend', { format: 'Pace Up', teilnehmer: ['Anna', { name: 'Kim', kind: true }] });
     await zumEvent(page, 'Lauftreff-Abend');
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Sicherung speichern' }).click()]);
-    expect(download.suggestedFilename()).toMatch(/^laps-sicherung-lauftreff-abend-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(download.suggestedFilename()).toMatch(/^anyrace-sicherung-lauftreff-abend-\d{4}-\d{2}-\d{2}\.json$/);
     const pfad = await download.path();
 
     const anderesGeraet = await browser.newContext({ viewport: page.viewportSize()! });
@@ -659,7 +659,7 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await page.locator('input[type=file]').setInputFiles(datei('urlaub.json', 'kein Backup'));
     await expect(page.getByText('Diese Datei lässt sich nicht lesen.')).toBeVisible();
     await page.locator('input[type=file]').setInputFiles(datei('alt.json', JSON.stringify({ schema: 1, settings: {}, participants: [], race: { rounds: [], dnf: {} } })));
-    await expect(page.getByText('Diese Datei ist keine Sicherung von LAPS.')).toBeVisible();
+    await expect(page.getByText('Diese Datei ist keine Sicherung von AnyRace.')).toBeVisible();
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
   });
 });
@@ -687,7 +687,7 @@ test.describe('Ohne Internet', () => {
   test('die App ist installierbar (Name, Symbole, eigenständige Anzeige)', async ({ page }) => {
     await start(page);
     const manifest = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json());
-    expect(manifest).toMatchObject({ name: 'LAPS', short_name: 'LAPS', display: 'standalone', lang: 'de', background_color: '#0B0B0C' });
+    expect(manifest).toMatchObject({ name: 'AnyRace', short_name: 'AnyRace', display: 'standalone', lang: 'de', background_color: '#0B0B0C' });
     expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(['192x192', '512x512', '512x512']);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
@@ -697,7 +697,7 @@ test.describe('Ohne Internet', () => {
 test.describe('Design-Bausteine', () => {
   test('die Seite zeigt alle Bausteine in beiden Farbmodi, ohne seitliches Scrollen', async ({ page }) => {
     await page.goto('/#/bausteine');
-    await expect(page.getByRole('heading', { name: 'LAPS Stil' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AnyRace Stil' })).toBeVisible();
     await pruefeAnsicht(page);
     await page.getByRole('button', { name: 'Sonnenmodus einschalten' }).click();
     await ohneSeitlichesScrollen(page);

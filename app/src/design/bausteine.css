@@ -1,13 +1,10 @@
 /* Grundbausteine. Alle Farben über Bedeutungen (farben.css), alle Maße über basis.css. */
 
 /* ---------- Logo ---------- */
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; min-height: var(--touch); }
-.logo-streifen { display: flex; flex-direction: column; gap: 3px; }
-.logo-streifen span { display: block; height: 3px; border-radius: 2px; background: var(--akzent); }
-.logo-streifen span:nth-child(1) { width: 18px; } .logo-streifen span:nth-child(2) { width: 13px; } .logo-streifen span:nth-child(3) { width: 8px; }
-.logo-text { display: flex; flex-direction: column; gap: 3px; }
-.logo-name { font-family: var(--schrift-titel); font-style: italic; font-weight: 900; font-size: 28px; letter-spacing: 0.02em; line-height: 1; }
+/* Das Logo (design/LogoBild) und darunter die kleine Zeile; auf dem Smartphone steht nur das Zeichen, die Zeile daneben. */
+.logo { display: inline-flex; flex-direction: column; justify-content: center; gap: 8px; color: var(--text); text-decoration: none; min-height: var(--touch); }
 .logo-zusatz { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: var(--text-leise); text-transform: uppercase; }
+@media (max-width: 640px) { .logo { flex-direction: row; align-items: center; gap: 10px; } }
 
 /* ---------- Knopf ---------- */
 .knopf {
@@ -110,6 +107,5 @@
 .startnummer::before { left: 6px; } .startnummer::after { right: 6px; }
 .startnummer-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 7px; margin: 0 8px; border-radius: 6px; background: var(--startnummer-farbe, var(--event-farbe)); color: #141012; font-family: var(--schrift-titel); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
 .startnummer-kopf span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.startnummer-kopf span:last-child { font-style: italic; font-weight: 900; font-size: 11px; }
 .startnummer-zahl { font-family: var(--schrift-titel); font-weight: 900; font-size: 84px; line-height: 1; text-align: center; letter-spacing: 0.02em; margin-top: 3px; }
 .startnummer-fuss { font-size: 10px; font-weight: 700; text-align: center; color: #3A3336; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

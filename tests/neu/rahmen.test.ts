@@ -40,19 +40,19 @@ describe('Wege zu den Ansichten', () => {
 
 describe('Dateien und QR-Inhalt', () => {
   it('Sicherungsdatei: Name ohne Sonderzeichen, mit Datum', () => {
-    expect(dateiName('laps-sicherung', 'Lauftreff-Abend „Süd“ & Kids!', new Date(2027, 0, 16))).toBe('laps-sicherung-lauftreff-abend-sud-kids-2027-01-16.json');
-    expect(dateiName('laps-sicherung', '!!!', new Date(2027, 0, 5))).toBe('laps-sicherung-event-2027-01-05.json');
+    expect(dateiName(de.app.datei.sicherung, 'Lauftreff-Abend „Süd“ & Kids!', new Date(2027, 0, 16))).toBe('anyrace-sicherung-lauftreff-abend-sud-kids-2027-01-16.json');
+    expect(dateiName(de.app.datei.sicherung, '!!!', new Date(2027, 0, 5))).toBe('anyrace-sicherung-event-2027-01-05.json');
   });
 
-  it('QR-Inhalt einer Startnummer: LAPS + mindestens drei Ziffern, nur Buchstaben und Ziffern – und wieder lesbar', () => {
-    expect(scanCodeFuer('16')).toBe('LAPS016');
-    expect(scanCodeFuer('7')).toBe('LAPS007');
-    expect(scanCodeFuer('1204')).toBe('LAPS1204');
+  it('QR-Inhalt einer Startnummer: AR + mindestens drei Ziffern, nur Buchstaben und Ziffern – und wieder lesbar', () => {
+    expect(scanCodeFuer('16')).toBe('AR016');
+    expect(scanCodeFuer('7')).toBe('AR007');
+    expect(scanCodeFuer('1204')).toBe('AR1204');
     expect(scanCodeFuer('A7')).toBe(null);
     expect(leseScan(scanCodeFuer('16'))).toEqual({ art: 'startnummer', nummer: 16 });
     // Testcode aus dem Testlauf: eigener Code, nie eine Startnummer
-    expect(leseScan('LAPSTEST')).toEqual({ art: 'test' });
-    expect(leseScan('lapstest\n')).toEqual({ art: 'test' });
+    expect(leseScan('ARTEST')).toEqual({ art: 'test' });
+    expect(leseScan('artest\n')).toEqual({ art: 'test' });
   });
 });
 

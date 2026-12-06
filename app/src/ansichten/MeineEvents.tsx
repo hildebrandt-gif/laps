@@ -22,6 +22,7 @@ import { t } from '../texte/de';
 import { feedbackLink } from './einstellungen/AppEinstellungen';
 import { ErsterStart } from './ErsterStart';
 import './meine-events.css';
+import { LogoBild } from '../design/LogoBild';
 
 
 export function formatFarbe(format: FormatId): CSSProperties {
@@ -66,7 +67,7 @@ export function MeineEvents() {
     <div className="me">
       <header className="me-kopf">
         <div className="me-logo">
-          <span className="me-logo-name">{t.app.name}</span>
+          <LogoBild schmal />
           <span className="me-logo-zusatz">{t.meineEvents.untertitel}</span>
         </div>
         <div className="me-kopf-rechts">

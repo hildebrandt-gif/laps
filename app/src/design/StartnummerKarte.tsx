@@ -1,12 +1,13 @@
 /*
   Startnummer als wiederkehrendes Motiv (design/screens: StreckeNormal, EventFertig, LapsStil):
-  Band in der Eventfarbe mit Eventname und LAPS-Schriftzug, Nummer sehr groß, QR-Code rechts daneben,
+  Band in der Eventfarbe mit Eventname und Logo, Nummer sehr groß, QR-Code rechts daneben,
   Name darunter. Die Karte passt alle Maße an ihre Breite an (Entwurf: 330 px breit).
 */
 import type { CSSProperties } from 'react';
 import { scanCodeFuer } from '../rennlogik';
 import { QrCode } from './QrCode';
 import './startnummer-karte.css';
+import { LogoBild } from './LogoBild';
 
 export function StartnummerKarte({ nummer, name, event, zeile, farbe, neigung = -2, titel }: {
   nummer: string;
@@ -28,7 +29,7 @@ export function StartnummerKarte({ nummer, name, event, zeile, farbe, neigung = 
       <div className={'snk-karte' + (zahl.length > 3 ? ' lang' : '')}>
         <span className="snk-loch ol" aria-hidden="true" /><span className="snk-loch or" aria-hidden="true" />
         <span className="snk-loch ul" aria-hidden="true" /><span className="snk-loch ur" aria-hidden="true" />
-        <div className="snk-band"><span>{event}</span><span>LAPS</span></div>
+        <div className="snk-band"><span>{event}</span><LogoBild grund="dunkel" hoehe="calc(15 * var(--e))" /></div>
         <div className="snk-mitte">
           <span className="snk-zahl">{zahl}</span>
           {code && <span className="snk-qr"><QrCode inhalt={code} groesse="100%" ruhezone={2} /></span>}

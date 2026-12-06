@@ -21,7 +21,6 @@
   border-radius: calc(9 * var(--e)); background: var(--snk-farbe, var(--event-farbe)); color: var(--tinte); font-family: var(--schrift-titel);
 }
 .snk-band span:first-child { font-weight: 800; font-size: calc(17 * var(--e)); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.snk-band span:last-child { font-style: italic; font-weight: 900; font-size: calc(13 * var(--e)); }
 .snk-mitte { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--e)); margin-top: calc(5 * var(--e)); }
 .snk-zahl { font-family: var(--schrift-titel); font-weight: 900; font-size: calc(103 * var(--e)); line-height: 1; letter-spacing: 0.02em; }
 .snk-karte.lang .snk-zahl { font-size: calc(82 * var(--e)); }

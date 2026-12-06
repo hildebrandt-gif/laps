@@ -11,6 +11,7 @@ import { QrCode } from '../design/QrCode';
 import { scanCodeFuer } from '../rennlogik';
 import { t } from '../texte/de';
 import './erster-start.css';
+import { LogoBild } from '../design/LogoBild';
 
 const tx = t.ersterStart;
 const tt = tx.tafeln;
@@ -45,9 +46,10 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
     <main className="es">
       <section className="es-links">
         <div className="es-kopf">
-          <span className="es-logo">{t.app.name}</span>
+          <LogoBild hoehe={40} />
           <span className="es-beta">{t.app.beta}</span>
         </div>
+        <p className="es-claim">{tx.claim}</p>
         <h1 className="es-titel">{tx.titel}</h1>
         <p className="es-text">{tx.text}</p>
         <ol className="es-schritte">
@@ -148,7 +150,7 @@ function StartnummerBild() {
           <span className="es-loch ol" /><span className="es-loch or" /><span className="es-loch ul" /><span className="es-loch ur" />
           <div className="es-nummer-band">
             <span className="es-nummer-event"><span>{s.event}</span><span>{s.datum}</span></span>
-            <span className="es-nummer-logo">{t.app.name}</span>
+            <LogoBild grund="dunkel" hoehe="calc(22 * var(--e))" />
           </div>
           <div className="es-nummer-mitte">
             <span className="es-nummer-links"><b>{s.nummer.padStart(3, '0')}</b><b>{s.name}</b></span>
@@ -221,7 +223,7 @@ function UrkundeBild() {
     <div className="es-urkunde es-papier">
       <div className="es-urkunde-band">
         <span className="es-urkunde-event"><span>{u.event}</span><span>{u.urkunde}</span></span>
-        <span className="es-urkunde-logo">{t.app.name}</span>
+        <LogoBild grund="dunkel" hoehe="calc(19 * var(--e))" />
       </div>
       <div className="es-urkunde-inhalt">
         <div className="es-urkunde-oben">

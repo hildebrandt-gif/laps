@@ -3,7 +3,7 @@
   Links die Vorschau zum Durchblättern, rechts die Auswahl und die Druck-Knöpfe. Gedruckt wird über das Druckfenster
   des Geräts (dort auch „Als PDF sichern“): Aufs Papier kommen nur die Blätter, in echter Größe. Jede Seite ist
   A4 hoch – was quer steht, dreht die App selbst, damit am Drucker nichts umgestellt werden muss.
-  In der Beta gibt es nur die Vorlage „LAPS“; „Nur neue drucken“, QR-Karten und Etiketten kommen später.
+  In der Beta gibt es nur die Vorlage „AnyRace“; „Nur neue drucken“, QR-Karten und Etiketten kommen später.
 */
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';

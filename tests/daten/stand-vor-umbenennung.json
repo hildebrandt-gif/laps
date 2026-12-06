@@ -1,0 +1,2480 @@
+{
+ "herkunft": "Erzeugt am 06.12.2026 mit dem Stand von main vor der Umbenennung in AnyRace (Commit 4c2be05): vier Events in der gebauten App im Browser angelegt und gefahren, die Browser-Datenbank „laps“ ausgelesen; „gelesen“ und die Sicherungen stammen aus demselben Code. Erfundene Namen. Nicht von Hand ändern.",
+ "datenbank": {
+  "name": "laps",
+  "version": 1,
+  "speicher": {
+   "einstellungen": {
+    "schluessel": [
+     "eingabeSeite",
+     "thema"
+    ],
+    "werte": [
+     "links",
+     "sonne"
+    ]
+   },
+   "events": {
+    "schluessel": [
+     "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+     "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+     "890a5d56-2c46-42be-b817-f02e11cb6f81",
+     "c114c924-5704-4f75-a172-aafea974bbc8"
+    ],
+    "werte": [
+     {
+      "id": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "name": "Limit-Lauf",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796551441582,
+      "geaendertAm": 1796552399584
+     },
+     {
+      "id": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "name": "Sommerfest",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796552400016,
+      "geaendertAm": 1796552400299
+     },
+     {
+      "id": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "name": "Stadtlauf",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796551200300,
+      "geaendertAm": 1796551436248,
+      "wertungsgruppen": true
+     },
+     {
+      "id": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "name": "Lauftreff-Abend",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796552400598,
+      "geaendertAm": 1796552940531
+     }
+    ]
+   },
+   "laeufe": {
+    "schluessel": [
+     "0780c227-7a45-485c-8e82-c3aa7482afb3",
+     "1e436548-1f05-474b-91e9-923e19dc5663",
+     "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+     "dbf464e1-48eb-4b4d-9863-ede42ce37468"
+    ],
+    "werte": [
+     {
+      "id": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "regeln": {
+       "format": "pace-race",
+       "runden": 1,
+       "rundenKm": 1,
+       "limitSek": 480,
+       "limitSchritt": 30,
+       "autoStart": false,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     {
+      "id": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "regeln": {
+       "format": "klassisch",
+       "runden": 1,
+       "rundenKm": 5,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": true,
+       "nachfrage": true,
+       "laufrichtung": false,
+       "wertungsart": "strecke",
+       "dauerSek": 1800
+      },
+      "optionen": {
+       "countdown": true,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     {
+      "id": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "regeln": {
+       "format": "klassisch",
+       "runden": 1,
+       "rundenKm": 5,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false,
+       "wertungsart": "strecke",
+       "dauerSek": 1800
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     {
+      "id": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "regeln": {
+       "format": "pace-up",
+       "runden": 3,
+       "rundenKm": 1,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     }
+    ]
+   },
+   "personen": {
+    "schluessel": [
+     "0cdc142d-2350-4847-acb5-873343d2a994",
+     "3707ec11-9f05-472e-8f05-0c381b12a49a",
+     "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+     "83b7cc6f-367a-432c-9e34-915858467ed6",
+     "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+     "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+     "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+     "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+     "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+     "de51365f-b63f-4b28-8f08-855cd14f35db",
+     "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+     "f942dae0-1d3e-46e2-81ff-75bff6c601b9"
+    ],
+    "werte": [
+     {
+      "id": "0cdc142d-2350-4847-acb5-873343d2a994",
+      "vorname": "Ida",
+      "nachname": ""
+     },
+     {
+      "id": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+      "vorname": "Dana",
+      "nachname": ""
+     },
+     {
+      "id": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+      "vorname": "Finn",
+      "nachname": ""
+     },
+     {
+      "id": "83b7cc6f-367a-432c-9e34-915858467ed6",
+      "vorname": "Emil",
+      "nachname": ""
+     },
+     {
+      "id": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+      "vorname": "Cleo",
+      "nachname": ""
+     },
+     {
+      "id": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+      "vorname": "Hannes",
+      "nachname": ""
+     },
+     {
+      "id": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+      "vorname": "Karla",
+      "nachname": ""
+     },
+     {
+      "id": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+      "vorname": "Jonas",
+      "nachname": ""
+     },
+     {
+      "id": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+      "vorname": "Kim",
+      "nachname": ""
+     },
+     {
+      "id": "de51365f-b63f-4b28-8f08-855cd14f35db",
+      "vorname": "Ben",
+      "nachname": ""
+     },
+     {
+      "id": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+      "vorname": "Greta",
+      "nachname": ""
+     },
+     {
+      "id": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+      "vorname": "Anna Muster",
+      "nachname": ""
+     }
+    ]
+   },
+   "protokoll": {
+    "schluessel": [
+     "00758669-93be-43ed-b088-437982c992fe",
+     "0299838e-c4ca-469c-9d1b-4df124c4fe4c",
+     "0a833f0f-995e-4545-ad71-440bd75b237b",
+     "1193fb0d-e545-4a2c-b4a7-2ca97f4a2ee6",
+     "13e4a5f9-257c-46c6-bbf3-876801ef3a6c",
+     "1ef560e4-509f-4edb-93b6-eff3842630c6",
+     "2f347b31-1c82-48d9-a7c7-8d2fce99d6ec",
+     "3d98cdea-fc95-4221-98b3-eba5c1f42e0f",
+     "56a7835f-7597-49be-83c5-818cdae73c52",
+     "63c2ee58-14f5-435e-b6d7-2c1e84a20109",
+     "75b5dbbd-f6d4-489f-86f7-685dd2c01c48",
+     "7f7e32f7-b7d6-403a-b492-602bc62b8ead",
+     "840f759b-1b9c-4741-9218-5bfe9982413f",
+     "8737dc31-16ff-4002-babe-a60316f506c6",
+     "a4468fb9-3006-4a04-8b65-2f52a689fa0b",
+     "c95e494a-9437-46d9-a040-5ec3a9c5a362",
+     "d1a7e2b7-a652-4459-8bf1-e58527ec60e3",
+     "d6ac27b7-b9fc-4486-a2c3-957384f93bc3",
+     "e1d0a151-7821-4647-8494-9d11cc1a82ef",
+     "e4d4d8aa-44c8-4db9-b2bf-5f0a336caaed",
+     "eb16442d-02a8-45f7-8c39-455e876df429",
+     "efbcf720-6770-475e-8923-9b7a8304128e"
+    ],
+    "werte": [
+     {
+      "art": "start",
+      "zeit": 1796551927394,
+      "id": "00758669-93be-43ed-b088-437982c992fe",
+      "quelle": "rennleitung",
+      "limit": 450,
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 5
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "quelle": "tippen",
+      "zeit": 1796552931494,
+      "id": "0299838e-c4ca-469c-9d1b-4df124c4fe4c",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 7
+     },
+     {
+      "art": "start",
+      "zeit": 1796552684404,
+      "id": "0a833f0f-995e-4545-ad71-440bd75b237b",
+      "quelle": "rennleitung",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 5
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "quelle": "tippen",
+      "zeit": 1796552313444,
+      "id": "1193fb0d-e545-4a2c-b4a7-2ca97f4a2ee6",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 6
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "quelle": "tippen",
+      "zeit": 1796551386135,
+      "id": "13e4a5f9-257c-46c6-bbf3-876801ef3a6c",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 2
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "quelle": "tippen",
+      "zeit": 1796551847268,
+      "id": "1ef560e4-509f-4edb-93b6-eff3842630c6",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 2
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+      "quelle": "tippen",
+      "zeit": 1796551436248,
+      "id": "2f347b31-1c82-48d9-a7c7-8d2fce99d6ec",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 5
+     },
+     {
+      "art": "zielschluss",
+      "zeit": 1796552377394,
+      "quelle": "automatik",
+      "id": "3d98cdea-fc95-4221-98b3-eba5c1f42e0f",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 8
+     },
+     {
+      "art": "start",
+      "zeit": 1796551442181,
+      "id": "56a7835f-7597-49be-83c5-818cdae73c52",
+      "quelle": "rennleitung",
+      "limit": 480,
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 1
+     },
+     {
+      "art": "start",
+      "zeit": 1796551201082,
+      "id": "63c2ee58-14f5-435e-b6d7-2c1e84a20109",
+      "quelle": "rennleitung",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 1
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "quelle": "tippen",
+      "zeit": 1796552319481,
+      "id": "75b5dbbd-f6d4-489f-86f7-685dd2c01c48",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 7
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "quelle": "tippen",
+      "zeit": 1796552650315,
+      "id": "7f7e32f7-b7d6-403a-b492-602bc62b8ead",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 3
+     },
+     {
+      "art": "start",
+      "zeit": 1796552401214,
+      "id": "840f759b-1b9c-4741-9218-5bfe9982413f",
+      "quelle": "rennleitung",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 1
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "quelle": "tippen",
+      "zeit": 1796551398174,
+      "id": "8737dc31-16ff-4002-babe-a60316f506c6",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 3
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "quelle": "tippen",
+      "zeit": 1796552641278,
+      "id": "a4468fb9-3006-4a04-8b65-2f52a689fa0b",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 2
+     },
+     {
+      "art": "ende",
+      "zeit": 1796552399584,
+      "id": "c95e494a-9437-46d9-a040-5ec3a9c5a362",
+      "quelle": "rennleitung",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 9
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "quelle": "tippen",
+      "zeit": 1796552664352,
+      "id": "d1a7e2b7-a652-4459-8bf1-e58527ec60e3",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 4
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "quelle": "tippen",
+      "zeit": 1796552920456,
+      "id": "d6ac27b7-b9fc-4486-a2c3-957384f93bc3",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 6
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "quelle": "tippen",
+      "zeit": 1796551852305,
+      "id": "e1d0a151-7821-4647-8494-9d11cc1a82ef",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 3
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "quelle": "tippen",
+      "zeit": 1796551405211,
+      "id": "e4d4d8aa-44c8-4db9-b2bf-5f0a336caaed",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 4
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "8c5bb703-af4e-4004-a275-cade3851ca42",
+      "quelle": "tippen",
+      "zeit": 1796551857342,
+      "id": "eb16442d-02a8-45f7-8c39-455e876df429",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 4
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "quelle": "tippen",
+      "zeit": 1796552940531,
+      "id": "efbcf720-6770-475e-8923-9b7a8304128e",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 8
+     }
+    ]
+   },
+   "teilnahmen": {
+    "schluessel": [
+     "0169b74a-8004-4931-a71f-d8552437e2cc",
+     "087ffd5b-6867-4de1-84e0-104d88863741",
+     "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+     "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+     "1d2c7558-9e78-48d9-a274-35b17bdc22b7",
+     "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+     "45964766-c781-4b7c-955c-77705aa0e1d6",
+     "4739254c-bbe1-455b-8829-b6c88bc0059c",
+     "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+     "8c5bb703-af4e-4004-a275-cade3851ca42",
+     "c12571da-1dbb-4db4-aa5f-946f713e032e",
+     "e48352d6-8e3e-461a-ac0a-c027aa500601"
+    ],
+    "werte": [
+     {
+      "id": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Finn",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Hannes",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Kim",
+      "nachname": "",
+      "kind": true
+     },
+     {
+      "id": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+      "reihenfolge": 3,
+      "startnummer": "4",
+      "vorname": "Cleo",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "1d2c7558-9e78-48d9-a274-35b17bdc22b7",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "personId": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Jonas",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "de51365f-b63f-4b28-8f08-855cd14f35db",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Ben",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Greta",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Dana",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "83b7cc6f-367a-432c-9e34-915858467ed6",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Emil",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "8c5bb703-af4e-4004-a275-cade3851ca42",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "0cdc142d-2350-4847-acb5-873343d2a994",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Ida",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Anna Muster",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "e48352d6-8e3e-461a-ac0a-c027aa500601",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "personId": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Karla",
+      "nachname": "",
+      "kind": false
+     }
+    ]
+   }
+  }
+ },
+ "offlineAblage": [
+  "workbox-precache-v2-http://localhost:4173/"
+ ],
+ "gelesen": {
+  "uebersicht": [
+   {
+    "event": {
+     "id": "c114c924-5704-4f75-a172-aafea974bbc8",
+     "name": "Lauftreff-Abend",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796552400598,
+     "geaendertAm": 1796552940531
+    },
+    "format": "pace-up",
+    "teilnehmer": 3,
+    "kinder": 0,
+    "stand": "laeuft",
+    "phase": "pause",
+    "regeln": {
+     "format": "pace-up",
+     "runden": 3,
+     "rundenKm": 1,
+     "limitSek": 900,
+     "limitSchritt": 0,
+     "autoStart": true,
+     "scansperre": false,
+     "nachfrage": false,
+     "laufrichtung": false
+    },
+    "live": {
+     "beginn": 1796552684404,
+     "runde": 2,
+     "pause": true,
+     "unterwegs": 0,
+     "von": 3
+    }
+   },
+   {
+    "event": {
+     "id": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+     "name": "Sommerfest",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796552400016,
+     "geaendertAm": 1796552400299
+    },
+    "format": "klassisch",
+    "teilnehmer": 2,
+    "kinder": 0,
+    "stand": "startbereit",
+    "phase": "bereit",
+    "regeln": {
+     "format": "klassisch",
+     "runden": 1,
+     "rundenKm": 5,
+     "limitSek": 900,
+     "limitSchritt": 0,
+     "autoStart": true,
+     "scansperre": true,
+     "nachfrage": true,
+     "laufrichtung": false,
+     "wertungsart": "strecke",
+     "dauerSek": 1800
+    }
+   },
+   {
+    "event": {
+     "id": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+     "name": "Limit-Lauf",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796551441582,
+     "geaendertAm": 1796552399584
+    },
+    "format": "pace-race",
+    "teilnehmer": 3,
+    "kinder": 0,
+    "stand": "abgeschlossen",
+    "phase": "beendet",
+    "regeln": {
+     "format": "pace-race",
+     "runden": 1,
+     "rundenKm": 1,
+     "limitSek": 480,
+     "limitSchritt": 30,
+     "autoStart": false,
+     "scansperre": false,
+     "nachfrage": false,
+     "laufrichtung": false
+    },
+    "sieg": {
+     "namen": [
+      "Greta",
+      "Hannes"
+     ],
+     "gesamt": 797,
+     "runden": 2
+    }
+   },
+   {
+    "event": {
+     "id": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+     "name": "Stadtlauf",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796551200300,
+     "geaendertAm": 1796551436248,
+     "wertungsgruppen": true
+    },
+    "format": "klassisch",
+    "teilnehmer": 4,
+    "kinder": 1,
+    "stand": "abgeschlossen",
+    "phase": "beendet",
+    "regeln": {
+     "format": "klassisch",
+     "runden": 1,
+     "rundenKm": 5,
+     "limitSek": 900,
+     "limitSchritt": 0,
+     "autoStart": true,
+     "scansperre": false,
+     "nachfrage": false,
+     "laufrichtung": false,
+     "wertungsart": "strecke",
+     "dauerSek": 1800
+    },
+    "sieg": {
+     "namen": [
+      "Anna Muster"
+     ],
+     "gesamt": 185,
+     "runden": 1
+    }
+   }
+  ],
+  "events": {
+   "Lauftreff-Abend": {
+    "daten": {
+     "event": {
+      "id": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "name": "Lauftreff-Abend",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796552400598,
+      "geaendertAm": 1796552940531
+     },
+     "lauf": {
+      "id": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "regeln": {
+       "format": "pace-up",
+       "runden": 3,
+       "rundenKm": 1,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     "personen": [
+      {
+       "id": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+       "vorname": "Dana",
+       "nachname": ""
+      },
+      {
+       "id": "83b7cc6f-367a-432c-9e34-915858467ed6",
+       "vorname": "Emil",
+       "nachname": ""
+      },
+      {
+       "id": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+       "vorname": "Finn",
+       "nachname": ""
+      }
+     ],
+     "teilnahmen": [
+      {
+       "id": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+       "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "personId": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+       "reihenfolge": 0,
+       "startnummer": "1",
+       "vorname": "Dana",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+       "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "personId": "83b7cc6f-367a-432c-9e34-915858467ed6",
+       "reihenfolge": 1,
+       "startnummer": "2",
+       "vorname": "Emil",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "0169b74a-8004-4931-a71f-d8552437e2cc",
+       "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "personId": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+       "reihenfolge": 2,
+       "startnummer": "3",
+       "vorname": "Finn",
+       "nachname": "",
+       "kind": false
+      }
+     ],
+     "protokoll": [
+      {
+       "art": "start",
+       "zeit": 1796552401214,
+       "id": "840f759b-1b9c-4741-9218-5bfe9982413f",
+       "quelle": "rennleitung",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 1
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+       "quelle": "tippen",
+       "zeit": 1796552641278,
+       "id": "a4468fb9-3006-4a04-8b65-2f52a689fa0b",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 2
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+       "quelle": "tippen",
+       "zeit": 1796552650315,
+       "id": "7f7e32f7-b7d6-403a-b492-602bc62b8ead",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 3
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+       "quelle": "tippen",
+       "zeit": 1796552664352,
+       "id": "d1a7e2b7-a652-4459-8bf1-e58527ec60e3",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 4
+      },
+      {
+       "art": "start",
+       "zeit": 1796552684404,
+       "id": "0a833f0f-995e-4545-ad71-440bd75b237b",
+       "quelle": "rennleitung",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 5
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+       "quelle": "tippen",
+       "zeit": 1796552920456,
+       "id": "d6ac27b7-b9fc-4486-a2c3-957384f93bc3",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 6
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+       "quelle": "tippen",
+       "zeit": 1796552931494,
+       "id": "0299838e-c4ca-469c-9d1b-4df124c4fe4c",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 7
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+       "quelle": "tippen",
+       "zeit": 1796552940531,
+       "id": "efbcf720-6770-475e-8923-9b7a8304128e",
+       "zustand": "gueltig",
+       "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+       "nr": 8
+      }
+     ]
+    },
+    "status": {
+     "phase": "pause",
+     "naechste": 2,
+     "runde": 1,
+     "aktive": [
+      "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "0169b74a-8004-4931-a71f-d8552437e2cc"
+     ],
+     "imZiel": [
+      "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "0169b74a-8004-4931-a71f-d8552437e2cc"
+     ],
+     "vollstaendig": true,
+     "langsamste": {
+      "erwachsene": 256,
+      "kinder": null
+     },
+     "offen": []
+    },
+    "wertung": {
+     "zeilen": [
+      {
+       "teilnehmer": {
+        "id": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+        "name": "Emil",
+        "startnummer": "2",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 249,
+         "vergleich": null,
+         "strafe": 0
+        },
+        {
+         "zustand": "final",
+         "sek": 236,
+         "vergleich": "schneller",
+         "strafe": 0
+        }
+       ],
+       "strafen": 0,
+       "gesamt": 485,
+       "runden": 2,
+       "status": "gewertet",
+       "platz": 1,
+       "rueckstand": 0
+      },
+      {
+       "teilnehmer": {
+        "id": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+        "name": "Dana",
+        "startnummer": "1",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 240,
+         "vergleich": null,
+         "strafe": 0
+        },
+        {
+         "zustand": "final",
+         "sek": 247,
+         "vergleich": "nicht-schneller",
+         "strafe": 9
+        }
+       ],
+       "strafen": 9,
+       "gesamt": 496,
+       "runden": 2,
+       "status": "gewertet",
+       "platz": 2,
+       "rueckstand": 11
+      },
+      {
+       "teilnehmer": {
+        "id": "0169b74a-8004-4931-a71f-d8552437e2cc",
+        "name": "Finn",
+        "startnummer": "3",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 263,
+         "vergleich": null,
+         "strafe": 0
+        },
+        {
+         "zustand": "final",
+         "sek": 256,
+         "vergleich": "schneller",
+         "strafe": 0
+        }
+       ],
+       "strafen": 0,
+       "gesamt": 519,
+       "runden": 2,
+       "status": "gewertet",
+       "platz": 3,
+       "rueckstand": 34
+      }
+     ],
+     "abgeschlossen": 2,
+     "lueckenhaft": []
+    }
+   },
+   "Sommerfest": {
+    "daten": {
+     "event": {
+      "id": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "name": "Sommerfest",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796552400016,
+      "geaendertAm": 1796552400299
+     },
+     "lauf": {
+      "id": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "regeln": {
+       "format": "klassisch",
+       "runden": 1,
+       "rundenKm": 5,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": true,
+       "nachfrage": true,
+       "laufrichtung": false,
+       "wertungsart": "strecke",
+       "dauerSek": 1800
+      },
+      "optionen": {
+       "countdown": true,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     "personen": [
+      {
+       "id": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+       "vorname": "Jonas",
+       "nachname": ""
+      },
+      {
+       "id": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+       "vorname": "Karla",
+       "nachname": ""
+      }
+     ],
+     "teilnahmen": [
+      {
+       "id": "1d2c7558-9e78-48d9-a274-35b17bdc22b7",
+       "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+       "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+       "personId": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+       "reihenfolge": 0,
+       "startnummer": "1",
+       "vorname": "Jonas",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "e48352d6-8e3e-461a-ac0a-c027aa500601",
+       "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+       "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+       "personId": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+       "reihenfolge": 1,
+       "startnummer": "2",
+       "vorname": "Karla",
+       "nachname": "",
+       "kind": false
+      }
+     ],
+     "protokoll": []
+    },
+    "status": {
+     "phase": "bereit",
+     "naechste": 0,
+     "offen": []
+    },
+    "wertung": {
+     "zeilen": [
+      {
+       "teilnehmer": {
+        "id": "1d2c7558-9e78-48d9-a274-35b17bdc22b7",
+        "name": "Jonas",
+        "startnummer": "1",
+        "kind": false
+       },
+       "abschnitte": [],
+       "runden": 0,
+       "gesamt": 0,
+       "imZiel": false,
+       "status": "gewertet",
+       "platz": null,
+       "rueckstand": 0,
+       "strafen": 0,
+       "beste": null
+      },
+      {
+       "teilnehmer": {
+        "id": "e48352d6-8e3e-461a-ac0a-c027aa500601",
+        "name": "Karla",
+        "startnummer": "2",
+        "kind": false
+       },
+       "abschnitte": [],
+       "runden": 0,
+       "gesamt": 0,
+       "imZiel": false,
+       "status": "gewertet",
+       "platz": null,
+       "rueckstand": 0,
+       "strafen": 0,
+       "beste": null
+      }
+     ],
+     "abgeschlossen": 0
+    }
+   },
+   "Limit-Lauf": {
+    "daten": {
+     "event": {
+      "id": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "name": "Limit-Lauf",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796551441582,
+      "geaendertAm": 1796552399584
+     },
+     "lauf": {
+      "id": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "regeln": {
+       "format": "pace-race",
+       "runden": 1,
+       "rundenKm": 1,
+       "limitSek": 480,
+       "limitSchritt": 30,
+       "autoStart": false,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     "personen": [
+      {
+       "id": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+       "vorname": "Greta",
+       "nachname": ""
+      },
+      {
+       "id": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+       "vorname": "Hannes",
+       "nachname": ""
+      },
+      {
+       "id": "0cdc142d-2350-4847-acb5-873343d2a994",
+       "vorname": "Ida",
+       "nachname": ""
+      }
+     ],
+     "teilnahmen": [
+      {
+       "id": "45964766-c781-4b7c-955c-77705aa0e1d6",
+       "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "personId": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+       "reihenfolge": 0,
+       "startnummer": "1",
+       "vorname": "Greta",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "087ffd5b-6867-4de1-84e0-104d88863741",
+       "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "personId": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+       "reihenfolge": 1,
+       "startnummer": "2",
+       "vorname": "Hannes",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "8c5bb703-af4e-4004-a275-cade3851ca42",
+       "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "personId": "0cdc142d-2350-4847-acb5-873343d2a994",
+       "reihenfolge": 2,
+       "startnummer": "3",
+       "vorname": "Ida",
+       "nachname": "",
+       "kind": false
+      }
+     ],
+     "protokoll": [
+      {
+       "art": "start",
+       "zeit": 1796551442181,
+       "id": "56a7835f-7597-49be-83c5-818cdae73c52",
+       "quelle": "rennleitung",
+       "limit": 480,
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 1
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+       "quelle": "tippen",
+       "zeit": 1796551847268,
+       "id": "1ef560e4-509f-4edb-93b6-eff3842630c6",
+       "zustand": "gueltig",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 2
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+       "quelle": "tippen",
+       "zeit": 1796551852305,
+       "id": "e1d0a151-7821-4647-8494-9d11cc1a82ef",
+       "zustand": "gueltig",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 3
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "8c5bb703-af4e-4004-a275-cade3851ca42",
+       "quelle": "tippen",
+       "zeit": 1796551857342,
+       "id": "eb16442d-02a8-45f7-8c39-455e876df429",
+       "zustand": "gueltig",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 4
+      },
+      {
+       "art": "start",
+       "zeit": 1796551927394,
+       "id": "00758669-93be-43ed-b088-437982c992fe",
+       "quelle": "rennleitung",
+       "limit": 450,
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 5
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+       "quelle": "tippen",
+       "zeit": 1796552313444,
+       "id": "1193fb0d-e545-4a2c-b4a7-2ca97f4a2ee6",
+       "zustand": "gueltig",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 6
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+       "quelle": "tippen",
+       "zeit": 1796552319481,
+       "id": "75b5dbbd-f6d4-489f-86f7-685dd2c01c48",
+       "zustand": "gueltig",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 7
+      },
+      {
+       "art": "zielschluss",
+       "zeit": 1796552377394,
+       "quelle": "automatik",
+       "id": "3d98cdea-fc95-4221-98b3-eba5c1f42e0f",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 8
+      },
+      {
+       "art": "ende",
+       "zeit": 1796552399584,
+       "id": "c95e494a-9437-46d9-a040-5ec3a9c5a362",
+       "quelle": "rennleitung",
+       "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+       "nr": 9
+      }
+     ]
+    },
+    "status": {
+     "phase": "beendet",
+     "runde": 1,
+     "aktive": [
+      "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "087ffd5b-6867-4de1-84e0-104d88863741",
+      "8c5bb703-af4e-4004-a275-cade3851ca42"
+     ],
+     "imZiel": [
+      "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "087ffd5b-6867-4de1-84e0-104d88863741"
+     ],
+     "uebrig": [
+      "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "087ffd5b-6867-4de1-84e0-104d88863741"
+     ],
+     "vollstaendig": true,
+     "limit": 450,
+     "zielschlussUm": 1796552377394,
+     "offen": []
+    },
+    "wertung": {
+     "zeilen": [
+      {
+       "teilnehmer": {
+        "id": "45964766-c781-4b7c-955c-77705aa0e1d6",
+        "name": "Greta",
+        "startnummer": "1",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "imLimit": true,
+         "sek": 405,
+         "puffer": 75,
+         "limit": 480
+        },
+        {
+         "zustand": "final",
+         "imLimit": true,
+         "sek": 392,
+         "puffer": 58,
+         "limit": 450
+        }
+       ],
+       "aus": null,
+       "runden": 2,
+       "gesamt": 797,
+       "beste": 392,
+       "status": "gewertet",
+       "platz": 1,
+       "rueckstand": 0,
+       "strafen": 0
+      },
+      {
+       "teilnehmer": {
+        "id": "087ffd5b-6867-4de1-84e0-104d88863741",
+        "name": "Hannes",
+        "startnummer": "2",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "imLimit": true,
+         "sek": 410,
+         "puffer": 70,
+         "limit": 480
+        },
+        {
+         "zustand": "final",
+         "imLimit": true,
+         "sek": 386,
+         "puffer": 64,
+         "limit": 450
+        }
+       ],
+       "aus": null,
+       "runden": 2,
+       "gesamt": 796,
+       "beste": 386,
+       "status": "gewertet",
+       "platz": 1,
+       "rueckstand": 0,
+       "strafen": 0
+      },
+      {
+       "teilnehmer": {
+        "id": "8c5bb703-af4e-4004-a275-cade3851ca42",
+        "name": "Ida",
+        "startnummer": "3",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "imLimit": true,
+         "sek": 415,
+         "puffer": 65,
+         "limit": 480
+        },
+        {
+         "zustand": "zu-spaet"
+        }
+       ],
+       "aus": {
+        "runde": 1,
+        "grund": "zeit"
+       },
+       "runden": 1,
+       "gesamt": 415,
+       "beste": 415,
+       "status": "raus",
+       "platz": 3,
+       "rueckstand": 0,
+       "strafen": 0
+      }
+     ],
+     "abgeschlossen": 2
+    }
+   },
+   "Stadtlauf": {
+    "daten": {
+     "event": {
+      "id": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "name": "Stadtlauf",
+      "datum": "2026-12-06",
+      "ort": "",
+      "erstelltAm": 1796551200300,
+      "geaendertAm": 1796551436248,
+      "wertungsgruppen": true
+     },
+     "lauf": {
+      "id": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "regeln": {
+       "format": "klassisch",
+       "runden": 1,
+       "rundenKm": 5,
+       "limitSek": 900,
+       "limitSchritt": 0,
+       "autoStart": true,
+       "scansperre": false,
+       "nachfrage": false,
+       "laufrichtung": false,
+       "wertungsart": "strecke",
+       "dauerSek": 1800
+      },
+      "optionen": {
+       "countdown": false,
+       "toene": true,
+       "vorlaeufig": true,
+       "glocke": true,
+       "scanner": false,
+       "nummer": true,
+       "kamera": true
+      }
+     },
+     "personen": [
+      {
+       "id": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+       "vorname": "Anna Muster",
+       "nachname": ""
+      },
+      {
+       "id": "de51365f-b63f-4b28-8f08-855cd14f35db",
+       "vorname": "Ben",
+       "nachname": ""
+      },
+      {
+       "id": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+       "vorname": "Kim",
+       "nachname": ""
+      },
+      {
+       "id": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+       "vorname": "Cleo",
+       "nachname": ""
+      }
+     ],
+     "teilnahmen": [
+      {
+       "id": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+       "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "personId": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+       "reihenfolge": 0,
+       "startnummer": "1",
+       "vorname": "Anna Muster",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+       "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "personId": "de51365f-b63f-4b28-8f08-855cd14f35db",
+       "reihenfolge": 1,
+       "startnummer": "2",
+       "vorname": "Ben",
+       "nachname": "",
+       "kind": false
+      },
+      {
+       "id": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+       "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "personId": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+       "reihenfolge": 2,
+       "startnummer": "3",
+       "vorname": "Kim",
+       "nachname": "",
+       "kind": true
+      },
+      {
+       "id": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+       "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "personId": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+       "reihenfolge": 3,
+       "startnummer": "4",
+       "vorname": "Cleo",
+       "nachname": "",
+       "kind": false
+      }
+     ],
+     "protokoll": [
+      {
+       "art": "start",
+       "zeit": 1796551201082,
+       "id": "63c2ee58-14f5-435e-b6d7-2c1e84a20109",
+       "quelle": "rennleitung",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "nr": 1
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+       "quelle": "tippen",
+       "zeit": 1796551386135,
+       "id": "13e4a5f9-257c-46c6-bbf3-876801ef3a6c",
+       "zustand": "gueltig",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "nr": 2
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+       "quelle": "tippen",
+       "zeit": 1796551398174,
+       "id": "8737dc31-16ff-4002-babe-a60316f506c6",
+       "zustand": "gueltig",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "nr": 3
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+       "quelle": "tippen",
+       "zeit": 1796551405211,
+       "id": "e4d4d8aa-44c8-4db9-b2bf-5f0a336caaed",
+       "zustand": "gueltig",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "nr": 4
+      },
+      {
+       "art": "erfassung",
+       "teilnehmer": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+       "quelle": "tippen",
+       "zeit": 1796551436248,
+       "id": "2f347b31-1c82-48d9-a7c7-8d2fce99d6ec",
+       "zustand": "gueltig",
+       "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+       "nr": 5
+      }
+     ]
+    },
+    "status": {
+     "phase": "beendet",
+     "runde": 0,
+     "aktive": [
+      "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "0f7e18cd-7157-418e-a263-d6b96a2c0c35"
+     ],
+     "imZiel": [
+      "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "0f7e18cd-7157-418e-a263-d6b96a2c0c35"
+     ],
+     "vollstaendig": true,
+     "offen": []
+    },
+    "wertung": {
+     "zeilen": [
+      {
+       "teilnehmer": {
+        "id": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+        "name": "Anna Muster",
+        "startnummer": "1",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 185,
+         "kumuliert": 185
+        }
+       ],
+       "runden": 1,
+       "gesamt": 185,
+       "imZiel": true,
+       "status": "gewertet",
+       "platz": 1,
+       "rueckstand": 0,
+       "strafen": 0,
+       "beste": 185
+      },
+      {
+       "teilnehmer": {
+        "id": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+        "name": "Kim",
+        "startnummer": "3",
+        "kind": true
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 197,
+         "kumuliert": 197
+        }
+       ],
+       "runden": 1,
+       "gesamt": 197,
+       "imZiel": true,
+       "status": "gewertet",
+       "platz": 2,
+       "rueckstand": 12,
+       "strafen": 0,
+       "beste": 197
+      },
+      {
+       "teilnehmer": {
+        "id": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+        "name": "Ben",
+        "startnummer": "2",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 204,
+         "kumuliert": 204
+        }
+       ],
+       "runden": 1,
+       "gesamt": 204,
+       "imZiel": true,
+       "status": "gewertet",
+       "platz": 3,
+       "rueckstand": 19,
+       "strafen": 0,
+       "beste": 204
+      },
+      {
+       "teilnehmer": {
+        "id": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+        "name": "Cleo",
+        "startnummer": "4",
+        "kind": false
+       },
+       "abschnitte": [
+        {
+         "zustand": "final",
+         "sek": 235,
+         "kumuliert": 235
+        }
+       ],
+       "runden": 1,
+       "gesamt": 235,
+       "imZiel": true,
+       "status": "gewertet",
+       "platz": 4,
+       "rueckstand": 50,
+       "strafen": 0,
+       "beste": 235
+      }
+     ],
+     "abgeschlossen": 1
+    }
+   }
+  }
+ },
+ "sicherung": {
+  "art": "laps-sicherung",
+  "version": 1,
+  "erstelltAm": 1796554800000,
+  "event": {
+   "id": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+   "name": "Stadtlauf",
+   "datum": "2026-12-06",
+   "ort": "",
+   "erstelltAm": 1796551200300,
+   "geaendertAm": 1796551436248,
+   "wertungsgruppen": true
+  },
+  "lauf": {
+   "id": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+   "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+   "regeln": {
+    "format": "klassisch",
+    "runden": 1,
+    "rundenKm": 5,
+    "limitSek": 900,
+    "limitSchritt": 0,
+    "autoStart": true,
+    "scansperre": false,
+    "nachfrage": false,
+    "laufrichtung": false,
+    "wertungsart": "strecke",
+    "dauerSek": 1800
+   },
+   "optionen": {
+    "countdown": false,
+    "toene": true,
+    "vorlaeufig": true,
+    "glocke": true,
+    "scanner": false,
+    "nummer": true,
+    "kamera": true
+   }
+  },
+  "personen": [
+   {
+    "id": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+    "vorname": "Anna Muster",
+    "nachname": ""
+   },
+   {
+    "id": "de51365f-b63f-4b28-8f08-855cd14f35db",
+    "vorname": "Ben",
+    "nachname": ""
+   },
+   {
+    "id": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+    "vorname": "Kim",
+    "nachname": ""
+   },
+   {
+    "id": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+    "vorname": "Cleo",
+    "nachname": ""
+   }
+  ],
+  "teilnahmen": [
+   {
+    "id": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+    "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "personId": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+    "reihenfolge": 0,
+    "startnummer": "1",
+    "vorname": "Anna Muster",
+    "nachname": "",
+    "kind": false
+   },
+   {
+    "id": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+    "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "personId": "de51365f-b63f-4b28-8f08-855cd14f35db",
+    "reihenfolge": 1,
+    "startnummer": "2",
+    "vorname": "Ben",
+    "nachname": "",
+    "kind": false
+   },
+   {
+    "id": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+    "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "personId": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+    "reihenfolge": 2,
+    "startnummer": "3",
+    "vorname": "Kim",
+    "nachname": "",
+    "kind": true
+   },
+   {
+    "id": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+    "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "personId": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+    "reihenfolge": 3,
+    "startnummer": "4",
+    "vorname": "Cleo",
+    "nachname": "",
+    "kind": false
+   }
+  ],
+  "protokoll": [
+   {
+    "art": "start",
+    "zeit": 1796551201082,
+    "id": "63c2ee58-14f5-435e-b6d7-2c1e84a20109",
+    "quelle": "rennleitung",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "nr": 1
+   },
+   {
+    "art": "erfassung",
+    "teilnehmer": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+    "quelle": "tippen",
+    "zeit": 1796551386135,
+    "id": "13e4a5f9-257c-46c6-bbf3-876801ef3a6c",
+    "zustand": "gueltig",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "nr": 2
+   },
+   {
+    "art": "erfassung",
+    "teilnehmer": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+    "quelle": "tippen",
+    "zeit": 1796551398174,
+    "id": "8737dc31-16ff-4002-babe-a60316f506c6",
+    "zustand": "gueltig",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "nr": 3
+   },
+   {
+    "art": "erfassung",
+    "teilnehmer": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+    "quelle": "tippen",
+    "zeit": 1796551405211,
+    "id": "e4d4d8aa-44c8-4db9-b2bf-5f0a336caaed",
+    "zustand": "gueltig",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "nr": 4
+   },
+   {
+    "art": "erfassung",
+    "teilnehmer": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+    "quelle": "tippen",
+    "zeit": 1796551436248,
+    "id": "2f347b31-1c82-48d9-a7c7-8d2fce99d6ec",
+    "zustand": "gueltig",
+    "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+    "nr": 5
+   }
+  ]
+ },
+ "sicherungAlle": {
+  "art": "laps-sicherung-alle",
+  "version": 1,
+  "erstelltAm": 1796554800000,
+  "events": [
+   {
+    "art": "laps-sicherung",
+    "version": 1,
+    "erstelltAm": 1796554800000,
+    "event": {
+     "id": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+     "name": "Stadtlauf",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796551200300,
+     "geaendertAm": 1796551436248,
+     "wertungsgruppen": true
+    },
+    "lauf": {
+     "id": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+     "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+     "regeln": {
+      "format": "klassisch",
+      "runden": 1,
+      "rundenKm": 5,
+      "limitSek": 900,
+      "limitSchritt": 0,
+      "autoStart": true,
+      "scansperre": false,
+      "nachfrage": false,
+      "laufrichtung": false,
+      "wertungsart": "strecke",
+      "dauerSek": 1800
+     },
+     "optionen": {
+      "countdown": false,
+      "toene": true,
+      "vorlaeufig": true,
+      "glocke": true,
+      "scanner": false,
+      "nummer": true,
+      "kamera": true
+     }
+    },
+    "personen": [
+     {
+      "id": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+      "vorname": "Anna Muster",
+      "nachname": ""
+     },
+     {
+      "id": "de51365f-b63f-4b28-8f08-855cd14f35db",
+      "vorname": "Ben",
+      "nachname": ""
+     },
+     {
+      "id": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+      "vorname": "Kim",
+      "nachname": ""
+     },
+     {
+      "id": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+      "vorname": "Cleo",
+      "nachname": ""
+     }
+    ],
+    "teilnahmen": [
+     {
+      "id": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "f942dae0-1d3e-46e2-81ff-75bff6c601b9",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Anna Muster",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "de51365f-b63f-4b28-8f08-855cd14f35db",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Ben",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "d84e4286-89f3-4e01-b9a3-7c3348fa3166",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Kim",
+      "nachname": "",
+      "kind": true
+     },
+     {
+      "id": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+      "eventId": "890a5d56-2c46-42be-b817-f02e11cb6f81",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "personId": "8bf194d4-2a3a-4300-b6fe-824ae2f10054",
+      "reihenfolge": 3,
+      "startnummer": "4",
+      "vorname": "Cleo",
+      "nachname": "",
+      "kind": false
+     }
+    ],
+    "protokoll": [
+     {
+      "art": "start",
+      "zeit": 1796551201082,
+      "id": "63c2ee58-14f5-435e-b6d7-2c1e84a20109",
+      "quelle": "rennleitung",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 1
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "c12571da-1dbb-4db4-aa5f-946f713e032e",
+      "quelle": "tippen",
+      "zeit": 1796551386135,
+      "id": "13e4a5f9-257c-46c6-bbf3-876801ef3a6c",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 2
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0d72d7f0-9762-4499-87ff-b159ed1dd7b9",
+      "quelle": "tippen",
+      "zeit": 1796551398174,
+      "id": "8737dc31-16ff-4002-babe-a60316f506c6",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 3
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "3c0fed4e-92a7-4524-8da0-cc7df9c9f759",
+      "quelle": "tippen",
+      "zeit": 1796551405211,
+      "id": "e4d4d8aa-44c8-4db9-b2bf-5f0a336caaed",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 4
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0f7e18cd-7157-418e-a263-d6b96a2c0c35",
+      "quelle": "tippen",
+      "zeit": 1796551436248,
+      "id": "2f347b31-1c82-48d9-a7c7-8d2fce99d6ec",
+      "zustand": "gueltig",
+      "laufId": "a7b06ca4-2e52-4a1d-8bb5-2ec59da688e8",
+      "nr": 5
+     }
+    ]
+   },
+   {
+    "art": "laps-sicherung",
+    "version": 1,
+    "erstelltAm": 1796554800000,
+    "event": {
+     "id": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+     "name": "Limit-Lauf",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796551441582,
+     "geaendertAm": 1796552399584
+    },
+    "lauf": {
+     "id": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+     "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+     "regeln": {
+      "format": "pace-race",
+      "runden": 1,
+      "rundenKm": 1,
+      "limitSek": 480,
+      "limitSchritt": 30,
+      "autoStart": false,
+      "scansperre": false,
+      "nachfrage": false,
+      "laufrichtung": false
+     },
+     "optionen": {
+      "countdown": false,
+      "toene": true,
+      "vorlaeufig": true,
+      "glocke": true,
+      "scanner": false,
+      "nummer": true,
+      "kamera": true
+     }
+    },
+    "personen": [
+     {
+      "id": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+      "vorname": "Greta",
+      "nachname": ""
+     },
+     {
+      "id": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+      "vorname": "Hannes",
+      "nachname": ""
+     },
+     {
+      "id": "0cdc142d-2350-4847-acb5-873343d2a994",
+      "vorname": "Ida",
+      "nachname": ""
+     }
+    ],
+    "teilnahmen": [
+     {
+      "id": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "e6932ed7-a78f-41b9-ad7b-c6dddae83ed7",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Greta",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "9c7af348-e375-4bcd-8c97-a36a30fe0d94",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Hannes",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "8c5bb703-af4e-4004-a275-cade3851ca42",
+      "eventId": "5e8cbff5-b460-423d-9da6-aba6ddbac77d",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "personId": "0cdc142d-2350-4847-acb5-873343d2a994",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Ida",
+      "nachname": "",
+      "kind": false
+     }
+    ],
+    "protokoll": [
+     {
+      "art": "start",
+      "zeit": 1796551442181,
+      "id": "56a7835f-7597-49be-83c5-818cdae73c52",
+      "quelle": "rennleitung",
+      "limit": 480,
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 1
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "quelle": "tippen",
+      "zeit": 1796551847268,
+      "id": "1ef560e4-509f-4edb-93b6-eff3842630c6",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 2
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "quelle": "tippen",
+      "zeit": 1796551852305,
+      "id": "e1d0a151-7821-4647-8494-9d11cc1a82ef",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 3
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "8c5bb703-af4e-4004-a275-cade3851ca42",
+      "quelle": "tippen",
+      "zeit": 1796551857342,
+      "id": "eb16442d-02a8-45f7-8c39-455e876df429",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 4
+     },
+     {
+      "art": "start",
+      "zeit": 1796551927394,
+      "id": "00758669-93be-43ed-b088-437982c992fe",
+      "quelle": "rennleitung",
+      "limit": 450,
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 5
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "087ffd5b-6867-4de1-84e0-104d88863741",
+      "quelle": "tippen",
+      "zeit": 1796552313444,
+      "id": "1193fb0d-e545-4a2c-b4a7-2ca97f4a2ee6",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 6
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "45964766-c781-4b7c-955c-77705aa0e1d6",
+      "quelle": "tippen",
+      "zeit": 1796552319481,
+      "id": "75b5dbbd-f6d4-489f-86f7-685dd2c01c48",
+      "zustand": "gueltig",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 7
+     },
+     {
+      "art": "zielschluss",
+      "zeit": 1796552377394,
+      "quelle": "automatik",
+      "id": "3d98cdea-fc95-4221-98b3-eba5c1f42e0f",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 8
+     },
+     {
+      "art": "ende",
+      "zeit": 1796552399584,
+      "id": "c95e494a-9437-46d9-a040-5ec3a9c5a362",
+      "quelle": "rennleitung",
+      "laufId": "0780c227-7a45-485c-8e82-c3aa7482afb3",
+      "nr": 9
+     }
+    ]
+   },
+   {
+    "art": "laps-sicherung",
+    "version": 1,
+    "erstelltAm": 1796554800000,
+    "event": {
+     "id": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+     "name": "Sommerfest",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796552400016,
+     "geaendertAm": 1796552400299
+    },
+    "lauf": {
+     "id": "1e436548-1f05-474b-91e9-923e19dc5663",
+     "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+     "regeln": {
+      "format": "klassisch",
+      "runden": 1,
+      "rundenKm": 5,
+      "limitSek": 900,
+      "limitSchritt": 0,
+      "autoStart": true,
+      "scansperre": true,
+      "nachfrage": true,
+      "laufrichtung": false,
+      "wertungsart": "strecke",
+      "dauerSek": 1800
+     },
+     "optionen": {
+      "countdown": true,
+      "toene": true,
+      "vorlaeufig": true,
+      "glocke": true,
+      "scanner": false,
+      "nummer": true,
+      "kamera": true
+     }
+    },
+    "personen": [
+     {
+      "id": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+      "vorname": "Jonas",
+      "nachname": ""
+     },
+     {
+      "id": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+      "vorname": "Karla",
+      "nachname": ""
+     }
+    ],
+    "teilnahmen": [
+     {
+      "id": "1d2c7558-9e78-48d9-a274-35b17bdc22b7",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "personId": "c8ce9bd8-67b7-4619-8532-1e6d63465544",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Jonas",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "e48352d6-8e3e-461a-ac0a-c027aa500601",
+      "eventId": "68005a1b-1d48-45a4-aa38-8d10cbaaa4e0",
+      "laufId": "1e436548-1f05-474b-91e9-923e19dc5663",
+      "personId": "b98e82a3-96b1-4510-98ce-6f8273c79a93",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Karla",
+      "nachname": "",
+      "kind": false
+     }
+    ],
+    "protokoll": []
+   },
+   {
+    "art": "laps-sicherung",
+    "version": 1,
+    "erstelltAm": 1796554800000,
+    "event": {
+     "id": "c114c924-5704-4f75-a172-aafea974bbc8",
+     "name": "Lauftreff-Abend",
+     "datum": "2026-12-06",
+     "ort": "",
+     "erstelltAm": 1796552400598,
+     "geaendertAm": 1796552940531
+    },
+    "lauf": {
+     "id": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+     "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+     "regeln": {
+      "format": "pace-up",
+      "runden": 3,
+      "rundenKm": 1,
+      "limitSek": 900,
+      "limitSchritt": 0,
+      "autoStart": true,
+      "scansperre": false,
+      "nachfrage": false,
+      "laufrichtung": false
+     },
+     "optionen": {
+      "countdown": false,
+      "toene": true,
+      "vorlaeufig": true,
+      "glocke": true,
+      "scanner": false,
+      "nummer": true,
+      "kamera": true
+     }
+    },
+    "personen": [
+     {
+      "id": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+      "vorname": "Dana",
+      "nachname": ""
+     },
+     {
+      "id": "83b7cc6f-367a-432c-9e34-915858467ed6",
+      "vorname": "Emil",
+      "nachname": ""
+     },
+     {
+      "id": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+      "vorname": "Finn",
+      "nachname": ""
+     }
+    ],
+    "teilnahmen": [
+     {
+      "id": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "3707ec11-9f05-472e-8f05-0c381b12a49a",
+      "reihenfolge": 0,
+      "startnummer": "1",
+      "vorname": "Dana",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "83b7cc6f-367a-432c-9e34-915858467ed6",
+      "reihenfolge": 1,
+      "startnummer": "2",
+      "vorname": "Emil",
+      "nachname": "",
+      "kind": false
+     },
+     {
+      "id": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "eventId": "c114c924-5704-4f75-a172-aafea974bbc8",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "personId": "78d7502d-3e3b-4784-a3d6-6e7dee6780d3",
+      "reihenfolge": 2,
+      "startnummer": "3",
+      "vorname": "Finn",
+      "nachname": "",
+      "kind": false
+     }
+    ],
+    "protokoll": [
+     {
+      "art": "start",
+      "zeit": 1796552401214,
+      "id": "840f759b-1b9c-4741-9218-5bfe9982413f",
+      "quelle": "rennleitung",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 1
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "quelle": "tippen",
+      "zeit": 1796552641278,
+      "id": "a4468fb9-3006-4a04-8b65-2f52a689fa0b",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 2
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "quelle": "tippen",
+      "zeit": 1796552650315,
+      "id": "7f7e32f7-b7d6-403a-b492-602bc62b8ead",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 3
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "quelle": "tippen",
+      "zeit": 1796552664352,
+      "id": "d1a7e2b7-a652-4459-8bf1-e58527ec60e3",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 4
+     },
+     {
+      "art": "start",
+      "zeit": 1796552684404,
+      "id": "0a833f0f-995e-4545-ad71-440bd75b237b",
+      "quelle": "rennleitung",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 5
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4e2f2dbe-3622-432a-8af5-ba8ff7a08f50",
+      "quelle": "tippen",
+      "zeit": 1796552920456,
+      "id": "d6ac27b7-b9fc-4486-a2c3-957384f93bc3",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 6
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "4739254c-bbe1-455b-8829-b6c88bc0059c",
+      "quelle": "tippen",
+      "zeit": 1796552931494,
+      "id": "0299838e-c4ca-469c-9d1b-4df124c4fe4c",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 7
+     },
+     {
+      "art": "erfassung",
+      "teilnehmer": "0169b74a-8004-4931-a71f-d8552437e2cc",
+      "quelle": "tippen",
+      "zeit": 1796552940531,
+      "id": "efbcf720-6770-475e-8923-9b7a8304128e",
+      "zustand": "gueltig",
+      "laufId": "dbf464e1-48eb-4b4d-9863-ede42ce37468",
+      "nr": 8
+     }
+    ]
+   }
+  ]
+ }
+}

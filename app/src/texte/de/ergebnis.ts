@@ -3,6 +3,7 @@
 
 const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
 
+import { APP_NAME, DATEI_NAME } from '../name';
 export const ergebnis = {
   liste: 'Leaderboard',
   /** Hinweis, wenn die Tabelle breiter ist als der Bildschirm */
@@ -143,10 +144,9 @@ export const ergebnis = {
   },
   /* Ergebnisbild */
   bild: {
-    marke: 'LAPS',
     ergebnis: 'Ergebnis',
-    fuss: 'Zeitmessung mit LAPS',
+    fuss: `Zeitmessung mit ${APP_NAME}`,
     seite: (nr: number, von: number) => `Seite ${nr} von ${von}`,
-    datei: 'laps-ergebnis'
+    datei: `${DATEI_NAME}-ergebnis`
   }
 } as const;
