@@ -168,7 +168,7 @@ Ziel: Ein Klassisches Rennen und ein Pace-Up-Rennen lassen sich vollständig dur
 
 ## Paket 3 · Übrige V1-Formate und Wertungsgruppen
 
-**Vorschlag vom 06.12.2026, von Michi noch nicht freigegeben. Bis zur Freigabe wird nichts umgesetzt.**
+**Plan vom 06.12.2026, von Michi am selben Tag für gut befunden; er bleibt so liegen. Start erst nach dem Paket „Beta fertig“ und auf Michis Zeichen; bis dahin wird nichts umgesetzt.** Die Antworten auf die Fragen 1 bis 5 (Allgemein, 3.1, 3.2) schickt Michi zum Start mit.
 
 Ziel: Last One Standing, Schätzlauf, Spendenlauf und die Freie Zeitmessung lassen sich wie die Beta-Formate vollständig durchführen (anlegen, Proberennen, starten, erfassen, korrigieren, Ergebnis, Druck), auf iPad und Smartphone, auch ohne Netz; dazu Wertungsgruppen mit Geschlecht in allen Formaten mit Rangliste.
 
@@ -182,7 +182,7 @@ Ziel: Last One Standing, Schätzlauf, Spendenlauf und die Freie Zeitmessung lass
 - [ ] **3.4 Spendenlauf** (etwa 4 Blöcke, in drei Teilen: Regeln, Anlegen und Runden zählen · Sponsoren und Abrechnung · Abrechnung als PDF, Spendenliste, Dankes-Urkunde, Siegerehrung mit Spendensumme, Karte in „Meine Events“). Screen `StreckeSpende` liegt im neuen Stil vor. **Fehlt:** `Spendenlauf` und `Sponsoren` nur im alten Stil (Design-Check laut Steckbrief offen); Abrechnungsblatt und Dankes-Urkunde sind nicht gezeichnet; Smartphone; mehrere Regeln; Auskunft der Kanzlei zu Sponsorennamen. **Prüfpunkt G.**
 - [ ] **3.5 Freie Zeitmessung** (Arbeitstitel; etwa 2 Blöcke). Umfang nach `docs/01`: gemeinsame Uhr, Erfassen wie überall, Zähleinheit Runden, Bahnen oder Durchgänge, optional Streckenlänge mit Distanz und Tempo, Übersicht je Person (Zeiten, Anzahl, Bestzeit, Durchschnitt), von Hand beenden, Export; keine Rangliste, keine Siegerehrung. Baut auf dem Klassischen Rennen auf. **Fehlt:** Name, alle Screens, Entscheidung zu „Neuer Durchgang“. Beginnt erst, wenn Name und Screens vorliegen. **Prüfpunkt H.**
 - [ ] **3.6 Abschluss** (etwa 1 Block). Kachel „Weitere Wettkampfformate folgen“ entfällt; großer Offline-Test mit jedem neuen Format; Abschlussbericht mit jedem berührten „V1“-Punkt aus `design/AENDERUNGEN.md`.
-- [ ] **Impressum und Datenschutz** als eigenes kleines Teilpaket dazwischen, sobald Michi die Texte freigegeben hat.
+- Impressum und Datenschutz gehören zum Paket „Beta fertig“ vor Paket 3 (siehe Ausblick).
 
 **Fertig, wenn:** jedes der vier Formate auf iPad und Smartphone vom Anlegen bis zum Ergebnis durchläuft, auch offline · die Regeln jedes neuen Formats in `docs/05` stehen und getestet sind · Wertungsgruppen und Geschlecht in allen Formaten mit Rangliste stimmen · alle bisherigen Tests weiter grün sind · Michi die Prüfpunkte D bis H abgenommen hat.
 
@@ -201,7 +201,8 @@ Ziel: Last One Standing, Schätzlauf, Spendenlauf und die Freie Zeitmessung lass
 
 Der Plan für jedes Paket wird vor dem Start gezeigt und freigegeben.
 
-3. **Übrige V1-Formate und Wertungsgruppen:** siehe „Paket 3“ oben (Vorschlag vom 06.12.2026, noch nicht freigegeben).
+- **Zuerst „Beta fertig“** (von Michi am 06.12.2026 entschieden): Impressum und Datenschutz in der App und die Webseite unter `anyrace.app`. Texte und Entwurf der Webseite kommen von Michi; danach bittet er um einen Plan für dieses Paket. Bis dahin nichts bauen.
+3. **Übrige V1-Formate und Wertungsgruppen:** siehe „Paket 3“ oben (Plan liegt vor, Start nach „Beta fertig“).
 3b. **Weitere V1-Funktionen** (nicht Teil des Plans für Paket 3; eigener Plan, Vorschlag: nach Paket 3): „Laufrichtung nach Startnummer“ bei Pace Up, Schalter „Vorname und Nachname getrennt“ (mit Export, Import und Wechsel ohne Verlust; vorher melden, falls deutlich mehr als ein Arbeitsblock), eigene Vorlagen und die sechs **Eventideen** (Voreinstellungen im Code in derselben Form wie eigene Vorlagen, keine Bibliothek, keine Online-Funktion; drei davon brauchen die Formate aus Paket 3), Excel-/CSV-Import, Stammliste, „Aus Event übernehmen“, Zeitauflösung in Zehntelsekunden, „Nur neue drucken“, Einladung teilen, Logo & Farbe, QR-Karten und Etiketten. Alle übrigen Punkte aus `design/AENDERUNGEN.md` mit „V1“. Check-in vor dem Start kommt nicht in Version 1 (Steckbrief 2.13, entschieden am 05.12.2026).
 4. **Konto und Zahlung:** Anmeldung per E-Mail-Code, Paddle, Sicherung, Testcodes (Supabase erst hier einrichten). Proberennen bleiben auch dann frei und zählen nie als Event.
 5. **Webseite.**
