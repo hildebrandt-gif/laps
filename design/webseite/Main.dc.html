@@ -2,21 +2,23 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>AnyRace – Zeitmessung für dein eigenes Rennen</title>
+<title>AnyRace – Ein echter Renntag. Mit dem Gerät, das du schon hast.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap">
 <style>
 body{margin:0;background:#0B0B0C}
 a{color:#FF7A52}a:hover{color:#FF9A7A}
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
-@media (max-width: 820px){.navlinks{display:none !important}}
+@media (max-width: 900px){.navlinks{display:none !important}}
 .mocktiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width: 600px){.mocktiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.viz{zoom:1}
+@media (max-width: 560px){.viz{zoom:0.7}}
 </style>
 </helmet>
 <div style="min-height: 100vh; background: #0B0B0C; color: #F4F2ED; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums">
@@ -24,9 +26,10 @@ summary::-webkit-details-marker{display:none}
   <header style="border-bottom: 1px solid #222226">
     <nav aria-label="Hauptmenü" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap">
       <a href="#top" aria-label="AnyRace, zur Startseite" style="display: flex; align-items: center; text-decoration: none"><svg height="34" style="display: block; flex: none" xmlns="http://www.w3.org/2000/svg" viewBox="-7.00 0.00 393.83 101.28" role="img" aria-label="AnyRace"><path fill="#F4F2ED" d="M87.19 37.68Q93 46.39 93 57Q93 68.46 86.22 77.7Q79.44 86.94 68.51 90.38Q57.58 93.83 46.73 90.14Q35.88 86.45 29.32 77.06Q29.03 76.65 28.84 76.2Q28.64 75.75 28.53 75.27Q28.43 74.79 28.41 74.3Q28.4 73.8 28.49 73.32Q28.58 72.83 28.75 72.38Q28.93 71.92 29.2 71.5Q29.46 71.09 29.8 70.73Q30.14 70.37 30.55 70.09Q30.95 69.81 31.4 69.61Q31.85 69.41 32.33 69.31Q32.82 69.2 33.31 69.19Q33.8 69.18 34.29 69.27Q34.77 69.35 35.23 69.53Q35.69 69.71 36.1 69.98Q36.52 70.24 36.87 70.58Q37.23 70.92 37.51 71.33Q42.2 78.03 49.95 80.67Q57.7 83.3 65.51 80.85Q73.32 78.39 78.16 71.79Q83 65.19 83 57Q83 51.25 80.61 46.27L87.19 37.68ZM29.32 36.94Q35.88 27.55 46.73 23.86Q48.22 23.36 49.71 22.99C48.19 22.84 47 21.56 47 20V11C47 9.34 48.34 8 50 8H58C59.66 8 61 9.34 61 11V20C61 20.78 60.7 21.5 60.21 22.03Q64.36 22.31 68.51 23.62Q70.73 24.31 72.78 25.25L66.48 33.48Q66 33.31 65.51 33.15Q57.7 30.7 49.95 33.33Q42.2 35.97 37.51 42.67Q37.23 43.08 36.87 43.42Q36.52 43.76 36.1 44.02Q35.69 44.29 35.23 44.47Q34.77 44.65 34.29 44.73Q33.8 44.82 33.31 44.81Q32.82 44.8 32.33 44.69Q31.85 44.59 31.4 44.39Q30.95 44.19 30.55 43.91Q30.14 43.63 29.8 43.27Q29.46 42.91 29.2 42.5Q28.93 42.08 28.75 41.62Q28.58 41.17 28.49 40.68Q28.4 40.2 28.41 39.7Q28.43 39.21 28.53 38.73Q28.64 38.25 28.84 37.8Q29.03 37.35 29.32 36.94ZM5 53H23Q23.39 53 23.78 53.08Q24.17 53.15 24.53 53.3Q24.89 53.46 25.22 53.67Q25.55 53.89 25.83 54.17Q26.11 54.45 26.33 54.78Q26.54 55.11 26.7 55.47Q26.85 55.83 26.92 56.22Q27 56.61 27 57Q27 57.39 26.92 57.78Q26.85 58.17 26.7 58.53Q26.54 58.89 26.33 59.22Q26.11 59.55 25.83 59.83Q25.55 60.11 25.22 60.33Q24.89 60.54 24.53 60.7Q24.17 60.85 23.78 60.92Q23.39 61 23 61H5Q4.61 61 4.22 60.92Q3.83 60.85 3.47 60.7Q3.11 60.54 2.78 60.33Q2.45 60.11 2.17 59.83Q1.89 59.55 1.67 59.22Q1.46 58.89 1.3 58.53Q1.15 58.17 1.08 57.78Q1 57.39 1 57Q1 56.61 1.08 56.22Q1.15 55.83 1.3 55.47Q1.46 55.11 1.67 54.78Q1.89 54.45 2.17 54.17Q2.45 53.89 2.78 53.67Q3.11 53.46 3.47 53.3Q3.83 53.15 4.22 53.08Q4.61 53 5 53ZM11 64H26Q26.39 64 26.78 64.08Q27.17 64.15 27.53 64.3Q27.89 64.46 28.22 64.67Q28.55 64.89 28.83 65.17Q29.11 65.45 29.33 65.78Q29.54 66.11 29.7 66.47Q29.85 66.83 29.92 67.22Q30 67.61 30 68Q30 68.39 29.92 68.78Q29.85 69.17 29.7 69.53Q29.54 69.89 29.33 70.22Q29.11 70.55 28.83 70.83Q28.55 71.11 28.22 71.33Q27.89 71.54 27.53 71.7Q27.17 71.85 26.78 71.92Q26.39 72 26 72H11Q10.61 72 10.22 71.92Q9.83 71.85 9.47 71.7Q9.11 71.54 8.78 71.33Q8.45 71.11 8.17 70.83Q7.89 70.55 7.67 70.22Q7.46 69.89 7.3 69.53Q7.15 69.17 7.08 68.78Q7 68.39 7 68Q7 67.61 7.08 67.22Q7.15 66.83 7.3 66.47Q7.46 66.11 7.67 65.78Q7.89 65.45 8.17 65.17Q8.45 64.89 8.78 64.67Q9.11 64.46 9.47 64.3Q9.83 64.15 10.22 64.08Q10.61 64 11 64ZM11 42H26Q26.39 42 26.78 42.08Q27.17 42.15 27.53 42.3Q27.89 42.46 28.22 42.67Q28.55 42.89 28.83 43.17Q29.11 43.45 29.33 43.78Q29.54 44.11 29.7 44.47Q29.85 44.83 29.92 45.22Q30 45.61 30 46Q30 46.39 29.92 46.78Q29.85 47.17 29.7 47.53Q29.54 47.89 29.33 48.22Q29.11 48.55 28.83 48.83Q28.55 49.11 28.22 49.33Q27.89 49.54 27.53 49.7Q27.17 49.85 26.78 49.92Q26.39 50 26 50H11Q10.61 50 10.22 49.92Q9.83 49.85 9.47 49.7Q9.11 49.54 8.78 49.33Q8.45 49.11 8.17 48.83Q7.89 48.55 7.67 48.22Q7.46 47.89 7.3 47.53Q7.15 47.17 7.08 46.78Q7 46.39 7 46Q7 45.61 7.08 45.22Q7.15 44.83 7.3 44.47Q7.46 44.11 7.67 43.78Q7.89 43.45 8.17 43.17Q8.45 42.89 8.78 42.67Q9.11 42.46 9.47 42.3Q9.83 42.15 10.22 42.08Q10.61 42 11 42Z"></path><path fill="#FF5A2C" d="M43.54 52.46 51.5 60.43 84.03 17.96Q84.33 17.57 84.7 17.24Q85.07 16.92 85.5 16.67Q85.92 16.43 86.39 16.27Q86.85 16.11 87.34 16.04Q87.83 15.98 88.32 16.01Q88.81 16.04 89.29 16.17Q89.77 16.3 90.21 16.51Q90.65 16.73 91.04 17.03Q91.43 17.33 91.76 17.7Q92.08 18.07 92.33 18.5Q92.57 18.92 92.73 19.39Q92.89 19.85 92.96 20.34Q93.02 20.83 92.99 21.32Q92.96 21.81 92.83 22.29Q92.7 22.77 92.49 23.21Q92.27 23.65 91.97 24.04L55.97 71.04Q55.77 71.3 55.54 71.54Q55.19 71.88 54.78 72.16Q54.37 72.43 53.91 72.62Q53.46 72.81 52.98 72.9Q52.49 73 52 73Q51.51 73 51.02 72.9Q50.54 72.81 50.09 72.62Q49.63 72.43 49.22 72.16Q48.81 71.88 48.46 71.54L36.46 59.54Q36.12 59.19 35.84 58.78Q35.57 58.37 35.38 57.91Q35.19 57.46 35.1 56.98Q35 56.49 35 56Q35 55.51 35.1 55.02Q35.19 54.54 35.38 54.09Q35.57 53.63 35.84 53.22Q36.12 52.81 36.46 52.46Q36.81 52.12 37.22 51.84Q37.63 51.57 38.09 51.38Q38.54 51.19 39.02 51.1Q39.51 51 40 51Q40.49 51 40.98 51.1Q41.46 51.19 41.91 51.38Q42.37 51.57 42.78 51.84Q43.19 52.12 43.54 52.46Z"></path><path fill="#F4F2ED" d="M125.83 78.5Q120.73 78.5 117.11 76.03Q113.48 73.55 111.84 69.24Q110.19 64.93 110.96 59.45Q111.74 53.9 114.6 49.55Q117.46 45.2 121.78 42.76Q126.1 40.33 131.2 40.33Q134.65 40.33 137.33 41.53Q139.01 42.35 140.21 43.47L140.54 41.08H153.37L148.21 77.75H135.39L135.74 75.28Q134.23 76.4 132.31 77.22Q129.28 78.5 125.83 78.5ZM277.18 78.5Q272.08 78.5 268.46 76.03Q264.83 73.55 263.19 69.24Q261.54 64.93 262.31 59.45Q263.09 53.9 265.95 49.55Q268.81 45.2 273.13 42.76Q277.45 40.33 282.55 40.33Q286 40.33 288.68 41.53Q290.36 42.35 291.56 43.47L291.89 41.08H304.72L299.56 77.75H286.74L287.09 75.28Q285.58 76.4 283.66 77.22Q280.63 78.5 277.18 78.5ZM357.72 78.57Q351.57 78.57 347.19 76.14Q342.81 73.7 340.72 69.35Q338.63 65 339.42 59.38Q340.2 53.83 343.43 49.51Q346.66 45.2 351.55 42.69Q356.45 40.17 362.15 40.17Q367.7 40.17 371.68 42.54Q375.66 44.9 377.51 49.06Q379.36 53.22 378.61 58.55Q378.45 59.67 378.18 60.84Q377.9 62 377.32 63.5L351.57 63.65L351.87 64.7Q352.61 66.95 354.4 68.07Q356.19 69.2 359.04 69.2Q361.74 69.2 363.93 68.3Q366.12 67.4 368.03 65.53L373.9 72.35Q370.77 75.43 366.68 77Q362.6 78.57 357.72 78.57ZM177.39 77.75 180.3 57.05Q180.66 54.5 179.36 53.04Q178.07 51.58 175.74 51.58Q174.17 51.58 172.84 52.25Q171.5 52.92 170.66 54.12Q169.82 55.33 169.57 57.05L166.66 77.75H153.61L158.77 41.08H171.82L171.48 43.47Q172.64 42.72 173.93 42.05Q177.55 40.33 181.9 40.33Q185.87 40.33 188.73 42.16Q191.58 44 192.95 47.08Q194.32 50.15 193.77 54.05L190.44 77.75ZM195.16 93.28 205.55 75.88 196.49 41.08H210.44L213.78 62.15L223.04 41.08H236.99L216.75 77.82L208.28 93.28ZM323 78.57Q317.15 78.57 312.81 76.1Q308.47 73.62 306.38 69.28Q304.29 64.93 305.06 59.45Q305.84 53.9 309.19 49.55Q312.54 45.2 317.58 42.69Q322.62 40.17 328.55 40.17Q332.82 40.17 336.14 41.6Q339.47 43.03 341.99 45.88L332.58 54.12Q331.62 53 330.23 52.44Q328.85 51.88 326.9 51.88Q324.8 51.88 322.98 52.81Q321.16 53.75 319.92 55.4Q318.67 57.05 318.35 59.38Q318.03 61.62 318.81 63.31Q319.58 65 321.13 65.97Q322.68 66.95 324.78 66.95Q326.88 66.95 328.48 66.27Q330.07 65.6 331.38 64.32L338.54 72.57Q335.04 75.57 331.27 77.07Q327.5 78.57 323 78.57ZM232.51 77.75 237.67 41.08H250.72L250.39 43.4Q254.42 40.33 260.12 40.33Q262.75 40.33 264.57 41Q266.38 41.67 267.53 43.1L258.54 53.22Q258.03 52.55 257 52.14Q255.97 51.72 254.62 51.72Q252.07 51.72 250.43 53.26Q248.79 54.8 248.37 57.8L245.56 77.75ZM130.24 66.88Q133.47 66.88 135.75 64.77Q138.03 62.67 138.5 59.38Q138.8 57.2 138.13 55.55Q137.47 53.9 135.99 52.93Q134.52 51.95 132.42 51.95Q130.32 51.95 128.57 52.93Q126.82 53.9 125.64 55.59Q124.47 57.28 124.17 59.38Q123.87 61.55 124.53 63.24Q125.19 64.93 126.7 65.9Q128.22 66.88 130.24 66.88ZM281.59 66.88Q284.82 66.88 287.1 64.77Q289.38 62.67 289.85 59.38Q290.15 57.2 289.48 55.55Q288.82 53.9 287.34 52.93Q285.87 51.95 283.77 51.95Q281.67 51.95 279.92 52.93Q278.17 53.9 276.99 55.59Q275.82 57.28 275.52 59.38Q275.22 61.55 275.88 63.24Q276.54 64.93 278.05 65.9Q279.57 66.88 281.59 66.88ZM352.76 55.17 367.02 55.1Q366.99 54.28 366.78 53.6Q366.23 51.65 364.8 50.6Q363.38 49.55 360.98 49.55Q358.5 49.55 356.53 50.75Q354.57 51.95 353.28 54.12Q352.99 54.65 352.76 55.17Z"></path></svg></a>
-      <div class="navlinks" style="display: flex; gap: 26px; font-size: 15px; font-weight: 600">
+      <div class="navlinks" style="display: flex; gap: 24px; font-size: 15px; font-weight: 600">
+        <a href="#renntag" style="color: #C9C7CF; text-decoration: none">Dein Renntag</a>
+        <a href="#fuer-wen" style="color: #C9C7CF; text-decoration: none">Für wen</a>
         <a href="#formate" style="color: #C9C7CF; text-decoration: none">Formate</a>
-        <a href="#so-gehts" style="color: #C9C7CF; text-decoration: none">So geht’s</a>
         <a href="#installieren" style="color: #C9C7CF; text-decoration: none">Installieren</a>
         <a href="#beta" style="color: #C9C7CF; text-decoration: none">Beta</a>
         <a href="#fragen" style="color: #C9C7CF; text-decoration: none">Fragen</a>
@@ -36,63 +39,245 @@ summary::-webkit-details-marker{display:none}
   </header>
 
   <main id="top">
-    <section style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 72px 24px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
-      <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-        <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.26em; color: #FF7A52">RACE DAY FOR EVERYONE.</span>
-        <h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(3.2rem, 6.6vw, 5.8rem); line-height: 0.94; font-weight: 800; text-transform: uppercase; letter-spacing: 0.005em">Zeitmessung für dein eigenes Rennen.</h1>
-        <p style="margin: 0; max-width: 34rem; font-size: 1.2rem; line-height: 1.55; color: #C9C7CF">AnyRace macht aus iPad oder Smartphone eine Zeitmessung: Namen eintragen, starten, im Ziel antippen. Am Ende stehen Ergebnis und Urkunden. Ohne Spezialhardware, ohne Konto und auch ohne Internet.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
-          <a href="https://go.anyrace.app" style="min-height: 56px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Jetzt ausprobieren</a>
-          <a href="#so-gehts" style="min-height: 56px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; background: #141416; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">So funktioniert’s</a>
+    <section style="background: radial-gradient(900px 520px at 85% 10%, rgba(255,90,44,0.14), transparent 60%)">
+      <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 72px 24px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+        <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.26em; color: #FF7A52">RACE DAY FOR EVERYONE.</span>
+          <h1 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.92"><span style="display: block; font-size: clamp(3.6rem, 7.4vw, 6.6rem)">Ein echter Renntag.</span><span style="display: block; margin-top: 0.18em; font-size: clamp(1.9rem, 3.5vw, 3.1rem); line-height: 1; color: #FF5A2C">Mit dem Gerät, das du schon hast.</span></h1>
+          <p style="margin: 0; max-width: 35rem; font-size: 1.2rem; line-height: 1.55; color: #C9C7CF">AnyRace ist Zeitmessung, Live-Wertung und Siegerehrung in einer App. Für Lauftreffs, Vereine, Schulen und alle, die ein eigenes Rennen auf die Beine stellen wollen.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+            <a href="https://go.anyrace.app" style="min-height: 58px; box-sizing: border-box; padding: 0 30px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Kostenlos ausprobieren</a>
+            <a href="#renntag" style="min-height: 58px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; background: #141416; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">So sieht dein Renntag aus</a>
+          </div>
+          <span style="font-size: 14px; color: #8D8C93">Kostenlose Beta · läuft im Browser auf iPad, Smartphone und Laptop</span>
         </div>
-        <span style="font-size: 14px; color: #8D8C93">Kostenlose Beta · kein Download, kein Konto · iPad, Smartphone oder Laptop</span>
-      </div>
 
-      <div aria-hidden="true" style="flex: 1 1 480px; min-width: 0; position: relative; padding-bottom: 44px">
-        <div style="box-sizing: border-box; padding: 14px; border-radius: 34px; background: #1C1C20; border: 1px solid #34343A">
-          <div style="border-radius: 22px; background: #0B0B0C; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-              <svg height="18" style="display: block; flex: none" xmlns="http://www.w3.org/2000/svg" viewBox="-7.00 0.00 393.83 101.28" role="img" aria-label="AnyRace"><path fill="#F4F2ED" d="M87.19 37.68Q93 46.39 93 57Q93 68.46 86.22 77.7Q79.44 86.94 68.51 90.38Q57.58 93.83 46.73 90.14Q35.88 86.45 29.32 77.06Q29.03 76.65 28.84 76.2Q28.64 75.75 28.53 75.27Q28.43 74.79 28.41 74.3Q28.4 73.8 28.49 73.32Q28.58 72.83 28.75 72.38Q28.93 71.92 29.2 71.5Q29.46 71.09 29.8 70.73Q30.14 70.37 30.55 70.09Q30.95 69.81 31.4 69.61Q31.85 69.41 32.33 69.31Q32.82 69.2 33.31 69.19Q33.8 69.18 34.29 69.27Q34.77 69.35 35.23 69.53Q35.69 69.71 36.1 69.98Q36.52 70.24 36.87 70.58Q37.23 70.92 37.51 71.33Q42.2 78.03 49.95 80.67Q57.7 83.3 65.51 80.85Q73.32 78.39 78.16 71.79Q83 65.19 83 57Q83 51.25 80.61 46.27L87.19 37.68ZM29.32 36.94Q35.88 27.55 46.73 23.86Q48.22 23.36 49.71 22.99C48.19 22.84 47 21.56 47 20V11C47 9.34 48.34 8 50 8H58C59.66 8 61 9.34 61 11V20C61 20.78 60.7 21.5 60.21 22.03Q64.36 22.31 68.51 23.62Q70.73 24.31 72.78 25.25L66.48 33.48Q66 33.31 65.51 33.15Q57.7 30.7 49.95 33.33Q42.2 35.97 37.51 42.67Q37.23 43.08 36.87 43.42Q36.52 43.76 36.1 44.02Q35.69 44.29 35.23 44.47Q34.77 44.65 34.29 44.73Q33.8 44.82 33.31 44.81Q32.82 44.8 32.33 44.69Q31.85 44.59 31.4 44.39Q30.95 44.19 30.55 43.91Q30.14 43.63 29.8 43.27Q29.46 42.91 29.2 42.5Q28.93 42.08 28.75 41.62Q28.58 41.17 28.49 40.68Q28.4 40.2 28.41 39.7Q28.43 39.21 28.53 38.73Q28.64 38.25 28.84 37.8Q29.03 37.35 29.32 36.94ZM5 53H23Q23.39 53 23.78 53.08Q24.17 53.15 24.53 53.3Q24.89 53.46 25.22 53.67Q25.55 53.89 25.83 54.17Q26.11 54.45 26.33 54.78Q26.54 55.11 26.7 55.47Q26.85 55.83 26.92 56.22Q27 56.61 27 57Q27 57.39 26.92 57.78Q26.85 58.17 26.7 58.53Q26.54 58.89 26.33 59.22Q26.11 59.55 25.83 59.83Q25.55 60.11 25.22 60.33Q24.89 60.54 24.53 60.7Q24.17 60.85 23.78 60.92Q23.39 61 23 61H5Q4.61 61 4.22 60.92Q3.83 60.85 3.47 60.7Q3.11 60.54 2.78 60.33Q2.45 60.11 2.17 59.83Q1.89 59.55 1.67 59.22Q1.46 58.89 1.3 58.53Q1.15 58.17 1.08 57.78Q1 57.39 1 57Q1 56.61 1.08 56.22Q1.15 55.83 1.3 55.47Q1.46 55.11 1.67 54.78Q1.89 54.45 2.17 54.17Q2.45 53.89 2.78 53.67Q3.11 53.46 3.47 53.3Q3.83 53.15 4.22 53.08Q4.61 53 5 53ZM11 64H26Q26.39 64 26.78 64.08Q27.17 64.15 27.53 64.3Q27.89 64.46 28.22 64.67Q28.55 64.89 28.83 65.17Q29.11 65.45 29.33 65.78Q29.54 66.11 29.7 66.47Q29.85 66.83 29.92 67.22Q30 67.61 30 68Q30 68.39 29.92 68.78Q29.85 69.17 29.7 69.53Q29.54 69.89 29.33 70.22Q29.11 70.55 28.83 70.83Q28.55 71.11 28.22 71.33Q27.89 71.54 27.53 71.7Q27.17 71.85 26.78 71.92Q26.39 72 26 72H11Q10.61 72 10.22 71.92Q9.83 71.85 9.47 71.7Q9.11 71.54 8.78 71.33Q8.45 71.11 8.17 70.83Q7.89 70.55 7.67 70.22Q7.46 69.89 7.3 69.53Q7.15 69.17 7.08 68.78Q7 68.39 7 68Q7 67.61 7.08 67.22Q7.15 66.83 7.3 66.47Q7.46 66.11 7.67 65.78Q7.89 65.45 8.17 65.17Q8.45 64.89 8.78 64.67Q9.11 64.46 9.47 64.3Q9.83 64.15 10.22 64.08Q10.61 64 11 64ZM11 42H26Q26.39 42 26.78 42.08Q27.17 42.15 27.53 42.3Q27.89 42.46 28.22 42.67Q28.55 42.89 28.83 43.17Q29.11 43.45 29.33 43.78Q29.54 44.11 29.7 44.47Q29.85 44.83 29.92 45.22Q30 45.61 30 46Q30 46.39 29.92 46.78Q29.85 47.17 29.7 47.53Q29.54 47.89 29.33 48.22Q29.11 48.55 28.83 48.83Q28.55 49.11 28.22 49.33Q27.89 49.54 27.53 49.7Q27.17 49.85 26.78 49.92Q26.39 50 26 50H11Q10.61 50 10.22 49.92Q9.83 49.85 9.47 49.7Q9.11 49.54 8.78 49.33Q8.45 49.11 8.17 48.83Q7.89 48.55 7.67 48.22Q7.46 47.89 7.3 47.53Q7.15 47.17 7.08 46.78Q7 46.39 7 46Q7 45.61 7.08 45.22Q7.15 44.83 7.3 44.47Q7.46 44.11 7.67 43.78Q7.89 43.45 8.17 43.17Q8.45 42.89 8.78 42.67Q9.11 42.46 9.47 42.3Q9.83 42.15 10.22 42.08Q10.61 42 11 42Z"></path><path fill="#FF5A2C" d="M43.54 52.46 51.5 60.43 84.03 17.96Q84.33 17.57 84.7 17.24Q85.07 16.92 85.5 16.67Q85.92 16.43 86.39 16.27Q86.85 16.11 87.34 16.04Q87.83 15.98 88.32 16.01Q88.81 16.04 89.29 16.17Q89.77 16.3 90.21 16.51Q90.65 16.73 91.04 17.03Q91.43 17.33 91.76 17.7Q92.08 18.07 92.33 18.5Q92.57 18.92 92.73 19.39Q92.89 19.85 92.96 20.34Q93.02 20.83 92.99 21.32Q92.96 21.81 92.83 22.29Q92.7 22.77 92.49 23.21Q92.27 23.65 91.97 24.04L55.97 71.04Q55.77 71.3 55.54 71.54Q55.19 71.88 54.78 72.16Q54.37 72.43 53.91 72.62Q53.46 72.81 52.98 72.9Q52.49 73 52 73Q51.51 73 51.02 72.9Q50.54 72.81 50.09 72.62Q49.63 72.43 49.22 72.16Q48.81 71.88 48.46 71.54L36.46 59.54Q36.12 59.19 35.84 58.78Q35.57 58.37 35.38 57.91Q35.19 57.46 35.1 56.98Q35 56.49 35 56Q35 55.51 35.1 55.02Q35.19 54.54 35.38 54.09Q35.57 53.63 35.84 53.22Q36.12 52.81 36.46 52.46Q36.81 52.12 37.22 51.84Q37.63 51.57 38.09 51.38Q38.54 51.19 39.02 51.1Q39.51 51 40 51Q40.49 51 40.98 51.1Q41.46 51.19 41.91 51.38Q42.37 51.57 42.78 51.84Q43.19 52.12 43.54 52.46Z"></path><path fill="#F4F2ED" d="M125.83 78.5Q120.73 78.5 117.11 76.03Q113.48 73.55 111.84 69.24Q110.19 64.93 110.96 59.45Q111.74 53.9 114.6 49.55Q117.46 45.2 121.78 42.76Q126.1 40.33 131.2 40.33Q134.65 40.33 137.33 41.53Q139.01 42.35 140.21 43.47L140.54 41.08H153.37L148.21 77.75H135.39L135.74 75.28Q134.23 76.4 132.31 77.22Q129.28 78.5 125.83 78.5ZM277.18 78.5Q272.08 78.5 268.46 76.03Q264.83 73.55 263.19 69.24Q261.54 64.93 262.31 59.45Q263.09 53.9 265.95 49.55Q268.81 45.2 273.13 42.76Q277.45 40.33 282.55 40.33Q286 40.33 288.68 41.53Q290.36 42.35 291.56 43.47L291.89 41.08H304.72L299.56 77.75H286.74L287.09 75.28Q285.58 76.4 283.66 77.22Q280.63 78.5 277.18 78.5ZM357.72 78.57Q351.57 78.57 347.19 76.14Q342.81 73.7 340.72 69.35Q338.63 65 339.42 59.38Q340.2 53.83 343.43 49.51Q346.66 45.2 351.55 42.69Q356.45 40.17 362.15 40.17Q367.7 40.17 371.68 42.54Q375.66 44.9 377.51 49.06Q379.36 53.22 378.61 58.55Q378.45 59.67 378.18 60.84Q377.9 62 377.32 63.5L351.57 63.65L351.87 64.7Q352.61 66.95 354.4 68.07Q356.19 69.2 359.04 69.2Q361.74 69.2 363.93 68.3Q366.12 67.4 368.03 65.53L373.9 72.35Q370.77 75.43 366.68 77Q362.6 78.57 357.72 78.57ZM177.39 77.75 180.3 57.05Q180.66 54.5 179.36 53.04Q178.07 51.58 175.74 51.58Q174.17 51.58 172.84 52.25Q171.5 52.92 170.66 54.12Q169.82 55.33 169.57 57.05L166.66 77.75H153.61L158.77 41.08H171.82L171.48 43.47Q172.64 42.72 173.93 42.05Q177.55 40.33 181.9 40.33Q185.87 40.33 188.73 42.16Q191.58 44 192.95 47.08Q194.32 50.15 193.77 54.05L190.44 77.75ZM195.16 93.28 205.55 75.88 196.49 41.08H210.44L213.78 62.15L223.04 41.08H236.99L216.75 77.82L208.28 93.28ZM323 78.57Q317.15 78.57 312.81 76.1Q308.47 73.62 306.38 69.28Q304.29 64.93 305.06 59.45Q305.84 53.9 309.19 49.55Q312.54 45.2 317.58 42.69Q322.62 40.17 328.55 40.17Q332.82 40.17 336.14 41.6Q339.47 43.03 341.99 45.88L332.58 54.12Q331.62 53 330.23 52.44Q328.85 51.88 326.9 51.88Q324.8 51.88 322.98 52.81Q321.16 53.75 319.92 55.4Q318.67 57.05 318.35 59.38Q318.03 61.62 318.81 63.31Q319.58 65 321.13 65.97Q322.68 66.95 324.78 66.95Q326.88 66.95 328.48 66.27Q330.07 65.6 331.38 64.32L338.54 72.57Q335.04 75.57 331.27 77.07Q327.5 78.57 323 78.57ZM232.51 77.75 237.67 41.08H250.72L250.39 43.4Q254.42 40.33 260.12 40.33Q262.75 40.33 264.57 41Q266.38 41.67 267.53 43.1L258.54 53.22Q258.03 52.55 257 52.14Q255.97 51.72 254.62 51.72Q252.07 51.72 250.43 53.26Q248.79 54.8 248.37 57.8L245.56 77.75ZM130.24 66.88Q133.47 66.88 135.75 64.77Q138.03 62.67 138.5 59.38Q138.8 57.2 138.13 55.55Q137.47 53.9 135.99 52.93Q134.52 51.95 132.42 51.95Q130.32 51.95 128.57 52.93Q126.82 53.9 125.64 55.59Q124.47 57.28 124.17 59.38Q123.87 61.55 124.53 63.24Q125.19 64.93 126.7 65.9Q128.22 66.88 130.24 66.88ZM281.59 66.88Q284.82 66.88 287.1 64.77Q289.38 62.67 289.85 59.38Q290.15 57.2 289.48 55.55Q288.82 53.9 287.34 52.93Q285.87 51.95 283.77 51.95Q281.67 51.95 279.92 52.93Q278.17 53.9 276.99 55.59Q275.82 57.28 275.52 59.38Q275.22 61.55 275.88 63.24Q276.54 64.93 278.05 65.9Q279.57 66.88 281.59 66.88ZM352.76 55.17 367.02 55.1Q366.99 54.28 366.78 53.6Q366.23 51.65 364.8 50.6Q363.38 49.55 360.98 49.55Q358.5 49.55 356.53 50.75Q354.57 51.95 353.28 54.12Q352.99 54.65 352.76 55.17Z"></path></svg>
-              <span style="padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,90,44,0.5); font-size: 11px; font-weight: 700">Pace Up · Runde 3</span>
+        <div aria-hidden="true" style="flex: 1 1 480px; min-width: 0; position: relative; padding-bottom: 44px">
+          <div style="box-sizing: border-box; padding: 14px; border-radius: 34px; background: #1C1C20; border: 1px solid #34343A; box-shadow: 0 30px 80px rgba(0,0,0,0.45)">
+            <div style="border-radius: 22px; background: #0B0B0C; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+                <svg height="18" style="display: block; flex: none" xmlns="http://www.w3.org/2000/svg" viewBox="-7.00 0.00 393.83 101.28" role="img" aria-label="AnyRace"><path fill="#F4F2ED" d="M87.19 37.68Q93 46.39 93 57Q93 68.46 86.22 77.7Q79.44 86.94 68.51 90.38Q57.58 93.83 46.73 90.14Q35.88 86.45 29.32 77.06Q29.03 76.65 28.84 76.2Q28.64 75.75 28.53 75.27Q28.43 74.79 28.41 74.3Q28.4 73.8 28.49 73.32Q28.58 72.83 28.75 72.38Q28.93 71.92 29.2 71.5Q29.46 71.09 29.8 70.73Q30.14 70.37 30.55 70.09Q30.95 69.81 31.4 69.61Q31.85 69.41 32.33 69.31Q32.82 69.2 33.31 69.19Q33.8 69.18 34.29 69.27Q34.77 69.35 35.23 69.53Q35.69 69.71 36.1 69.98Q36.52 70.24 36.87 70.58Q37.23 70.92 37.51 71.33Q42.2 78.03 49.95 80.67Q57.7 83.3 65.51 80.85Q73.32 78.39 78.16 71.79Q83 65.19 83 57Q83 51.25 80.61 46.27L87.19 37.68ZM29.32 36.94Q35.88 27.55 46.73 23.86Q48.22 23.36 49.71 22.99C48.19 22.84 47 21.56 47 20V11C47 9.34 48.34 8 50 8H58C59.66 8 61 9.34 61 11V20C61 20.78 60.7 21.5 60.21 22.03Q64.36 22.31 68.51 23.62Q70.73 24.31 72.78 25.25L66.48 33.48Q66 33.31 65.51 33.15Q57.7 30.7 49.95 33.33Q42.2 35.97 37.51 42.67Q37.23 43.08 36.87 43.42Q36.52 43.76 36.1 44.02Q35.69 44.29 35.23 44.47Q34.77 44.65 34.29 44.73Q33.8 44.82 33.31 44.81Q32.82 44.8 32.33 44.69Q31.85 44.59 31.4 44.39Q30.95 44.19 30.55 43.91Q30.14 43.63 29.8 43.27Q29.46 42.91 29.2 42.5Q28.93 42.08 28.75 41.62Q28.58 41.17 28.49 40.68Q28.4 40.2 28.41 39.7Q28.43 39.21 28.53 38.73Q28.64 38.25 28.84 37.8Q29.03 37.35 29.32 36.94ZM5 53H23Q23.39 53 23.78 53.08Q24.17 53.15 24.53 53.3Q24.89 53.46 25.22 53.67Q25.55 53.89 25.83 54.17Q26.11 54.45 26.33 54.78Q26.54 55.11 26.7 55.47Q26.85 55.83 26.92 56.22Q27 56.61 27 57Q27 57.39 26.92 57.78Q26.85 58.17 26.7 58.53Q26.54 58.89 26.33 59.22Q26.11 59.55 25.83 59.83Q25.55 60.11 25.22 60.33Q24.89 60.54 24.53 60.7Q24.17 60.85 23.78 60.92Q23.39 61 23 61H5Q4.61 61 4.22 60.92Q3.83 60.85 3.47 60.7Q3.11 60.54 2.78 60.33Q2.45 60.11 2.17 59.83Q1.89 59.55 1.67 59.22Q1.46 58.89 1.3 58.53Q1.15 58.17 1.08 57.78Q1 57.39 1 57Q1 56.61 1.08 56.22Q1.15 55.83 1.3 55.47Q1.46 55.11 1.67 54.78Q1.89 54.45 2.17 54.17Q2.45 53.89 2.78 53.67Q3.11 53.46 3.47 53.3Q3.83 53.15 4.22 53.08Q4.61 53 5 53ZM11 64H26Q26.39 64 26.78 64.08Q27.17 64.15 27.53 64.3Q27.89 64.46 28.22 64.67Q28.55 64.89 28.83 65.17Q29.11 65.45 29.33 65.78Q29.54 66.11 29.7 66.47Q29.85 66.83 29.92 67.22Q30 67.61 30 68Q30 68.39 29.92 68.78Q29.85 69.17 29.7 69.53Q29.54 69.89 29.33 70.22Q29.11 70.55 28.83 70.83Q28.55 71.11 28.22 71.33Q27.89 71.54 27.53 71.7Q27.17 71.85 26.78 71.92Q26.39 72 26 72H11Q10.61 72 10.22 71.92Q9.83 71.85 9.47 71.7Q9.11 71.54 8.78 71.33Q8.45 71.11 8.17 70.83Q7.89 70.55 7.67 70.22Q7.46 69.89 7.3 69.53Q7.15 69.17 7.08 68.78Q7 68.39 7 68Q7 67.61 7.08 67.22Q7.15 66.83 7.3 66.47Q7.46 66.11 7.67 65.78Q7.89 65.45 8.17 65.17Q8.45 64.89 8.78 64.67Q9.11 64.46 9.47 64.3Q9.83 64.15 10.22 64.08Q10.61 64 11 64ZM11 42H26Q26.39 42 26.78 42.08Q27.17 42.15 27.53 42.3Q27.89 42.46 28.22 42.67Q28.55 42.89 28.83 43.17Q29.11 43.45 29.33 43.78Q29.54 44.11 29.7 44.47Q29.85 44.83 29.92 45.22Q30 45.61 30 46Q30 46.39 29.92 46.78Q29.85 47.17 29.7 47.53Q29.54 47.89 29.33 48.22Q29.11 48.55 28.83 48.83Q28.55 49.11 28.22 49.33Q27.89 49.54 27.53 49.7Q27.17 49.85 26.78 49.92Q26.39 50 26 50H11Q10.61 50 10.22 49.92Q9.83 49.85 9.47 49.7Q9.11 49.54 8.78 49.33Q8.45 49.11 8.17 48.83Q7.89 48.55 7.67 48.22Q7.46 47.89 7.3 47.53Q7.15 47.17 7.08 46.78Q7 46.39 7 46Q7 45.61 7.08 45.22Q7.15 44.83 7.3 44.47Q7.46 44.11 7.67 43.78Q7.89 43.45 8.17 43.17Q8.45 42.89 8.78 42.67Q9.11 42.46 9.47 42.3Q9.83 42.15 10.22 42.08Q10.61 42 11 42Z"></path><path fill="#FF5A2C" d="M43.54 52.46 51.5 60.43 84.03 17.96Q84.33 17.57 84.7 17.24Q85.07 16.92 85.5 16.67Q85.92 16.43 86.39 16.27Q86.85 16.11 87.34 16.04Q87.83 15.98 88.32 16.01Q88.81 16.04 89.29 16.17Q89.77 16.3 90.21 16.51Q90.65 16.73 91.04 17.03Q91.43 17.33 91.76 17.7Q92.08 18.07 92.33 18.5Q92.57 18.92 92.73 19.39Q92.89 19.85 92.96 20.34Q93.02 20.83 92.99 21.32Q92.96 21.81 92.83 22.29Q92.7 22.77 92.49 23.21Q92.27 23.65 91.97 24.04L55.97 71.04Q55.77 71.3 55.54 71.54Q55.19 71.88 54.78 72.16Q54.37 72.43 53.91 72.62Q53.46 72.81 52.98 72.9Q52.49 73 52 73Q51.51 73 51.02 72.9Q50.54 72.81 50.09 72.62Q49.63 72.43 49.22 72.16Q48.81 71.88 48.46 71.54L36.46 59.54Q36.12 59.19 35.84 58.78Q35.57 58.37 35.38 57.91Q35.19 57.46 35.1 56.98Q35 56.49 35 56Q35 55.51 35.1 55.02Q35.19 54.54 35.38 54.09Q35.57 53.63 35.84 53.22Q36.12 52.81 36.46 52.46Q36.81 52.12 37.22 51.84Q37.63 51.57 38.09 51.38Q38.54 51.19 39.02 51.1Q39.51 51 40 51Q40.49 51 40.98 51.1Q41.46 51.19 41.91 51.38Q42.37 51.57 42.78 51.84Q43.19 52.12 43.54 52.46Z"></path><path fill="#F4F2ED" d="M125.83 78.5Q120.73 78.5 117.11 76.03Q113.48 73.55 111.84 69.24Q110.19 64.93 110.96 59.45Q111.74 53.9 114.6 49.55Q117.46 45.2 121.78 42.76Q126.1 40.33 131.2 40.33Q134.65 40.33 137.33 41.53Q139.01 42.35 140.21 43.47L140.54 41.08H153.37L148.21 77.75H135.39L135.74 75.28Q134.23 76.4 132.31 77.22Q129.28 78.5 125.83 78.5ZM277.18 78.5Q272.08 78.5 268.46 76.03Q264.83 73.55 263.19 69.24Q261.54 64.93 262.31 59.45Q263.09 53.9 265.95 49.55Q268.81 45.2 273.13 42.76Q277.45 40.33 282.55 40.33Q286 40.33 288.68 41.53Q290.36 42.35 291.56 43.47L291.89 41.08H304.72L299.56 77.75H286.74L287.09 75.28Q285.58 76.4 283.66 77.22Q280.63 78.5 277.18 78.5ZM357.72 78.57Q351.57 78.57 347.19 76.14Q342.81 73.7 340.72 69.35Q338.63 65 339.42 59.38Q340.2 53.83 343.43 49.51Q346.66 45.2 351.55 42.69Q356.45 40.17 362.15 40.17Q367.7 40.17 371.68 42.54Q375.66 44.9 377.51 49.06Q379.36 53.22 378.61 58.55Q378.45 59.67 378.18 60.84Q377.9 62 377.32 63.5L351.57 63.65L351.87 64.7Q352.61 66.95 354.4 68.07Q356.19 69.2 359.04 69.2Q361.74 69.2 363.93 68.3Q366.12 67.4 368.03 65.53L373.9 72.35Q370.77 75.43 366.68 77Q362.6 78.57 357.72 78.57ZM177.39 77.75 180.3 57.05Q180.66 54.5 179.36 53.04Q178.07 51.58 175.74 51.58Q174.17 51.58 172.84 52.25Q171.5 52.92 170.66 54.12Q169.82 55.33 169.57 57.05L166.66 77.75H153.61L158.77 41.08H171.82L171.48 43.47Q172.64 42.72 173.93 42.05Q177.55 40.33 181.9 40.33Q185.87 40.33 188.73 42.16Q191.58 44 192.95 47.08Q194.32 50.15 193.77 54.05L190.44 77.75ZM195.16 93.28 205.55 75.88 196.49 41.08H210.44L213.78 62.15L223.04 41.08H236.99L216.75 77.82L208.28 93.28ZM323 78.57Q317.15 78.57 312.81 76.1Q308.47 73.62 306.38 69.28Q304.29 64.93 305.06 59.45Q305.84 53.9 309.19 49.55Q312.54 45.2 317.58 42.69Q322.62 40.17 328.55 40.17Q332.82 40.17 336.14 41.6Q339.47 43.03 341.99 45.88L332.58 54.12Q331.62 53 330.23 52.44Q328.85 51.88 326.9 51.88Q324.8 51.88 322.98 52.81Q321.16 53.75 319.92 55.4Q318.67 57.05 318.35 59.38Q318.03 61.62 318.81 63.31Q319.58 65 321.13 65.97Q322.68 66.95 324.78 66.95Q326.88 66.95 328.48 66.27Q330.07 65.6 331.38 64.32L338.54 72.57Q335.04 75.57 331.27 77.07Q327.5 78.57 323 78.57ZM232.51 77.75 237.67 41.08H250.72L250.39 43.4Q254.42 40.33 260.12 40.33Q262.75 40.33 264.57 41Q266.38 41.67 267.53 43.1L258.54 53.22Q258.03 52.55 257 52.14Q255.97 51.72 254.62 51.72Q252.07 51.72 250.43 53.26Q248.79 54.8 248.37 57.8L245.56 77.75ZM130.24 66.88Q133.47 66.88 135.75 64.77Q138.03 62.67 138.5 59.38Q138.8 57.2 138.13 55.55Q137.47 53.9 135.99 52.93Q134.52 51.95 132.42 51.95Q130.32 51.95 128.57 52.93Q126.82 53.9 125.64 55.59Q124.47 57.28 124.17 59.38Q123.87 61.55 124.53 63.24Q125.19 64.93 126.7 65.9Q128.22 66.88 130.24 66.88ZM281.59 66.88Q284.82 66.88 287.1 64.77Q289.38 62.67 289.85 59.38Q290.15 57.2 289.48 55.55Q288.82 53.9 287.34 52.93Q285.87 51.95 283.77 51.95Q281.67 51.95 279.92 52.93Q278.17 53.9 276.99 55.59Q275.82 57.28 275.52 59.38Q275.22 61.55 275.88 63.24Q276.54 64.93 278.05 65.9Q279.57 66.88 281.59 66.88ZM352.76 55.17 367.02 55.1Q366.99 54.28 366.78 53.6Q366.23 51.65 364.8 50.6Q363.38 49.55 360.98 49.55Q358.5 49.55 356.53 50.75Q354.57 51.95 353.28 54.12Q352.99 54.65 352.76 55.17Z"></path></svg>
+                <span style="padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,90,44,0.5); font-size: 11px; font-weight: 700">Pace Up · Runde 3</span>
+              </div>
+              <div style="padding: 12px 14px; border-radius: 14px; background: #141416; border: 1px solid #222226; display: flex; justify-content: space-between; align-items: flex-end">
+                <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 52px; line-height: 0.9; font-weight: 700">08:48</span>
+                <span style="font-size: 12px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 15px">5</b> von 8 im Ziel</span>
+              </div>
+              <div class="mocktiles" style="display: grid; gap: 8px; margin-right: 38%">
+                <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
+                  <span style="min-height: 58px; box-sizing: border-box; padding: 7px 9px; border-radius: 10px; background: {{t.bg}}; border: 1px solid {{t.border}}; display: flex; flex-direction: column; justify-content: space-between">
+                    <span style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700"><span>{{t.name}}</span><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 15px; font-weight: 600; color: #8D8C93">{{t.nr}}</span></span>
+                    <span style="font-size: 10px; font-weight: 700; color: {{t.color}}">{{t.sub}}</span>
+                  </span>
+                </sc-for>
+              </div>
             </div>
-            <div style="padding: 12px 14px; border-radius: 14px; background: #141416; border: 1px solid #222226; display: flex; justify-content: space-between; align-items: flex-end">
-              <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 52px; line-height: 0.9; font-weight: 700">08:48</span>
-              <span style="font-size: 12px; color: #8D8C93"><b style="color: #F4F2ED; font-size: 15px">5</b> von 8 im Ziel</span>
-            </div>
-            <div class="mocktiles" style="display: grid; gap: 8px; margin-right: 38%">
-              <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
-                <span style="min-height: 58px; box-sizing: border-box; padding: 7px 9px; border-radius: 10px; background: {{t.bg}}; border: 1px solid {{t.border}}; display: flex; flex-direction: column; justify-content: space-between">
-                  <span style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700"><span>{{t.name}}</span><span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 15px; font-weight: 600; color: #8D8C93">{{t.nr}}</span></span>
-                  <span style="font-size: 10px; font-weight: 700; color: {{t.color}}">{{t.sub}}</span>
-                </span>
+          </div>
+          <div style="position: absolute; right: 18px; bottom: 0; width: 34%; min-width: 132px; box-sizing: border-box; padding: 8px; border-radius: 26px; background: #1C1C20; border: 1px solid #34343A; box-shadow: 0 20px 50px rgba(0,0,0,0.5)">
+            <div style="border-radius: 19px; background: #0B0B0C; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">LEADERBOARD</span>
+              <sc-for list="{{live}}" as="l" hint-placeholder-count="4">
+                <span style="display: flex; align-items: baseline; gap: 7px; font-size: 11.5px; padding: 5px 0; border-bottom: 1px solid #222226"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 16px; color: {{l.c}}; width: 12px">{{l.p}}</b><b style="flex: 1">{{l.n}}</b><span style="color: #8D8C93">{{l.r}}</span></span>
               </sc-for>
             </div>
           </div>
         </div>
-        <div style="position: absolute; right: 18px; bottom: 0; width: 34%; min-width: 132px; box-sizing: border-box; padding: 8px; border-radius: 26px; background: #1C1C20; border: 1px solid #34343A">
-          <div style="border-radius: 19px; background: #0B0B0C; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px">
-            <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: #8D8C93">LEADERBOARD</span>
-            <sc-for list="{{live}}" as="l" hint-placeholder-count="4">
-              <span style="display: flex; align-items: baseline; gap: 7px; font-size: 11.5px; padding: 5px 0; border-bottom: 1px solid #222226"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 16px; color: {{l.c}}; width: 12px">{{l.p}}</b><b style="flex: 1">{{l.n}}</b><span style="color: #8D8C93">{{l.r}}</span></span>
+      </div>
+    </section>
+
+    <section aria-label="Was du nicht brauchst" style="border-top: 1px solid #222226; border-bottom: 1px solid #222226; background: #111113">
+      <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 36px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 40px">
+        <sc-for list="{{without}}" as="w" hint-placeholder-count="3">
+          <div style="display: flex; gap: 16px; align-items: flex-start">
+            <span style="flex: none; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 52px; line-height: 0.82; font-weight: 900; color: #FF5A2C">0</span>
+            <span style="display: flex; flex-direction: column; gap: 4px"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 26px; line-height: 1; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em">{{w.t}}</b><span style="font-size: 15px; line-height: 1.5; color: #A9A7AF">{{w.d}}</span></span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 96px 24px 40px; display: flex; flex-direction: column; gap: 32px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">WARUM ANYRACE</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Bisher gab es zwei Wege. Beide haben einen Haken.</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: stretch">
+        <sc-for list="{{ways}}" as="w" hint-placeholder-count="3">
+          <article style="box-sizing: border-box; padding: 28px; border-radius: 22px; background: {{w.bg}}; border: {{w.border}}; display: flex; flex-direction: column; gap: 14px">
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: {{w.kc}}">{{w.kicker}}</span>
+            <h3 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 34px; line-height: 1; font-weight: 800; text-transform: uppercase">{{w.t}}</h3>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{w.items}}" as="it" hint-placeholder-count="4">
+                <li style="display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 1.45; color: {{w.ic}}"><span aria-hidden="true" style="flex: none; width: 14px; font-weight: 900; color: {{w.mc}}">{{w.mark}}</span><span>{{it}}</span></li>
+              </sc-for>
+            </ul>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <section id="renntag" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 32px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">DEIN RENNTAG</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Vom ersten Namen bis zur Siegerehrung.</h2>
+        <p style="margin: 14px 0 0; font-size: 1.1rem; line-height: 1.55; color: #A9A7AF">Startnummern, Zieleinlauf, Live-Wertung, Urkunden: Alles, was einen Renntag ausmacht, kommt aus einer App.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-start">
+        <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
+            <button onClick="{{s.go}}" aria-pressed="{{s.pressed}}" style="text-align: left; box-sizing: border-box; padding: 18px 20px; border-radius: 18px; background: {{s.bg}}; border: 1px solid {{s.border}}; color: #F4F2ED; font: inherit; cursor: pointer; display: flex; gap: 18px; align-items: flex-start">
+              <span style="flex: none; width: 30px; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 40px; line-height: 0.9; font-weight: 900; color: {{s.nc}}">{{s.n}}</span>
+              <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: {{s.kc}}">{{s.tab}}</span>
+                <b style="font-size: 19px; line-height: 1.25">{{s.title}}</b>
+                <sc-if value="{{s.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 15.5px; line-height: 1.55; color: #C9C7CF">{{s.text}}</span></sc-if>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <div class="viz" aria-hidden="true" style="width: 480px; height: 464px; border-radius: 26px; background: #141416; border: 1px solid #222226; box-shadow: 0 30px 80px rgba(0,0,0,0.45); overflow: hidden; display: flex; flex-direction: column">
+            <div style="padding: 18px 22px 0; display: flex; align-items: center; justify-content: space-between">
+              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #FF5A2C">{{stage.tab}}</span>
+              <span style="font-size: 13px; color: #8D8C93">{{stage.idx}} / 4</span>
+            </div>
+<sc-if value="{{isBib}}" hint-placeholder-val="{{false}}">
+        <div style="flex: 1; margin: 14px 22px 22px; display: flex; flex-direction: column; gap: 10px">
+          <div style="flex: 1; border-radius: 16px; background: radial-gradient(420px 240px at 50% 40%, rgba(110,168,254,0.16), transparent 70%), #0B0B0C; display: flex; align-items: center; justify-content: center">
+            <div style="position: relative; width: 420px; height: 268px; box-sizing: border-box; padding: 14px 14px 0; border-radius: 16px; background: #FAF8F3; color: #141012; transform: rotate(-2.5deg); box-shadow: 0 22px 50px rgba(0,0,0,0.55), 0 2px 0 rgba(255,255,255,0.5) inset; display: flex; flex-direction: column; overflow: hidden">
+              <span style="position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #0B0B0C; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); left: 8px; top: 8px"></span><span style="position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #0B0B0C; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); right: 8px; top: 8px"></span><span style="position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #0B0B0C; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); left: 8px; bottom: 34px"></span><span style="position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #0B0B0C; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); right: 8px; bottom: 34px"></span>
+              <div style="height: 40px; flex: none; margin: 0 12px; padding: 0 14px; border-radius: 8px; background: #6EA8FE; display: flex; align-items: center; justify-content: space-between; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; letter-spacing: 0.04em"><span style="display: flex; align-items: baseline; gap: 9px"><span style="font-size: 22px">LAUFTREFF-ABEND</span><span style="font-family: Inter, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em">04.12.2026</span></span><svg height="17" style="display: block; flex: none" xmlns="http://www.w3.org/2000/svg" viewBox="-7.00 0.00 393.83 101.28" role="img" aria-label="AnyRace"><path fill="#0B0B0C" d="M87.19 37.68Q93 46.39 93 57Q93 68.46 86.22 77.7Q79.44 86.94 68.51 90.38Q57.58 93.83 46.73 90.14Q35.88 86.45 29.32 77.06Q29.03 76.65 28.84 76.2Q28.64 75.75 28.53 75.27Q28.43 74.79 28.41 74.3Q28.4 73.8 28.49 73.32Q28.58 72.83 28.75 72.38Q28.93 71.92 29.2 71.5Q29.46 71.09 29.8 70.73Q30.14 70.37 30.55 70.09Q30.95 69.81 31.4 69.61Q31.85 69.41 32.33 69.31Q32.82 69.2 33.31 69.19Q33.8 69.18 34.29 69.27Q34.77 69.35 35.23 69.53Q35.69 69.71 36.1 69.98Q36.52 70.24 36.87 70.58Q37.23 70.92 37.51 71.33Q42.2 78.03 49.95 80.67Q57.7 83.3 65.51 80.85Q73.32 78.39 78.16 71.79Q83 65.19 83 57Q83 51.25 80.61 46.27L87.19 37.68ZM29.32 36.94Q35.88 27.55 46.73 23.86Q48.22 23.36 49.71 22.99C48.19 22.84 47 21.56 47 20V11C47 9.34 48.34 8 50 8H58C59.66 8 61 9.34 61 11V20C61 20.78 60.7 21.5 60.21 22.03Q64.36 22.31 68.51 23.62Q70.73 24.31 72.78 25.25L66.48 33.48Q66 33.31 65.51 33.15Q57.7 30.7 49.95 33.33Q42.2 35.97 37.51 42.67Q37.23 43.08 36.87 43.42Q36.52 43.76 36.1 44.02Q35.69 44.29 35.23 44.47Q34.77 44.65 34.29 44.73Q33.8 44.82 33.31 44.81Q32.82 44.8 32.33 44.69Q31.85 44.59 31.4 44.39Q30.95 44.19 30.55 43.91Q30.14 43.63 29.8 43.27Q29.46 42.91 29.2 42.5Q28.93 42.08 28.75 41.62Q28.58 41.17 28.49 40.68Q28.4 40.2 28.41 39.7Q28.43 39.21 28.53 38.73Q28.64 38.25 28.84 37.8Q29.03 37.35 29.32 36.94ZM5 53H23Q23.39 53 23.78 53.08Q24.17 53.15 24.53 53.3Q24.89 53.46 25.22 53.67Q25.55 53.89 25.83 54.17Q26.11 54.45 26.33 54.78Q26.54 55.11 26.7 55.47Q26.85 55.83 26.92 56.22Q27 56.61 27 57Q27 57.39 26.92 57.78Q26.85 58.17 26.7 58.53Q26.54 58.89 26.33 59.22Q26.11 59.55 25.83 59.83Q25.55 60.11 25.22 60.33Q24.89 60.54 24.53 60.7Q24.17 60.85 23.78 60.92Q23.39 61 23 61H5Q4.61 61 4.22 60.92Q3.83 60.85 3.47 60.7Q3.11 60.54 2.78 60.33Q2.45 60.11 2.17 59.83Q1.89 59.55 1.67 59.22Q1.46 58.89 1.3 58.53Q1.15 58.17 1.08 57.78Q1 57.39 1 57Q1 56.61 1.08 56.22Q1.15 55.83 1.3 55.47Q1.46 55.11 1.67 54.78Q1.89 54.45 2.17 54.17Q2.45 53.89 2.78 53.67Q3.11 53.46 3.47 53.3Q3.83 53.15 4.22 53.08Q4.61 53 5 53ZM11 64H26Q26.39 64 26.78 64.08Q27.17 64.15 27.53 64.3Q27.89 64.46 28.22 64.67Q28.55 64.89 28.83 65.17Q29.11 65.45 29.33 65.78Q29.54 66.11 29.7 66.47Q29.85 66.83 29.92 67.22Q30 67.61 30 68Q30 68.39 29.92 68.78Q29.85 69.17 29.7 69.53Q29.54 69.89 29.33 70.22Q29.11 70.55 28.83 70.83Q28.55 71.11 28.22 71.33Q27.89 71.54 27.53 71.7Q27.17 71.85 26.78 71.92Q26.39 72 26 72H11Q10.61 72 10.22 71.92Q9.83 71.85 9.47 71.7Q9.11 71.54 8.78 71.33Q8.45 71.11 8.17 70.83Q7.89 70.55 7.67 70.22Q7.46 69.89 7.3 69.53Q7.15 69.17 7.08 68.78Q7 68.39 7 68Q7 67.61 7.08 67.22Q7.15 66.83 7.3 66.47Q7.46 66.11 7.67 65.78Q7.89 65.45 8.17 65.17Q8.45 64.89 8.78 64.67Q9.11 64.46 9.47 64.3Q9.83 64.15 10.22 64.08Q10.61 64 11 64ZM11 42H26Q26.39 42 26.78 42.08Q27.17 42.15 27.53 42.3Q27.89 42.46 28.22 42.67Q28.55 42.89 28.83 43.17Q29.11 43.45 29.33 43.78Q29.54 44.11 29.7 44.47Q29.85 44.83 29.92 45.22Q30 45.61 30 46Q30 46.39 29.92 46.78Q29.85 47.17 29.7 47.53Q29.54 47.89 29.33 48.22Q29.11 48.55 28.83 48.83Q28.55 49.11 28.22 49.33Q27.89 49.54 27.53 49.7Q27.17 49.85 26.78 49.92Q26.39 50 26 50H11Q10.61 50 10.22 49.92Q9.83 49.85 9.47 49.7Q9.11 49.54 8.78 49.33Q8.45 49.11 8.17 48.83Q7.89 48.55 7.67 48.22Q7.46 47.89 7.3 47.53Q7.15 47.17 7.08 46.78Q7 46.39 7 46Q7 45.61 7.08 45.22Q7.15 44.83 7.3 44.47Q7.46 44.11 7.67 43.78Q7.89 43.45 8.17 43.17Q8.45 42.89 8.78 42.67Q9.11 42.46 9.47 42.3Q9.83 42.15 10.22 42.08Q10.61 42 11 42Z"></path><path fill="#0B0B0C" d="M43.54 52.46 51.5 60.43 84.03 17.96Q84.33 17.57 84.7 17.24Q85.07 16.92 85.5 16.67Q85.92 16.43 86.39 16.27Q86.85 16.11 87.34 16.04Q87.83 15.98 88.32 16.01Q88.81 16.04 89.29 16.17Q89.77 16.3 90.21 16.51Q90.65 16.73 91.04 17.03Q91.43 17.33 91.76 17.7Q92.08 18.07 92.33 18.5Q92.57 18.92 92.73 19.39Q92.89 19.85 92.96 20.34Q93.02 20.83 92.99 21.32Q92.96 21.81 92.83 22.29Q92.7 22.77 92.49 23.21Q92.27 23.65 91.97 24.04L55.97 71.04Q55.77 71.3 55.54 71.54Q55.19 71.88 54.78 72.16Q54.37 72.43 53.91 72.62Q53.46 72.81 52.98 72.9Q52.49 73 52 73Q51.51 73 51.02 72.9Q50.54 72.81 50.09 72.62Q49.63 72.43 49.22 72.16Q48.81 71.88 48.46 71.54L36.46 59.54Q36.12 59.19 35.84 58.78Q35.57 58.37 35.38 57.91Q35.19 57.46 35.1 56.98Q35 56.49 35 56Q35 55.51 35.1 55.02Q35.19 54.54 35.38 54.09Q35.57 53.63 35.84 53.22Q36.12 52.81 36.46 52.46Q36.81 52.12 37.22 51.84Q37.63 51.57 38.09 51.38Q38.54 51.19 39.02 51.1Q39.51 51 40 51Q40.49 51 40.98 51.1Q41.46 51.19 41.91 51.38Q42.37 51.57 42.78 51.84Q43.19 52.12 43.54 52.46Z"></path><path fill="#0B0B0C" d="M125.83 78.5Q120.73 78.5 117.11 76.03Q113.48 73.55 111.84 69.24Q110.19 64.93 110.96 59.45Q111.74 53.9 114.6 49.55Q117.46 45.2 121.78 42.76Q126.1 40.33 131.2 40.33Q134.65 40.33 137.33 41.53Q139.01 42.35 140.21 43.47L140.54 41.08H153.37L148.21 77.75H135.39L135.74 75.28Q134.23 76.4 132.31 77.22Q129.28 78.5 125.83 78.5ZM277.18 78.5Q272.08 78.5 268.46 76.03Q264.83 73.55 263.19 69.24Q261.54 64.93 262.31 59.45Q263.09 53.9 265.95 49.55Q268.81 45.2 273.13 42.76Q277.45 40.33 282.55 40.33Q286 40.33 288.68 41.53Q290.36 42.35 291.56 43.47L291.89 41.08H304.72L299.56 77.75H286.74L287.09 75.28Q285.58 76.4 283.66 77.22Q280.63 78.5 277.18 78.5ZM357.72 78.57Q351.57 78.57 347.19 76.14Q342.81 73.7 340.72 69.35Q338.63 65 339.42 59.38Q340.2 53.83 343.43 49.51Q346.66 45.2 351.55 42.69Q356.45 40.17 362.15 40.17Q367.7 40.17 371.68 42.54Q375.66 44.9 377.51 49.06Q379.36 53.22 378.61 58.55Q378.45 59.67 378.18 60.84Q377.9 62 377.32 63.5L351.57 63.65L351.87 64.7Q352.61 66.95 354.4 68.07Q356.19 69.2 359.04 69.2Q361.74 69.2 363.93 68.3Q366.12 67.4 368.03 65.53L373.9 72.35Q370.77 75.43 366.68 77Q362.6 78.57 357.72 78.57ZM177.39 77.75 180.3 57.05Q180.66 54.5 179.36 53.04Q178.07 51.58 175.74 51.58Q174.17 51.58 172.84 52.25Q171.5 52.92 170.66 54.12Q169.82 55.33 169.57 57.05L166.66 77.75H153.61L158.77 41.08H171.82L171.48 43.47Q172.64 42.72 173.93 42.05Q177.55 40.33 181.9 40.33Q185.87 40.33 188.73 42.16Q191.58 44 192.95 47.08Q194.32 50.15 193.77 54.05L190.44 77.75ZM195.16 93.28 205.55 75.88 196.49 41.08H210.44L213.78 62.15L223.04 41.08H236.99L216.75 77.82L208.28 93.28ZM323 78.57Q317.15 78.57 312.81 76.1Q308.47 73.62 306.38 69.28Q304.29 64.93 305.06 59.45Q305.84 53.9 309.19 49.55Q312.54 45.2 317.58 42.69Q322.62 40.17 328.55 40.17Q332.82 40.17 336.14 41.6Q339.47 43.03 341.99 45.88L332.58 54.12Q331.62 53 330.23 52.44Q328.85 51.88 326.9 51.88Q324.8 51.88 322.98 52.81Q321.16 53.75 319.92 55.4Q318.67 57.05 318.35 59.38Q318.03 61.62 318.81 63.31Q319.58 65 321.13 65.97Q322.68 66.95 324.78 66.95Q326.88 66.95 328.48 66.27Q330.07 65.6 331.38 64.32L338.54 72.57Q335.04 75.57 331.27 77.07Q327.5 78.57 323 78.57ZM232.51 77.75 237.67 41.08H250.72L250.39 43.4Q254.42 40.33 260.12 40.33Q262.75 40.33 264.57 41Q266.38 41.67 267.53 43.1L258.54 53.22Q258.03 52.55 257 52.14Q255.97 51.72 254.62 51.72Q252.07 51.72 250.43 53.26Q248.79 54.8 248.37 57.8L245.56 77.75ZM130.24 66.88Q133.47 66.88 135.75 64.77Q138.03 62.67 138.5 59.38Q138.8 57.2 138.13 55.55Q137.47 53.9 135.99 52.93Q134.52 51.95 132.42 51.95Q130.32 51.95 128.57 52.93Q126.82 53.9 125.64 55.59Q124.47 57.28 124.17 59.38Q123.87 61.55 124.53 63.24Q125.19 64.93 126.7 65.9Q128.22 66.88 130.24 66.88ZM281.59 66.88Q284.82 66.88 287.1 64.77Q289.38 62.67 289.85 59.38Q290.15 57.2 289.48 55.55Q288.82 53.9 287.34 52.93Q285.87 51.95 283.77 51.95Q281.67 51.95 279.92 52.93Q278.17 53.9 276.99 55.59Q275.82 57.28 275.52 59.38Q275.22 61.55 275.88 63.24Q276.54 64.93 278.05 65.9Q279.57 66.88 281.59 66.88ZM352.76 55.17 367.02 55.1Q366.99 54.28 366.78 53.6Q366.23 51.65 364.8 50.6Q363.38 49.55 360.98 49.55Q358.5 49.55 356.53 50.75Q354.57 51.95 353.28 54.12Q352.99 54.65 352.76 55.17Z"></path></svg></div>
+              <div style="flex: 1; padding: 0 26px; display: flex; align-items: center; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 128px; font-weight: 900; line-height: 0.84; letter-spacing: 0.01em">016</b><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 25px; font-weight: 800; letter-spacing: 0.03em; line-height: 1">LENA</b></span>
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 5px"><span style="padding: 7px; border-radius: 8px; border: 1px solid #D9D4C8; background: #FFFFFF; display: flex"><svg role="img" aria-label="QR-Code" width="92" height="92" viewBox="-4 -4 29 29" style="flex: none; background: #FFFFFF; border-radius: 4px" shape-rendering="crispEdges"><path fill="#141012" d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h2v1h-2zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h2v1h-2zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM11 3h2v1h-2zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h4v1h-4zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h7v1h-7zM8 7h3v1h-3zM5 8h2v1h-2zM9 8h1v1h-1zM11 8h2v1h-2zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM1 9h4v1h-4zM7 9h3v1h-3zM12 9h3v1h-3zM16 9h1v1h-1zM18 9h3v1h-3zM0 10h2v1h-2zM4 10h1v1h-1zM6 10h2v1h-2zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h2v1h-2zM0 11h3v1h-3zM5 11h1v1h-1zM8 11h3v1h-3zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM1 12h2v1h-2zM4 12h4v1h-4zM11 12h1v1h-1zM19 12h2v1h-2zM8 13h3v1h-3zM12 13h1v1h-1zM15 13h1v1h-1zM18 13h2v1h-2zM0 14h7v1h-7zM9 14h1v1h-1zM11 14h1v1h-1zM15 14h1v1h-1zM17 14h3v1h-3zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h2v1h-2zM18 15h1v1h-1zM20 15h1v1h-1zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM10 16h3v1h-3zM14 16h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM17 17h2v1h-2zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h1v1h-1zM12 18h2v1h-2zM17 18h1v1h-1zM19 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM11 19h1v1h-1zM13 19h2v1h-2zM16 19h1v1h-1zM18 19h1v1h-1zM0 20h7v1h-7zM9 20h1v1h-1zM11 20h1v1h-1zM16 20h1v1h-1zM18 20h2v1h-2z"></path></svg></span></span>
+              </div>
+              <div style="height: 28px; flex: none; margin: 0 -14px; padding: 0 26px; background: #141012; color: #FAF8F3; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700"><span>Klassisches Rennen · 5 km</span></div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{bibFacts}}" as="w" hint-placeholder-count="3">
+              <span style="height: 40px; border-radius: 12px; background: #1C1C20; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{w.t}}</span>
             </sc-for>
+          </div>
+        </div>
+      </sc-if>
+<sc-if value="{{isCapture}}" hint-placeholder-val="{{false}}">
+        <div style="flex: 1; margin: 16px 22px 22px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 12px 18px; border-radius: 18px; background: #0B0B0C; border: 1px solid rgba(255,90,44,0.5)">
+            <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #8D8C93">RENNZEIT</span>
+            <span style="font-size: 46px; line-height: 1; font-weight: 800; font-family: 'Barlow Condensed', Inter, sans-serif">24:07</span>
+          </div>
+          <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{capTiles}}" as="t" hint-placeholder-count="6">
+              <div style="border-radius: 14px; background: {{t.bg}}; border: 1px solid {{t.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+                <b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 40px; font-weight: 900; line-height: 1; color: {{t.c}}">{{t.bib}}</b>
+                <span style="font-size: 14px; font-weight: 700">{{t.name}}</span>
+                <span style="font-size: 12.5px; font-weight: 700; color: {{t.sc}}">{{t.st}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{capWays}}" as="w" hint-placeholder-count="3">
+              <span style="height: 40px; border-radius: 12px; background: #1C1C20; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{w.t}}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+            <sc-if value="{{isBoard}}" hint-placeholder-val="{{false}}">
+              <div style="flex: 1; margin: 14px 22px 22px; display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 12px; background: #0B0B0C; border: 1px solid rgba(255,90,44,0.45); font-size: 13px; font-weight: 700"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF5A2C"></span>Pace Up · nach Runde 3</span><span style="color: #8D8C93">6 im Rennen</span></div>
+                <div style="display: grid; grid-template-columns: 30px 34px minmax(0, 1fr) 70px 64px; column-gap: 8px; padding: 4px 12px 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: #8D8C93"><span>PL.</span><span></span><span>NAME</span><span style="text-align: right">STRAFE</span><span style="text-align: right">GESAMT</span></div>
+                <sc-for list="{{board}}" as="r" hint-placeholder-count="6">
+                  <div style="flex: 1; display: grid; grid-template-columns: 30px 34px minmax(0, 1fr) 70px 64px; column-gap: 8px; align-items: center; padding: 0 12px; border-radius: 10px; background: #1C1C20">
+                    <b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 26px; font-weight: 900; line-height: 1; color: {{r.c}}">{{r.rank}}</b>
+                    <span style="font-size: 12px; font-weight: 800; color: {{r.mc}}">{{r.move}}</span>
+                    <b style="font-size: 15.5px">{{r.name}}</b>
+                    <span style="text-align: right; font-size: 13px; font-weight: 700; color: {{r.pc}}">{{r.pen}}</span>
+                    <b style="text-align: right; font-size: 15.5px">{{r.total}}</b>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+<sc-if value="{{isCert}}" hint-placeholder-val="{{false}}">
+        <div style="flex: 1; margin: 14px 22px 22px; border-radius: 12px; background: #FAF8F3; color: #141012; display: flex; flex-direction: column; overflow: hidden">
+          <div style="height: 34px; flex: none; padding: 0 18px; background: #FF7EB6; display: flex; align-items: center; justify-content: space-between; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; letter-spacing: 0.06em"><span style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 17px">LAUFTREFF-ABEND</span><span style="font-family: Inter, sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 0.2em">URKUNDE</span></span><svg height="14" style="display: block; flex: none" xmlns="http://www.w3.org/2000/svg" viewBox="-7.00 0.00 393.83 101.28" role="img" aria-label="AnyRace"><path fill="#0B0B0C" d="M87.19 37.68Q93 46.39 93 57Q93 68.46 86.22 77.7Q79.44 86.94 68.51 90.38Q57.58 93.83 46.73 90.14Q35.88 86.45 29.32 77.06Q29.03 76.65 28.84 76.2Q28.64 75.75 28.53 75.27Q28.43 74.79 28.41 74.3Q28.4 73.8 28.49 73.32Q28.58 72.83 28.75 72.38Q28.93 71.92 29.2 71.5Q29.46 71.09 29.8 70.73Q30.14 70.37 30.55 70.09Q30.95 69.81 31.4 69.61Q31.85 69.41 32.33 69.31Q32.82 69.2 33.31 69.19Q33.8 69.18 34.29 69.27Q34.77 69.35 35.23 69.53Q35.69 69.71 36.1 69.98Q36.52 70.24 36.87 70.58Q37.23 70.92 37.51 71.33Q42.2 78.03 49.95 80.67Q57.7 83.3 65.51 80.85Q73.32 78.39 78.16 71.79Q83 65.19 83 57Q83 51.25 80.61 46.27L87.19 37.68ZM29.32 36.94Q35.88 27.55 46.73 23.86Q48.22 23.36 49.71 22.99C48.19 22.84 47 21.56 47 20V11C47 9.34 48.34 8 50 8H58C59.66 8 61 9.34 61 11V20C61 20.78 60.7 21.5 60.21 22.03Q64.36 22.31 68.51 23.62Q70.73 24.31 72.78 25.25L66.48 33.48Q66 33.31 65.51 33.15Q57.7 30.7 49.95 33.33Q42.2 35.97 37.51 42.67Q37.23 43.08 36.87 43.42Q36.52 43.76 36.1 44.02Q35.69 44.29 35.23 44.47Q34.77 44.65 34.29 44.73Q33.8 44.82 33.31 44.81Q32.82 44.8 32.33 44.69Q31.85 44.59 31.4 44.39Q30.95 44.19 30.55 43.91Q30.14 43.63 29.8 43.27Q29.46 42.91 29.2 42.5Q28.93 42.08 28.75 41.62Q28.58 41.17 28.49 40.68Q28.4 40.2 28.41 39.7Q28.43 39.21 28.53 38.73Q28.64 38.25 28.84 37.8Q29.03 37.35 29.32 36.94ZM5 53H23Q23.39 53 23.78 53.08Q24.17 53.15 24.53 53.3Q24.89 53.46 25.22 53.67Q25.55 53.89 25.83 54.17Q26.11 54.45 26.33 54.78Q26.54 55.11 26.7 55.47Q26.85 55.83 26.92 56.22Q27 56.61 27 57Q27 57.39 26.92 57.78Q26.85 58.17 26.7 58.53Q26.54 58.89 26.33 59.22Q26.11 59.55 25.83 59.83Q25.55 60.11 25.22 60.33Q24.89 60.54 24.53 60.7Q24.17 60.85 23.78 60.92Q23.39 61 23 61H5Q4.61 61 4.22 60.92Q3.83 60.85 3.47 60.7Q3.11 60.54 2.78 60.33Q2.45 60.11 2.17 59.83Q1.89 59.55 1.67 59.22Q1.46 58.89 1.3 58.53Q1.15 58.17 1.08 57.78Q1 57.39 1 57Q1 56.61 1.08 56.22Q1.15 55.83 1.3 55.47Q1.46 55.11 1.67 54.78Q1.89 54.45 2.17 54.17Q2.45 53.89 2.78 53.67Q3.11 53.46 3.47 53.3Q3.83 53.15 4.22 53.08Q4.61 53 5 53ZM11 64H26Q26.39 64 26.78 64.08Q27.17 64.15 27.53 64.3Q27.89 64.46 28.22 64.67Q28.55 64.89 28.83 65.17Q29.11 65.45 29.33 65.78Q29.54 66.11 29.7 66.47Q29.85 66.83 29.92 67.22Q30 67.61 30 68Q30 68.39 29.92 68.78Q29.85 69.17 29.7 69.53Q29.54 69.89 29.33 70.22Q29.11 70.55 28.83 70.83Q28.55 71.11 28.22 71.33Q27.89 71.54 27.53 71.7Q27.17 71.85 26.78 71.92Q26.39 72 26 72H11Q10.61 72 10.22 71.92Q9.83 71.85 9.47 71.7Q9.11 71.54 8.78 71.33Q8.45 71.11 8.17 70.83Q7.89 70.55 7.67 70.22Q7.46 69.89 7.3 69.53Q7.15 69.17 7.08 68.78Q7 68.39 7 68Q7 67.61 7.08 67.22Q7.15 66.83 7.3 66.47Q7.46 66.11 7.67 65.78Q7.89 65.45 8.17 65.17Q8.45 64.89 8.78 64.67Q9.11 64.46 9.47 64.3Q9.83 64.15 10.22 64.08Q10.61 64 11 64ZM11 42H26Q26.39 42 26.78 42.08Q27.17 42.15 27.53 42.3Q27.89 42.46 28.22 42.67Q28.55 42.89 28.83 43.17Q29.11 43.45 29.33 43.78Q29.54 44.11 29.7 44.47Q29.85 44.83 29.92 45.22Q30 45.61 30 46Q30 46.39 29.92 46.78Q29.85 47.17 29.7 47.53Q29.54 47.89 29.33 48.22Q29.11 48.55 28.83 48.83Q28.55 49.11 28.22 49.33Q27.89 49.54 27.53 49.7Q27.17 49.85 26.78 49.92Q26.39 50 26 50H11Q10.61 50 10.22 49.92Q9.83 49.85 9.47 49.7Q9.11 49.54 8.78 49.33Q8.45 49.11 8.17 48.83Q7.89 48.55 7.67 48.22Q7.46 47.89 7.3 47.53Q7.15 47.17 7.08 46.78Q7 46.39 7 46Q7 45.61 7.08 45.22Q7.15 44.83 7.3 44.47Q7.46 44.11 7.67 43.78Q7.89 43.45 8.17 43.17Q8.45 42.89 8.78 42.67Q9.11 42.46 9.47 42.3Q9.83 42.15 10.22 42.08Q10.61 42 11 42Z"></path><path fill="#0B0B0C" d="M43.54 52.46 51.5 60.43 84.03 17.96Q84.33 17.57 84.7 17.24Q85.07 16.92 85.5 16.67Q85.92 16.43 86.39 16.27Q86.85 16.11 87.34 16.04Q87.83 15.98 88.32 16.01Q88.81 16.04 89.29 16.17Q89.77 16.3 90.21 16.51Q90.65 16.73 91.04 17.03Q91.43 17.33 91.76 17.7Q92.08 18.07 92.33 18.5Q92.57 18.92 92.73 19.39Q92.89 19.85 92.96 20.34Q93.02 20.83 92.99 21.32Q92.96 21.81 92.83 22.29Q92.7 22.77 92.49 23.21Q92.27 23.65 91.97 24.04L55.97 71.04Q55.77 71.3 55.54 71.54Q55.19 71.88 54.78 72.16Q54.37 72.43 53.91 72.62Q53.46 72.81 52.98 72.9Q52.49 73 52 73Q51.51 73 51.02 72.9Q50.54 72.81 50.09 72.62Q49.63 72.43 49.22 72.16Q48.81 71.88 48.46 71.54L36.46 59.54Q36.12 59.19 35.84 58.78Q35.57 58.37 35.38 57.91Q35.19 57.46 35.1 56.98Q35 56.49 35 56Q35 55.51 35.1 55.02Q35.19 54.54 35.38 54.09Q35.57 53.63 35.84 53.22Q36.12 52.81 36.46 52.46Q36.81 52.12 37.22 51.84Q37.63 51.57 38.09 51.38Q38.54 51.19 39.02 51.1Q39.51 51 40 51Q40.49 51 40.98 51.1Q41.46 51.19 41.91 51.38Q42.37 51.57 42.78 51.84Q43.19 52.12 43.54 52.46Z"></path><path fill="#0B0B0C" d="M125.83 78.5Q120.73 78.5 117.11 76.03Q113.48 73.55 111.84 69.24Q110.19 64.93 110.96 59.45Q111.74 53.9 114.6 49.55Q117.46 45.2 121.78 42.76Q126.1 40.33 131.2 40.33Q134.65 40.33 137.33 41.53Q139.01 42.35 140.21 43.47L140.54 41.08H153.37L148.21 77.75H135.39L135.74 75.28Q134.23 76.4 132.31 77.22Q129.28 78.5 125.83 78.5ZM277.18 78.5Q272.08 78.5 268.46 76.03Q264.83 73.55 263.19 69.24Q261.54 64.93 262.31 59.45Q263.09 53.9 265.95 49.55Q268.81 45.2 273.13 42.76Q277.45 40.33 282.55 40.33Q286 40.33 288.68 41.53Q290.36 42.35 291.56 43.47L291.89 41.08H304.72L299.56 77.75H286.74L287.09 75.28Q285.58 76.4 283.66 77.22Q280.63 78.5 277.18 78.5ZM357.72 78.57Q351.57 78.57 347.19 76.14Q342.81 73.7 340.72 69.35Q338.63 65 339.42 59.38Q340.2 53.83 343.43 49.51Q346.66 45.2 351.55 42.69Q356.45 40.17 362.15 40.17Q367.7 40.17 371.68 42.54Q375.66 44.9 377.51 49.06Q379.36 53.22 378.61 58.55Q378.45 59.67 378.18 60.84Q377.9 62 377.32 63.5L351.57 63.65L351.87 64.7Q352.61 66.95 354.4 68.07Q356.19 69.2 359.04 69.2Q361.74 69.2 363.93 68.3Q366.12 67.4 368.03 65.53L373.9 72.35Q370.77 75.43 366.68 77Q362.6 78.57 357.72 78.57ZM177.39 77.75 180.3 57.05Q180.66 54.5 179.36 53.04Q178.07 51.58 175.74 51.58Q174.17 51.58 172.84 52.25Q171.5 52.92 170.66 54.12Q169.82 55.33 169.57 57.05L166.66 77.75H153.61L158.77 41.08H171.82L171.48 43.47Q172.64 42.72 173.93 42.05Q177.55 40.33 181.9 40.33Q185.87 40.33 188.73 42.16Q191.58 44 192.95 47.08Q194.32 50.15 193.77 54.05L190.44 77.75ZM195.16 93.28 205.55 75.88 196.49 41.08H210.44L213.78 62.15L223.04 41.08H236.99L216.75 77.82L208.28 93.28ZM323 78.57Q317.15 78.57 312.81 76.1Q308.47 73.62 306.38 69.28Q304.29 64.93 305.06 59.45Q305.84 53.9 309.19 49.55Q312.54 45.2 317.58 42.69Q322.62 40.17 328.55 40.17Q332.82 40.17 336.14 41.6Q339.47 43.03 341.99 45.88L332.58 54.12Q331.62 53 330.23 52.44Q328.85 51.88 326.9 51.88Q324.8 51.88 322.98 52.81Q321.16 53.75 319.92 55.4Q318.67 57.05 318.35 59.38Q318.03 61.62 318.81 63.31Q319.58 65 321.13 65.97Q322.68 66.95 324.78 66.95Q326.88 66.95 328.48 66.27Q330.07 65.6 331.38 64.32L338.54 72.57Q335.04 75.57 331.27 77.07Q327.5 78.57 323 78.57ZM232.51 77.75 237.67 41.08H250.72L250.39 43.4Q254.42 40.33 260.12 40.33Q262.75 40.33 264.57 41Q266.38 41.67 267.53 43.1L258.54 53.22Q258.03 52.55 257 52.14Q255.97 51.72 254.62 51.72Q252.07 51.72 250.43 53.26Q248.79 54.8 248.37 57.8L245.56 77.75ZM130.24 66.88Q133.47 66.88 135.75 64.77Q138.03 62.67 138.5 59.38Q138.8 57.2 138.13 55.55Q137.47 53.9 135.99 52.93Q134.52 51.95 132.42 51.95Q130.32 51.95 128.57 52.93Q126.82 53.9 125.64 55.59Q124.47 57.28 124.17 59.38Q123.87 61.55 124.53 63.24Q125.19 64.93 126.7 65.9Q128.22 66.88 130.24 66.88ZM281.59 66.88Q284.82 66.88 287.1 64.77Q289.38 62.67 289.85 59.38Q290.15 57.2 289.48 55.55Q288.82 53.9 287.34 52.93Q285.87 51.95 283.77 51.95Q281.67 51.95 279.92 52.93Q278.17 53.9 276.99 55.59Q275.82 57.28 275.52 59.38Q275.22 61.55 275.88 63.24Q276.54 64.93 278.05 65.9Q279.57 66.88 281.59 66.88ZM352.76 55.17 367.02 55.1Q366.99 54.28 366.78 53.6Q366.23 51.65 364.8 50.6Q363.38 49.55 360.98 49.55Q358.5 49.55 356.53 50.75Q354.57 51.95 353.28 54.12Q352.99 54.65 352.76 55.17Z"></path></svg></div>
+          <div style="flex: 1; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.3em; color: #6B645C">URKUNDE FÜR</span>
+                <b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 86px; font-weight: 900; line-height: 0.92; text-transform: uppercase">Andi</b>
+                <span style="margin-top: 4px; font-size: 11.5px; color: #6B645C">Startnummer 05 · Pace Race</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 5px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.2em">DEINE 7 RUNDEN<span style="flex: 1; height: 1px; background: #141012"></span></span>
+                <sc-for list="{{certLaps}}" as="l" hint-placeholder-count="7">
+                  <div style="display: grid; grid-template-columns: 20px minmax(0, 1fr) 34px; align-items: center; gap: 8px; height: 19px"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 12px">{{l.r}}</b><span style="height: 8px; border-radius: 4px; background: #E7E3D8; display: flex"><span style="width: {{l.w}}; border-radius: 4px; background: {{l.c}}"></span></span><b style="font-size: 10.5px; text-align: right">{{l.t}}</b></div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px">
+              <span style="display: flex; align-items: flex-end; gap: 10px"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 98px; font-weight: 900; line-height: 0.78">1.</b><span style="height: 6px; background: #FF7EB6"></span></span><span style="display: flex; flex-direction: column; padding-bottom: 8px"><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 26px; font-weight: 800; line-height: 1">PLATZ</b><span style="font-size: 8.5px; font-weight: 800; letter-spacing: 0.18em">GESAMTWERTUNG</span></span></span>
+              <span style="display: flex; gap: 16px; padding: 8px 0 6px; border-top: 1px solid #141012">
+                <sc-for list="{{certStats}}" as="c" hint-placeholder-count="3">
+                  <span style="display: flex; flex-direction: column; gap: 2px; white-space: nowrap"><span style="font-size: 7.5px; font-weight: 800; letter-spacing: 0.14em">{{c.label}}</span><b style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 28px; font-weight: 800; line-height: 1">{{c.val}}</b><span style="font-size: 8.5px; color: #6B645C">{{c.sub}}</span></span>
+                </sc-for>
+              </span>
+            </div>
+            <div style="padding-top: 8px; border-top: 1px solid #D9D4C8; display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: #6B645C"><span>Freitag, 4. Dezember 2026 · Bis zum Schluss im Rennen</span></div>
+          </div>
+        </div>
+      </sc-if>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+            <div style="display: flex; gap: 8px">
+              <sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+                <button onClick="{{d.go}}" aria-label="{{d.label}}" style="width: {{d.w}}; height: 10px; border-radius: 999px; border: 0; background: {{d.bg}}; cursor: pointer; padding: 0"></button>
+              </sc-for>
+            </div>
+            <button onClick="{{next}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #26262B; background: #1C1C20; color: #F4F2ED; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{nextLabel}}</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section aria-label="Auf einen Blick" style="border-top: 1px solid #222226; border-bottom: 1px solid #222226; background: #111113">
-      <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 32px; font-size: 15px; color: #C9C7CF">
-        <span><b style="color: #F4F2ED">Entstanden</b> beim PACE &amp; PIZZA RUN</span>
-        <span><b style="color: #F4F2ED">Offline</b> – läuft auch ohne Netz</span>
-        <span><b style="color: #F4F2ED">Kein Konto</b> – öffnen und loslegen</span>
-        <span><b style="color: #F4F2ED">Deine Daten</b> bleiben auf dem Gerät</span>
+    <section id="so-gehts" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 28px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">IN WENIGEN MINUTEN STARTKLAR</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Drei Schritte. Dann läuft die Uhr.</h2>
+      </div>
+      <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <li style="padding: 26px; border-radius: 20px; background: #141416; border: 1px solid #222226; display: flex; flex-direction: column; gap: 12px">
+            <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 56px; line-height: 0.9; font-weight: 800; color: #FF5A2C">{{s.n}}</span>
+            <h3 style="margin: 4px 0 0; font-size: 21px; font-weight: 800">{{s.title}}</h3>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.55; color: #A9A7AF">{{s.text}}</p>
+          </li>
+        </sc-for>
+      </ol>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A9A7AF">Erst mal nur schauen? Im <b style="color: #F4F2ED">Proberennen</b> probierst du jedes Format in einer Minute mit Beispiel-Läufern aus.</p>
+    </section>
+
+    <section id="fuer-wen" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 32px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">FÜR WEN</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Für alle, die kein Zeitmess-Team haben.</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px">
+        <sc-for list="{{audiences}}" as="a" hint-placeholder-count="4">
+          <article style="box-sizing: border-box; padding: 26px; border-radius: 20px; background: #141416; border: 1px solid #222226; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: #FF7A52">{{a.who}}</span>
+            <h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 800">{{a.t}}</h3>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.55; color: #A9A7AF">{{a.d}}</p>
+          </article>
+        </sc-for>
       </div>
     </section>
 
-    <section id="formate" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 96px 24px 40px; display: flex; flex-direction: column; gap: 32px">
-      <div style="max-width: 42rem">
-        <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">Drei Formate in der Beta.</h2>
-        <p style="margin: 14px 0 0; font-size: 1.1rem; line-height: 1.55; color: #A9A7AF">Vom einfachen Rennen bis zum Format, über das danach alle reden. Die App erklärt jedes Format und schlägt passende Werte vor.</p>
+    <section id="formate" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 32px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">WETTKAMPFFORMATE</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Formate, über die man danach redet.</h2>
+        <p style="margin: 14px 0 0; font-size: 1.1rem; line-height: 1.55; color: #A9A7AF">Ein Rennen muss nicht immer „wer ist am schnellsten“ heißen. AnyRace bringt Formate mit, bei denen auch die Langsameren eine echte Chance haben. Drei davon sind in der Beta.</p>
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px">
         <sc-for list="{{formats}}" as="g" hint-placeholder-count="3">
@@ -112,34 +297,26 @@ summary::-webkit-details-marker{display:none}
       </div>
     </section>
 
-    <section id="so-gehts" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 32px">
-      <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">In drei Schritten zum Rennen.</h2>
-      <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px">
-        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
-          <li style="padding: 26px; border-radius: 20px; background: #141416; border: 1px solid #222226; display: flex; flex-direction: column; gap: 12px">
-            <span style="font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 56px; line-height: 0.9; font-weight: 800; color: #FF5A2C">{{s.n}}</span>
-            <h3 style="margin: 4px 0 0; font-size: 21px; font-weight: 800">{{s.title}}</h3>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.55; color: #A9A7AF">{{s.text}}</p>
-          </li>
+    <section style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 80px 24px 88px; display: flex; flex-direction: column; gap: 28px">
+      <div style="max-width: 44rem">
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">GEBAUT FÜR DEN ZIELEINLAUF</span>
+        <h2 style="margin: 10px 0 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Verlässlich, wenn es darauf ankommt.</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
+        <sc-for list="{{features}}" as="f" hint-placeholder-count="6">
+          <div style="padding: 22px; border-radius: 20px; border: 1px solid #222226; display: flex; flex-direction: column; gap: 8px">
+            <h3 style="margin: 0; font-size: 18px; font-weight: 800">{{f.t}}</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A9A7AF">{{f.d}}</p>
+          </div>
         </sc-for>
-      </ol>
-      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A9A7AF">Erst mal nur schauen? Im <b style="color: #F4F2ED">Proberennen</b> probierst du jedes Format in einer Minute mit Beispiel-Läufern aus.</p>
-    </section>
-
-    <section style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 40px 24px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
-      <sc-for list="{{features}}" as="f" hint-placeholder-count="6">
-        <div style="padding: 22px; border-radius: 20px; border: 1px solid #222226; display: flex; flex-direction: column; gap: 8px">
-          <h3 style="margin: 0; font-size: 18px; font-weight: 800">{{f.t}}</h3>
-          <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A9A7AF">{{f.d}}</p>
-        </div>
-      </sc-for>
+      </div>
     </section>
 
     <section id="installieren" style="background: #111113; border-top: 1px solid #222226; border-bottom: 1px solid #222226">
       <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
         <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
           <span style="align-self: flex-start; padding: 6px 11px; border-radius: 999px; background: rgba(126,211,162,0.14); color: #7ED3A2; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em">WIE EINE APP, OHNE APP STORE</span>
-          <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">Einmal auf den Home-Bildschirm.</h2>
+          <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Einmal auf den Home-Bildschirm.</h2>
           <p style="margin: 0; font-size: 1.1rem; line-height: 1.6; color: #C9C7CF">AnyRace läuft im Browser. Legst du es auf den Home-Bildschirm, öffnet es sich wie eine App und funktioniert am Renntag auch ohne Netz.</p>
           <p style="margin: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid #2A2A2F; font-size: 15px; line-height: 1.55; color: #C9C7CF"><b style="color: #7ED3A2">Wichtig vor dem Rennen:</b> Öffne die App einmal mit Internet und warte, bis „Offline bereit“ erscheint. Danach brauchst du kein Netz mehr.</p>
         </div>
@@ -160,8 +337,10 @@ summary::-webkit-details-marker{display:none}
 
     <section id="beta" style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 96px 24px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
       <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-        <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">Die Beta ist kostenlos.</h2>
-        <p style="margin: 0; font-size: 1.1rem; line-height: 1.6; color: #C9C7CF">AnyRace ist neu. In der Beta nutzt du alle drei Formate ohne Einschränkung und ohne Konto. Dafür freuen wir uns über deine Rückmeldung: Was hat geklappt, was hat gefehlt, was war unklar?</p>
+        <span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; color: #8D8C93">BETA</span>
+        <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Aus einem echten Rennen entstanden. Jetzt kostenlos für deins.</h2>
+        <p style="margin: 0; font-size: 1.1rem; line-height: 1.6; color: #C9C7CF">AnyRace ist nicht am Schreibtisch erfunden worden. Die erste Version hat den PACE &amp; PIZZA RUN 2026 gemessen, ein Rennen unter Freunden in Bad Wörishofen. Daraus ist eine App für alle geworden.</p>
+        <p style="margin: 0; font-size: 1.1rem; line-height: 1.6; color: #C9C7CF">In der Beta nutzt du alle drei Formate ohne Einschränkung und ohne Konto. Dafür freuen wir uns über deine Rückmeldung: Was hat geklappt, was hat gefehlt, was war unklar?</p>
         <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #8D8C93">Später gibt es eine kostenlose Grundversion und bezahlte Pakete für größere Events. Die Preise stehen noch nicht fest.</p>
       </div>
       <div style="flex: 1 1 380px; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 22px; background: rgba(255,90,44,0.08); border: 2px solid #FF5A2C; display: flex; flex-direction: column; gap: 14px">
@@ -174,7 +353,7 @@ summary::-webkit-details-marker{display:none}
     </section>
 
     <section id="fragen" style="max-width: 880px; margin: 0 auto; box-sizing: border-box; padding: 56px 24px 96px; display: flex; flex-direction: column; gap: 20px">
-      <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">Häufige Fragen</h2>
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 4rem); line-height: 0.98; font-weight: 800; text-transform: uppercase">Häufige Fragen</h2>
       <div style="display: flex; flex-direction: column; border-top: 1px solid #222226">
         <sc-for list="{{faqs}}" as="q" hint-placeholder-count="6">
           <details style="border-bottom: 1px solid #222226">
@@ -186,12 +365,12 @@ summary::-webkit-details-marker{display:none}
     </section>
 
     <section style="padding: 0 24px 96px">
-      <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 56px 40px; border-radius: 28px; background: #FF5A2C; color: #160803; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
-        <div style="max-width: 36rem">
-          <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1; font-weight: 800; text-transform: uppercase">Nächster Lauftreff? Probier es aus.</h2>
-          <p style="margin: 12px 0 0; font-size: 1.1rem; line-height: 1.5">App öffnen, Format wählen, Proberennen starten. Kostet nichts.</p>
+      <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 64px 40px; border-radius: 28px; background: #FF5A2C; color: #160803; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+        <div style="max-width: 40rem">
+          <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.8rem, 5vw, 4.6rem); line-height: 0.95; font-weight: 900; text-transform: uppercase">Dein nächstes Rennen kann am Wochenende sein.</h2>
+          <p style="margin: 14px 0 0; font-size: 1.15rem; line-height: 1.5">App öffnen, Format wählen, Proberennen starten. Kostet nichts und dauert eine Minute.</p>
         </div>
-        <a href="https://go.anyrace.app" style="min-height: 58px; box-sizing: border-box; padding: 0 28px; border-radius: 16px; background: #0B0B0C; color: #F4F2ED; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Jetzt ausprobieren</a>
+        <a href="https://go.anyrace.app" style="min-height: 60px; box-sizing: border-box; padding: 0 30px; border-radius: 16px; background: #0B0B0C; color: #F4F2ED; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Kostenlos ausprobieren</a>
       </div>
     </section>
   </main>
@@ -211,16 +390,61 @@ summary::-webkit-details-marker{display:none}
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4680}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7570}}'>
+const STAGES = [
+  { tab: 'VORHER', title: 'Jede Person bekommt eine Startnummer.', text: 'Namen eintragen, Startnummern mit QR-Code drucken, verteilen. Schon in diesem Moment fühlt es sich nach Wettkampf an.' },
+  { tab: 'IM ZIEL', title: 'Antippen. Mehr musst du im Ziel nicht tun.', text: 'Die Uhr läuft für alle. Wer ankommt, wird angetippt, per Startnummer eingegeben oder gescannt. Vertippt? Jede Zeit lässt sich korrigieren.' },
+  { tab: 'LIVE', title: 'Die Platzierung steht, bevor alle wieder Luft haben.', text: 'Das Leaderboard rechnet nach jedem Zieleinlauf mit, samt Strafzeiten und Platzwechseln. Niemand rechnet nach, niemand wartet.' },
+  { tab: 'DANACH', title: 'Siegerehrung sofort. Urkunde für alle.', text: 'Direkt nach dem letzten Zieleinlauf: Ergebnis, Siegerehrung und für jede Person eine Urkunde mit ihren eigenen Zeiten.' }
+];
 class Component extends DCLogic {
   renderVals() {
+    const i = (this.state && this.state.i) || 0;
+    const go = k => () => this.setState({ i: k });
     const ok = (name, nr, sub) => ({ name, nr, sub, color: '#7ED3A2', bg: 'transparent', border: '#222226' });
     const slow = (name, nr, sub) => ({ name, nr, sub, color: '#FF9A7A', bg: 'transparent', border: '#222226' });
     const away = (name, nr) => ({ name, nr, sub: 'unterwegs', color: '#8D8C93', bg: '#1C1C20', border: '#34343A' });
+    const bad = { bg: '#141416', border: '1px solid #222226', kc: '#8D8C93', ic: '#A9A7AF', mark: '–', mc: '#8D8C93' };
     return {
+      stage: Object.assign({ idx: i + 1 }, STAGES[i]),
+      isBib: i === 0, isCapture: i === 1, isBoard: i === 2, isCert: i === 3,
+      next: go((i + 1) % 4), nextLabel: i === 3 ? 'Von vorn' : 'Weiter ›',
+      stages: STAGES.map((s, k) => Object.assign({}, s, { n: k + 1, go: go(k), open: k === i, pressed: k === i ? 'true' : 'false',
+        bg: k === i ? 'rgba(255,90,44,0.08)' : '#141416', border: k === i ? '#FF5A2C' : '#222226', nc: k === i ? '#FF5A2C' : '#6B6A72', kc: k === i ? '#FF9A7A' : '#8D8C93' })),
+      dots: STAGES.map((s, k) => ({ go: go(k), label: 'Ansicht ' + (k + 1) + ': ' + s.tab, w: k === i ? '28px' : '10px', bg: k === i ? '#FF5A2C' : '#34343A' })),
       tiles: [ok('Andi', 1, '04:12 schneller'), ok('Lena', 2, '04:31 schneller'), away('Kai', 3), ok('Stefan', 4, '04:40 schneller'),
         slow('Clara', 5, '05:02 nicht schneller'), away('Seb', 6), away('Lars', 7), ok('Michi', 8, '04:25 schneller')],
       live: [{ p: 1, n: 'Andi', r: '12:51', c: '#F1C54E' }, { p: 2, n: 'Michi', r: '13:20', c: '#A9B4C2' }, { p: 3, n: 'Lena', r: '13:44', c: '#D9A273' }, { p: 4, n: 'Stefan', r: '14:02', c: '#8D8C93' }],
+      without: [
+        { t: 'Chips und Matten', d: 'Kein Zeitmess-Dienstleister, keine Leihgeräte. iPad oder Smartphone reichen.' },
+        { t: 'Konten und Downloads', d: 'Im Browser öffnen und loslegen. Auch die Teilnehmer brauchen nichts.' },
+        { t: 'Balken Empfang nötig', d: 'Sportplatz, Wald, Schulhof: Am Renntag läuft alles ohne Internet.' }
+      ],
+      ways: [
+        Object.assign({ kicker: 'WEG 1', t: 'Stoppuhr und Strichliste', items: ['Eine Person stoppt, eine schreibt, und im Zielgedränge geht der Überblick verloren.', 'Abends tippst du Zeiten in eine Tabelle.', 'Das Ergebnis kommt, wenn alle längst zu Hause sind.'] }, bad),
+        Object.assign({ kicker: 'WEG 2', t: 'Zeitmessung buchen', items: ['Chips, Matten und ein Dienstleister vor Ort.', 'Lohnt sich für den Stadtlauf, nicht für 30 Leute.', 'Für den Lauftreff am Dienstag bucht das niemand.'] }, bad),
+        { kicker: 'DER NEUE WEG', t: 'AnyRace', items: ['Im Ziel antippen, eintippen oder scannen.', 'Die Platzierung rechnet live mit.', 'Siegerehrung direkt nach dem Zieleinlauf.', 'Urkunden und Ergebnisliste sofort.'],
+          bg: 'rgba(255,90,44,0.08)', border: '2px solid #FF5A2C', kc: '#FF9A7A', ic: '#F4F2ED', mark: '✓', mc: '#7ED3A2' }
+      ],
+      bibFacts: [{ t: 'A5 oder A4' }, { t: 'QR-Code inklusive' }, { t: 'Direkt aus der App' }],
+      capTiles: [['05', 'Andi', 1], ['16', 'Michi', 1], ['08', 'Stefan', 0], ['06', 'Lena', 0], ['02', 'Kai', 0], ['14', 'Clara', 0]].map(([bib, name, done]) => ({ bib, name,
+        st: done ? '✓ im Ziel' : 'antippen', sc: done ? '#7ED3A2' : '#8D8C93', c: done ? '#7ED3A2' : '#F4F2ED', bg: done ? 'rgba(126,211,162,0.08)' : '#1C1C20', border: done ? 'rgba(126,211,162,0.4)' : 'transparent' })),
+      capWays: [{ t: 'Antippen' }, { t: '123 Nummer' }, { t: 'QR-Scan' }],
+      board: [['Andi', '▲1', '–', '12:51'], ['Michi', '▼1', '–', '13:20'], ['Lena', '', '–', '13:44'], ['Stefan', '▲2', '–', '14:02'], ['Clara', '▼1', '+0:22', '14:31'], ['Kai', '▼1', '+0:35', '14:58']]
+        .map(([name, move, pen, total], k) => ({ rank: k + 1, name, move, pen, total, c: ['#F1C54E', '#A9B4C2', '#D9A273'][k] || '#8D8C93', mc: move.startsWith('▲') ? '#7ED3A2' : '#FF7B87', pc: pen === '–' ? '#8D8C93' : '#FF9A7A' })),
+      certLaps: [['R1', '08:20', 82], ['R2', '07:55', 78], ['R3', '07:41', 76], ['R4', '07:58', 79], ['R5', '08:05', 80], ['R6', '08:10', 81], ['R7', '09:04', 90]].map(([r, t, w]) => ({ r, t, w: w + '%', c: r === 'R3' ? '#FF7EB6' : '#141012' })),
+      certStats: [{ label: 'RUNDEN', val: '7', sub: '7,0 km' }, { label: 'GESAMTZEIT', val: '57:13', sub: 'Ø 8:10 pro Runde' }, { label: 'BESTE RUNDE', val: '07:41', sub: 'Runde 3' }],
+      steps: [
+        { n: 1, title: 'Format wählen', text: 'Der Assistent führt dich durch Format, Strecke und Regeln und schlägt sinnvolle Werte vor.' },
+        { n: 2, title: 'Namen eintragen', text: 'Einzeln tippen oder eine ganze Liste einfügen. Die Startnummern vergibt die App von selbst.' },
+        { n: 3, title: 'Starten', text: 'Countdown, Startsignal, die Uhr läuft. Ab jetzt tippst du nur noch an, wer ins Ziel kommt.' }
+      ],
+      audiences: [
+        { who: 'LAUFTREFF', t: 'Der Dienstagslauf wird zum Rennen.', d: 'Neue Formate bringen Abwechslung in die Gruppe. Und danach gibt es ein Ergebnis, über das alle reden.' },
+        { who: 'VEREIN', t: 'Vereinsmeisterschaft ohne Zeitmess-Firma.', d: 'Startnummern, Zeiten und Urkunden machst du selbst, mit dem Tablet aus der Sporttasche.' },
+        { who: 'SCHULE', t: 'Sportfest ohne Strichlisten.', d: 'Eine Person am Ziel reicht. Die Ergebnisliste ist fertig, bevor die Klasse wieder im Schulhaus ist.' },
+        { who: 'FIRMA UND FREUNDE', t: 'Sommerfest, Geburtstag, Teamevent.', d: 'In wenigen Minuten aufgesetzt. Mit Startnummer und Urkunde wird aus einer Idee ein Ereignis.' }
+      ],
       formats: [
         { name: 'Klassisches Rennen', kicker: 'DER EINFACHSTE FALL', c: '#6EA8FE',
           desc: 'Eine Strecke, eine feste Rundenzahl oder eine feste Zeit. Wer zuerst im Ziel ist oder die meisten Runden schafft, gewinnt.',
@@ -233,16 +457,11 @@ class Component extends DCLogic {
           fit: 'Passt für: Lauftreff und Training, spannend bis zur letzten Runde.' }
       ],
       later: ['Last One Standing', 'Schätzlauf', 'Spendenlauf', 'Freie Zeitmessung'],
-      steps: [
-        { n: 1, title: 'Format wählen', text: 'Der Assistent führt dich durch Format, Strecke und Regeln und schlägt sinnvolle Werte vor.' },
-        { n: 2, title: 'Namen eintragen', text: 'Einzeln tippen oder eine ganze Liste einfügen. Die Startnummern vergibt die App, auf Wunsch druckst du sie mit QR-Code.' },
-        { n: 3, title: 'Starten und im Ziel antippen', text: 'Wer ankommt, wird angetippt, per Startnummer eingegeben oder gescannt. Das Leaderboard rechnet live mit, am Ende gibt es Urkunden.' }
-      ],
       features: [
         { t: 'Läuft offline', d: 'Zeitmessung und Wertung brauchen kein Internet. Gespeichert wird nach jeder Eingabe, und die Uhr stimmt auch, wenn das Gerät zwischendurch gesperrt war.' },
         { t: 'Drei Wege ins Ziel', d: 'Namen antippen, Startnummer eintippen oder QR-Code scannen, mit der Kamera oder einem Bluetooth-Scanner.' },
+        { t: 'Fehler sind korrigierbar', d: 'Falsch getippt? Jede Zeit lässt sich zurücknehmen oder nachträglich ändern. Bei auffällig schnellen Zeiten fragt die App nach.' },
         { t: 'Startnummern und Urkunden', d: 'Startnummern in A5 oder A4 mit QR-Code und Urkunden für alle, direkt aus der App gedruckt.' },
-        { t: 'Fehler sind korrigierbar', d: 'Falsch getippt? Jede Zeit lässt sich zurücknehmen oder nachträglich ändern. Zu schnelle Zeiten fragt die App nach.' },
         { t: 'Lesbar in der Sonne', d: 'Der Sonnenmodus stellt auf hell mit starkem Kontrast um. Die Schaltflächen sind groß genug für den Zieleinlauf.' },
         { t: 'Ergebnis zum Mitnehmen', d: 'Ergebnisbild zum Teilen und die Ergebnisliste als Excel-Datei, die auch Numbers und Google Tabellen öffnen.' }
       ],
@@ -261,7 +480,7 @@ class Component extends DCLogic {
         { q: 'Funktioniert das wirklich ohne Internet?', a: 'Ja. Öffne die App einmal mit Internet und warte, bis „Offline bereit“ erscheint. Danach laufen Zeitmessung, Wertung und Druck komplett ohne Netz.' },
         { q: 'Brauche ich ein Konto?', a: 'Nein. Du öffnest die App und legst los. Auch die Teilnehmer brauchen kein Konto und keine App.' },
         { q: 'Was passiert mit den Daten der Teilnehmer?', a: 'Sie bleiben auf deinem Gerät und werden nicht an uns übertragen. AnyRace speichert nur Namen und Startnummern, keine Adressen, Geburtsdaten oder Kontaktdaten. Über „Sicherung speichern“ kannst du ein Event als Datei sichern.' },
-        { q: 'Ist das eine offizielle Zeitmessung?', a: 'Nein. AnyRace ist für eigene Rennen, Training und Schulveranstaltungen gemacht und ersetzt kein zertifiziertes Zeitmesssystem mit Chips.' },
+        { q: 'Wie genau ist die Zeitmessung?', a: 'So genau, wie du antippst. Für Lauftreff, Vereinsrennen und Schulfest reicht das gut. AnyRace ersetzt kein zertifiziertes Zeitmesssystem mit Chips, wie es offizielle Wettkämpfe brauchen.' },
         { q: 'Was kostet AnyRace?', a: 'Die Beta ist kostenlos. Später gibt es eine kostenlose Grundversion und bezahlte Pakete für größere Events.' }
       ]
     };
