@@ -68,7 +68,7 @@ export const zumEvent = async (page: Page, name: string) => {
  * auf dem Smartphone, danach immer in Ordnung).
  */
 export async function ohneSeitlichesScrollen(page: Page) {
-  await page.evaluate(async () => { await document.fonts.ready; await new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig))); });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // ohne Warten auf ein Bild: Viele Tests halten die Uhr an
   const ueber = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(ueber, 'Seite ragt seitlich über den Bildschirm hinaus').toBeLessThanOrEqual(0);
 }
