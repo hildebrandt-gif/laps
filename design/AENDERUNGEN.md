@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 05.12.2026 (zuletzt: Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 06.12.2026 (zuletzt: Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,22 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Umbenennung in AnyRace (Teilpaket 2.10, Name von Michi am 06.12.2026 entschieden)
+
+LAPS heißt ab jetzt **AnyRace** (im Fließtext „AnyRace“, im Logo klein „anyrace“). Domain `anyrace.app`. Hintergrund und Logo-Regeln stehen in der Übergabe `07_AnyRace_Uebergabe_Name_Logo_Claim` im Projektwissen. **Die Logo-Dateien liegen in `design/logo/`** (drei davon bytegleich mit den Originalen aus dem Logo-Chat geprüft, Positiv- und Zeichen-Varianten daraus abgeleitet). Nur der Name und das Logo ändern sich; Schriften der App (Barlow Condensed, Inter), Farben und Bedienung bleiben.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Name an einer Stelle | Der App-Name wird in `src/texte` einmal gepflegt und überall von dort gelesen. Kein „LAPS“ mehr in einem nutzerseitigen Text; ein Test schlägt an, falls doch (wie beim Test für „iPad“). Kein Zusatz „by THISDAY“ in Name oder Logo. |
+| Logo in der App | Oben links ersetzt `anyrace-logo-negativ.svg` den Schriftzug „LAPS“, im Sonnenmodus `anyrace-logo-positiv.svg`; die Zeile mit dem Eventnamen darunter bleibt. Höhe so, dass der Schriftzug etwa so groß wirkt wie bisher „LAPS“; wo die Breite nicht reicht (Smartphone-Kopf), nur das Zeichen (`anyrace-zeichen-…`). Orange steht im Logo nur im Haken. Rundum mindestens die Höhe des kleinen „a“ frei lassen. Das Logo als SVG einbinden, nicht nachsetzen. |
+| App-Icon, Favicon, Home-Bildschirm | `favicon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon-180.png` aus `design/logo/` (für das maskierbare Icon `anyrace-app-icon.svg` ohne runde Ecken verwenden). Name im Manifest und Seitentitel „AnyRace“. |
+| Erster Start, Einstellungen, Feedback | Überall „AnyRace“; Betreff der Feedback-Mail entsprechend. Claim, wo einer steht: „Race day for everyone.“ Feedback-Adresse bleibt `team@thisdaylab.com`. |
+| Urkunden, Startnummern, Ergebnisbild | Der LAPS-Schriftzug im Band wird durch das Logo ersetzt (auf dunklem oder farbigem Grund die Negativ-Variante, auf hellem die Positiv-Variante). Die Druckvorlage heißt „AnyRace“ statt „LAPS“. |
+| QR-Codes | Neue Startnummern tragen **`AR016`** (zwei Buchstaben und die Nummer, nur Buchstaben und Ziffern). Der Test-Code heißt `ARTEST`. **Weiter gelesen werden** `LAPS016`, `LAPSTEST` und die Codes aus App 2.1 (`PP07`, `PAP003`, `PPSTART`). Mit Tests; `docs/05` anpassen. |
+| Gespeicherte Daten | **Keine Speichernamen ändern** (Datenbank, Schlüssel, Cache): Events, die auf einem Gerät liegen, müssen nach dem Update unverändert da sein. Neue Sicherungs- und Exportdateien heißen „anyrace-…“; alte Sicherungen mit „laps“ werden weiter gelesen. Mit Test: Daten aus dem Stand vor der Umbenennung laden. |
+| Was intern bleibt | Repository `laps`, die Vercel-Projekte, Ordner- und Dateinamen im Code und die Dateinamen der Dokumente können bleiben. `CLAUDE.md` und `PLAN.md` bitte auf den neuen Namen umstellen. |
+| Impressum und Datenschutz | Kommen in die App-Einstellungen, sobald Michi die Texte freigegeben hat (Entwurf liegt als Dokument vor). Bis dahin die beiden Zeilen weiter weglassen. |
 
 ## Smartphone-Ansichten
 
