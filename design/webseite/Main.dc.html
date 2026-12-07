@@ -345,10 +345,7 @@ summary::-webkit-details-marker{display:none}
 
     <section id="beta" style="background: #111113; border-top: 1px solid #222226; border-bottom: 1px solid #222226">
       <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: center">
-        <div role="img" aria-label="Platzhalter für ein Foto der Medaille vom PACE &amp; PIZZA RUN" style="flex: 1 1 380px; min-width: 0; aspect-ratio: 4 / 3; box-sizing: border-box; border-radius: 22px; border: 2px dashed #3A3A41; background: #141416; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center">
-          <b style="font-size: 16px; color: #C9C7CF">[Foto der Medaille vom PACE &amp; PIZZA RUN]</b>
-          <span style="font-size: 14px; line-height: 1.5; color: #8D8C93; max-width: 22rem">Querformat, ohne Personen. Am besten mit etwas vom Renntag im Bild, zum Beispiel einer Startnummer oder Urkunde.</span>
-        </div>
+        <img src="/_blob/4fafa54004f9aa7b1204e6ff994435f0" alt="Medaille vom PACE &amp; PIZZA RUN 2026" style="flex: 0 1 400px; min-width: 0; width: 400px; max-width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; display: block">
         <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
           <h2 style="margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: clamp(2.6rem, 4.6vw, 3.8rem); line-height: 1; font-weight: 800">Für einen Lauf unter Freunden entwickelt.</h2>
           <p style="margin: 0; font-size: 1.1rem; line-height: 1.65; color: #C9C7CF">Die erste Version entstand für den PACE &amp; PIZZA RUN in Bad Wörishofen und wurde dort mit 16 Läufern eingesetzt. Aus dieser Idee ist AnyRace entstanden: eine App für Gruppen, die ihre eigenen Wettkämpfe veranstalten möchten.</p>
@@ -401,7 +398,7 @@ summary::-webkit-details-marker{display:none}
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5260}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5230}}'>
 const STAGES = [
   { title: 'Rennen vorbereiten', text: 'Wähle euer Format, lege Strecke und Regeln fest und trage die Namen ein. Startnummern vergibt AnyRace automatisch. Wenn du möchtest, druckst du sie direkt mit QR-Code aus.' },
   { title: 'Zeiten erfassen', text: 'Starte das Rennen und erfasse die Läufer beim Runden- oder Zieleinlauf: per Antippen, Startnummer oder QR-Scan. Versehentliche Eingaben kannst du korrigieren.' },
@@ -432,7 +429,7 @@ class Component extends DCLogic {
       certLaps: [['R1', '04:26', 100], ['R2', '04:13', 95], ['R3', '04:12', 94]].map(([r, t, w]) => ({ r, t, w: w + '%', c: r === 'R3' ? '#FF5A2C' : '#141012' })),
       certStats: [{ label: 'RUNDEN', val: '3', sub: '3,0 km' }, { label: 'GESAMTZEIT', val: '12:51', sub: 'ohne Zeitstrafe' }, { label: 'BESTE RUNDE', val: '04:12', sub: 'Runde 3' }],
       formats: [
-        { name: 'KLASSISCHES RENNEN', c: '#6EA8FE', bg: '#141416', border: '#222226', claim: 'Auf Zeit. Oder auf Runden.',
+        { name: 'CLASSIC RACE', c: '#6EA8FE', bg: '#141416', border: '#222226', claim: 'Auf Zeit. Oder auf Runden.',
           desc: 'Eine feste Strecke, eine bestimmte Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit. Du legst das Ziel fest, AnyRace zählt Runden und ermittelt die Platzierung.',
           fit: 'Für euren Vereinslauf, einen Trainingswettkampf oder den Lauf beim Sportfest.',
           rows: [{ l: 'Platz 1', w: '74%', c: '#6EA8FE', v: '21:48' }, { l: 'Platz 2', w: '79%', c: '#3D5C8C', v: '23:05' }, { l: 'Platz 3', w: '84%', c: '#3D5C8C', v: '24:31' }] },

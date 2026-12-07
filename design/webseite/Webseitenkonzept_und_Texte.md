@@ -1,6 +1,6 @@
 # AnyRace: Webseitenkonzept und Texte
 
-Empfehlung für die Beta-Startseite, 7. Dezember 2026
+Empfehlung für die Beta-Startseite, 7. Dezember 2026 · im Repository angepasst: Formatname „Classic Race“, Medaillenfoto statt Gruppenfoto
 
 ## 1. Die Positionierung
 
@@ -123,7 +123,7 @@ Welches Rennen passt zu euch?
 
 Bestzeit, Tempogefühl oder ein Limit, das jede Runde kürzer wird: Ihr wählt die Herausforderung. AnyRace übernimmt die Wertung.
 
-### Klassisches Rennen
+### Classic Race
 
 **Auf Zeit. Oder auf Runden.**
 
@@ -155,9 +155,9 @@ Alle drei Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
 
 ### Hinweise für die Gestaltung
 
-Alle drei Formate erhalten die gleiche Grundstruktur. Pace Up bekommt einen dezenten visuellen Schwerpunkt, beispielsweise mehr Bildfläche oder die Kennzeichnung „Jede Runde schneller“. Das klassische Rennen bleibt gleichwertig als konkreter Einstieg für Vereine sichtbar.
+Alle drei Formate erhalten die gleiche Grundstruktur. Pace Up bekommt einen dezenten visuellen Schwerpunkt, beispielsweise mehr Bildfläche oder die Kennzeichnung „Jede Runde schneller“. Classic Race bleibt gleichwertig als konkreter Einstieg für Vereine sichtbar.
 
-Die Formatnamen werden nicht geändert. „Klassisches Rennen“ wird durch die Nutzenzeile verständlicher. Eine eventuelle spätere Umbenennung wäre eine gesonderte Produktentscheidung.
+Nachtrag vom 07.12.2026: Michi hat entschieden, dass „Klassisches Rennen“ jetzt „Classic Race“ heißt. Die Nutzenzeile „Auf Zeit. Oder auf Runden.“ erklärt das Format. Pace Up und Pace Race bleiben unverändert.
 
 Die Seite verspricht weder gleiche Gewinnchancen für alle noch, dass im Pace Race immer genau eine Person gewinnt. Die ausführlichen Regeln bleiben in der App. Geplante Formate stehen nicht zwischen den bereits nutzbaren Angeboten.
 
@@ -233,7 +233,7 @@ Du möchtest AnyRace mit deiner Gruppe testen? Schreib uns, welchen Lauf du plan
 
 ### Bild und Vertrauensbeleg
 
-Hier gehört ein echtes Foto vom PACE & PIZZA RUN hin, sofern es veröffentlicht werden darf. Besonders aussagekräftig wäre eine Szene, die Menschen und Anwendung zusammen zeigt: Zeiterfassung im Ziel, Blick auf die Wertung oder Siegerehrung.
+Hier steht das Foto der Medaille vom PACE & PIZZA RUN 2026 (`design/webseite/medaille-pace-pizza-2026.jpg`, von Michi am 07.12.2026 geliefert). Ein Gruppenfoto wird bewusst nicht verwendet.
 
 Kein beliebiges Sportfoto und keine erfundene Kundenstimme. Die nachvollziehbare Entstehungsgeschichte ist derzeit der passende Beleg. Die Aussage bezieht sich ausdrücklich auf die erste Version. Sie behauptet keine umfassende Erprobung der neu aufgebauten App.
 
@@ -345,7 +345,7 @@ Bitte überarbeite den Webseitenentwurf anhand dieser Textvorlage. Verwende die 
 | Pace Up | Zeitstrafe als Möglichkeit formuliert; keine garantierten gleichen Gewinnchancen; Rundenwertung nach Abschluss |
 | Pace Race | Ausscheiden beim verpassten Limit; kein Versprechen eines zwingend alleinigen Siegers |
 | Beta und spätere Preise | Aktuelle Beta kostenlos, spätere Konditionen offen |
-| Verfügbare Formate | Klassisches Rennen, Pace Up und Pace Race |
+| Verfügbare Formate | Classic Race, Pace Up und Pace Race |
 | Teilnehmerzahl | Keine ungetestete Höchstzahl und kein Versprechen unbegrenzter Eignung |
 | Ursprung | Einsatz der ersten Version beim PACE & PIZZA RUN, kein Übertrag als Zuverlässigkeitsnachweis für den Neubau |
 | Zukünftige Funktionen | Keine Werbung für Teamchallenges, Spendenabrechnung, Wertungsgruppen oder weitere noch nicht verfügbare Angebote |
