@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 06.12.2026 (zuletzt: Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 07.12.2026 (zuletzt: Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -245,6 +245,18 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
 
+## Impressum und Datenschutz in der App (Teilpaket 2.11, Texte von Michi am 07.12.2026 freigegeben)
+
+Die Texte stehen wörtlich in `design/rechtstexte/impressum-datenschutz.md`. Sie gelten für die Beta ohne Konto, ohne Zahlung und ohne Online-Funktionen.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| App-Einstellungen | Ein Abschnitt „Rechtliches“ am Ende: zuerst die Kurzfassung („Deine Daten bleiben bei dir. …“), darunter zwei Zeilen „Impressum“ und „Datenschutz“. Jede öffnet eine eigene Textseite in der App mit Rückweg „‹ App-Einstellungen“, ohne Logo (Regel „Logo nur auf Hauptansichten“). |
+| Erster Start | Unten klein zwei Textlinks „Impressum“ und „Datenschutz“, die dieselben Seiten öffnen. Der Rückweg führt dorthin zurück, wo man herkam. |
+| Textseiten | Gut lesbar: Inter, Zeilenlänge höchstens etwa 70 Zeichen, Überschriften wie im Dokument, Adresse und Kontakt zeilenweise. E-Mail-Adresse und Telefonnummer sind antippbar. Dunkel und Sonnenmodus. Die Seiten funktionieren offline wie der Rest der App. |
+| Texte | Wörtlich aus der Datei, zentral in `src/texte`. Nichts kürzen, nichts umformulieren. Der Stand („Dezember 2026“) steht in der Datenschutzerklärung. |
+| Was die Texte zusagen | Die Datenschutzerklärung sagt zu: keine Übertragung von Teilnehmerdaten, keine Analyse, keine Werbung, keine Inhalte von fremden Servern, Kamerabild nur auf dem Gerät. Bitte vor dem Einbau noch einmal prüfen, dass das stimmt (auch: Vercel Web Analytics und Speed Insights sind aus), und einen Test ergänzen, der anschlägt, sobald die App eine fremde Adresse aufruft. Kommt später etwas hinzu, das diese Zusagen berührt (Konto, Sicherung im Internet, Zahlung, Statistik), vorher melden, damit die Texte angepasst werden. |
+
 ## Umbenennung in AnyRace (Teilpaket 2.10, Name von Michi am 06.12.2026 entschieden)
 
 LAPS heißt ab jetzt **AnyRace** (im Fließtext „AnyRace“, im Logo klein „anyrace“). Domain `anyrace.app`. Hintergrund und Logo-Regeln stehen in der Übergabe `07_AnyRace_Uebergabe_Name_Logo_Claim` im Projektwissen. **Die Logo-Dateien liegen in `design/logo/`** (drei davon bytegleich mit den Originalen aus dem Logo-Chat geprüft, Positiv- und Zeichen-Varianten daraus abgeleitet). Nur der Name und das Logo ändern sich; Schriften der App (Barlow Condensed, Inter), Farben und Bedienung bleiben.
@@ -262,7 +274,7 @@ LAPS heißt ab jetzt **AnyRace** (im Fließtext „AnyRace“, im Logo klein „
 | Gespeicherte Daten | **Keine Speichernamen ändern** (Datenbank, Schlüssel, Cache): Events, die auf einem Gerät liegen, müssen nach dem Update unverändert da sein. Neue Sicherungs- und Exportdateien heißen „anyrace-…“; alte Sicherungen mit „laps“ werden weiter gelesen. Mit Test: Daten aus dem Stand vor der Umbenennung laden. |
 | Was intern bleibt | Repository `laps`, die Vercel-Projekte, Ordner- und Dateinamen im Code und die Dateinamen der Dokumente können bleiben. `CLAUDE.md` und `PLAN.md` bitte auf den neuen Namen umstellen. |
 | Adresse der App | Die App läuft unter **`go.anyrace.app`** (am 06.12. mit dem Vercel-Projekt `laps-app` verbunden, Production). Die Adresse bleibt dauerhaft, weil gespeicherte Events an ihr hängen. `anyrace.app` ist für die Webseite (Paket 5) reserviert. Nirgends die alte Vercel-Adresse fest im Code oder in Texten; die alte Adresse bleibt erreichbar. Kein automatischer Umzug gespeicherter Daten nötig (vor der Beta nur Testdaten; Mitnahme über Sicherung und Wiederherstellen). |
-| Impressum und Datenschutz | Kommen in die App-Einstellungen, sobald Michi die Texte freigegeben hat (Entwurf liegt als Dokument vor). Bis dahin die beiden Zeilen weiter weglassen. |
+| Impressum und Datenschutz | Am 07.12.2026 freigegeben, siehe „Impressum und Datenschutz in der App (Teilpaket 2.11)“. |
 
 ## Smartphone-Ansichten
 

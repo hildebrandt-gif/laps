@@ -171,7 +171,7 @@ Als Nächstes steht der Design-Check der V1-Screens an; alles mit Wartezeit läu
 - [ ] Belastbarkeit der Zeitmessung unter realistischen Zielankünften, Scanfehlern, Offline-Betrieb und App-Neustart testen
 - [ ] Markenprüfung „AnyRace“ (DPMA, EUIPO) und App-Store-Name prüfen; Domain `anyrace.app` ist gekauft
 - [ ] Umbenennung von AnyRace in AnyRace: Schriftzug, App-Texte, QR-Kennung, Prototyp, Dokumente; Domain mit Vercel verbinden
-- [ ] Impressum und Datenschutzerklärung für die Beta: Entwurf vom 06.12.2026 liegt als Dokument vor, fünf Punkte zu bestätigen
+- [x] Impressum und Datenschutzerklärung für die Beta: am 07.12.2026 freigegeben (Anbieter „Michael Hildebrandt, Einzelunternehmer“, Postfach bei Microsoft 365, Löschfrist zwölf Monate, Telefonnummer bleibt als zweiter Kontaktweg); Texte in `design/rechtstexte/`, Einbau als Teilpaket 2.11
 - [ ] Kanzlei für Impressum, Datenschutz, AGB, Widerrufsbelehrung und Kinderdaten anfragen; dazu Löschen und Anonymisieren, Geschlecht als Angabe und Sponsorennamen beim Spendenlauf
 - [ ] Verkäuferkonto bei Paddle anlegen und Gebühren auf der Paddle-Seite prüfen
 - [ ] GitHub-Repository, Supabase-Projekt und Vercel-Projekt anlegen (mit Anleitung)
