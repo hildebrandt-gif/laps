@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 07.12.2026 (zuletzt: Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 07.12.2026 (zuletzt: Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -245,6 +245,37 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
 
+## Format heißt „Classic Race“ (Teilpaket 2.13, von Michi am 07.12.2026 entschieden)
+
+Das Format „Klassisches Rennen“ heißt ab jetzt **Classic Race**. Damit tragen die drei Beta-Formate zusammenpassende Namen: Classic Race, Pace Up, Pace Race. An den Regeln ändert sich nichts.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Überall in der App | Der sichtbare Name ist „Classic Race“: Kachel im Assistenten, Regeln, Proberennen, Rennen bereit, Leaderboard, Siegerehrung, Einstellungen, erster Start, Hinweise „Nicht verwechseln mit …“. Kein „Klassisches Rennen“ mehr in nutzerseitigen Texten; ein Test schlägt an, falls doch. |
+| Drucksachen und Dateien | Startnummer, Urkunde, Ergebnisbild und Ergebnisliste (Excel) nennen „Classic Race“. |
+| Grammatik | Der Name bleibt unverändert, ohne deutsche Endung: „das Classic Race“, „beim Classic Race“, „im Classic Race“. |
+| Erklärung | Wo der Name allein nicht reicht (Kachel im Assistenten, erster Start), steht darunter eine deutsche Zeile, die das Format erklärt, zum Beispiel „Auf Zeit. Oder auf Runden.“ |
+| Gespeicherte Daten | Interne Kennungen und gespeicherte Events bleiben unverändert; es ändert sich nur der angezeigte Name. Events von vor der Umbenennung zeigen danach „Classic Race“. Der Test mit dem Datenbestand vor der Umbenennung bleibt grün. |
+| Dokumente | `CLAUDE.md`, `PLAN.md` und `docs/05` auf den neuen Namen umstellen (Steckbrief und Konzept sind schon umgestellt). |
+| Webseite | Die Webseite (Teilpaket 2.12) verwendet von Anfang an „Classic Race“. |
+
+## Webseite für die Beta (Teilpaket 2.12, Entwurf von Michi am 07.12.2026 für gut befunden)
+
+Die Webseite kommt unter `anyrace.app`, getrennt von der App (`go.anyrace.app`). Vorlagen: **Texte und Aufbau** in `design/webseite/Webseitenkonzept_und_Texte.md` (Abschnitte 3 bis 9, die Texte wörtlich), **Gestaltung** in `design/webseite/Main.dc.html` (Desktop und Smartphone aus derselben Datei; ansehen unter dem Entwurf „AnyRace – Webseite“). Weichen Konzept und Entwurf voneinander ab, gilt der Entwurf für das Aussehen und das Konzept für die Wörter.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Aufbau | Eine Seite: Einstieg mit Produktansicht und drei Vorteilen, Formate, Ablauf in vier Schritten, Ursprung und Beta, häufige Fragen, Abschluss, Fuß. Navigation „Formate“, „So funktioniert’s“, „Fragen“ und rechts „App öffnen“; auf dem Smartphone nur Logo und „App öffnen“. |
+| Schaltflächen | „Kostenlos ausprobieren“ und „App öffnen“ führen zu `https://go.anyrace.app/`, „Formate entdecken“ zum Abschnitt Formate, „Kontakt aufnehmen“ und „Kontakt“ öffnen eine E-Mail an `team@thisdaylab.com`. Kein Direktlink in ein bestimmtes Proberennen. |
+| Ablauf | Desktop: vier Schritte links, rechts eine große Ansicht, ein Klick wechselt sie. Smartphone: vier Schritte untereinander, jeder mit seinem Bild; kein Karussell. |
+| Bilder der App | **Echte Bildschirmfotos aus der App**, keine nachgezeichneten Ansichten. Alle zeigen dasselbe Beispielrennen wie im Entwurf: „Lauftreff-Abend“, Pace Up, 3 Runden à 1 km, sechs Personen (05 Andi, 16 Michi, 08 Stefan, 06 Lena, 02 Kai, 14 Clara). Rundenzeiten Andi 4:26 / 4:13 / 4:12, Gesamtzeiten nach Runde 3: Andi 12:51, Michi 13:20, Lena 13:44, Stefan 14:02, Clara 14:31 (mit Strafe), Kai 14:58. Gebraucht werden: Zeiterfassung in Runde 3 mit zwei Personen im Ziel (Einstieg und Schritt 2), Startnummer (Schritt 1), Wertung nach Runde 3 (Schritt 3), Urkunde von Andi (Schritt 4), dazu im Einstieg ein kleiner Ausschnitt der Wertung. Namen, Zeiten und Plätze müssen über alle Bilder zusammenpassen; die fehlenden Rundenzeiten so wählen, dass die Gesamtzeiten stimmen. Die Bilder aus den Browser-Tests erzeugen, damit sie sich bei Änderungen der App neu erstellen lassen. |
+| Foto | Im Abschnitt „Ursprung und Beta“ steht das Foto der Medaille vom PACE & PIZZA RUN 2026: `design/webseite/medaille-pace-pizza-2026.jpg` (Hochformat 4:5, von Michi am 07.12.2026 geliefert; kein Gruppenfoto). Mit abgerundeten Ecken, links neben dem Text, auf dem Smartphone über dem Text; Alternativtext „Medaille vom PACE & PIZZA RUN 2026“. Für die Seite in passenden Größen und einem sparsamen Format ausliefern. |
+| Rechtliches | Eigene Seiten `/impressum` und `/datenschutz` mit den Texten aus `design/rechtstexte/impressum-datenschutz.md`, wörtlich. Die Datenschutzerklärung gilt für Webseite und App. Im Fuß verlinkt. |
+| Zusagen der Datenschutzerklärung | Keine Cookies, keine Analyse (auch kein Vercel Web Analytics), keine Inhalte fremder Anbieter. **Schriften liegen auf dem eigenen Server**, nicht bei Google Fonts. Ein Test schlägt an, sobald die Seite eine fremde Adresse lädt. |
+| Technik | So einfach wie möglich: statische Seite im selben Repository in einem eigenen Ordner, eigenes Vercel-Projekt im bestehenden Team (keine zusätzlichen Kosten), Domain `anyrace.app` und `www.anyrace.app`. Schnell ladend, ohne Rahmenwerk, wenn es ohne geht. Seitentitel und Beschreibung aus Abschnitt 9 des Konzepts; Vorschaubild für geteilte Links; Favicon aus `design/logo/`. |
+| Zugänglichkeit | Echte Links und Schaltflächen, mit der Tastatur bedienbar, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px, funktioniert ab 320 px Breite. Die Fragen sind ohne Skript aufklappbar. |
+| Nicht auf die Seite | Preise, Anmeldung, geplante Formate, Aussagen zu Teilnehmerzahlen oder Messgenauigkeit, erfundene Stimmen von Kunden. |
+
 ## Impressum und Datenschutz in der App (Teilpaket 2.11, Texte von Michi am 07.12.2026 freigegeben)
 
 Die Texte stehen wörtlich in `design/rechtstexte/impressum-datenschutz.md`. Sie gelten für die Beta ohne Konto, ohne Zahlung und ohne Online-Funktionen.
@@ -255,6 +286,7 @@ Die Texte stehen wörtlich in `design/rechtstexte/impressum-datenschutz.md`. Sie
 | Erster Start | Unten klein zwei Textlinks „Impressum“ und „Datenschutz“, die dieselben Seiten öffnen. Der Rückweg führt dorthin zurück, wo man herkam. |
 | Textseiten | Gut lesbar: Inter, Zeilenlänge höchstens etwa 70 Zeichen, Überschriften wie im Dokument, Adresse und Kontakt zeilenweise. E-Mail-Adresse und Telefonnummer sind antippbar. Dunkel und Sonnenmodus. Die Seiten funktionieren offline wie der Rest der App. |
 | Texte | Wörtlich aus der Datei, zentral in `src/texte`. Nichts kürzen, nichts umformulieren. Der Stand („Dezember 2026“) steht in der Datenschutzerklärung. |
+| Namen entfernen | Nach dem Start lässt sich eine Person nicht mehr entfernen, weil ihre Zeiten zur Wertung gehören. Dafür gibt es in den Läufer-Details (Korrekturmodus) die Zeile „Namen entfernen“, unauffällig am Ende, mit Rückfrage: „Der Name wird gelöscht. Zeiten und Plätze bleiben erhalten. Das lässt sich nicht rückgängig machen.“ Danach steht überall statt des Namens „Startnummer 07“ (Race Control, Leaderboard, Siegerehrung, Urkunde, Ergebnisbild, Ergebnisliste), auch nach dem Rennende und in abgeschlossenen Events. Die Markierung „Kind“ und die Zuordnung zur Stammliste werden dabei ebenfalls gelöscht. Vor dem Start bleibt es beim Entfernen der ganzen Person. Sicherungsdateien und Ausdrucke, die vorher erzeugt wurden, ändert die App nicht. Mit Tests. Von Michi am 07.12.2026 entschieden, damit die Datenschutzerklärung stimmt und die Vorgabe „Löschen und Anonymisieren von Personen ermöglichen“ erfüllt ist. |
 | Was die Texte zusagen | Die Datenschutzerklärung sagt zu: keine Übertragung von Teilnehmerdaten, keine Analyse, keine Werbung, keine Inhalte von fremden Servern, Kamerabild nur auf dem Gerät. Bitte vor dem Einbau noch einmal prüfen, dass das stimmt (auch: Vercel Web Analytics und Speed Insights sind aus), und einen Test ergänzen, der anschlägt, sobald die App eine fremde Adresse aufruft. Kommt später etwas hinzu, das diese Zusagen berührt (Konto, Sicherung im Internet, Zahlung, Statistik), vorher melden, damit die Texte angepasst werden. |
 
 ## Umbenennung in AnyRace (Teilpaket 2.10, Name von Michi am 06.12.2026 entschieden)
