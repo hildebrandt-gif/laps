@@ -1,6 +1,6 @@
 # AnyRace | Entscheidungen zur technischen Grundlage
 
-Stand: 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Klassisches Rennen“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
+Stand: 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Classic Race“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -177,11 +177,11 @@ Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der fo
 
 Intern werden Zeitstempel mit der verfügbaren Auflösung in Millisekunden gespeichert. Das bedeutet nicht, dass die tatsächliche Messgenauigkeit einer Millisekunde entspricht.
 
-Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Klassischen Rennen wählt AnyRace die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1.
+Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Classic Race wählt AnyRace die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1.
 
 Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 
-* **Klassisches Rennen:** Gleiche gewertete Zeit ergibt gleichen Platz.
+* **Classic Race:** Gleiche gewertete Zeit ergibt gleichen Platz.
 * **Rennen mit fester Dauer:** Zuerst Rundenzahl, bei gleicher Rundenzahl zählt der frühere Abschluss der letzten gültigen Runde.
 * **Schätzlauf:** Gleiche absolute Abweichung von der Prognose ergibt gleichen Platz.
 * **Pace Up:** Gleiche Wertungszeit einschließlich Strafzeiten ergibt gleichen Platz.
@@ -267,8 +267,8 @@ Antworten auf die „Fragen an Michi“ aus `docs/rennlogik-2.1.md`. Wo sie von 
 
 | Wettkampfformat | Zusätzliche Scansperre |
 |---|---|
-| Klassisches Rennen mit einmaligem Zieleinlauf | Nein |
-| Klassisches Rennen mit mehreren Runden | Ja |
+| Classic Race mit einmaligem Zieleinlauf | Nein |
+| Classic Race mit mehreren Runden | Ja |
 | Pace Up | Ja |
 | Last One Standing | Ja, wie bei Pace Up; zusätzlich höchstens eine gültige Erfassung pro vorgegebener Runde |
 | Schätzlauf | Nur bei mehreren Runden |
@@ -323,9 +323,9 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 
 **Nachmelden bei Last One Standing.** Nachmelden ist nur bis zum Start der ersten Runde möglich. Danach ist „Nachmelden“ bei diesem Format gesperrt, mit dem Hinweis „Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.“ Es gibt bei Last One Standing kein Mitlaufen „außer Wertung“ (der Status bleibt auf Pace Up beschränkt). Von Michi bestätigt am 01.12.2026.
 
-**Klassisches Rennen, Wertungsart „Feste Zeit“.** Die meisten Runden gewinnen. Bei gleicher Rundenzahl liegt vorn, wer die letzte gültige Runde früher abgeschlossen hat; bei gleicher Rundenzahl und gleichem Zeitpunkt (in der Wertungsauflösung) gilt derselbe Platz (1, 1, 3). Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird; genau zum Ablauf zählt sie noch. Erfassungen nach Zeitablauf zählen nicht, stehen aber mit ihrem Zeitpunkt im Erfassungsverlauf; „Trotzdem zählen“ hebt den Zeitablauf nicht auf. Wurde eine Runde versehentlich zu spät erfasst, lässt sie sich im Korrekturmodus nachträglich werten, indem der tatsächliche Erfassungszeitpunkt richtiggestellt wird; liegt er vor dem Ablauf, zählt die Runde, auch nach dem Rennende. Der ursprünglich erfasste Zeitpunkt bleibt nachvollziehbar. Tatsächlich nach Zeitablauf absolvierte Runden bleiben ungültig. Auch eine korrigierte oder nachgetragene Rundenzeit darf die Laufzeit nicht überschreiten. Von Michi bestätigt am 01.12.2026; Tests in `tests/neu/feste-zeit.test.ts`.
+**Classic Race, Wertungsart „Feste Zeit“.** Die meisten Runden gewinnen. Bei gleicher Rundenzahl liegt vorn, wer die letzte gültige Runde früher abgeschlossen hat; bei gleicher Rundenzahl und gleichem Zeitpunkt (in der Wertungsauflösung) gilt derselbe Platz (1, 1, 3). Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird; genau zum Ablauf zählt sie noch. Erfassungen nach Zeitablauf zählen nicht, stehen aber mit ihrem Zeitpunkt im Erfassungsverlauf; „Trotzdem zählen“ hebt den Zeitablauf nicht auf. Wurde eine Runde versehentlich zu spät erfasst, lässt sie sich im Korrekturmodus nachträglich werten, indem der tatsächliche Erfassungszeitpunkt richtiggestellt wird; liegt er vor dem Ablauf, zählt die Runde, auch nach dem Rennende. Der ursprünglich erfasste Zeitpunkt bleibt nachvollziehbar. Tatsächlich nach Zeitablauf absolvierte Runden bleiben ungültig. Auch eine korrigierte oder nachgetragene Rundenzeit darf die Laufzeit nicht überschreiten. Von Michi bestätigt am 01.12.2026; Tests in `tests/neu/feste-zeit.test.ts`.
 
-**Nachmelden im laufenden Rennen.** Klassisches Rennen: jederzeit bis zum Rennende; die Zeit zählt ab dem gemeinsamen Start. Pace Up: regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde „außer Wertung“ mit (Zeiten sichtbar, keine Strafe, keine Gesamtzeit, kein Platz, kein Einfluss auf die Strafen der anderen); läuft schon die letzte Runde, ist keine Nachmeldung mehr möglich. Last One Standing: siehe oben. Dieselben Regeln gelten, wenn „nicht angetreten“ nach dem Start zurückgenommen wird. Von Michi bestätigt am 01.12.2026; Tests in `tests/neu/nachmeldung.test.ts` und `tests/neu/nicht-angetreten.test.ts`.
+**Nachmelden im laufenden Rennen.** Classic Race: jederzeit bis zum Rennende; die Zeit zählt ab dem gemeinsamen Start. Pace Up: regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde „außer Wertung“ mit (Zeiten sichtbar, keine Strafe, keine Gesamtzeit, kein Platz, kein Einfluss auf die Strafen der anderen); läuft schon die letzte Runde, ist keine Nachmeldung mehr möglich. Last One Standing: siehe oben. Dieselben Regeln gelten, wenn „nicht angetreten“ nach dem Start zurückgenommen wird. Von Michi bestätigt am 01.12.2026; Tests in `tests/neu/nachmeldung.test.ts` und `tests/neu/nicht-angetreten.test.ts`.
 
 **Pace Up von Hand beenden.** „Rennen beenden“ gibt es mit Rückfrage auch bei Pace Up (Abweichung von App 2.1, dort ließ sich Pace Up nicht vorzeitig beenden). Gewertet werden nur die abgeschlossenen Runden; eine laufende Runde zählt nicht, auch nicht für Personen, die in dieser Runde schon im Ziel waren. Die Erfassungen der entfallenen Runde bleiben im Protokoll und stehen im Erfassungsverlauf als „nicht gezählt“. Wer erst in der entfallenen Runde aufgehört oder ausgesetzt hat, wird mit allen gewerteten Runden gewertet. Wird in der ersten Runde beendet, gibt es keine Wertung. Nach dem Beenden startet keine Runde mehr; Korrekturen der gewerteten Runden bleiben möglich. Solange Erfassungen offen sind, lässt sich nicht beenden. Von Michi entschieden am 01.12.2026; Tests in `tests/neu/pace-up-beenden.test.ts`.
 
@@ -353,9 +353,9 @@ Von Michi nach Prüfpunkt B entschieden (siehe auch `design/AENDERUNGEN.md`, „
 
 **Sicherung laden und Sicherung aller Events (Teilpaket 2.6, ergänzt am 03.12.2026).** Die App-Einstellungen speichern alle Events dieses Geräts als eine Datei (Art `laps-sicherung-alle`, ohne das Proberennen); die Event-Einstellungen und die Rückfragen vor „Zurücksetzen“ und „Löschen“ speichern ein einzelnes Event. Beim Laden wird jedes Event vollständig geprüft; passt eines nicht, wird die ganze Datei abgelehnt. Was es auf dem Gerät noch nicht gibt, wird sofort geladen. Gibt es ein Event schon, fragt die App **pro Event** nach: „Vorhandenen Stand ersetzen“ oder „Überspringen“ (Schließen ohne Entscheidung überspringt). Am Ende steht, was passiert ist: neu geladen, ersetzt, übersprungen. So lässt sich ein versehentlich zurückgesetztes Event aus seiner Sicherung wiederherstellen. Tests in `e2e/einstellungen.spec.ts`.
 
-**Klassisches Rennen: jede Runde löschbar (Teilpaket 2.7, aus „Rückmeldungen nach Prüfpunkt B“).** „Alle Runden einer Person sind korrigierbar, nicht nur die letzte“ gilt auch für das Löschen. App 2.1 erlaubte beim Klassischen Rennen nur das Löschen der letzten gelaufenen Runde. Jetzt lässt sich jeder erfasste Zieleinlauf löschen; die Runde davor und die danach werden dadurch zu einer Runde, die Person hat eine Runde weniger und gilt bei fester Rundenzahl wieder als unterwegs. Zeit ändern und Umbuchen gingen schon für jede Runde. Tests: `tests/klassisches-rennen.test.js` (2.1 und neu getrennt), `e2e/ergebnis.spec.ts`.
+**Classic Race: jede Runde löschbar (Teilpaket 2.7, aus „Rückmeldungen nach Prüfpunkt B“).** „Alle Runden einer Person sind korrigierbar, nicht nur die letzte“ gilt auch für das Löschen. App 2.1 erlaubte beim Classic Race nur das Löschen der letzten gelaufenen Runde. Jetzt lässt sich jeder erfasste Zieleinlauf löschen; die Runde davor und die danach werden dadurch zu einer Runde, die Person hat eine Runde weniger und gilt bei fester Rundenzahl wieder als unterwegs. Zeit ändern und Umbuchen gingen schon für jede Runde. Tests: `tests/klassisches-rennen.test.js` (2.1 und neu getrennt), `e2e/ergebnis.spec.ts`.
 
-**Ergebnis als CSV (Teilpaket 2.6; seit 04.12.2026 als Excel-Datei, siehe dort).** Aufbau wie in App 2.1 (dieselben Tests laufen gegen beide Apps): eine Zeile je Person in der Reihenfolge des Leaderboards, für Excel. Neu: Die Plätze folgen der Gleichstands-Auswahl des Events, „Nicht angetreten“ steht in der Spalte Platz, das Klassische Rennen heißt in der ersten Zeile „Klassisches Rennen“. „Kind“ steht in keinem Export.
+**Ergebnis als CSV (Teilpaket 2.6; seit 04.12.2026 als Excel-Datei, siehe dort).** Aufbau wie in App 2.1 (dieselben Tests laufen gegen beide Apps): eine Zeile je Person in der Reihenfolge des Leaderboards, für Excel. Neu: Die Plätze folgen der Gleichstands-Auswahl des Events, „Nicht angetreten“ steht in der Spalte Platz, das Classic Race heißt in der ersten Zeile „Classic Race“. „Kind“ steht in keinem Export.
 
 **Kasten „Ansage vor dem Start“ entfällt** in „Rennen bereit“; „Regeln zeigen“ bleibt. Eigene Notizen zum Event stehen auf der Liste „später“.
 
@@ -391,7 +391,7 @@ Von Michi für Teilpaket 2.8 freigegeben (siehe `design/AENDERUNGEN.md`, „Pace
 
 **Vorschlagswerte:** Rundenlänge 1.000 m, Limit in Runde 1 8:00 (Schritte 0:30, mindestens 1:00), jede Runde 30 s kürzer (Schritte 5 s, mindestens 5 s). Proberennen: 400 m, Limit 2:00, jede Runde 0:30 kürzer.
 
-**Zielschluss nach der Uhr der App.** Ist das Limit einer Runde abgelaufen, schließt die App die Runde von selbst. Ins Protokoll kommt der Zielschluss mit seinem eigenen Zeitpunkt (Rundenstart + Limit), nicht mit dem Moment, in dem die App ihn bemerkt: War der Bildschirm gesperrt, die App geschlossen oder eine andere Ansicht offen, wird er beim nächsten Öffnen von Race Control oder Leaderboard sofort nachgeholt, mit demselben Ergebnis. Erfassungen nach dem Limit lehnt die Rennlogik in jedem Fall ab. Ist beim Zielschluss noch eine zurückgehaltene Erfassung offen („ungewöhnlich schnell“, Scansperre), wartet der Zielschluss, bis sie bestätigt oder verworfen ist – sie zählt mit ihrem ursprünglichen Zeitpunkt und kann die Runde der Person noch retten (wie beim Ablauf der festen Zeit im Klassischen Rennen).
+**Zielschluss nach der Uhr der App.** Ist das Limit einer Runde abgelaufen, schließt die App die Runde von selbst. Ins Protokoll kommt der Zielschluss mit seinem eigenen Zeitpunkt (Rundenstart + Limit), nicht mit dem Moment, in dem die App ihn bemerkt: War der Bildschirm gesperrt, die App geschlossen oder eine andere Ansicht offen, wird er beim nächsten Öffnen von Race Control oder Leaderboard sofort nachgeholt, mit demselben Ergebnis. Erfassungen nach dem Limit lehnt die Rennlogik in jedem Fall ab. Ist beim Zielschluss noch eine zurückgehaltene Erfassung offen („ungewöhnlich schnell“, Scansperre), wartet der Zielschluss, bis sie bestätigt oder verworfen ist – sie zählt mit ihrem ursprünglichen Zeitpunkt und kann die Runde der Person noch retten (wie beim Ablauf der festen Zeit im Classic Race).
 
 **Tempo zum Limit.** Überall, wo ein Limit steht, steht das nötige Tempo in min/km dabei, berechnet aus Rundenlänge und Limit. Ohne Rundenlänge entfällt es.
 
@@ -446,6 +446,66 @@ Vorgabe: `design/AENDERUNGEN.md`, „Umbenennung in AnyRace (Teilpaket 2.10)“.
 **Symbole.** `favicon.svg`, `icon-192.png`, `icon-512.png` und `apple-touch-icon-180.png` aus `design/logo/`; das maskierbare Symbol ist `anyrace-app-icon.svg` ohne runde Ecken in 512 px.
 
 **Adresse.** Die App läuft unter `go.anyrace.app`; `anyrace.app` bleibt für die Webseite. Im Code, im Manifest und in den Texten steht keine feste Adresse (Test), `start_url` und `scope` sind relativ. Es gibt keinen automatischen Umzug: Der Browser speichert je Adresse getrennt; Events von der alten Vercel-Adresse lassen sich dort über „Sicherung speichern“ sichern und unter der neuen Adresse laden.
+
+## Entscheidungen vom 07.12.2026
+
+### Impressum und Datenschutz in der App (Teilpaket 2.11)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Impressum und Datenschutz in der App (Teilpaket 2.11)“; Texte von Michi am 07.12.2026 freigegeben (`design/rechtstexte/impressum-datenschutz.md`).
+
+**Texte.** Impressum, Datenschutzerklärung und Kurzfassung stehen wörtlich in `app/src/texte/de/rechtliches.ts`, in der Schreibweise der Vorlage (Überschriften, fett, zwei Leerzeichen am Zeilenende für eine neue Zeile). Ein Test vergleicht sie Zeichen für Zeichen mit der Vorlage (`tests/neu/rechtliches.test.ts`). Ändert sich ein Text, wird zuerst die Vorlage geändert und freigegeben, dann die Datei in der App. Die Kontaktadresse `team@thisdaylab.com` ist die einzige Stelle der Texte, an der „thisday“ stehen darf.
+
+**Seiten.** `#/impressum` und `#/datenschutz` sind eigene Ansichten ohne Logo. Rückweg oben links: „‹ App-Einstellungen“; wer vom Ersten Start kommt, sieht „‹ Zurück“ und landet wieder dort. Lesbarkeit: Inter 16,5 px (Smartphone 16 px), Zeilenhöhe 1,6, Textspalte höchstens 590 px (rund 70 Zeichen), Rückweg bündig über dem Text; Anschrift und Kontakt zeilenweise; E-Mail-Adresse und Telefonnummer sind Links (`mailto:`, `tel:`); dunkel und Sonnenmodus über die Farb-Tokens. Die Seiten sind Teil der App und damit offline verfügbar.
+
+**Einstiege.** App-Einstellungen: Abschnitt „Rechtliches“ als letzter Abschnitt (auf dem iPad am Ende der rechten Spalte) mit der Kurzfassung und den Zeilen „Impressum“ und „Datenschutz“. Erster Start: unten mittig zwei kleine Textlinks.
+
+**Zusagen der Datenschutzerklärung, geprüft am 07.12.2026.** Die App enthält kein Paket für Analyse, Statistik, Werbung oder Fehlermeldungen an Dritte, auch nicht Vercel Web Analytics oder Speed Insights. Sie ruft von sich aus keine Adresse auf, weder eine fremde noch die eigene über das Laden der App hinaus; Schriften liegen in der App; der QR-Code wird auf dem Gerät gelesen; sie setzt keine Cookies. Weitergegeben wird nur, was die Rennleitung selbst über das Teilen-Menü oder als Datei weitergibt. „Feedback senden“ öffnet das Mailprogramm mit einem Betreff, der nur Version und Stand der App enthält. Abgesichert durch:
+- **Wächter in jedem Browser-Test** (`e2e/hilfen.ts`, `fremdeAdressen`): Alle Tests beziehen `test` von dort. Ruft die App in irgendeinem Test eine Adresse außerhalb der eigenen auf, scheitert dieser Test. `e2e/rechtliches.spec.ts` beweist, dass der Wächter anschlägt (Abruf, Bild, Skript, Zählpixel).
+- **Durchsuchen der gebauten App** (`e2e/rechtliches.spec.ts`): In `app/dist` dürfen nur die Namen `www.w3.org`, `schemas.openxmlformats.org` (Namensräume in SVG- und Excel-Dateien), `react.dev` und `bit.ly` (Verweise in Fehlertexten der Bibliotheken) vorkommen; nichts davon wird aufgerufen.
+- **Quelltext** (`tests/neu/rechtliches.test.ts`): keine Analyse-Pakete, keine fremde Adresse, kein Abruf, kein Cookie, Teilen nur in `app/src/app/datei.ts`.
+
+Kommt etwas hinzu, das diese Zusagen berührt (Konto, Sicherung im Internet, Zahlung, Statistik, Live-Link), schlagen diese Tests an. Dann zuerst Michi melden, damit die Texte angepasst werden; die Tests erst mit den neuen Texten anpassen.
+
+**Stand der Texte.** Seit dem 07.12.2026 gilt die Erklärung für die Webseite `anyrace.app` und die App unter `go.anyrace.app`. Diese beiden Namen stehen deshalb in der Zeile „Stand“ des Textes, als Text, nicht als Verweis; der Test „keine feste Adresse“ (`tests/neu/umbenennung.test.ts`) nimmt genau diesen einen Satz aus. Ob Web Analytics und Speed Insights im Vercel-Projekt ausgeschaltet sind, prüft Michi selbst im Vercel-Konto; die Verträge sind geklärt.
+
+### Namen entfernen (Teilpaket 2.11, von Michi am 07.12.2026 entschieden)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Impressum und Datenschutz in der App“, Zeile „Namen entfernen“. Sie löst die Zusage der Datenschutzerklärung ein: „nach dem Start kannst du ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten“.
+
+- **Bedienung.** Korrekturmodus, Läufer-Details, letzte Zeile „Namen entfernen“ (unauffällig, Tippfläche 44 px), mit Rückfrage im Wortlaut der Vorgabe. Erreichbar im laufenden Rennen und nach dem Rennende. Vor dem Start bleibt es beim Entfernen der ganzen Person. Hat die Person keinen Namen mehr, fehlt die Zeile.
+- **Speicher** (`speicher.nameEntfernen`): Vorname und Nachname der Teilnahme werden geleert. Die Teilnahme hängt danach an einer neuen, leeren Person (`anonymisiert`); die bisherige Person wird gelöscht, wenn keine andere Teilnahme auf sie zeigt. Damit ist die Zuordnung zur Stammliste weg. Erfassungen, Korrekturen und Startnummer bleiben unverändert.
+- **Anzeige.** Statt des Namens steht „Startnummer 07“ (`nameOderNummer` in `daten/typen.ts`, Text in `texte/de/rennen.ts`). Weil `alsRennen` diesen Namen liefert, gilt das ohne weitere Sonderfälle in Race Control, Leaderboard, Läufer-Details, Siegerehrung, Urkunde, Ergebnisbild und Ergebnisliste. Auf der Urkunde entfällt die doppelte Zeile „Startnummer 07 · Format“, dort steht nur das Format. Eine neu gedruckte Startnummer zeigt die Nummer ohne Namen. In den Event-Einstellungen ist das Namensfeld leer (Platzhalter „Startnummer 07“). Auf den Kacheln (Race Control, Rundenpause, Rennen bereit) steht „ohne Namen“, weil die Nummer dort schon groß steht (`kachelName`).
+- **Markierung „Kind“.** Sie wird mitgelöscht. Ausnahme: Hat das Event Wertungsgruppen, bleibt sie, weil sonst Kids-Wertung, Platz und (bei Pace Up) Strafen der Person kippen würden und die Rückfrage „Zeiten und Plätze bleiben erhalten“ zusagt. Ohne Wertungsgruppen wirkt die Markierung auf nichts (Entscheidung vom 02.12.2026). Von Michi am 07.12.2026 bestätigt.
+- **Nicht geändert** werden Sicherungsdateien und Ausdrucke, die vorher erzeugt wurden.
+- Tests: `tests/neu/speicher.test.ts` („Namen entfernen …“), `e2e/rechtliches.spec.ts` („Zusage der Datenschutzerklärung: Namen entfernen nach dem Start“).
+
+### Format heißt „Classic Race“ (Teilpaket 2.13, von Michi am 07.12.2026 entschieden)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Format heißt Classic Race“. Nur der angezeigte Name ändert sich: bis 2.12 „Klassisches Rennen“, in App 2.1 „Normales Rennen“. Die interne Kennung bleibt `klassisch`, Regeln und gespeicherte Events bleiben unverändert; der Name wird beim Anzeigen aus der Kennung gebildet und steht in keiner Sicherungsdatei. Der Name wird nicht gebeugt („das Classic Race“, „beim Classic Race“, kein „Classic Races“). Wo der Name allein nicht reicht (Kachel im Assistenten, erster Start), steht darunter eine deutsche Erklärzeile. Tests: `tests/neu/umbenennung.test.ts` (kein alter Name in `app/src`, Datenbestand von vor der Umbenennung) und `e2e/umbenennung.spec.ts` (alle Ansichten, Startnummer, Urkunde, Ergebnisliste).
+
+### Webseite für die Beta (Teilpaket 2.12, Plan von Michi am 07.12.2026 freigegeben)
+
+Die drei Abweichungen vom Entwurf (Rundenzeiten des Beispielrennens, kleine Wertung unten links, Bildschirmfotos in Smartphone-Größe) hat Michi am 07.12.2026 bestätigt.
+
+Vorgabe: `design/AENDERUNGEN.md`, „Webseite für die Beta“; Worte aus `design/webseite/Webseitenkonzept_und_Texte.md`, Aussehen aus `design/webseite/Main.dc.html`.
+
+- **Technik:** fertige Dateien im Ordner `webseite/` (HTML, eine Stildatei, ein kleines Skript), kein Rahmenwerk, bei Vercel wird nichts gebaut. Eigenes Vercel-Projekt `anyrace-web` mit Root Directory `webseite`. Die App bleibt unter `go.anyrace.app`, die Webseite kommt unter `anyrace.app`.
+- **Nichts von fremden Adressen:** `webseite/vercel.json` gibt dem Browser vor, nur Inhalte der eigenen Adresse zu laden (darum auch kein Stil und kein Skript direkt in der Seite). Schriften liegen als Dateien im Ordner. Keine Cookies, keine Statistik, kein Speicher im Browser. Kommt später etwas dazu (Statistik, eingebettete Inhalte, Formular), müssen zuerst die Rechtstexte angepasst werden; die Tests schlagen dann an.
+- **Was aus anderen Quellen stammt,** legt `npm run webseite` ab: `/impressum` und `/datenschutz` aus `design/rechtstexte/` (dieselbe Vorlage und dieselbe Auszeichnung wie in der App), Logo, Symbole, Schriften. Ein Test vergleicht den eingecheckten Stand mit der Quelle.
+- **Bilder der App:** `npm run webseite:bilder` spielt das Beispielrennen „Lauftreff-Abend“ in der echten App durch (gestellte Uhr) und speichert die Bildschirmfotos nach `webseite/bilder/`. Aufgenommen wird in Smartphone-Größe, weil das in den Bildflächen der Seite lesbar bleibt; Schritt 3 zeigt die Endstand-Tabelle mit allen sechs Gesamtzeiten.
+- **Rundenzeiten des Beispielrennens** (`e2e/webseite/beispielrennen.ts`): Vorgegeben sind Andis Runden und die sechs Gesamtzeiten. Die Rundenzeiten des Entwurfs für Lena und Stefan gehen mit diesen Gesamtzeiten nach den Regeln von Pace Up nicht auf. Gewählt sind deshalb eigene Rundenzeiten, mit denen die vorgegebenen Gesamtzeiten herauskommen: Nur Clara ist in Runde 3 langsamer und bekommt 0:07 Strafe (Entwurf: 0:11); der Stand nach Runde 2 zeigt Lena mit 9:13 (Entwurf: 9:06). `tests/neu/webseite.test.ts` rechnet das mit der Rennlogik nach.
+- **Kleine Wertung im Einstieg:** steht unten links am Gerät statt unten rechts, damit die gerade angetippte Kachel (Michi, 4:25) sichtbar bleibt.
+- **Ablauf:** Ohne Skript und auf dem Smartphone stehen die vier Schritte mit Bild untereinander. Am Desktop macht das Skript daraus die Auswahl mit einer großen Ansicht; jeder Schritt ist dann ein echter Knopf.
+
+### Direktlink ins Proberennen (Ergänzung zu 2.12, von Michi am 07.12.2026 entschieden)
+
+Vorgabe: `design/AENDERUNGEN.md`, Zeilen „Schaltflächen“ und „Direktlink ins Proberennen (App)“.
+
+- **Adressen:** `?probe` öffnet die Auswahl des Proberennens, `?probe=classic-race`, `?probe=pace-up` und `?probe=pace-race` starten sofort. In der Adresse stehen die Namen der Formate, nicht die internen Kennungen (`klassisch` gilt als unbekannt). Ein unbekannter Wert öffnet die App wie immer.
+- **Einmal lesen, dann entfernen** (`app/src/app/direktlink.ts`): Der Zusatz wird beim Laden gelesen und sofort aus der Adresse genommen. Neuladen startet nicht erneut, das Icon auf dem Home-Bildschirm behält die normale Adresse.
+- **Rückfrage:** Nur wenn schon ein Proberennen läuft (gestartet und nicht beendet), fragt die App „Proberennen neu starten?“ mit „Neu starten“ und „Laufendes fortsetzen“; Schließen des Fensters behält das laufende. Ein Proberennen, das noch nicht gestartet oder schon beendet ist, wird ohne Rückfrage ersetzt. Die Auswahl (`?probe`) verhält sich wie der Knopf „Proberennen starten“ in der App und fragt nicht. Der Wortlaut der Rückfrage ist von mir gewählt (`app/src/texte/de/appEinstellungen.ts`).
+- **Eigene Events bleiben unberührt.** Läuft gerade ein eigenes Rennen, führt der Link trotzdem ins Proberennen und nicht von selbst zurück ins laufende Rennen; das eigene Rennen läuft weiter und steht in „Meine Events“.
+- **Webseite:** „Proberennen starten“ ersetzt „Formate entdecken“; jede Formatkarte hat unten den Link in der Farbe des Formats. Das Konzept ist nachgetragen (Abschnitte 3 und 9). Dabei berichtigt: Die Formatnamen über den Karten stehen jetzt in der Farbe des Formats, wie im Entwurf (vorher grau).
 
 ## Weiteres Vorgehen
 
