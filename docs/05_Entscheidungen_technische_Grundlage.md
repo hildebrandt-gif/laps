@@ -505,7 +505,7 @@ Vorgabe: `design/AENDERUNGEN.md`, Zeilen „Schaltflächen“ und „Direktlink 
 - **Einmal lesen, dann entfernen** (`app/src/app/direktlink.ts`): Der Zusatz wird beim Laden gelesen und sofort aus der Adresse genommen. Neuladen startet nicht erneut, das Icon auf dem Home-Bildschirm behält die normale Adresse.
 - **Rückfrage:** Nur wenn schon ein Proberennen läuft (gestartet und nicht beendet), fragt die App „Proberennen neu starten?“ mit „Neu starten“ und „Laufendes fortsetzen“; Schließen des Fensters behält das laufende. Ein Proberennen, das noch nicht gestartet oder schon beendet ist, wird ohne Rückfrage ersetzt. Die Auswahl (`?probe`) verhält sich wie der Knopf „Proberennen starten“ in der App und fragt nicht. Der Wortlaut der Rückfrage ist von mir gewählt (`app/src/texte/de/appEinstellungen.ts`).
 - **Eigene Events bleiben unberührt.** Läuft gerade ein eigenes Rennen, führt der Link trotzdem ins Proberennen und nicht von selbst zurück ins laufende Rennen; das eigene Rennen läuft weiter und steht in „Meine Events“.
-- **Webseite:** „Proberennen starten“ ersetzt „Formate entdecken“; jede Formatkarte hat unten den Link in der Farbe des Formats. Abschnitt 3 und 9 des Konzepts nennen noch „Formate entdecken“ und „kein Direktlink“; es gilt `design/AENDERUNGEN.md`. Dabei berichtigt: Die Formatnamen über den Karten stehen jetzt in der Farbe des Formats, wie im Entwurf (vorher grau).
+- **Webseite:** „Proberennen starten“ ersetzt „Formate entdecken“; jede Formatkarte hat unten den Link in der Farbe des Formats. Das Konzept ist nachgetragen (Abschnitte 3 und 9). Dabei berichtigt: Die Formatnamen über den Karten stehen jetzt in der Farbe des Formats, wie im Entwurf (vorher grau).
 
 ## Weiteres Vorgehen
 

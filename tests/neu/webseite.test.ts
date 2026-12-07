@@ -91,10 +91,7 @@ function konzeptTexte(): string[] {
     if (absatz === 'Impressum, Datenschutz, Kontakt') { texte.push(...absatz.split(', ')); continue; }
     texte.push(glatt(absatz));
   }
-  // design/AENDERUNGEN.md, Zeile „Schaltflächen“ (07.12.2026): Der zweite Knopf im Einstieg heißt „Proberennen starten“.
-  expect(lies('design/AENDERUNGEN.md')).toContain('**„Proberennen starten“** (zweiter Knopf im Einstieg, ersetzt „Formate entdecken“');
-  expect(texte.filter(t => t === 'Formate entdecken')).toHaveLength(1);
-  return texte.map(t => (t === 'Formate entdecken' ? 'Proberennen starten' : t));
+  return texte;
 }
 
 /** Alles, was auf der Seite zu lesen ist: ein Eintrag je Textstück (der Zeilenumbruch in der Hauptüberschrift ist ein Leerzeichen) */
@@ -114,6 +111,8 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(konzept).toContain('Laufwettkämpfe selbst organisieren');
     expect(konzept).toContain('Deine Leute. Euer Rennen.');
     expect(konzept).toContain('Classic Race');
+    expect(konzept).toContain('Proberennen starten'); // zweiter Knopf im Einstieg, seit 07.12.2026 statt „Formate entdecken“
+    expect(konzept).not.toContain('Formate entdecken');
     expect(konzept).toContain('Auf Zeit. Oder auf Runden.');
     expect(konzept).toContain('Keine App für Teilnehmende');
     expect(konzept).toContain('Jetzt gemeinsam weiterentwickeln.');
