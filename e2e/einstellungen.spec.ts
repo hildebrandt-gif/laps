@@ -5,7 +5,7 @@
 */
 import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { aktion, bisRennenBereit, ERSTER_START, kachel, karte, legeEventAn, merkeToene, neuLaden, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zuMeineEvents, zumEvent } from './hilfen';
 
@@ -365,7 +365,7 @@ test.describe('Event zurücksetzen und löschen', () => {
 });
 
 test.describe('App-Einstellungen', () => {
-  test('über das Zahnrad: Beta ohne Konto, Abo, Sprache, Impressum und Datenschutz; „Offline bereit“ erst, wenn alles auf dem Gerät liegt', async ({ page }) => {
+  test('über das Zahnrad: Beta ohne Konto, Abo und Sprache; „Offline bereit“ erst, wenn alles auf dem Gerät liegt', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zuMeineEvents(page);
@@ -375,7 +375,7 @@ test.describe('App-Einstellungen', () => {
     await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=AnyRace%20Beta%20%E2%80%93%20Feedback%20\(Version%203\.0%20Beta%2C%20Stand%20\d\d\.\d\d\.\d{4}/); // App-Version im Betreff
     await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('Die App ist vollständig geladen und läuft auch ohne Internet.')).toBeVisible();
-    for (const name of ['Impressum', 'Datenschutz', 'Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    for (const name of ['Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
     await expect(page.getByText('Version 3.0 Beta').last()).toBeVisible();
     await pruefeAnsicht(page);
     await page.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();

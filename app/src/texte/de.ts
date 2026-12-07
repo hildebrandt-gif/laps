@@ -18,6 +18,7 @@ import { eventEinstellungen } from './de/eventEinstellungen';
 import { eventFertig } from './de/eventFertig';
 import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
+import { rechtliches } from './de/rechtliches';
 import { rennen } from './de/rennen';
 
 export const de = {
@@ -52,6 +53,7 @@ export const de = {
   assistent: { ...assistent, format: assistentFormat, strecke: assistentStrecke, teilnehmer: assistentTeilnehmer, testlauf: assistentTestlauf, fertig: eventFertig },
   ersterStart,
   meineEvents,
+  rechtliches,
   rennen,
   ergebnis,
   druck,

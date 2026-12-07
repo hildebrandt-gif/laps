@@ -3,7 +3,7 @@
   Speichern, Sicherung, Offline. Jeder Test startet mit leerem Gerätespeicher und läuft in iPad-,
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {

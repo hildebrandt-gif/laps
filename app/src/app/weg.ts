@@ -19,6 +19,9 @@ export type Weg =
   | { seite: 'event-urkunden'; id: string; /** Teilnehmer, dessen Urkunde zuerst gezeigt wird */ wer?: string }
   /** App-Einstellungen (Zahnrad in „Meine Events“): gelten für alle Events */
   | { seite: 'einstellungen' }
+  /** Textseiten: Impressum und Datenschutzerklärung */
+  | { seite: 'impressum' }
+  | { seite: 'datenschutz' }
   | { seite: 'bausteine' };
 
 export function leseWeg(hash: string): Weg {
@@ -35,6 +38,8 @@ export function leseWeg(hash: string): Weg {
     return { seite: 'event', id };
   }
   if (teile[0] === 'einstellungen') return { seite: 'einstellungen' };
+  if (teile[0] === 'impressum') return { seite: 'impressum' };
+  if (teile[0] === 'datenschutz') return { seite: 'datenschutz' };
   if (teile[0] === 'bausteine') return { seite: 'bausteine' };
   return { seite: 'events' };
 }
@@ -51,6 +56,8 @@ export const wegZu = {
   eventStartnummern: (id: string) => event(id) + '/startnummern',
   eventUrkunden: (id: string, wer?: string) => event(id) + '/urkunden' + (wer ? '/' + encodeURIComponent(wer) : ''),
   einstellungen: '#/einstellungen',
+  impressum: '#/impressum',
+  datenschutz: '#/datenschutz',
   bausteine: '#/bausteine'
 };
 

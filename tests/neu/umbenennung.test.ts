@@ -72,7 +72,8 @@ describe('Der Name steht an einer Stelle', () => {
   it('kein „LAPS“ mehr in einem nutzerseitigen Text – und kein Zusatz „by THISDAY“', () => {
     const texte = dateien('app/src/texte', /\.ts$/);
     expect(texte.length).toBeGreaterThan(10);
-    const fundstellen = texte.flatMap(d => lies(d).split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /laps|thisday/i.test(z.zeile)).map(z => z.ort));
+    // einzige Ausnahme: die Kontaktadresse in Impressum und Datenschutzerklärung (freigegebene Texte, Teilpaket 2.11)
+    const fundstellen = texte.flatMap(d => lies(d).split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /laps|thisday/i.test(z.zeile.replaceAll('team@thisdaylab.com', ''))).map(z => z.ort));
     expect(fundstellen).toEqual([]);
   });
 

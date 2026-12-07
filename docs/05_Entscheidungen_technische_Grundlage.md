@@ -447,6 +447,27 @@ Vorgabe: `design/AENDERUNGEN.md`, „Umbenennung in AnyRace (Teilpaket 2.10)“.
 
 **Adresse.** Die App läuft unter `go.anyrace.app`; `anyrace.app` bleibt für die Webseite. Im Code, im Manifest und in den Texten steht keine feste Adresse (Test), `start_url` und `scope` sind relativ. Es gibt keinen automatischen Umzug: Der Browser speichert je Adresse getrennt; Events von der alten Vercel-Adresse lassen sich dort über „Sicherung speichern“ sichern und unter der neuen Adresse laden.
 
+## Entscheidungen vom 07.12.2026
+
+### Impressum und Datenschutz in der App (Teilpaket 2.11)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Impressum und Datenschutz in der App (Teilpaket 2.11)“; Texte von Michi am 07.12.2026 freigegeben (`design/rechtstexte/impressum-datenschutz.md`).
+
+**Texte.** Impressum, Datenschutzerklärung und Kurzfassung stehen wörtlich in `app/src/texte/de/rechtliches.ts`, in der Schreibweise der Vorlage (Überschriften, fett, zwei Leerzeichen am Zeilenende für eine neue Zeile). Ein Test vergleicht sie Zeichen für Zeichen mit der Vorlage (`tests/neu/rechtliches.test.ts`). Ändert sich ein Text, wird zuerst die Vorlage geändert und freigegeben, dann die Datei in der App. Die Kontaktadresse `team@thisdaylab.com` ist die einzige Stelle der Texte, an der „thisday“ stehen darf.
+
+**Seiten.** `#/impressum` und `#/datenschutz` sind eigene Ansichten ohne Logo. Rückweg oben links: „‹ App-Einstellungen“; wer vom Ersten Start kommt, sieht „‹ Zurück“ und landet wieder dort. Lesbarkeit: Inter 16,5 px (Smartphone 16 px), Zeilenhöhe 1,6, Textspalte höchstens 590 px (rund 70 Zeichen), Rückweg bündig über dem Text; Anschrift und Kontakt zeilenweise; E-Mail-Adresse und Telefonnummer sind Links (`mailto:`, `tel:`); dunkel und Sonnenmodus über die Farb-Tokens. Die Seiten sind Teil der App und damit offline verfügbar.
+
+**Einstiege.** App-Einstellungen: Abschnitt „Rechtliches“ als letzter Abschnitt (auf dem iPad am Ende der rechten Spalte) mit der Kurzfassung und den Zeilen „Impressum“ und „Datenschutz“. Erster Start: unten mittig zwei kleine Textlinks.
+
+**Zusagen der Datenschutzerklärung, geprüft am 07.12.2026.** Die App enthält kein Paket für Analyse, Statistik, Werbung oder Fehlermeldungen an Dritte, auch nicht Vercel Web Analytics oder Speed Insights. Sie ruft von sich aus keine Adresse auf, weder eine fremde noch die eigene über das Laden der App hinaus; Schriften liegen in der App; der QR-Code wird auf dem Gerät gelesen; sie setzt keine Cookies. Weitergegeben wird nur, was die Rennleitung selbst über das Teilen-Menü oder als Datei weitergibt. „Feedback senden“ öffnet das Mailprogramm mit einem Betreff, der nur Version und Stand der App enthält. Abgesichert durch:
+- **Wächter in jedem Browser-Test** (`e2e/hilfen.ts`, `fremdeAdressen`): Alle Tests beziehen `test` von dort. Ruft die App in irgendeinem Test eine Adresse außerhalb der eigenen auf, scheitert dieser Test. `e2e/rechtliches.spec.ts` beweist, dass der Wächter anschlägt (Abruf, Bild, Skript, Zählpixel).
+- **Durchsuchen der gebauten App** (`e2e/rechtliches.spec.ts`): In `app/dist` dürfen nur die Namen `www.w3.org`, `schemas.openxmlformats.org` (Namensräume in SVG- und Excel-Dateien), `react.dev` und `bit.ly` (Verweise in Fehlertexten der Bibliotheken) vorkommen; nichts davon wird aufgerufen.
+- **Quelltext** (`tests/neu/rechtliches.test.ts`): keine Analyse-Pakete, keine fremde Adresse, kein Abruf, kein Cookie, Teilen nur in `app/src/app/datei.ts`.
+
+Kommt etwas hinzu, das diese Zusagen berührt (Konto, Sicherung im Internet, Zahlung, Statistik, Live-Link), schlagen diese Tests an. Dann zuerst Michi melden, damit die Texte angepasst werden; die Tests erst mit den neuen Texten anpassen.
+
+**Offen (an Michi gemeldet, Text nicht geändert).** Die Erklärung sagt „Du kannst jede Person und jedes Event in der App löschen“. Events lassen sich löschen. Eine Person lässt sich nur vor dem Start entfernen; nach dem Start bleibt die Teilnehmerliste bestehen, möglich sind dann: Namen überschreiben, Event zurücksetzen, Event löschen. Die Speicherfunktion zum Anonymisieren gibt es, eine Bedienung dafür noch nicht. Ob Web Analytics und Speed Insights im Vercel-Projekt ausgeschaltet sind, ist eine Einstellung im Vercel-Konto und von hier nicht einsehbar.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

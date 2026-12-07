@@ -9,7 +9,7 @@
   Teil 3 · Sonnenmodus, Pause von Pace Up und Pace Race in der neuen Form, beide Zieleingaben ausgeschaltet.
   Nur erfundene Namen. Wie es sich auf dem Gerät anfühlt (Daumen, Sonne, echter Zieleinlauf), zeigt nur der Gerätetest.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { aktion, aktionsKnopf, bisRennenBereit, innerhalbDerRaender, mehr, pruefeAnsicht, rundenSetzen, setzeRaender, starten, uhr } from './hilfen';
 

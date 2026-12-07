@@ -3,7 +3,7 @@
   Pace Up mit vorläufigen Plätzen), Läufer-Details, Siegerehrung, Endstand, Kids-Wertung, „Ergebnis teilen“.
   Nur erfundene Namen. Wo Zeit vergehen muss, stellt der Test die Uhr des Browsers vor.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { bisRennenBereit, kachel, karte, neuLaden, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
 

@@ -3,7 +3,7 @@
   Zeichenfläche, gelesen wird es vom echten QR-Leser der App. Ob die Kamera des iPads scharf stellt und wie schnell
   sie im Freien liest, zeigt nur der Gerätetest. Nur erfundene Namen.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import { bisRennenBereit, kachel, kamerasOffen, merkeKamera, merkeToene, pruefeAnsicht, starten, toene, toeneLeeren, zeigeCode } from './hilfen';
 
 test.describe('Zieleingabe mit der Kamera', () => {

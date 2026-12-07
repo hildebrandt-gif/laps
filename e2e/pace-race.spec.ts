@@ -10,7 +10,7 @@
   Läufer-Details, Siegerehrung, Endstand, „Alle Runden“, Urkunde und Excel-Datei – gewertet nach Rundenzahl.
   Für alle Formate: die Schalter „Startnummer eintippen“ und „Kamera-Scan“; keine eingefärbte Zeile für Platz 1.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import { aktion, bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';

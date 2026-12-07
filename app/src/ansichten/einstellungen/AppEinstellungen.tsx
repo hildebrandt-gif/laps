@@ -2,8 +2,8 @@
   App-Einstellungen (design/screens/Einstellungen, design/AENDERUNGEN.md): erreichbar über das Zahnrad in „Meine
   Events“, gelten für alle Events. Stand der Beta: kein Tarifbereich, kein Konto, keine Sprache. Links „Kostenlose
   Beta“ mit „Feedback senden“, „Daten auf diesem Gerät“ (Sicherung aller Events, Offline-Status) und das Proberennen;
-  rechts die Standards für neue Events, Scanner und Darstellung. Impressum und Datenschutz folgen vor der
-  öffentlichen Beta (PLAN.md).
+  rechts die Standards für neue Events, Scanner und Darstellung, am Ende „Rechtliches“ mit der Kurzfassung und den
+  Zeilen „Impressum“ und „Datenschutz“ (Teilpaket 2.11).
 */
 import { useEffect, useState } from 'react';
 import { dateiName, speichereDatei } from '../../app/datei';
@@ -21,6 +21,7 @@ import { QrCode } from '../../design/QrCode';
 import { leseScan, TESTCODE } from '../../rennlogik';
 import { STAND } from '../../app/version';
 import { t } from '../../texte/de';
+import { Auszeichnung } from '../Rechtstext';
 import './app-einstellungen.css';
 
 const tx = t.appEinstellungen;
@@ -131,6 +132,13 @@ export function AppEinstellungen() {
           </section>
 
           <p className="ae-hinweis">{tx.hinweis}</p>
+
+          <section className="ae-karte">
+            <h2 className="ae-titel">{t.rechtliches.abschnitt}</h2>
+            <p className="ae-recht-kurz"><Auszeichnung text={t.rechtliches.kurzfassung} /></p>
+            <a className="ae-zeile ae-recht" href={wegZu.impressum}><b>{t.rechtliches.impressum.name}</b><span aria-hidden="true">›</span></a>
+            <a className="ae-zeile ae-recht" href={wegZu.datenschutz}><b>{t.rechtliches.datenschutz.name}</b><span aria-hidden="true">›</span></a>
+          </section>
         </div>
       </main>
 

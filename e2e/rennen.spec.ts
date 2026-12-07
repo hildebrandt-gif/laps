@@ -4,7 +4,7 @@
   Nachmelden, Rennende, Neuladen mitten im Rennen, Korrekturmodus. Nur erfundene Namen.
   Wo Zeit vergehen muss (Countdown, Doppelscanschutz, Laufzeit), stellt der Test die Uhr des Browsers vor.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { aktion, aktionsKnopf, bisRennenBereit, kachel, karte, mehr, merkeToene, neuLaden, pruefeAnsicht, rundenSetzen, scanne, start, starten, toene, toeneLeeren, tonAbstaende, uhr, zuMeineEvents } from './hilfen';
 

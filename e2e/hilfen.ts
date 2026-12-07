@@ -1,6 +1,27 @@
 // Gemeinsame Helfer der Browser-Tests: App öffnen, Event im Assistenten anlegen, Ansicht prüfen.
-import { expect } from '@playwright/test';
+import { expect, test as basis } from '@playwright/test';
 import type { Page } from '@playwright/test';
+
+/*
+  Die Datenschutzerklärung sagt zu: Die App überträgt nichts an fremde Server (design/AENDERUNGEN.md, Teilpaket 2.11).
+  Darum horcht jeder Browser-Test mit: Ruft die App irgendwo eine Adresse außerhalb der eigenen auf, schlägt der Test
+  fehl. Alle Tests nehmen „test“ deshalb von hier, nicht direkt von Playwright.
+*/
+export const test = basis.extend<{ fremdeAdressen: string[] }>({
+  fremdeAdressen: [async ({ context, baseURL }, use) => {
+    const eigen = new URL(baseURL!).origin;
+    const fremd: string[] = [];
+    const pruefe = (adresse: string) => {
+      const u = new URL(adresse);
+      if (['http:', 'https:', 'ws:', 'wss:'].includes(u.protocol) && u.origin.replace(/^ws/, 'http') !== eigen) fremd.push(adresse);
+    };
+    context.on('request', anfrage => pruefe(anfrage.url()));
+    context.on('page', seite => seite.on('websocket', ws => pruefe(ws.url())));
+    await use(fremd);
+    expect(fremd, 'Die App hat eine fremde Adresse aufgerufen – das widerspricht der Datenschutzerklärung').toEqual([]);
+  }, { auto: true }]
+});
+export { expect };
 import qrcode from 'qrcode-generator';
 
 export const ERSTER_START = 'Dein eigener Wettkampftag. In wenigen Schritten.';

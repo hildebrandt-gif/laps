@@ -8,6 +8,7 @@ import { StartnummernDrucken, UrkundenDrucken } from './ansichten/druck/Drucksei
 import { AppEinstellungen } from './ansichten/einstellungen/AppEinstellungen';
 import { EventEinstellungen } from './ansichten/einstellungen/EventEinstellungen';
 import { MeineEvents } from './ansichten/MeineEvents';
+import { Rechtstext } from './ansichten/Rechtstext';
 import { Rennleitung } from './ansichten/rennen/Rennleitung';
 import { Meldungen } from './design/bausteine';
 import './design/schriften';
@@ -29,6 +30,7 @@ export function App() {
         {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
         {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} />}
         {weg.seite === 'einstellungen' && <AppEinstellungen />}
+        {(weg.seite === 'impressum' || weg.seite === 'datenschutz') && <Rechtstext key={weg.seite} welche={weg.seite} />}
         {weg.seite === 'bausteine' && <BausteineSeite />}
       </AppRahmen>
     </Meldungen>

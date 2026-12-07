@@ -107,6 +107,10 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
           <b>{tx.konto.titel}</b>
           <p>{tx.konto.text} <button type="button" className="es-sicherung" onClick={onSicherungLaden}>{tx.konto.sicherungLaden}</button></p>
         </section>
+        <nav className="es-recht" aria-label={t.rechtliches.leiste}>
+          <a href={wegZu.impressum}>{t.rechtliches.impressum.name}</a>
+          <a href={wegZu.datenschutz}>{t.rechtliches.datenschutz.name}</a>
+        </nav>
       </div>
     </main>
   );

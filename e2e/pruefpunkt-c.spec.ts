@@ -3,7 +3,7 @@
   auf iPad und iPhone, hier nachgestellt. Was nur das echte Gerät zeigt (Statusleiste und Notch der vom
   Home-Bildschirm gestarteten App, Drehen des Geräts), bleibt ein Gerätetest. Nur erfundene Namen.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
 import { aktion, bisRennenBereit, innerhalbDerRaender, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, setzeRaender, start, starten, trageEin, zeigeCode, zumEvent } from './hilfen';
 

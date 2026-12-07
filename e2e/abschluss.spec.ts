@@ -7,7 +7,7 @@
   - Sonnenmodus in allen Ansichten.
   Nur erfundene Namen. Auf dem Gerät zu prüfen bleiben: echtes Funkloch, Kamera, Drucker, Teilen-Menü.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { BrowserContext, Page } from '@playwright/test';
 import { aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
 

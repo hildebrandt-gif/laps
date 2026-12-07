@@ -1,0 +1,220 @@
+/*
+  Browser-Tests für Teilpaket 2.11: Impressum und Datenschutz in der App (design/AENDERUNGEN.md, „Impressum und
+  Datenschutz in der App (Teilpaket 2.11)“). Abschnitt „Rechtliches“ in den App-Einstellungen, zwei Textlinks auf
+  „Erster Start“, die beiden Textseiten (lesbar, offline, dunkel und Sonnenmodus) – und die Zusage der
+  Datenschutzerklärung, dass die App nichts an fremde Server überträgt: Der Wächter „fremdeAdressen“ (e2e/hilfen.ts)
+  läuft in jedem Browser-Test mit; hier wird bewiesen, dass er anschlägt, und die fertig gebaute App durchsucht.
+  Auf dem Gerät zu prüfen bleiben: Antippen von E-Mail-Adresse und Telefonnummer (öffnet Mail und Telefon).
+*/
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect } from './hilfen';
+import type { Page } from '@playwright/test';
+import { ERSTER_START, legeEventAn, pruefeAnsicht, start, zuMeineEvents } from './hilfen';
+import { de } from '../app/src/texte/de';
+
+const tx = de.rechtliches;
+const KURZ = 'Deine Daten bleiben bei dir. AnyRace speichert alle Events, Namen und Zeiten nur auf diesem Gerät. Wir sehen sie nicht. Es gibt kein Konto, keine Werbung und keine Auswertung. Internet braucht die App nur beim ersten Laden und für Updates.';
+/** der Text, wie er auf der Seite zu lesen ist: ohne die Zeichen der Schreibweise, Leerraum zusammengezogen */
+const lesbar = (text: string) => text.replace(/^#{2,3} /gm, '').replaceAll('**', '').replace(/\s+/g, ' ').trim();
+const seitenText = async (page: Page) => ((await page.getByRole('main').innerText()).replace(/\s+/g, ' ').trim());
+const rechtliches = (page: Page) => page.locator('section.ae-karte', { has: page.getByRole('heading', { name: 'Rechtliches', level: 2 }) });
+
+async function zuAppEinstellungen(page: Page) {
+  await start(page);
+  await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
+  await zuMeineEvents(page);
+  await page.getByRole('link', { name: 'App-Einstellungen' }).click();
+  await expect(page.getByRole('heading', { name: /App-Einstellungen/, level: 1 })).toBeVisible();
+}
+
+test.describe('App-Einstellungen: Abschnitt „Rechtliches“', () => {
+  test('steht am Ende, mit der Kurzfassung und den Zeilen „Impressum“ und „Datenschutz“', async ({ page }) => {
+    await zuAppEinstellungen(page);
+    await expect(page.locator('section.ae-karte').last().getByRole('heading', { level: 2 })).toHaveText('Rechtliches');
+    await expect(rechtliches(page).locator('p')).toHaveText(KURZ);
+    await expect(rechtliches(page).locator('p b')).toHaveText('Deine Daten bleiben bei dir.');
+    await expect(rechtliches(page).getByRole('link')).toHaveText([/^Impressum/, /^Datenschutz/]);
+    // der Abschnitt ist das Letzte auf der Seite: darunter kommt nichts mehr
+    const darunter = await rechtliches(page).evaluate(karte => {
+      const unten = karte.getBoundingClientRect().bottom;
+      return [...document.querySelectorAll('main section, main p, main a, main button')].filter(e => !karte.contains(e) && e.getBoundingClientRect().top >= unten).length;
+    });
+    expect(darunter).toBe(0);
+    await rechtliches(page).scrollIntoViewIfNeeded();
+    await pruefeAnsicht(page);
+  });
+
+  test('„Impressum“ öffnet eine eigene Textseite: Rückweg „‹ App-Einstellungen“, kein Logo, Anschrift zeilenweise, E-Mail und Telefon antippbar', async ({ page }) => {
+    await zuAppEinstellungen(page);
+    await rechtliches(page).getByRole('link', { name: 'Impressum' }).click();
+    await expect(page).toHaveURL(/#\/impressum$/);
+    await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport(); // die Seite beginnt oben, nicht dort, wo die Einstellungen standen
+    await expect(page.getByRole('img', { name: /AnyRace/ })).toHaveCount(0);
+    await expect(page.locator('header svg, header img')).toHaveCount(0);
+    expect(await seitenText(page)).toBe(lesbar(tx.impressum.text));
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Angaben gemäß § 5 DDG', 'Kontakt', 'Verbraucherstreitbeilegung', 'Hinweis zur Zeitmessung']);
+
+    // Anschrift und Kontakt stehen zeilenweise untereinander
+    const anschrift = page.locator('.rt-text p', { hasText: 'Einzelunternehmer' });
+    expect((await anschrift.innerText()).split('\n')).toEqual(['Michael Hildebrandt', 'Einzelunternehmer', 'Aggensteinstraße 20', '86825 Bad Wörishofen', 'Deutschland']);
+    const kontakt = page.locator('.rt-text p', { hasText: 'Telefon:' });
+    expect((await kontakt.innerText()).split('\n')).toEqual(['Telefon: +49 1525 9347209', 'E-Mail: team@thisdaylab.com']);
+    await expect(page.getByRole('link', { name: '+49 1525 9347209' })).toHaveAttribute('href', 'tel:+4915259347209');
+    await expect(page.getByRole('link', { name: 'team@thisdaylab.com' })).toHaveAttribute('href', 'mailto:team@thisdaylab.com');
+    await pruefeAnsicht(page);
+
+    await page.getByRole('link', { name: '‹ App-Einstellungen' }).click();
+    await expect(page.getByRole('heading', { name: /App-Einstellungen/, level: 1 })).toBeVisible();
+  });
+
+  test('„Datenschutz“ öffnet die Datenschutzerklärung: vollständig, mit Stand und allen Abschnitten', async ({ page }) => {
+    await zuAppEinstellungen(page);
+    await rechtliches(page).getByRole('link', { name: 'Datenschutz' }).click();
+    await expect(page).toHaveURL(/#\/datenschutz$/);
+    await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeInViewport();
+    await expect(page.getByText('Stand: Dezember 2026 · gilt für die kostenlose Beta von AnyRace')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+      'Das Wichtigste in Kürze', '1. Verantwortlicher', '2. Daten, die du in der App einträgst', '3. Speicher auf deinem Gerät', '4. Aufruf der App und Hosting',
+      '5. Kamera', '6. Dateien, die du selbst weitergibst', '7. Feedback per E-Mail', '8. Deine Rechte', '9. Änderungen'
+    ]);
+    expect(await seitenText(page)).toBe(lesbar(tx.datenschutz.text));
+    await expect(page.locator('.rt-text').getByRole('link', { name: 'team@thisdaylab.com' }).first()).toHaveAttribute('href', 'mailto:team@thisdaylab.com');
+    await expect(page.locator('.rt-text').getByRole('link', { name: '+49 1525 9347209' })).toHaveAttribute('href', 'tel:+4915259347209');
+    await expect(page.locator('header svg, header img')).toHaveCount(0);
+    await pruefeAnsicht(page);
+    // auch ganz unten: nichts ragt seitlich heraus, alles Antippbare ist groß genug
+    await page.locator('.rt-text > :last-child').scrollIntoViewIfNeeded();
+    await pruefeAnsicht(page);
+
+    // nach dem Neuladen steht die Seite wieder da; der Rückweg führt in die App-Einstellungen
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: '‹ App-Einstellungen' }).click();
+    await expect(page.getByRole('heading', { name: /App-Einstellungen/, level: 1 })).toBeVisible();
+  });
+
+  test('gut lesbar: Inter, höchstens etwa 70 Zeichen je Zeile, im Dunkelmodus und im Sonnenmodus', async ({ page }) => {
+    await zuAppEinstellungen(page);
+    await rechtliches(page).getByRole('link', { name: 'Datenschutz' }).click();
+    await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
+    const messe = () => page.locator('.rt-text').evaluate(text => {
+      const absaetze = [...text.querySelectorAll('p')];
+      const lang = absaetze.reduce((a, b) => (b.textContent!.length > a.textContent!.length ? b : a));
+      const stil = getComputedStyle(lang);
+      const zeilen = Math.round(lang.getBoundingClientRect().height / parseFloat(stil.lineHeight));
+      const hell = (farbe: string) => { const [r, g, b] = farbe.match(/[\d.]+/g)!.map(Number); return (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255; };
+      return {
+        schrift: stil.fontFamily, groesse: parseFloat(stil.fontSize), zeichenJeZeile: lang.textContent!.length / zeilen, zeilen,
+        text: hell(stil.color), grund: hell(getComputedStyle(document.querySelector('.rt')!).backgroundColor),
+        links: Math.round(lang.getBoundingClientRect().left - document.querySelector('.zurueck-oben')!.getBoundingClientRect().left)
+      };
+    });
+    const dunkel = await messe();
+    expect(dunkel.schrift).toMatch(/^"?Inter/);
+    expect(dunkel.groesse).toBeGreaterThanOrEqual(16);
+    expect(dunkel.zeilen).toBeGreaterThan(3);
+    expect(dunkel.zeichenJeZeile).toBeLessThanOrEqual(75);
+    expect(dunkel.links).toBe(0); // der Rückweg steht bündig über dem Text
+    expect(dunkel.grund).toBeLessThan(0.2);
+    expect(dunkel.text - dunkel.grund).toBeGreaterThan(0.5);
+
+    await page.getByRole('link', { name: '‹ App-Einstellungen' }).click();
+    await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
+    await rechtliches(page).getByRole('link', { name: 'Datenschutz' }).click();
+    await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
+    const sonne = await messe();
+    expect(sonne.grund).toBeGreaterThan(0.8);
+    expect(sonne.grund - sonne.text).toBeGreaterThan(0.5);
+    expect(sonne.zeichenJeZeile).toBeLessThanOrEqual(75);
+    await pruefeAnsicht(page);
+  });
+});
+
+test.describe('Erster Start: zwei kleine Textlinks', () => {
+  test('„Impressum“ und „Datenschutz“ stehen unten; der Rückweg führt zurück zum Ersten Start', async ({ page }) => {
+    await start(page);
+    await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
+    const links = page.getByRole('navigation', { name: 'Rechtliches' }).getByRole('link');
+    await expect(links).toHaveText(['Impressum', 'Datenschutz']);
+    // klein und ganz unten: unter allem anderen, darunter kommt nichts mehr
+    const lage = await page.getByRole('navigation', { name: 'Rechtliches' }).evaluate(leiste => {
+      const oben = leiste.getBoundingClientRect().top;
+      const andere = [...document.querySelectorAll('h1, h2, p, button, a, .es-konto')].filter(e => !leiste.contains(e));
+      return { darueber: andere.length > 3 && andere.every(e => e.getBoundingClientRect().bottom <= oben + 1), schrift: parseFloat(getComputedStyle(leiste.querySelector('a')!).fontSize) };
+    });
+    expect(lage.darueber).toBe(true);
+    expect(lage.schrift).toBeLessThanOrEqual(14);
+    // auf iPad quer und Desktop passt „Erster Start“ weiterhin ohne Scrollen auf den Bildschirm
+    if (page.viewportSize()!.width > 1000) expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    await pruefeAnsicht(page);
+
+    for (const [name, titel] of [['Impressum', 'Impressum'], ['Datenschutz', 'Datenschutzerklärung']] as const) {
+      await links.filter({ hasText: name }).click();
+      await expect(page.getByRole('heading', { name: titel, level: 1 })).toBeVisible();
+      await expect(page.getByRole('link', { name: '‹ App-Einstellungen' })).toHaveCount(0);
+      await page.getByRole('link', { name: '‹ Zurück' }).click();
+      await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
+    }
+  });
+});
+
+test.describe('Die Textseiten funktionieren ohne Internet', () => {
+  test('offline neu geladen: Abschnitt „Rechtliches“, Impressum und Datenschutzerklärung sind da', async ({ page, context }) => {
+    await zuAppEinstellungen(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+    await context.setOffline(true);
+    await page.reload();
+    await expect(rechtliches(page).locator('p')).toHaveText(KURZ);
+    await rechtliches(page).getByRole('link', { name: 'Impressum' }).click();
+    await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible();
+    expect(await seitenText(page)).toBe(lesbar(tx.impressum.text));
+    await page.goto('/#/datenschutz');
+    await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
+    expect(await seitenText(page)).toBe(lesbar(tx.datenschutz.text));
+    // die Schrift kommt vom Gerät: Inter ist wirklich geladen, nicht nur eine Ersatzschrift
+    expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px Inter')))).toBe(true);
+    await context.setOffline(false);
+  });
+});
+
+test.describe('Zusage der Datenschutzerklärung: nichts geht an fremde Server', () => {
+  test('der Wächter schlägt an, sobald die App eine fremde Adresse aufruft – Abruf, Bild, Skript oder Zählpixel', async ({ page, fremdeAdressen }) => {
+    await start(page);
+    expect(fremdeAdressen).toEqual([]); // die App selbst ruft beim Start nichts Fremdes auf
+    await page.route('https://fremd.example/**', anfrage => anfrage.abort());
+    await page.evaluate(async () => {
+      await fetch('https://fremd.example/statistik?seite=start').catch(() => null);
+      await new Promise(fertig => { const bild = new Image(); bild.onload = bild.onerror = fertig; bild.src = 'https://fremd.example/pixel.gif'; });
+      await new Promise(fertig => { const skript = document.createElement('script'); skript.onload = skript.onerror = fertig; skript.src = 'https://fremd.example/analyse.js'; document.head.append(skript); });
+      navigator.sendBeacon('https://fremd.example/messpunkt', 'x');
+    });
+    await expect.poll(() => fremdeAdressen).toEqual(['https://fremd.example/statistik?seite=start', 'https://fremd.example/pixel.gif', 'https://fremd.example/analyse.js', 'https://fremd.example/messpunkt']);
+    // Ohne diese Zeile würde der Test jetzt scheitern – genau das soll der Wächter in allen anderen Tests tun.
+    fremdeAdressen.length = 0;
+    // eigene Adressen zählen nicht
+    await page.evaluate(() => fetch('/manifest.webmanifest').then(a => a.ok));
+    expect(fremdeAdressen).toEqual([]);
+  });
+
+  test('die fertig gebaute App enthält keine Adresse eines fremden Servers', async () => {
+    const ordner = join(import.meta.dirname, '..', 'app', 'dist');
+    const dateien = (readdirSync(ordner, { recursive: true }) as string[]).filter(d => /\.(js|css|html|webmanifest|json|svg|txt|xml)$/.test(d));
+    expect(dateien.length).toBeGreaterThan(5);
+    const adressen = new Map<string, string>();
+    for (const d of dateien) for (const [, host] of readFileSync(join(ordner, d), 'utf8').matchAll(/(?:https?|wss?):\/\/([a-z0-9][a-z0-9.-]*)/gi)) adressen.set(host!.toLowerCase(), d);
+    /*
+      Erlaubt sind nur Kennungen und Hinweise, die nie aufgerufen werden: Namensräume in SVG- und Excel-Dateien
+      (www.w3.org, schemas.openxmlformats.org) und Verweise in Fehlertexten der Oberflächen-Bibliothek (react.dev)
+      und des Offline-Bausteins (bit.ly). Kommt hier ein Name dazu, ist zuerst die Datenschutzerklärung zu prüfen.
+    */
+    const erlaubt = ['www.w3.org', 'schemas.openxmlformats.org', 'react.dev', 'bit.ly'];
+    expect([...adressen].filter(([host]) => !erlaubt.includes(host)).map(([host, datei]) => `${host} (${datei})`)).toEqual([]);
+    // und nichts von Vercel Web Analytics oder Speed Insights
+    for (const d of dateien) expect(readFileSync(join(ordner, d), 'utf8'), d).not.toMatch(/_vercel\/(insights|speed-insights)|va\.vercel-scripts|vitals\.vercel/);
+  });
+});

@@ -3,7 +3,7 @@
   Name und Logo in der App, App-Symbol und Seitentitel, neue QR-Codes – und ein Gerät, auf dem schon Events
   aus der Zeit vor der Umbenennung liegen (tests/daten/stand-vor-umbenennung.json), zeigt sie unverändert.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { aktion, bisRennenBereit, kachel, kamerasOffen, karte, legeEventAn, merkeKamera, pruefeAnsicht, scanne, start, starten, zeigeCode, zuMeineEvents } from './hilfen';
