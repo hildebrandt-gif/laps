@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 07.12.2026 (zuletzt: Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 07.12.2026 (zuletzt: Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,23 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Webseite für die Beta (Teilpaket 2.12, Entwurf von Michi am 07.12.2026 für gut befunden)
+
+Die Webseite kommt unter `anyrace.app`, getrennt von der App (`go.anyrace.app`). Vorlagen: **Texte und Aufbau** in `design/webseite/Webseitenkonzept_und_Texte.md` (Abschnitte 3 bis 9, die Texte wörtlich), **Gestaltung** in `design/webseite/Main.dc.html` (Desktop und Smartphone aus derselben Datei; ansehen unter dem Entwurf „AnyRace – Webseite“). Weichen Konzept und Entwurf voneinander ab, gilt der Entwurf für das Aussehen und das Konzept für die Wörter.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Aufbau | Eine Seite: Einstieg mit Produktansicht und drei Vorteilen, Formate, Ablauf in vier Schritten, Ursprung und Beta, häufige Fragen, Abschluss, Fuß. Navigation „Formate“, „So funktioniert’s“, „Fragen“ und rechts „App öffnen“; auf dem Smartphone nur Logo und „App öffnen“. |
+| Schaltflächen | „Kostenlos ausprobieren“ und „App öffnen“ führen zu `https://go.anyrace.app/`, „Formate entdecken“ zum Abschnitt Formate, „Kontakt aufnehmen“ und „Kontakt“ öffnen eine E-Mail an `team@thisdaylab.com`. Kein Direktlink in ein bestimmtes Proberennen. |
+| Ablauf | Desktop: vier Schritte links, rechts eine große Ansicht, ein Klick wechselt sie. Smartphone: vier Schritte untereinander, jeder mit seinem Bild; kein Karussell. |
+| Bilder der App | **Echte Bildschirmfotos aus der App**, keine nachgezeichneten Ansichten. Alle zeigen dasselbe Beispielrennen wie im Entwurf: „Lauftreff-Abend“, Pace Up, 3 Runden à 1 km, sechs Personen (05 Andi, 16 Michi, 08 Stefan, 06 Lena, 02 Kai, 14 Clara). Rundenzeiten Andi 4:26 / 4:13 / 4:12, Gesamtzeiten nach Runde 3: Andi 12:51, Michi 13:20, Lena 13:44, Stefan 14:02, Clara 14:31 (mit Strafe), Kai 14:58. Gebraucht werden: Zeiterfassung in Runde 3 mit zwei Personen im Ziel (Einstieg und Schritt 2), Startnummer (Schritt 1), Wertung nach Runde 3 (Schritt 3), Urkunde von Andi (Schritt 4), dazu im Einstieg ein kleiner Ausschnitt der Wertung. Namen, Zeiten und Plätze müssen über alle Bilder zusammenpassen; die fehlenden Rundenzeiten so wählen, dass die Gesamtzeiten stimmen. Die Bilder aus den Browser-Tests erzeugen, damit sie sich bei Änderungen der App neu erstellen lassen. |
+| Foto | Für „Ursprung und Beta“ liefert Michi ein Foto vom PACE & PIZZA RUN. Solange keines da ist, steht der Abschnitt ohne Bild und der Text läuft über die ganze Breite; kein Platzhalter und kein Ersatzfoto auf der veröffentlichten Seite. |
+| Rechtliches | Eigene Seiten `/impressum` und `/datenschutz` mit den Texten aus `design/rechtstexte/impressum-datenschutz.md`, wörtlich. Die Datenschutzerklärung gilt für Webseite und App. Im Fuß verlinkt. |
+| Zusagen der Datenschutzerklärung | Keine Cookies, keine Analyse (auch kein Vercel Web Analytics), keine Inhalte fremder Anbieter. **Schriften liegen auf dem eigenen Server**, nicht bei Google Fonts. Ein Test schlägt an, sobald die Seite eine fremde Adresse lädt. |
+| Technik | So einfach wie möglich: statische Seite im selben Repository in einem eigenen Ordner, eigenes Vercel-Projekt im bestehenden Team (keine zusätzlichen Kosten), Domain `anyrace.app` und `www.anyrace.app`. Schnell ladend, ohne Rahmenwerk, wenn es ohne geht. Seitentitel und Beschreibung aus Abschnitt 9 des Konzepts; Vorschaubild für geteilte Links; Favicon aus `design/logo/`. |
+| Zugänglichkeit | Echte Links und Schaltflächen, mit der Tastatur bedienbar, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px, funktioniert ab 320 px Breite. Die Fragen sind ohne Skript aufklappbar. |
+| Nicht auf die Seite | Preise, Anmeldung, geplante Formate, Aussagen zu Teilnehmerzahlen oder Messgenauigkeit, erfundene Stimmen von Kunden. |
 
 ## Impressum und Datenschutz in der App (Teilpaket 2.11, Texte von Michi am 07.12.2026 freigegeben)
 

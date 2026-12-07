@@ -31,7 +31,7 @@ AnyRace ist ein Werkzeug für selbst organisierte Läufe und Wettkämpfe. Die Ze
 
 ## Datenschutzerklärung
 
-Stand: Dezember 2026 · gilt für die kostenlose Beta von AnyRace
+Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app
 
 ### Das Wichtigste in Kürze
 
@@ -39,7 +39,7 @@ AnyRace speichert alle Events, Namen und Zeiten ausschließlich auf deinem Gerä
 
 ### 1. Verantwortlicher
 
-Verantwortlich für die Datenverarbeitung beim Bereitstellen der App ist:
+Verantwortlich für die Datenverarbeitung beim Bereitstellen von Webseite und App ist:
 
 Michael Hildebrandt, Einzelunternehmer, Aggensteinstraße 20, 86825 Bad Wörishofen, Deutschland. E-Mail: team@thisdaylab.com, Telefon: +49 1525 9347209.
 
@@ -55,9 +55,9 @@ Du kannst jede Person und jedes Event in der App löschen. Entfernst du die App 
 
 Damit AnyRace ohne Internet funktioniert, speichert der Browser die App selbst und deine Einträge auf dem Gerät (Zwischenspeicher und lokale Datenbank). Das ist technisch unbedingt erforderlich, um die von dir gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Analyse- oder Werbezwecken setzen wir nicht ein.
 
-### 4. Aufruf der App und Hosting
+### 4. Aufruf von Webseite und App, Hosting
 
-Die App wird über Server der Vercel Inc., USA, ausgeliefert. Beim Aufruf verarbeitet Vercel technisch notwendige Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, Browsertyp und Betriebssystem. Das ist nötig, um die App auszuliefern und den Betrieb zu sichern.
+Webseite und App werden über Server der Vercel Inc., USA, ausgeliefert. Beim Aufruf verarbeitet Vercel technisch notwendige Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, Browsertyp und Betriebssystem. Das ist nötig, um Webseite und App auszuliefern und den Betrieb zu sichern. Die Webseite setzt keine Cookies, bindet keine Inhalte fremder Anbieter ein und wertet Besuche nicht aus.
 
 Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung. Vercel ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert; darauf stützt sich die Übermittlung in die USA (Art. 45 DSGVO).
 
