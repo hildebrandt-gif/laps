@@ -232,7 +232,10 @@ test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start'
     await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
 
     // Race Control und Leaderboard
-    await expect(kachel(page, 'Startnummer 01')).toContainText('✓');
+    // auf der Kachel steht die Nummer schon groß: dort „ohne Namen“ statt „Startnummer 01“
+    await expect(kachel(page, 'ohne Namen')).toContainText('✓');
+    await expect(kachel(page, 'ohne Namen').locator('.nr')).toHaveText('01');
+    await expect(kachel(page, 'Startnummer 01')).toHaveCount(0);
     await nav(page, 'Leaderboard');
     await expect(page.getByRole('region', { name: 'Leaderboard' }).getByRole('button', { name: /Startnummer 01/ })).toContainText(zeit);
     await expect(page.getByText('Anna')).toHaveCount(0);

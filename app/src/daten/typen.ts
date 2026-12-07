@@ -122,3 +122,7 @@ export interface SicherungAlle {
 export const anzeigeName = (p: { vorname: string; nachname: string }): string => [p.vorname, p.nachname].filter(Boolean).join(' ');
 /** Was statt eines Namens dasteht: der Name – oder „Startnummer 07“, wenn er entfernt wurde. */
 export const nameOderNummer = (p: { vorname: string; nachname: string; startnummer: string }): string => anzeigeName(p) || t.rennen.ohneNamen(p.startnummer.padStart(2, '0'));
+/** Wurde der Name entfernt? (für Ansichten, die nur den fertigen Namen aus `alsRennen` kennen) */
+export const istOhneNamen = (p: { name: string; startnummer: string }): boolean => p.name === t.rennen.ohneNamen(p.startnummer.padStart(2, '0'));
+/** Auf den Kacheln steht die Nummer schon groß: dort „ohne Namen“ statt „Startnummer 07“. */
+export const kachelName = (p: { name: string; startnummer: string }): string => (istOhneNamen(p) ? t.rennen.kachelOhneNamen : p.name);

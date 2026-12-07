@@ -8,6 +8,8 @@ const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
 export const rennen = {
   /** steht überall statt des Namens, wenn der Name entfernt wurde („Namen entfernen“ im Korrekturmodus) */
   ohneNamen: (nr: string) => `Startnummer ${nr}`,
+  /** auf den Kacheln steht die Nummer schon groß daneben */
+  kachelOhneNamen: 'ohne Namen',
   leiste: { titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events' },
   marke: {
     startbereit: 'Startbereit',

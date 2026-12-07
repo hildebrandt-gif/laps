@@ -17,6 +17,7 @@ import { folgeDerRunde } from '../../app/kachelraster';
 import { kachelStand, kopfZeile, limitTeile, paceRacePause, zuletztImZiel } from '../../app/rennanzeige';
 import type { ZuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
+import { kachelName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
@@ -305,7 +306,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                   const text = stufe === 'gross' ? stand.text : stufe === 'handy' ? stand.kurz ?? stand.text : stand.knapp ?? stand.text;
                   // kompakt: „unterwegs“ steht nicht da (die helle Kachel sagt es), wird aber weiter vorgelesen
                   const still = stufe === 'kompakt' && stand.text === tx.kachel.unterwegs;
-                  const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{p.name}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
+                  const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{kachelName(p)}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
                   return (
                     <div key={p.id} role="listitem">
                       {ruht ? (
