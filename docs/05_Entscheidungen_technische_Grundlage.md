@@ -485,6 +485,8 @@ Vorgabe: `design/AENDERUNGEN.md`, „Format heißt Classic Race“. Nur der ange
 
 ### Webseite für die Beta (Teilpaket 2.12, Plan von Michi am 07.12.2026 freigegeben)
 
+Die drei Abweichungen vom Entwurf (Rundenzeiten des Beispielrennens, kleine Wertung unten links, Bildschirmfotos in Smartphone-Größe) hat Michi am 07.12.2026 bestätigt.
+
 Vorgabe: `design/AENDERUNGEN.md`, „Webseite für die Beta“; Worte aus `design/webseite/Webseitenkonzept_und_Texte.md`, Aussehen aus `design/webseite/Main.dc.html`.
 
 - **Technik:** fertige Dateien im Ordner `webseite/` (HTML, eine Stildatei, ein kleines Skript), kein Rahmenwerk, bei Vercel wird nichts gebaut. Eigenes Vercel-Projekt `anyrace-web` mit Root Directory `webseite`. Die App bleibt unter `go.anyrace.app`, die Webseite kommt unter `anyrace.app`.
