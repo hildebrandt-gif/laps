@@ -49,7 +49,7 @@ Events, Teilnehmernamen, Startnummern, die Markierung „Kind“, Zeiten und Erg
 
 Für die Daten der Teilnehmer bist du als Veranstalter selbst verantwortlich. Bitte trage nur ein, was für den Wettkampf nötig ist. In der Regel genügt der Vorname. Bei Kindern sollten die Erziehungsberechtigten wissen, dass der Name für die Zeitmessung und die Ergebnisliste verwendet wird.
 
-Du kannst jede Person und jedes Event in der App löschen. Entfernst du die App oder löschst die Websitedaten im Browser, sind alle Daten endgültig weg. Lege deshalb bei Bedarf vorher eine Sicherung an.
+Du kannst jedes Event in der App löschen. Einzelne Personen entfernst du vor dem Start aus der Teilnehmerliste; nach dem Start kannst du ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten. Entfernst du die App oder löschst die Websitedaten im Browser, sind alle Daten endgültig weg. Lege deshalb bei Bedarf vorher eine Sicherung an.
 
 ### 3. Speicher auf deinem Gerät
 
