@@ -1,12 +1,12 @@
-# LAPS by THISDAY · Produktkonzept und Geschäftsmodell
+# AnyRace · Produktkonzept und Geschäftsmodell
 
-Stand: 05.12.2026 · Revision 2.8 (Check-in kommt nicht in Version 1) · Revision 2.7 (Freie Zeitmessung kommt in Version 1) · Revision 2.6 (Pace Race kommt als drittes Format in die Beta und damit in Version 1) · Revision 2.5 (Proberennen statt Mini-Rennen, Eventideen, Namensfeld mit optional getrennten Namen, Nachmeldung; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md` und `design/AENDERUNGEN.md`) · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
+Stand: 07.12.2026 · Revision 2.9 (Name AnyRace statt LAPS by THISDAY, QR-Kennung `AR016`; inhaltlich unverändert) · Revision 2.8 (Check-in kommt nicht in Version 1) · Revision 2.7 (Freie Zeitmessung kommt in Version 1) · Revision 2.6 (Pace Race kommt als drittes Format in die Beta und damit in Version 1) · Revision 2.5 (Proberennen statt Mini-Rennen, Eventideen, Namensfeld mit optional getrennten Namen, Nachmeldung; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md` und `design/AENDERUNGEN.md`) · Revision 2.4 (Formatnamen Pace Up und Klassisches Rennen; Abgleich mit App 2.1 entschieden) · Revision 2.3 (technische Grundlage: Event und Lauf, Person und Teilnahme, Teilnehmerdaten mit optionalem Geschlecht, Status, Gleichstand, Spendenlauf-Sponsoren, zentrale Texte; Details in `05_LAPS_Entscheidungen_technische_Grundlage.md`) · Revision 2.2 (Design-Check: Assistent-Reihenfolge, Check-in, Wertungsgruppen; Event-Einstellungen, Vorlagen, Logo und Farbe pro Event, Einladung teilen)
 
 Basis: Konzept für die Bezahl-Version vom 20.11.2026. Die neue Positionierung ergänzt die bisherige Funktionsplanung. Die Funktions- und Paketzuordnungen in den folgenden Tabellen sind langfristige Planungsannahmen, keine zusätzlichen V1-Aufträge. Für Version 1 gilt der aktuelle Projektsteckbrief; die technische Umsetzung erfolgt in Claude Code anhand der GitHub-Dateien.
 
 ## Kurzfassung
 
-LAPS ist eine Anwendung für **Zeitmessung und Wettkampfmanagement (Race Timing & Management)** mit klassischen und innovativen Wettkampfformaten. Sie macht es kleinen Veranstaltern möglich, eigene Sportwettkämpfe ohne teure Spezialhardware oder externe Zeitmessdienstleister zu planen, durchzuführen und auszuwerten. Zeitmessung ist ein zentraler Kundennutzen; die besonderen Wettkampfformate sind zugleich ein zentraler Differenzierungsfaktor. LAPS ersetzt keine zertifizierte Profi-Zeitmessung.
+AnyRace ist eine Anwendung für **Zeitmessung und Wettkampfmanagement (Race Timing & Management)** mit klassischen und innovativen Wettkampfformaten. Sie macht es kleinen Veranstaltern möglich, eigene Sportwettkämpfe ohne teure Spezialhardware oder externe Zeitmessdienstleister zu planen, durchzuführen und auszuwerten. Zeitmessung ist ein zentraler Kundennutzen; die besonderen Wettkampfformate sind zugleich ein zentraler Differenzierungsfaktor. AnyRace ersetzt keine zertifizierte Profi-Zeitmessung.
 
 **Vision:** Die Durchführung eigener Sportwettkämpfe für jeden zugänglich machen.
 
@@ -49,10 +49,10 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 | --- | --- | --- |
 | Einrichtungs-Assistent | Format, Strecke & Regeln, Teilnehmer, Testlauf in Schritten; kurze Regel-Erklärung und Regelkarte zum Aushängen | Kostenlos |
 | Proberennen | Zum Ausprobieren ohne Vorbereitung: Format wählen, sofort starten, sechs Beispiel-Läufer antippen, Leaderboard und Einstellungen ansehen. Nutzt die echten Rennansichten, ist eindeutig als Probe gekennzeichnet, beliebig wiederholbar und verbraucht kein Eventkontingent. Ersetzt das Mini-Rennen | Kostenlos |
-| Eventideen | Sechs fertige Vorlagen von LAPS, je eine vorkonfigurierte Kombination aus Format, Strecke, Regeln und Optionen (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge), frei anpassbar. Wer noch keine eigenen Vorlagen hat, sieht in „Meine Events“ die Eventideen | V1 |
+| Eventideen | Sechs fertige Vorlagen von AnyRace, je eine vorkonfigurierte Kombination aus Format, Strecke, Regeln und Optionen (Progressive 5, The Last Runner, Perfect Timing, Run for Good, The 100, Club Challenge), frei anpassbar. Wer noch keine eigenen Vorlagen hat, sieht in „Meine Events“ die Eventideen | V1 |
 | Namen der Teilnehmer | Standardmäßig ein Pflichtfeld „Name“. Über den Schalter „Vorname und Nachname getrennt“ in den Event-Einstellungen zwei Pflichtfelder für neue Einträge; vorhandene Teilnehmer bleiben gültig | V1 (Schalter) |
 | Check-in vor dem Start | Jeder Teilnehmer wird vor dem Start einmal eingecheckt (antippen, Nummer oder QR). Am 05.12.2026 aus Version 1 gestrichen: Es bleibt beim Abwählen der Fehlenden über „nicht angetreten“ | später |
-| Eigenes Branding | Eventname, Logo und Eventfarbe pro Event (Event-Einstellungen) auf Startnummern, Urkunden, Einladung und Siegerehrung statt fest „PACE & PIZZA“; Race Control bleibt in LAPS-Farben. Vereinsprofil für alle Events später | Pro |
+| Eigenes Branding | Eventname, Logo und Eventfarbe pro Event (Event-Einstellungen) auf Startnummern, Urkunden, Einladung und Siegerehrung statt fest „PACE & PIZZA“; Race Control bleibt in AnyRace-Farben. Vereinsprofil für alle Events später | Pro |
 | Event-Archiv | Mehrere Events speichern, später öffnen; „Als Vorlage speichern“ (Format, Strecke, Optionen ohne Teilnehmer) und im Assistenten „Aus Vorlage starten“. Kein „Event duplizieren“ | Pro |
 | Datensicherheit | Backup-Erinnerung nach dem Rennen, ausführlicher Rückgängig-Verlauf | Kostenlos |
 | Wertungsgruppen zusätzlich zu „Kind“ und Geschlecht | Pro Event an- und ausschaltbar, vom Veranstalter frei benannt; höchstens eine Gruppe pro Person (Altersklasse, Schulklasse), jede mit eigener Wertung; Auswahl im Leaderboard per Dropdown, Gesamtwertung immer mit allen regulär gewerteten. Geschlecht ist eine optionale, unabhängige Angabe; Kids-, Geschlechter- und Gruppenwertung erscheinen nur, wenn es Angaben dafür gibt. Mehrere Gruppen pro Person später, falls gewünscht | V1 |
@@ -66,7 +66,7 @@ Ziel: Eine fremde Person richtet ein Event in 3 Minuten ein und führt es ohne H
 
 ## Neue Funktionen
 
-Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren Funktionen machen LAPS perspektivisch für Vereine und Lauftreffs zum festen Werkzeug. Die folgende Tabelle beschreibt die Produktvision, nicht den vollständigen Umfang von Version 1.
+Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren Funktionen machen AnyRace perspektivisch für Vereine und Lauftreffs zum festen Werkzeug. Die folgende Tabelle beschreibt die Produktvision, nicht den vollständigen Umfang von Version 1.
 
 | Funktion | So funktioniert es | Stufe |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Der Spendenlauf ist eine besonders interessante Zahlungshypothese; die weiteren 
 | Einladung teilen | Nach dem Anlegen und in den Event-Einstellungen: Bild mit Eventname, Datum, Ort, Format und Regel in einem Satz, offline erzeugt, über das Teilen-Menü; ohne QR-Code | V1 |
 | Zwischenstand teilen | Ergebnisbild nach jeder Runde und pro Person für WhatsApp oder Instagram, offline erzeugt | Kostenlos |
 | Mehr Druck | Mehrere Urkunden-Designs, Startnummern mit QR-Code, Aufkleber, Armbänder | Pro |
-| Startnummern zum Anstecken | Wie bei echten Läufen: Eventname und Datum, große Startnummer, Vorname und QR-Code, mit Markierungen für die Sicherheitsnadeln. Format A5 quer (2 pro A4), A6 für Kinder oder A4. QR-Code standardmäßig 5 × 5 cm (wählbar 4–6 cm) mit hoher Fehlerkorrektur, damit er auch geknittert und im Vorbeilaufen lesbar bleibt. Der QR-Code enthält nur LAPS-Kennung und Nummer (z. B. `LAPS016`; die Codes aus 2.1 werden weiter gelesen), damit Startnummern wiederverwendbar bleiben. Papier-Tipp: matt, ab 160 g/m², bei Regen wetterfest oder matt laminiert | Kostenlos (schlicht), Pro (Pizzeria-Design, Logo, Sponsor) |
+| Startnummern zum Anstecken | Wie bei echten Läufen: Eventname und Datum, große Startnummer, Vorname und QR-Code, mit Markierungen für die Sicherheitsnadeln. Format A5 quer (2 pro A4), A6 für Kinder oder A4. QR-Code standardmäßig 5 × 5 cm (wählbar 4–6 cm) mit hoher Fehlerkorrektur, damit er auch geknittert und im Vorbeilaufen lesbar bleibt. Der QR-Code enthält nur eine kurze Kennung und die Nummer (z. B. `AR016`; ältere Codes mit `LAPS016` und die Codes aus 2.1 werden weiter gelesen), damit Startnummern wiederverwendbar bleiben. Papier-Tipp: matt, ab 160 g/m², bei Regen wetterfest oder matt laminiert | Kostenlos (schlicht), Pro (Pizzeria-Design, Logo, Sponsor) |
 | Verbindung zu THISDAY | Aus dem Ergebnis entsteht mit einem Tipp eine Memory Page oder ein Clip-Gutschein | alle Stufen |
 | Strecke als GPX-Datei (später) | GPX-Import liest Rundenlänge und Höhenmeter aus; Streckenlinie auf Urkunde (offline) und Live-Link; bei Etappen jede Teilstrecke einzeln. FIT optional. Für den Start reicht die eingetippte Rundenlänge. Aufwand ca. 2–3 Arbeitsblöcke, mit Karte im Live-Link mehr | Pro |
 
@@ -123,7 +123,7 @@ Der Live-Link kommt als optionaler Zusatz in die Pro-Stufe; die Zeitmessung blei
 **Voraussetzungen**
 
 - Internet am iPad während des Rennens, z. B. über den Hotspot eines Handys
-- Ein eigener Server-Dienst für LAPS, z. B. ein eigenes Supabase-Projekt – technisch und bei den Konten getrennt von THISDAY, eigenes GitHub-Projekt
+- Ein eigener Server-Dienst für AnyRace, z. B. ein eigenes Supabase-Projekt – technisch und bei den Konten getrennt von THISDAY, eigenes GitHub-Projekt
 - Datenschutzerklärung und Vertrag zur Auftragsverarbeitung (AVV) mit dem Server-Anbieter
 
 **Datenschutz eingebaut**
@@ -227,7 +227,7 @@ Zusammen etwa 33–48 Arbeitsblöcke. Im Kalender: Phase 2 und 3 rund 2–4 Mona
 
 - Welche Gruppen testen zuerst: Running Wörishofen, eine Schule, ein Verein?
 - Event-Pass oder Jahresabo – was wählen die Testgruppen lieber?
-- Marke: Die App läuft langfristig unter dem Dach von THISDAY, aber mit eigenem Namen. Arbeitstitel: „LAPS by THISDAY“; das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“), der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Offen: Markenprüfung (DPMA, EUIPO), Domain und App-Store-Name prüfen.
+- Marke: Die App läuft langfristig unter dem Dach von THISDAY, aber mit eigenem Namen. Name seit dem 06.12.2026: „AnyRace“ (ohne Zusatz „by THISDAY“, Domain `anyrace.app`, App unter `go.anyrace.app`); das Signature-Format heißt „Pace Up“ (früher „Pace & Pizza“), der PACE & PIZZA RUN bleibt Name des Ursprungs-Events. Offen: Markenprüfung „AnyRace“ (DPMA, EUIPO) und App-Store-Name.
 - Wer prüft Datenschutz, Impressum und Nutzungsbedingungen? Dazu: Löschen und Anonymisieren von Personen, Geschlecht als Angabe, Sponsorennamen beim Spendenlauf.
 - Abweichungen zwischen Prototyp, Konzept und Steckbrief klären: Teilnehmerlimits (12 bzw. 20 in unterschiedlichen Screens/Dokumenten), Tarife, Paddle statt App-Store-Zahlung in V1, Netlify als bisheriges Hosting und Vercel als geplantes Ziel.
 - Pace Up: Es gilt die Strafregel aus App 2.1 (langsamste Zeit der Runde − eigene Zeit, wenn man nicht schneller war als in der eigenen Vorrunde); die pauschalen 30 Sekunden aus dem Design-PDF und einem alten Prototyp-Screen sind überholt. Kinder werden getrennt gerechnet: Kinder bekommen eigene Strafzeiten: Ihre Strafe misst sich an der langsamsten Kinderzeit der Runde, die der Erwachsenen an der langsamsten Erwachsenenzeit; Kinder beeinflussen die Strafen der anderen nicht (bewusste Abweichung von 2.1, entschieden am 30.11.2026).
