@@ -1,6 +1,6 @@
 # AnyRace: Webseitenkonzept und Texte
 
-Empfehlung für die Beta-Startseite, 7. Dezember 2026 · im Repository angepasst: Formatname „Classic Race“, Medaillenfoto statt Gruppenfoto
+Empfehlung für die Beta-Startseite, 7. Dezember 2026 · im Repository angepasst: Formatname „Classic Race“, Medaillenfoto statt Gruppenfoto, „Proberennen starten“ statt „Formate entdecken“ und je Format ein Link ins Proberennen (Vorgaben in `design/AENDERUNGEN.md`)
 
 ## 1. Die Positionierung
 
