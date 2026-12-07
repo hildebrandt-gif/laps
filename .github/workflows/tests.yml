@@ -1,6 +1,6 @@
 # Prüft bei jedem Push: Typen, alle Tests (npm test), den Build der neuen App und die Browser-Tests (npm run e2e).
 # Grünes Häkchen am Commit = Rennlogik-Tests bestanden, app-2.1/ unverändert, neue App baut und läuft
-# in iPad-, Smartphone- und Desktop-Größe, auch ohne Internet.
+# in iPad-, Smartphone- und Desktop-Größe, auch ohne Internet; die Webseite (webseite/) lädt nichts von fremden Adressen.
 name: Tests
 
 on:

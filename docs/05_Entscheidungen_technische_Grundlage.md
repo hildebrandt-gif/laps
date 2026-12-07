@@ -483,6 +483,18 @@ Vorgabe: `design/AENDERUNGEN.md`, „Impressum und Datenschutz in der App“, Ze
 
 Vorgabe: `design/AENDERUNGEN.md`, „Format heißt Classic Race“. Nur der angezeigte Name ändert sich: bis 2.12 „Klassisches Rennen“, in App 2.1 „Normales Rennen“. Die interne Kennung bleibt `klassisch`, Regeln und gespeicherte Events bleiben unverändert; der Name wird beim Anzeigen aus der Kennung gebildet und steht in keiner Sicherungsdatei. Der Name wird nicht gebeugt („das Classic Race“, „beim Classic Race“, kein „Classic Races“). Wo der Name allein nicht reicht (Kachel im Assistenten, erster Start), steht darunter eine deutsche Erklärzeile. Tests: `tests/neu/umbenennung.test.ts` (kein alter Name in `app/src`, Datenbestand von vor der Umbenennung) und `e2e/umbenennung.spec.ts` (alle Ansichten, Startnummer, Urkunde, Ergebnisliste).
 
+### Webseite für die Beta (Teilpaket 2.12, Plan von Michi am 07.12.2026 freigegeben)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Webseite für die Beta“; Worte aus `design/webseite/Webseitenkonzept_und_Texte.md`, Aussehen aus `design/webseite/Main.dc.html`.
+
+- **Technik:** fertige Dateien im Ordner `webseite/` (HTML, eine Stildatei, ein kleines Skript), kein Rahmenwerk, bei Vercel wird nichts gebaut. Eigenes Vercel-Projekt `anyrace-web` mit Root Directory `webseite`. Die App bleibt unter `go.anyrace.app`, die Webseite kommt unter `anyrace.app`.
+- **Nichts von fremden Adressen:** `webseite/vercel.json` gibt dem Browser vor, nur Inhalte der eigenen Adresse zu laden (darum auch kein Stil und kein Skript direkt in der Seite). Schriften liegen als Dateien im Ordner. Keine Cookies, keine Statistik, kein Speicher im Browser. Kommt später etwas dazu (Statistik, eingebettete Inhalte, Formular), müssen zuerst die Rechtstexte angepasst werden; die Tests schlagen dann an.
+- **Was aus anderen Quellen stammt,** legt `npm run webseite` ab: `/impressum` und `/datenschutz` aus `design/rechtstexte/` (dieselbe Vorlage und dieselbe Auszeichnung wie in der App), Logo, Symbole, Schriften. Ein Test vergleicht den eingecheckten Stand mit der Quelle.
+- **Bilder der App:** `npm run webseite:bilder` spielt das Beispielrennen „Lauftreff-Abend“ in der echten App durch (gestellte Uhr) und speichert die Bildschirmfotos nach `webseite/bilder/`. Aufgenommen wird in Smartphone-Größe, weil das in den Bildflächen der Seite lesbar bleibt; Schritt 3 zeigt die Endstand-Tabelle mit allen sechs Gesamtzeiten.
+- **Rundenzeiten des Beispielrennens** (`e2e/webseite/beispielrennen.ts`): Vorgegeben sind Andis Runden und die sechs Gesamtzeiten. Die Rundenzeiten des Entwurfs für Lena und Stefan gehen mit diesen Gesamtzeiten nach den Regeln von Pace Up nicht auf. Gewählt sind deshalb eigene Rundenzeiten, mit denen die vorgegebenen Gesamtzeiten herauskommen: Nur Clara ist in Runde 3 langsamer und bekommt 0:07 Strafe (Entwurf: 0:11); der Stand nach Runde 2 zeigt Lena mit 9:13 (Entwurf: 9:06). `tests/neu/webseite.test.ts` rechnet das mit der Rennlogik nach.
+- **Kleine Wertung im Einstieg:** steht unten links am Gerät statt unten rechts, damit die gerade angetippte Kachel (Michi, 4:25) sichtbar bleibt.
+- **Ablauf:** Ohne Skript und auf dem Smartphone stehen die vier Schritte mit Bild untereinander. Am Desktop macht das Skript daraus die Auswahl mit einer großen Ansicht; jeder Schritt ist dann ein echter Knopf.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

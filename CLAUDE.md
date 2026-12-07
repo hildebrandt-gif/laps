@@ -30,6 +30,7 @@ Du bist der eigenständig arbeitende technische Entwicklungspartner von AnyRace.
 - `app-2.1/`: die bisherige, im Rennen getestete App. Referenz für die Mess- und Wertungslogik. Nicht verändern.
 - `app/`: die neue App. `src/rennlogik` (Regeln ohne Oberfläche, Formate als Bausteine), `src/daten` (Datenmodell, Speicher, Sicherung), `src/design` (Design-System), `src/texte` (alle nutzerseitigen Texte), `src/ansichten` (Screens), `src/freischaltung` (zentrale Freischalt-Liste).
 - `tests/`: Tests der Rennlogik (`npm test`): dieselben Testfälle für 2.1 und die neue Logik über zwei Treiber (`tests/treiber/`), neue Regeln in `tests/neu/`. `e2e/`: Browser-Tests der neuen App (`npm run e2e`). Beides läuft bei jedem Push auf GitHub. `docs/rennlogik-2.1.md` beschreibt die Regeln von 2.1; die Abweichungen der neuen App stehen in `PLAN.md` (Paket 1) und `docs/05`.
+- `webseite/`: die Webseite `anyrace.app` als fertige Dateien (eigenes Vercel-Projekt `anyrace-web`, nichts wird gebaut). `npm run webseite` legt Rechtstexte, Logo und Schriften aus ihren Quellen dort ab, `npm run webseite:bilder` erzeugt die Bildschirmfotos aus der App. Tests: `tests/neu/webseite.test.ts` und `e2e/webseite/`.
 - `docs/technikvorschlag.md`: freigegebene Technikwahl für den Neuaufbau, mit Begründung.
 - `design/AENDERUNGEN.md`: verbindliche Änderungen aus dem Design-Check, gehen den Screens vor. Die Design-Dateien des Prototyps folgen in `design/`.
 

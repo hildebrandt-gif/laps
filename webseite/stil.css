@@ -58,7 +58,7 @@ ol { padding: 0; list-style: none; }
 .kopf-links { display: flex; gap: 28px; font-size: 15px; font-weight: 600; }
 .kopf-links a { min-height: 44px; display: flex; align-items: center; color: var(--text-weich); text-decoration: none; }
 .kopf-links a:hover { color: var(--text); }
-.kopf-app { margin-left: auto; padding: 0 20px; border-radius: 12px; background: var(--flaeche); font-size: 15px; font-weight: 700; }
+.kopf-app { margin-left: auto; padding: 0 20px; white-space: nowrap; border-radius: 12px; background: var(--flaeche); font-size: 15px; font-weight: 700; }
 
 /* Einstieg */
 .einstieg { padding-top: 80px; padding-bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px; }
@@ -84,7 +84,7 @@ h1 { font-family: var(--titel); font-size: clamp(3.7rem, 6.5vw, 6rem); line-heig
 .vorteil p { font-size: 16px; line-height: 1.55; color: var(--text-leise); }
 
 /* Formate */
-.formate { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: stretch; }
+.formate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: stretch; }
 .format { --farbe: var(--blau); --f1: #6EA8FE; --f2: #3D5C8C; --f3: #3D5C8C; padding: 28px; border-radius: 22px; background: var(--flaeche); border: 1px solid var(--linie); display: flex; flex-direction: column; gap: 14px; }
 .format-paceup { --farbe: var(--orange); --f1: #8A3A22; --f2: #C24A26; --f3: #FF5A2C; background: rgba(255, 90, 44, 0.07); border-color: rgba(255, 90, 44, 0.55); }
 .format-pacerace { --farbe: var(--pink); --f1: #8A4463; --f2: #C0608A; --f3: #FF7EB6; }
@@ -193,10 +193,14 @@ details p { margin-bottom: 22px; font-size: 16.5px; line-height: 1.65; color: va
   .einstieg { padding-top: 48px; }
   h1 { font-size: clamp(2.75rem, 15.2vw, 3.7rem); }
   .knoepfe .knopf { flex: 1 1 auto; }
+  .kopf-innen { gap: 16px; }
+  /* die kleine Wertung hängt unter dem Gerät und verdeckt keine Kachel: Breite und Platz darunter wachsen mit dem Bildschirm */
+  .karte { width: 66%; max-width: 232px; }
+  .produkt-bilder { padding-bottom: min(calc(50.4% - 8px), 169px); }
   .vorteile { padding-bottom: 72px; }
   .format { padding: 24px 20px; }
   .fragen { padding: 72px 24px; }
   .abschluss-rahmen { padding: 0 16px 72px; }
   .abschluss { padding: 44px 24px; }
-  .recht h1 { font-size: 36px; }
+  .recht h1 { font-size: min(36px, 8.8vw); } /* „Datenschutzerklärung“ passt so auch bei 320 px in eine Zeile */
 }
