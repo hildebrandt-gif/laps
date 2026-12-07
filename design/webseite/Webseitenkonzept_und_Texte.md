@@ -85,7 +85,7 @@ Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verb
 
 **Hauptbutton:** Kostenlos ausprobieren
 
-**Zweiter Button:** Formate entdecken
+**Zweiter Button:** Proberennen starten
 
 **Hinweis unter den Buttons:** Kostenlose Beta. Ohne Konto.
 
@@ -307,7 +307,7 @@ Die bestehende dunkle Gestaltung, Orange und die Schriften Barlow Condensed und 
 2. Echte App-Ansichten bilden den wichtigsten Funktionsbeleg. Ein echtes Veranstaltungsfoto zeigt das Gemeinschaftserlebnis. Beides erfüllt unterschiedliche Aufgaben.
 3. Pro Abschnitt ein klarer Gedanke und eine sichtbare Begründung. Nicht jeder Satz braucht eine eigene umrandete Karte.
 4. Auf mobilen Geräten Text und zugehörige Ansicht zusammenhalten. Wesentliche Texte nicht in einem automatisch wechselnden Karussell verstecken.
-5. Eine gleichbleibende Hauptaktion: „Kostenlos ausprobieren“. „Formate entdecken“ springt innerhalb der Seite zu den Formaten. „App öffnen“ ist für wiederkehrende Besucher gedacht.
+5. Eine gleichbleibende Hauptaktion: „Kostenlos ausprobieren“. „Proberennen starten“ öffnet in der App die Auswahl des Proberennens; jede Formatkarte führt mit „Im Proberennen ausprobieren →“ direkt in ein Proberennen dieses Formats. „App öffnen“ ist für wiederkehrende Besucher gedacht.
 
 ### Ziele der Schaltflächen
 
@@ -315,11 +315,12 @@ Die bestehende dunkle Gestaltung, Orange und die Schriften Barlow Condensed und 
 | --- | --- |
 | Kostenlos ausprobieren | https://go.anyrace.app/ |
 | App öffnen | https://go.anyrace.app/ |
-| Formate entdecken | Abschnitt Formate auf derselben Seite |
+| Proberennen starten | https://go.anyrace.app/?probe |
+| Im Proberennen ausprobieren (je Formatkarte) | https://go.anyrace.app/?probe=classic-race, ?probe=pace-up, ?probe=pace-race |
 | Kontakt aufnehmen | E-Mail an team@thisdaylab.com |
 | Impressum und Datenschutz | Tatsächlich vorhandene rechtliche Seiten, vor Veröffentlichung prüfen |
 
-Es wird kein unbestätigter Direktlink in ein bestimmtes Proberennen erfunden. Der Einstieg erfolgt über die vorhandene App. Bei einer vorhandenen Speicherung kann zunächst „Meine Events“ statt der Erststartansicht erscheinen; der Weg zum Proberennen muss dort ebenfalls auffindbar sein.
+Die App versteht seit dem 07.12.2026 Direktlinks ins Proberennen (`?probe`, `?probe=<format>`); Vorgaben in `design/AENDERUNGEN.md`, Zeile „Direktlink ins Proberennen (App)“.
 
 ### Suchmaschinen-Vorschlag
 
