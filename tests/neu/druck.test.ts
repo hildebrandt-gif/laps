@@ -91,7 +91,7 @@ describe('Urkunden', () => {
     expect(urkunden(sicht(app), false).liste.find(u => u.name === 'Lio')).toMatchObject({ platz: null });
   });
 
-  it('Klassisches Rennen über eine Strecke: Strecke, Zielzeit und Pace statt Rundenbalken', () => {
+  it('Classic Race über eine Strecke: Strecke, Zielzeit und Pace statt Rundenbalken', () => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna'] });
     app.start(T0);
     app.finish('Anna', t('25:00'));

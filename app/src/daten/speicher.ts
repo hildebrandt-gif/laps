@@ -193,7 +193,7 @@ export async function oeffneSpeicher(name = 'laps') {
       return liste;
     },
 
-    /** Neues Event mit seinem einen Lauf. Ohne Angabe: Klassisches Rennen mit sinnvollen Voreinstellungen. */
+    /** Neues Event mit seinem einen Lauf. Ohne Angabe: Classic Race mit sinnvollen Voreinstellungen. */
     async eventAnlegen(angaben: { name: string; format?: FormatId; datum?: string; ort?: string; startzeit?: string; vorbereitung?: number }, jetzt = Date.now()): Promise<EventDaten> {
       return nacheinander(async () => {
         const name = angaben.name.trim();
@@ -437,6 +437,29 @@ export async function oeffneSpeicher(name = 'laps') {
         if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
         const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
         await tx.objectStore('teilnahmen').delete(teilnahmeId);
+        if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
+        await tx.done;
+        await beruehrt(t.eventId, jetzt);
+      });
+    },
+
+    /**
+     * „Namen entfernen“ (nach dem Start, wenn sich niemand mehr entfernen lässt): Der Name dieser Teilnahme wird
+     * gelöscht, ebenso die Zuordnung zur Person in der Stammliste – die Teilnahme hängt danach an einem leeren
+     * Platzhalter, und die Person verschwindet, wenn sie in keinem anderen Event mehr vorkommt. Zeiten, Plätze und
+     * Startnummer bleiben; überall steht dann „Startnummer 07“. Die Markierung „Kind“ wird mitgelöscht – außer das
+     * Event hat Wertungsgruppen: Dort hängen Wertung, Platz und (bei Pace Up) Strafzeit an ihr, und die bleiben
+     * erhalten. Sicherungsdateien und Ausdrucke von vorher ändert das nicht.
+     */
+    async nameEntfernen(teilnahmeId: string, jetzt = Date.now()): Promise<void> {
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const d = await geprueft(t.eventId);
+        const platzhalter: Person = { id: neueId(), vorname: '', nachname: '', anonymisiert: true };
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        await tx.objectStore('personen').put(platzhalter);
+        await tx.objectStore('teilnahmen').put({ ...t, personId: platzhalter.id, vorname: '', nachname: '', kind: !!d.event.wertungsgruppen && t.kind });
         if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
         await tx.done;
         await beruehrt(t.eventId, jetzt);

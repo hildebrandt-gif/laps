@@ -20,14 +20,14 @@ const neu = (o: Parameters<App['setup']>[0]) => openApp().setup({ scansperre: fa
 
 describe('Zeile über der Uhr', () => {
   it('nennt Format und Strecke, bei Pace Up die Runde', () => {
-    expect(kopfZeile({ ...standardRegeln('klassisch'), rundenKm: 5 })).toBe('Klassisches Rennen · 5 km');
-    expect(kopfZeile({ ...standardRegeln('klassisch'), wertungsart: 'runden', runden: 12, rundenKm: 0.4 })).toBe('Klassisches Rennen · 12 × 400 m');
-    expect(kopfZeile({ ...standardRegeln('klassisch'), wertungsart: 'zeit', dauerSek: 1800, rundenKm: 0.4 })).toBe('Klassisches Rennen · 30 min · 400 m');
+    expect(kopfZeile({ ...standardRegeln('klassisch'), rundenKm: 5 })).toBe('Classic Race · 5 km');
+    expect(kopfZeile({ ...standardRegeln('klassisch'), wertungsart: 'runden', runden: 12, rundenKm: 0.4 })).toBe('Classic Race · 12 × 400 m');
+    expect(kopfZeile({ ...standardRegeln('klassisch'), wertungsart: 'zeit', dauerSek: 1800, rundenKm: 0.4 })).toBe('Classic Race · 30 min · 400 m');
     expect(kopfZeile({ ...standardRegeln('pace-up'), runden: 4, rundenKm: 2.19 }, 1)).toBe('Pace Up · Runde 2 von 4 · 2,19 km');
   });
 });
 
-describe('Stand der Kacheln · Klassisches Rennen', () => {
+describe('Stand der Kacheln · Classic Race', () => {
   it('Strecke: unterwegs, im Ziel mit Zeit, aufgegeben, nicht angetreten', () => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
     app.dns('Dana', true);
@@ -144,7 +144,7 @@ describe('Offene Erfassung', () => {
 describe('Erfassungsverlauf im Korrekturmodus', () => {
   const zeilen = (app: App) => korrekturVerlauf(sicht(app)).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek} ${v.quelle ?? 'korrektur'}`);
 
-  it('Klassisches Rennen: alle Zieldurchfahrten mit ihrer Rundenzeit, neueste zuerst, mit dem Erfassungsweg', () => {
+  it('Classic Race: alle Zieldurchfahrten mit ihrer Rundenzeit, neueste zuerst, mit dem Erfassungsweg', () => {
     const app = neu({ mode: 'race', laps: 3, wertungsart: 'runden', participants: ['Anna', 'Ben'] });
     app.start(T0);
     app.capture('Anna', 'tippen', t('2:00'));

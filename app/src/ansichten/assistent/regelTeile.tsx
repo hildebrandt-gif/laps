@@ -19,11 +19,11 @@ const tx = t.assistent.strecke;
 /** Was hier eingestellt wird. Längen in ganzen Metern, damit beim Umrechnen keine Rundungsfehler entstehen. */
 interface Stand {
   art: Wertungsart;
-  /** Klassisches Rennen über eine Strecke */
+  /** Classic Race über eine Strecke */
   streckeM: number;
   rundeM: number;
   anzahl: number;
-  /** Klassisches Rennen mit fester Zeit */
+  /** Classic Race mit fester Zeit */
   minuten: number;
   /** Pace Race: Zeitlimit in Runde 1 und Verkürzung je Runde, in Sekunden */
   limitSek: number;

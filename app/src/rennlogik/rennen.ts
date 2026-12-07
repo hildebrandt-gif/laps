@@ -20,7 +20,7 @@ export interface Rennen {
   protokoll: Eintrag[];
 }
 
-/** Voreinstellungen: Der einfachste Fall (Klassisches Rennen, eine Strecke) braucht keine Einstellung. */
+/** Voreinstellungen: Der einfachste Fall (Classic Race, eine Strecke) braucht keine Einstellung. */
 export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
   return {
     format,
@@ -61,7 +61,7 @@ const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeit
 
 /**
  * Einstieg nach dem Start (Nachmeldung oder zurückgenommenes „nicht angetreten“), docs/05, Entscheidungen vom 01.12.2026:
- *   Klassisches Rennen  jederzeit, die Zeit zählt ab dem gemeinsamen Start.
+ *   Classic Race  jederzeit, die Zeit zählt ab dem gemeinsamen Start.
  *   Pace Up             regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde
  *                       „außer Wertung“ mit (die verpassten Runden gelten als ausgesetzt).
  *   Pace Race, Last One Standing   nur bis zum Start der ersten Runde.
@@ -456,5 +456,5 @@ export function pruefeNummer(rennen: Rennen, nummer: string | number, jetzt: num
   return r.ok ? { teilnehmer: p, zaehlbar: true } : { teilnehmer: p, zaehlbar: false, grund: r.grund };
 }
 
-/** Klassisches Rennen: Ist die Person im Ziel (alle Runden geschafft)? Bei fester Zeit ist niemand vor dem Ende im Ziel. */
+/** Classic Race: Ist die Person im Ziel (alle Runden geschafft)? Bei fester Zeit ist niemand vor dem Ende im Ziel. */
 export const imZielKlassisch = (rennen: Rennen, id: string): boolean => (zustand(rennen).durchfahrten[id]?.length ?? 0) >= rundenSoll(rennen.regeln);

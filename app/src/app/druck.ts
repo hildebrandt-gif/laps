@@ -157,7 +157,8 @@ export function urkunden(s: RennenSicht, mitKids: boolean): { kopf: UrkundenKopf
         rundeInfo
       ];
     return {
-      id: p.id, name: p.name, unter: tx.urkunden.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name),
+      id: p.id, name: p.name,
+      unter: p.name === t.rennen.ohneNamen(p.startnummer.padStart(2, '0')) ? tx.urkunden.nurFormat(t.formate[regeln.format].name) : tx.urkunden.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name),
       platz, gesamtPlatz: z.platz, zusatz,
       runden: rundenSoll(regeln) === 1 && !paceUp && !ausscheiden ? [] : zeiten.map(r => ({ nr: r.nr, zeit: kurz(r.sek), anteil: laengste ? r.sek / laengste : 1, schnellste: r === schnellste && zeiten.length > 1 })),
       werte

@@ -1,6 +1,6 @@
 /*
   Rückfrage vor „Rennen beenden“ (Race Control und Pause zwischen den Runden).
-  Klassisches Rennen: wer noch unterwegs ist, wird mit den bis dahin erfassten Runden gewertet.
+  Classic Race: wer noch unterwegs ist, wird mit den bis dahin erfassten Runden gewertet.
   Pace Up (docs/05, Entscheidungen vom 01.12.2026): Gewertet werden nur die abgeschlossenen Runden; eine laufende Runde zählt nicht.
   Pace Race: Beenden während einer Runde ist ein sofortiger Zielschluss – wer unterwegs ist, wird für diese Runde nicht gewertet.
 */

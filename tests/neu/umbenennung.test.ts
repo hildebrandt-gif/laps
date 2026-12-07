@@ -103,7 +103,11 @@ describe('Der Name steht an einer Stelle', () => {
 
   it('keine feste Adresse: Die App läuft unter jeder Adresse, unter der sie liegt', () => {
     const quellen = [...dateien('app/src', /\.(ts|tsx|css)$/), 'app/index.html', 'app/vercel.json', 'vite.config.ts'];
-    expect(quellen.filter(d => /vercel\.app|anyrace\.app/i.test(lies(d)))).toEqual([]);
+    // einzige Ausnahme: Die Datenschutzerklärung nennt, wofür sie gilt („die Webseite anyrace.app und … die App unter
+    // go.anyrace.app“) – freigegebener Text, kein Link und keine Adresse, die die App aufruft (Teilpaket 2.11).
+    const geltung = 'gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app';
+    expect(lies('app/src/texte/de/rechtliches.ts').split(geltung)).toHaveLength(2);
+    expect(quellen.filter(d => /vercel\.app|anyrace\.app/i.test(lies(d).replace(geltung, '')))).toEqual([]);
     expect(lies('vite.config.ts')).toMatch(/start_url: '\.\/',\s+scope: '\.\/',/);
   });
 });
@@ -214,5 +218,50 @@ describe('Gespeicherte Daten: Nach dem Update ist alles unverändert da', () => 
     expect(dateiName(de.app.datei.sicherung, 'Stadtlauf', new Date(2027, 0, 16))).toBe('anyrace-sicherung-stadtlauf-2027-01-16.json');
     expect(dateiName(de.app.datei.rohdaten, 'event', new Date(2027, 0, 16))).toBe('anyrace-rohdaten-event-2027-01-16.json');
     expect([de.appEinstellungen.daten.datei, de.ergebnis.bild.datei, de.druck.urkunden.dateiEine, de.druck.urkunden.dateiAlle]).toEqual(['anyrace-sicherung-alle', 'anyrace-ergebnis', 'anyrace-urkunde', 'anyrace-urkunden']);
+  });
+});
+
+/*
+  Format heißt „Classic Race“ (Teilpaket 2.13, design/AENDERUNGEN.md, „Format heißt Classic Race“): Nur der angezeigte
+  Name ändert sich. Regeln, interne Kennung (`klassisch`) und gespeicherte Events bleiben, wie sie sind.
+*/
+describe('Das Format heißt „Classic Race“', () => {
+  it('der angezeigte Name ist „Classic Race“ – passend zu Pace Up und Pace Race; die Erklärung dazu bleibt deutsch', () => {
+    expect([de.formate.klassisch.name, de.formate['pace-up'].name, de.formate['pace-race'].name]).toEqual(['Classic Race', 'Pace Up', 'Pace Race']);
+    // wo der Name allein nicht reicht, steht eine deutsche Zeile darunter: Kachel im Assistenten, erster Start
+    expect(de.formate.klassisch.regel).toBe('Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.');
+    expect(de.ersterStart.tafeln.formate.regeln.klassisch).toBe('Wer zuerst im Ziel ist, gewinnt.');
+    expect(de.ersterStart.schritte[0]!.text).toBe('vom Classic Race bis Pace Up');
+  });
+
+  it('kein „Klassisches Rennen“ mehr: weder in den Texten noch sonst im Code der App, im Seitentitel oder im Manifest', () => {
+    const quellen = [...dateien('app/src', /\.(ts|tsx|css|svg)$/), 'app/index.html', 'vite.config.ts'];
+    const fundstellen = quellen.flatMap(d => lies(d).split('\n').map((zeile, i) => ({ zeile, ort: `${d}:${i + 1}` })).filter(z => /klassische[snrm]?\s+rennen/i.test(z.zeile)).map(z => z.ort));
+    expect(fundstellen).toEqual([]);
+    // kein Text hängt eine deutsche Endung an den Namen („des Classic Races“)
+    expect(dateien('app/src/texte', /\.ts$/).filter(d => /Classic Race[sn]\b|Classic-Race/.test(lies(d)))).toEqual([]);
+  });
+
+  it('gespeicherte Daten bleiben unverändert: Die Kennung ist weiter „klassisch“, Events von vorher zeigen „Classic Race“', async () => {
+    expect(Object.keys(de.formate)).toContain('klassisch');
+    // der Datenbestand von vor den Umbenennungen: dieselben Events, dieselbe Kennung – nur der Name dazu ist neu
+    await geraetVonFrueher('laps');
+    const sp = await oeffneSpeicher();
+    try {
+      const uebersicht = await sp.uebersicht();
+      expect(uebersicht.map(u => [u.event.name, u.format, de.formate[u.format].name])).toEqual([
+        ['Lauftreff-Abend', 'pace-up', 'Pace Up'],
+        ['Sommerfest', 'klassisch', 'Classic Race'],
+        ['Limit-Lauf', 'pace-race', 'Pace Race'],
+        ['Stadtlauf', 'klassisch', 'Classic Race']
+      ]);
+      const stadtlauf = uebersicht.find(u => u.event.name === 'Stadtlauf')!.event.id;
+      const g = await sp.laden(stadtlauf);
+      if (!g.ok) throw new Error(g.befunde.join());
+      expect(g.daten.lauf.regeln.format).toBe('klassisch');
+      expect(alsDatei(g.daten)).toEqual(stand.gelesen.events.Stadtlauf!.daten); // nichts wurde umgeschrieben
+      // eine Sicherung von heute trägt weiter die Kennung, nicht den Namen
+      expect(JSON.stringify(await sp.sicherung(stadtlauf))).not.toContain('Classic Race');
+    } finally { sp.schliessen(); }
   });
 });

@@ -9,7 +9,7 @@ import { openDB } from 'idb';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { alsRennen, leseSicherung, leseSicherungen, oeffneSpeicher, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
 import type { Sicherung, Speicher } from '../../app/src/daten';
-import { status, wertung } from '../../app/src/rennlogik';
+import { kidsWertung, status, wertung } from '../../app/src/rennlogik';
 import { T0, ms, t } from '../hilfen/zeit.js';
 
 let nr = 0;
@@ -31,7 +31,7 @@ async function rennen(format: 'klassisch' | 'pace-up' | 'last-one-standing' = 'k
 }
 
 describe('Event und Lauf', () => {
-  it('ein neues Event bekommt genau einen Lauf; ohne Angabe ist es ein Klassisches Rennen mit einer Runde', async () => {
+  it('ein neues Event bekommt genau einen Lauf; ohne Angabe ist es ein Classic Race mit einer Runde', async () => {
     const d = await sp.eventAnlegen({ name: '  Lauftreff-Abend ' }, T0);
     expect(d.event).toMatchObject({ name: 'Lauftreff-Abend', datum: '', ort: '', erstelltAm: T0 });
     expect(d.lauf).toMatchObject({ eventId: d.event.id, regeln: { format: 'klassisch', runden: 1, scansperre: true, nachfrage: true, laufrichtung: false } });
@@ -151,7 +151,7 @@ describe('Person und Teilnahme', () => {
     expect(await lauf(true)).toEqual({ Anna: 40, Ben: 0, Kim: 60 });    // Erwachsene: 10:50 − 10:10 · Kim allein: Ersatzstrafe 30 s pro km
   });
 
-  it('Pace Up: Nach dem Start ist der Schalter „Wertungsgruppen“ gesperrt; beim Klassischen Rennen bleibt er frei', async () => {
+  it('Pace Up: Nach dem Start ist der Schalter „Wertungsgruppen“ gesperrt; beim Classic Race bleibt er frei', async () => {
     const pace = await rennen('pace-up');
     await sp.eingabe(pace.id, { art: 'start', zeit: T0 });
     expect(await problem(sp.eventAendern(pace.id, { wertungsgruppen: true }))).toBe('schon-gestartet');
@@ -209,7 +209,74 @@ describe('Person und Teilnahme', () => {
     expect(d.personen.find(p => p.id === a.personId)).toEqual({ id: a.personId, vorname: '', nachname: '', anonymisiert: true });
     expect(JSON.stringify(d)).not.toContain('Anna');
     expect(JSON.stringify(d)).not.toContain('Muster');
-    expect(wertung(alsRennen(d)).zeilen.map(z => [z.teilnehmer.name, z.teilnehmer.startnummer, z.platz, z.gesamt])).toEqual([['', '1', 1, 300], ['Ben', '2', 2, 310], ['Kim', '3', 3, 420]]);
+    expect(wertung(alsRennen(d)).zeilen.map(z => [z.teilnehmer.name, z.teilnehmer.startnummer, z.platz, z.gesamt])).toEqual([['Startnummer 01', '1', 1, 300], ['Ben', '2', 2, 310], ['Kim', '3', 3, 420]]);
+  });
+
+  /* „Namen entfernen“ (design/AENDERUNGEN.md, „Impressum und Datenschutz in der App“): was die Datenschutzerklärung zusagt */
+  it('Namen entfernen nach dem Start: Der Name ist weg, überall steht „Startnummer 01“ – Zeiten, Plätze und Startnummern bleiben', async () => {
+    const { id, a, b, k } = await rennen();
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('5:00') });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: b.id, quelle: 'rennleitung', zeit: t('5:10') });
+    expect(await problem(sp.teilnehmerEntfernen(a.id))).toBe('schon-gestartet'); // entfernen lässt sich jetzt niemand mehr
+    const vorher = await daten(id);
+    const zeilen = (d: typeof vorher) => wertung(alsRennen(d)).zeilen.map(z => [z.teilnehmer.startnummer, z.platz, z.gesamt]);
+
+    await sp.nameEntfernen(a.id, T0 + 600_000);
+    const d = await daten(id); // vollständig geprüft: Die Daten passen weiter zusammen
+    expect(JSON.stringify(d)).not.toContain('Anna');
+    expect(JSON.stringify(d)).not.toContain('Muster');
+    const tn = d.teilnahmen.find(x => x.id === a.id)!;
+    expect(tn).toMatchObject({ vorname: '', nachname: '', kind: false, startnummer: '1' });
+    // die Zuordnung zur Stammliste ist gelöscht: Die Person von vorher gibt es nicht mehr, die Teilnahme hängt an einem leeren Platzhalter
+    expect(tn.personId).not.toBe(a.personId);
+    expect(d.personen.find(p => p.id === a.personId)).toBeUndefined();
+    expect(d.personen.find(p => p.id === tn.personId)).toEqual({ id: tn.personId, vorname: '', nachname: '', anonymisiert: true });
+    expect(d.personen).toHaveLength(3);
+    // Zeiten und Plätze wie vorher, das Protokoll ist unberührt
+    expect(zeilen(d)).toEqual(zeilen(vorher));
+    expect(d.protokoll).toEqual(vorher.protokoll);
+    expect(d.event.geaendertAm).toBe(T0 + 600_000);
+    expect(alsRennen(d).teilnehmer.map(p => p.name)).toEqual(['Startnummer 01', 'Ben', 'Kim']);
+
+    // auch nach dem Rennende und in der Sicherung, die danach gespeichert wird
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: k.id, quelle: 'rennleitung', zeit: t('7:00') });
+    expect(status(alsRennen(await daten(id))).phase).toBe('beendet');
+    expect((await sp.uebersicht()).find(u => u.event.id === id)!.sieg).toMatchObject({ namen: ['Startnummer 01'] }); // „Meine Events“
+    await sp.nameEntfernen(k.id);
+    const datei = JSON.stringify(await sp.sicherung(id));
+    expect(datei).not.toContain('Kim');
+    expect(datei).not.toContain('Anna');
+    expect(pruefeSicherung(JSON.parse(datei))).toEqual([]);
+    expect(wertung(alsRennen(await daten(id))).zeilen.map(z => [z.teilnehmer.name, z.platz, z.gesamt])).toEqual([['Startnummer 01', 1, 300], ['Ben', 2, 310], ['Startnummer 03', 3, 420]]);
+
+    // ändert sich die Startnummer, folgt die Anzeige; ein neuer Name lässt sich wieder eintragen
+    await sp.teilnehmerAendern(a.id, { startnummer: '12' });
+    expect(alsRennen(await daten(id)).teilnehmer[0]!.name).toBe('Startnummer 12');
+    await sp.teilnehmerAendern(a.id, { name: 'Clara' });
+    expect(alsRennen(await daten(id)).teilnehmer[0]!.name).toBe('Clara');
+    expect(await problem(sp.nameEntfernen('gibt-es-nicht'))).toBe('nicht-gefunden');
+  });
+
+  it('Namen entfernen: Die Markierung „Kind“ wird mitgelöscht – außer mit Wertungsgruppen, wo Wertung und Platz an ihr hängen', async () => {
+    const ohne = await rennen();
+    await sp.eingabe(ohne.id, { art: 'start', zeit: T0 });
+    await sp.nameEntfernen(ohne.k.id);
+    expect((await daten(ohne.id)).teilnahmen.find(x => x.id === ohne.k.id)).toMatchObject({ vorname: '', kind: false });
+
+    const mit = await rennen();
+    await sp.eventAendern(mit.id, { wertungsgruppen: true });
+    await sp.eingabe(mit.id, { art: 'start', zeit: T0 });
+    for (const [wer, zeit] of [[mit.a, '5:00'], [mit.b, '5:10'], [mit.k, '7:00']] as const) await sp.eingabe(mit.id, { art: 'erfassung', teilnehmer: wer.id, quelle: 'rennleitung', zeit: t(zeit) });
+    const vorher = wertung(alsRennen(await daten(mit.id)));
+    await sp.nameEntfernen(mit.k.id);
+    const d = await daten(mit.id);
+    expect(d.teilnahmen.find(x => x.id === mit.k.id)).toMatchObject({ vorname: '', nachname: '', kind: true });
+    const nachher = wertung(alsRennen(d));
+    const plaetze = (W: typeof vorher) => [W.zeilen, kidsWertung(W)].map(liste => liste.map(z => [z.teilnehmer.startnummer, z.platz, z.gesamt]));
+    expect(plaetze(nachher)).toEqual(plaetze(vorher));
+    expect(kidsWertung(nachher).map(z => z.teilnehmer.name)).toEqual(['Startnummer 03']); // weiter in der Kids-Wertung
+    expect(nachher.zeilen.find(z => z.teilnehmer.id === mit.k.id)!.teilnehmer.name).toBe('Startnummer 03');
   });
 
   it('Event löschen entfernt Lauf, Teilnahmen, Personen und Protokoll; andere Events bleiben', async () => {
@@ -435,7 +502,7 @@ describe('Beschädigte Daten auf dem Gerät', () => {
   Startnummern und Einstellungen bleiben.
 */
 describe('Event zurücksetzen', () => {
-  it('Klassisches Rennen: Zeiten, „aufgegeben“ und „nicht angetreten“ sind weg, das Event ist wieder startbereit', async () => {
+  it('Classic Race: Zeiten, „aufgegeben“ und „nicht angetreten“ sind weg, das Event ist wieder startbereit', async () => {
     const { id, a, b, k } = await rennen();
     await sp.regelnAendern(id, { rundenKm: 5, nachfrage: false, scansperre: false });
     await sp.eingabe(id, { art: 'nicht-angetreten', teilnehmer: k.id, an: true, zeit: T0 - 1000 });

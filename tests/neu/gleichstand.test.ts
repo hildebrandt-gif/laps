@@ -27,7 +27,7 @@ describe('Plätze fortlaufend', () => {
   });
 });
 
-describe('Klassisches Rennen', () => {
+describe('Classic Race', () => {
   const lauf = (gleichstand?: 'ueberspringen' | 'fortlaufend') => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'], ...(gleichstand ? { gleichstand } : {}) });
     app.start(T0);

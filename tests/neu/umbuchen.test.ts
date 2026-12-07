@@ -10,7 +10,7 @@ import { T0, t } from '../hilfen/zeit.js';
 type Opt = Parameters<ReturnType<typeof openApp>['setup']>[0];
 const neu = (o: Opt) => openApp().setup({ scansperre: false, nachfrage: false, ...o });
 
-describe('Umbuchen · Klassisches Rennen', () => {
+describe('Umbuchen · Classic Race', () => {
   const lauf = (o: Opt = {}) => { const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben', 'Cleo'], ...o }); app.start(T0); return app; };
 
   it('die Kachel daneben erwischt: Der Zieleinlauf gehört danach der richtigen Person, mit demselben Zeitpunkt', () => {

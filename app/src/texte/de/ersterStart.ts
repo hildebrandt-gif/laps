@@ -6,7 +6,7 @@ export const ersterStart = {
   titel: 'Dein eigener Wettkampftag. In wenigen Schritten.',
   text: 'Vom Lauftreff-Abend bis zum Spendenlauf: Teilnehmer eintragen, Startschuss, im Ziel antippen. Die App misst, wertet und druckt die Urkunden.',
   schritte: [
-    { titel: 'Format wählen', text: 'vom klassischen Rennen bis Pace Up' },
+    { titel: 'Format wählen', text: 'vom Classic Race bis Pace Up' },
     { titel: 'Teilnehmer eintragen', text: 'Startnummern druckt die App' },
     { titel: 'Loslaufen', text: 'antippen, Nummer eingeben oder scannen' }
   ],

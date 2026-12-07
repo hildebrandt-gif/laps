@@ -24,7 +24,7 @@ test.describe('Rennen bereit', () => {
     await expect(page.getByText('Ansage vor dem Start')).toHaveCount(0);
     await page.getByRole('button', { name: 'Regeln zeigen' }).click();
     // dieselbe Anleitung wie auf der Formatkachel („So funktioniert’s“)
-    const regeln = page.getByRole('dialog', { name: 'Klassisches Rennen' });
+    const regeln = page.getByRole('dialog', { name: 'Classic Race' });
     await expect(regeln).toContainText('Eine Distanz von Start bis Ziel, zum Beispiel 100 m oder 5 km.');
     await expect(regeln.getByRole('button', { name: 'Dieses Format wählen' })).toHaveCount(0);
     await pruefeAnsicht(page);
@@ -56,7 +56,7 @@ test.describe('Rennen bereit', () => {
   });
 });
 
-test.describe('Race Control · Klassisches Rennen', () => {
+test.describe('Race Control · Classic Race', () => {
   test('Antippen erfasst den Zieleinlauf; ist die Zeit ungewöhnlich schnell, zählt sie erst nach „Trotzdem zählen“', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'], aus: ['Start-Countdown'] });
     await page.getByRole('button', { name: 'Cleo: am Start' }).click();

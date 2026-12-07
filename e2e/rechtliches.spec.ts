@@ -8,9 +8,10 @@
 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import ExcelJS from 'exceljs';
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { ERSTER_START, legeEventAn, pruefeAnsicht, start, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, ERSTER_START, kachel, legeEventAn, neuLaden, pruefeAnsicht, start, starten, zuMeineEvents } from './hilfen';
 import { de } from '../app/src/texte/de';
 
 const tx = de.rechtliches;
@@ -74,9 +75,9 @@ test.describe('App-Einstellungen: Abschnitt „Rechtliches“', () => {
     await rechtliches(page).getByRole('link', { name: 'Datenschutz' }).click();
     await expect(page).toHaveURL(/#\/datenschutz$/);
     await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeInViewport();
-    await expect(page.getByText('Stand: Dezember 2026 · gilt für die kostenlose Beta von AnyRace')).toBeVisible();
+    await expect(page.getByText('Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-      'Das Wichtigste in Kürze', '1. Verantwortlicher', '2. Daten, die du in der App einträgst', '3. Speicher auf deinem Gerät', '4. Aufruf der App und Hosting',
+      'Das Wichtigste in Kürze', '1. Verantwortlicher', '2. Daten, die du in der App einträgst', '3. Speicher auf deinem Gerät', '4. Aufruf von Webseite und App, Hosting',
       '5. Kamera', '6. Dateien, die du selbst weitergibst', '7. Feedback per E-Mail', '8. Deine Rechte', '9. Änderungen'
     ]);
     expect(await seitenText(page)).toBe(lesbar(tx.datenschutz.text));
@@ -179,6 +180,119 @@ test.describe('Die Textseiten funktionieren ohne Internet', () => {
     // die Schrift kommt vom Gerät: Inter ist wirklich geladen, nicht nur eine Ersatzschrift
     expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px Inter')))).toBe(true);
     await context.setOffline(false);
+  });
+});
+
+/*
+  Die Erklärung sagt: „Einzelne Personen entfernst du vor dem Start aus der Teilnehmerliste; nach dem Start kannst du
+  ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten.“ (design/AENDERUNGEN.md, „Namen entfernen“)
+*/
+test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start', () => {
+  const verlauf = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
+  const FRAGE = 'Der Name wird gelöscht. Zeiten und Plätze bleiben erhalten. Das lässt sich nicht rückgängig machen.';
+  const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
+
+  test('Läufer-Details im Korrekturmodus: „Namen entfernen“ mit Rückfrage – danach steht überall „Startnummer 01“, Zeit und Platz bleiben', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(600_000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(20_000);
+    await kachel(page, 'Ben').click();
+    await aktion(page, 'Korrekturmodus');
+    await verlauf(page, /Anna/).click();
+    const zeit = (await verlauf(page, /Anna/).locator('.kr-zeit').innerText()).trim();
+    expect(zeit).toMatch(/^10:0\d$/);
+    // unauffällig am Ende der Läufer-Details: unter „Weitere Korrekturen“
+    const knopf = page.getByRole('button', { name: 'Namen entfernen', exact: true });
+    await expect(knopf).toBeVisible();
+    expect(await knopf.evaluate(k => k === k.parentElement!.lastElementChild && getComputedStyle(k).backgroundColor === 'rgba(0, 0, 0, 0)')).toBe(true);
+    await knopf.scrollIntoViewIfNeeded();
+    await pruefeAnsicht(page);
+
+    // Rückfrage; „Abbrechen“ ändert nichts
+    await knopf.click();
+    const frage = page.getByRole('alertdialog', { name: 'Namen entfernen?' });
+    await expect(frage).toContainText(FRAGE);
+    await expect(frage).toContainText('Anna · 01');
+    await pruefeAnsicht(page);
+    await frage.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(verlauf(page, /Anna/)).toBeVisible();
+
+    await knopf.click();
+    await frage.getByRole('button', { name: 'Namen entfernen', exact: true }).click();
+    await expect(page.getByText('Name entfernt. Es steht jetzt überall „Startnummer 01“.')).toBeVisible();
+    await expect(verlauf(page, /Startnummer 01/)).toContainText(zeit);
+    await expect(page.getByText('Anna')).toHaveCount(0);
+    // die Zeile gibt es für diese Person nicht mehr, für andere schon
+    await expect(knopf).toHaveCount(0);
+    await verlauf(page, /Ben/).click();
+    await expect(knopf).toBeVisible();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+
+    // Race Control und Leaderboard
+    await expect(kachel(page, 'Startnummer 01')).toContainText('✓');
+    await nav(page, 'Leaderboard');
+    await expect(page.getByRole('region', { name: 'Leaderboard' }).getByRole('button', { name: /Startnummer 01/ })).toContainText(zeit);
+    await expect(page.getByText('Anna')).toHaveCount(0);
+
+    // nach dem Neuladen und in den Event-Einstellungen: Das Namensfeld ist leer, entfernen lässt sich weiter niemand
+    await neuLaden(page);
+    await nav(page, 'Einstellungen');
+    const feld = page.getByRole('textbox', { name: 'Name von Startnummer 01' });
+    await expect(feld).toHaveValue('');
+    await expect(feld).toHaveAttribute('placeholder', 'Startnummer 01');
+    await feld.focus(); await feld.blur(); // ein leeres Feld zu verlassen ist kein Fehler
+    await expect(page.getByText('Bitte einen Namen eingeben')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Startnummer 01 entfernen' })).toBeDisabled();
+    await expect(page.getByText('Anna')).toHaveCount(0);
+
+    // Rennende: Siegerehrung, Endstand, Urkunde und Ergebnisliste nennen „Startnummer 01“
+    await nav(page, 'Race Control');
+    await page.clock.fastForward(60_000);
+    await kachel(page, 'Cleo').click();
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await expect(page.getByRole('list', { name: 'Podest' }).getByRole('listitem').filter({ hasText: 'Startnummer 01' })).toBeVisible();
+    await expect(page.getByText('Anna')).toHaveCount(0);
+    await nav(page, 'Einstellungen');
+    const laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();
+    const buch = new ExcelJS.Workbook();
+    await buch.xlsx.readFile(await (await laden).path());
+    const blatt = buch.worksheets[0]!;
+    expect([3, 4, 5].map(r => (blatt.getRow(r).values as unknown[]).slice(1, 4))).toEqual([[1, 'Startnummer 01', 1], [2, 'Ben', 2], [3, 'Cleo', 3]]);
+    const id = page.url().match(/event\/([^/]+)/)![1]!;
+    await page.goto(`/#/event/${id}/urkunden`);
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toBeVisible();
+    await expect(page.getByText('Startnummer 01').first()).toBeVisible();
+    await expect(page.getByText('Anna')).toHaveCount(0);
+
+    // eine neu gedruckte Startnummer trägt keinen Namen mehr
+    await page.goto(`/#/event/${id}/startnummern`);
+    await expect(page.getByRole('img', { name: 'Startnummern drucken' })).toBeVisible();
+    await expect(page.getByText('Anna')).toHaveCount(0);
+    await expect(page.getByText('01', { exact: true }).first()).toBeVisible();
+
+    // auch im abgeschlossenen Event: über „Korrekturmodus“ bei „Rennen beendet“
+    await page.goto(`/#/event/${id}`);
+    await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
+    await verlauf(page, /Ben/).click();
+    await page.getByRole('button', { name: 'Namen entfernen', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Namen entfernen', exact: true }).click();
+    await expect(verlauf(page, /Startnummer 02/)).toBeVisible();
+    await expect(page.getByText('Ben', { exact: true })).toHaveCount(0);
+    await zuMeineEvents(page);
+    await expect(page.getByText('Startnummer 01').first()).toBeVisible(); // Sieg auf der Karte in „Meine Events“
+    await expect(page.getByText('Anna')).toHaveCount(0);
+  });
+
+  test('vor dem Start bleibt es beim Entfernen der ganzen Person', async ({ page }) => {
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await nav(page, 'Einstellungen');
+    await expect(page.getByRole('button', { name: 'Namen entfernen' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ben entfernen' }).click();
+    await expect(page.getByRole('textbox', { name: /^Name von/ })).toHaveCount(2);
   });
 });
 

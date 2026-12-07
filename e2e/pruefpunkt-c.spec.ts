@@ -444,7 +444,7 @@ test.describe('Zurück-Wege: Jede Ansicht unterhalb von „Meine Events“ hat o
     await zuMeineEvents(page).click();
 
     await page.getByRole('button', { name: /Proberennen/ }).first().click();
-    await page.getByRole('alertdialog', { name: 'Proberennen' }).getByRole('button', { name: /Klassisches Rennen/ }).click();
+    await page.getByRole('alertdialog', { name: 'Proberennen' }).getByRole('button', { name: /Classic Race/ }).click();
     await obenLinks(eventLeiste(page), 'Proberennen');
   });
 
@@ -607,7 +607,7 @@ test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
   const farbe = (ort: Locator) => ort.evaluate(el => getComputedStyle(el).color);
   const GOLD = 'rgb(241, 197, 78)', SILBER = 'rgb(169, 180, 194)', BRONZE = 'rgb(217, 162, 115)';
 
-  test('Klassisches Rennen: Platz 1, 2 und 3 schon live in Gold, Silber und Bronze; wer noch läuft, bleibt grau', async ({ page }) => {
+  test('Classic Race: Platz 1, 2 und 3 schon live in Gold, Silber und Bronze; wer noch läuft, bleibt grau', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Abendlauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
     await starten(page);
@@ -618,7 +618,7 @@ test.describe('Leaderboard während des Rennens (wie App 2.1)', () => {
     expect(await farbe(zeile(page, 'Anna').locator('.lb-platz'))).toBe(SILBER);
     expect(await farbe(zeile(page, 'Cleo').locator('.lb-platz'))).toBe(BRONZE);
     expect([GOLD, SILBER, BRONZE]).not.toContain(await farbe(zeile(page, 'Dana').locator('.lb-platz')));
-    await expect(page.locator('.lb-wechsel')).toHaveCount(0); // beim Klassischen Rennen keine Pfeile
+    await expect(page.locator('.lb-wechsel')).toHaveCount(0); // beim Classic Race keine Pfeile
     await pruefeAnsicht(page);
   });
 
@@ -697,7 +697,7 @@ test.describe('Endstand und „Alle Runden“: Platz 1 bis 3 in Gold, Silber und
     for (const [name, soll] of reihe) await expect.poll(() => farbe(zeile(page, name)), `${name}`).toBe(soll);
   };
 
-  for (const format of ['Klassisches Rennen', 'Pace Up'] as const) {
+  for (const format of ['Classic Race', 'Pace Up'] as const) {
     test(`${format}: dieselben Farben wie während des Rennens, auch bei Gleichstand; ab Platz 4 grau`, async ({ page }) => {
       await page.clock.install();
       const paceUp = format === 'Pace Up';

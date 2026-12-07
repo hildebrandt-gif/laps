@@ -19,7 +19,7 @@ describe('„Start zurücknehmen“ anbieten', () => {
     expect(kannStartZurueck(paceUp().rennen, T0)).toBe(false);
   });
 
-  it('Klassisches Rennen: in den ersten 30 Sekunden ja, danach nicht mehr', () => {
+  it('Classic Race: in den ersten 30 Sekunden ja, danach nicht mehr', () => {
     const app = klassisch();
     app.start(T0);
     expect(kannStartZurueck(app.rennen, T0)).toBe(true);

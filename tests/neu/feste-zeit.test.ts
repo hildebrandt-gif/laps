@@ -1,5 +1,5 @@
 /*
-  Klassisches Rennen mit fester Zeit (docs/05, „Entscheidungen vom 01.12.2026“)
+  Classic Race mit fester Zeit (docs/05, „Entscheidungen vom 01.12.2026“)
   Die meisten Runden gewinnen · bei gleicher Rundenzahl der frühere Abschluss der letzten gültigen Runde ·
   eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird · eine versehentlich zu spät erfasste
   Runde lässt sich im Korrekturmodus über den tatsächlichen Erfassungszeitpunkt nachträglich werten.

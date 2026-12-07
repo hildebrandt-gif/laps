@@ -30,7 +30,7 @@ describe('Zeiten in den Ergebnis-Ansichten', () => {
   });
 });
 
-describe('Klassisches Rennen · Strecke', () => {
+describe('Classic Race · Strecke', () => {
   const lauf = () => { const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] }); app.dns('Emil', true); return app; };
 
   it('vor dem Start: alle ohne Platz und ohne Zeit', () => {
@@ -47,7 +47,7 @@ describe('Klassisches Rennen · Strecke', () => {
     app.finish('Anna', t('23:05'));
     app.finish('Cleo', t('23:05.900'));
     const tab = tabelle(sicht(app));
-    expect(tab.info).toBe('Klassisches Rennen · 5 km');
+    expect(tab.info).toBe('Classic Race · 5 km');
     expect(tab.infoFett).toBe('3 von 4 im Ziel');
     expect(text(tab)).toEqual(['1 Ben | 21:48', '2 Anna | 23:05', '2 Cleo | 23:05', '– Dana | unterwegs', '– Emil | nicht angetreten']);
     // Platz 1 bis 3 schon während des Rennens in Gold, Silber und Bronze; bei Gleichstand dieselbe Farbe (wie in App 2.1)
@@ -69,7 +69,7 @@ describe('Klassisches Rennen · Strecke', () => {
   });
 });
 
-describe('Klassisches Rennen · feste Rundenzahl', () => {
+describe('Classic Race · feste Rundenzahl', () => {
   it('Rundenzeiten, Rundenzahl und Gesamtzeit; wer noch läuft, hat einen vorläufigen Platz (~)', () => {
     const app = neu({ mode: 'race', laps: 3, wertungsart: 'runden', distanceKm: 0.4, participants: ['Anna', 'Ben', 'Cleo'] });
     app.start(T0);
@@ -82,7 +82,7 @@ describe('Klassisches Rennen · feste Rundenzahl', () => {
   });
 });
 
-describe('Klassisches Rennen · feste Zeit', () => {
+describe('Classic Race · feste Zeit', () => {
   const lauf = () => {
     const app = neu({ mode: 'race', wertungsart: 'zeit', dauerSec: 1800, distanceKm: 0.4, participants: ['Anna', 'Ben', 'Cleo'] });
     app.start(T0);
@@ -92,7 +92,7 @@ describe('Klassisches Rennen · feste Zeit', () => {
 
   it('Rundenzahl, Distanz und Zeitpunkt der letzten gültigen Runde; alle Plätze sind bis zum Ende vorläufig', () => {
     const tab = tabelle(sicht(lauf()));
-    expect(tab.info).toBe('Klassisches Rennen · 30 Minuten');
+    expect(tab.info).toBe('Classic Race · 30 Minuten');
     expect(titel(tab)).toEqual(['Runden', 'Distanz', 'Letzte gültige Runde bei']);
     expect(text(tab)).toEqual(['~1 Ben | 2 | 800 m | 4:10', '~2 Anna | 2 | 800 m | 4:20', '~3 Cleo | 1 | 400 m | 2:30']);
   });
@@ -268,7 +268,7 @@ describe('Siegerehrung', () => {
     app.start(T0);
     for (const [wer, zeit] of [['Ben', '21:48'], ['Anna', '22:31'], ['Dana', '23:05'], ['Cleo', '24:12'], ['Emil', '24:40']] as const) app.finish(wer, t(zeit));
     const e = ehrung(sicht(app), false);
-    expect(e).toMatchObject({ kopf: 'Klassisches Rennen · Endstand', titel: 'Ben gewinnt!', zeile: '5 km · Zielzeit 21:48' });
+    expect(e).toMatchObject({ kopf: 'Classic Race · Endstand', titel: 'Ben gewinnt!', zeile: '5 km · Zielzeit 21:48' });
     expect(e.stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')} ${st.gross}`)).toEqual(['1: Ben 21:48', '2: Anna 22:31', '3: Dana 23:05']);
     expect(e.weitere.map(w => `${w.platz} ${w.name} ${w.text}`)).toEqual(['4 Cleo 24:12', '5 Emil 24:40']);
   });
@@ -324,7 +324,7 @@ describe('Läufer-Details', () => {
     expect(detail(sicht(app), app.id('Anna'))!.runden.at(-1)).toMatchObject({ zeit: '–', hinweis: 'unterwegs' });
   });
 
-  it('Klassisches Rennen: Rundenzeiten mit Zwischenzeit, schnellste Runde; geteilter Platz wird genannt', () => {
+  it('Classic Race: Rundenzeiten mit Zwischenzeit, schnellste Runde; geteilter Platz wird genannt', () => {
     const app = neu({ mode: 'race', laps: 2, wertungsart: 'runden', distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'] });
     app.start(T0);
     for (const [wer, zeit] of [['Anna', '4:00'], ['Ben', '4:10'], ['Anna', '8:20'], ['Ben', '8:20.500']] as const) app.finish(wer, t(zeit));
@@ -349,7 +349,7 @@ describe('Ergebnisbild', () => {
   it('bis zehn Personen ein Bild mit Event, Format, Stand und allen Plätzen', () => {
     const seiten = bildSeiten(sicht(lauf(10)), '16. Januar 2027 · Sportplatz');
     expect(seiten).toHaveLength(1);
-    expect(seiten[0]).toMatchObject({ event: 'Lauftreff-Abend', unter: '16. Januar 2027 · Sportplatz', format: 'Klassisches Rennen · 5 km', stand: 'Endstand', seite: 1, seiten: 1 });
+    expect(seiten[0]).toMatchObject({ event: 'Lauftreff-Abend', unter: '16. Januar 2027 · Sportplatz', format: 'Classic Race · 5 km', stand: 'Endstand', seite: 1, seiten: 1 });
     expect(seiten[0]!.zeilen).toHaveLength(10);
     expect(seiten[0]!.zeilen[0]).toEqual({ platz: '1', name: 'Person 01', text: '20:00' });
   });
@@ -359,7 +359,7 @@ describe('Ergebnisbild', () => {
     expect(seiten.map(b => `${b.seite}/${b.seiten}: ${b.zeilen.length}`)).toEqual(['1/3: 10', '2/3: 15', '3/3: 13']);
     expect(seiten[1]!.zeilen[0]).toMatchObject({ platz: '11', name: 'Person 11' });
     expect(seiten.flatMap(b => b.zeilen)).toHaveLength(38);
-    expect(seiten[2]).toMatchObject({ event: 'Lauftreff-Abend', format: 'Klassisches Rennen · 5 km' }); // jedes Bild trägt den Eventnamen
+    expect(seiten[2]).toMatchObject({ event: 'Lauftreff-Abend', format: 'Classic Race · 5 km' }); // jedes Bild trägt den Eventnamen
   });
 
   it('wer ohne Platz ist, steht am Ende mit seinem Stand', () => {
@@ -389,7 +389,7 @@ describe('Ergebnisseite: „Endstand“ und „Alle Runden“', () => {
     expect(alle.infoFett).toBe('Endstand nach 2 Runden');
   });
 
-  it('Klassisches Rennen mit mehreren Runden: Endstand kompakt, „Alle Runden“ mit jeder Rundenzeit; bei einer Strecke gibt es keinen Umschalter', () => {
+  it('Classic Race mit mehreren Runden: Endstand kompakt, „Alle Runden“ mit jeder Rundenzeit; bei einer Strecke gibt es keinen Umschalter', () => {
     const app = neu({ mode: 'race', laps: 2, wertungsart: 'runden', participants: ['Anna', 'Ben'] });
     app.start(T0);
     for (const [wer, zeit] of [['Anna', '2:00'], ['Ben', '2:10'], ['Anna', '4:05'], ['Ben', '4:30']] as const) app.finish(wer, t(zeit));

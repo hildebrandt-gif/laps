@@ -19,7 +19,7 @@ import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import type { RennenSicht } from '../../app/useRennen';
 import { geheZu, wegZu } from '../../app/weg';
-import { anzeigeName, nummeriere, SpeicherProblem } from '../../daten';
+import { anzeigeName, nameOderNummer, nummeriere, SpeicherProblem } from '../../daten';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
@@ -373,6 +373,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   };
   const nameEingabe = (p: Teilnahme, text: string) => {
     const neu = text.trim();
+    if (!neu && !anzeigeName(p)) return; // Name entfernt: Das Feld bleibt leer
     if (!neu) { melde(tt.nameLeer, true); return; }
     if (neu !== anzeigeName(p)) void speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }));
   };
@@ -447,7 +448,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         <div className="ee-spalten" aria-hidden="true">{!gestartet && <span />}<span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span>{gruppen && <span>{tt.spalten.kind}</span>}<span>{tt.spalten.status}</span><span /></div>
         <div role="list" aria-label={tt.liste} ref={tabelle}>
           {sichtbar.map((p, stelle) => {
-            const wer = anzeigeName(p);
+            const wer = nameOderNummer(p); // ohne Namen: „Startnummer 07“
             const person = sicht.get(p.id);
             return (
               <div key={p.id} role="listitem" className={'ee-zeile' + (zug?.id === p.id ? ' gezogen' : '')} style={versatz(stelle)}>
@@ -456,7 +457,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
                     {...griff(p.id, stelle, sichtbar.length)} onKeyDown={e => griffTaste(e, p.id, stelle, wer)}><span aria-hidden="true">⋮⋮</span></button>
                 )}
                 <Zelle klasse="ee-nr" wert={p.startnummer.padStart(3, '0')} label={tt.nummerVon(wer)} zahl onFertig={v => nummerEingabe(p, v)} />
-                <Zelle klasse="ee-name" wert={wer} label={tt.nameVon(wer)} onFertig={v => nameEingabe(p, v)} />
+                <Zelle klasse="ee-name" wert={anzeigeName(p)} leer={wer} label={tt.nameVon(wer)} onFertig={v => nameEingabe(p, v)} />
                 {gruppen && <button type="button" className="ee-kind" aria-pressed={p.kind} aria-label={tt.kindFuer(wer)} onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tt.kind}</button>}
                 <span className="ee-status">{person ? statusText(s, person) : ''}</span>
                 <button type="button" className="ee-weg" aria-label={tt.entfernen(wer)} disabled={gestartet}
@@ -501,18 +502,18 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
             <Knopf art="neben" onClick={() => setNummerFrage(null)}>{t.app.abbrechen}</Knopf>
             <Knopf onClick={() => { const f = nummerFrage; setNummerFrage(null); void aendereNummer(f.p, f.neu); }}>{tt.nummer.frage.ja}</Knopf>
           </>
-        }>{tt.nummer.frage.text(anzeigeName(nummerFrage.p), nummerFrage.p.startnummer, nummerFrage.neu)}</Dialog>
+        }>{tt.nummer.frage.text(nameOderNummer(nummerFrage.p), nummerFrage.p.startnummer, nummerFrage.neu)}</Dialog>
       )}
     </Abschnitt>
   );
 }
 
 /** Feld in der Tabelle: zeigt den gespeicherten Wert, speichert beim Verlassen oder mit Enter, Escape verwirft. */
-function Zelle({ klasse, wert, label, zahl, onFertig }: { klasse: string; wert: string; label: string; zahl?: boolean; onFertig: (wert: string) => void }) {
+function Zelle({ klasse, wert, leer, label, zahl, onFertig }: { klasse: string; wert: string; /** steht im leeren Feld */ leer?: string; label: string; zahl?: boolean; onFertig: (wert: string) => void }) {
   const [entwurf, setEntwurf] = useState<string | null>(null);
   return (
     <input
-      className={klasse} value={entwurf ?? wert} aria-label={label} inputMode={zahl ? 'numeric' : undefined} maxLength={zahl ? 4 : 80}
+      className={klasse} value={entwurf ?? wert} placeholder={leer} aria-label={label} inputMode={zahl ? 'numeric' : undefined} maxLength={zahl ? 4 : 80}
       autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done"
       onChange={e => setEntwurf(zahl ? e.target.value.replace(/\D/g, '') : e.target.value)}
       onFocus={e => e.currentTarget.select()}

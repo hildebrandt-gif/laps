@@ -139,7 +139,7 @@ describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
     expect(app.capture('Anna', 'scan', t('0:30')).ergebnis).toBe('gezaehlt');
   });
 
-  it('Klassisches Rennen mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
+  it('Classic Race mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
     const app = neu({ mode: 'race', laps: 5, distanceKm: 0.4, participants: ['Anna'] });
     app.start(T0);
     const frueh = app.capture('Anna', 'scan', t('0:35'));
@@ -202,7 +202,7 @@ describe('Scansperre bei zu frühen Rundenerfassungen (nur Scans)', () => {
     });
   });
 
-  it('Klassisches Rennen mit einmaligem Zieleinlauf: keine Scansperre', () => {
+  it('Classic Race mit einmaligem Zieleinlauf: keine Scansperre', () => {
     const app = neu({ mode: 'race', laps: 1, distanceKm: 5, participants: ['Anna'] });
     app.start(T0);
     expect(app.capture('Anna', 'scan', t('0:30')).ergebnis).toBe('gezaehlt');
@@ -263,7 +263,7 @@ describe('Sicherheitsnachfrage bei manueller Erfassung (Antippen, Nummer)', () =
     expect(app.capture('Ben', 'scan', t('0:40'))).toMatchObject({ ergebnis: 'offen', grund: 'scansperre' });
   });
 
-  it('Klassisches Rennen mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
+  it('Classic Race mit mehreren Runden: gerechnet ab der letzten eigenen Durchfahrt', () => {
     const app = neu({ mode: 'race', laps: 3, distanceKm: 2.1, participants: ['Anna'] });
     app.start(T0);
     app.capture('Anna', 'tippen', t('9:00'));
@@ -358,7 +358,7 @@ describe('Offene Erfassungen: gemeinsame Bedienlogik von Scansperre und Sicherhe
     expect(app.decide(e.id!, 'verworfen')).toEqual({ ok: false, grund: 'schon-entschieden' });
   });
 
-  it('Klassisches Rennen: eine später bestätigte frühe Durchfahrt wird an der richtigen Stelle einsortiert', () => {
+  it('Classic Race: eine später bestätigte frühe Durchfahrt wird an der richtigen Stelle einsortiert', () => {
     const app = neu({ mode: 'race', laps: 3, distanceKm: 0.4, participants: ['Anna'] });
     app.start(T0);
     const frueh = app.capture('Anna', 'scan', t('0:20')); // gesperrt (unter 24 s)
@@ -432,7 +432,7 @@ describe('Pro Person höchstens ein offener Hinweis (Rückmeldungen nach Prüfpu
     expect(app.roundData(1)!.finishes).toEqual({ Anna: 540000 });
   });
 
-  it('Klassisches Rennen mit Runden: genauso, auch mit Antippen (Sicherheitsnachfrage)', () => {
+  it('Classic Race mit Runden: genauso, auch mit Antippen (Sicherheitsnachfrage)', () => {
     const app = neu({ mode: 'race', laps: 5, distanceKm: 1, participants: ['Anna', 'Ben'] });
     app.start(T0);
     const erste = app.capture('Anna', 'tippen', t('0:40'));
@@ -473,7 +473,7 @@ describe('Kein Abschluss mit offenen Erfassungen', () => {
     expect(app.setDnf('Anna', true)).toMatchObject({ ok: true });
   });
 
-  it('Klassisches Rennen: „Rennen beenden“ geht erst, wenn nichts mehr offen ist', () => {
+  it('Classic Race: „Rennen beenden“ geht erst, wenn nichts mehr offen ist', () => {
     const app = neu({ mode: 'race', laps: 2, distanceKm: 2.1, participants: ['Anna', 'Ben'] });
     app.start(T0);
     const e = app.capture('Anna', 'tippen', t('3:00'));

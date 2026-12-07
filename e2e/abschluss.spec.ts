@@ -140,7 +140,7 @@ test.describe('Der große Offline-Test', () => {
     await context.setOffline(false);
   });
 
-  test('Klassisches Rennen ohne Netz: der einfachste Fall von „Namen eintragen“ bis zur Urkunde; Proberennen und Sonnenmodus gehen auch', async ({ page, context }) => {
+  test('Classic Race ohne Netz: der einfachste Fall von „Namen eintragen“ bis zur Urkunde; Proberennen und Sonnenmodus gehen auch', async ({ page, context }) => {
     test.setTimeout(60_000);
     await merkeDruck(page);
     await page.clock.install();
@@ -165,7 +165,7 @@ test.describe('Der große Offline-Test', () => {
     await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: /Klassisches Rennen/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: /Classic Race/ }).click();
     await expect(page.getByRole('region', { name: 'Proberennen' })).toBeVisible();
     await context.setOffline(false);
   });

@@ -51,7 +51,7 @@ test.describe('Pace Race anlegen', () => {
     await expect(feld(page, 'Länge einer Runde')).toHaveValue('1000');
     await expect(feld(page, 'Zeitlimit in Runde 1')).toHaveValue('8:00');
     await expect(feld(page, 'Jede Runde kürzer um')).toHaveValue('30');
-    await expect(page.getByRole('radiogroup', { name: 'Wie wird gewertet?' })).toHaveCount(0); // gehört zum Klassischen Rennen
+    await expect(page.getByRole('radiogroup', { name: 'Wie wird gewertet?' })).toHaveCount(0); // gehört zum Classic Race
     await expect(feld(page, 'Anzahl Runden')).toHaveCount(0);                                 // die Rundenzahl steht nicht fest
 
     // Vorschau: Runde 1 bis 8, links beschriftet mit „Limit“ und „Pace“

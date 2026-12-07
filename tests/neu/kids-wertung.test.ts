@@ -46,8 +46,8 @@ describe('Kids-Wertung · Pace Up', () => {
   });
 });
 
-describe('Kids-Wertung · Klassisches Rennen und Last One Standing', () => {
-  it('Klassisches Rennen: ein Kind, das aufgegeben hat, hat keinen Platz', () => {
+describe('Kids-Wertung · Classic Race und Last One Standing', () => {
+  it('Classic Race: ein Kind, das aufgegeben hat, hat keinen Platz', () => {
     const app = openApp().setup({ mode: 'race', laps: 2, participants: ['Anna', kid('Kim'), kid('Lia'), kid('Max')] });
     app.start(T0);
     app.finish('Anna', t('5:00'));

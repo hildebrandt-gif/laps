@@ -1,6 +1,6 @@
 /*
   Ergebnis als CSV – was die neue App über 2.1 hinaus festlegt (der gemeinsame Aufbau steht in allgemein.test.js):
-  Gleichstands-Auswahl des Events, „Nicht angetreten“, Klassisches Rennen über eine Strecke und mit fester Zeit.
+  Gleichstands-Auswahl des Events, „Nicht angetreten“, Classic Race über eine Strecke und mit fester Zeit.
 */
 import { describe, expect, it } from 'vitest';
 import { openApp } from '../treiber/neu';
@@ -36,14 +36,14 @@ describe('CSV: Gleichstand', () => {
   });
 });
 
-describe('CSV: Klassisches Rennen in der neuen App', () => {
+describe('CSV: Classic Race in der neuen App', () => {
   it('eine Strecke: Zielzeit als Runde 1 und Gesamtzeit; wer nicht angetreten ist, steht so in der Spalte Platz', () => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna', 'Ben', 'Cleo'] });
     app.dns('Cleo', true);
     app.start(T0);
     app.finish('Ben', t('24:10'));
     expect(app.csv()).toEqual([
-      ['Klassisches Rennen'],
+      ['Classic Race'],
       ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'],
       ['1', 'Ben', '2', '1', '24:10', '4:50', '24:10', '24:10'],
       ['', 'Anna', '1', '0', '', '', '', ''],
@@ -63,7 +63,7 @@ describe('CSV: Klassisches Rennen in der neuen App', () => {
 
   it('ohne Zeiten: nur Kopf und Namen, keine Fehler', () => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna'] });
-    expect(app.csv()).toEqual([['Klassisches Rennen'], ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'], ['', 'Anna', '1', '0', '', '', '', '']]);
+    expect(app.csv()).toEqual([['Classic Race'], ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'], ['', 'Anna', '1', '0', '', '', '', '']]);
     expect(app.csvText().charCodeAt(0)).toBe(0xfeff);
   });
 });

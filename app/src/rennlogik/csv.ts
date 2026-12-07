@@ -23,7 +23,7 @@ const nummer = (startnummer: string): ErgebnisZelle => (/^[1-9]\d{0,8}$/.test(st
 
 /**
  * Die Ergebnisliste als Zeilen × Zellen (ohne Dateiformat): Zahlen bleiben Zahlen, alles andere ist Text.
- * formatName: Name des Formats in der ersten Zeile, z. B. „Klassisches Rennen“.
+ * formatName: Name des Formats in der ersten Zeile, z. B. „Classic Race“.
  * wie21: Aufbau genau wie in App 2.1 – bei Pace Race und Last One Standing mit der Spalte „Gesamtzeit“.
  */
 export function ergebnisTabelle(rennen: Rennen, formatName: string, wie21 = false): ErgebnisZelle[][] {

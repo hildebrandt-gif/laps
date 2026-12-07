@@ -53,7 +53,7 @@ describe('Das Event oben groß', () => {
 
 describe('Strecke und Regeln in einer Zeile', () => {
   const k = standardRegeln('klassisch'), p = standardRegeln('pace-up');
-  it('Klassisches Rennen: Strecke, feste Rundenzahl, feste Zeit', () => {
+  it('Classic Race: Strecke, feste Rundenzahl, feste Zeit', () => {
     expect(streckeText({ ...k, rundenKm: 5 })).toBe('5 km');
     expect(streckeText({ ...k, rundenKm: 0.1 })).toBe('100 m');
     expect(streckeText({ ...k, wertungsart: 'runden', runden: 12, rundenKm: 0.4 })).toBe('12 × 400 m');

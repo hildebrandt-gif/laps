@@ -33,7 +33,7 @@ export async function start(page: Page) {
 }
 
 export type Person = string | { name: string; kind: true };
-export interface Angaben { format?: 'Klassisches Rennen' | 'Pace Up' | 'Pace Race'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
+export interface Angaben { format?: 'Classic Race' | 'Pace Up' | 'Pace Race'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
 
 export const nameFeld = (page: Page) => page.getByLabel('Person hinzufügen');
 export const zeilen = (page: Page) => page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
@@ -151,7 +151,7 @@ export const toeneLeeren = (page: Page) => page.evaluate(() => { (window as unkn
 /* ---------- Rennen ---------- */
 
 export interface Aufbau {
-  format?: 'Klassisches Rennen' | 'Pace Up' | 'Pace Race';
+  format?: 'Classic Race' | 'Pace Up' | 'Pace Race';
   teilnehmer: Person[];
   /** Optionen, die im Assistenten ausgeschaltet werden (Namen der Schalter) */
   aus?: string[];

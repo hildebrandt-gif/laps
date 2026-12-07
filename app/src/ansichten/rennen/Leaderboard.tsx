@@ -1,7 +1,7 @@
 /*
   Reiter „Leaderboard“ (design/screens: LiveNormal, LivePizza, LeaderboardPaceRace, PizzaErgebnis, Siegerehrung,
   LaeuferDetail; design/AENDERUNGEN.md Nr. 3, 11, Design-Check 2 und „Pace Race für die Beta“).
-  Während des Rennens die Live-Tabelle des Formats – beim Klassischen Rennen und bei Pace Race mit der Ziel-Leiste,
+  Während des Rennens die Live-Tabelle des Formats – beim Classic Race und bei Pace Race mit der Ziel-Leiste,
   bei Pace Up mit dem Schalter „Vorläufige Plätze“, bei Pace Race mit demselben Kopf wie in Race Control. Nach dem Ende die Siegerehrung und, mit einem Tipp, der ganze Endstand.
   Antippen einer Zeile öffnet die Läufer-Details. Alle Zahlen kommen aus derselben Rennlogik wie Race Control.
 */

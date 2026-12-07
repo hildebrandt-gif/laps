@@ -389,7 +389,7 @@ test.describe('Teil 2 · Smartphone mit einer Hand', () => {
     await innerhalbDerRaender(page, 'Race Control');
   }
 
-  test('Klassisches Rennen: Uhr steht fest, Suche offen, Filter gleich breit, zwei Spalten; antippen, Nummer, „⋯“, beenden', async ({ page }) => {
+  test('Classic Race: Uhr steht fest, Suche offen, Filter gleich breit, zwei Spalten; antippen, Nummer, „⋯“, beenden', async ({ page }) => {
     await setzeRaender(page, RAND);
     await page.clock.install();
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: zwoelf });

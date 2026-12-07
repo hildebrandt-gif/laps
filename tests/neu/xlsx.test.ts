@@ -33,7 +33,7 @@ async function einlesen(zeilen: Zellwert[][], kopfzeile?: number) {
 }
 
 describe('Ergebnisliste als Excel-Datei', () => {
-  it('Klassisches Rennen: jede Zelle kommt so zurück, wie sie geschrieben wurde – Zahlen als Zahlen, Zeiten als Text', async () => {
+  it('Classic Race: jede Zelle kommt so zurück, wie sie geschrieben wurde – Zahlen als Zahlen, Zeiten als Text', async () => {
     const app = neu({ mode: 'race', laps: 3, distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'] });
     app.dns('Cleo', true);
     app.start(T0);
@@ -43,7 +43,7 @@ describe('Ergebnisliste als Excel-Datei', () => {
 
     expect(blatt.name).toBe('Ergebnisliste');
     expect(werte).toEqual(tabelle);
-    expect(werte[0]).toEqual(['Klassisches Rennen']);
+    expect(werte[0]).toEqual(['Classic Race']);
     expect(werte[1]!.slice(0, 4)).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft']);
     // eine Spalte pro Wert: Platz, Startnummer und Runden sind Zahlen, Zeiten bleiben Text im angezeigten Format
     expect(werte[2]!.slice(0, 6)).toEqual([1, 'Anna', 1, 3, '04:00', '4:00']);
@@ -87,7 +87,7 @@ describe('Ergebnisliste als Excel-Datei', () => {
   it('ohne Zeiten: nur Kopf und Namen, die Datei ist trotzdem gültig', async () => {
     const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', distanceKm: 5, participants: ['Anna'] });
     const { werte } = await einlesen(app.tabelle(), 1);
-    expect(werte).toEqual([['Klassisches Rennen'], ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'], ['', 'Anna', 1, 0, '', '', '', '']]);
+    expect(werte).toEqual([['Classic Race'], ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'], ['', 'Anna', 1, 0, '', '', '', '']]);
   });
 
   it('Dateiname aus Eventname und Datum, z. B. „Lauftreff-Abend 2026-12-04.xlsx“', () => {
