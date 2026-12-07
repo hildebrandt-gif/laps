@@ -3,9 +3,10 @@
   Name und Logo in der App, App-Symbol und Seitentitel, neue QR-Codes – und ein Gerät, auf dem schon Events
   aus der Zeit vor der Umbenennung liegen (tests/daten/stand-vor-umbenennung.json), zeigt sie unverändert.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import ExcelJS from 'exceljs';
 import { aktion, bisRennenBereit, kachel, kamerasOffen, karte, legeEventAn, merkeKamera, pruefeAnsicht, scanne, start, starten, zeigeCode, zuMeineEvents } from './hilfen';
 
 const STAND = JSON.parse(readFileSync(new URL('../tests/daten/stand-vor-umbenennung.json', import.meta.url), 'utf8')) as {
@@ -158,7 +159,7 @@ test.describe('Name und Logo', () => {
     expect(inUrkunde.orange).toBe(0);
   });
 
-  for (const format of ['Klassisches Rennen', 'Pace Up', 'Pace Race'] as const) {
+  for (const format of ['Classic Race', 'Pace Up', 'Pace Race'] as const) {
     test(`Startnummer, ${format}: Das Logo im Band ist einfarbig und so dunkel wie die Schrift daneben – bei jeder Formatfarbe`, async ({ page }) => {
       await start(page);
       await legeEventAn(page, 'Stadtlauf', { format, teilnehmer: ['Anna', 'Ben'] });
@@ -398,7 +399,12 @@ test.describe('Ein Gerät mit Events von vor der Umbenennung', () => {
     await expect(page.locator('body')).not.toContainText('LAPS');
     await pruefeAnsicht(page);
 
-    // abgeschlossenes Klassisches Rennen: dieselben Zeiten und Plätze
+    // Events von vor der Umbenennung des Formats (Teilpaket 2.13) zeigen jetzt „Classic Race“ – gespeichert ist weiter die Kennung
+    await expect(karte(page, 'Stadtlauf')).toContainText('Classic Race');
+    await expect(karte(page, 'Sommerfest')).toContainText('Classic Race');
+    await expect(page.locator('body')).not.toContainText(/Klassische[sn]? Rennen/i);
+
+    // abgeschlossenes Classic Race: dieselben Zeiten und Plätze
     await karte(page, 'Stadtlauf').getByRole('link', { name: /Ergebnis/ }).first().click();
     const podest = page.getByRole('list', { name: 'Podest' });
     await expect(page.getByRole('heading', { name: 'Anna Muster gewinnt!' })).toBeVisible();
@@ -437,5 +443,70 @@ test.describe('Ein Gerät mit Events von vor der Umbenennung', () => {
     await expect(kachel(page, 'Dana')).toContainText('03:20');
     await aktion(page, 'Rennen beenden');
     await expect(page.getByRole('alertdialog')).toBeVisible();
+  });
+});
+
+/* Format heißt „Classic Race“ (Teilpaket 2.13, design/AENDERUNGEN.md): Nur der angezeigte Name ändert sich. */
+test.describe('Das Format heißt „Classic Race“', () => {
+  const ALT = /Klassische[sn]? Rennen/i;
+  const ohneAlt = (page: Page) => expect(page.locator('body')).not.toContainText(ALT);
+
+  test('überall in der App: erster Start, Assistent, Regeln, Rennen bereit, Race Control, Leaderboard, Siegerehrung, Einstellungen', async ({ page }) => {
+    await page.clock.install();
+    await start(page);
+    // erster Start: der Name, darunter die deutsche Erklärung
+    await expect(page.getByText('vom Classic Race bis Pace Up')).toBeVisible();
+    await expect(page.getByText('Classic Race', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Wer zuerst im Ziel ist, gewinnt.').first()).toBeVisible();
+    await ohneAlt(page);
+    // Assistent: Kachel mit dem Namen und der deutschen Erklärung, Regeln
+    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    const kachelFormat = page.getByRole('radio', { name: /Classic Race/ });
+    await expect(kachelFormat).toBeChecked();
+    await expect(kachelFormat).toContainText('Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.');
+    await ohneAlt(page);
+    await pruefeAnsicht(page);
+    await page.goto('/#/');
+    await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
+    await expect(page.locator('body')).toContainText(/Classic Race/i);
+    await ohneAlt(page);
+    await starten(page);
+    await expect(page.locator('body')).toContainText(/Classic Race/i); // Zeile über der Uhr
+    await ohneAlt(page);
+    for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await ohneAlt(page);
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await ohneAlt(page);
+    await page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name: 'Einstellungen' }).click();
+    await expect(page.getByRole('radio', { name: 'Classic Race', exact: true })).toBeChecked();
+    await page.getByRole('button', { name: 'Regeln zu Classic Race' }).click();
+    await ohneAlt(page);
+    await page.keyboard.press('Escape');
+    await zuMeineEvents(page);
+    await expect(karte(page, 'Stadtlauf')).toContainText('Classic Race');
+    await ohneAlt(page);
+  });
+
+  test('Drucksachen und Dateien: Startnummer, Urkunde, Ergebnisbild-Vorschau und Ergebnisliste nennen „Classic Race“', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Stadtlauf', { teilnehmer: ['Anna', 'Ben'] });
+    const id = page.url().match(/event\/([^/]+)/)![1]!;
+    await page.goto(`/#/event/${id}/startnummern`);
+    await expect(page.getByRole('img', { name: 'Startnummern drucken' })).toContainText('Classic Race');
+    await ohneAlt(page);
+    await page.goto(`/#/event/${id}`);
+    await starten(page);
+    for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await expect(page.getByRole('link', { name: 'Zur Siegerehrung' })).toBeVisible();
+    await page.goto(`/#/event/${id}/urkunden`);
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('Classic Race');
+    await ohneAlt(page);
+    // Ergebnisliste (Excel): der Formatname steht in der ersten Zeile
+    await page.goto(`/#/event/${id}/einstellungen`);
+    const laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Ergebnisliste exportieren/ }).click();
+    const buch = new ExcelJS.Workbook();
+    await buch.xlsx.readFile(await (await laden).path());
+    expect((buch.worksheets[0]!.getRow(1).values as unknown[]).slice(1)).toEqual(['Classic Race']);
   });
 });

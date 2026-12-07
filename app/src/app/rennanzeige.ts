@@ -12,7 +12,7 @@ import { laengeText } from './zahl';
 
 const tx = t.rennen;
 
-/** Zeile über der großen Uhr, z. B. „Pace Up · Runde 2 von 4 · 2,19 km“ oder „Klassisches Rennen · 5 km“. */
+/** Zeile über der großen Uhr, z. B. „Pace Up · Runde 2 von 4 · 2,19 km“ oder „Classic Race · 5 km“. */
 export function kopfZeile(regeln: Regeln, runde?: number): string {
   const format = t.formate[regeln.format].name;
   if (regeln.format === 'pace-up') return tx.kopf.runde(format, (runde ?? 0) + 1, regeln.runden, laengeText(regeln.rundenKm));

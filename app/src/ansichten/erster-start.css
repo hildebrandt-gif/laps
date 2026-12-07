@@ -220,6 +220,11 @@
 .es-offline p { font-size: 14px; line-height: 1.45; color: var(--text-weich); }
 .es-konto { padding: 16px 20px; border-radius: 18px; background: var(--flaeche); display: flex; flex-direction: column; gap: 4px; justify-content: center; }
 .es-konto p { font-size: 14px; line-height: 1.45; color: var(--es-text-neben); }
+/* Impressum und Datenschutz: klein unter den beiden Kästen. Die Tippfläche (44 px) ragt in den Abstand darüber und in
+   den Seitenrand darunter, damit die Seite auf dem iPad quer weiterhin ohne Scrollen passt. */
+.es-recht { grid-column: 1 / -1; display: flex; justify-content: center; gap: 28px; margin: -14px 0 -26px; }
+.es-recht a { padding: 13px 6px; font-size: 13.5px; line-height: 18px; font-weight: 600; color: var(--text-leise); text-decoration: underline; text-underline-offset: 3px; }
+.es-recht a:active { opacity: 0.7; }
 /* Tippfläche größer als der Text, ohne den Zeilenabstand zu ändern */
 .es-sicherung { padding: 13px 6px; margin: -13px -6px; border: 0; background: transparent; color: var(--text-weich); font-weight: 600; text-decoration: underline; cursor: pointer; }
 

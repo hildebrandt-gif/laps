@@ -1,0 +1,47 @@
+/*
+  Direktlink ins Proberennen (design/AENDERUNGEN.md, „Direktlink ins Proberennen (App)“): Die Webseite verweist mit
+  „?probe“ auf die Auswahl des Proberennens und mit „?probe=classic-race“, „?probe=pace-up“ und „?probe=pace-race“
+  direkt auf ein Format. Der Zusatz wird beim Laden der App einmal gelesen und sofort aus der Adresse genommen:
+  Ein Neuladen startet nicht erneut, und das Icon auf dem Home-Bildschirm behält die normale Adresse.
+*/
+import type { FormatId } from '../rennlogik';
+import { keinNeustart } from './neustart';
+
+/** Was der Link verlangt: die Auswahl öffnen oder ein Format sofort starten */
+export type Direktlink = { art: 'wahl' } | { art: 'format'; format: FormatId };
+
+/** Namen der Formate in der Adresse (wie auf der Webseite), nicht die internen Kennungen */
+const FORMATE: Record<string, FormatId> = { 'classic-race': 'klassisch', 'pace-up': 'pace-up', 'pace-race': 'pace-race' };
+
+/** Liest den Zusatz der Adresse („?probe“, „?probe=pace-up“). Ohne „probe“ oder mit unbekanntem Wert: nichts. */
+export function leseDirektlink(zusatz: string): Direktlink | null {
+  const werte = new URLSearchParams(zusatz).getAll('probe');
+  if (!werte.length) return null;
+  const wert = werte[0]!.trim().toLowerCase();
+  if (wert === '') return { art: 'wahl' };
+  const format = Object.hasOwn(FORMATE, wert) ? FORMATE[wert] : undefined;
+  return format ? { art: 'format', format } : null;
+}
+
+/** Die Adresse ohne den Zusatz „probe“; alles andere bleibt, wie es ist. */
+export function ohneDirektlink(adresse: string): string {
+  const u = new URL(adresse);
+  u.searchParams.delete('probe');
+  return u.pathname + u.search + u.hash;
+}
+
+// Beim Laden der App: lesen, merken und die Adresse bereinigen (auch bei unbekanntem Wert).
+let offen: Direktlink | null = null;
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('probe')) {
+  offen = leseDirektlink(window.location.search);
+  window.history.replaceState(window.history.state, '', ohneDirektlink(window.location.href));
+  // Der Link ist eine ausdrückliche Wahl: Die App springt dann nicht von selbst in ein laufendes eigenes Rennen.
+  if (offen) keinNeustart();
+}
+
+/** Der Auftrag aus der Adresse – genau einmal; danach ist er erledigt. */
+export function nimmDirektlink(): Direktlink | null {
+  const auftrag = offen;
+  offen = null;
+  return auftrag;
+}

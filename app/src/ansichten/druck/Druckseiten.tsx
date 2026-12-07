@@ -107,7 +107,7 @@ function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => 
         {p ? (
           <>
             <Vorschau hoehe={ENTWURF.startnummer} titel={s.titel}><StartnummerBlatt kopf={kopf} p={p} blattMm={blatt.breite} qrCm={qr} /></Vorschau>
-            <Blaettern text={`${p.nummer.padStart(2, '0')} · ${p.name}`} neben={tx.vonAnzahl(Math.min(nr, liste.length - 1) + 1, liste.length)} nr={nr} anzahl={liste.length} setNr={setNr} />
+            <Blaettern text={[p.nummer.padStart(2, '0'), p.name].filter(Boolean).join(' · ')} neben={tx.vonAnzahl(Math.min(nr, liste.length - 1) + 1, liste.length)} nr={nr} anzahl={liste.length} setNr={setNr} />
           </>
         ) : <p className="dr-leer">{s.keine}</p>}
       </section>

@@ -3,7 +3,7 @@
   Speichern, Sicherung, Offline. Jeder Test startet mit leerem Gerätespeicher und läuft in iPad-,
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
@@ -22,7 +22,7 @@ test.describe('Erster Start', () => {
     // Tafel 1 zeigt bewusst alle sechs geplanten Formate von Version 1, nicht nur die der Beta
     await expect(page.getByText('Sechs Formate, vom Sprint bis zum Spendenlauf.')).toBeVisible();
     const formate = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' });
-    await expect(formate.locator('.es-format b')).toHaveText(['Klassisches Rennen', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf', 'Spendenlauf']);
+    await expect(formate.locator('.es-format b')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf', 'Spendenlauf']);
     // jede Zeile ist ganz zu sehen, nichts ist abgeschnitten
     const passt = await formate.locator('.es-format').evaluateAll(zeilen => zeilen.every(z => {
       const r = z.getBoundingClientRect(), t = z.querySelector('.es-format-text')!.getBoundingClientRect();
@@ -94,7 +94,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await legeEventAn(page);
     await zuMeineEvents(page);
-    await expect(karte(page, 'Mein Event')).toContainText('Klassisches Rennen');
+    await expect(karte(page, 'Mein Event')).toContainText('Classic Race');
     await expect(karte(page, 'Mein Event')).toContainText('noch keine Teilnehmer');
   });
 
@@ -102,8 +102,8 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(3); // Klassisches Rennen, Pace Up, Pace Race
-    await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked();
+    await expect(page.getByRole('radio')).toHaveCount(3); // Classic Race, Pace Up, Pace Race
+    await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet
     await expect(page.getByText('Aus Vorlage starten')).toHaveCount(0);
@@ -128,15 +128,15 @@ test.describe('Event anlegen im Assistenten', () => {
     await expect(fenster).toContainText('Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.');
     await expect(fenster).toContainText('Gemischte Gruppen: Weil jeder gegen sich selbst läuft, hat auch die langsamste Person echte Siegchancen.');
     await expect(fenster).toContainText('Pace Race. Dort gilt ein gemeinsames Limit, und wer es nicht schafft, scheidet aus. Bei Pace Up kostet eine langsame Runde nur Zeit.');
-    await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked(); // Ansehen wählt noch nichts
+    await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked(); // Ansehen wählt noch nichts
     await pruefeAnsicht(page);
     await fenster.getByRole('button', { name: 'Dieses Format wählen' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('radio', { name: /Pace Up/ })).toBeChecked();
 
-    await page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' }).click();
-    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Feste Rundenzahl');
-    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).not.toContainText('Nicht verwechseln mit'); // nur bei Pace Up und Pace Race
+    await page.getByRole('button', { name: 'Regeln zu Classic Race' }).click();
+    await expect(page.getByRole('dialog', { name: 'Classic Race' })).toContainText('Feste Rundenzahl');
+    await expect(page.getByRole('dialog', { name: 'Classic Race' })).not.toContainText('Nicht verwechseln mit'); // nur bei Pace Up und Pace Race
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('radio', { name: /Pace Up/ })).toBeChecked();
@@ -200,7 +200,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Klassisches Rennen: drei Wertungsarten; die Eingaben bleiben nach dem Neuladen', async ({ page }) => {
+  test('Classic Race: drei Wertungsarten; die Eingaben bleiben nach dem Neuladen', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Vereinsmeisterschaft', { bis: 2 });
     await expect(page.getByRole('radio', { name: 'Strecke', exact: true })).toBeChecked();
@@ -233,7 +233,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await legeEventAn(page, 'Sprinttag', { bis: 2 });
     // dieselbe Anleitung wie auf der Formatkachel, hier nur zum Nachlesen: kein Knopf neben dem Titel, sondern ein
     // unterstrichener Textlink rechts in „Dein Rennen“, am Ende des Textes – nicht mehr im Erklärungstext links
-    await expect(page.getByRole('button', { name: 'Regeln zu Klassisches Rennen' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Regeln zu Classic Race' })).toHaveCount(0);
     const link = page.getByRole('button', { name: 'Regeln anzeigen' });
     await expect(page.locator('.sr-wahl-text')).toHaveText('Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.');
     await expect(page.locator('.sr-links').getByRole('button', { name: 'Regeln anzeigen' })).toHaveCount(0);
@@ -241,7 +241,7 @@ test.describe('Event anlegen im Assistenten', () => {
     expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('underline');
     await pruefeAnsicht(page); // Tippfläche mindestens 44 px hoch
     await link.click();
-    await expect(page.getByRole('dialog', { name: 'Klassisches Rennen' })).toContainText('Eine Distanz von Start bis Ziel');
+    await expect(page.getByRole('dialog', { name: 'Classic Race' })).toContainText('Eine Distanz von Start bis Ziel');
     await expect(page.getByRole('button', { name: 'Dieses Format wählen' })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^Optionen/ }).click();
@@ -304,7 +304,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { bis: 2 });
     await page.getByRole('link', { name: 'Format ändern' }).click();
-    await expect(page.getByRole('radio', { name: /Klassisches Rennen/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();
     await expect(page.getByRole('heading', { name: 'Pace Up', level: 1 })).toBeVisible();

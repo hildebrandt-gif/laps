@@ -18,6 +18,7 @@ import { eventEinstellungen } from './de/eventEinstellungen';
 import { eventFertig } from './de/eventFertig';
 import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
+import { rechtliches } from './de/rechtliches';
 import { rennen } from './de/rennen';
 
 export const de = {
@@ -43,7 +44,7 @@ export const de = {
 
   formate: {
     'pace-up': { name: 'Pace Up', regel: 'Jede Runde schneller als deine eigene letzte – sonst gibt’s Strafzeit.' },
-    klassisch: { name: 'Klassisches Rennen', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
+    klassisch: { name: 'Classic Race', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
     'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' },
     'pace-race': { name: 'Pace Race', regel: 'Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.' }
   } satisfies Record<FormatId, { name: string; regel: string }>,
@@ -52,6 +53,7 @@ export const de = {
   assistent: { ...assistent, format: assistentFormat, strecke: assistentStrecke, teilnehmer: assistentTeilnehmer, testlauf: assistentTestlauf, fertig: eventFertig },
   ersterStart,
   meineEvents,
+  rechtliches,
   rennen,
   ergebnis,
   druck,

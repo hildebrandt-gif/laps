@@ -1,6 +1,6 @@
 /*
   Teilnehmer nachmelden (docs/05, „Entscheidungen vom 01.12.2026“)
-    Klassisches Rennen  jederzeit, die Zeit zählt ab dem gemeinsamen Start
+    Classic Race  jederzeit, die Zeit zählt ab dem gemeinsamen Start
     Pace Up             regulär bis zum Start der ersten Runde, danach „außer Wertung“ ab der nächsten Runde
     Last One Standing   nur bis zum Start der ersten Runde
   Dazu die Nummerneingabe: Länge nach der höchsten Startnummer, gezählt wird nur, wer im Rennen ist.
@@ -24,7 +24,7 @@ describe('Nachmelden · vor dem Start', () => {
   });
 });
 
-describe('Nachmelden · Klassisches Rennen', () => {
+describe('Nachmelden · Classic Race', () => {
   it('jederzeit während des Rennens; die Zeit zählt ab dem gemeinsamen Start', () => {
     const app = neu({ mode: 'race', laps: 1, participants: ['Anna', 'Ben'] });
     app.start(T0);

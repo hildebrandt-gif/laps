@@ -8,7 +8,7 @@
 */
 import { FORMATE, zustand } from '../rennlogik';
 import type { Regeln } from '../rennlogik';
-import { DATEN_VERSION } from './typen';
+import { DATEN_VERSION, nameOderNummer } from './typen';
 import type { EventDaten, Sicherung } from './typen';
 
 export type Befund =
@@ -129,7 +129,8 @@ export function alsRennen(d: EventDaten) {
     teilnehmer: [...d.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(t => ({
       // Ohne „Wertungsgruppen“ hat die Markierung „Kind“ keine Wirkung – auch nicht auf die Strafen bei Pace Up.
       // Die Markierung bleibt gespeichert (docs/05, Entscheidung vom 02.12.2026).
-      id: t.id, name: [t.vorname, t.nachname].filter(Boolean).join(' '), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind
+      // Wurde der Name entfernt, steht überall „Startnummer 07“ (design/AENDERUNGEN.md, „Namen entfernen“).
+      id: t.id, name: nameOderNummer(t), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)
   };

@@ -1,5 +1,5 @@
 /*
-  Klassisches Rennen (in App 2.1: „Normales Rennen“)
+  Classic Race (in App 2.1: „Normales Rennen“)
   --------------------------------------------------
   Ein gemeinsamer Start, alle Runden am Stück. Jede Zieldurchfahrt zählt eine Runde.
   Aus 2.1 übernommen. Abweichung (docs/05, Entscheidung 13): Auch nachgetragene Durchfahrten stehen

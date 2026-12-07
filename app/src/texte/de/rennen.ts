@@ -6,6 +6,10 @@ import type { Grund } from '../../rennlogik';
 const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
 
 export const rennen = {
+  /** steht überall statt des Namens, wenn der Name entfernt wurde („Namen entfernen“ im Korrekturmodus) */
+  ohneNamen: (nr: string) => `Startnummer ${nr}`,
+  /** auf den Kacheln steht die Nummer schon groß daneben */
+  kachelOhneNamen: 'ohne Namen',
   leiste: { titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events' },
   marke: {
     startbereit: 'Startbereit',
@@ -310,6 +314,14 @@ export const rennen = {
     zeitUngueltig: 'Bitte eine Zeit wie 8:47 eingeben.',
     nachtragen: { runde: (runde: number) => `Zeit für Runde ${runde} nachtragen`, ziel: 'Zielzeit nachtragen', rennzeit: (runde: number) => `Runde ${runde} nachtragen · Rennzeit beim Zieleinlauf`, knopf: 'Zeit nachtragen', getan: (name: string) => `Zeit für ${name} nachgetragen` },
     weitere: 'Weitere Korrekturen',
+    nameEntfernen: {
+      knopf: 'Namen entfernen',
+      titel: 'Namen entfernen?',
+      text: 'Der Name wird gelöscht. Zeiten und Plätze bleiben erhalten. Das lässt sich nicht rückgängig machen.',
+      ja: 'Namen entfernen',
+      getan: (ersatz: string) => `Name entfernt. Es steht jetzt überall „${ersatz}“.`,
+      fehler: 'Der Name ließ sich nicht entfernen. Bitte noch einmal versuchen.'
+    },
     umbuchen: {
       titel: 'Auf andere Person umbuchen', text: 'z. B. Kachel daneben erwischt',
       wahl: (name: string) => `Zieleinlauf von ${name} umbuchen auf …`,

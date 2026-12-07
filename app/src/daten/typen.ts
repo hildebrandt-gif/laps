@@ -12,6 +12,7 @@
   Geschlecht und Wertungsgruppe kommen mit dem Paket „Wertungsgruppen“ als weitere Felder der Teilnahme dazu.
 */
 import type { Eintrag, Regeln } from '../rennlogik';
+import { t } from '../texte/de';
 
 /** Version des Datenformats. Ältere Stände werden beim Öffnen umgestellt. */
 export const DATEN_VERSION = 1;
@@ -46,7 +47,7 @@ export interface Optionen {
   toene: boolean;
   /** Pace Up: vorläufiger Platz während der Runde. */
   vorlaeufig: boolean;
-  /** Klassisches Rennen: Glocke zur letzten Runde. */
+  /** Classic Race: Glocke zur letzten Runde. */
   glocke: boolean;
   /** Zieleingabe mit Bluetooth-Scanner. Standard: aus; nur eingeschaltet hört die App auf Scanner-Eingaben. */
   scanner: boolean;
@@ -117,4 +118,11 @@ export interface SicherungAlle {
   events: Sicherung[];
 }
 
+/** Der gespeicherte Name. Leer, wenn der Name entfernt wurde („Namen entfernen“). */
 export const anzeigeName = (p: { vorname: string; nachname: string }): string => [p.vorname, p.nachname].filter(Boolean).join(' ');
+/** Was statt eines Namens dasteht: der Name – oder „Startnummer 07“, wenn er entfernt wurde. */
+export const nameOderNummer = (p: { vorname: string; nachname: string; startnummer: string }): string => anzeigeName(p) || t.rennen.ohneNamen(p.startnummer.padStart(2, '0'));
+/** Wurde der Name entfernt? (für Ansichten, die nur den fertigen Namen aus `alsRennen` kennen) */
+export const istOhneNamen = (p: { name: string; startnummer: string }): boolean => p.name === t.rennen.ohneNamen(p.startnummer.padStart(2, '0'));
+/** Auf den Kacheln steht die Nummer schon groß: dort „ohne Namen“ statt „Startnummer 07“. */
+export const kachelName = (p: { name: string; startnummer: string }): string => (istOhneNamen(p) ? t.rennen.kachelOhneNamen : p.name);

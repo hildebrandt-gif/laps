@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { zeileVon } from '../../app/rennanzeige';
+import { kachelName } from '../../daten';
 import { fmtZeit, nachStartnummer, sek } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
@@ -80,7 +81,7 @@ export function RundenPause({ leit }: { leit: Leitstand }) {
                 <div key={p.id} role="listitem">
                   <div className={'rc-kachel weiter' + (langsamer ? ' langsamer' : '')}>
                     <span className="nr">{p.startnummer.padStart(2, '0')}</span>
-                    <span className="wer"><span className="name">{p.name}</span><span className="stand">{text}</span></span>
+                    <span className="wer"><span className="name">{kachelName(p)}</span><span className="stand">{text}</span></span>
                   </div>
                 </div>
               );

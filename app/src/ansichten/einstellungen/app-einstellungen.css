@@ -38,6 +38,13 @@
 .ae-probe { padding: 16px 22px; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
 .ae-fuss { padding: 0 4px; font-size: 13px; color: var(--text-leise); }
 .ae-hinweis { margin: 0; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--linie-stark); font-size: 13.5px; line-height: 1.45; color: var(--text-leise); }
+/* Rechtliches: Kurzfassung, darunter zwei Zeilen zu den Textseiten */
+.ae-recht-kurz { margin: 4px 0 10px; font-size: 14px; line-height: 1.5; color: var(--text-weich); }
+.ae-recht-kurz b { color: var(--text); }
+a.ae-recht { color: var(--text); text-decoration: none; }
+a.ae-recht > span { font-size: 22px; line-height: 1; color: var(--text-leise); }
+a.ae-recht:last-child { border-bottom: 0; }
+a.ae-recht:active { opacity: 0.7; }
 .ae-scan { padding: 12px 14px; border-radius: 12px; background: var(--feld); }
 .ae-scan.gut { color: var(--erfolg) !important; font-weight: 700; }
 .ae-scan.schlecht { color: var(--gold) !important; }

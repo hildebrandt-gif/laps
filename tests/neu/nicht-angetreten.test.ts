@@ -18,7 +18,7 @@ describe('Nicht angetreten · vor dem Start', () => {
     expect(app.status()).toMatchObject({ phase: 'break', active: ['Anna', 'Ben'] });
   });
 
-  it('Klassisches Rennen: sind alle Angetretenen im Ziel, ist das Rennen beendet', () => {
+  it('Classic Race: sind alle Angetretenen im Ziel, ist das Rennen beendet', () => {
     const app = neu({ mode: 'race', laps: 1, participants: DREI });
     app.dns('Cleo', true);
     app.round(T0, { Anna: '20:00', Ben: '21:00' });
@@ -104,7 +104,7 @@ describe('Nicht angetreten · nach dem Start', () => {
     expect(cleo.laps.map((l: any) => l.state)).toEqual(['pause', 'final']);
   });
 
-  it('zurückgenommen im Klassischen Rennen: Die Zeit zählt ab dem gemeinsamen Start', () => {
+  it('zurückgenommen im Classic Race: Die Zeit zählt ab dem gemeinsamen Start', () => {
     const app = neu({ mode: 'race', laps: 1, participants: DREI });
     app.dns('Cleo', true);
     app.start(T0);

@@ -12,7 +12,9 @@ import { kachelStand, korrekturVerlauf } from '../../app/rennanzeige';
 import type { VerlaufZeile } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
 import type { Eingabe } from '../../app/useRennen';
-import { useMeldung } from '../../design/bausteine';
+import { useApp } from '../../app/kontext';
+import { anzeigeName } from '../../daten';
+import { Dialog, Knopf as Schalter, useMeldung } from '../../design/bausteine';
 import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek } from '../../rennlogik';
 import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
 import { t } from '../../texte/de';
@@ -36,7 +38,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const paceUp = regeln.format === 'pace-up';
   const strecke = klassisch && rundenSoll(regeln) === 1;
   const [wahl, setWahl] = useState<Wahl | null>(null);
-  const [fenster, setFenster] = useState<null | 'person' | 'umbuchen'>(null);
+  const [fenster, setFenster] = useState<null | 'person' | 'umbuchen' | 'name'>(null);
+  const { speicher } = useApp();
   const [suche, setSuche] = useState('');
   const [alle, setAlle] = useState(false);
 
@@ -92,6 +95,19 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       }
       if (geht({ art: 'nicht-angetreten', teilnehmer: id, an: true })) knoepfe.push({ text: tx.dns, tun: () => void tue({ art: 'nicht-angetreten', teilnehmer: id, an: true }, tx.dns.getan(name)) });
     }
+  }
+
+  /* „Namen entfernen“: nur solange die Person einen Namen hat. Kein Eintrag im Protokoll – am Rennen ändert sich nichts. */
+  const teilnahme = person && !erfassung ? s.daten.teilnahmen.find(x => x.id === person.id) : undefined;
+  const hatNamen = !!teilnahme && anzeigeName(teilnahme) !== '';
+  async function entferneNamen() {
+    setFenster(null);
+    if (!teilnahme) return;
+    try {
+      await speicher.nameEntfernen(teilnahme.id);
+      await s.neuLaden();
+      melde(tx.nameEntfernen.getan(t.rennen.ohneNamen(teilnahme.startnummer.padStart(2, '0'))));
+    } catch { melde(tx.nameEntfernen.fehler, true); }
   }
 
   const laeuft = st.phase === 'laeuft';
@@ -162,7 +178,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf}
                     onSpeichern={async sekunden => {
                       const runde = nachtrag!;
-                      // Klassisches Rennen: Eingetragen wird die Rennzeit beim Zieleinlauf (die steht auf der Uhr), gespeichert die Rundenzeit.
+                      // Classic Race: Eingetragen wird die Rennzeit beim Zieleinlauf (die steht auf der Uhr), gespeichert die Rundenzeit.
                       const davor = klassisch ? sek(z.durchfahrten[person.id]?.[runde - 1] ?? 0) : 0;
                       if (sekunden <= davor) { melde(tx.fehler['ungueltige-zeit']!, true); return false; }
                       const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde, sek: sekunden - davor }, tx.nachtragen.getan(person.name));
@@ -179,6 +195,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   ))}
                 </section>
               )}
+              {hatNamen && <button type="button" className="kr-name-weg" onClick={() => setFenster('name')}>{tx.nameEntfernen.knopf}</button>}
             </>
           )}
         </aside>
@@ -186,6 +203,14 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
 
       {fenster === 'person' && (
         <PersonenWahl leit={leit} titel={tx.personWaehlen} onZu={() => setFenster(null)} onWahl={p => { setFenster(null); setWahl({ art: 'person', teilnehmer: p.id }); }} />
+      )}
+      {fenster === 'name' && person && (
+        <Dialog titel={tx.nameEntfernen.titel} onSchliessen={() => setFenster(null)} knoepfe={
+          <>
+            <Schalter art="neben" onClick={() => setFenster(null)}>{t.app.abbrechen}</Schalter>
+            <Schalter art="gefahr" onClick={() => void entferneNamen()}>{tx.nameEntfernen.ja}</Schalter>
+          </>
+        }><b>{person.name} · {nr(person)}</b><br />{tx.nameEntfernen.text}</Dialog>
       )}
       {fenster === 'umbuchen' && einlauf?.art === 'einlauf' && (
         <Umbuchen leit={leit} von={einlauf.teilnehmer} runde={einlauf.runde} onZu={() => setFenster(null)}

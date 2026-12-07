@@ -18,7 +18,7 @@ export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-rac
 
 export interface Regeln {
   format: FormatId;
-  /** Rundenzahl (Pace Up, Klassisches Rennen). */
+  /** Rundenzahl (Pace Up, Classic Race). */
   runden: number;
   /** Rundenlänge in Kilometern. */
   rundenKm: number;
@@ -35,12 +35,12 @@ export interface Regeln {
   /** Pace Up: Laufrichtung nach Startnummer anzeigen (docs/05, Entscheidung 8). */
   laufrichtung: boolean;
   /**
-   * Klassisches Rennen: Wertungsart. 'strecke' = eine Distanz, einmal im Ziel erfassen (runden = 1) ·
+   * Classic Race: Wertungsart. 'strecke' = eine Distanz, einmal im Ziel erfassen (runden = 1) ·
    * 'runden' = feste Rundenzahl · 'zeit' = feste Zeit, die meisten Runden gewinnen. Fehlt die Angabe,
    * gilt die Rundenzahl (Events aus Paket 1).
    */
   wertungsart?: Wertungsart;
-  /** Klassisches Rennen mit fester Zeit: Laufzeit in Sekunden. */
+  /** Classic Race mit fester Zeit: Laufzeit in Sekunden. */
   dauerSek?: number;
   /**
    * Plätze bei Gleichstand (docs/05, Entscheidung vom 02.12.2026): gleiche Leistung ist immer derselbe Platz.
@@ -153,16 +153,16 @@ export interface Zustand {
   runden: Runde[];
   /**
    * Pace Up: Runde, ab der die Person „Fertig“ ist. Last One Standing: Runde, ab der sie aufgegeben hat.
-   * Klassisches Rennen: Zahl der gelaufenen Runden beim Aufgeben.
+   * Classic Race: Zahl der gelaufenen Runden beim Aufgeben.
    */
   raus: Record<string, number>;
   /** Pace Up: ausgesetzte Runden nach einem Wiedereinstieg. */
   pausen: Record<string, number[]>;
-  /** Klassisches Rennen: Startzeitpunkt. */
+  /** Classic Race: Startzeitpunkt. */
   start: number | null;
-  /** Klassisches Rennen: Zwischenzeiten je Teilnehmer in Millisekunden seit dem Start. */
+  /** Classic Race: Zwischenzeiten je Teilnehmer in Millisekunden seit dem Start. */
   durchfahrten: Record<string, number[]>;
-  /** Klassisches Rennen: Teilnehmer in der Reihenfolge der gezählten Durchfahrten. */
+  /** Classic Race: Teilnehmer in der Reihenfolge der gezählten Durchfahrten. */
   folge: string[];
   /** Rennen wurde von Hand beendet. */
   beendet: boolean;
@@ -198,7 +198,7 @@ export interface Status {
   naechsterStartUm?: number | null;
   /** Pace Up: langsamste gewertete Zeit der Runde je Gruppe (Sekunden). */
   langsamste?: { erwachsene: number | null; kinder: number | null };
-  /** Klassisches Rennen mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft. */
+  /** Classic Race mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft. */
   endeUm?: number;
 }
 
@@ -208,7 +208,7 @@ export interface Abschnitt {
   zustand: 'final' | 'vorlaeufig' | 'wartet' | 'pause' | 'gestoppt' | 'raus' | 'zu-spaet';
   /** Rundenzeit in ganzen Sekunden. */
   sek?: number;
-  /** Klassisches Rennen: Zwischenzeit seit dem Start. */
+  /** Classic Race: Zwischenzeit seit dem Start. */
   kumuliert?: number;
   /** Pace Up: schneller als die eigene Vorrunde? */
   vergleich?: 'schneller' | 'nicht-schneller' | null;
@@ -232,7 +232,7 @@ export interface Zeile {
   strafen: number;
   rueckstand: number;
   abschnitte: (Abschnitt | null)[];
-  /** Klassisches Rennen: alle Runden geschafft. */
+  /** Classic Race: alle Runden geschafft. */
   imZiel?: boolean;
   beste?: number | null;
   /** Last One Standing: ausgeschieden in Runde … (0 = erste), wegen Zeitlimit oder Aufgabe. */

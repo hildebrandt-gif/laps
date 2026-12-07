@@ -56,7 +56,7 @@ const platzVorlaeufig = (platz: number | null, gold = false): Pick<TabZeile, 'pl
 const ohneWertung = (z: Zeile): string | null =>
   z.status === 'nicht-angetreten' ? tx.zelle.nichtAngetreten : null;
 
-/* ---------- Klassisches Rennen ---------- */
+/* ---------- Classic Race ---------- */
 
 function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
   const regeln = s.rennen.regeln;
@@ -528,7 +528,7 @@ export function detail(s: RennenSicht, id: string): Detail | null {
 /* ---------- Ziel-Leiste ---------- */
 
 /**
- * Wer im Klassischen Rennen oder in der laufenden Runde eines Pace Race noch erfasst werden kann – in fester
+ * Wer im Classic Race oder in der laufenden Runde eines Pace Race noch erfasst werden kann – in fester
  * Reihenfolge nach Startnummer, damit kein Knopf springt.
  */
 export function zielLeiste(s: RennenSicht): Teilnehmer[] {

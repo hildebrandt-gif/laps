@@ -29,7 +29,7 @@ interface Setup {
   nachfrage?: boolean;
   /** Plätze bei Gleichstand: übersprungen (1, 1, 3) oder fortlaufend (1, 1, 2) */
   gleichstand?: 'ueberspringen' | 'fortlaufend';
-  /** Klassisches Rennen: Wertungsart und Laufzeit bei fester Zeit */
+  /** Classic Race: Wertungsart und Laufzeit bei fester Zeit */
   wertungsart?: Wertungsart;
   dauerSec?: number;
 }
@@ -80,7 +80,7 @@ export function openApp() {
     if (row.aus !== undefined) r.out = row.aus ? { round: row.aus.runde + 1, reason: row.aus.grund === 'zeit' ? 'time' : 'quit' } : null;
     return r;
   }
-  const modusName = () => ({ klassisch: 'Klassisches Rennen', 'pace-up': 'Pace Up', 'pace-race': 'Pace Race', 'last-one-standing': 'Last One Standing' })[rennen.regeln.format];
+  const modusName = () => ({ klassisch: 'Classic Race', 'pace-up': 'Pace Up', 'pace-race': 'Pace Race', 'last-one-standing': 'Last One Standing' })[rennen.regeln.format];
   const listView = (rows: Record<string, any>[]) => ({ rows, order: rows.map(r => r.name as string), by: Object.fromEntries(rows.map(r => [r.name as string, r])) as Record<string, any> });
 
   const app = {
@@ -170,7 +170,7 @@ export function openApp() {
       return { ...listView(W.zeilen.map(rowView)), completed: W.abgeschlossen, gaps: W.lueckenhaft?.map(r => r + 1) };
     },
     ranks: () => Object.fromEntries(wertung(rennen).zeilen.map(r => [r.teilnehmer.name, r.platz])),
-    // CSV-Export: Aufbau wie in 2.1; der Formatname der ersten Zeile heißt in der neuen App anders (Klassisches Rennen statt Normales Rennen)
+    // CSV-Export: Aufbau wie in 2.1; der Formatname der ersten Zeile heißt in der neuen App anders (Classic Race statt Normales Rennen)
     csv: () => csvZeilen(rennen, modusName()),
     csvText: () => csvText(rennen, modusName()),
     // Ergebnisliste mit Zahlen als Zahlen (für die Excel-Datei)

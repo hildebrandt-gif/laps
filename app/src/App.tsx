@@ -1,5 +1,6 @@
 import { AppRahmen } from './app/kontext';
 import { NeueVersion } from './app/NeueVersion';
+import { ProbeDirektlink } from './app/proberennen';
 import { useWeg } from './app/weg';
 import { Assistent, Fertig } from './ansichten/assistent/Assistent';
 import { AssistentFormat } from './ansichten/assistent/Format';
@@ -8,6 +9,7 @@ import { StartnummernDrucken, UrkundenDrucken } from './ansichten/druck/Drucksei
 import { AppEinstellungen } from './ansichten/einstellungen/AppEinstellungen';
 import { EventEinstellungen } from './ansichten/einstellungen/EventEinstellungen';
 import { MeineEvents } from './ansichten/MeineEvents';
+import { Rechtstext } from './ansichten/Rechtstext';
 import { Rennleitung } from './ansichten/rennen/Rennleitung';
 import { Meldungen } from './design/bausteine';
 import './design/schriften';
@@ -19,6 +21,8 @@ export function App() {
     <Meldungen>
       <AppRahmen>
         <NeueVersion />
+        {/* Direktlink der Webseite ins Proberennen („?probe“) */}
+        <ProbeDirektlink />
         {weg.seite === 'events' && <MeineEvents />}
         {weg.seite === 'neu' && <AssistentFormat />}
         {weg.seite === 'anlegen' && <Assistent key={weg.id + weg.schritt} id={weg.id} schritt={weg.schritt} />}
@@ -29,6 +33,7 @@ export function App() {
         {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
         {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} />}
         {weg.seite === 'einstellungen' && <AppEinstellungen />}
+        {(weg.seite === 'impressum' || weg.seite === 'datenschutz') && <Rechtstext key={weg.seite} welche={weg.seite} />}
         {weg.seite === 'bausteine' && <BausteineSeite />}
       </AppRahmen>
     </Meldungen>

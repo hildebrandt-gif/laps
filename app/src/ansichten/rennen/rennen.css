@@ -518,6 +518,9 @@ div.rc-kachel { cursor: default; }
 .kr-weitere button { min-height: 50px; padding: 6px 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
 .kr-weitere button span + span { font-size: 12.5px; font-weight: 500; color: var(--text-leise); }
 .kr-weitere button.rot { color: var(--rl-gefahr-text); border-color: var(--rl-gefahr-rand); }
+/* „Namen entfernen“: unauffällig am Ende der Läufer-Details, als Textzeile */
+.kr-name-weg { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--text-leise); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.kr-name-weg:active { opacity: 0.7; }
 .kr-wahl { width: min(520px, 100%); max-height: min(680px, calc(100dvh - 32px)); padding: 22px 22px 16px; border-radius: 26px; background: var(--flaeche); border: 1px solid var(--linie-stark); display: flex; flex-direction: column; gap: 12px; }
 .kr-wahl-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .kr-wahl-kopf h2 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.2; }

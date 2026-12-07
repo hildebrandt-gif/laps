@@ -46,6 +46,8 @@ export const druck = {
     urkunde: 'Urkunde',
     fuer: 'Urkunde für',
     startnummer: (nr: string, format: string) => `Startnummer ${nr} · ${format}`,
+    /** unter dem Namen, wenn der Name entfernt wurde: Dann steht die Startnummer schon groß darüber */
+    nurFormat: (format: string) => format,
     platz: 'Platz',
     gesamtwertung: 'Gesamtwertung',
     kidsWertung: 'Kids-Wertung',

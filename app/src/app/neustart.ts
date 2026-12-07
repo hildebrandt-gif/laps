@@ -17,5 +17,8 @@ if (typeof window !== 'undefined') {
 /** Wurde die App gerade erst geladen (und seitdem keine andere Ansicht geöffnet)? */
 export const istNeustart = (): boolean => frisch;
 
+/** Die App wurde über einen Direktlink geöffnet (Proberennen): Sie springt nicht von selbst in ein laufendes Rennen. */
+export function keinNeustart(): void { frisch = false; }
+
 /** Die App leitet selbst zum laufenden Rennen weiter: Dort gilt der Neustart noch. */
 export function reicheNeustartWeiter(): void { frisch = true; weitergereicht = true; }

@@ -1,9 +1,9 @@
 /*
-  Browser-Tests der Ergebnisse (Paket 2.4): Leaderboard während des Rennens (Klassisches Rennen mit Ziel-Leiste,
+  Browser-Tests der Ergebnisse (Paket 2.4): Leaderboard während des Rennens (Classic Race mit Ziel-Leiste,
   Pace Up mit vorläufigen Plätzen), Läufer-Details, Siegerehrung, Endstand, Kids-Wertung, „Ergebnis teilen“.
   Nur erfundene Namen. Wo Zeit vergehen muss, stellt der Test die Uhr des Browsers vor.
 */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { bisRennenBereit, kachel, karte, neuLaden, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
 
@@ -12,7 +12,7 @@ const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
 const zeile = (page: Page, name: string) => tafel(page).getByRole('button', { name: new RegExp(name) });
 const zeilen = (page: Page) => tafel(page).getByRole('button').allInnerTexts().then(l => l.map(x => x.replace(/\s+/g, ' ').trim()));
 
-test.describe('Leaderboard · Klassisches Rennen', () => {
+test.describe('Leaderboard · Classic Race', () => {
   test('vor dem Start steht dort die Liste ohne Zeiten; im Rennen erfasst die Ziel-Leiste direkt im Leaderboard', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });

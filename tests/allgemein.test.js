@@ -145,7 +145,7 @@ describe('Teilnehmerliste', () => {
   });
 });
 
-// Der Export der neuen App hat denselben Aufbau wie in 2.1 (seit Teilpaket 2.6); nur das Klassische Rennen heißt dort „Normales Rennen“.
+// Der Export der neuen App hat denselben Aufbau wie in 2.1 (seit Teilpaket 2.6); nur das Classic Race heißt dort „Normales Rennen“.
 describe('CSV-Export', () => {
   it('Pace Up: eine Zeile je Person in der Reihenfolge des Leaderboards, mit Strafen und Präzisionswertung', () => {
     open({ mode: 'pizza', laps: 3, distanceKm: 2.1, participants: ['Anna', 'Ben', 'Cem'] });
@@ -180,7 +180,7 @@ describe('CSV-Export', () => {
     app.finish('Anna', t('10:10'));
     app.setDnf('Ben', true);
     expect(app.csv()).toEqual([
-      [neu ? 'Klassisches Rennen' : 'Normales Rennen'],
+      [neu ? 'Classic Race' : 'Normales Rennen'],
       ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Runde 2 Zeit', 'Runde 2 Pace', 'Schnellste Runde', 'Gesamtzeit'],
       ['1', 'Anna', '1', '2', '05:00', '2:23', '05:10', '2:28', '05:00', '10:10'],
       ['', 'Cem', '3', '0', '', '', '', '', '', ''],

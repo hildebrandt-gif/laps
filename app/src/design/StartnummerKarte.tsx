@@ -13,7 +13,7 @@ export function StartnummerKarte({ nummer, name, event, zeile, farbe, neigung = 
   nummer: string;
   name: string;
   event: string;
-  /** kleine Zeile unter dem Namen, z. B. „Klassisches Rennen · 5 km“ */
+  /** kleine Zeile unter dem Namen, z. B. „Classic Race · 5 km“ */
   zeile?: string;
   /** Farbe des Bandes (Eventfarbe oder Kennfarbe des Formats) */
   farbe?: string;

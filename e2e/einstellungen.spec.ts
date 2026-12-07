@@ -5,7 +5,7 @@
 */
 import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
 import { aktion, bisRennenBereit, ERSTER_START, kachel, karte, legeEventAn, merkeToene, neuLaden, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zuMeineEvents, zumEvent } from './hilfen';
 
@@ -42,7 +42,7 @@ test.describe('Event-Einstellungen', () => {
     await expect(page.getByText('Das Event braucht einen Namen.')).toBeVisible();
     await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff-Abend'); // ein leerer Name wird nicht übernommen
 
-    // Klassisches Rennen: Wertungsart und Felder direkt auf der Seite
+    // Classic Race: Wertungsart und Felder direkt auf der Seite
     await expect(page.getByRole('radio', { name: 'Strecke', exact: true })).toBeChecked();
     await page.getByRole('radio', { name: 'Feste Rundenzahl' }).click();
     await page.getByLabel('Länge einer Runde').fill('400');
@@ -248,7 +248,7 @@ test.describe('Event-Einstellungen', () => {
     await buch.xlsx.readFile(await datei.path());
     const blatt = buch.worksheets[0]!;
     const zeile = (r: number) => (blatt.getRow(r).values as unknown[]).slice(1);
-    expect(zeile(1)).toEqual(['Klassisches Rennen']);
+    expect(zeile(1)).toEqual(['Classic Race']);
     expect(zeile(2).slice(0, 4)).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft']);
     expect([3, 4, 5].map(r => zeile(r).slice(0, 3))).toEqual([[1, 'Anna', 1], [1, 'Ben', 2], [2, 'Cleo', 3]]);
     expect(zeile(3)[4]).toMatch(/^\d\d:\d\d$/);
@@ -365,7 +365,7 @@ test.describe('Event zurücksetzen und löschen', () => {
 });
 
 test.describe('App-Einstellungen', () => {
-  test('über das Zahnrad: Beta ohne Konto, Abo, Sprache, Impressum und Datenschutz; „Offline bereit“ erst, wenn alles auf dem Gerät liegt', async ({ page }) => {
+  test('über das Zahnrad: Beta ohne Konto, Abo und Sprache; „Offline bereit“ erst, wenn alles auf dem Gerät liegt', async ({ page }) => {
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna'] });
     await zuMeineEvents(page);
@@ -375,7 +375,7 @@ test.describe('App-Einstellungen', () => {
     await expect(page.getByRole('link', { name: 'Feedback senden' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com\?subject=AnyRace%20Beta%20%E2%80%93%20Feedback%20\(Version%203\.0%20Beta%2C%20Stand%20\d\d\.\d\d\.\d{4}/); // App-Version im Betreff
     await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('Die App ist vollständig geladen und läuft auch ohne Internet.')).toBeVisible();
-    for (const name of ['Impressum', 'Datenschutz', 'Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    for (const name of ['Konto', 'Abo', 'Sprache', 'Code einlösen', 'Dein Tarif', 'Tarife ansehen', 'PRO', 'Kamera erlauben']) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
     await expect(page.getByText('Version 3.0 Beta').last()).toBeVisible();
     await pruefeAnsicht(page);
     await page.getByRole('link', { name: 'Zurück zu „Meine Events“' }).click();
@@ -486,11 +486,11 @@ test.describe('Proberennen', () => {
     await start(page);
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Klassisches Rennen/, /Pace Race/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, 'Abbrechen']);
     await pruefeAnsicht(page);
-    await wahl.getByRole('button', { name: /Klassisches Rennen/ }).click();
+    await wahl.getByRole('button', { name: /Classic Race/ }).click();
 
-    await expect(leiste(page)).toContainText('Proberennen · Klassisches Rennen');
+    await expect(leiste(page)).toContainText('Proberennen · Classic Race');
     await expect(page.getByText('Startbereit', { exact: true }).first()).toBeVisible();
     for (const name of ['Mia', 'Noah', 'Lina', 'Paul', 'Ella', 'Finn']) await expect(page.getByRole('button', { name: `${name}: am Start` })).toBeVisible();
     await pruefeAnsicht(page);
@@ -537,8 +537,8 @@ test.describe('Proberennen', () => {
     // aus den App-Einstellungen ein neues Proberennen: ersetzt das alte
     await page.goto('/#/einstellungen');
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: /Klassisches Rennen/ }).click();
-    await expect(leiste(page)).toContainText('Proberennen · Klassisches Rennen');
+    await page.getByRole('alertdialog').getByRole('button', { name: /Classic Race/ }).click();
+    await expect(leiste(page)).toContainText('Proberennen · Classic Race');
 
     await leiste(page).getByRole('button', { name: 'Beenden' }).click();
     await expect(page.getByText('Proberennen beendet')).toBeVisible();

@@ -59,7 +59,7 @@ describe('Dateien und QR-Inhalt', () => {
 describe('Zentrale Texte', () => {
   it('jedes Format hat Namen und Kurzregel; die Eigennamen stimmen', () => {
     expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-race', 'pace-up']);
-    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Klassisches Rennen', 'Pace Race', 'Last One Standing']);
+    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name]).toEqual(['Pace Up', 'Classic Race', 'Pace Race', 'Last One Standing']);
   });
 
   it('kein „iPad“ in nutzerseitigen Texten: Die App läuft auch auf Smartphone und Laptop, dort heißt es „Gerät“', () => {

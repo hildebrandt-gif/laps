@@ -4,7 +4,7 @@
   Wie der Ausdruck auf Papier aussieht, zeigt nur der Gerätetest. Nur erfundene Namen.
 */
 import { readFileSync } from 'node:fs';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
 import { aktion, bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
 

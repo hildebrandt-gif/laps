@@ -25,13 +25,13 @@ export function limitFuer(regeln: { limitSek: number; limitSchritt: number }, r:
   return Math.max(KUERZESTES_LIMIT, basis - r * schritt);
 }
 
-/** Klassisches Rennen: Wertungsart. Ohne Angabe (Events aus Paket 1) entscheidet die Rundenzahl. */
+/** Classic Race: Wertungsart. Ohne Angabe (Events aus Paket 1) entscheidet die Rundenzahl. */
 export function wertungsart(regeln: Regeln): 'strecke' | 'runden' | 'zeit' {
   return regeln.wertungsart ?? (regeln.runden > 1 ? 'runden' : 'strecke');
 }
 
-/** Klassisches Rennen: Zahl der Runden bis ins Ziel. Bei fester Zeit gibt es kein Ziel nach Runden. */
+/** Classic Race: Zahl der Runden bis ins Ziel. Bei fester Zeit gibt es kein Ziel nach Runden. */
 export const rundenSoll = (regeln: Regeln): number => (regeln.wertungsart === 'zeit' ? Infinity : regeln.runden);
 
-/** Klassisches Rennen mit fester Zeit: Laufzeit in Millisekunden, sonst null. */
+/** Classic Race mit fester Zeit: Laufzeit in Millisekunden, sonst null. */
 export const laufzeitMs = (regeln: Regeln): number | null => (regeln.wertungsart === 'zeit' ? Math.max(0, regeln.dauerSek ?? 0) * 1000 : null);
