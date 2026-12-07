@@ -44,7 +44,7 @@ summary::-webkit-details-marker{display:none}
         <p style="margin: 0; max-width: 33rem; font-size: 1.2rem; line-height: 1.6; color: #C9C7CF">Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
           <a href="https://go.anyrace.app/" style="min-height: 58px; box-sizing: border-box; padding: 0 30px; border-radius: 14px; background: #FF5A2C; color: #160803; font-size: 17px; font-weight: 800; display: flex; align-items: center; text-decoration: none">Kostenlos ausprobieren</a>
-          <a href="#formate" style="min-height: 58px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Formate entdecken</a>
+          <a href="https://go.anyrace.app/?probe" style="min-height: 58px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1px solid #34343A; color: #F4F2ED; font-size: 16px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Proberennen starten</a>
         </div>
         <span style="font-size: 14px; color: #8D8C93">Kostenlose Beta. Ohne Konto.</span>
       </div>
@@ -110,6 +110,7 @@ summary::-webkit-details-marker{display:none}
                 </sc-for>
               </div>
               <p style="margin: auto 0 0; padding-top: 6px; font-size: 15px; line-height: 1.5; color: #A9A7AF">{{g.fit}}</p>
+              <a href="{{g.probe}}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15.5px; font-weight: 700; color: {{g.c}}">Im Proberennen ausprobieren →</a>
             </article>
           </sc-for>
         </div>
@@ -398,7 +399,7 @@ summary::-webkit-details-marker{display:none}
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5230}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5290}}'>
 const STAGES = [
   { title: 'Rennen vorbereiten', text: 'Wähle euer Format, lege Strecke und Regeln fest und trage die Namen ein. Startnummern vergibt AnyRace automatisch. Wenn du möchtest, druckst du sie direkt mit QR-Code aus.' },
   { title: 'Zeiten erfassen', text: 'Starte das Rennen und erfasse die Läufer beim Runden- oder Zieleinlauf: per Antippen, Startnummer oder QR-Scan. Versehentliche Eingaben kannst du korrigieren.' },
@@ -429,15 +430,15 @@ class Component extends DCLogic {
       certLaps: [['R1', '04:26', 100], ['R2', '04:13', 95], ['R3', '04:12', 94]].map(([r, t, w]) => ({ r, t, w: w + '%', c: r === 'R3' ? '#FF5A2C' : '#141012' })),
       certStats: [{ label: 'RUNDEN', val: '3', sub: '3,0 km' }, { label: 'GESAMTZEIT', val: '12:51', sub: 'ohne Zeitstrafe' }, { label: 'BESTE RUNDE', val: '04:12', sub: 'Runde 3' }],
       formats: [
-        { name: 'CLASSIC RACE', c: '#6EA8FE', bg: '#141416', border: '#222226', claim: 'Auf Zeit. Oder auf Runden.',
+        { name: 'CLASSIC RACE', c: '#6EA8FE', probe: 'https://go.anyrace.app/?probe=classic-race', bg: '#141416', border: '#222226', claim: 'Auf Zeit. Oder auf Runden.',
           desc: 'Eine feste Strecke, eine bestimmte Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit. Du legst das Ziel fest, AnyRace zählt Runden und ermittelt die Platzierung.',
           fit: 'Für euren Vereinslauf, einen Trainingswettkampf oder den Lauf beim Sportfest.',
           rows: [{ l: 'Platz 1', w: '74%', c: '#6EA8FE', v: '21:48' }, { l: 'Platz 2', w: '79%', c: '#3D5C8C', v: '23:05' }, { l: 'Platz 3', w: '84%', c: '#3D5C8C', v: '24:31' }] },
-        { name: 'PACE UP', c: '#FF5A2C', bg: 'rgba(255,90,44,0.07)', border: 'rgba(255,90,44,0.55)', claim: 'Jede Runde etwas schneller.',
+        { name: 'PACE UP', c: '#FF7A52', probe: 'https://go.anyrace.app/?probe=pace-up', bg: 'rgba(255,90,44,0.07)', border: 'rgba(255,90,44,0.55)', claim: 'Jede Runde etwas schneller.',
           desc: 'Steigere dich von Runde zu Runde. Wer seine vorherige Zeit nicht unterbietet, muss mit einer Zeitstrafe rechnen. Neben Tempo zählen deshalb auch Tempogefühl und die richtige Renneinteilung.',
           fit: 'Für Gruppen, die sich mit einer anderen Art von Rennen herausfordern möchten.',
           rows: [{ l: 'Runde 1', w: '100%', c: '#8A3A22', v: '04:26' }, { l: 'Runde 2', w: '95%', c: '#C24A26', v: '04:13' }, { l: 'Runde 3', w: '94%', c: '#FF5A2C', v: '04:12' }] },
-        { name: 'PACE RACE', c: '#FF7EB6', bg: '#141416', border: '#222226', claim: 'Wie lange bleibst du im Rennen?',
+        { name: 'PACE RACE', c: '#FF7EB6', probe: 'https://go.anyrace.app/?probe=pace-race', bg: '#141416', border: '#222226', claim: 'Wie lange bleibst du im Rennen?',
           desc: 'Alle starten gemeinsam in die Runde. Das Zeitlimit wird von Runde zu Runde kürzer. Wer rechtzeitig zurück ist, bleibt dabei. Wer das Limit verpasst, scheidet aus.',
           fit: 'Für einen Laufabend, bei dem die Herausforderung mit jeder Runde wächst.',
           rows: [{ l: 'Limit 1', w: '100%', c: '#8A4463', v: '08:00' }, { l: 'Limit 2', w: '94%', c: '#C0608A', v: '07:30' }, { l: 'Limit 3', w: '88%', c: '#FF7EB6', v: '07:00' }] }
