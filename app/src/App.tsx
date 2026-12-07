@@ -1,5 +1,6 @@
 import { AppRahmen } from './app/kontext';
 import { NeueVersion } from './app/NeueVersion';
+import { ProbeDirektlink } from './app/proberennen';
 import { useWeg } from './app/weg';
 import { Assistent, Fertig } from './ansichten/assistent/Assistent';
 import { AssistentFormat } from './ansichten/assistent/Format';
@@ -20,6 +21,8 @@ export function App() {
     <Meldungen>
       <AppRahmen>
         <NeueVersion />
+        {/* Direktlink der Webseite ins Proberennen („?probe“) */}
+        <ProbeDirektlink />
         {weg.seite === 'events' && <MeineEvents />}
         {weg.seite === 'neu' && <AssistentFormat />}
         {weg.seite === 'anlegen' && <Assistent key={weg.id + weg.schritt} id={weg.id} schritt={weg.schritt} />}

@@ -91,7 +91,10 @@ function konzeptTexte(): string[] {
     if (absatz === 'Impressum, Datenschutz, Kontakt') { texte.push(...absatz.split(', ')); continue; }
     texte.push(glatt(absatz));
   }
-  return texte;
+  // design/AENDERUNGEN.md, Zeile „Schaltflächen“ (07.12.2026): Der zweite Knopf im Einstieg heißt „Proberennen starten“.
+  expect(lies('design/AENDERUNGEN.md')).toContain('**„Proberennen starten“** (zweiter Knopf im Einstieg, ersetzt „Formate entdecken“');
+  expect(texte.filter(t => t === 'Formate entdecken')).toHaveLength(1);
+  return texte.map(t => (t === 'Formate entdecken' ? 'Proberennen starten' : t));
 }
 
 /** Alles, was auf der Seite zu lesen ist: ein Eintrag je Textstück (der Zeilenumbruch in der Hauptüberschrift ist ein Leerzeichen) */
@@ -134,13 +137,15 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     }
   });
 
-  it('daneben stehen nur das Menü, die Überschrift der Fragen und die Zahlen der Schaubilder', () => {
+  it('daneben stehen nur das Menü, die Links ins Proberennen, die Überschrift der Fragen und die Zahlen der Schaubilder', () => {
+    // „Im Proberennen ausprobieren →“ an jeder Formatkarte: design/AENDERUNGEN.md, Zeile „Schaltflächen“
+    expect(lies('design/AENDERUNGEN.md')).toContain('**„Im Proberennen ausprobieren →“**');
     const dazu = aufDerSeite.filter(text => !konzept.includes(text));
     expect(dazu).toEqual([
       'Formate', 'So funktioniert’s', 'Fragen', 'App öffnen',
-      'Platz 1', '21:48', 'Platz 2', '23:05', 'Platz 3', '24:31',
-      'Runde 1', '04:26', 'Runde 2', '04:13', 'Runde 3', '04:12',
-      'Limit 1', '08:00', 'Limit 2', '07:30', 'Limit 3', '07:00',
+      'Platz 1', '21:48', 'Platz 2', '23:05', 'Platz 3', '24:31', 'Im Proberennen ausprobieren', '→',
+      'Runde 1', '04:26', 'Runde 2', '04:13', 'Runde 3', '04:12', 'Im Proberennen ausprobieren', '→',
+      'Limit 1', '08:00', 'Limit 2', '07:30', 'Limit 3', '07:00', 'Im Proberennen ausprobieren', '→',
       '1', '2', '3', '4',
       '→',
       'Häufige Fragen'
@@ -176,11 +181,15 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(dom.documentElement.lang).toBe('de');
   });
 
-  it('Ziele der Schaltflächen: App, Abschnitt Formate, E-Mail, rechtliche Seiten', () => {
+  it('Ziele der Schaltflächen: App, Proberennen, E-Mail, rechtliche Seiten', () => {
     const ziele = (text: string) => [...dom.querySelectorAll('a')].filter(a => glatt(a.textContent ?? '').replace(' →', '') === text).map(a => a.getAttribute('href'));
     expect(ziele('Kostenlos ausprobieren')).toEqual(Array(3).fill('https://go.anyrace.app/'));
     expect(ziele('App öffnen')).toEqual(['https://go.anyrace.app/']);
-    expect(ziele('Formate entdecken')).toEqual(['#formate']);
+    expect(ziele('Formate entdecken')).toEqual([]);
+    expect(ziele('Proberennen starten')).toEqual(['https://go.anyrace.app/?probe']);
+    // an den Formatkarten, in der Reihenfolge Classic Race, Pace Up, Pace Race
+    expect(ziele('Im Proberennen ausprobieren')).toEqual(['classic-race', 'pace-up', 'pace-race'].map(f => `https://go.anyrace.app/?probe=${f}`));
+    expect([...dom.querySelectorAll('.format')].map(karte => karte.querySelector('a')!.getAttribute('href'))).toEqual(ziele('Im Proberennen ausprobieren'));
     expect(ziele('Kontakt aufnehmen')).toEqual(['mailto:team@thisdaylab.com?subject=AnyRace%20Beta']);
     expect(ziele('Kontakt')).toEqual(['mailto:team@thisdaylab.com?subject=AnyRace']);
     expect(ziele('Impressum')).toEqual(['impressum']);
@@ -188,9 +197,9 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(ziele('Formate')).toEqual(['#formate']);
     expect(ziele('So funktioniert’s')).toEqual(['#ablauf']);
     expect(ziele('Fragen')).toEqual(['#fragen']);
-    // jedes Sprungziel gibt es, und kein Link führt in ein bestimmtes Proberennen
+    // jedes Sprungziel gibt es; nach außen führt die Seite nur zur App
     for (const a of dom.querySelectorAll('a[href^="#"]')) expect(dom.querySelector(a.getAttribute('href')!), a.getAttribute('href')!).not.toBeNull();
-    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http'))).toEqual(Array(4).fill('https://go.anyrace.app/'));
+    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http')).sort()).toEqual([...Array(4).fill('https://go.anyrace.app/'), 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=pace-race', 'https://go.anyrace.app/?probe=pace-up']);
   });
 
   it('keine Anmeldung, kein Formular, keine Preise, kein eingebetteter fremder Inhalt', () => {
@@ -275,7 +284,8 @@ describe('Der Ordner webseite/ ist vollständig und lädt nichts von fremden Adr
   });
 
   it('in keiner Datei steht eine fremde Adresse', () => {
-    const ERLAUBT = ['https://go.anyrace.app/', 'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
+    const ERLAUBT = ['https://go.anyrace.app/', 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=pace-up', 'https://go.anyrace.app/?probe=pace-race',
+      'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
     const fremd: string[] = [];
     for (const datei of alle.filter(d => /\.(html|css|js|json|txt)$/.test(d))) {
       for (const [adresse] of lies('webseite', datei).matchAll(/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) if (!ERLAUBT.includes(adresse)) fremd.push(`${datei}: ${adresse}`);

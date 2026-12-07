@@ -497,6 +497,16 @@ Vorgabe: `design/AENDERUNGEN.md`, „Webseite für die Beta“; Worte aus `desig
 - **Kleine Wertung im Einstieg:** steht unten links am Gerät statt unten rechts, damit die gerade angetippte Kachel (Michi, 4:25) sichtbar bleibt.
 - **Ablauf:** Ohne Skript und auf dem Smartphone stehen die vier Schritte mit Bild untereinander. Am Desktop macht das Skript daraus die Auswahl mit einer großen Ansicht; jeder Schritt ist dann ein echter Knopf.
 
+### Direktlink ins Proberennen (Ergänzung zu 2.12, von Michi am 07.12.2026 entschieden)
+
+Vorgabe: `design/AENDERUNGEN.md`, Zeilen „Schaltflächen“ und „Direktlink ins Proberennen (App)“.
+
+- **Adressen:** `?probe` öffnet die Auswahl des Proberennens, `?probe=classic-race`, `?probe=pace-up` und `?probe=pace-race` starten sofort. In der Adresse stehen die Namen der Formate, nicht die internen Kennungen (`klassisch` gilt als unbekannt). Ein unbekannter Wert öffnet die App wie immer.
+- **Einmal lesen, dann entfernen** (`app/src/app/direktlink.ts`): Der Zusatz wird beim Laden gelesen und sofort aus der Adresse genommen. Neuladen startet nicht erneut, das Icon auf dem Home-Bildschirm behält die normale Adresse.
+- **Rückfrage:** Nur wenn schon ein Proberennen läuft (gestartet und nicht beendet), fragt die App „Proberennen neu starten?“ mit „Neu starten“ und „Laufendes fortsetzen“; Schließen des Fensters behält das laufende. Ein Proberennen, das noch nicht gestartet oder schon beendet ist, wird ohne Rückfrage ersetzt. Die Auswahl (`?probe`) verhält sich wie der Knopf „Proberennen starten“ in der App und fragt nicht. Der Wortlaut der Rückfrage ist von mir gewählt (`app/src/texte/de/appEinstellungen.ts`).
+- **Eigene Events bleiben unberührt.** Läuft gerade ein eigenes Rennen, führt der Link trotzdem ins Proberennen und nicht von selbst zurück ins laufende Rennen; das eigene Rennen läuft weiter und steht in „Meine Events“.
+- **Webseite:** „Proberennen starten“ ersetzt „Formate entdecken“; jede Formatkarte hat unten den Link in der Farbe des Formats. Abschnitt 3 und 9 des Konzepts nennen noch „Formate entdecken“ und „kein Direktlink“; es gilt `design/AENDERUNGEN.md`. Dabei berichtigt: Die Formatnamen über den Karten stehen jetzt in der Farbe des Formats, wie im Entwurf (vorher grau).
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

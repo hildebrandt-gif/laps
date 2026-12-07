@@ -1,13 +1,15 @@
 /*
   Proberennen starten (design/AENDERUNGEN.md, docs/05): Format wählen, sofort startbereit – ein normales Event mit dem
   Kennzeichen „Probe“ und sechs Beispiel-Läufern, das die echten Ansichten nutzt. Es zählt nie als Event und steht
-  nicht in „Meine Events“. Verwendet von „Erster Start“, „Meine Events“ und den App-Einstellungen.
+  nicht in „Meine Events“. Verwendet von „Erster Start“, „Meine Events“ und den App-Einstellungen – und vom
+  Direktlink der Webseite (app/direktlink.ts, „?probe“ und „?probe=pace-up“).
 */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Dialog, Knopf, useMeldung } from '../design/bausteine';
 import type { FormatId, Regeln } from '../rennlogik';
 import { t } from '../texte/de';
+import { nimmDirektlink } from './direktlink';
 import { useApp } from './kontext';
 import { geheZu, wegZu } from './weg';
 
@@ -19,7 +21,7 @@ const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
 };
 const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race'];
 
-export function useProberennen(): { oeffnen: () => void; teile: ReactNode } {
+export function useProberennen(): { oeffnen: () => void; starte: (format: FormatId) => Promise<void>; teile: ReactNode } {
   const { speicher } = useApp();
   const melde = useMeldung();
   const [offen, setOffen] = useState(false);
@@ -45,5 +47,43 @@ export function useProberennen(): { oeffnen: () => void; teile: ReactNode } {
       </div>
     </Dialog>
   );
-  return { oeffnen: () => setOffen(true), teile };
+  return { oeffnen: useCallback(() => setOffen(true), []), starte, teile };
+}
+
+/**
+ * Direktlink ins Proberennen (design/AENDERUNGEN.md): „?probe“ öffnet die Auswahl, „?probe=pace-up“ startet sofort.
+ * Läuft schon ein Proberennen, fragt die App, bevor sie es ersetzt. Eigene Events bleiben unberührt.
+ * Steht einmal in der App, innerhalb des geöffneten Speichers – so geht es auch beim allerersten Aufruf.
+ */
+export function ProbeDirektlink() {
+  const { speicher } = useApp();
+  const probe = useProberennen();
+  const { oeffnen, starte } = probe;
+  const [frage, setFrage] = useState<{ format: FormatId; laeuft: { id: string; format: FormatId } } | null>(null);
+  const tx = t.proberennen.neuStartenFrage;
+
+  useEffect(() => {
+    const auftrag = nimmDirektlink();
+    if (!auftrag) return;
+    if (auftrag.art === 'wahl') { oeffnen(); return; }
+    void speicher.uebersicht()
+      .then(alle => alle.find(u => u.event.probe && u.stand === 'laeuft'))
+      .catch(() => undefined)
+      .then(laeuft => (laeuft ? setFrage({ format: auftrag.format, laeuft: { id: laeuft.event.id, format: laeuft.format } }) : starte(auftrag.format)));
+  }, [speicher, oeffnen, starte]);
+
+  const weiter = useCallback(() => { if (frage) geheZu(wegZu.event(frage.laeuft.id)); setFrage(null); }, [frage]);
+  return (
+    <>
+      {probe.teile}
+      {frage && (
+        <Dialog titel={tx.titel} onSchliessen={weiter} knoepfe={<>
+          <Knopf art="neben" onClick={weiter}>{tx.nein}</Knopf>
+          <Knopf onClick={() => { const { format } = frage; setFrage(null); void starte(format); }}>{tx.ja}</Knopf>
+        </>}>
+          <p>{tx.text(t.formate[frage.laeuft.format].name, t.formate[frage.format].name)}</p>
+        </Dialog>
+      )}
+    </>
+  );
 }

@@ -86,13 +86,15 @@ h1 { font-family: var(--titel); font-size: clamp(3.7rem, 6.5vw, 6rem); line-heig
 /* Formate */
 .formate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: stretch; }
 .format { --farbe: var(--blau); --f1: #6EA8FE; --f2: #3D5C8C; --f3: #3D5C8C; padding: 28px; border-radius: 22px; background: var(--flaeche); border: 1px solid var(--linie); display: flex; flex-direction: column; gap: 14px; }
-.format-paceup { --farbe: var(--orange); --f1: #8A3A22; --f2: #C24A26; --f3: #FF5A2C; background: rgba(255, 90, 44, 0.07); border-color: rgba(255, 90, 44, 0.55); }
+.format-paceup { --farbe: var(--orange-hell); --f1: #8A3A22; --f2: #C24A26; --f3: #FF5A2C; background: rgba(255, 90, 44, 0.07); border-color: rgba(255, 90, 44, 0.55); }
 .format-pacerace { --farbe: var(--pink); --f1: #8A4463; --f2: #C0608A; --f3: #FF7EB6; }
-.format-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--farbe); }
+.format > .format-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--farbe); }
 .punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--farbe); }
 .format h3 { font-family: var(--titel); font-size: 36px; line-height: 1.02; font-weight: 800; }
 .format > p { font-size: 16px; line-height: 1.6; color: var(--text-weich); }
 .format > .format-fuer { margin-top: auto; padding-top: 6px; font-size: 15px; line-height: 1.5; color: var(--text-leise); }
+.format-probe { align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700; color: var(--farbe); }
+.format-probe:hover { color: var(--text); }
 .balken { margin-top: 4px; padding: 14px 16px; border-radius: 14px; background: var(--grund); border: 1px solid var(--linie); display: flex; flex-direction: column; gap: 7px; }
 .zeile { display: grid; grid-template-columns: 62px minmax(0, 1fr) 46px; align-items: center; column-gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--text-still); }
 .spur { height: 8px; border-radius: 4px; background: var(--linie); }

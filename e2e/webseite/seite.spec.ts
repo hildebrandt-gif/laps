@@ -137,12 +137,24 @@ test.describe('Startseite', () => {
     }
   });
 
-  test('„Formate entdecken“ springt zu den Formaten; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
+  test('„Proberennen starten“ und die Links der drei Formatkarten führen ins Proberennen der App; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Formate entdecken' }).click();
-    await expect(page).toHaveURL(/#formate$/);
-    await expect(page.getByRole('heading', { name: 'Welches Rennen passt zu euch?' })).toBeInViewport();
+    // der zweite Knopf im Einstieg (statt „Formate entdecken“): öffnet in der App die Auswahl des Proberennens
+    const einstieg = page.locator('.einstieg .knoepfe').getByRole('link');
+    await expect(einstieg).toHaveText(['Kostenlos ausprobieren', 'Proberennen starten']);
+    await expect(einstieg.nth(1)).toHaveAttribute('href', 'https://go.anyrace.app/?probe');
+    await expect(page.getByRole('link', { name: 'Formate entdecken' })).toHaveCount(0);
+    // jede Formatkarte: unten der Link in ihr Proberennen, in der Farbe des Formats
     await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Auf Zeit|Jede Runde|Wie lange)/ })).toHaveCount(3);
+    const karten = page.locator('#formate .format');
+    for (const [i, format] of ['classic-race', 'pace-up', 'pace-race'].entries()) {
+      const link = karten.nth(i).getByRole('link', { name: 'Im Proberennen ausprobieren' });
+      await expect(link).toHaveAttribute('href', `https://go.anyrace.app/?probe=${format}`);
+      expect(await link.evaluate(a => getComputedStyle(a).color === getComputedStyle(a.closest('.format')!.querySelector('.format-name')!).color)).toBe(true);
+      // ganz unten in der Karte, unter dem Satz „Für …“
+      const [fuer, kasten] = [(await karten.nth(i).locator('.format-fuer').boundingBox())!, (await link.boundingBox())!];
+      expect(kasten.y).toBeGreaterThanOrEqual(fuer.y + fuer.height - 1);
+    }
     for (const knopf of await page.getByRole('link', { name: 'Kostenlos ausprobieren' }).all()) await expect(knopf).toHaveAttribute('href', 'https://go.anyrace.app/');
     await expect(page.getByRole('link', { name: 'Kostenlos ausprobieren' })).toHaveCount(3);
     await expect(page.getByRole('link', { name: 'Kontakt aufnehmen' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com/);
@@ -272,10 +284,10 @@ test.describe('Startseite', () => {
         return { text: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 40), rahmen: mitRahmen };
       }));
     }
-    expect(new Set(erreicht.map(e => e.text)).size).toBeGreaterThanOrEqual(erwartet - 3); // „Kostenlos ausprobieren“ steht dreimal da
+    expect(new Set(erreicht.map(e => e.text)).size).toBe(erwartet - 4); // „Kostenlos ausprobieren“ und „Im Proberennen ausprobieren“ stehen je dreimal da
     expect(erreicht.filter(e => !e.rahmen)).toEqual([]);
     expect(erreicht.at(-1)!.text).toBe('Kontakt');
-    expect(erreicht.map(e => e.text)).toEqual(expect.arrayContaining(['App öffnen', 'Kostenlos ausprobieren', 'Formate entdecken', 'Was brauche ich für ein Rennen?', 'Impressum', 'Datenschutz']));
+    expect(erreicht.map(e => e.text)).toEqual(expect.arrayContaining(['App öffnen', 'Kostenlos ausprobieren', 'Proberennen starten', 'Im Proberennen ausprobieren →', 'Was brauche ich für ein Rennen?', 'Impressum', 'Datenschutz']));
   });
 });
 

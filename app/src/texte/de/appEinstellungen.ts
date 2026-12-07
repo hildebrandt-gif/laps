@@ -78,6 +78,15 @@ export const proberennen = {
   beendet: 'Proberennen beendet',
   wahl: { titel: 'Proberennen', text: 'Welches Format möchtest du ausprobieren?', abbrechen: 'Abbrechen' },
   fehler: 'Das Proberennen ließ sich nicht anlegen.',
+  /** Direktlink von der Webseite, während schon ein Proberennen läuft */
+  neuStartenFrage: {
+    titel: 'Proberennen neu starten?',
+    text: (laeuft: string, neu: string) => (laeuft === neu
+      ? `Es läuft schon ein Proberennen (${laeuft}). Soll es neu gestartet werden? Die Zeiten des laufenden Proberennens gehen dabei verloren.`
+      : `Es läuft schon ein Proberennen (${laeuft}). Soll ein neues mit ${neu} gestartet werden? Die Zeiten des laufenden Proberennens gehen dabei verloren.`),
+    ja: 'Neu starten',
+    nein: 'Laufendes fortsetzen'
+  },
   /** sechs erfundene Beispiel-Läufer */
   laeufer: ['Mia', 'Noah', 'Lina', 'Paul', 'Ella', 'Finn']
 } as const;
