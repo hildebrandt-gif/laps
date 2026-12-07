@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnyRace: Laufwettkämpfe organisieren und Zeiten messen</title>
+<meta name="description" content="Organisiere euren Laufwettkampf mit AnyRace. Zeiten erfassen, Ergebnisse auswerten und Urkunden drucken. Mit Smartphone oder Tablet. Beta kostenlos testen.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="canonical" href="https://anyrace.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AnyRace">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://anyrace.app/">
+<meta property="og:title" content="AnyRace: Laufwettkämpfe organisieren und Zeiten messen">
+<meta property="og:description" content="Organisiere euren Laufwettkampf mit AnyRace. Zeiten erfassen, Ergebnisse auswerten und Urkunden drucken. Mit Smartphone oder Tablet. Beta kostenlos testen.">
+<meta property="og:image" content="https://anyrace.app/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AnyRace. Deine Leute. Euer Rennen.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="schriften/barlow-condensed-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<script src="ablauf.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <nav class="kopf-innen" aria-label="Hauptmenü">
+    <a class="logo" href="#top" aria-label="AnyRace, zur Startseite"><img src="logo.svg" alt="AnyRace" width="132" height="34"></a>
+    <div class="kopf-links">
+      <a href="#formate">Formate</a>
+      <a href="#ablauf">So funktioniert’s</a>
+      <a href="#fragen">Fragen</a>
+    </div>
+    <a class="knopf knopf-rand kopf-app" href="https://go.anyrace.app/">App öffnen</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="einstieg innen">
+    <div class="einstieg-text">
+      <p class="dachzeile">Laufwettkämpfe selbst organisieren</p>
+      <h1>Deine Leute.<br>Euer Rennen.</h1>
+      <p class="einstieg-erklaerung">Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.</p>
+      <div class="knoepfe">
+        <a class="knopf knopf-haupt knopf-gross" href="https://go.anyrace.app/">Kostenlos ausprobieren</a>
+        <a class="knopf knopf-rand knopf-gross knopf-zweit" href="#formate">Formate entdecken</a>
+      </div>
+      <p class="hinweis">Kostenlose Beta. Ohne Konto.</p>
+    </div>
+
+    <figure class="produkt">
+      <div class="produkt-bilder">
+        <div class="geraet"><img src="bilder/erfassung.webp" srcset="bilder/erfassung.webp 450w, bilder/erfassung@2x.webp 900w" sizes="(max-width: 478px) calc(100vw - 74px), 404px" width="450" height="550" alt="Zeiterfassung in AnyRace: Pace Up, Runde 3 von 3. Andi und Michi sind im Ziel, vier weitere sind unterwegs."></div>
+        <div class="karte"><img src="bilder/wertung.webp" srcset="bilder/wertung.webp 1x, bilder/wertung@2x.webp 2x" width="220" height="168" alt="Stand desselben Rennens nach Runde 2: Andi 8:39, Michi 8:55, Lena 9:13."></div>
+      </div>
+      <figcaption>Zeiterfassung und Wertung auf deinem Gerät.</figcaption>
+    </figure>
+  </section>
+
+  <section class="vorteile innen" aria-label="Drei Vorteile">
+    <div class="vorteil">
+      <h2>Mit Smartphone oder Tablet</h2>
+      <p>Erfasse Zeiten durch Antippen, Eingabe der Startnummer oder QR-Scan. Zusätzliche Zeitmesshardware ist dafür nicht nötig.</p>
+    </div>
+    <div class="vorteil">
+      <h2>Keine App für Teilnehmende</h2>
+      <p>Die App bedient die Rennleitung. Alle anderen können ohne Smartphone und ohne Konto mitlaufen.</p>
+    </div>
+    <div class="vorteil">
+      <h2>Zeitmessung auch offline</h2>
+      <p>Bereite die App einmal mit Internet vor. Sobald „Offline bereit“ angezeigt wird, funktionieren Zeitmessung und Auswertung auch ohne Netz.</p>
+    </div>
+  </section>
+
+  <section id="formate" class="band">
+    <div class="innen abschnitt">
+      <div class="abschnitt-kopf">
+        <h2 class="titel">Welches Rennen passt zu euch?</h2>
+        <p class="einleitung">Bestzeit, Tempogefühl oder ein Limit, das jede Runde kürzer wird: Ihr wählt die Herausforderung. AnyRace übernimmt die Wertung.</p>
+      </div>
+      <div class="formate">
+        <article class="format format-classic">
+          <p class="format-name"><span class="punkt" aria-hidden="true"></span>Classic Race</p>
+          <h3>Auf Zeit. Oder auf Runden.</h3>
+          <p>Eine feste Strecke, eine bestimmte Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit. Du legst das Ziel fest, AnyRace zählt Runden und ermittelt die Platzierung.</p>
+          <div class="balken" aria-hidden="true">
+            <span class="zeile"><span>Platz 1</span><span class="spur"><span class="b74 f1"></span></span><span class="wert">21:48</span></span>
+            <span class="zeile"><span>Platz 2</span><span class="spur"><span class="b79 f2"></span></span><span class="wert">23:05</span></span>
+            <span class="zeile"><span>Platz 3</span><span class="spur"><span class="b84 f2"></span></span><span class="wert">24:31</span></span>
+          </div>
+          <p class="format-fuer">Für euren Vereinslauf, einen Trainingswettkampf oder den Lauf beim Sportfest.</p>
+        </article>
+        <article class="format format-paceup">
+          <p class="format-name"><span class="punkt" aria-hidden="true"></span>Pace Up</p>
+          <h3>Jede Runde etwas schneller.</h3>
+          <p>Steigere dich von Runde zu Runde. Wer seine vorherige Zeit nicht unterbietet, muss mit einer Zeitstrafe rechnen. Neben Tempo zählen deshalb auch Tempogefühl und die richtige Renneinteilung.</p>
+          <div class="balken" aria-hidden="true">
+            <span class="zeile"><span>Runde 1</span><span class="spur"><span class="b100 f1"></span></span><span class="wert">04:26</span></span>
+            <span class="zeile"><span>Runde 2</span><span class="spur"><span class="b95 f2"></span></span><span class="wert">04:13</span></span>
+            <span class="zeile"><span>Runde 3</span><span class="spur"><span class="b94 f3"></span></span><span class="wert">04:12</span></span>
+          </div>
+          <p class="format-fuer">Für Gruppen, die sich mit einer anderen Art von Rennen herausfordern möchten.</p>
+        </article>
+        <article class="format format-pacerace">
+          <p class="format-name"><span class="punkt" aria-hidden="true"></span>Pace Race</p>
+          <h3>Wie lange bleibst du im Rennen?</h3>
+          <p>Alle starten gemeinsam in die Runde. Das Zeitlimit wird von Runde zu Runde kürzer. Wer rechtzeitig zurück ist, bleibt dabei. Wer das Limit verpasst, scheidet aus.</p>
+          <div class="balken" aria-hidden="true">
+            <span class="zeile"><span>Limit 1</span><span class="spur"><span class="b100 f1"></span></span><span class="wert">08:00</span></span>
+            <span class="zeile"><span>Limit 2</span><span class="spur"><span class="b94 f2"></span></span><span class="wert">07:30</span></span>
+            <span class="zeile"><span>Limit 3</span><span class="spur"><span class="b88 f3"></span></span><span class="wert">07:00</span></span>
+          </div>
+          <p class="format-fuer">Für einen Laufabend, bei dem die Herausforderung mit jeder Runde wächst.</p>
+        </article>
+      </div>
+      <div class="formate-fuss">
+        <a class="knopf knopf-haupt knopf-mittel" href="https://go.anyrace.app/">Kostenlos ausprobieren</a>
+        <p>Alle drei Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ablauf" class="innen abschnitt">
+    <div class="abschnitt-kopf breit">
+      <h2 class="titel">Du leitest das Rennen. Die Auswertung läuft mit.</h2>
+      <p class="einleitung">Von der Teilnehmerliste bis zur Urkunde bleibt alles in einer App. So läuft euer Rennen mit AnyRace.</p>
+    </div>
+    <ol class="schritte" id="schritte">
+      <li class="schritt">
+        <div class="schritt-text">
+          <span class="schritt-nr" aria-hidden="true">1</span>
+          <div>
+            <h3>Rennen vorbereiten</h3>
+            <p>Wähle euer Format, lege Strecke und Regeln fest und trage die Namen ein. Startnummern vergibt AnyRace automatisch. Wenn du möchtest, druckst du sie direkt mit QR-Code aus.</p>
+          </div>
+        </div>
+        <figure class="schritt-bild hell"><img src="bilder/startnummer.webp" srcset="bilder/startnummer.webp 450w, bilder/startnummer@2x.webp 900w" sizes="(max-width: 528px) calc(100vw - 80px), 448px" width="450" height="318" loading="lazy" alt="Startnummer aus AnyRace: Lauftreff-Abend, Nummer 06, Lena, mit QR-Code."></figure>
+      </li>
+      <li class="schritt">
+        <div class="schritt-text">
+          <span class="schritt-nr" aria-hidden="true">2</span>
+          <div>
+            <h3>Zeiten erfassen</h3>
+            <p>Starte das Rennen und erfasse die Läufer beim Runden- oder Zieleinlauf: per Antippen, Startnummer oder QR-Scan. Versehentliche Eingaben kannst du korrigieren.</p>
+          </div>
+        </div>
+        <figure class="schritt-bild"><img src="bilder/erfassung.webp" srcset="bilder/erfassung.webp 450w, bilder/erfassung@2x.webp 900w" sizes="(max-width: 528px) calc(100vw - 80px), 448px" width="450" height="550" loading="lazy" alt="Zeiterfassung in Runde 3: Michi wurde gerade angetippt und steht mit 4:25 im Ziel."></figure>
+      </li>
+      <li class="schritt">
+        <div class="schritt-text">
+          <span class="schritt-nr" aria-hidden="true">3</span>
+          <div>
+            <h3>Wertung im Blick behalten</h3>
+            <p>Die Ergebnisse aktualisieren sich direkt in der App. AnyRace berechnet Zeiten, Runden und Platzierungen nach den Regeln eures Formats.</p>
+          </div>
+        </div>
+        <figure class="schritt-bild"><img src="bilder/endstand.webp" srcset="bilder/endstand.webp 450w, bilder/endstand@2x.webp 900w" sizes="(max-width: 528px) calc(100vw - 80px), 448px" width="450" height="539" loading="lazy" alt="Wertung nach Runde 3: Andi 12:51, Michi 13:20, Lena 13:44, Stefan 14:02, Clara 14:31 mit Zeitstrafe, Kai 14:58."></figure>
+      </li>
+      <li class="schritt">
+        <div class="schritt-text">
+          <span class="schritt-nr" aria-hidden="true">4</span>
+          <div>
+            <h3>Das Ergebnis festhalten</h3>
+            <p>Nach dem Rennende kannst du die Siegerehrung öffnen, Urkunden drucken und die Ergebnisliste exportieren. Ein Ergebnisbild lässt sich direkt aus der App teilen.</p>
+          </div>
+        </div>
+        <figure class="schritt-bild hell"><img src="bilder/urkunde.webp" srcset="bilder/urkunde.webp 450w, bilder/urkunde@2x.webp 900w" sizes="(max-width: 528px) calc(100vw - 80px), 448px" width="450" height="318" loading="lazy" alt="Urkunde für Andi: 1. Platz, Wertung 12:51, drei Runden, jede schneller als die davor."></figure>
+      </li>
+    </ol>
+  </section>
+
+  <section id="beta" class="band">
+    <div class="innen abschnitt ursprung">
+      <img class="medaille" src="bilder/medaille-400.webp" srcset="bilder/medaille-400.webp 400w, bilder/medaille-800.webp 800w" sizes="(max-width: 448px) calc(100vw - 48px), 400px" width="400" height="500" loading="lazy" alt="Medaille vom PACE &amp; PIZZA RUN 2026">
+      <div class="ursprung-text">
+        <h2 class="titel">Für einen Lauf unter Freunden entwickelt.</h2>
+        <p class="fliess">Die erste Version entstand für den PACE &amp; PIZZA RUN in Bad Wörishofen und wurde dort mit 16 Läufern eingesetzt. Aus dieser Idee ist AnyRace entstanden: eine App für Gruppen, die ihre eigenen Wettkämpfe veranstalten möchten.</p>
+        <h3>Jetzt gemeinsam weiterentwickeln.</h3>
+        <p class="fliess">Die aktuelle Beta ist kostenlos und ohne Konto nutzbar. Probiere die drei verfügbaren Formate aus und sag uns, was bei eurem Rennen gut funktioniert hat und was dir noch fehlt.</p>
+        <p class="kontaktzeile">Du möchtest AnyRace mit deiner Gruppe testen? Schreib uns, welchen Lauf du planst und welche Fragen du dazu hast.</p>
+        <a class="kontakt" href="mailto:team@thisdaylab.com?subject=AnyRace%20Beta">Kontakt aufnehmen <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="fragen" class="fragen">
+    <h2 class="titel">Häufige Fragen</h2>
+    <div class="fragen-liste">
+      <details>
+        <summary>Was brauche ich für ein Rennen?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Ein geeignetes Smartphone oder Tablet für die Rennleitung und eure Teilnehmerliste. Zeiten erfasst du durch Antippen, Eingabe einer Startnummer oder QR-Scan. Für gedruckte Startnummern und Urkunden brauchst du zusätzlich einen Drucker. Die Teilnehmenden benötigen weder App noch Konto.</p>
+      </details>
+      <details>
+        <summary>Funktioniert AnyRace ohne Internet?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Ja. Öffne AnyRace vor dem Rennen einmal mit Internet und warte auf die Anzeige „Offline bereit“. Danach funktionieren Zeiterfassung, Wertung und lokale Speicherung ohne Netz. Wenn du Ergebnisse über einen Nachrichtendienst verschicken möchtest, brauchst du dafür wieder eine Verbindung.</p>
+      </details>
+      <details>
+        <summary>Erfasst AnyRace den Zieleinlauf automatisch?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Die Rennleitung löst die Erfassung aus: durch Antippen, Bestätigen einer Startnummer oder Scannen eines QR-Codes. Dieser Zeitpunkt zählt. Anschließend berechnet AnyRace die Wertung automatisch. Die tatsächliche Messgenauigkeit hängt deshalb auch von der Erfassung ab. AnyRace ist für selbst organisierte kleinere Rennen gedacht und ersetzt keine zertifizierte Wettkampfzeitmessung.</p>
+      </details>
+      <details>
+        <summary>Kann ich Eingabefehler korrigieren?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Ja. Du kannst versehentliche Erfassungen zurücknehmen und Zeiten nachträglich korrigieren. Die Wertung wird entsprechend neu berechnet.</p>
+      </details>
+      <details>
+        <summary>Können alle die Wertung auf ihrem eigenen Handy sehen?<span class="plus" aria-hidden="true"></span></summary>
+        <p>In der aktuellen Beta wird die Wertung auf dem Gerät der Rennleitung angezeigt. Du kannst Ergebnisse als Bild weitergeben. Ein öffentlicher Live-Link ist in dieser Version noch nicht enthalten. Bei Pace Up steht die Wertung einer Runde erst nach ihrem Abschluss fest, weil die Zeitstrafen von den Rundenzeiten abhängen.</p>
+      </details>
+      <details>
+        <summary>Wo werden meine Renndaten gespeichert?<span class="plus" aria-hidden="true"></span></summary>
+        <p>In der aktuellen Beta bleiben die Renndaten im Browser auf deinem Gerät. Mit „Sicherung speichern“ kannst du eine Sicherungsdatei anlegen. Bewahre sie außerhalb der App auf, damit du die Daten bei einem Gerätewechsel oder nach dem Löschen der Browserdaten wieder laden kannst.</p>
+      </details>
+      <details>
+        <summary>Was kostet AnyRace?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Die aktuelle Beta ist kostenlos. Du kannst alle drei verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.</p>
+      </details>
+      <details>
+        <summary>Muss ich die App installieren?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Du kannst AnyRace im Browser öffnen. Auf Smartphone und Tablet lässt sich die App zusätzlich auf dem Home-Bildschirm ablegen. Für den Offline-Einsatz ist entscheidend, dass die App vorher vollständig geladen wurde und „Offline bereit“ anzeigt.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="abschluss-rahmen">
+    <div class="abschluss">
+      <div class="abschluss-text">
+        <h2>Euer nächstes Rennen beginnt bei dir.</h2>
+        <p>Öffne AnyRace und lerne die App im Proberennen kennen. Mit Beispielteilnehmern kannst du Zeiterfassung und Wertung direkt ausprobieren.</p>
+      </div>
+      <div class="abschluss-aktion">
+        <a class="knopf knopf-dunkel" href="https://go.anyrace.app/">Kostenlos ausprobieren</a>
+        <p>Kostenlose Beta. Ohne Konto.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div class="fuss-innen">
+    <div class="fuss-marke"><img src="logo.svg" alt="AnyRace" width="93" height="24"><span>Race day for everyone.</span></div>
+    <nav class="fuss-links" aria-label="Rechtliches und Kontakt">
+      <a href="impressum">Impressum</a>
+      <a href="datenschutz">Datenschutz</a>
+      <a href="mailto:team@thisdaylab.com?subject=AnyRace">Kontakt</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
