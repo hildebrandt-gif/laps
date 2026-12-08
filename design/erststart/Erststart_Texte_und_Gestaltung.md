@@ -41,7 +41,7 @@ beginnt hier.
 
 Beschreibung:
 
-Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.
+Organisiere euren eigenen Wettkampf. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.
 
 Diesen Absatz wortgleich von der Webseite übernehmen. In der App als normalen Fließtext setzen. Er schafft Wiedererkennung und erklärt die Anwendung auch Personen, die direkt über einen App-Link einsteigen.
 
