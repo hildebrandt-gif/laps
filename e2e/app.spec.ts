@@ -158,9 +158,10 @@ test.describe('Erster Start', () => {
     const blatt = (await urkunde.locator('.es-urkunde').boundingBox())!;
     expect(Math.abs(blatt.width / blatt.height - 297 / 210)).toBeLessThan(0.02);
     // nirgends mehr das frühere Beispiel
+    // (unter „Formate“ steht Last One Standing nur in der Zeile „Bald dabei“, siehe nächster Test)
     for (const name of REITER) {
       await reiter(page, name).click();
-      await expect(tafel(page)).not.toContainText(/Last One Standing|Stadtlauf|München|Sebastian|raus/i);
+      await expect(tafel(page)).not.toContainText(name === 'Formate' ? /Stadtlauf|München|Sebastian|raus/i : /Last One Standing|Stadtlauf|München|Sebastian|raus/i);
     }
   });
 
