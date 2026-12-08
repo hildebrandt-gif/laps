@@ -98,8 +98,10 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
           onTouchCancel={() => { beruehrung.current = null; }}
         >
           <span className="es-marke">{tafel.text.marke}</span>
-          <h3 className="es-karte-titel">{tafel.text.titel}</h3>
-          {tafel.text.text && <p className="es-karte-text">{tafel.text.text}</p>}
+          <div className="es-karte-kopf">
+            <h3 className="es-karte-titel">{tafel.text.titel}</h3>
+            {tafel.text.text && <p className="es-karte-text">{tafel.text.text}</p>}
+          </div>
           <div className="es-bild" role="img" aria-label={tafel.text.bild}><tafel.Bild /></div>
         </div>
       </section>
