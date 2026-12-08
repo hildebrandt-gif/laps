@@ -104,6 +104,8 @@
 .es-format-text b { font-family: var(--schrift-titel); font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.1; }
 .es-format-text span { font-size: 14px; line-height: 1.35; color: var(--es-text-neben); }
 .es-formate-schluss { padding-top: 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--text-weich); text-align: center; }
+/* geplante Formate: eine gedämpfte Zeile, keine Karten, nichts zum Antippen */
+.es-formate-bald { margin-top: -4px; font-size: 12.5px; line-height: 1.4; color: var(--text-leise); text-align: center; }
 
 /* Vorschau 3: Startnummer */
 .es-papier { border-radius: calc(12 * var(--e)); background: var(--papier); color: var(--tinte); display: flex; flex-direction: column; overflow: hidden; }
@@ -294,6 +296,11 @@
 }
 /* Sehr schmale Karte (320 px breite Displays): in der Wertung bleiben die letzte Runde, Strafe und Gesamtzeit */
 @container (max-width: 329px) {
+  /* Formate: Jede Karte bekommt die Höhe ihres Textes (Classic Race braucht hier vier Zeilen), der Rest wird gleich verteilt */
+  .es-formate { gap: 6px; }
+  .es-format { flex: 1 1 auto; }
+  .es-formate-schluss { padding-top: 2px; font-size: 12.5px; }
+  .es-formate-bald { margin-top: -2px; font-size: 12px; }
   /* hier braucht der Begleittext bis zu drei Zeilen */
   .es-karte-kopf { min-height: calc(6px + 2.3 * 21px + 6px + 4.35 * 14.5px); }
   .es-karte.ohne-text .es-karte-kopf { min-height: calc(6px + 2.3 * 21px + 1.45 * 14.5px); }

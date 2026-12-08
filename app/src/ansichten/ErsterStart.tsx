@@ -276,6 +276,7 @@ function FormateBild() {
         </div>
       ))}
       <p className="es-formate-schluss">{tt.formate.abschluss}</p>
+      <p className="es-formate-bald">{tt.formate.bald}</p>
     </div>
   );
 }

@@ -164,7 +164,7 @@ test.describe('Erster Start', () => {
     }
   });
 
-  test('Formate: nur Classic Race, Pace Up und Pace Race – mit den Texten der Vorlage, nichts ist abgeschnitten', async ({ page }) => {
+  test('Formate: Classic Race, Pace Up und Pace Race mit den Texten der Vorlage, darunter eine leise Zeile „Bald dabei“ – nichts ist abgeschnitten', async ({ page }) => {
     await start(page);
     await reiter(page, 'Formate').click();
     const formate = page.getByRole('img', { name: 'Beispielansicht: die drei Rennformate' });
@@ -175,7 +175,22 @@ test.describe('Erster Start', () => {
       'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.'
     ]);
     await expect(formate).toContainText('Alle drei Formate kannst du im Proberennen ausprobieren.');
-    await expect(page.locator('body')).not.toContainText(/Last One Standing|Schätzlauf|Spendenlauf|Sechs Formate/);
+    await expect(page.locator('body')).not.toContainText(/Sechs Formate|Freie Zeitmessung/);
+    // die geplanten Formate: eine einzige gedämpfte Zeile unter der Zeile zum Proberennen – keine Karten, keine Punkte, nichts zum Antippen
+    const bald = formate.locator('.es-formate-bald');
+    await expect(bald).toHaveText('Bald dabei: Last One Standing, Schätzlauf, Spendenlauf.');
+    await expect(page.getByText(/Last One Standing|Schätzlauf|Spendenlauf/)).toHaveCount(1);
+    await expect(formate.locator('.es-format')).toHaveCount(3);
+    await expect(formate.locator('.es-format-punkt')).toHaveCount(3);
+    await expect(bald.locator('*')).toHaveCount(0);
+    const farbe = (l: typeof bald) => l.evaluate(el => { const s = getComputedStyle(el); return { farbe: s.color, groesse: parseFloat(s.fontSize), zeiger: s.cursor }; });
+    const b = await farbe(bald), s = await farbe(formate.locator('.es-formate-schluss'));
+    expect(b.farbe).not.toBe(s.farbe);
+    expect(b.groesse).toBeLessThan(s.groesse);
+    expect(b.zeiger).not.toBe('pointer');
+    const zeilen = { schluss: (await formate.locator('.es-formate-schluss').boundingBox())!, bald: (await bald.boundingBox())! };
+    expect(zeilen.bald.y).toBeGreaterThanOrEqual(zeilen.schluss.y + zeilen.schluss.height - 6);
+    expect(zeilen.bald.y + zeilen.bald.height).toBeLessThanOrEqual((await formate.boundingBox())!.y + (await formate.boundingBox())!.height + 0.5);
     // jede Zeile ist ganz zu sehen, nichts ist abgeschnitten
     const passt = await formate.locator('.es-format').evaluateAll(zeilen => zeilen.every(z => {
       const r = z.getBoundingClientRect(), t = z.querySelector('.es-format-text')!.getBoundingClientRect();
@@ -229,6 +244,14 @@ test.describe('Erster Start', () => {
         // nichts ragt aus der Karte heraus
         expect(await tafel(page).evaluate(k => [...k.querySelectorAll('.es-bild > *, .es-karte-titel, .es-karte-text')].every(e => e.getBoundingClientRect().right <= k.getBoundingClientRect().right + 0.5)), `${breite} px, ${name}`).toBe(true);
       }
+      // Formate: auch hier ist kein Text angeschnitten, die Zeile „Bald dabei“ steht ganz in der Karte
+      await reiter(page, 'Formate').click();
+      expect(await page.locator('.es-format').evaluateAll(zeilen => zeilen.every(z => {
+        const r = z.getBoundingClientRect(), t = z.querySelector('.es-format-text')!.getBoundingClientRect();
+        return t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5;
+      })), breite + ' px: die Texte der Formate sind ganz zu lesen').toBe(true);
+      const bild = (await page.locator('.es-formate').boundingBox())!, bald = (await page.locator('.es-formate-bald').boundingBox())!;
+      expect(bald.y + bald.height, breite + ' px: „Bald dabei“ steht in der Karte').toBeLessThanOrEqual(bild.y + bild.height + 0.5);
       await reiter(page, 'Wertung').click();
       expect(await page.locator('.es-board-zeile .name b').evaluateAll(namen => namen.every(n => n.scrollWidth <= n.clientWidth)), breite + ' px: jeder Name ist ganz zu lesen').toBe(true);
       await expect(page.getByText('+0:07')).toBeVisible();
