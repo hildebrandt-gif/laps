@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 07.12.2026 (zuletzt: Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 08.12.2026 (zuletzt: Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,20 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Erster Start überarbeitet (Teilpaket 2.14, Vorlage von Michi am 08.12.2026)
+
+Die Erststartansicht der App wird nach `design/erststart/Erststart_Texte_und_Gestaltung.md` überarbeitet (Texte wörtlich aus den Abschnitten 2 bis 4, Anordnung aus Abschnitt 5). Der Nachtrag am Anfang der Datei und diese Tabelle gehen der Vorlage vor. Nur die Erststartansicht ändert sich; Rennlogik, Speicherung, Formatregeln und Funktionen bleiben.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Linker Bereich | Logo mit Beta-Kennzeichnung, Claim „Race day for everyone.“, Überschrift „Euer Rennen beginnt hier.“ (auf breiten Ansichten zwei Zeilen), der Beschreibungstext wortgleich mit der Webseite (ein Test vergleicht beide), orange „Proberennen starten“, zurückhaltend „Event anlegen“, darunter „Im Proberennen sind sechs Beispielteilnehmer schon dabei.“ und „Kostenlose Beta · Ohne Konto“. Die Liste mit drei Einrichtungsschritten entfällt. |
+| Knöpfe | „Proberennen starten“ öffnet die vorhandene Auswahl des Proberennens, „Event anlegen“ den Assistenten. Keine neue Zwischenseite. |
+| Vorschau | „Ein Blick in die App“ mit fünf direkt anwählbaren Bezeichnungen in dieser Reihenfolge: Zeiten, Wertung, Startnummern, Urkunden, Formate. Keine automatische Rotation; die Bedienelemente in den Bildern lösen nichts aus. Auf schmalen Displays scrollt nur die Leiste der Bezeichnungen. Mit Tastatur bedienbar. |
+| Beispielrennen | Alle Vorschauen zeigen dasselbe Beispielrennen wie die Webseite („Lauftreff-Abend“, Pace Up, gleiche Namen, Startnummern und Zeiten wie in `webseite/`). Wertung als „Stand nach Runde 3“, Urkunde von Andi mit drei Runden. Kein Last One Standing mehr in Wertung und Urkunde. |
+| Formate | Nur die drei verfügbaren: Classic Race, Pace Up, Pace Race, mit den Texten aus der Vorlage und der Zeile „Alle drei Formate kannst du im Proberennen ausprobieren.“ Das ersetzt die Entscheidung vom 03.12., beim ersten Start alle sechs geplanten Formate zu zeigen. Mit Paket 3 kommen die weiteren dazu, sobald sie nutzbar sind. |
+| Hinweise darunter | Zwei kompakte Hinweise direkt unter dem Hauptbereich: „Auch ohne Netz startklar.“ mit dem echten Offline-Status (alle bisherigen Zustände bleiben) und „Auf diesem Gerät gespeichert.“ mit dem Link „Sicherung laden“. Darunter Impressum und Datenschutz. Keine große Leerfläche dazwischen. |
+| Unverändert | Wer schon Events hat, landet wie bisher in „Meine Events“. Direktlinks `?probe…` funktionieren weiter. Logo-Regeln, Sonnenmodus, Smartphone, iPad hoch und quer, Desktop. |
 
 ## Format heißt „Classic Race“ (Teilpaket 2.13, von Michi am 07.12.2026 entschieden)
 
