@@ -22,12 +22,13 @@ const FORMAT = t.formate['pace-up'].name;
 /** Ab dieser Strecke gilt eine Fingerbewegung als Wischen (in Pixeln). */
 const WISCH_STRECKE = 40;
 
+// Reihenfolge nach design/AENDERUNGEN.md („Nachtrag 08.12.“): Formate zuerst, beim Öffnen gewählt
 const TAFELN = [
+  { id: 'formate', text: tt.formate, Bild: FormateBild },
   { id: 'zeiten', text: tt.zeiten, Bild: ZeitenBild },
   { id: 'wertung', text: tt.wertung, Bild: WertungBild },
   { id: 'startnummern', text: tt.startnummer, Bild: StartnummerBild },
-  { id: 'urkunden', text: tt.urkunde, Bild: UrkundeBild },
-  { id: 'formate', text: tt.formate, Bild: FormateBild }
+  { id: 'urkunden', text: tt.urkunde, Bild: UrkundeBild }
 ];
 
 export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offline: OfflineStand; onSicherungLaden: () => void; onProberennen: () => void }) {

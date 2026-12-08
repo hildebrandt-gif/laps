@@ -8,7 +8,7 @@ export const ersterStart = {
   /** zwei Zeilen */
   titel: ['Euer Rennen', 'beginnt hier.'],
   /** wortgleich mit dem Einstieg der Webseite (webseite/index.html) */
-  text: 'Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.',
+  text: 'Organisiere euren eigenen Wettkampf. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.',
   proberennen: 'Proberennen starten',
   anlegen: 'Event anlegen',
   beispiel: 'Im Proberennen sind sechs Beispielteilnehmer schon dabei.',

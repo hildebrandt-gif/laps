@@ -48,23 +48,23 @@ describe('Erster Start: die Texte der Vorlage', () => {
     expect(es).not.toHaveProperty('schritte');
   });
 
-  it('„Ein Blick in die App“: fünf Vorschauen in der Reihenfolge der Vorlage, jede mit Rubrik, Überschrift und Begleittext', () => {
+  it('„Ein Blick in die App“: fünf Vorschauen, Formate zuerst (AENDERUNGEN, „Nachtrag 08.12.“), jede mit Rubrik, Überschrift und Begleittext', () => {
     expect(tt.bereich).toBe('Ein Blick in die App');
-    const folge = [tt.zeiten, tt.wertung, tt.startnummer, tt.urkunde, tt.formate];
-    expect(folge.map(x => x.name)).toEqual(['Zeiten', 'Wertung', 'Startnummern', 'Urkunden', 'Formate']);
+    const folge = [tt.formate, tt.zeiten, tt.wertung, tt.startnummer, tt.urkunde];
+    expect(folge.map(x => x.name)).toEqual(['Formate', 'Zeiten', 'Wertung', 'Startnummern', 'Urkunden']);
     expect(folge.map(x => [x.marke, x.titel, x.text])).toEqual([
+      ['RENNFORMATE', 'Welches Rennen passt zu euch?', ''],
       ['ZEITERFASSUNG', 'Zeiten erfassen. Direkt am Ziel.', 'Erfasse Runden und Zieleinläufe per Antippen, Startnummer oder QR-Scan.'],
       ['WERTUNG', 'Den Rennstand im Blick.', 'AnyRace berechnet Zeiten, Runden und Platzierungen nach den Regeln eures Formats.'],
       ['STARTNUMMERN', 'Eure Namen. Eure Startnummern.', 'Drucke eure Startnummern mit Namen und QR-Code direkt aus der App.'],
-      ['URKUNDEN', 'Ein Ergebnis zum Mitnehmen.', 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.'],
-      ['RENNFORMATE', 'Welches Rennen passt zu euch?', '']
+      ['URKUNDEN', 'Ein Ergebnis zum Mitnehmen.', 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.']
     ]);
     for (const x of folge) for (const text of [x.marke, x.titel, x.text].filter(Boolean)) expect(vorlage, text).toContain(`**${text}**`);
     expect(tt.zeiten.wege.join(' · ')).toBe('Antippen · Startnummer · QR-Scan');
     expect(tt.startnummer.angaben.join(' · ')).toBe('A5 oder A4 · QR-Code inklusive');
     for (const zeile of [tt.zeiten.wege.join(' · '), tt.startnummer.angaben.join(' · ')]) expect(vorlage).toContain(`**${zeile}**`);
-    // in der Reihenfolge der Vorlage stehen sie auch in der Ansicht
-    const stellen = ['tt.zeiten,', 'tt.wertung,', 'tt.startnummer,', 'tt.urkunde,', 'tt.formate,'].map(x => quelle.indexOf('text: ' + x));
+    // in dieser Reihenfolge stehen sie auch in der Ansicht; die erste ist beim Öffnen gewählt
+    const stellen = ['tt.formate,', 'tt.zeiten,', 'tt.wertung,', 'tt.startnummer,', 'tt.urkunde,'].map(x => quelle.indexOf('text: ' + x));
     expect(stellen.every(i => i > 0)).toBe(true);
     expect([...stellen].sort((a, b) => a - b)).toEqual(stellen);
   });

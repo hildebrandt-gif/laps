@@ -10,7 +10,7 @@ import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, mer
 test.describe('Erster Start', () => {
   const reiter = (page: Page, name: string) => page.getByRole('tab', { name, exact: true });
   const tafel = (page: Page) => page.getByRole('tabpanel');
-  const REITER = ['Zeiten', 'Wertung', 'Startnummern', 'Urkunden', 'Formate'];
+  const REITER = ['Formate', 'Zeiten', 'Wertung', 'Startnummern', 'Urkunden'];
   const SECHS = ['Andi', 'Michi', 'Lena', 'Stefan', 'Clara', 'Kai'];
 
   test('leere App: „Euer Rennen beginnt hier.“ – Proberennen als orange Hauptaktion, „Event anlegen“ zurückhaltend daneben', async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('Erster Start', () => {
     await expect(page.getByText('BETA', { exact: true })).toBeVisible();
     await expect(page.getByText('Race day for everyone.')).toBeVisible();
     // der Beschreibungstext der Webseite
-    await expect(page.locator('.es-text')).toHaveText('Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.');
+    await expect(page.locator('.es-text')).toHaveText('Organisiere euren eigenen Wettkampf. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.');
     await expect(page.getByText('Im Proberennen sind sechs Beispielteilnehmer schon dabei.')).toBeVisible();
     await expect(page.getByText('Kostenlose Beta · Ohne Konto')).toBeVisible();
     // die Liste mit drei Einrichtungsschritten gibt es nicht mehr
@@ -58,27 +58,27 @@ test.describe('Erster Start', () => {
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
   });
 
-  test('„Ein Blick in die App“: fünf Vorschauen, direkt anwählbar, zuerst die Zeiterfassung – kein automatischer Wechsel', async ({ page }) => {
+  test('„Ein Blick in die App“: fünf Vorschauen, direkt anwählbar, zuerst die Formate – kein automatischer Wechsel', async ({ page }) => {
     await page.clock.install();
     await start(page);
     await expect(page.getByRole('heading', { name: 'Ein Blick in die App' })).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Ein Blick in die App' }).getByRole('tab')).toHaveText(REITER);
-    await expect(reiter(page, 'Zeiten')).toHaveAttribute('aria-selected', 'true');
-    await expect(tafel(page)).toContainText('ZEITERFASSUNG');
-    await expect(tafel(page).getByRole('heading', { name: 'Zeiten erfassen. Direkt am Ziel.' })).toBeVisible();
-    await expect(tafel(page)).toContainText('Erfasse Runden und Zieleinläufe per Antippen, Startnummer oder QR-Scan.');
+    await expect(reiter(page, 'Formate')).toHaveAttribute('aria-selected', 'true');
+    await expect(tafel(page)).toContainText('RENNFORMATE');
+    await expect(tafel(page).getByRole('heading', { name: 'Welches Rennen passt zu euch?' })).toBeVisible();
+    await expect(tafel(page)).toContainText('Alle drei Formate kannst du im Proberennen ausprobieren.');
     // die alte Navigation (Punkte, Zähler, „Weiter“) gibt es nicht doppelt daneben
     await expect(page.getByRole('button', { name: /Weiter|Von vorn|Ansicht \d von/ })).toHaveCount(0);
     await expect(page.getByText('1 / 5')).toHaveCount(0);
     // auch nach zwei Minuten steht dieselbe Vorschau da
     await page.clock.fastForward(120_000);
-    await expect(reiter(page, 'Zeiten')).toHaveAttribute('aria-selected', 'true');
+    await expect(reiter(page, 'Formate')).toHaveAttribute('aria-selected', 'true');
 
     const erwartet: Record<string, [string, string, string]> = {
+      Zeiten: ['ZEITERFASSUNG', 'Zeiten erfassen. Direkt am Ziel.', 'Erfasse Runden und Zieleinläufe per Antippen, Startnummer oder QR-Scan.'],
       Wertung: ['WERTUNG', 'Den Rennstand im Blick.', 'AnyRace berechnet Zeiten, Runden und Platzierungen nach den Regeln eures Formats.'],
       Startnummern: ['STARTNUMMERN', 'Eure Namen. Eure Startnummern.', 'Drucke eure Startnummern mit Namen und QR-Code direkt aus der App.'],
-      Urkunden: ['URKUNDEN', 'Ein Ergebnis zum Mitnehmen.', 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.'],
-      Formate: ['RENNFORMATE', 'Welches Rennen passt zu euch?', 'Alle drei Formate kannst du im Proberennen ausprobieren.']
+      Urkunden: ['URKUNDEN', 'Ein Ergebnis zum Mitnehmen.', 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.']
     };
     const hoehen = new Set<number>([Math.round((await tafel(page).boundingBox())!.height)]);
     for (const [name, [marke, titel, text]] of Object.entries(erwartet)) {
@@ -105,8 +105,8 @@ test.describe('Erster Start', () => {
 
   test('die Vorschauen lassen sich mit der Tastatur wählen: Pfeiltasten, Pos1 und Ende', async ({ page }) => {
     await start(page);
-    await reiter(page, 'Zeiten').focus();
-    for (const [taste, name] of [['ArrowRight', 'Wertung'], ['ArrowRight', 'Startnummern'], ['ArrowLeft', 'Wertung'], ['End', 'Formate'], ['ArrowRight', 'Zeiten'], ['ArrowLeft', 'Formate'], ['Home', 'Zeiten']] as const) {
+    await reiter(page, 'Formate').focus();
+    for (const [taste, name] of [['ArrowRight', 'Zeiten'], ['ArrowRight', 'Wertung'], ['ArrowLeft', 'Zeiten'], ['End', 'Urkunden'], ['ArrowRight', 'Formate'], ['ArrowLeft', 'Urkunden'], ['Home', 'Formate']] as const) {
       await page.keyboard.press(taste);
       await expect(reiter(page, name)).toBeFocused();
       await expect(reiter(page, name)).toHaveAttribute('aria-selected', 'true');
@@ -119,6 +119,7 @@ test.describe('Erster Start', () => {
   test('alle Vorschauen zeigen dasselbe Beispielrennen wie die Webseite: „Lauftreff-Abend“, Pace Up, sechs Personen', async ({ page }) => {
     await start(page);
     // Zeiten: Runde 3 läuft, Andi und Michi sind im Ziel
+    await reiter(page, 'Zeiten').click();
     const zeiten = page.getByRole('img', { name: 'Beispielansicht: Zeiterfassung in Runde 3, zwei von sechs sind im Ziel' });
     await expect(zeiten).toContainText('Pace Up · Runde 3 von 3');
     await expect(zeiten).toContainText('2 von 6 im Ziel');
@@ -192,21 +193,24 @@ test.describe('Erster Start', () => {
       await karte.dispatchEvent('touchstart', { touches: [{ identifier: 0, clientX: vonX, clientY: y }], changedTouches: [{ identifier: 0, clientX: vonX, clientY: y }] });
       await karte.dispatchEvent('touchend', { touches: [], changedTouches: [{ identifier: 0, clientX: nachX, clientY: nachY }] });
     };
+    await expect(gewaehlt).toHaveText('Formate');
+    await wische(180, 300);          // am Anfang ist Schluss: kein Sprung ans Ende
+    await expect(gewaehlt).toHaveText('Formate');
     await wische(300, 180);
-    await expect(gewaehlt).toHaveText('Wertung');
-    await expect(page.getByText('Pace Up · Stand nach Runde 3')).toBeVisible();
+    await expect(gewaehlt).toHaveText('Zeiten');
+    await expect(page.getByText('Pace Up · Runde 3 von 3')).toBeVisible();
     await wische(300, 180);
     await wische(300, 180);
-    await expect(gewaehlt).toHaveText('Urkunden');
+    await expect(gewaehlt).toHaveText('Startnummern');
     await expect(gewaehlt).toBeInViewport({ ratio: 0.99 }); // die Leiste ist mitgewandert
     await wische(180, 300);
-    await expect(gewaehlt).toHaveText('Startnummern');
+    await expect(gewaehlt).toHaveText('Wertung');
     await wische(200, 215);          // zu kurz: kein Wischen
     await wische(200, 250, 200, 420); // senkrecht: Scrollen, kein Wischen
-    await expect(gewaehlt).toHaveText('Startnummern');
+    await expect(gewaehlt).toHaveText('Wertung');
     // am Ende ist Schluss: kein Sprung zurück zum Anfang
     for (let i = 0; i < 4; i++) await wische(300, 180);
-    await expect(gewaehlt).toHaveText('Formate');
+    await expect(gewaehlt).toHaveText('Urkunden');
   });
 
   test('schmale Displays: Nur die Leiste der Bezeichnungen scrollt, nie die Seite – auch bei 320 px Breite', async ({ page }, info) => {
