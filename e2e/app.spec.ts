@@ -141,7 +141,9 @@ test.describe('Erster Start', () => {
     const nummer = page.getByRole('img', { name: 'Beispielansicht: Startnummer 06 von Lena mit QR-Code' });
     await expect(nummer).toContainText('Lauftreff-Abend');
     await expect(nummer.locator('.es-nummer-links')).toHaveText('06Lena');
-    await expect(nummer).toContainText('Pace Up · 3 × 1 km');
+    // wie im Druck: das Datum steht unten rechts neben dem Format, nicht mehr im Band
+    await expect(nummer.locator('.es-nummer-fuss span')).toHaveText(['Pace Up · 3 × 1 km', '04.12.2026']);
+    await expect(nummer.locator('.es-nummer-band')).toHaveText('Lauftreff-Abend');
     await expect(nummer.locator('.es-nummer-rechts')).toHaveText('');
     await expect(nummer.locator('.es-nummer-qr svg')).toBeVisible();
     await expect(nummer.locator('.es-nummer-band .logo-bild img')).toHaveAttribute('alt', 'AnyRace');

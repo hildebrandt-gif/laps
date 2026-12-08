@@ -195,7 +195,7 @@ function StartnummerBild() {
         <div className="es-zettel">
           <span className="es-loch ol" /><span className="es-loch or" /><span className="es-loch ul" /><span className="es-loch ur" />
           <div className="es-nummer-band">
-            <span className="es-nummer-event"><span>{s.event}</span><span>{s.datum}</span></span>
+            <span className="es-nummer-event">{s.event}</span>
             <LogoBild einfarbig="dunkel" hoehe="calc(22 * var(--e))" />
           </div>
           <div className="es-nummer-mitte">
@@ -205,7 +205,8 @@ function StartnummerBild() {
               {code && <span className="es-nummer-qr"><QrCode inhalt={code} groesse="100%" /></span>}
             </span>
           </div>
-          <div className="es-nummer-fuss"><span>{s.fuss(FORMAT)}</span></div>
+          {/* wie im Druck: Format links, Datum rechts (AENDERUNGEN, „Startnummer: Datum in die Fußzeile“) */}
+          <div className="es-nummer-fuss"><span>{s.fuss(FORMAT)}</span><span>{s.datum}</span></div>
         </div>
       </div>
       <div className="es-drei zwei">{s.angaben.map(a => <span key={a}>{a}</span>)}</div>

@@ -121,9 +121,7 @@
 .es-loch.ol { left: calc(8 * var(--e)); top: calc(8 * var(--e)); } .es-loch.or { right: calc(8 * var(--e)); top: calc(8 * var(--e)); }
 .es-loch.ul { left: calc(8 * var(--e)); bottom: calc(34 * var(--e)); } .es-loch.ur { right: calc(8 * var(--e)); bottom: calc(34 * var(--e)); }
 .es-nummer-band { height: calc(40 * var(--e)); flex: none; margin: 0 calc(12 * var(--e)); padding: 0 calc(14 * var(--e)); border-radius: calc(8 * var(--e)); background: var(--es-papier-band); display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); font-family: var(--schrift-titel); font-weight: 800; letter-spacing: 0.04em; }
-.es-nummer-event { display: flex; align-items: baseline; gap: calc(9 * var(--e)); min-width: 0; white-space: nowrap; text-transform: uppercase; }
-.es-nummer-event span:first-child { font-size: calc(22 * var(--e)); }
-.es-nummer-event span:last-child { font-family: var(--schrift); font-size: calc(10.5 * var(--e)); font-weight: 700; letter-spacing: 0.1em; }
+.es-nummer-event { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; font-size: calc(22 * var(--e)); }
 .es-nummer-mitte { flex: 1; min-height: 0; padding: 0 calc(26 * var(--e)); display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--e)); }
 .es-nummer-links { display: flex; flex-direction: column; gap: calc(2 * var(--e)); font-family: var(--schrift-titel); white-space: nowrap; }
 .es-nummer-links b:first-child { font-size: calc(128 * var(--e)); font-weight: 900; line-height: 0.84; letter-spacing: 0.01em; }

@@ -106,6 +106,48 @@ test.describe('Startnummern drucken', () => {
   });
 });
 
+test.describe('Startnummer: Datum in der Fußzeile', () => {
+  // design/AENDERUNGEN.md, „Startnummer: Datum in die Fußzeile“ (08.12.2026)
+  test('das Datum steht unten rechts in der Zeile des Formats, in derselben Schrift; der Eventtitel hat den Platz bis zum Logo', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Up', teilnehmer: ['Lena', 'Bo'], strecke: async p => { await p.getByLabel('Datum').fill('2026-12-04'); await p.getByLabel('Datum').blur(); } });
+    await page.goto(page.url().replace(/#\/event\/([^/]+).*/, '#/event/$1/startnummern'));
+    const blatt = page.getByRole('img', { name: 'Startnummern drucken' }).locator('.dr-sn').first();
+    for (const format of [/^A5/, /^A4/]) {
+      await page.getByRole('radio', { name: format }).click();
+      await expect(blatt.locator('.dr-sn-band')).toHaveText('Lauftreff-Abend');
+      await expect(blatt.locator('.dr-sn-fuss span')).toHaveText([/^Pace Up · /, '04.12.2026']);
+      const m = await blatt.evaluate(el => {
+        const k = (s: string) => el.querySelector<HTMLElement>(s)!;
+        const [format, datum] = [...el.querySelectorAll<HTMLElement>('.dr-sn-fuss span')] as [HTMLElement, HTMLElement];
+        const schrift = (x: HTMLElement) => { const s = getComputedStyle(x); return [s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing, s.color].join('|'); };
+        const fuss = k('.dr-sn-fuss'), f = fuss.getBoundingClientRect(), innen = parseFloat(getComputedStyle(fuss).paddingRight) * (f.width / fuss.offsetWidth);
+        const a = format.getBoundingClientRect(), b = datum.getBoundingClientRect();
+        return {
+          gleicheSchrift: schrift(format) === schrift(datum),
+          gleicheZeile: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2),
+          formatLinks: a.left - (f.left + innen), datumRechts: f.right - innen - b.right,
+          inDerFusszeile: b.top >= f.top && b.bottom <= f.bottom
+        };
+      });
+      expect(m.gleicheSchrift).toBe(true);
+      expect(m.gleicheZeile).toBeLessThan(0.5);
+      expect(Math.abs(m.formatLinks)).toBeLessThan(1);   // Format linksbündig
+      expect(Math.abs(m.datumRechts)).toBeLessThan(1);   // Datum rechtsbündig
+      expect(m.inDerFusszeile).toBe(true);
+    }
+  });
+
+  test('ohne Datum bleibt die rechte Seite der Fußzeile leer', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: ['Lena', 'Bo'], strecke: async p => { await p.getByLabel('Datum').fill(''); await p.getByLabel('Datum').blur(); } });
+    await page.goto(page.url().replace(/#\/event\/([^/]+).*/, '#/event/$1/startnummern'));
+    const blatt = page.getByRole('img', { name: 'Startnummern drucken' }).locator('.dr-sn').first();
+    await expect(blatt.locator('.dr-sn-fuss span')).toHaveText([/^Classic Race/]);
+    await expect(blatt.locator('.dr-sn-band')).toHaveText('Lauftreff-Abend');
+  });
+});
+
 test.describe('Lange Namen im Druck', () => {
   const EVENT = 'Großer Herbstlauf der Grundschule am Sonnenberg';
   const LANG = 'Maximiliane Alexandra von Hohenstein-Wittgenstein';
@@ -121,7 +163,7 @@ test.describe('Lange Namen im Druck', () => {
 
   test('Startnummer und Urkunde: langer Name und langer Eventname bleiben ganz auf dem Blatt und überdecken nichts', async ({ page }) => {
     await page.clock.install();
-    await bisRennenBereit(page, EVENT, { teilnehmer: [LANG, 'Bo'] });
+    await bisRennenBereit(page, EVENT, { teilnehmer: [LANG, 'Bo'], strecke: async p => { await p.getByLabel('Datum').fill('2026-12-04'); await p.getByLabel('Datum').blur(); } });
     await page.goto(page.url().replace(/#\/event\/([^/]+).*/, '#/event/$1/startnummern'));
 
     const nummer = page.getByRole('img', { name: 'Startnummern drucken' });
@@ -131,12 +173,21 @@ test.describe('Lange Namen im Druck', () => {
       // der Name reicht nie in die Ruhezone des QR-Codes und bleibt auf dem Blatt
       expect(await ruhezone(nummer)).toBeGreaterThanOrEqual(4);
       expect(await passtIn(nummer, '.dr-sn-name', '.dr-sn')).toBe(true);
-      // Eventname, Datum und Logo überlappen sich nicht
+      // Eventname und Logo überlappen sich nicht; das Datum steht nicht mehr im Band
       const band = await nummer.evaluate(el => {
         const k = (s: string) => el.querySelector(s)!.getBoundingClientRect();
-        return { event: k('.dr-sn-event').right, marke: k('.dr-sn-band .dr-marke').left };
+        return { event: k('.dr-sn-event').right, marke: k('.dr-sn-band .dr-marke').left, text: el.querySelector('.dr-sn-band')!.textContent };
       });
       expect(band.event).toBeLessThanOrEqual(band.marke);
+      expect(band.text).not.toContain('04.12.2026');
+      // in der Fußzeile: Format links, Datum rechts, das Datum ist ganz zu lesen
+      const fuss = await nummer.evaluate(el => {
+        const [links, rechts] = [...el.querySelectorAll<HTMLElement>('.dr-sn-fuss span')];
+        return { links: links!.getBoundingClientRect().right, rechts: rechts!.getBoundingClientRect().left, ganz: rechts!.scrollWidth <= rechts!.clientWidth, datum: rechts!.textContent };
+      });
+      expect(fuss.datum).toBe('04.12.2026');
+      expect(fuss.ganz).toBe(true);
+      expect(fuss.links).toBeLessThanOrEqual(fuss.rechts);
     }
 
     await page.goBack();

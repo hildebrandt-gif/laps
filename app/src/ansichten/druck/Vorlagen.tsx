@@ -60,7 +60,8 @@ const QR_RAND = 2;
 const QR_MITTE = 242;
 
 /**
- * Startnummer: Band in der Kennfarbe, Nummer sehr groß, Name darunter, QR-Code rechts (ohne Text darunter), dunkle Fußzeile.
+ * Startnummer: Band in der Kennfarbe, Nummer sehr groß, Name darunter, QR-Code rechts (ohne Text darunter), dunkle Fußzeile
+ * mit dem Format links und dem Datum rechts (design/AENDERUNGEN.md, „Startnummer: Datum in die Fußzeile“).
  * @param blattMm Breite der Startnummer auf dem Papier
  * @param qrCm Kantenlänge des QR-Codes auf dem Papier – des Codes selbst, der weiße Rand kommt dazu
  */
@@ -69,12 +70,12 @@ export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: Startnummer
   const module = p.code ? qrMatrix(p.code).length : 21;
   const qrPx = (qrCm * 10 * (ENTWURF.breite / blattMm) * (module + 2 * QR_RAND)) / module;
   const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
-  // Datum und Logo dürfen sich nie überlappen: Ein langer Eventname wird kleiner gesetzt, notfalls gekürzt.
-  const nameBreite = 712 - 104 - 150 - (kopf.datum ? 130 : 0);
+  // Der Eventname hat den Platz bis zum Logo: Ein langer Name wird kleiner gesetzt, notfalls gekürzt.
+  const nameBreite = 712 - 104 - 150 - 16;
   return (
     <div className="dr-sn" style={farbe(kopf.format)}>
       <div className="dr-sn-band">
-        <span className="dr-sn-event"><b style={{ fontSize: passend(kopf.event, nameBreite, 40, 20, 0.48) }}>{kopf.event}</b>{kopf.datum && <span>{kopf.datum}</span>}</span>
+        <span className="dr-sn-event"><b style={{ fontSize: passend(kopf.event, nameBreite, 40, 20, 0.48) }}>{kopf.event}</b></span>
         <BandMarke />
       </div>
       <span className="dr-loch ol" aria-hidden="true" /><span className="dr-loch or" aria-hidden="true" /><span className="dr-loch ul" aria-hidden="true" /><span className="dr-loch ur" aria-hidden="true" />
@@ -87,7 +88,7 @@ export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: Startnummer
           <span className="dr-sn-code"><QrCode inhalt={p.code} groesse={qrPx} ruhezone={QR_RAND} titel={tx.qrTitel(p.code, qrCm)} /></span>
         </div>
       )}
-      <div className="dr-sn-fuss"><span>{kopf.fuss}</span></div>
+      <div className="dr-sn-fuss"><span>{kopf.fuss}</span>{kopf.datum && <span className="dr-sn-datum">{kopf.datum}</span>}</div>
     </div>
   );
 }

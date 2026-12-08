@@ -55,9 +55,8 @@
 /* ---------- Startnummer ---------- */
 .dr-sn { height: 503.486px; } /* 712 × 148,5 / 210 */
 .dr-sn-band { height: 84px; padding: 0 52px; background: var(--dr-farbe, #F1C54E); color: #141012; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.dr-sn-event { display: flex; align-items: baseline; gap: 20px; min-width: 0; }
+.dr-sn-event { display: flex; align-items: baseline; min-width: 0; }
 .dr-sn-event b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.dr-sn-event span { flex: none; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; white-space: nowrap; }
 .dr-loch { position: absolute; width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed #A8A195; background: #FAF8F3; }
 .dr-loch.ol { left: 18px; top: 36px; } .dr-loch.or { right: 18px; top: 36px; } .dr-loch.ul { left: 18px; bottom: 15px; } .dr-loch.ur { right: 18px; bottom: 15px; }
 .dr-sn-links { position: absolute; left: 54px; top: 96px; bottom: 54px; display: flex; flex-direction: column; min-width: 0; }
@@ -65,8 +64,10 @@
 .dr-sn-name { margin-top: auto; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
 .dr-sn-qr { position: absolute; right: 54px; top: 145px; display: flex; flex-direction: column; align-items: center; }
 .dr-sn-code { display: block; line-height: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px #D9D4C8; }
-.dr-sn-fuss { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; padding: 0 54px; background: #141012; color: #FAF8F3; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
-.dr-sn-fuss span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-sn-fuss { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; padding: 0 54px; background: #141012; color: #FAF8F3; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+.dr-sn-fuss span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* das Datum steht rechts in derselben Zeile und Schrift; wird es eng, kürzt sich die linke Angabe */
+.dr-sn-fuss .dr-sn-datum { flex: none; }
 
 /* ---------- Urkunde ---------- */
 .dr-ur { height: 503.434px; } /* 712 × 210 / 297 */
