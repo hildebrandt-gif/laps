@@ -1,10 +1,12 @@
 /*
-  Erster Start: die leere App (design/screens/ErsterStart, design/AENDERUNGEN.md Nr. 30 und Design-Check 2).
-  Links Einstieg und Knöpfe, rechts fünf Bildtafeln mit Beispielansichten der App, unten Offline-Hinweis und
-  „Kein Konto nötig“. Die Tafeln sind Bilder mit Beispieldaten, keine bedienbaren Ansichten.
+  Erster Start: die leere App (design/erststart/Erststart_Texte_und_Gestaltung.md; design/AENDERUNGEN.md,
+  „Erster Start überarbeitet (Teilpaket 2.14)“). Links der Einstieg mit „Proberennen starten“ als Hauptaktion und
+  „Event anlegen“ daneben, rechts „Ein Blick in die App“: fünf direkt anwählbare Vorschauen, ohne automatischen Wechsel.
+  Darunter kompakt der Offline- und der Speicherhinweis, dann Impressum und Datenschutz.
+  Die Vorschauen sind Bilder mit dem Beispielrennen der Webseite („Lauftreff-Abend“, Pace Up), keine bedienbaren Ansichten.
 */
-import { useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import type { OfflineStand } from '../app/offline';
 import { wegZu } from '../app/weg';
 import { QrCode } from '../design/QrCode';
@@ -15,23 +17,40 @@ import { LogoBild } from '../design/LogoBild';
 
 const tx = t.ersterStart;
 const tt = tx.tafeln;
-const LOS = t.formate['last-one-standing'].name;
+/** Das Beispielrennen ist ein Pace Up */
+const FORMAT = t.formate['pace-up'].name;
 /** Ab dieser Strecke gilt eine Fingerbewegung als Wischen (in Pixeln). */
 const WISCH_STRECKE = 40;
 
 const TAFELN = [
-  { text: tt.formate, Bild: FormateBild },
-  { text: tt.startnummer, Bild: StartnummerBild },
-  { text: tt.erfassung, Bild: ErfassungBild },
-  { text: tt.leaderboard, Bild: LeaderboardBild },
-  { text: tt.urkunde, Bild: UrkundeBild }
+  { id: 'zeiten', text: tt.zeiten, Bild: ZeitenBild },
+  { id: 'wertung', text: tt.wertung, Bild: WertungBild },
+  { id: 'startnummern', text: tt.startnummer, Bild: StartnummerBild },
+  { id: 'urkunden', text: tt.urkunde, Bild: UrkundeBild },
+  { id: 'formate', text: tt.formate, Bild: FormateBild }
 ];
 
-export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offline: OfflineStand; onSicherungLaden: () => void; onProberennen?: () => void }) {
+export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offline: OfflineStand; onSicherungLaden: () => void; onProberennen: () => void }) {
   const [nr, setNr] = useState(0);
   const tafel = TAFELN[nr]!;
-  const letzte = nr === TAFELN.length - 1;
-  // Wischen mit dem Finger: nach links zur nächsten Tafel, nach rechts zur vorigen. Senkrechtes Scrollen bleibt möglich.
+  const leiste = useRef<HTMLDivElement>(null);
+  // Die gewählte Bezeichnung bleibt sichtbar, wenn die Leiste auf schmalen Displays in sich scrollt (die Seite selbst bewegt sich nicht).
+  useEffect(() => {
+    const l = leiste.current, r = l?.children[nr] as HTMLElement | undefined;
+    if (!l || !r) return;
+    const links = r.offsetLeft - l.offsetLeft, rechts = links + r.offsetWidth;
+    if (links < l.scrollLeft) l.scrollLeft = Math.floor(links) - 16;
+    else if (rechts > l.scrollLeft + l.clientWidth) l.scrollLeft = Math.ceil(rechts) - l.clientWidth + 16;
+  }, [nr]);
+  // Tastatur: Pfeiltasten wechseln die Vorschau, Pos1 und Ende springen an den Anfang und ans Ende.
+  const taste = (e: KeyboardEvent) => {
+    const ziel = e.key === 'ArrowRight' ? (nr + 1) % TAFELN.length : e.key === 'ArrowLeft' ? (nr + TAFELN.length - 1) % TAFELN.length : e.key === 'Home' ? 0 : e.key === 'End' ? TAFELN.length - 1 : -1;
+    if (ziel < 0) return;
+    e.preventDefault();
+    setNr(ziel);
+    (leiste.current?.children[ziel] as HTMLElement | undefined)?.focus();
+  };
+  // Wischen mit dem Finger: nach links zur nächsten Vorschau, nach rechts zur vorigen. Senkrechtes Scrollen bleibt möglich.
   const beruehrung = useRef<{ x: number; y: number } | null>(null);
   const wischEnde = (x: number, y: number) => {
     const von = beruehrung.current;
@@ -50,62 +69,54 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
           <span className="es-beta">{t.app.beta}</span>
         </div>
         <p className="es-claim">{tx.claim}</p>
-        <h1 className="es-titel">{tx.titel}</h1>
+        <h1 className="es-titel"><span>{tx.titel[0]}</span> <span>{tx.titel[1]}</span></h1>
         <p className="es-text">{tx.text}</p>
-        <ol className="es-schritte">
-          {tx.schritte.map((s, i) => (
-            <li key={s.titel}>
-              <span className="es-schritt-nr" aria-hidden="true">{i + 1}</span>
-              <span><b>{s.titel}</b> <span className="es-neben">{s.text}</span></span>
-            </li>
-          ))}
-        </ol>
         <div className="es-knoepfe">
-          <a className="es-knopf haupt" href={wegZu.neu}>{tx.anlegen}</a>
-          {onProberennen && <button type="button" className="es-knopf" onClick={onProberennen}>{tx.proberennen}</button>}
+          <button type="button" className="es-knopf haupt" onClick={onProberennen}>{tx.proberennen}</button>
+          <a className="es-knopf" href={wegZu.neu}>{tx.anlegen}</a>
+        </div>
+        <div className="es-zeilen">
+          <p className="es-beispiel">{tx.beispiel}</p>
+          <p className="es-frei">{tx.beta}</p>
         </div>
       </section>
 
-      <section className="es-rechts" aria-label={tt.bereich}>
+      <section className="es-rechts" aria-labelledby="es-blick">
+        <h2 className="es-blick" id="es-blick">{tt.bereich}</h2>
+        <div className="es-wahl" role="tablist" aria-labelledby="es-blick" ref={leiste} onKeyDown={taste}>
+          {TAFELN.map((x, i) => (
+            <button key={x.id} type="button" role="tab" id={'es-reiter-' + x.id} className="es-reiter" aria-selected={i === nr} aria-controls="es-karte" tabIndex={i === nr ? 0 : -1} onClick={() => setNr(i)}>{x.text.name}</button>
+          ))}
+        </div>
         <div
-          className="es-karte"
+          className={'es-karte' + (tafel.text.text ? '' : ' ohne-text')}
+          id="es-karte"
+          role="tabpanel"
+          aria-labelledby={'es-reiter-' + tafel.id}
           onTouchStart={e => { const b = e.touches[0]; beruehrung.current = b ? { x: b.clientX, y: b.clientY } : null; }}
           onTouchEnd={e => { const b = e.changedTouches[0]; if (b) wischEnde(b.clientX, b.clientY); }}
           onTouchCancel={() => { beruehrung.current = null; }}
         >
-          <div aria-live="polite">
-            <div className="es-karte-kopf">
-              <span className="es-marke">{tafel.text.marke}</span>
-              <span className="es-zaehler">{tt.zaehler(nr + 1, TAFELN.length)}</span>
-            </div>
-            <h2 className="es-karte-titel">{tafel.text.titel}</h2>
-          </div>
+          <span className="es-marke">{tafel.text.marke}</span>
+          <h3 className="es-karte-titel">{tafel.text.titel}</h3>
+          {tafel.text.text && <p className="es-karte-text">{tafel.text.text}</p>}
           <div className="es-bild" role="img" aria-label={tafel.text.bild}><tafel.Bild /></div>
-        </div>
-        <div className="es-blaettern">
-          <div className="es-punkte">
-            {TAFELN.map((_, i) => (
-              <button key={i} type="button" className="es-punkt" aria-label={tt.punkt(i + 1, TAFELN.length)} aria-current={i === nr ? 'true' : undefined} onClick={() => setNr(i)}><span /></button>
-            ))}
-          </div>
-          <button type="button" className="es-weiter" onClick={() => setNr(letzte ? 0 : nr + 1)}>{letzte ? tt.vonVorn : tt.weiter}</button>
         </div>
       </section>
 
       <div className="es-unten">
-        <section className="es-offline">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
-          <div className="es-offline-text">
-            <div className="es-offline-kopf">
-              <b>{tx.offline.titel}</b>
-              <span className={'es-stand ' + offline} role="status">{tx.offline.stand[offline]}</span>
-            </div>
-            <p>{tx.offline.text[offline]}</p>
+        <section className="es-hinweis es-offline">
+          <div className="es-hinweis-kopf">
+            <b>{tx.offline.titel}</b>
+            <span className={'es-stand ' + offline} role="status">{tx.offline.stand[offline]}</span>
           </div>
+          <p>{tx.offline.text}</p>
+          <p className="es-klein">{tx.offline.home}</p>
         </section>
-        <section className="es-konto">
-          <b>{tx.konto.titel}</b>
-          <p>{tx.konto.text} <button type="button" className="es-sicherung" onClick={onSicherungLaden}>{tx.konto.sicherungLaden}</button></p>
+        <section className="es-hinweis es-speicher">
+          <b>{tx.speicher.titel}</b>
+          <p>{tx.speicher.text}</p>
+          <button type="button" className="es-sicherung" onClick={onSicherungLaden}>{tx.speicher.sicherungLaden}</button>
         </section>
         <nav className="es-recht" aria-label={t.rechtliches.leiste}>
           <a href={wegZu.impressum}>{t.rechtliches.impressum.name}</a>
@@ -116,33 +127,61 @@ export function ErsterStart({ offline, onSicherungLaden, onProberennen }: { offl
   );
 }
 
-/* ---------- Tafel 1: Formate ---------- */
+/* ---------- Vorschau 1: Zeiten (Race Control in Runde 3, zwei von sechs im Ziel) ---------- */
 
-// Bewusst als Ausblick: alle geplanten Formate von Version 1, nicht nur die der Beta (design/AENDERUNGEN.md,
-// „Nach Teilpaket 2.7“, von Michi am 03.12.2026 korrigiert). Im Assistenten steht dazu „Weitere Wettkampfformate folgen“.
-const FORMATE = [
-  { farbe: 'klassisch', name: t.formate.klassisch.name, regel: tt.formate.regeln.klassisch },
-  { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
-  { farbe: 'pace-race', name: t.formate['pace-race'].name, regel: tt.formate.regeln.paceRace },
-  { farbe: 'last-one-standing', name: LOS, regel: tt.formate.regeln.lastOneStanding },
-  { farbe: 'schaetzlauf', name: tt.formate.schaetzlauf, regel: tt.formate.regeln.schaetzlauf },
-  { farbe: 'spendenlauf', name: tt.formate.spendenlauf, regel: tt.formate.regeln.spendenlauf }
-];
-
-function FormateBild() {
+function ZeitenBild() {
+  const z = tt.zeiten;
   return (
-    <div className="es-formate">
-      {FORMATE.map(f => (
-        <div key={f.farbe} className="es-format" style={{ '--es-farbe': `var(--format-${f.farbe})` } as CSSProperties}>
-          <span className="es-format-punkt" />
-          <span className="es-format-text"><b>{f.name}</b><span>{f.regel}</span></span>
+    <div className="es-erfassung">
+      <div className="es-rennzeit">
+        <span><span>{z.runde(FORMAT)}</span><span>{z.imZiel}</span></span>
+        <span>{z.zeit}</span>
+      </div>
+      <div className="es-kacheln">
+        {z.kacheln.map(k => (
+          <div key={k.nummer} className={'es-kachel' + (k.zeit ? ' im-ziel' : '')}>
+            <b>{k.nummer}</b>
+            <span>{k.name}</span>
+            <span>{k.zeit ? '✓ ' + k.zeit : z.unterwegs}</span>
+          </div>
+        ))}
+      </div>
+      <div className="es-drei">{z.wege.map(w => <span key={w}>{w}</span>)}</div>
+    </div>
+  );
+}
+
+/* ---------- Vorschau 2: Wertung (Pace Up, Stand nach Runde 3) ---------- */
+
+function WertungBild() {
+  const w = tt.wertung;
+  return (
+    <div className="es-board">
+      <div className="es-board-stand">
+        <span><span className="es-board-punkt" />{w.stand(FORMAT)}</span>
+        <span>{w.strecke}</span>
+      </div>
+      <div className="es-board-zeile es-board-titel">
+        <span>{w.spalten.platz}</span><span>{w.spalten.name}</span>
+        {w.spalten.runden.map((r, i) => <span key={r} className={'r' + (i + 1)}>{r}</span>)}
+        <span className="strafe-spalte">{w.spalten.strafe}</span>
+        <span className="gesamt">{w.spalten.gesamt}</span>
+      </div>
+      {w.zeilen.map((z, i) => (
+        <div key={z.name} className={'es-board-zeile' + (i === 0 ? ' erster' : i < 3 ? ' vorn' : '')}>
+          <b className="platz">{i + 1}</b>
+          <span className="name"><b>{z.name}</b><span>{z.nummer}</span></span>
+          {/* wie im Leaderboard: Eine Runde, die schneller war als die davor, ist grün; die langsamere kostet eine Strafe */}
+          {z.runden.map((zeit, n) => <span key={n} className={`r${n + 1} ` + (n === 0 ? 'zeit' : n === 2 && z.strafe ? 'strafe' : 'schneller')}>{zeit}</span>)}
+          <span className={'strafe-spalte ' + (z.strafe ? 'strafe' : 'zeit')}>{z.strafe || w.keineStrafe}</span>
+          <b className="gesamt">{z.gesamt}</b>
         </div>
       ))}
     </div>
   );
 }
 
-/* ---------- Tafel 2: Startnummer mit QR-Code ---------- */
+/* ---------- Vorschau 3: Startnummer mit QR-Code ---------- */
 
 function StartnummerBild() {
   const s = tt.startnummer;
@@ -157,74 +196,26 @@ function StartnummerBild() {
             <LogoBild einfarbig="dunkel" hoehe="calc(22 * var(--e))" />
           </div>
           <div className="es-nummer-mitte">
-            <span className="es-nummer-links"><b>{s.nummer.padStart(3, '0')}</b><b>{s.name}</b></span>
+            <span className="es-nummer-links"><b>{s.nummer.padStart(2, '0')}</b><b>{s.person}</b></span>
             <span className="es-nummer-rechts">
               {/* wie auf der gedruckten Startnummer: unter dem QR-Code steht nichts (AENDERUNGEN, „Rückmeldungen nach Teilpaket 2.5“) */}
               {code && <span className="es-nummer-qr"><QrCode inhalt={code} groesse="100%" /></span>}
             </span>
           </div>
-          <div className="es-nummer-fuss"><span>{s.fuss(t.formate.klassisch.name)}</span><span className="es-verein"><span />{s.verein}</span></div>
+          <div className="es-nummer-fuss"><span>{s.fuss(FORMAT)}</span></div>
         </div>
       </div>
-      <div className="es-drei">{s.angaben.map(a => <span key={a}>{a}</span>)}</div>
+      <div className="es-drei zwei">{s.angaben.map(a => <span key={a}>{a}</span>)}</div>
     </div>
   );
 }
 
-/* ---------- Tafel 3: Zeiterfassung ---------- */
-
-function ErfassungBild() {
-  const e = tt.erfassung;
-  return (
-    <div className="es-erfassung">
-      <div className="es-rennzeit"><span>{e.rennzeit}</span><span>{e.zeit}</span></div>
-      <div className="es-kacheln">
-        {e.kacheln.map(k => (
-          <div key={k.nummer} className={'es-kachel' + (k.imZiel ? ' im-ziel' : '')}>
-            <b>{k.nummer}</b>
-            <span>{k.name}</span>
-            <span>{k.imZiel ? e.imZiel : e.antippen}</span>
-          </div>
-        ))}
-      </div>
-      <div className="es-drei">{e.wege.map(w => <span key={w}>{w}</span>)}</div>
-    </div>
-  );
-}
-
-/* ---------- Tafel 4: Leaderboard (Last One Standing mit Rundenzeiten) ---------- */
-
-function LeaderboardBild() {
-  const l = tt.leaderboard;
-  return (
-    <div className="es-board">
-      <div className="es-board-stand">
-        <span><span className="es-board-punkt" />{l.stand(t.formate['last-one-standing'].name)}</span>
-        <span>{l.limit.vor}<b>{l.limit.zeit}</b>{l.limit.nach}</span>
-      </div>
-      <div className="es-board-zeile es-board-titel">
-        <span>{l.spalten.platz}</span><span>{l.spalten.name}</span>
-        {l.spalten.runden.map((r, i) => <span key={r} className={i === 0 ? 'r1' : ''}>{r}</span>)}
-        <span className="gesamt">{l.spalten.anzahl}</span>
-      </div>
-      {l.zeilen.map((z, i) => (
-        <div key={z.name} className={'es-board-zeile' + (i === 0 ? ' erster' : i < 3 ? ' vorn' : '') + (i >= 4 ? ' matt' : '')}>
-          <b className="platz">{i + 1}</b>
-          <span className="name"><b>{z.name}</b><span>{z.neben}</span></span>
-          {z.zeiten.map((zeit, n) => <span key={n} className={(n === 0 ? 'r1 ' : '') + (zeit === l.raus ? 'strafe' : i === 0 && n === 2 ? 'schneller' : 'zeit')}>{zeit}</span>)}
-          <b className="gesamt">{z.runden}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ---------- Tafel 5: Urkunde ---------- */
+/* ---------- Vorschau 4: Urkunde (Andi, Platz 1, drei Runden) ---------- */
 
 function UrkundeBild() {
   const u = tt.urkunde;
   return (
-    <div className="es-urkunde es-papier">
+    <div className="es-urkunde-buehne"><div className="es-urkunde es-papier">
       <div className="es-urkunde-band">
         <span className="es-urkunde-event"><span>{u.event}</span><span>{u.urkunde}</span></span>
         <LogoBild einfarbig="dunkel" hoehe="calc(19 * var(--e))" />
@@ -233,8 +224,8 @@ function UrkundeBild() {
         <div className="es-urkunde-oben">
           <div className="es-urkunde-wer">
             <span>{u.fuer}</span>
-            <b>{u.name}</b>
-            <span>{u.zeile(LOS)}</span>
+            <b>{u.person}</b>
+            <span>{u.zeile(FORMAT)}</span>
           </div>
           <div className="es-urkunde-runden">
             <span className="es-urkunde-runden-titel">{u.rundenTitel}<span /></span>
@@ -245,6 +236,7 @@ function UrkundeBild() {
                 <b>{r.zeit}</b>
               </div>
             ))}
+            <span className="es-urkunde-legende"><span />{u.schnellste}</span>
           </div>
         </div>
         <div className="es-urkunde-unten">
@@ -256,11 +248,30 @@ function UrkundeBild() {
             {u.werte.map(w => <span key={w.titel}><span>{w.titel}</span><b>{w.wert}</b><span>{w.zusatz}</span></span>)}
           </span>
         </div>
-        <div className="es-urkunde-fuss">
-          <span>{u.fuss}</span>
-          <span><span />{u.veranstalter}</span>
-        </div>
+        <div className="es-urkunde-fuss"><span>{u.fuss}</span></div>
       </div>
+    </div></div>
+  );
+}
+
+/* ---------- Vorschau 5: Formate (nur die drei, die es gibt) ---------- */
+
+const FORMATE = [
+  { farbe: 'klassisch', name: t.formate.klassisch.name, regel: tt.formate.regeln.klassisch },
+  { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
+  { farbe: 'pace-race', name: t.formate['pace-race'].name, regel: tt.formate.regeln.paceRace }
+];
+
+function FormateBild() {
+  return (
+    <div className="es-formate">
+      {FORMATE.map(f => (
+        <div key={f.farbe} className="es-format" style={{ '--es-farbe': `var(--format-${f.farbe})` } as CSSProperties}>
+          <span className="es-format-punkt" />
+          <span className="es-format-text"><b>{f.name}</b><span>{f.regel}</span></span>
+        </div>
+      ))}
+      <p className="es-formate-schluss">{tt.formate.abschluss}</p>
     </div>
   );
 }

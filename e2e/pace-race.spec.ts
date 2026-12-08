@@ -24,7 +24,7 @@ const tempi = (page: Page) => verlauf(page).locator('.sr-verlauf-pace');
 test.describe('Pace Race anlegen', () => {
   test('Schritt 1: dritte Kachel mit Kurzregel und Stichworten; „So funktioniert’s“ erklärt Limit, Ausscheiden und Wertung', async ({ page }) => {
     await start(page);
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     const kachel = page.getByRole('radio', { name: /Pace Race/ });
     await expect(kachel).toContainText('Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.');
     await expect(kachel).toContainText('Gegen die Uhr · Ausscheiden · ähnliches Tempo');
@@ -211,10 +211,11 @@ test.describe('Pace Race ausprobieren', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Erster Start: Die Tafel der Formate nennt Pace Race mit seiner Regel', async ({ page }) => {
+  test('Erster Start: Die Vorschau der Formate nennt Pace Race mit seiner Regel', async ({ page }) => {
     await start(page);
-    const zeile = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' }).locator('.es-format').filter({ hasText: 'Pace Race' });
-    await expect(zeile).toContainText('Das Limit wird jede Runde kürzer.');
+    await page.getByRole('tab', { name: 'Formate' }).click();
+    const zeile = page.getByRole('img', { name: 'Beispielansicht: die drei Rennformate' }).locator('.es-format').filter({ hasText: 'Pace Race' });
+    await expect(zeile).toContainText('Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.');
   });
 });
 

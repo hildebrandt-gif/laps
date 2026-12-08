@@ -143,7 +143,7 @@ test.describe('Erster Start: zwei kleine Textlinks', () => {
     // klein und ganz unten: unter allem anderen, darunter kommt nichts mehr
     const lage = await page.getByRole('navigation', { name: 'Rechtliches' }).evaluate(leiste => {
       const oben = leiste.getBoundingClientRect().top;
-      const andere = [...document.querySelectorAll('h1, h2, p, button, a, .es-konto')].filter(e => !leiste.contains(e));
+      const andere = [...document.querySelectorAll('h1, h2, h3, p, button, a, .es-hinweis')].filter(e => !leiste.contains(e));
       return { darueber: andere.length > 3 && andere.every(e => e.getBoundingClientRect().bottom <= oben + 1), schrift: parseFloat(getComputedStyle(leiste.querySelector('a')!).fontSize) };
     });
     expect(lage.darueber).toBe(true);

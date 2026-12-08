@@ -24,7 +24,7 @@ export const test = basis.extend<{ fremdeAdressen: string[] }>({
 export { expect };
 import qrcode from 'qrcode-generator';
 
-export const ERSTER_START = 'Dein eigener Wettkampftag. In wenigen Schritten.';
+export const ERSTER_START = 'Euer Rennen beginnt hier.';
 
 /** App öffnen: leer zeigt sie „Erster Start“, sonst „Meine Events“. */
 export async function start(page: Page) {
@@ -48,7 +48,7 @@ export async function trageEin(page: Page, name: string) {
 
 /** Geht durch den Assistenten: Format → Strecke & Regeln → Teilnehmer → Testlauf → „Dein Rennen steht!“ (oder nur bis zum Schritt „bis“). */
 export async function legeEventAn(page: Page, name?: string, { format, teilnehmer = [], bis }: Angaben = {}) {
-  await page.getByRole('link', { name: /^(Neues Event|Erstes Event anlegen)$/ }).first().click();
+  await page.getByRole('link', { name: /^(Neues Event|Event anlegen)$/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
   if (format) await page.getByRole('radio', { name: new RegExp(format) }).click();
   await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();

@@ -443,7 +443,7 @@ Vorgabe: `design/AENDERUNGEN.md`, „Umbenennung in AnyRace (Teilpaket 2.10)“.
 
 **Logo auf Startnummern, Urkunden und im Ergebnisbild** (`design/AENDERUNGEN.md`, „Logo auf Startnummern und Urkunden“, von Michi am 06.12.2026 entschieden). Dort steht das Logo immer einfarbig, ohne orangen Haken (`anyrace-logo-einfarbig-hell.svg`, `anyrace-logo-einfarbig-dunkel.svg`), in der Farbe der Schrift auf demselben Untergrund: auf den Bändern von Startnummer und Urkunde dunkel (die Schrift auf dem Band ist bei jeder Formatfarbe dunkel), im Ergebnisbild hell. Das gilt für Vorschau, Druck und gespeicherte Bilder und auch für die gezeichneten Startnummern und Urkunden in der App (Erster Start, Baustein „Startnummer“). Die drei orangen Streifen neben dem alten Schriftzug entfallen.
 
-**Symbole.** `favicon.svg`, `icon-192.png`, `icon-512.png` und `apple-touch-icon-180.png` aus `design/logo/`; das maskierbare Symbol ist `anyrace-app-icon.svg` ohne runde Ecken in 512 px.
+**Symbole.** `favicon.svg`, `icon-192.png`, `icon-512.png` und `apple-touch-icon-180.png` aus `design/logo/`; das maskierbare Symbol ist `anyrace-app-icon.svg` ohne runde Ecken in 512 px. Seit dem 08.12.2026 mit schwarzem Grund (siehe „Entscheidungen vom 08.12.2026“).
 
 **Adresse.** Die App läuft unter `go.anyrace.app`; `anyrace.app` bleibt für die Webseite. Im Code, im Manifest und in den Texten steht keine feste Adresse (Test), `start_url` und `scope` sind relativ. Es gibt keinen automatischen Umzug: Der Browser speichert je Adresse getrennt; Events von der alten Vercel-Adresse lassen sich dort über „Sicherung speichern“ sichern und unter der neuen Adresse laden.
 
@@ -506,6 +506,25 @@ Vorgabe: `design/AENDERUNGEN.md`, Zeilen „Schaltflächen“ und „Direktlink 
 - **Rückfrage:** Nur wenn schon ein Proberennen läuft (gestartet und nicht beendet), fragt die App „Proberennen neu starten?“ mit „Neu starten“ und „Laufendes fortsetzen“; Schließen des Fensters behält das laufende. Ein Proberennen, das noch nicht gestartet oder schon beendet ist, wird ohne Rückfrage ersetzt. Die Auswahl (`?probe`) verhält sich wie der Knopf „Proberennen starten“ in der App und fragt nicht. Der Wortlaut der Rückfrage ist von mir gewählt (`app/src/texte/de/appEinstellungen.ts`).
 - **Eigene Events bleiben unberührt.** Läuft gerade ein eigenes Rennen, führt der Link trotzdem ins Proberennen und nicht von selbst zurück ins laufende Rennen; das eigene Rennen läuft weiter und steht in „Meine Events“.
 - **Webseite:** „Proberennen starten“ ersetzt „Formate entdecken“; jede Formatkarte hat unten den Link in der Farbe des Formats. Das Konzept ist nachgetragen (Abschnitte 3 und 9). Dabei berichtigt: Die Formatnamen über den Karten stehen jetzt in der Farbe des Formats, wie im Entwurf (vorher grau).
+
+## Entscheidungen vom 08.12.2026
+
+### Erster Start überarbeitet (Teilpaket 2.14, Vorlage von Michi am 08.12.2026)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Erster Start überarbeitet (Teilpaket 2.14)“, und `design/erststart/Erststart_Texte_und_Gestaltung.md`. Nur die Erststartansicht ist geändert (`app/src/ansichten/ErsterStart.tsx`, `erster-start.css`, `app/src/texte/de/ersterStart.ts`); Rennlogik, Speicherung, Knopfziele, Direktlinks und der Einstieg für wiederkehrende Nutzer sind unverändert.
+
+- **Texte:** wörtlich aus der Vorlage. Der Beschreibungstext ist derselbe wie auf der Webseite; `tests/neu/erststart.test.ts` vergleicht ihn mit `webseite/index.html` und alle Texte mit der Vorlage.
+- **Vorschauen:** fünf Bezeichnungen als Reiter (Zeiten, Wertung, Startnummern, Urkunden, Formate), direkt anwählbar, mit Pfeiltasten, Pos1 und Ende bedienbar; Wischen auf der Karte wechselt weiter zur Nachbarvorschau. „Weiter“, die Punkte und der Zähler „1 / 5“ entfallen, weil die Reiter dasselbe leisten. Kein automatischer Wechsel. Die Karte ist in allen fünf Vorschauen gleich hoch, damit beim Wechseln nichts springt. Auf schmalen Displays scrollt nur die Reiterzeile, die gewählte Bezeichnung bleibt sichtbar.
+- **Beispielrennen:** Die Bilder sind wie bisher gezeichnet (keine Bildschirmfotos), zeigen aber den Lauftreff-Abend der Webseite. Die Werte stehen in `ersterStart.ts`; der Test rechnet das Rennen mit der Rennlogik nach (Kacheln, Wertung mit Strafe für Clara) und vergleicht Startnummer (Lena, 06) und Urkunde (Andi, drei Runden) mit den Daten, die der echte Druck liefert. Wer das Beispielrennen ändert, muss beide Stellen ändern, sonst schlägt der Test an.
+- **Wertung:** Spalten Runde 1 bis 3, Strafe und Gesamt, wie im Live-Leaderboard von Pace Up. Unter 330 px Kartenbreite entfällt die Spalte Runde 2, damit die Namen lesbar bleiben.
+- **Startnummer und Urkunde:** Das Band trägt die Formatfarbe von Pace Up (Orange), wie der echte Druck; Gold stand für Last One Standing und entfällt. Das frei erfundene Vereinszeichen ist entfernt, weil es diese Funktion nicht gibt.
+- **Hinweise:** Offline-Status mit allen drei Zuständen wie bisher (bereit, wird vorbereitet, noch nicht bereit), „Sicherung laden“ öffnet wie bisher die Dateiauswahl. Auf iPad quer und Desktop passt alles ohne Scrollen auf eine Seite.
+
+### App-Icon und Favicon schwarz (Ergänzung zu 2.14, von Michi am 08.12.2026 entschieden)
+
+Vorgabe: `design/AENDERUNGEN.md`, Zeile „App-Icon, Favicon, Home-Bildschirm“. Schwarzer Grund (`#0B0B0C`), helle Stoppuhr, oranger Haken. `node scripts/icons.mjs` legt die Dateien aus `design/logo/` unverändert in `app/public/` ab und erzeugt das maskierbare Symbol (512 px, Fläche bis in die Ecken) aus `anyrace-app-icon.svg`; das Skript erzeugte vorher noch das alte LAPS-Symbol und ist ersetzt. Die Webseite bekommt Favicon und Apple-Symbol über `npm run webseite`. Themenfarbe und Hintergrund im Manifest sowie `theme-color` in App und Webseite standen schon auf `#0B0B0C`; der Browser-Test prüft das jetzt mit. Das Vorschaubild der Webseite (`vorschau.png`) zeigt das Logo, nicht das Icon, und bleibt.
+
+Hinweis: Wer AnyRace schon auf dem Home-Bildschirm hat, behält dort das alte Symbol, bis er das Icon entfernt und neu hinzufügt; das legt das Gerät fest.
 
 ## Weiteres Vorgehen
 

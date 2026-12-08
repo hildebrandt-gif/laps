@@ -75,27 +75,29 @@ test.describe('Name und Logo', () => {
     expect(c.y).toBeGreaterThanOrEqual(bild.unten);
     expect(c.y + c.height).toBeLessThanOrEqual(titel.y);
     await expect(page.locator('body')).not.toContainText(/LAPS|THISDAY/i);
-    // Startnummer und Urkunde in den Bildtafeln tragen das Logo
-    await page.getByRole('button', { name: /Weiter/ }).click();
+    // Startnummer und Urkunde in den Vorschauen tragen das Logo
+    await page.getByRole('tab', { name: 'Startnummern' }).click();
     await expect(page.locator('.es-nummer-band .logo-bild img')).toHaveAttribute('alt', 'AnyRace');
     await pruefeAnsicht(page);
 
     // Manifest und Symbole: Name AnyRace, alle Symbole werden ausgeliefert, keine feste Adresse
-    const manifest = await page.evaluate(async () => (await fetch(document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href)).json()) as { name: string; short_name: string; start_url: string; scope: string; icons: { src: string; purpose?: string }[] };
+    const manifest = await page.evaluate(async () => (await fetch(document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href)).json()) as { name: string; short_name: string; start_url: string; scope: string; theme_color: string; background_color: string; icons: { src: string; purpose?: string }[] };
     expect(manifest).toMatchObject({ name: 'AnyRace', short_name: 'AnyRace', start_url: './', scope: './' });
+    // Themenfarbe und Hintergrund schwarz wie der Grund des Symbols
+    expect(manifest).toMatchObject({ theme_color: '#0B0B0C', background_color: '#0B0B0C' });
     expect(manifest.icons.map(i => [i.src, i.purpose ?? ''])).toEqual([['icon-192.png', ''], ['icon-512.png', ''], ['icon-maskierbar-512.png', 'maskable']]);
     for (const datei of ['favicon.svg', 'apple-touch-icon.png', ...manifest.icons.map(i => i.src)]) {
       const antwort = await page.request.get('/' + datei);
       expect(antwort.status(), datei).toBe(200);
     }
-    // das maskierbare Symbol füllt die ganze Fläche (ohne runde Ecken): Die Ecke ist orange
+    // das maskierbare Symbol füllt die ganze Fläche (ohne runde Ecken): Die Ecke ist schwarz wie der Grund (seit 08.12.2026)
     const ecke = await page.evaluate(async () => {
       const bild = new Image(); bild.src = '/icon-maskierbar-512.png'; await bild.decode();
       const c = document.createElement('canvas'); c.width = c.height = 512;
       const ctx = c.getContext('2d')!; ctx.drawImage(bild, 0, 0);
       return [...ctx.getImageData(1, 1, 1, 1).data];
     });
-    expect(ecke).toEqual([255, 90, 44, 255]);
+    expect(ecke).toEqual([11, 11, 12, 255]);
   });
 
   test('Kopfzeile: auf iPad und Desktop das ganze Logo, auf dem Smartphone nur das Zeichen; im Sonnenmodus die Positiv-Variante', async ({ page }, info) => {
@@ -231,7 +233,7 @@ test.describe('Logo nur auf Hauptansichten', () => {
   test('Ansichten mit Weg zurück zeigen kein Logo: Assistent, „Event fertig“, Drucken, App-Einstellungen, Stil-Seite', async ({ page }) => {
     await page.clock.install();
     await start(page);
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
     await ohneLogo(page, '‹ Neues Event', '.assistent-inhalt > *');
     await expect(page.getByRole('link', { name: 'Abbrechen' })).toBeVisible(); // rechts die Aktion
@@ -454,13 +456,13 @@ test.describe('Das Format heißt „Classic Race“', () => {
   test('überall in der App: erster Start, Assistent, Regeln, Rennen bereit, Race Control, Leaderboard, Siegerehrung, Einstellungen', async ({ page }) => {
     await page.clock.install();
     await start(page);
-    // erster Start: der Name, darunter die deutsche Erklärung
-    await expect(page.getByText('vom Classic Race bis Pace Up')).toBeVisible();
+    // erster Start, Vorschau „Formate“: der Name, darunter die deutsche Erklärung
+    await page.getByRole('tab', { name: 'Formate' }).click();
     await expect(page.getByText('Classic Race', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Wer zuerst im Ziel ist, gewinnt.').first()).toBeVisible();
+    await expect(page.getByText('Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.')).toBeVisible();
     await ohneAlt(page);
     // Assistent: Kachel mit dem Namen und der deutschen Erklärung, Regeln
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     const kachelFormat = page.getByRole('radio', { name: /Classic Race/ });
     await expect(kachelFormat).toBeChecked();
     await expect(kachelFormat).toContainText('Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.');

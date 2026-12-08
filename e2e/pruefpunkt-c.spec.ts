@@ -155,7 +155,7 @@ test.describe('Sichere Ränder: iPhone, App vom Home-Bildschirm', () => {
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     await pruefe('Proberennen: Format wählen');
     await page.getByRole('button', { name: 'Abbrechen' }).click();
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await pruefe('Assistent: Format');
     await page.getByRole('button', { name: /Regeln/ }).first().click();
     await pruefe('Fenster „So funktioniert’s“');
@@ -395,7 +395,7 @@ test.describe('Zurück-Wege: Jede Ansicht unterhalb von „Meine Events“ hat o
 
   test('Assistent, Event fertig, Event mit seinen drei Reitern, Druckseiten, App-Einstellungen und Proberennen', async ({ page }) => {
     await start(page);
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await obenLinks(zuMeineEvents(page), 'Assistent, Schritt 1');
     await expect(zuMeineEvents(page)).toContainText('‹');
     await page.goto('/#/');

@@ -1,145 +1,140 @@
-// Erster Start, leere App (design/screens/ErsterStart)
+// Erster Start, leere App (design/erststart/Erststart_Texte_und_Gestaltung.md, Abschnitte 2 bis 4; design/AENDERUNGEN.md,
+// „Erster Start überarbeitet (Teilpaket 2.14)“). Die Vorschauen zeigen das Beispielrennen der Webseite: „Lauftreff-Abend“,
+// Pace Up, 3 Runden à 1 km, sechs Personen. tests/neu/erststart.test.ts rechnet es mit der Rennlogik nach.
 import { CLAIM } from '../name';
 export const ersterStart = {
   /** steht nur hier: unter dem Logo */
   claim: CLAIM,
-  titel: 'Dein eigener Wettkampftag. In wenigen Schritten.',
-  text: 'Vom Lauftreff-Abend bis zum Spendenlauf: Teilnehmer eintragen, Startschuss, im Ziel antippen. Die App misst, wertet und druckt die Urkunden.',
-  schritte: [
-    { titel: 'Format wählen', text: 'vom Classic Race bis Pace Up' },
-    { titel: 'Teilnehmer eintragen', text: 'Startnummern druckt die App' },
-    { titel: 'Loslaufen', text: 'antippen, Nummer eingeben oder scannen' }
-  ],
-  anlegen: 'Erstes Event anlegen',
+  /** zwei Zeilen */
+  titel: ['Euer Rennen', 'beginnt hier.'],
+  /** wortgleich mit dem Einstieg der Webseite (webseite/index.html) */
+  text: 'Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.',
   proberennen: 'Proberennen starten',
+  anlegen: 'Event anlegen',
+  beispiel: 'Im Proberennen sind sechs Beispielteilnehmer schon dabei.',
+  beta: 'Kostenlose Beta · Ohne Konto',
 
-  /* Bildtafeln: Vorschau auf Ansichten der App, mit Beispieldaten */
+  /* Vorschauen: Ansichten der App mit dem Beispielrennen. Bilder, nichts davon ist bedienbar. */
   tafeln: {
-    bereich: 'So sieht es aus',
-    zaehler: (nr: number, von: number) => `${nr} / ${von}`,
-    punkt: (nr: number, von: number) => `Ansicht ${nr} von ${von}`,
-    weiter: 'Weiter ›',
-    vonVorn: 'Von vorn',
+    bereich: 'Ein Blick in die App',
 
-    formate: {
-      marke: 'WETTKAMPFFORMATE',
-      /* Ausblick auf Version 1: alle sechs geplanten Formate, nicht nur die der Beta (design/AENDERUNGEN.md, „Nach Teilpaket 2.7“) */
-      titel: 'Sechs Formate, vom Sprint bis zum Spendenlauf.',
-      bild: 'Beispielansicht: Liste der Wettkampfformate',
-      schaetzlauf: 'Schätzlauf',
-      spendenlauf: 'Spendenlauf',
-      regeln: {
-        klassisch: 'Wer zuerst im Ziel ist, gewinnt.',
-        paceUp: 'Jede Runde schneller als die davor.',
-        paceRace: 'Das Limit wird jede Runde kürzer.',
-        lastOneStanding: 'Jede Runde im Takt. Wer bleibt übrig?',
-        schaetzlauf: 'Ohne Uhr die eigene Zeit treffen.',
-        spendenlauf: 'Runden sammeln für den guten Zweck.'
-      }
-    },
-
-    startnummer: {
-      marke: 'STARTNUMMERN',
-      titel: 'Startnummern mit QR-Code selbst drucken.',
-      bild: 'Beispielansicht: Startnummer 001 mit QR-Code',
-      event: 'STADTLAUF MÜNCHEN',
-      datum: '04.12.2026',
-      nummer: '1',
-      name: 'MAX MUSTERMANN',
-      fuss: (format: string) => `${format} · 5 km · München`,
-      verein: 'LAUFTREFF',
-      /* Beta; mit Version 1 wieder „A5, A6 oder A4“ und „Eventfarbe & Logo“ */
-      angaben: ['A5 oder A4', 'QR-Code inklusive', 'Auf jedem Drucker']
-    },
-
-    erfassung: {
+    zeiten: {
+      name: 'Zeiten',
       marke: 'ZEITERFASSUNG',
-      titel: 'Im Ziel antippen, Nummer eintippen oder scannen.',
-      bild: 'Beispielansicht: Zeiterfassung mit Startnummern zum Antippen',
-      rennzeit: 'RENNZEIT',
-      zeit: '24:07',
-      imZiel: '✓ im Ziel',
-      antippen: 'antippen',
+      titel: 'Zeiten erfassen. Direkt am Ziel.',
+      text: 'Erfasse Runden und Zieleinläufe per Antippen, Startnummer oder QR-Scan.',
+      bild: 'Beispielansicht: Zeiterfassung in Runde 3, zwei von sechs sind im Ziel',
+      runde: (format: string) => `${format} · Runde 3 von 3`,
+      imZiel: '2 von 6 im Ziel',
+      zeit: '04:25',
+      unterwegs: 'unterwegs',
+      /* in der Reihenfolge der Startnummern, wie in Race Control */
       kacheln: [
-        { nummer: '05', name: 'Andi', imZiel: true },
-        { nummer: '16', name: 'Michi', imZiel: true },
-        { nummer: '08', name: 'Stefan', imZiel: false },
-        { nummer: '06', name: 'Lena', imZiel: false },
-        { nummer: '02', name: 'Kai', imZiel: false },
-        { nummer: '14', name: 'Clara', imZiel: false }
+        { nummer: '02', name: 'Kai', zeit: '' },
+        { nummer: '05', name: 'Andi', zeit: '04:12' },
+        { nummer: '06', name: 'Lena', zeit: '' },
+        { nummer: '08', name: 'Stefan', zeit: '' },
+        { nummer: '14', name: 'Clara', zeit: '' },
+        { nummer: '16', name: 'Michi', zeit: '04:25' }
       ],
-      wege: ['Antippen', '123 Nummer', 'QR-Scan']
+      wege: ['Antippen', 'Startnummer', 'QR-Scan']
     },
 
-    leaderboard: {
-      marke: 'LEADERBOARD',
-      titel: 'Jeder Zieleinlauf landet sofort im Leaderboard.',
-      bild: 'Beispielansicht: Endstand eines Last-One-Standing-Rennens mit den Plätzen 1 bis 7',
-      stand: (format: string) => `${format} · Endstand`,
-      limit: { vor: 'Limit ', zeit: '10:00', nach: ' pro Runde' },
-      spalten: { platz: 'PL.', name: 'NAME', runden: ['RUNDE 5', 'RUNDE 6', 'RUNDE 7'], anzahl: 'RD.' },
-      raus: '✕ raus',
-      /* Last One Standing, Endstand: Jede Person ist in einer anderen Runde ausgeschieden – so gibt es keine geteilten Plätze. */
+    wertung: {
+      name: 'Wertung',
+      marke: 'WERTUNG',
+      titel: 'Den Rennstand im Blick.',
+      text: 'AnyRace berechnet Zeiten, Runden und Platzierungen nach den Regeln eures Formats.',
+      bild: 'Beispielansicht: Stand eines Pace-Up-Rennens nach Runde 3 mit den Plätzen 1 bis 6',
+      stand: (format: string) => `${format} · Stand nach Runde 3`,
+      strecke: '3 × 1 km',
+      spalten: { platz: 'PL.', name: 'NAME', runden: ['RUNDE 1', 'RUNDE 2', 'RUNDE 3'], strafe: 'STRAFE', gesamt: 'GESAMT' },
+      keineStrafe: '–',
+      /* Alle außer Clara laufen jede Runde schneller; Clara ist in Runde 3 langsamer als in Runde 2 und bekommt 0:07 Strafe. */
       zeilen: [
-        { name: 'Andi', neben: '05', zeiten: ['08:05', '08:10', '09:04'], runden: 7 },
-        { name: 'Michi', neben: '16', zeiten: ['08:20', '08:21', '✕ raus'], runden: 6 },
-        { name: 'Stefan', neben: '08', zeiten: ['08:31', '✕ raus', ''], runden: 5 },
-        { name: 'Lena', neben: '06', zeiten: ['✕ raus', '', ''], runden: 4 },
-        { name: 'Kai', neben: 'raus in Runde 4', zeiten: ['', '', ''], runden: 3 },
-        { name: 'Sebastian', neben: 'raus in Runde 3', zeiten: ['', '', ''], runden: 2 },
-        { name: 'Clara', neben: 'raus in Runde 2', zeiten: ['', '', ''], runden: 1 }
+        { name: 'Andi', nummer: '05', runden: ['4:26', '4:13', '4:12'], strafe: '', gesamt: '12:51' },
+        { name: 'Michi', nummer: '16', runden: ['4:29', '4:26', '4:25'], strafe: '', gesamt: '13:20' },
+        { name: 'Lena', nummer: '06', runden: ['4:38', '4:35', '4:31'], strafe: '', gesamt: '13:44' },
+        { name: 'Stefan', nummer: '08', runden: ['4:44', '4:41', '4:37'], strafe: '', gesamt: '14:02' },
+        { name: 'Clara', nummer: '14', runden: ['4:50', '4:46', '4:48'], strafe: '+0:07', gesamt: '14:31' },
+        { name: 'Kai', nummer: '02', runden: ['5:03', '5:00', '4:55'], strafe: '', gesamt: '14:58' }
       ]
     },
 
+    startnummer: {
+      name: 'Startnummern',
+      marke: 'STARTNUMMERN',
+      titel: 'Eure Namen. Eure Startnummern.',
+      text: 'Drucke eure Startnummern mit Namen und QR-Code direkt aus der App.',
+      bild: 'Beispielansicht: Startnummer 06 von Lena mit QR-Code',
+      event: 'Lauftreff-Abend',
+      datum: '04.12.2026',
+      nummer: '6',
+      person: 'Lena',
+      fuss: (format: string) => `${format} · 3 × 1 km`,
+      angaben: ['A5 oder A4', 'QR-Code inklusive']
+    },
+
     urkunde: {
+      name: 'Urkunden',
       marke: 'URKUNDEN',
-      titel: 'Für alle eine Urkunde zum Mitnehmen.',
-      bild: 'Beispielansicht: Urkunde mit Platz, Rundenzeiten und Gesamtzeit',
-      event: 'LAUFTREFF-ABEND',
+      titel: 'Ein Ergebnis zum Mitnehmen.',
+      text: 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.',
+      bild: 'Beispielansicht: Urkunde von Andi mit Platz 1, drei Rundenzeiten und Wertung',
+      event: 'Lauftreff-Abend',
       urkunde: 'URKUNDE',
       fuer: 'URKUNDE FÜR',
-      name: 'Andi',
+      person: 'Andi',
       zeile: (format: string) => `Startnummer 05 · ${format}`,
-      rundenTitel: 'DEINE 7 RUNDEN',
+      rundenTitel: 'DEINE 3 RUNDEN',
       runden: [
-        { runde: 'R1', zeit: '08:20', anteil: 82, beste: false },
-        { runde: 'R2', zeit: '07:55', anteil: 78, beste: false },
-        { runde: 'R3', zeit: '07:41', anteil: 76, beste: true },
-        { runde: 'R4', zeit: '07:58', anteil: 79, beste: false },
-        { runde: 'R5', zeit: '08:05', anteil: 80, beste: false },
-        { runde: 'R6', zeit: '08:10', anteil: 81, beste: false },
-        { runde: 'R7', zeit: '09:04', anteil: 90, beste: false }
+        { runde: 'R1', zeit: '4:26', anteil: 100, beste: false },
+        { runde: 'R2', zeit: '4:13', anteil: 95, beste: false },
+        { runde: 'R3', zeit: '4:12', anteil: 95, beste: true }
       ],
+      schnellste: 'schnellste Runde',
       platz: '1.',
       platzWort: 'PLATZ',
       wertung: 'GESAMTWERTUNG',
       werte: [
-        { titel: 'RUNDEN', wert: '7', zusatz: '15,33 km' },
-        { titel: 'GESAMTZEIT', wert: '57:13', zusatz: 'Ø 8:10 pro Runde' },
-        { titel: 'BESTE RUNDE', wert: '07:41', zusatz: 'Runde 3' }
+        { titel: 'RUNDEN', wert: '3', zusatz: '3 km' },
+        { titel: 'WERTUNG', wert: '12:51', zusatz: 'ohne Strafe' },
+        { titel: 'SCHNELLSTE RUNDE', wert: '4:12', zusatz: 'Runde 3 · 4:12 min/km' }
       ],
-      fuss: 'München · Freitag, 4. Dezember 2026 · Bis zum Schluss im Rennen',
-      veranstalter: 'LAUFTREFF'
+      fuss: 'Freitag, 4. Dezember 2026 · 3 × 1 km'
+    },
+
+    /* Nur die Formate, die es gibt. Mit Paket 3 kommen die weiteren dazu, sobald sie nutzbar sind. */
+    formate: {
+      name: 'Formate',
+      marke: 'RENNFORMATE',
+      titel: 'Welches Rennen passt zu euch?',
+      text: '',
+      bild: 'Beispielansicht: die drei Rennformate',
+      regeln: {
+        klassisch: 'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
+        paceUp: 'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
+        paceRace: 'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.'
+      },
+      abschluss: 'Alle drei Formate kannst du im Proberennen ausprobieren.'
     }
   },
 
   offline: {
-    titel: 'Für Rennen ohne Netz',
+    titel: 'Auch ohne Netz startklar.',
+    text: 'Öffne die App vor eurem Rennen mit Internet. Sobald „Offline bereit“ erscheint, funktionieren Zeiterfassung und Auswertung auch ohne Netz.',
+    /* der echte Stand dieses Geräts */
     stand: {
       bereit: 'Offline bereit ✓',
       vorbereitung: 'Wird für den Offline-Betrieb vorbereitet …',
       fehler: 'Offline noch nicht bereit'
     },
-    text: {
-      bereit: 'App einmal mit Internet öffnen, bis „Offline bereit“ erscheint. Zum Home-Bildschirm hinzufügen macht den Start bequemer.',
-      vorbereitung: 'App einmal mit Internet öffnen, bis „Offline bereit“ erscheint. Zum Home-Bildschirm hinzufügen macht den Start bequemer.',
-      fehler: 'Bitte die App mit Internet noch einmal öffnen, bis „Offline bereit“ erscheint. Zum Home-Bildschirm hinzufügen macht den Start bequemer.'
-    }
+    home: 'Auf dem Home-Bildschirm ist AnyRace schneller zur Hand.'
   },
 
-  konto: {
-    titel: 'Kein Konto nötig',
-    text: 'Alles bleibt auf diesem Gerät und wird nach jeder Eingabe gespeichert.',
+  speicher: {
+    titel: 'Auf diesem Gerät gespeichert.',
+    text: 'Deine Eingaben werden automatisch im Browser gespeichert. Für eine zusätzliche Kopie nutze „Sicherung speichern“ in der App.',
     sicherungLaden: 'Sicherung laden'
   }
 } as const;

@@ -41,7 +41,7 @@ test.describe('Der große Offline-Test', () => {
     await expect(page.getByRole('heading', { name: 'Dein eigener Wettkampftag. In wenigen Schritten.' })).toBeVisible();
 
     // anlegen
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();
     await page.getByLabel('Eventname').fill('Im Funkloch');
@@ -266,7 +266,7 @@ test.describe('Sonnenmodus überall', () => {
       await pruefeAnsicht(page);
     };
     await hell('Erster Start');
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await hell('Format');
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await page.getByRole('button', { name: 'Weiter: Strecke & Regeln' }).click();

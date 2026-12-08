@@ -3,77 +3,285 @@
   Speichern, Sicherung, Offline. Jeder Test startet mit leerem Gerätespeicher und läuft in iPad-,
   Smartphone- und Desktop-Größe. Nur erfundene Namen.
 */
+import type { Page } from '@playwright/test';
 import { test, expect } from './hilfen';
 import { bisRennenBereit, ERSTER_START, inTagen, kachel, karte, legeEventAn, merkeToene, nameFeld, neuLaden, ohneSeitlichesScrollen, pruefeAnsicht, scanne, start, starten, toene, toeneLeeren, trageEin, zeilen, zuMeineEvents, zumEvent } from './hilfen';
 
 test.describe('Erster Start', () => {
-  test('leere App: Einladung zum ersten Event, alles ohne Konto', async ({ page }) => {
+  const reiter = (page: Page, name: string) => page.getByRole('tab', { name, exact: true });
+  const tafel = (page: Page) => page.getByRole('tabpanel');
+  const REITER = ['Zeiten', 'Wertung', 'Startnummern', 'Urkunden', 'Formate'];
+  const SECHS = ['Andi', 'Michi', 'Lena', 'Stefan', 'Clara', 'Kai'];
+
+  test('leere App: „Euer Rennen beginnt hier.“ – Proberennen als orange Hauptaktion, „Event anlegen“ zurückhaltend daneben', async ({ page }) => {
     await start(page);
-    await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
-    await expect(page.getByText('Kein Konto nötig')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Erstes Event anlegen' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: ERSTER_START, level: 1 })).toBeVisible();
     await expect(page.getByText('BETA', { exact: true })).toBeVisible();
+    await expect(page.getByText('Race day for everyone.')).toBeVisible();
+    // der Beschreibungstext der Webseite
+    await expect(page.locator('.es-text')).toHaveText('Organisiere euren eigenen Laufwettkampf mit Smartphone oder Tablet. AnyRace verbindet Zeitmessung und automatische Wertung mit klassischen und besonderen Rennformaten. Startnummern, Ergebnisse und Urkunden gehören dazu.');
+    await expect(page.getByText('Im Proberennen sind sechs Beispielteilnehmer schon dabei.')).toBeVisible();
+    await expect(page.getByText('Kostenlose Beta · Ohne Konto')).toBeVisible();
+    // die Liste mit drei Einrichtungsschritten gibt es nicht mehr
+    await expect(page.locator('.es-links ol, .es-links li')).toHaveCount(0);
+    await expect(page.getByText('Format wählen')).toHaveCount(0);
+
+    const probe = page.getByRole('button', { name: 'Proberennen starten' }), anlegen = page.getByRole('link', { name: 'Event anlegen', exact: true });
+    const aussehen = (knopf: typeof probe) => knopf.evaluate(el => { const s = getComputedStyle(el); return { grund: s.backgroundColor, rahmen: s.borderTopColor }; });
+    const akzent = await page.evaluate(() => { const p = document.createElement('i'); p.style.color = 'var(--akzent)'; document.body.append(p); const f = getComputedStyle(p).color; p.remove(); return f; });
+    expect((await aussehen(probe)).grund).toBe(akzent);
+    expect((await aussehen(anlegen)).grund).toBe('rgba(0, 0, 0, 0)'); // ohne Füllung, nur ein Rahmen
+    // Reihenfolge: erst das Proberennen, dann „Event anlegen“ – und beide vor der Vorschau
+    const p = (await probe.boundingBox())!, a = (await anlegen.boundingBox())!, v = (await page.getByRole('tablist').boundingBox())!;
+    expect(p.y < a.y || (p.y === a.y && p.x < a.x)).toBe(true);
+    if (page.viewportSize()!.width <= 1000) expect(a.y + a.height, 'beide Knöpfe stehen über der Vorschau').toBeLessThan(v.y);
+    if (page.viewportSize()!.width <= 520) { // Smartphone: untereinander, über die ganze Breite
+      expect(a.y).toBeGreaterThanOrEqual(p.y + p.height);
+      expect(p.width).toBeGreaterThan(page.viewportSize()!.width - 40);
+    }
+    // die Überschrift steht in zwei Zeilen, keine Zeile ist abgeschnitten
+    const zeilen = await page.locator('.es-titel span').evaluateAll(spans => spans.map(s => { const r = s.getBoundingClientRect(); return { oben: Math.round(r.top), rechts: r.right }; }));
+    expect(zeilen).toHaveLength(2);
+    expect(zeilen[1]!.oben).toBeGreaterThan(zeilen[0]!.oben);
+    for (const z of zeilen) expect(z.rechts).toBeLessThanOrEqual(page.viewportSize()!.width);
     await pruefeAnsicht(page);
   });
 
-  test('fünf Bildtafeln zum Durchblättern: Formate, Startnummern, Zeiterfassung, Leaderboard, Urkunde', async ({ page }) => {
+  test('die beiden Knöpfe führen in die vorhandenen Abläufe: Auswahl des Proberennens und Assistent – ohne Zwischenseite', async ({ page }) => {
     await start(page);
-    await expect(page.getByText('1 / 5')).toBeVisible();
-    // Tafel 1 zeigt bewusst alle sechs geplanten Formate von Version 1, nicht nur die der Beta
-    await expect(page.getByText('Sechs Formate, vom Sprint bis zum Spendenlauf.')).toBeVisible();
-    const formate = page.getByRole('img', { name: 'Beispielansicht: Liste der Wettkampfformate' });
-    await expect(formate.locator('.es-format b')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf', 'Spendenlauf']);
+    await page.getByRole('button', { name: 'Proberennen starten' }).click();
+    const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, 'Abbrechen']);
+    await wahl.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(wahl).toHaveCount(0);
+    await page.getByRole('link', { name: 'Event anlegen', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
+  });
+
+  test('„Ein Blick in die App“: fünf Vorschauen, direkt anwählbar, zuerst die Zeiterfassung – kein automatischer Wechsel', async ({ page }) => {
+    await page.clock.install();
+    await start(page);
+    await expect(page.getByRole('heading', { name: 'Ein Blick in die App' })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'Ein Blick in die App' }).getByRole('tab')).toHaveText(REITER);
+    await expect(reiter(page, 'Zeiten')).toHaveAttribute('aria-selected', 'true');
+    await expect(tafel(page)).toContainText('ZEITERFASSUNG');
+    await expect(tafel(page).getByRole('heading', { name: 'Zeiten erfassen. Direkt am Ziel.' })).toBeVisible();
+    await expect(tafel(page)).toContainText('Erfasse Runden und Zieleinläufe per Antippen, Startnummer oder QR-Scan.');
+    // die alte Navigation (Punkte, Zähler, „Weiter“) gibt es nicht doppelt daneben
+    await expect(page.getByRole('button', { name: /Weiter|Von vorn|Ansicht \d von/ })).toHaveCount(0);
+    await expect(page.getByText('1 / 5')).toHaveCount(0);
+    // auch nach zwei Minuten steht dieselbe Vorschau da
+    await page.clock.fastForward(120_000);
+    await expect(reiter(page, 'Zeiten')).toHaveAttribute('aria-selected', 'true');
+
+    const erwartet: Record<string, [string, string, string]> = {
+      Wertung: ['WERTUNG', 'Den Rennstand im Blick.', 'AnyRace berechnet Zeiten, Runden und Platzierungen nach den Regeln eures Formats.'],
+      Startnummern: ['STARTNUMMERN', 'Eure Namen. Eure Startnummern.', 'Drucke eure Startnummern mit Namen und QR-Code direkt aus der App.'],
+      Urkunden: ['URKUNDEN', 'Ein Ergebnis zum Mitnehmen.', 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.'],
+      Formate: ['RENNFORMATE', 'Welches Rennen passt zu euch?', 'Alle drei Formate kannst du im Proberennen ausprobieren.']
+    };
+    const hoehen = new Set<number>([Math.round((await tafel(page).boundingBox())!.height)]);
+    for (const [name, [marke, titel, text]] of Object.entries(erwartet)) {
+      await reiter(page, name).click();
+      await expect(reiter(page, name)).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByRole('tab', { selected: true })).toHaveCount(1);
+      await expect(tafel(page)).toContainText(marke);
+      await expect(tafel(page).getByRole('heading', { name: titel })).toBeVisible();
+      await expect(tafel(page)).toContainText(text);
+      // der gewählte Reiter ist ganz zu sehen, auch wenn die Leiste scrollt
+      await expect(reiter(page, name)).toBeInViewport({ ratio: 0.99 });
+      hoehen.add(Math.round((await tafel(page).boundingBox())!.height));
+      await ohneSeitlichesScrollen(page);
+    }
+    // ruhig beim Wechsel: Die Karte ist bei allen fünf Vorschauen gleich hoch
+    expect([...hoehen]).toHaveLength(1);
+    // die Bilder sind Anschauung: nichts darin lässt sich bedienen
+    for (const name of REITER) {
+      await reiter(page, name).click();
+      await expect(tafel(page).locator('button, a, input, [tabindex]')).toHaveCount(0);
+    }
+    await pruefeAnsicht(page);
+  });
+
+  test('die Vorschauen lassen sich mit der Tastatur wählen: Pfeiltasten, Pos1 und Ende', async ({ page }) => {
+    await start(page);
+    await reiter(page, 'Zeiten').focus();
+    for (const [taste, name] of [['ArrowRight', 'Wertung'], ['ArrowRight', 'Startnummern'], ['ArrowLeft', 'Wertung'], ['End', 'Formate'], ['ArrowRight', 'Zeiten'], ['ArrowLeft', 'Formate'], ['Home', 'Zeiten']] as const) {
+      await page.keyboard.press(taste);
+      await expect(reiter(page, name)).toBeFocused();
+      await expect(reiter(page, name)).toHaveAttribute('aria-selected', 'true');
+    }
+    // mit der Tab-Taste: genau ein Reiter liegt im Weg, danach geht es zu den Hinweisen
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Sicherung laden' })).toBeFocused();
+  });
+
+  test('alle Vorschauen zeigen dasselbe Beispielrennen wie die Webseite: „Lauftreff-Abend“, Pace Up, sechs Personen', async ({ page }) => {
+    await start(page);
+    // Zeiten: Runde 3 läuft, Andi und Michi sind im Ziel
+    const zeiten = page.getByRole('img', { name: 'Beispielansicht: Zeiterfassung in Runde 3, zwei von sechs sind im Ziel' });
+    await expect(zeiten).toContainText('Pace Up · Runde 3 von 3');
+    await expect(zeiten).toContainText('2 von 6 im Ziel');
+    await expect(zeiten.locator('.es-kachel b')).toHaveText(['02', '05', '06', '08', '14', '16']);
+    await expect(zeiten.locator('.es-kachel.im-ziel')).toHaveText([/Andi.*04:12/, /Michi.*04:25/]);
+    for (const weg of ['Antippen', 'Startnummer', 'QR-Scan']) await expect(zeiten.getByText(weg, { exact: true })).toBeVisible();
+    // Wertung: Stand nach Runde 3 mit den Plätzen 1 bis 6 und Claras Strafe
+    await reiter(page, 'Wertung').click();
+    const wertung = page.getByRole('img', { name: 'Beispielansicht: Stand eines Pace-Up-Rennens nach Runde 3 mit den Plätzen 1 bis 6' });
+    await expect(wertung).toContainText('Pace Up · Stand nach Runde 3');
+    await expect(wertung.locator('.es-board-zeile .name b')).toHaveText(SECHS);
+    await expect(wertung.locator('.es-board-zeile b.gesamt')).toHaveText(['12:51', '13:20', '13:44', '14:02', '14:31', '14:58']);
+    await expect(wertung.locator('.es-board-zeile').filter({ hasText: 'Clara' })).toContainText('+0:07');
+    await expect(wertung.getByText('+0:07')).toBeVisible();
+    // nichts ist abgeschnitten: Jeder Name ist ganz zu lesen
+    expect(await wertung.locator('.es-board-zeile .name b').evaluateAll(namen => namen.every(n => n.scrollWidth <= n.clientWidth))).toBe(true);
+    // Startnummer: Lena mit der 06, wie auf der gedruckten Startnummer steht unter dem QR-Code nichts
+    await reiter(page, 'Startnummern').click();
+    const nummer = page.getByRole('img', { name: 'Beispielansicht: Startnummer 06 von Lena mit QR-Code' });
+    await expect(nummer).toContainText('Lauftreff-Abend');
+    await expect(nummer.locator('.es-nummer-links')).toHaveText('06Lena');
+    await expect(nummer).toContainText('Pace Up · 3 × 1 km');
+    await expect(nummer.locator('.es-nummer-rechts')).toHaveText('');
+    await expect(nummer.locator('.es-nummer-qr svg')).toBeVisible();
+    await expect(nummer.locator('.es-nummer-band .logo-bild img')).toHaveAttribute('alt', 'AnyRace');
+    for (const angabe of ['A5 oder A4', 'QR-Code inklusive']) await expect(nummer.getByText(angabe, { exact: true })).toBeVisible();
+    for (const weg of ['Auf jedem Drucker', 'A6', 'Eventfarbe', 'MUSTERMANN', 'IM ZIEL SCANNEN']) await expect(page.getByText(weg)).toHaveCount(0);
+    // Urkunde: Andi, Platz 1, drei Runden
+    await reiter(page, 'Urkunden').click();
+    const urkunde = page.getByRole('img', { name: 'Beispielansicht: Urkunde von Andi mit Platz 1, drei Rundenzeiten und Wertung' });
+    for (const text of ['Lauftreff-Abend', 'Andi', 'Startnummer 05 · Pace Up', 'DEINE 3 RUNDEN', '4:26', '4:13', '4:12', '1.', 'GESAMTWERTUNG', '12:51', 'ohne Strafe', 'Freitag, 4. Dezember 2026 · 3 × 1 km']) await expect(urkunde).toContainText(text);
+    await expect(urkunde.locator('.es-urkunde-runde')).toHaveCount(3);
+    // das Blatt hat das Seitenverhältnis von A4 quer
+    const blatt = (await urkunde.locator('.es-urkunde').boundingBox())!;
+    expect(Math.abs(blatt.width / blatt.height - 297 / 210)).toBeLessThan(0.02);
+    // nirgends mehr das frühere Beispiel
+    for (const name of REITER) {
+      await reiter(page, name).click();
+      await expect(tafel(page)).not.toContainText(/Last One Standing|Stadtlauf|München|Sebastian|raus/i);
+    }
+  });
+
+  test('Formate: nur Classic Race, Pace Up und Pace Race – mit den Texten der Vorlage, nichts ist abgeschnitten', async ({ page }) => {
+    await start(page);
+    await reiter(page, 'Formate').click();
+    const formate = page.getByRole('img', { name: 'Beispielansicht: die drei Rennformate' });
+    await expect(formate.locator('.es-format b')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race']);
+    await expect(formate.locator('.es-format-text span')).toHaveText([
+      'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
+      'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
+      'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.'
+    ]);
+    await expect(formate).toContainText('Alle drei Formate kannst du im Proberennen ausprobieren.');
+    await expect(page.locator('body')).not.toContainText(/Last One Standing|Schätzlauf|Spendenlauf|Sechs Formate/);
     // jede Zeile ist ganz zu sehen, nichts ist abgeschnitten
     const passt = await formate.locator('.es-format').evaluateAll(zeilen => zeilen.every(z => {
       const r = z.getBoundingClientRect(), t = z.querySelector('.es-format-text')!.getBoundingClientRect();
       return t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5 && t.right <= r.right + 0.5;
     }));
     expect(passt).toBe(true);
-    for (const nr of [2, 3, 4, 5]) {
-      await page.getByRole('button', { name: 'Weiter ›' }).click();
-      await expect(page.getByText(`${nr} / 5`)).toBeVisible();
-      await ohneSeitlichesScrollen(page);
-    }
-    await page.getByRole('button', { name: 'Ansicht 2 von 5' }).click();
-    await expect(page.getByText('Startnummern mit QR-Code selbst drucken.')).toBeVisible();
-    // wie auf der gedruckten Startnummer: unter dem QR-Code steht nichts
-    const nummer = page.getByRole('img', { name: 'Beispielansicht: Startnummer 001 mit QR-Code' });
-    await expect(nummer).toContainText('MAX MUSTERMANN');
-    await expect(nummer.locator('.es-nummer-rechts')).toHaveText('');
-    for (const angabe of ['A5 oder A4', 'QR-Code inklusive', 'Auf jedem Drucker']) await expect(page.getByText(angabe, { exact: true })).toBeVisible();
-    for (const spaeter of ['A6', 'Eventfarbe']) await expect(page.getByText(spaeter)).toHaveCount(0);
-    await expect(nummer.getByText('IM ZIEL SCANNEN')).toHaveCount(0);
-    // Tafel „Leaderboard“: Endstand mit den Plätzen 1 bis 7, ohne geteilte Plätze
-    await page.getByRole('button', { name: 'Ansicht 4 von 5' }).click();
-    const tafel = page.getByRole('img', { name: 'Beispielansicht: Endstand eines Last-One-Standing-Rennens mit den Plätzen 1 bis 7' });
-    await expect(tafel).toContainText('Last One Standing · Endstand');
-    const text = (await tafel.innerText()).replace(/\s+/g, ' ');
-    const stellen = ['Andi', 'Michi', 'Stefan', 'Lena', 'Kai', 'Sebastian', 'Clara'].map(name => text.indexOf(name));
-    expect(stellen.every(i => i >= 0)).toBe(true);
-    expect([...stellen].sort((a, b) => a - b)).toEqual(stellen); // in dieser Reihenfolge, also Platz 1 bis 7
-    for (let platz = 1; platz <= 7; platz++) expect(text).toMatch(new RegExp(`(^| )${platz} `));
+    const bild = (await formate.boundingBox())!, schluss = (await formate.getByText('Alle drei Formate').boundingBox())!;
+    expect(schluss.y + schluss.height).toBeLessThanOrEqual(bild.y + bild.height + 0.5);
   });
 
-  test('die Tafeln lassen sich mit dem Finger wischen: nach links weiter, nach rechts zurück', async ({ page, hasTouch }) => {
+  test('die Vorschauen lassen sich mit dem Finger wischen: nach links weiter, nach rechts zurück', async ({ page, hasTouch }) => {
     test.skip(!hasTouch, 'nur auf Geräten mit Touch');
     await start(page);
-    const tafel = page.locator('.es-karte');
+    const karte = page.locator('.es-karte');
+    const gewaehlt = page.getByRole('tab', { selected: true });
     const wische = async (vonX: number, nachX: number, y = 200, nachY = y) => {
-      await tafel.dispatchEvent('touchstart', { touches: [{ identifier: 0, clientX: vonX, clientY: y }], changedTouches: [{ identifier: 0, clientX: vonX, clientY: y }] });
-      await tafel.dispatchEvent('touchend', { touches: [], changedTouches: [{ identifier: 0, clientX: nachX, clientY: nachY }] });
+      await karte.dispatchEvent('touchstart', { touches: [{ identifier: 0, clientX: vonX, clientY: y }], changedTouches: [{ identifier: 0, clientX: vonX, clientY: y }] });
+      await karte.dispatchEvent('touchend', { touches: [], changedTouches: [{ identifier: 0, clientX: nachX, clientY: nachY }] });
     };
     await wische(300, 180);
-    await expect(page.getByText('2 / 5')).toBeVisible();
-    await expect(page.getByText('MAX MUSTERMANN')).toBeVisible();
+    await expect(gewaehlt).toHaveText('Wertung');
+    await expect(page.getByText('Pace Up · Stand nach Runde 3')).toBeVisible();
     await wische(300, 180);
     await wische(300, 180);
-    await expect(page.getByText('4 / 5')).toBeVisible();
-    await expect(page.getByText('Last One Standing · Endstand')).toBeVisible();
+    await expect(gewaehlt).toHaveText('Urkunden');
+    await expect(gewaehlt).toBeInViewport({ ratio: 0.99 }); // die Leiste ist mitgewandert
     await wische(180, 300);
-    await expect(page.getByText('3 / 5')).toBeVisible();
+    await expect(gewaehlt).toHaveText('Startnummern');
     await wische(200, 215);          // zu kurz: kein Wischen
     await wische(200, 250, 200, 420); // senkrecht: Scrollen, kein Wischen
-    await expect(page.getByText('3 / 5')).toBeVisible();
+    await expect(gewaehlt).toHaveText('Startnummern');
+    // am Ende ist Schluss: kein Sprung zurück zum Anfang
+    for (let i = 0; i < 4; i++) await wische(300, 180);
+    await expect(gewaehlt).toHaveText('Formate');
+  });
+
+  test('schmale Displays: Nur die Leiste der Bezeichnungen scrollt, nie die Seite – auch bei 320 px Breite', async ({ page }, info) => {
+    test.skip(info.project.name !== 'Smartphone', 'nur am Smartphone');
+    for (const breite of [390, 320]) {
+      await page.setViewportSize({ width: breite, height: 760 });
+      await start(page);
+      const leiste = page.getByRole('tablist');
+      expect(await leiste.evaluate(l => l.scrollWidth > l.clientWidth), breite + ' px: die Leiste ist breiter als der Bildschirm').toBe(true);
+      for (const name of REITER) {
+        await reiter(page, name).click();
+        await expect(reiter(page, name)).toBeInViewport({ ratio: 0.99 });
+        await ohneSeitlichesScrollen(page);
+        // nichts ragt aus der Karte heraus
+        expect(await tafel(page).evaluate(k => [...k.querySelectorAll('.es-bild > *, .es-karte-titel, .es-karte-text')].every(e => e.getBoundingClientRect().right <= k.getBoundingClientRect().right + 0.5)), `${breite} px, ${name}`).toBe(true);
+      }
+      await reiter(page, 'Wertung').click();
+      expect(await page.locator('.es-board-zeile .name b').evaluateAll(namen => namen.every(n => n.scrollWidth <= n.clientWidth)), breite + ' px: jeder Name ist ganz zu lesen').toBe(true);
+      await expect(page.getByText('+0:07')).toBeVisible();
+      await pruefeAnsicht(page);
+    }
+  });
+
+  test('Hinweise direkt unter dem Hauptbereich: Offline mit dem echten Stand, Speicherung mit „Sicherung laden“, dann Impressum und Datenschutz', async ({ page }) => {
+    await start(page);
+    const offline = page.locator('.es-offline'), speicher = page.locator('.es-speicher');
+    await expect(offline).toContainText('Auch ohne Netz startklar.');
+    await expect(offline).toContainText('Öffne die App vor eurem Rennen mit Internet. Sobald „Offline bereit“ erscheint, funktionieren Zeiterfassung und Auswertung auch ohne Netz.');
+    await expect(offline).toContainText('Auf dem Home-Bildschirm ist AnyRace schneller zur Hand.');
+    await expect(offline.getByRole('status')).toHaveText(/Offline bereit ✓|Wird für den Offline-Betrieb vorbereitet …/);
+    await expect(speicher).toContainText('Auf diesem Gerät gespeichert.');
+    await expect(speicher).toContainText('Deine Eingaben werden automatisch im Browser gespeichert. Für eine zusätzliche Kopie nutze „Sicherung speichern“ in der App.');
+    await expect(page.getByText(/Kein Konto nötig|Für Rennen ohne Netz/)).toHaveCount(0);
+    // Reihenfolge von oben nach unten: Hauptbereich, Hinweise, rechtliche Links – ohne große Leerfläche dazwischen
+    const unten = async (l: ReturnType<typeof page.locator>) => { const b = (await l.boundingBox())!; return { oben: b.y, unten: b.y + b.height }; };
+    const haupt = Math.max((await unten(page.locator('.es-links'))).unten, (await unten(page.locator('.es-rechts'))).unten);
+    const o = await unten(offline), s = await unten(speicher), recht = await unten(page.getByRole('navigation', { name: 'Rechtliches' }));
+    expect(Math.min(o.oben, s.oben) - haupt, 'Abstand zwischen Hauptbereich und Hinweisen').toBeGreaterThanOrEqual(28);
+    expect(Math.min(o.oben, s.oben) - haupt, 'Abstand zwischen Hauptbereich und Hinweisen').toBeLessThanOrEqual(64);
+    expect(recht.oben).toBeGreaterThanOrEqual(Math.max(o.unten, s.unten) - 14);
+    expect(recht.oben - Math.max(o.unten, s.unten)).toBeLessThanOrEqual(20);
+    // „Sicherung laden“ öffnet wie bisher die Dateiauswahl
+    const auswahl = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Sicherung laden' }).click();
+    await auswahl;
+  });
+
+  test('hoher Bildschirm: Die Hinweise bleiben direkt unter dem Hauptbereich, die freie Fläche liegt darunter', async ({ page }, info) => {
+    test.skip(info.project.name !== 'Desktop', 'nur am Desktop');
+    await page.setViewportSize({ width: 1440, height: 1500 });
+    await start(page);
+    const haupt = (await page.locator('.es-rechts').boundingBox())!, hinweis = (await page.locator('.es-offline').boundingBox())!;
+    expect(hinweis.y - (haupt.y + haupt.height)).toBeLessThanOrEqual(64);
+    expect(hinweis.y + hinweis.height).toBeLessThan(900);
+    // der Inhalt ist in der Breite begrenzt und steht mittig
+    const links = (await page.locator('.es-links').boundingBox())!, rechts = haupt;
+    expect(rechts.x + rechts.width - links.x).toBeLessThanOrEqual(1180);
+    expect(Math.abs(links.x - (1440 - (rechts.x + rechts.width)))).toBeLessThanOrEqual(1);
+    expect(links.width / (rechts.x + rechts.width - links.x)).toBeCloseTo(0.44, 1);
+    expect(rechts.width / (rechts.x + rechts.width - links.x)).toBeCloseTo(0.5, 1);
+  });
+
+  test('Sonnenmodus: heller Grund, dunkle Schrift, die gewählte Vorschau bleibt erkennbar', async ({ page }) => {
+    await start(page);
+    await page.evaluate(() => document.documentElement.setAttribute('data-thema', 'sonne'));
+    const hellig = (rgb: string) => { const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number); return (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255; };
+    const farben = await page.evaluate(() => {
+      const f = (wahl: string, was: 'color' | 'backgroundColor' | 'borderTopColor') => getComputedStyle(document.querySelector(wahl)!)[was];
+      return { grund: f('.es', 'backgroundColor'), titel: f('.es-titel', 'color'), text: f('.es-text', 'color'), karte: f('.es-karte', 'backgroundColor'), gewaehlt: f('.es-reiter[aria-selected=true]', 'borderTopColor'), anderer: f('.es-reiter[aria-selected=false]', 'borderTopColor'), hinweis: f('.es-hinweis p', 'color') };
+    });
+    expect(hellig(farben.grund)).toBeGreaterThan(0.85);
+    expect(hellig(farben.karte)).toBeGreaterThan(0.85);
+    for (const schrift of [farben.titel, farben.text, farben.hinweis]) expect(hellig(schrift)).toBeLessThan(0.35);
+    expect(farben.gewaehlt).not.toBe(farben.anderer);
+    await pruefeAnsicht(page);
   });
 
   test('der Offline-Status steht da: erst „wird vorbereitet“, dann „Offline bereit“', async ({ page }) => {
@@ -100,7 +308,7 @@ test.describe('Event anlegen im Assistenten', () => {
 
   test('Schritt 1: nur die Formate der Beta, Titel „Welches Wettkampfformat?“, kein Start aus Vorlage', async ({ page }) => {
     await start(page);
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
     await expect(page.getByRole('radio')).toHaveCount(3); // Classic Race, Pace Up, Pace Race
     await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
@@ -115,7 +323,7 @@ test.describe('Event anlegen im Assistenten', () => {
 
   test('„Regeln“ auf jeder Formatkachel öffnet „So funktioniert’s“; „Dieses Format wählen“ wählt es', async ({ page }) => {
     await start(page);
-    await page.getByRole('link', { name: 'Erstes Event anlegen' }).click();
+    await page.getByRole('link', { name: 'Event anlegen' }).click();
     await page.getByRole('button', { name: 'Regeln zu Pace Up' }).click();
     const fenster = page.getByRole('dialog', { name: 'Pace Up' });
     await expect(fenster).toContainText('So funktioniert’s');

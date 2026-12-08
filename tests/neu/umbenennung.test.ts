@@ -230,8 +230,7 @@ describe('Das Format heißt „Classic Race“', () => {
     expect([de.formate.klassisch.name, de.formate['pace-up'].name, de.formate['pace-race'].name]).toEqual(['Classic Race', 'Pace Up', 'Pace Race']);
     // wo der Name allein nicht reicht, steht eine deutsche Zeile darunter: Kachel im Assistenten, erster Start
     expect(de.formate.klassisch.regel).toBe('Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.');
-    expect(de.ersterStart.tafeln.formate.regeln.klassisch).toBe('Wer zuerst im Ziel ist, gewinnt.');
-    expect(de.ersterStart.schritte[0]!.text).toBe('vom Classic Race bis Pace Up');
+    expect(de.ersterStart.tafeln.formate.regeln.klassisch).toBe('Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.');
   });
 
   it('kein „Klassisches Rennen“ mehr: weder in den Texten noch sonst im Code der App, im Seitentitel oder im Manifest', () => {
