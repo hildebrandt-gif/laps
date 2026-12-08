@@ -9,7 +9,7 @@
 */
 import { test, expect } from './hilfen';
 import type { BrowserContext, Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
+import { ERSTER_START, aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
 
 /** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. */
 async function merkeDruck(page: Page) {
@@ -38,7 +38,7 @@ test.describe('Der große Offline-Test', () => {
     await start(page);
     await ohneNetz(page, context);
     await page.reload(); // die App startet ohne Netz vom Gerät
-    await expect(page.getByRole('heading', { name: 'Dein eigener Wettkampftag. In wenigen Schritten.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
 
     // anlegen
     await page.getByRole('link', { name: 'Event anlegen' }).click();
