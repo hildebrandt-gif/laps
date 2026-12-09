@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 09.12.2026 (zuletzt: Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 09.12.2026 (zuletzt: Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -330,6 +330,14 @@ Geprüfter Vorschlag: Akzentfarbe **Volt `#D4F53C`** statt Orange `#FF5A2C`. Gru
 | Webseite | Gleiche Regeln: Knöpfe und Hervorhebungen in Volt mit dunkler Schrift, Lichtschein in Volt, Logo und Favicon neu; Bilder der App und das Vorschaubild für geteilte Links neu erzeugen. Die Bilder des Beispielrennens (Pace Up) zeigen weiter Orange als Formatfarbe. |
 | Ergebnisbild, Einladung später | Akzent Volt auf dunklem Grund; Formatfarben wie oben. |
 | Prüfung | Kontrasttests anpassen; Bilder von erstem Start, Race Control, Leaderboard, Siegerehrung und Druckvorschau, dunkel und im Sonnenmodus, auf Smartphone und iPad; dazu die Webseite. |
+
+## Startnummer: lange Nummern und Lochmarken (von Michi am 09.12.2026 entschieden)
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Drei- und mehrstellige Nummern | Die große Nummer darf das weiße Feld des QR-Codes nie berühren oder überdecken (heute bei A5 z. B. „117“). Ab drei Stellen wird die Nummer so weit kleiner gesetzt, dass zwischen der letzten Ziffer und dem weißen Feld ein sichtbarer Abstand bleibt (mindestens etwa 4 mm im Druck). Ein- und zweistellige Nummern bleiben so groß wie heute. Gilt für A5 und A4, Druck, PDF und Vorschauen. Bitte mit 7, 42, 117, 888 und der höchsten erlaubten Nummer prüfen. |
+| Untere Lochmarken | Sie liegen heute unsichtbar unter der dunklen Fußzeile. Sie sollen sichtbar sein, hell auf der dunklen Fläche, damit man alle vier Ecken lochen kann. |
+| Ziffern in der PDF | Die Ziffern der Startnummern-PDF sind eine Spur schmaler als im Druck. Wenn es an der Schrift im PDF liegt und sich leicht angleichen lässt, angleichen; sonst so lassen. |
 
 ## Startnummer: Datum in die Fußzeile (08.12.2026)
 
