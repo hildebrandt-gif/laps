@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 08.12.2026 (zuletzt: Markenfarbe Volt statt Orange, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 08.12.2026 (zuletzt: Gestaltungsregeln für neue Ansichten, Volt zurückgestellt, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -19,7 +19,7 @@ Zuordnung: **Beta** = gehört in die kostenlose Beta · **V1** = kommt mit der e
 
 Zuerst am Anlegen eines Events umgesetzt (`Assistent`, die fünf Strecke-Screens, `AssistentTeilnehmer`, `AssistentPrognose`, `AssistentTest`, neu `EventFertig`); Bausteine im Board `LapsStil`. Ziel: Event anlegen soll Spaß machen und hochwertig wirken.
 
-- Farben: Grund #0B0B0C, Flächen #141416 / #1C1C20 / #26262B, Linien #222226, Text #F4F2ED, gedämpft #8D8C93, Akzent Volt #D4F53C (bis 08.12.2026 Orange #FF5A2C, das Kennfarbe von Pace Up bleibt), Erfolg #7ED3A2. Jedes Format hat eine eigene Kennfarbe (Pace Up Orange, Klassisch Blau #6EA8FE, Last One Standing Gold #F1C54E, Schätzlauf Lila #C49BFF, Spendenlauf Grün #7ED3A2).
+- Farben: Grund #0B0B0C, Flächen #141416 / #1C1C20 / #26262B, Linien #222226, Text #F4F2ED, gedämpft #8D8C93, Akzent Orange #FF5A2C (Volt #D4F53C geprüft und zurückgestellt), Erfolg #7ED3A2. Jedes Format hat eine eigene Kennfarbe (Pace Up Orange, Klassisch Blau #6EA8FE, Last One Standing Gold #F1C54E, Schätzlauf Lila #C49BFF, Spendenlauf Grün #7ED3A2).
 - Schrift: Barlow Condensed (kantig, Großbuchstaben) für Titel, Zahlen und Startnummern; Inter für Text.
 - Wenige große Flächen statt vieler gleicher Kästen; ein klarer Hauptknopf pro Screen; Schrittleiste oben.
 - Startnummer als wiederkehrendes Motiv (Vorschau im Assistenten, wächst mit den Eingaben). Die Vorschau zeigt **immer auch den QR-Code** neben der Nummer und einen Namen; solange noch kein Teilnehmer eingetragen ist, steht dort „Max Mustermann“.
@@ -245,7 +245,33 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
 
-## Markenfarbe Volt statt Orange (Teilpaket 2.15, von Michi am 08.12.2026 entschieden)
+## Gestaltungsregeln für neue Ansichten (von Michi am 09.12.2026 gewünscht)
+
+Michi gefällt die Gestaltung der Seite „AnyRace Tonprobe“ (`design/toene/Tonprobe.html`) besonders gut; so sollen neue Ansichten der App aussehen. Die Seite nutzt dieselben Farben und Schriften wie die App. Was sie ausmacht, gilt ab jetzt für jede neue oder überarbeitete Ansicht (Paket 3, Einstellungen, Konto):
+
+| Regel | Vorgabe |
+| --- | --- |
+| Eine Sache pro Ansicht | Eine ruhige Spalte von oben nach unten. Oben eine kleine Zeile in Versalien, darunter eine große Überschrift (Barlow Condensed 800, Versalien), dann höchstens zwei kurze Sätze. |
+| Eine Kartenart | Gleiche Karten für gleiche Dinge: Fläche `--flaeche`, feine Linie, Radius 16 px, innen 12 bis 18 px. In der Karte links der Name groß und eine graue Zeile dazu, rechts oder darunter die Knöpfe. Keine verschachtelten Karten. |
+| Knöpfe | Mindestens 52 px hoch, Radius 12 px, gleich breit, wenn sie nebeneinanderstehen. Die Akzentfarbe trägt nur die eine empfohlene Aktion; alles andere ist neutral (Feld mit Linie). |
+| Text | Wenig und kurz. Erklärungen in gedämpfter Farbe und kleiner (13 bis 14 px), nie mehr als etwa 62 Zeichen breit. |
+| Abstand | Großzügig: 28 px zwischen Abschnitten, 8 px zwischen gleichartigen Karten. Auf dem Smartphone rücken die Knöpfe unter den Text und füllen die Breite. |
+| Grautöne | Vorschlag, mit dem nächsten Farbpaket zu prüfen: neutral-warme statt bläulicher Grautöne (`--flaeche #151514`, `--feld #1F1F1E`, `--linie #2B2B29`, `--text-weich #CFCDC8`, `--text-leise #9C9A94`). Der Unterschied ist klein; Kontraste prüfen. |
+
+Bestehende Beta-Ansichten werden deshalb nicht umgebaut. Die Regeln gelten, sobald eine Ansicht ohnehin angefasst wird.
+
+## Heller Modus: vorgemerkt (09.12.2026, noch kein Auftrag)
+
+Michi findet das Sandbeige des Sonnenmodus zu billig. Vorgemerkt ist die Fassung „Papierweiß“: Grund `#FAFAF8`, Karten weiß, Felder `#F0F0EC`, Linien `#E4E4DF`, dazu das kräftige Orange `#FF5A2C` mit dunkler Schrift statt des Ziegelrots (kleine farbige Schrift bleibt dunkler). Der Balken „Proberennen“ und die Kacheln der kleinen Vorschau werden angepasst. Lesbarkeit in der Sonne auf dem iPad prüfen. Umsetzung erst, wenn die Markenfarbe entschieden ist.
+
+## Signaltöne: Entwurf (09.12.2026, noch kein Auftrag)
+
+Michi findet die heutigen Töne zu billig. In `design/toene/Tonprobe.html` (auch als Artefakt „AnyRace Tonprobe“) liegen drei Fassungen zum Anhören; Fassung C ist eine eigene Klangsprache (ein Instrument mit hölzernem Tick, Erkennungsmelodie A – Fis – D, alles in D-Dur-Pentatonik). Die Klänge sind wie in `app/src/app/ton.ts` auf dem Gerät erzeugt. Entscheidung von Michi steht aus.
+
+## Markenfarbe Volt statt Orange (Teilpaket 2.15): ZURÜCKGESTELLT, nicht umsetzen
+
+> **Stand 09.12.2026:** Michi ist zwischen Orange und Volt noch unentschieden und neigt wieder zu Orange. Dieser Abschnitt ist deshalb **kein Auftrag**. Die App bleibt orange. Die Logo-Dateien in `design/logo/` sind wieder orange; die Volt-Fassungen liegen in `design/logo/volt/`.
+
 
 Die Akzentfarbe von AnyRace ist ab jetzt **Volt `#D4F53C`** statt Orange `#FF5A2C`. Grund: Orange ist bei Apps und im Laufsport (Strava) sehr verbreitet; Volt ist eigenständig und hält Abstand zu den Statusfarben. Diese Tabelle geht allen älteren Stellen vor, an denen „orange“ für die Farbe der App oder des Hakens steht. Es ändert sich nur die Farbe, keine Funktion.
 
@@ -335,7 +361,7 @@ LAPS heißt ab jetzt **AnyRace** (im Fließtext „AnyRace“, im Logo klein „
 | Name an einer Stelle | Der App-Name wird in `src/texte` einmal gepflegt und überall von dort gelesen. Kein „LAPS“ mehr in einem nutzerseitigen Text; ein Test schlägt an, falls doch (wie beim Test für „iPad“). Kein Zusatz „by THISDAY“ in Name oder Logo. |
 | Logo in der App | Oben links ersetzt `anyrace-logo-negativ.svg` den Schriftzug „LAPS“, im Sonnenmodus `anyrace-logo-positiv.svg`; die Zeile mit dem Eventnamen darunter bleibt. Höhe so, dass der Schriftzug etwa so groß wirkt wie bisher „LAPS“; wo die Breite nicht reicht (Smartphone-Kopf), nur das Zeichen (`anyrace-zeichen-…`). Orange steht im Logo nur im Haken. Rundum mindestens die Höhe des kleinen „a“ frei lassen. Das Logo als SVG einbinden, nicht nachsetzen. |
 | Logo nur auf Hauptansichten | Nach Michis iPhone-Test (06.12.): Im Assistenten saß das Zeichen eingerückt vor „‹ Neues Event“ und wirkte verrutscht. Regel: Das Logo steht nur auf Ansichten ohne Zurück-Weg (Meine Events, erster Start, Kopfzeile der Event-Ansichten). Ansichten mit Zurück-Link oder „Abbrechen“ (Assistent, Unterseiten der Einstellungen, Drucken, Proberennen-Auswahl …) zeigen kein Logo: links bündig „‹ Zurück-Ziel“, rechts die Aktion, wie im Prototyp. Wo das Logo steht, sitzt es links bündig am Rand (gleicher Abstand wie die Inhalte darunter). Immer das ganze Logo (Zeichen und Schriftzug), auch auf dem Smartphone in „Meine Events“ und beim ersten Start; nur das Zeichen allein, wo daneben der Eventname stehen muss (Kopfzeile der Event-Ansichten auf dem Smartphone). Den Namen nie als getippten Text in einer App-Schrift setzen, immer die SVG-Datei. |
-| App-Icon, Favicon, Home-Bildschirm | **Seit 08.12.2026: schwarzer Grund (`#0B0B0C`), helle Stoppuhr, Haken in Volt** (vorher oranger Grund); gilt für App und Webseite, auch für die Themenfarbe im Manifest, falls sie bisher orange war. Die Dateien in `design/logo/` sind ersetzt, Namen unverändert. `favicon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon-180.png` aus `design/logo/` (für das maskierbare Icon `anyrace-app-icon.svg` ohne runde Ecken verwenden). Name im Manifest und Seitentitel „AnyRace“. |
+| App-Icon, Favicon, Home-Bildschirm | **Seit 08.12.2026: schwarzer Grund (`#0B0B0C`), helle Stoppuhr, oranger Haken** (vorher oranger Grund); gilt für App und Webseite, auch für die Themenfarbe im Manifest, falls sie bisher orange war. Die Dateien in `design/logo/` sind ersetzt, Namen unverändert. `favicon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon-180.png` aus `design/logo/` (für das maskierbare Icon `anyrace-app-icon.svg` ohne runde Ecken verwenden). Name im Manifest und Seitentitel „AnyRace“. |
 | Erster Start, Einstellungen, Feedback | Überall „AnyRace“; Betreff der Feedback-Mail entsprechend. Claim, wo einer steht: „Race day for everyone.“ Feedback-Adresse bleibt `team@thisdaylab.com`. |
 | Urkunden, Startnummern, Ergebnisbild | Der LAPS-Schriftzug im Band wird durch das Logo ersetzt (auf dunklem oder farbigem Grund die Negativ-Variante, auf hellem die Positiv-Variante). Die Druckvorlage heißt „AnyRace“ statt „LAPS“. |
 | Logo auf Startnummern und Urkunden | Auf Startnummern, Urkunden und im Ergebnisbild steht das Logo **immer einfarbig, ohne orangen Haken** (Entscheidung Michi, 06.12.): `anyrace-logo-einfarbig-hell.svg` oder `anyrace-logo-einfarbig-dunkel.svg` (ebenso `anyrace-zeichen-einfarbig-…`). Es nimmt die Farbe, die auch die Schrift auf demselben Untergrund hat (helle Schrift → helles Logo, dunkle Schrift → dunkles Logo). Das gilt für jede Formatfarbe. Das Logo mit orangem Haken bleibt in der App (Kopfzeile, erster Start). |
