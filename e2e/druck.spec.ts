@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from './hilfen';
 import type { Download, Locator, Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten } from './hilfen';
+import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, zumEvent } from './hilfen';
 
 interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[]; imTipp: boolean }
 /**
@@ -170,6 +170,77 @@ test.describe('Startnummer: Datum in der Fußzeile', () => {
     const blatt = page.getByRole('img', { name: 'Startnummern drucken' }).locator('.dr-sn').first();
     await expect(blatt.locator('.dr-sn-fuss span')).toHaveText([/^Classic Race/]);
     await expect(blatt.locator('.dr-sn-band')).toHaveText('Lauftreff-Abend');
+  });
+});
+
+test.describe('Startnummer: lange Nummern und Lochmarken', () => {
+  // design/AENDERUNGEN.md, „Startnummer: lange Nummern und Lochmarken“ (09.12.2026)
+  /** Gemessen in der Vorschau, umgerechnet auf den Druck: Schriftgröße der Nummer im Entwurf, ihr Abstand zum weißen Feld des QR-Codes in mm, die Lochmarken. */
+  const messe = (vorschau: Locator, blattMm: number) => vorschau.evaluate((el, blattMm) => {
+    const blatt = el.querySelector('.dr-sn')!;
+    blatt.scrollIntoView({ block: 'center' });
+    const proMm = blatt.getBoundingClientRect().width / blattMm;
+    const zahl = el.querySelector('.dr-sn-zahl')!, text = document.createRange();
+    text.selectNodeContents(zahl);
+    // in der Breite zählt der Text selbst, in der Höhe sein Feld (die Zeile; der Text allein misst mit Ober- und Unterlänge mehr)
+    const z = text.getBoundingClientRect(), k = zahl.getBoundingClientRect();
+    const feld = el.querySelector('.dr-sn-code')!.getBoundingClientRect(), name = el.querySelector('.dr-sn-name')!.getBoundingClientRect();
+    const fuss = el.querySelector('.dr-sn-fuss')!, f = fuss.getBoundingClientRect();
+    return {
+      nummer: zahl.textContent, groesse: parseFloat(getComputedStyle(zahl).fontSize),
+      abstandMm: (feld.left - z.right) / proMm, mitteMm: ((k.top + k.bottom) / 2 - blatt.getBoundingClientRect().top) / proMm, ueberName: k.bottom <= name.top + 0.5,
+      fuss: getComputedStyle(fuss).backgroundColor,
+      // jede Lochmarke liegt obenauf (nichts verdeckt sie) und ist hell; die beiden unteren liegen in der Fußzeile
+      loecher: [...el.querySelectorAll('.dr-loch')].map(loch => {
+        const r = loch.getBoundingClientRect(), mitte = r.top + r.height / 2;
+        return { oben: document.elementFromPoint(r.left + r.width / 2, mitte) === loch, farbe: getComputedStyle(loch).backgroundColor, inFuss: mitte > f.top && mitte < f.bottom };
+      })
+    };
+  }, blattMm);
+
+  test('ein- und zweistellig groß wie immer; ab drei Stellen kleiner, mit Abstand zum weißen Feld des QR-Codes; die unteren Lochmarken liegen hell auf der dunklen Fußzeile', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
+    await zumEvent(page, 'Lauftreff-Abend');
+    // 9999 ist die höchste Nummer, die die App annimmt
+    for (const [name, nummer] of [['Emil', '9999'], ['Dana', '888'], ['Cleo', '117'], ['Ben', '42'], ['Anna', '7']] as const) {
+      const feld = page.getByRole('textbox', { name: `Startnummer von ${name}` });
+      await feld.fill(nummer);
+      await feld.press('Enter');
+      await expect(feld).toHaveValue(nummer.padStart(3, '0'));
+    }
+    await page.goto(page.url().replace(/#\/event\/([^/]+).*/, '#/event/$1/startnummern'));
+    const vorschau = page.getByRole('img', { name: 'Startnummern drucken' });
+    await expect(vorschau).toContainText('Anna');
+
+    for (const [format, blattMm] of [[/^A5/, 210], [/^A4/, 297]] as const) {
+      await page.getByRole('radio', { name: format }).click();
+      while (await page.getByRole('button', { name: 'Vorherige Person' }).isEnabled()) await page.getByRole('button', { name: 'Vorherige Person' }).click();
+      const gesehen: Record<string, number> = {};
+      let mitte: number | undefined;
+      for (let i = 0; i < 5; i += 1) {
+        if (i) await page.getByRole('button', { name: 'Nächste Person' }).click();
+        await expect(page.getByText(`${i + 1} von 5`)).toBeVisible();
+        const m = await messe(vorschau, blattMm);
+        gesehen[m.nummer!] = m.groesse;
+        // die Nummer berührt das weiße Feld nie; im Druck bleiben mindestens 4 mm frei, und der Code hat seine Ruhezone
+        expect(m.abstandMm, m.nummer!).toBeGreaterThanOrEqual(4);
+        expect(await ruhezone(vorschau)).toBeGreaterThanOrEqual(4);
+        // jede Nummer steht auf derselben Höhe – auch die kleiner gesetzten, mittig im Feld der großen – und über dem Namen
+        mitte ??= m.mitteMm;
+        expect(Math.abs(m.mitteMm - mitte), m.nummer!).toBeLessThan(0.3);
+        expect(m.ueberName).toBe(true);
+        // vier Lochmarken, alle hell und obenauf; die unteren beiden auf der dunklen Fußzeile
+        expect(m.fuss).toBe('rgb(20, 16, 18)');
+        expect(m.loecher).toEqual([false, false, true, true].map(inFuss => ({ oben: true, farbe: 'rgb(250, 248, 243)', inFuss })));
+      }
+      expect(Object.keys(gesehen).sort()).toEqual(['07', '117', '42', '888', '9999']);
+      expect([gesehen['07'], gesehen['42']]).toEqual([300, 300]);
+      expect(gesehen['117']).toBeLessThan(300);
+      expect(gesehen['888']).toBe(gesehen['117']);
+      expect(gesehen['9999']).toBeLessThan(gesehen['117']!);
+    }
+    await pruefeAnsicht(page);
   });
 });
 

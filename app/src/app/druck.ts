@@ -52,6 +52,14 @@ export const QR_RAND = 2;
 /** Mitte des QR-Codes in der Höhe: senkrecht mittig zur großen Nummer (Entwurf: 145 px + halbe Höhe). */
 export const QR_MITTE = 242;
 
+/** Große Nummer der Startnummer: Schriftgröße bei ein und zwei Stellen; ihr Feld ist immer so hoch (Zeilenhöhe 0,84). */
+export const SN_ZAHL = 300;
+export const SN_ZAHL_HOEHE = SN_ZAHL * 0.84;
+/** Breite einer Ziffer der großen Nummer je Schriftgröße: Barlow Condensed 900 mit gleich breiten Ziffern (0,54), Laufweite −0,01. */
+export const SN_ZIFFER = 0.53;
+/** Freier Streifen zwischen Nummer oder Name und dem weißen Feld des QR-Codes, im Entwurf (712 px breit). */
+export const SN_ABSTAND = 32;
+
 /** Schriftgröße so, dass der Text in die Breite passt. */
 export const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
   Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
@@ -63,12 +71,15 @@ export const passend = (text: string, breite: number, hoechstens: number, mindes
 export function startnummerMass(kopf: StartnummernKopf, p: StartnummerDaten, blattMm: number, qrCm: number, module: number) {
   const qr = (qrCm * 10 * (712 / blattMm) * (module + 2 * QR_RAND)) / module;
   const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
-  const platz = 712 - 54 - 54 - qr - 32;
+  // Platz links vom weißen Feld des QR-Codes: Nummer und Name enden 32 px davor (im Druck A5 gut 9 mm, A4 gut 13 mm)
+  const platz = 712 - 54 - 54 - qr - SN_ABSTAND;
   return {
     qr, zahl,
     // Der Eventname hat den Platz bis zum Logo: Ein langer Name wird kleiner gesetzt, notfalls gekürzt.
     event: passend(kopf.event, 712 - 104 - 150 - 16, 40, 20, 0.48),
-    zahlGroesse: zahl.length <= 2 ? 300 : passend(zahl, platz, 300, 120, 0.47),
+    // Ein- und zweistellig immer 300 px. Ab drei Stellen so groß, wie die Nummer in ihren Platz passt – sie berührt
+    // das weiße Feld des QR-Codes nie (design/AENDERUNGEN.md, „Startnummer: lange Nummern und Lochmarken“).
+    zahlGroesse: zahl.length <= 2 ? SN_ZAHL : Math.min(SN_ZAHL, Math.floor(platz / (zahl.length * SN_ZIFFER))),
     name: passend(p.name, platz, 54, 22, 0.47)
   };
 }

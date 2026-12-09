@@ -66,8 +66,12 @@
 .dr-sn-event b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dr-loch { position: absolute; width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed #A8A195; background: #FAF8F3; }
 .dr-loch.ol { left: 18px; top: 36px; } .dr-loch.or { right: 18px; top: 36px; } .dr-loch.ul { left: 18px; bottom: 15px; } .dr-loch.ur { right: 18px; bottom: 15px; }
+/* die beiden unteren liegen auf der dunklen Fußzeile: hell wie die oberen, damit man sie beim Lochen sieht */
+.dr-loch.ul, .dr-loch.ur { z-index: 1; }
 .dr-sn-links { position: absolute; left: 54px; top: 96px; bottom: 54px; display: flex; flex-direction: column; min-width: 0; }
-.dr-sn-zahl { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; line-height: 0.84; letter-spacing: -0.01em; white-space: nowrap; }
+/* Das Feld der Nummer ist immer so hoch wie die größte Nummer (300 px × 0,84): Eine kleiner gesetzte lange Nummer steht
+   darin mittig, auf einer Höhe mit dem QR-Code. */
+.dr-sn-zahl { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; line-height: 252px; letter-spacing: -0.01em; white-space: nowrap; }
 .dr-sn-name { margin-top: auto; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
 .dr-sn-qr { position: absolute; right: 54px; top: 145px; display: flex; flex-direction: column; align-items: center; }
 .dr-sn-code { display: block; line-height: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px #D9D4C8; }

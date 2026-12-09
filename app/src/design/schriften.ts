@@ -14,3 +14,4 @@ import '@fontsource/barlow-condensed/latin-900.css';
 import '@fontsource/barlow-condensed/latin-900-italic.css';
 import '@fontsource/barlow-condensed/latin-ext-800.css';
 import '@fontsource/barlow-condensed/latin-ext-900.css';
+import './ziffern.css'; // gleich breite Ziffern für gezeichnete Startnummern (PDF)

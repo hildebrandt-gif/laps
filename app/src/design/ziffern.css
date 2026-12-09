@@ -1,0 +1,14 @@
+/*
+  „Barlow Condensed Ziffern“: dieselbe Schriftdatei wie Barlow Condensed 900, mit eingeschalteten Tabellenziffern
+  (alle Ziffern gleich breit). Gebraucht wird sie dort, wo die App selbst zeichnet (Startnummern als PDF,
+  app/startnummerBild.ts): Eine Zeichenfläche kennt „font-variant-numeric“ nicht. Sie gilt nur für die Ziffern 0 bis 9.
+*/
+@font-face {
+  font-family: 'Barlow Condensed Ziffern';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-900-normal.woff2') format('woff2'), url('@fontsource/barlow-condensed/files/barlow-condensed-latin-900-normal.woff') format('woff');
+  font-feature-settings: 'tnum';
+  unicode-range: U+0030-0039;
+}

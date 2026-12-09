@@ -5,7 +5,7 @@
   des Entwurfs (712 px breit) und vergrößert. Seiten wie im Druck: A5 quer zwei untereinander auf A4 hoch; A4 quer
   steht in der PDF als Querseite.
 */
-import { BLATT, PAPIER as BOGEN, QR_MITTE, QR_RAND, startnummerMass } from './druck';
+import { BLATT, PAPIER as BOGEN, QR_MITTE, QR_RAND, SN_ZAHL_HOEHE, startnummerMass } from './druck';
 import type { BlattFormat, StartnummerDaten, StartnummernKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
@@ -16,6 +16,12 @@ import { qrMatrix } from '../design/QrCode';
 
 const B = 712, LOCH = '#A8A195', LINIE = '#D9D4C8';
 const LOGO_HOEHE = 40;
+/**
+ * Die große Nummer in den gleich breiten Ziffern der Druckvorlage: „Barlow Condensed Ziffern“ (design/ziffern.css) ist
+ * dieselbe Schrift mit eingeschalteten Tabellenziffern. Ein Browser, der das nicht kennt, nimmt die gewohnten Ziffern;
+ * Breite und Lage bleiben über die Felder in ziffern() dieselben.
+ */
+const NUMMER = `'Barlow Condensed Ziffern', ${TITEL}`;
 
 /**
  * Ziffern in gleicher Breite wie in der Druckvorlage (dort „tabular-nums“): Jede Ziffer steht mittig in einem Feld,
@@ -56,21 +62,9 @@ function zeichne(ctx: Stift, kopf: StartnummernKopf, p: StartnummerDaten, blattM
   sperre(ctx, event, 52, 42 + 0.4 * m.event, 0.02, m.event);
   ctx.drawImage(logo, B - 52 - logoBreite, (84 - LOGO_HOEHE) / 2, logoBreite, LOGO_HOEHE);
 
-  // Lochmarken in den vier Ecken – in der Reihenfolge der Druckvorlage: Die Fußzeile liegt über den beiden unteren
-  for (const [lx, ly] of [[18, 36], [B - 18 - 12, 36], [18, H - 15 - 12], [B - 18 - 12, H - 15 - 12]] as const) {
-    ctx.fillStyle = PAPIER;
-    ctx.beginPath(); ctx.arc(lx + 6, ly + 6, 6, 0, 2 * Math.PI); ctx.fill();
-    ctx.strokeStyle = LOCH;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 2.5]);
-    ctx.beginPath(); ctx.arc(lx + 6, ly + 6, 5.25, 0, 2 * Math.PI); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // Nummer sehr groß, Name darunter
-  ctx.fillStyle = TINTE;
-  ctx.font = `900 ${m.zahlGroesse}px ${TITEL}`;
-  ziffern(ctx, m.zahl, 54, grundTitel(96, m.zahlGroesse * 0.84, m.zahlGroesse), -0.01, m.zahlGroesse);
+  // Nummer sehr groß (eine kleiner gesetzte lange Nummer steht mittig im Feld der größten), Name darunter
+  ctx.font = `900 ${m.zahlGroesse}px ${NUMMER}`;
+  ziffern(ctx, m.zahl, 54, grundTitel(96, SN_ZAHL_HOEHE, m.zahlGroesse), -0.01, m.zahlGroesse);
   ctx.font = `800 ${m.name}px ${TITEL}`;
   sperre(ctx, p.name.toUpperCase(), 54, grundTitel(H - 54 - m.name, m.name, m.name), 0.02, m.name);
 
@@ -104,10 +98,21 @@ function zeichne(ctx: Stift, kopf: StartnummernKopf, p: StartnummerDaten, blattM
   if (fussBreite(fuss) > fussPlatz) { while (fuss.length > 1 && fussBreite(fuss + '…') > fussPlatz) fuss = fuss.slice(0, -1); fuss = fuss.trimEnd() + '…'; }
   sperre(ctx, fuss, 54, fussY, 0.06, 10);
 
+  // Lochmarken in den vier Ecken, zuletzt gezeichnet: die oberen auf dem Band, die unteren hell auf der Fußzeile
+  for (const [lx, ly] of [[18, 36], [B - 18 - 12, 36], [18, H - 15 - 12], [B - 18 - 12, H - 15 - 12]] as const) {
+    ctx.fillStyle = PAPIER;
+    ctx.beginPath(); ctx.arc(lx + 6, ly + 6, 6, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = LOCH;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 2.5]);
+    ctx.beginPath(); ctx.arc(lx + 6, ly + 6, 5.25, 0, 2 * Math.PI); ctx.stroke();
+    ctx.setLineDash([]);
+  }
 }
 
 /** Die Schriften liegen in der App; hier wird nur gewartet, bis sie zum Zeichnen bereitstehen. */
-const ladeSchriften = () => Promise.all(['900 300px "Barlow Condensed"', '800 40px "Barlow Condensed"', '600 10px Inter'].map(f => document.fonts.load(f).catch(() => undefined)));
+const ladeSchriften = () => Promise.all(['900 300px "Barlow Condensed Ziffern"', '900 300px "Barlow Condensed"', '800 40px "Barlow Condensed"', '600 10px Inter']
+  .map(f => document.fonts.load(f, '0Aa').catch(() => undefined)));
 
 /** Eine Startnummer als Zeichnung (für Tests und zum Vergleich mit der Druckvorlage). */
 export async function zeichneStartnummer(kopf: StartnummernKopf, p: StartnummerDaten, format: BlattFormat, farbe: string): Promise<HTMLCanvasElement> {

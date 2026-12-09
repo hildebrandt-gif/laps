@@ -6,7 +6,7 @@
 */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, startnummerMass, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
+import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, SN_ABSTAND, startnummerMass, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
@@ -65,7 +65,7 @@ export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: Startnummer
         <BandMarke />
       </div>
       <span className="dr-loch ol" aria-hidden="true" /><span className="dr-loch or" aria-hidden="true" /><span className="dr-loch ul" aria-hidden="true" /><span className="dr-loch ur" aria-hidden="true" />
-      <div className="dr-sn-links" style={{ right: 54 + qrPx + 32 }}>
+      <div className="dr-sn-links" style={{ right: 54 + qrPx + SN_ABSTAND }}>
         <span className="dr-sn-zahl" style={{ fontSize: m.zahlGroesse }}>{m.zahl}</span>
         <span className="dr-sn-name" style={{ fontSize: m.name }}>{p.name}</span>
       </div>

@@ -3,7 +3,7 @@
   wie Leaderboard und Siegerehrung – einschließlich Gleichständen und der Gleichstands-Auswahl des Events.
 */
 import { describe, it, expect } from 'vitest';
-import { BLATT, blattAnzahl, LEISTE, leisteTexte, PAPIER, startnummern, URKUNDE, urkunden, urkundenName, urkundeRaster, werteMass } from '../../app/src/app/druck';
+import { BLATT, blattAnzahl, LEISTE, leisteTexte, PAPIER, SN_ZIFFER, startnummerMass, startnummern, URKUNDE, urkunden, urkundenName, urkundeRaster, werteMass } from '../../app/src/app/druck';
 import type { UrkundeDaten } from '../../app/src/app/druck';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { STANDARD_OPTIONEN } from '../../app/src/daten';
@@ -48,6 +48,24 @@ describe('Startnummern', () => {
     expect(BLATT.a5.hoehe * BLATT.a5.proSeite).toBe(PAPIER.hoehe);
     // A4 quer, um 90° gedreht
     expect([BLATT.a4.hoehe, BLATT.a4.breite]).toEqual([PAPIER.breite, PAPIER.hoehe]);
+  });
+
+  // design/AENDERUNGEN.md, „Startnummer: lange Nummern und Lochmarken“ (09.12.2026)
+  it('lange Nummern: ein- und zweistellig so groß wie immer; ab drei Stellen kleiner, mit Abstand zum weißen Feld des QR-Codes (im Druck mindestens 4 mm)', () => {
+    const { kopf } = startnummern(daten(['Anna']));
+    const groessen: Record<string, number[]> = {};
+    for (const format of ['a5', 'a4'] as const) {
+      const blatt = BLATT[format], proMm = 712 / blatt.breite;
+      groessen[format] = ['7', '42', '117', '888', '9999'].map(nummer => {
+        const m = startnummerMass(kopf, { id: 't', nummer, name: 'Anna', code: 'AR' + nummer.padStart(3, '0') }, blatt.breite, blatt.qrCm, 21);
+        expect(m.zahl).toBe(nummer.padStart(2, '0'));
+        // die Nummer beginnt 54 px vom Rand; das weiße Feld des QR-Codes endet 54 px vor dem rechten Rand
+        const abstandMm = (712 - 54 - m.qr - (54 + m.zahl.length * SN_ZIFFER * m.zahlGroesse)) / proMm;
+        expect(abstandMm).toBeGreaterThanOrEqual(nummer.length > 2 ? 9 : 20);
+        return m.zahlGroesse;
+      });
+    }
+    expect(groessen).toEqual({ a5: [300, 300, 232, 232, 174], a4: [300, 300, 252, 252, 189] });
   });
 });
 
