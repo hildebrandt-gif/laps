@@ -40,7 +40,7 @@ def zeit():
     return seite(B,links('STEFAN','Startnummer 08 · Classic Race',platzblock(3,6,B)),r,'30 Minuten · Runden à 1 km')
 def paceup():
     z=['4:28','4:16','4:07']
-    r=eb('DEINE 3 RUNDEN')+balken(z,PU,False,['Start',f'<span style="color:{PU};font-weight:700">−0:12</span>',f'<span style="color:{PU};font-weight:700">−0:09</span>'])+f'<div class="marke" style="border-color:{PU}"><b>JEDE RUNDE SCHNELLER</b><i>keine Strafzeit</i></div>'+werte([('RUNDEN','3','3 km'),('WERTUNG','12:51','ohne Strafe'),('SCHNELLSTE RUNDE','4:07','Runde 3'),('PLATZ','1','von 6')])
+    r=eb('DEINE 3 RUNDEN')+balken(z,PU,False,['Start',f'<span style="color:{PU};font-weight:700">−0:12</span>',f'<span style="color:{PU};font-weight:700">−0:09</span>'])+f'<div class="marke" style="border-color:{PU}"><b>JEDE RUNDE SCHNELLER</b><i>keine Strafzeit</i></div>'+werte([('WERTUNG','12:51','ohne Strafe'),('RUNDE 1 → 3','−0:21','Präzision: Platz 2'),('SCHNELLSTE RUNDE','4:07','Runde 3'),('PLATZ','1','von 6')])
     return seite(PU,links('ANDI','Startnummer 05 · Pace Up',platzblock(1,6,PU)),r,'3 × 1 km')
 def pacerace():
     z=['5:12','5:05','4:58','4:51','4:36']; lim=['6:00','5:40','5:20','5:00','4:40']
