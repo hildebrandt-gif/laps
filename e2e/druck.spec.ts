@@ -5,18 +5,29 @@
 */
 import { readFileSync } from 'node:fs';
 import { test, expect } from './hilfen';
-import type { Locator, Page } from '@playwright/test';
+import type { Download, Locator, Page } from '@playwright/test';
 import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten } from './hilfen';
 
-interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[] }
-/** Merkt sich jeden Druckauftrag: Zahl der Bögen und Blätter, Papierformat, Namen und QR-Codes auf den Blättern. */
-async function merkeDruck(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __druck: unknown[] };
+interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[]; imTipp: boolean }
+/**
+ * Merkt sich jeden Druckauftrag: Zahl der Bögen und Blätter, Papierformat, Namen und QR-Codes auf den Blättern – und ob
+ * das Druckfenster direkt im Tipp geöffnet wurde (Smartphones öffnen es sonst nicht).
+ * @param druckt false: ein Browser, der nicht drucken kann – der Aufruf bewirkt nichts und meldet nichts (eingebettete
+ *   Browser anderer Apps, teils die App auf dem Home-Bildschirm)
+ */
+async function merkeDruck(page: Page, druckt = true) {
+  await page.addInitScript(druckt => {
+    const w = window as unknown as { __druck: unknown[]; __imTipp: boolean };
     w.__druck = [];
+    w.__imTipp = false;
+    window.addEventListener('click', () => { w.__imTipp = true; }, true);
+    window.addEventListener('click', () => { w.__imTipp = false; });
     window.print = () => {
+      // ein Browser, der druckt, meldet sich mit „beforeprint“
+      if (druckt) window.dispatchEvent(new Event('beforeprint'));
       const bereich = document.querySelector('.dr-druck');
       w.__druck.push({
+        imTipp: w.__imTipp,
         boegen: bereich?.querySelectorAll('.dr-bogen').length ?? 0,
         blaetter: bereich?.querySelectorAll('.dr-sn, .dr-ur').length ?? 0,
         seite: /size: A4 (\w+)/.exec(bereich?.querySelector('style')?.textContent ?? '')?.[1] ?? '',
@@ -24,7 +35,7 @@ async function merkeDruck(page: Page) {
         codes: [...(bereich?.querySelectorAll('.dr-sn-code svg') ?? [])].map(el => el.getAttribute('aria-label') ?? '')
       });
     };
-  });
+  }, druckt);
 }
 const auftraege = (page: Page) => page.evaluate(() => (window as unknown as { __druck: Auftrag[] }).__druck);
 
@@ -94,7 +105,7 @@ test.describe('Startnummern drucken', () => {
     // A5 quer: zwei pro A4-Blatt
     await page.getByRole('button', { name: 'Alle 5 Startnummern · 3 Blatt A4' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(1);
-    expect((await auftraege(page))[0]).toMatchObject({ boegen: 3, blaetter: 5, seite: 'portrait', namen: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
+    expect((await auftraege(page))[0]).toMatchObject({ boegen: 3, blaetter: 5, seite: 'portrait', namen: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'], imTipp: true }); // direkt im Tipp, nicht erst danach
     expect((await auftraege(page))[0]!.codes[4]).toBe('QR-Code AR005, 5 cm');
 
     // A4 quer: eine pro Blatt, QR-Code 6 × 6 cm – auch dieses Blatt wird als A4 hoch gedruckt
@@ -106,7 +117,7 @@ test.describe('Startnummern drucken', () => {
     expect((await auftraege(page))[1]).toMatchObject({ boegen: 5, blaetter: 5, seite: 'portrait' });
     await page.getByRole('button', { name: 'Nur diese' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(3);
-    expect((await auftraege(page))[2]).toMatchObject({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Ben'] });
+    expect((await auftraege(page))[2]).toMatchObject({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Ben'], imTipp: true });
     await pruefeAnsicht(page);
   });
 
@@ -251,7 +262,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
     await haken.check();
     await fenster.getByLabel('Name', { exact: true }).fill('Dana');
     await fenster.getByRole('button', { name: 'Hinzufügen & nächste Person' }).click();
-    await expect.poll(() => auftraege(page)).toEqual([{ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Dana'], codes: ['QR-Code AR004, 5 cm'] }]);
+    await expect.poll(() => auftraege(page)).toMatchObject([{ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Dana'], codes: ['QR-Code AR004, 5 cm'] }]);
     await expect(haken).toBeChecked();
     await expect(page.locator('.dr-druck .dr-sn')).toContainText('Sonntagslauf');
 
@@ -260,7 +271,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
     await fenster.getByRole('button', { name: 'Emil hinzufügen' }).click();
     await expect(fenster).toHaveCount(0);
     await expect.poll(async () => (await auftraege(page)).length).toBe(2);
-    expect((await auftraege(page))[1]).toEqual({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Emil'], codes: ['QR-Code AR005, 5 cm'] });
+    expect((await auftraege(page))[1]).toMatchObject({ boegen: 1, blaetter: 1, seite: 'portrait', namen: ['Emil'], codes: ['QR-Code AR005, 5 cm'] });
 
     // beim nächsten Öffnen ist der Haken wieder aus; im laufenden Rennen geht es genauso
     await starten(page);
@@ -312,10 +323,10 @@ test.describe('Urkunden drucken', () => {
 
     await page.getByRole('button', { name: 'Alle 4 Urkunden · eine PDF' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(1);
-    expect((await auftraege(page))[0]).toMatchObject({ boegen: 4, blaetter: 4, seite: 'portrait', namen: ['Ben', 'Anna', 'Dana', 'Cleo'] });
+    expect((await auftraege(page))[0]).toMatchObject({ boegen: 4, blaetter: 4, seite: 'portrait', namen: ['Ben', 'Anna', 'Dana', 'Cleo'], imTipp: true }); // direkt im Tipp
     await page.getByRole('button', { name: 'Diese Urkunde' }).click();
     await expect.poll(() => auftraege(page)).toHaveLength(2);
-    expect((await auftraege(page))[1]).toMatchObject({ boegen: 1, namen: ['Cleo'] });
+    expect((await auftraege(page))[1]).toMatchObject({ boegen: 1, namen: ['Cleo'], imTipp: true });
 
     // „Für das nächste Rennen“ entfällt; neu: teilen
     await expect(page.getByText('Fürs nächste Rennen')).toHaveCount(0);
@@ -345,7 +356,7 @@ test.describe('Urkunden drucken', () => {
     await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('Dana');
   });
 
-  test('Druckoptionen: „Platzierung zeigen“ und „Zieleinlauf zeigen“ sind standardmäßig an und bleiben je Event gemerkt', async ({ page }) => {
+  test('Druckoptionen: Auswahl „Platzierung“ (Alle Plätze · Nur Platz 1 bis 3 · Keine) und „Zieleinlauf zeigen“, je Event gemerkt', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Schullauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
     await starten(page);
@@ -353,19 +364,44 @@ test.describe('Urkunden drucken', () => {
     await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
     await page.getByRole('link', { name: 'Urkunden drucken' }).click();
     const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
-    const platz = page.getByRole('switch', { name: 'Platzierung zeigen' }), zieleinlauf = page.getByRole('switch', { name: 'Zieleinlauf zeigen' });
-    await expect(platz).toBeChecked();
+    const auswahl = page.getByRole('radiogroup', { name: 'Platzierung' }), zieleinlauf = page.getByRole('switch', { name: 'Zieleinlauf zeigen' });
+    const wahl = (name: string) => auswahl.getByRole('radio', { name, exact: true });
+    const letzte = async () => { for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Nächste Person' }).click(); };
+    const erste = async () => { for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Vorherige Person' }).click(); };
+
+    // drei gleich breite Knöpfe, „Alle Plätze“ ist gewählt; den früheren Schalter gibt es nicht mehr
+    await expect(auswahl.getByRole('radio')).toHaveText(['Alle Plätze', 'Nur Platz 1 bis 3', 'Keine']);
+    await expect(wahl('Alle Plätze')).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Platzierung zeigen' })).toHaveCount(0);
+    const breiten = await auswahl.getByRole('radio').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
+    expect(new Set(breiten).size).toBe(1);
+    const hoehen = await auswahl.getByRole('radio').evaluateAll(els => els.map(el => el.getBoundingClientRect().height));
+    for (const h of hoehen) expect(h).toBeGreaterThanOrEqual(48);
     await expect(zieleinlauf).toBeChecked();
     await expect(vorschau.locator('.dr-ur-platz')).toContainText('1.');
     await expect(vorschau.locator('.dr-ur-werte')).toContainText('Platz');
+    await letzte();
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('FinisherPlatz 4 von 4');
 
-    // aus: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ entfällt – auch für die Erste
-    await platz.click();
-    await expect(platz).not.toBeChecked();
+    // „Nur Platz 1 bis 3“: die Vierte bekommt „FINISHER“ ohne Platzzeile und ohne den Wert „Platz“, das Podest bleibt groß
+    await wahl('Nur Platz 1 bis 3').click();
+    await expect(wahl('Nur Platz 1 bis 3')).toBeChecked();
+    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen „Finisher“ ohne Platz.')).toBeVisible();
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('Finisher');
+    await expect(vorschau.locator('.dr-ur-werte')).not.toContainText('Platz');
+    await expect(vorschau.locator('.dr-ur-leiste')).toHaveCount(1); // der Zieleinlauf bleibt
+    await erste();
+    await expect(vorschau.locator('.dr-ur-platz')).toContainText('1.');
+    await expect(vorschau.locator('.dr-ur-werte')).toContainText('Platz');
+    await pruefeAnsicht(page);
+
+    // „Keine“: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ entfällt – auch für die Erste
+    await wahl('Keine').click();
+    await expect(wahl('Keine')).toBeChecked();
     await expect(vorschau.locator('.dr-ur-wort')).toHaveText('Finisher');
     await expect(vorschau.locator('.dr-ur-platz')).toHaveCount(0);
     await expect(vorschau.locator('.dr-ur-werte')).not.toContainText('Platz');
-    await expect(page.getByText('Alle bekommen „Finisher“, ohne Platz')).toBeVisible();
+    await expect(page.getByText('Alle bekommen „Finisher“, nirgends ein Platz.')).toBeVisible();
     await zieleinlauf.click();
     await expect(vorschau.locator('.dr-ur-leiste')).toHaveCount(0);
     await expect(vorschau).not.toContainText('Zieleinlauf');
@@ -374,9 +410,13 @@ test.describe('Urkunden drucken', () => {
 
     // gemerkt: nach dem Neuladen ist es noch so
     await neuLaden(page);
-    await expect(page.getByRole('switch', { name: 'Platzierung zeigen' })).not.toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Keine', exact: true })).toBeChecked();
     await expect(page.getByRole('switch', { name: 'Zieleinlauf zeigen' })).not.toBeChecked();
     await expect(page.getByRole('img', { name: 'Urkunden drucken' }).locator('.dr-ur-wort')).toHaveText('Finisher');
+    await page.getByRole('radio', { name: 'Nur Platz 1 bis 3', exact: true }).click();
+    await neuLaden(page);
+    await expect(page.getByRole('radio', { name: 'Nur Platz 1 bis 3', exact: true })).toBeChecked();
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' }).locator('.dr-ur-platz')).toContainText('1.');
   });
 
   test('feste Rundenzahl: „Deine Zeit“ mit der Gesamtzeit und die Rundenbalken; den Schalter „Zieleinlauf zeigen“ gibt es nur bei fester Strecke', async ({ page }) => {
@@ -391,7 +431,7 @@ test.describe('Urkunden drucken', () => {
     await expect(vorschau).toContainText('Deine 3 Runden');
     await expect(vorschau.locator('.dr-ur-runde')).toHaveCount(3);
     await expect(vorschau.locator('.dr-ur-leiste')).toHaveCount(0);
-    await expect(page.getByRole('switch', { name: 'Platzierung zeigen' })).toBeVisible();
+    await expect(page.getByRole('radiogroup', { name: 'Platzierung' })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Zieleinlauf zeigen' })).toHaveCount(0);
     expect(await passtAlles(vorschau)).toEqual([]);
   });
@@ -403,6 +443,136 @@ test.describe('Urkunden drucken', () => {
     await page.goto(page.url() + '/urkunden');
     await expect(page.getByText('Urkunden gibt es nach dem Ende des Rennens.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Urkunde/ }).first()).toBeDisabled();
+  });
+});
+
+/*
+  Manche Browser öffnen kein Druckfenster: eingebettete Browser anderer Apps (Link aus einer Nachricht) und teils die App
+  auf dem Home-Bildschirm. Der Knopf bleibt dann nicht stumm (design/AENDERUNGEN.md, „Drucken auf dem iPhone“): Die App
+  erzeugt dasselbe als PDF, gibt sie ins Teilen-Menü (hier im Test: ein Download) und sagt das kurz.
+*/
+test.describe('Browser, der nicht drucken kann: PDF statt Stille', () => {
+  const HINWEIS = 'Dieser Browser kann nicht direkt drucken. Du bekommst stattdessen eine PDF zum Teilen. Dort „Drucken“ wählen.';
+  const DAUERND = /Dieser Browser kann nicht direkt drucken: Die Knöpfe erzeugen eine PDF/;
+  /** Name der Datei und Seitengrößen der PDF in Millimetern */
+  async function pdfVon(laden: Promise<Download>): Promise<{ name: string; seiten: string[] }> {
+    const datei = await laden;
+    const pdf = readFileSync(await datei.path()).toString('latin1');
+    expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+    return { name: datei.suggestedFilename(), seiten: [...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m => `${Math.round(+m[1]! / 72 * 25.4)} × ${Math.round(+m[2]! / 72 * 25.4)}`) };
+  }
+
+  test('Startnummern: „Alle“ und „Nur diese“ liefern eine PDF – A5 zwei je Seite auf A4 hoch, A4 als Querseite', async ({ page }) => {
+    await merkeDruck(page, false);
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
+    await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+    await expect(page.getByText(/am Drucker nichts umstellen/)).toBeVisible();
+
+    // erster Tipp: Das Druckfenster wird versucht (direkt im Tipp); weil nichts passiert, kommt die PDF mit einem kurzen Hinweis
+    let laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Alle 5 Startnummern · 3 Blatt A4' }).click();
+    let pdf = await pdfVon(laden);
+    expect(pdf.name).toMatch(/^anyrace-startnummern-lauftreff-abend-\d{4}-\d\d-\d\d\.pdf$/);
+    expect(pdf.seiten).toEqual(['210 × 297', '210 × 297', '210 × 297']);
+    await expect(page.getByText(HINWEIS)).toBeVisible();
+    expect(await auftraege(page)).toMatchObject([{ imTipp: true, boegen: 3 }]);
+    // von da an sagt es auch der Text unter den Knöpfen; der Hinweis auf das Druckfenster entfällt
+    await expect(page.getByText(DAUERND)).toBeVisible();
+    await expect(page.getByText(/am Drucker nichts umstellen/)).toHaveCount(0);
+    await pruefeAnsicht(page);
+
+    // jeder weitere Tipp liefert sofort die PDF, ohne es noch einmal mit dem Druckfenster zu versuchen
+    await page.getByRole('button', { name: 'Nächste Person' }).click();
+    laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Nur diese' }).click();
+    pdf = await pdfVon(laden);
+    expect(pdf.name).toMatch(/^anyrace-startnummer-2-lauftreff-abend-.*\.pdf$/);
+    expect(pdf.seiten).toEqual(['210 × 297']);
+    await page.getByRole('radio', { name: /^A4/ }).click();
+    laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Alle 5 Startnummern · 5 Blatt A4' }).click();
+    expect((await pdfVon(laden)).seiten).toEqual(Array(5).fill('297 × 210'));
+    expect(await auftraege(page)).toHaveLength(1);
+  });
+
+  test('Urkunden: „Diese Urkunde“ und „Alle Urkunden“ liefern eine PDF, eine Querseite je Person', async ({ page }) => {
+    await merkeDruck(page, false);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await starten(page);
+    for (const name of ['Ben', 'Anna', 'Dana', 'Cleo']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('Ben');
+
+    let laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Diese Urkunde' }).click();
+    await page.clock.fastForward(1100); // so lange darf sich ein Druckfenster melden
+    let pdf = await pdfVon(laden);
+    expect(pdf.name).toMatch(/^anyrace-urkunde-ben-sonntagslauf-.*\.pdf$/);
+    expect(pdf.seiten).toEqual(['297 × 210']);
+    await expect(page.getByText(HINWEIS)).toBeVisible();
+    await expect(page.getByText(DAUERND)).toBeVisible();
+    expect(await auftraege(page)).toMatchObject([{ imTipp: true, boegen: 1, namen: ['Ben'] }]);
+
+    laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Alle 4 Urkunden · eine PDF' }).click();
+    pdf = await pdfVon(laden);
+    expect(pdf.name).toMatch(/^anyrace-urkunden-sonntagslauf-.*\.pdf$/);
+    expect(pdf.seiten).toEqual(Array(4).fill('297 × 210'));
+    expect(await auftraege(page)).toHaveLength(1);
+    // „Urkunde teilen“ und „Alle teilen“ gehen wie bisher
+    laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Urkunde teilen' }).click();
+    expect((await laden).suggestedFilename()).toMatch(/\.png$/);
+  });
+
+  test('dauert das Erzeugen länger, als das Gerät das Teilen-Menü nach einem Tipp öffnet, liegt die PDF bereit: Der nächste Tipp öffnet es sofort', async ({ page }) => {
+    await merkeDruck(page, false);
+    // ein Smartphone mit Teilen-Menü; „aktiv“ heißt: Es wurde gerade getippt
+    await page.addInitScript(() => {
+      const w = window as unknown as { __geteilt: string[]; __aktiv: boolean };
+      w.__geteilt = [];
+      w.__aktiv = false;
+      Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+      Object.defineProperty(navigator, 'share', { value: async (d: ShareData) => { w.__geteilt.push(...(d.files ?? []).map(f => `${f.name} ${f.type}`)); }, configurable: true });
+      Object.defineProperty(navigator, 'userActivation', { get: () => ({ isActive: w.__aktiv, hasBeenActive: true }), configurable: true });
+    });
+    const geteilt = () => page.evaluate(() => (window as unknown as { __geteilt: string[] }).__geteilt);
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await page.getByRole('link', { name: /Startnummern drucken/ }).click();
+    const alle = page.getByRole('button', { name: 'Alle 3 Startnummern · 2 Blatt A4' });
+    await alle.click();
+    await expect(page.getByText('Die PDF ist fertig. Bitte noch einmal tippen, dann öffnet sich das Teilen-Menü.')).toBeVisible();
+    expect(await geteilt()).toEqual([]);
+    await expect(alle).toBeEnabled();
+    // zweiter Tipp: die fertige PDF geht sofort ins Teilen-Menü
+    await page.evaluate(() => { (window as unknown as { __aktiv: boolean }).__aktiv = true; });
+    await alle.click();
+    await expect.poll(geteilt).toHaveLength(1);
+    expect((await geteilt())[0]).toMatch(/^anyrace-startnummern-lauftreff-abend-.*\.pdf application\/pdf$/);
+    // ein anderes Format ist eine andere PDF: Sie wird neu erzeugt und gleich geteilt
+    await page.getByRole('radio', { name: /^A4/ }).click();
+    await page.getByRole('button', { name: 'Alle 3 Startnummern · 3 Blatt A4' }).click();
+    await expect.poll(geteilt).toHaveLength(2);
+    expect(await auftraege(page)).toHaveLength(1);
+  });
+
+  test('Nachmeldung mit „gleich drucken“: Die Startnummer der neuen Person kommt als PDF', async ({ page }) => {
+    await merkeDruck(page, false);
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
+    await page.getByRole('button', { name: '+ Nachmeldung' }).click();
+    const fenster = page.getByRole('dialog');
+    await fenster.getByRole('checkbox', { name: 'Startnummer mit QR-Code gleich drucken' }).check();
+    await fenster.getByLabel('Name', { exact: true }).fill('Cleo');
+    const laden = page.waitForEvent('download');
+    await fenster.getByRole('button', { name: 'Cleo hinzufügen' }).click();
+    const pdf = await pdfVon(laden);
+    expect(pdf.name).toMatch(/^anyrace-startnummer-3-sonntagslauf-.*\.pdf$/);
+    expect(pdf.seiten).toEqual(['210 × 297']);
+    await expect(page.getByText(HINWEIS)).toBeVisible();
   });
 });
 

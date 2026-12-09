@@ -29,6 +29,9 @@
 .dr-gruppe button[disabled] { opacity: 0.4; cursor: default; }
 .dr-gruppe button b { font-size: 14.5px; font-weight: 800; }
 .dr-gruppe button span { font-size: 11.5px; color: var(--text-leise); }
+.dr-gruppe.dr-drei > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dr-gruppe.dr-drei button b { font-size: 13.5px; line-height: 1.15; text-align: center; text-wrap: balance; }
+.dr-option-name { font-size: 15px; font-weight: 700; }
 .dr-text { font-size: 13px; line-height: 1.45; color: var(--text-weich); }
 .dr-knoepfe { display: flex; flex-direction: column; gap: 10px; }
 .dr-haupt { min-height: 62px; padding: 8px 14px; border-radius: 16px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 17.5px; font-weight: 800; cursor: pointer; }

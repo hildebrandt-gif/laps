@@ -16,7 +16,10 @@ import { useWachhalten } from '../../app/wachhalten';
 import type { RennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
 import type { Schritt } from '../../app/weg';
+import { dateiName } from '../../app/datei';
 import { startnummern, startnummerVon } from '../../app/druck';
+import { startnummernPdf } from '../../app/startnummerBild';
+import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
 import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
@@ -116,7 +119,11 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   // Die Bögen stehen hier und nicht im Fenster „Nachmelden“: Sie müssen bleiben, auch wenn das Fenster schon zu ist.
   const { drucke, bereich: druckBereich } = useDruck();
   const druckeStartnummer = useCallback((person: Teilnahme) => {
-    drucke(startnummernBoegen(startnummern(daten).kopf, [startnummerVon(person)], 'a5'));
+    const kopf = startnummern(daten).kopf, nummer = startnummerVon(person);
+    drucke(startnummernBoegen(kopf, [nummer], 'a5'), {
+      name: dateiName(t.druck.startnummern.dateiEine, `${nummer.nummer} ${daten.event.name}`, new Date(), 'pdf'), stand: nummer.id,
+      pdf: () => startnummernPdf(kopf, [nummer], 'a5', formatFarbeJetzt(kopf.format))
+    });
   }, [drucke, daten]);
 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);

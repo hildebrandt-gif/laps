@@ -6,7 +6,7 @@
 */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { LEISTE, leisteTexte, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
+import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, startnummerMass, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
@@ -44,20 +44,9 @@ export function Vorschau({ hoehe, titel, children }: { hoehe: number; titel?: st
 }
 
 const farbe = (format: string): CSSProperties => ({ '--dr-farbe': `var(--format-${format})` } as CSSProperties);
-/** Schriftgröße so, dass der Text in die Breite passt (Barlow Condensed, Großbuchstaben: etwa 0,5 em je Zeichen). */
-const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
-  Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
 
 /** Das Logo im Band: einfarbig und dunkel wie die Schrift auf dem Band, bei jeder Formatfarbe (design/AENDERUNGEN.md, „Logo auf Startnummern und Urkunden“). */
 const BandMarke = ({ hoehe = 40 }: { hoehe?: number }) => <LogoBild einfarbig="dunkel" hoehe={hoehe} className="dr-marke" />;
-
-/**
- * Weißer Rand um den QR-Code in Modulen. Drumherum bleibt das helle Papier frei, zusammen mindestens vier Module
- * Ruhezone (im Browser-Test „Startnummern drucken“ für beide Formate nachgemessen).
- */
-const QR_RAND = 2;
-/** Mitte des QR-Codes in der Höhe: senkrecht mittig zur großen Nummer (Entwurf: 145 px + halbe Höhe). */
-const QR_MITTE = 242;
 
 /**
  * Startnummer: Band in der Kennfarbe, Nummer sehr groß, Name darunter, QR-Code rechts (ohne Text darunter), dunkle Fußzeile
@@ -67,21 +56,18 @@ const QR_MITTE = 242;
  */
 export function StartnummerBlatt({ kopf, p, blattMm, qrCm }: { kopf: StartnummernKopf; p: StartnummerDaten; blattMm: number; qrCm: number }) {
   const tx = t.druck.startnummern;
-  const module = p.code ? qrMatrix(p.code).length : 21;
-  const qrPx = (qrCm * 10 * (ENTWURF.breite / blattMm) * (module + 2 * QR_RAND)) / module;
-  const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
-  // Der Eventname hat den Platz bis zum Logo: Ein langer Name wird kleiner gesetzt, notfalls gekürzt.
-  const nameBreite = 712 - 104 - 150 - 16;
+  const m = startnummerMass(kopf, p, blattMm, qrCm, p.code ? qrMatrix(p.code).length : 21);
+  const qrPx = m.qr;
   return (
     <div className="dr-sn" style={farbe(kopf.format)}>
       <div className="dr-sn-band">
-        <span className="dr-sn-event"><b style={{ fontSize: passend(kopf.event, nameBreite, 40, 20, 0.48) }}>{kopf.event}</b></span>
+        <span className="dr-sn-event"><b style={{ fontSize: m.event }}>{kopf.event}</b></span>
         <BandMarke />
       </div>
       <span className="dr-loch ol" aria-hidden="true" /><span className="dr-loch or" aria-hidden="true" /><span className="dr-loch ul" aria-hidden="true" /><span className="dr-loch ur" aria-hidden="true" />
       <div className="dr-sn-links" style={{ right: 54 + qrPx + 32 }}>
-        <span className="dr-sn-zahl" style={{ fontSize: zahl.length <= 2 ? 300 : passend(zahl, 712 - 54 - 54 - qrPx - 32, 300, 120, 0.47) }}>{zahl}</span>
-        <span className="dr-sn-name" style={{ fontSize: passend(p.name, 712 - 54 - 54 - qrPx - 32, 54, 22, 0.47) }}>{p.name}</span>
+        <span className="dr-sn-zahl" style={{ fontSize: m.zahlGroesse }}>{m.zahl}</span>
+        <span className="dr-sn-name" style={{ fontSize: m.name }}>{p.name}</span>
       </div>
       {p.code && (
         <div className="dr-sn-qr" style={{ width: qrPx, top: QR_MITTE - qrPx / 2 }}>

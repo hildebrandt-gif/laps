@@ -55,13 +55,15 @@ export interface Optionen {
   nummer: boolean;
   /** Zieleingabe „Kamera-Scan“ anbieten. Standard: an. */
   kamera: boolean;
-  /** Urkunden: Platzierung zeigen. Aus: alle bekommen „Finisher“ ohne Platz (Teilpaket 2.16). */
+  /** Urkunden: Platzierung zeigen. Aus: alle bekommen „Finisher“, nirgends ein Platz (Auswahl „Keine“). */
   urkundePlatz: boolean;
+  /** Urkunden: nur Platz 1 bis 3 zeigen, alle anderen „Finisher“ ohne Platz (Auswahl „Nur Platz 1 bis 3“; gilt nur mit urkundePlatz). */
+  urkundeNurPodest: boolean;
   /** Urkunden im Classic Race über eine feste Strecke: die Leiste „Zieleinlauf“ zeigen. */
   urkundeZieleinlauf: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeZieleinlauf: true };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeNurPodest: false, urkundeZieleinlauf: true };
 
 export interface Lauf {
   id: string;
@@ -72,6 +74,14 @@ export interface Lauf {
 }
 
 export const optionenVon = (lauf: Lauf): Optionen => ({ ...STANDARD_OPTIONEN, ...lauf.optionen });
+
+/**
+ * Urkunden, Auswahl „Platzierung“ (design/AENDERUNGEN.md): alle Plätze, nur Platz 1 bis 3 oder keine. Gespeichert als zwei
+ * Schalter – so gilt die Einstellung aus dem früheren Schalter „Platzierung zeigen“ weiter (an = alle, aus = keine).
+ */
+export type UrkundenPlaetze = 'alle' | 'podest' | 'keine';
+export const urkundenPlaetze = (o: Optionen): UrkundenPlaetze => (!o.urkundePlatz ? 'keine' : o.urkundeNurPodest ? 'podest' : 'alle');
+export const mitUrkundenPlaetzen = (wahl: UrkundenPlaetze): Pick<Optionen, 'urkundePlatz' | 'urkundeNurPodest'> => ({ urkundePlatz: wahl !== 'keine', urkundeNurPodest: wahl === 'podest' });
 
 export interface Person {
   id: string;

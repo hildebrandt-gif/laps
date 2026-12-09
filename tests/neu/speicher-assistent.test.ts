@@ -4,7 +4,7 @@
 */
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { nummeriere, oeffneSpeicher, optionenVon, SpeicherProblem } from '../../app/src/daten';
+import { mitUrkundenPlaetzen, nummeriere, oeffneSpeicher, optionenVon, SpeicherProblem, urkundenPlaetze } from '../../app/src/daten';
 import type { Speicher } from '../../app/src/daten';
 import { T0 } from '../hilfen/zeit.js';
 
@@ -49,7 +49,7 @@ describe('Event anlegen und Angaben ändern', () => {
   it('neue Events übernehmen die Standards der App-Einstellungen; danach gehören sie zum Event', async () => {
     const erstes = await sp.eventAnlegen({ name: 'Eins', format: 'pace-up' }, T0);
     expect(erstes.lauf.regeln).toMatchObject({ nachfrage: true, scansperre: true });
-    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeZieleinlauf: true }); // der Bluetooth-Scanner ist standardmäßig aus
+    expect(optionenVon(erstes.lauf)).toEqual({ countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeNurPodest: false, urkundeZieleinlauf: true }); // der Bluetooth-Scanner ist standardmäßig aus
     await sp.einstellungSetzen('standards', { countdown: false, toene: true, nachfrage: false, scansperre: true });
     const zweites = await sp.eventAnlegen({ name: 'Zwei', format: 'pace-up' }, T0);
     expect(zweites.lauf.regeln).toMatchObject({ nachfrage: false, scansperre: true });
@@ -61,6 +61,24 @@ describe('Event anlegen und Angaben ändern', () => {
     const { event } = await sp.eventAnlegen({ name: 'Testlauf', format: 'pace-up' }, T0);
     await sp.optionenAendern(event.id, { vorlaeufig: false });
     expect(optionenVon((await daten(event.id)).lauf)).toMatchObject({ vorlaeufig: false, countdown: true });
+  });
+
+  it('Urkunden, Auswahl „Platzierung“: Standard „Alle Plätze“; der frühere Schalter gilt weiter (an = alle, aus = keine); je Event gemerkt', async () => {
+    const { event, lauf } = await sp.eventAnlegen({ name: 'Testlauf' }, T0);
+    expect(urkundenPlaetze(optionenVon(lauf))).toBe('alle');
+    // Events aus Teilpaket 2.16 kennen nur den Schalter „Platzierung zeigen“
+    const frueher = (urkundePlatz: boolean) => optionenVon({ ...lauf, optionen: { countdown: true, toene: true, urkundePlatz, urkundeZieleinlauf: true } as typeof lauf.optionen });
+    expect(urkundenPlaetze(frueher(true))).toBe('alle');
+    expect(urkundenPlaetze(frueher(false))).toBe('keine');
+    for (const wahl of ['podest', 'keine', 'alle'] as const) {
+      await sp.optionenAendern(event.id, mitUrkundenPlaetzen(wahl));
+      expect(urkundenPlaetze(optionenVon((await daten(event.id)).lauf))).toBe(wahl);
+    }
+    // von „Nur Platz 1 bis 3“ direkt auf „Keine“ und zurück auf „Alle Plätze“: nichts bleibt hängen
+    await sp.optionenAendern(event.id, mitUrkundenPlaetzen('podest'));
+    await sp.optionenAendern(event.id, mitUrkundenPlaetzen('keine'));
+    await sp.optionenAendern(event.id, { urkundePlatz: true });
+    expect(urkundenPlaetze(optionenVon((await daten(event.id)).lauf))).toBe('alle');
   });
 
   it('Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ sind an – auch bei Events von vorher – und einzeln abschaltbar', async () => {

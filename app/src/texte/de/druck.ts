@@ -8,6 +8,12 @@ export const druck = {
   naechste: 'Nächste Person',
   vonAnzahl: (n: number, von: number) => `${n} von ${von}`,
   hinweisDrucken: 'Die Seiten sind für A4 hoch gesetzt: am Drucker nichts umstellen. In 100 % drucken, nicht „an Seite anpassen“. Für eine PDF im Druckfenster „Als PDF sichern“ wählen.',
+  /** Browser, die nicht drucken können (eingebettete Browser, teils die App auf dem Home-Bildschirm): stattdessen eine PDF */
+  ohneDruck: 'Dieser Browser kann nicht direkt drucken. Du bekommst stattdessen eine PDF zum Teilen. Dort „Drucken“ wählen.',
+  hinweisOhneDruck: 'Dieser Browser kann nicht direkt drucken: Die Knöpfe erzeugen eine PDF und öffnen das Teilen-Menü. Dort „Drucken“ wählen. Die Seiten sind fertig für A4 gesetzt.',
+  pdfFehler: 'Die PDF ließ sich nicht erzeugen. Bitte noch einmal versuchen.',
+  /** das Erzeugen hat länger gedauert, als das Gerät das Teilen-Menü nach einem Tipp öffnet */
+  pdfBereit: 'Die PDF ist fertig. Bitte noch einmal tippen, dann öffnet sich das Teilen-Menü.',
   startnummern: {
     titel: 'Startnummern drucken',
     vorschau: (format: string) => `Startnummer · Vorschau · ${format}`,
@@ -21,7 +27,9 @@ export const druck = {
     alle: (n: number, blatt: number) => `Alle ${n} Startnummern · ${blatt} Blatt A4`,
     eine: (blatt: number) => `1 Startnummer · ${blatt} Blatt A4`,
     nurDiese: 'Nur diese',
-    qrTitel: (code: string, cm: number) => `QR-Code ${code}, ${cm} cm`
+    qrTitel: (code: string, cm: number) => `QR-Code ${code}, ${cm} cm`,
+    dateiEine: `${DATEI_NAME}-startnummer`,
+    dateiAlle: `${DATEI_NAME}-startnummern`
   },
   urkunden: {
     titel: 'Urkunden drucken',
@@ -31,10 +39,17 @@ export const druck = {
     design: 'Design',
     vorlage: APP_NAME,
     vorlageText: 'in der Farbe des Formats · weitere Vorlagen folgen',
-    plaetze: 'Großer Platz für Platz 1–3, alle anderen „Finisher“',
-    ohnePlaetze: 'Alle bekommen „Finisher“, ohne Platz',
     optionen: 'Auf der Urkunde',
-    platzZeigen: { name: 'Platzierung zeigen', text: 'Aus: Alle bekommen „Finisher“ ohne Platz, zum Beispiel für Schulen und Kinderläufe.' },
+    /** Auswahl mit drei Möglichkeiten (design/AENDERUNGEN.md, „Auswahl Platzierung“) */
+    platzierung: {
+      name: 'Platzierung',
+      wahl: { alle: 'Alle Plätze', podest: 'Nur Platz 1 bis 3', keine: 'Keine' },
+      text: {
+        alle: 'Platz 1 bis 3 groß, alle anderen „Finisher“ mit ihrem Platz.',
+        podest: 'Platz 1 bis 3 groß, alle anderen „Finisher“ ohne Platz.',
+        keine: 'Alle bekommen „Finisher“, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.'
+      }
+    },
     zieleinlaufZeigen: { name: 'Zieleinlauf zeigen', text: 'Eine Linie mit allen Zieleinläufen, der eigene hervorgehoben. Ohne fremde Namen.' },
     kinder: (n: number) => (n === 1 ? '1 Kind in der Kids-Wertung' : `${n} Kinder in der Kids-Wertung`),
     alle: (n: number) => (n === 1 ? '1 Urkunde · eine PDF' : `Alle ${n} Urkunden · eine PDF`),

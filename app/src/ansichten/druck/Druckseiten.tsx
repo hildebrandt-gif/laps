@@ -3,6 +3,7 @@
   Links die Vorschau zum Durchblättern, rechts die Auswahl und die Druck-Knöpfe. Gedruckt wird über das Druckfenster
   des Geräts (dort auch „Als PDF sichern“): Aufs Papier kommen nur die Blätter, in echter Größe. Jede Seite ist
   A4 hoch – was quer steht, dreht die App selbst, damit am Drucker nichts umgestellt werden muss.
+  Kann ein Browser nicht drucken, erzeugen dieselben Knöpfe eine PDF fürs Teilen-Menü (drucker.tsx).
   In der Beta gibt es nur die Vorlage „AnyRace“; „Nur neue drucken“, QR-Karten und Etiketten kommen später.
 */
 import { useEffect, useState } from 'react';
@@ -10,12 +11,13 @@ import type { CSSProperties, ReactNode } from 'react';
 import { dateiName, speichereBlob } from '../../app/datei';
 import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
 import type { BlattFormat } from '../../app/druck';
+import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt, urkundeBild, urkundenPdf } from '../../app/urkundeBild';
 import { useApp } from '../../app/kontext';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import { leseWeg, wegZu, woher } from '../../app/weg';
-import { optionenVon } from '../../daten';
+import { mitUrkundenPlaetzen, optionenVon, urkundenPlaetze } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { KnopfLink, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
@@ -96,12 +98,18 @@ function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => 
   const { kopf, liste } = startnummern(daten);
   const [format, setFormat] = useState<BlattFormat>('a5');
   const [nr, setNr] = useState(0);
-  const { drucke, bereich } = useDruck();
+  const { drucke, bereich, direkt, beschaeftigt } = useDruck();
   const blatt = BLATT[format];
   const qr = blatt.qrCm; // fest je Format: A5 5 × 5 cm, A4 6 × 6 cm
   const p = liste[Math.min(nr, liste.length - 1)];
 
   const boegen = (auswahl: typeof liste) => startnummernBoegen(kopf, auswahl, format);
+  // dasselbe als PDF, wenn der Browser nicht drucken kann
+  const alsPdf = (auswahl: typeof liste, eine: boolean) => ({
+    name: dateiName(eine ? s.dateiEine : s.dateiAlle, eine ? `${auswahl[0]?.nummer ?? ''} ${daten.event.name}` : daten.event.name, new Date(), 'pdf'),
+    stand: format,
+    pdf: () => startnummernPdf(kopf, auswahl, format, formatFarbeJetzt(kopf.format))
+  });
 
   return (
     <Druckrahmen daten={daten} neuLaden={neuLaden} was={s.vorschau(s.formate[format].name)}>
@@ -129,11 +137,11 @@ function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => 
           <span className="dr-text">{s.papierText}</span>
         </section>
         <div className="dr-knoepfe">
-          <button type="button" className="dr-haupt" disabled={!liste.length} onClick={() => drucke(boegen(liste))}>{s.alle(liste.length, blattAnzahl(liste.length, format))}</button>
+          <button type="button" className="dr-haupt" disabled={!liste.length || beschaeftigt} onClick={() => drucke(boegen(liste), alsPdf(liste, false))}>{s.alle(liste.length, blattAnzahl(liste.length, format))}</button>
           <div className="dr-zwei">
-            <button type="button" className="rl-knopf" disabled={!p} onClick={() => p && drucke(boegen([p]))}>{s.nurDiese}</button>
+            <button type="button" className="rl-knopf" disabled={!p || beschaeftigt} onClick={() => p && drucke(boegen([p]), alsPdf([p], true))}>{s.nurDiese}</button>
           </div>
-          <span className="dr-hinweis">{tx.hinweisDrucken}</span>
+          <span className="dr-hinweis">{direkt ? tx.hinweisDrucken : tx.hinweisOhneDruck}</span>
         </div>
       </aside>
       {bereich}
@@ -164,10 +172,11 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   // Druckoptionen, je Event gemerkt: Platzierung und (Classic Race über eine feste Strecke) der Zieleinlauf
   const { speicher } = useApp();
   const optionen = optionenVon(daten.lauf);
-  const { kopf, liste, kinder, art } = urkunden(sicht, !!daten.event.wertungsgruppen, { platz: optionen.urkundePlatz, zieleinlauf: optionen.urkundeZieleinlauf });
+  const plaetze = urkundenPlaetze(optionen);
+  const { kopf, liste, kinder, art } = urkunden(sicht, !!daten.event.wertungsgruppen, { plaetze, zieleinlauf: optionen.urkundeZieleinlauf });
   const schalte = (aenderung: Partial<Optionen>) => void speicher.optionenAendern(daten.event.id, aenderung).then(neuLaden);
   const [nr, setNr] = useState(() => Math.max(0, liste.findIndex(x => x.id === wer)));
-  const { drucke, bereich } = useDruck();
+  const { drucke, bereich, direkt, beschaeftigt } = useDruck();
   const p = liste[Math.min(nr, liste.length - 1)];
   const farbe = { '--dr-farbe': `var(--format-${kopf.format})` } as CSSProperties;
   const melde = useMeldung();
@@ -190,6 +199,13 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
     return auswahl.map(x => <div key={x.id} className="dr-bogen"><div className="dr-gedreht"><Skaliert k={k} hoehe={ENTWURF.urkunde}><UrkundeBlatt kopf={kopf} u={x} /></Skaliert></div></div>);
   };
 
+  // dasselbe als PDF, wenn der Browser nicht drucken kann
+  const alsPdf = (auswahl: typeof liste, eine: boolean) => ({
+    name: dateiName(eine ? u.dateiEine : u.dateiAlle, eine ? `${auswahl[0]?.name ?? ''} ${daten.event.name}` : daten.event.name, new Date(), 'pdf'),
+    stand: `${plaetze}-${optionen.urkundeZieleinlauf}`,
+    pdf: () => urkundenPdf(kopf, auswahl, formatFarbeJetzt(kopf.format))
+  });
+
   return (
     <Druckrahmen daten={daten} neuLaden={neuLaden} was={u.vorschau}>
     <main className="dr">
@@ -205,22 +221,28 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.design}</h2>
           <div className="dr-vorlage" style={farbe}><span /><span><b>{u.vorlage}</b><span>{u.vorlageText}</span></span></div>
-          <div className="dr-hinweis">{optionen.urkundePlatz ? u.plaetze : u.ohnePlaetze}{kinder > 0 && optionen.urkundePlatz && <> · <b>{u.kinder(kinder)}</b></>}</div>
+          {kinder > 0 && plaetze !== 'keine' && <div className="dr-hinweis"><b>{u.kinder(kinder)}</b></div>}
         </section>
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.optionen}</h2>
-          <Schalter text={u.platzZeigen} an={optionen.urkundePlatz} onSchalte={() => schalte({ urkundePlatz: !optionen.urkundePlatz })} />
+          <div className="dr-gruppe dr-drei">
+            <span className="dr-option-name">{u.platzierung.name}</span>
+            <div role="radiogroup" aria-label={u.platzierung.name}>
+              {(['alle', 'podest', 'keine'] as const).map(w => <button key={w} type="button" role="radio" aria-checked={plaetze === w} onClick={() => plaetze !== w && schalte(mitUrkundenPlaetzen(w))}><b>{u.platzierung.wahl[w]}</b></button>)}
+            </div>
+            <span className="dr-text">{u.platzierung.text[plaetze]}</span>
+          </div>
           {art === 'strecke' && <Schalter text={u.zieleinlaufZeigen} an={optionen.urkundeZieleinlauf} onSchalte={() => schalte({ urkundeZieleinlauf: !optionen.urkundeZieleinlauf })} />}
         </section>
         <div className="dr-knoepfe">
-          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length} onClick={() => drucke(boegen(liste))}>{u.alle(liste.length)}</button>
+          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length || beschaeftigt} onClick={() => drucke(boegen(liste), alsPdf(liste, false))}>{u.alle(liste.length)}</button>
           <div className="dr-zwei">
-            <button type="button" className="rl-knopf" disabled={!beendet || !p} onClick={() => p && drucke(boegen([p]))}>{u.diese}</button>
+            <button type="button" className="rl-knopf" disabled={!beendet || !p || beschaeftigt} onClick={() => p && drucke(boegen([p]), alsPdf([p], true))}>{u.diese}</button>
             <button type="button" className="rl-knopf" disabled={!beendet || !p || teilt} onClick={() => void teile(false)}>{u.teilen}</button>
           </div>
           <button type="button" className="rl-knopf dr-breit" disabled={!beendet || !liste.length || teilt} onClick={() => void teile(true)}>{u.alleTeilen}</button>
           <span className="dr-hinweis">{u.teilenText}</span>
-          <span className="dr-hinweis">{tx.hinweisDrucken}</span>
+          <span className="dr-hinweis">{direkt ? tx.hinweisDrucken : tx.hinweisOhneDruck}</span>
         </div>
       </aside>
       {bereich}

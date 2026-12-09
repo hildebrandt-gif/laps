@@ -100,10 +100,33 @@ describe('Urkunden', () => {
     for (const u of liste) expect(u.marken.length).toBeLessThanOrEqual(2);
     // immer dabei: Auch ein Event von früher, in dem der Schalter aus war, zeigt den Präzisionspreis
     expect(marken(urkunden(sicht(app, { praezision: false } as never), false).liste.find(u => u.name === 'Anna')!)).toContain('Präzisionspreis');
-    // „Platzierung zeigen“ aus: der Präzisionsplatz entfällt, die Marke bleibt
-    const ohne = urkunden(sicht(app), false, { platz: false, zieleinlauf: true }).liste.find(u => u.name === 'Anna')!;
+    // Platzierung „Keine“: der Präzisionsplatz entfällt, die Marke bleibt
+    const ohne = urkunden(sicht(app), false, { plaetze: 'keine', zieleinlauf: true }).liste.find(u => u.name === 'Anna')!;
     expect(ohne.werte.map(w => `${w.titel}: ${w.unter}`)).toEqual(['Wertung: ohne Strafe', 'Runde 1 → 3: ', 'Schnellste Runde: Runde 3']);
     expect(marken(ohne)).toContain('Präzisionspreis');
+  });
+
+  it('Pace Up, Platzierung „Nur Platz 1 bis 3“: Gesamtplatz und Präzisionsplatz stehen nur bis Platz 3 da, die Marke „PRÄZISIONSPREIS“ bleibt', () => {
+    const app = neu({ mode: 'pizza', laps: 2, participants: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'] });
+    // Gesamt: Emil, Dana, Cleo, Ben, Anna – Präzision (kleinste Differenz) genau umgekehrt
+    app.round(T0, { Anna: '12:00', Ben: '11:00', Cleo: '10:00', Dana: '9:00', Emil: '8:00' });
+    app.round(T0 + 20 * MIN, { Anna: '11:58', Ben: '10:50', Cleo: '9:40', Dana: '8:30', Emil: '7:20' });
+    const zeile = (plaetze: 'alle' | 'podest' | 'keine') => Object.fromEntries(urkunden(sicht(app), false, { plaetze, zieleinlauf: true }).liste.map(u => [u.name, {
+      block: u.block.art === 'platz' ? `${u.block.zahl}. Platz` : [u.block.wort, u.block.zeile].filter(Boolean).join(' · '),
+      genau: u.werte.find(w => w.titel === 'Runde 1 → 2')!.unter, platz: u.werte.find(w => w.titel === 'Platz')?.wert ?? null,
+      preis: u.marken.some(m => m.text === 'Präzisionspreis')
+    }]));
+    expect(zeile('alle')).toEqual({
+      Emil: { block: '1. Platz', genau: 'Präzision: Platz 5', platz: '1', preis: false }, Dana: { block: '2. Platz', genau: 'Präzision: Platz 4', platz: '2', preis: false },
+      Cleo: { block: '3. Platz', genau: 'Präzision: Platz 3', platz: '3', preis: false }, Ben: { block: 'Finisher · Platz 4 von 5', genau: 'Präzision: Platz 2', platz: '4', preis: false },
+      Anna: { block: 'Finisher · Platz 5 von 5', genau: 'Präzision: Platz 1', platz: '5', preis: true }
+    });
+    expect(zeile('podest')).toEqual({
+      Emil: { block: '1. Platz', genau: '', platz: '1', preis: false }, Dana: { block: '2. Platz', genau: '', platz: '2', preis: false },
+      Cleo: { block: '3. Platz', genau: 'Präzision: Platz 3', platz: '3', preis: false }, Ben: { block: 'Finisher', genau: 'Präzision: Platz 2', platz: null, preis: false },
+      Anna: { block: 'Finisher', genau: 'Präzision: Platz 1', platz: null, preis: true }
+    });
+    expect(zeile('keine')).toEqual(Object.fromEntries(['Emil', 'Dana', 'Cleo', 'Ben', 'Anna'].map(n => [n, { block: 'Finisher', genau: '', platz: null, preis: n === 'Anna' }])));
   });
 
   it('Pace Up mit nur einer vollständigen Runde: der Wert „Runde 1 → n“ entfällt', () => {
@@ -135,8 +158,14 @@ describe('Urkunden', () => {
     expect(mit.liste.find(u => u.name === 'Kim')).toMatchObject({ block: { art: 'platz', zahl: 1, wertung: 'Gesamtwertung' }, zusatz: ['Kids-Wertung: 1. Platz'] });
     expect(mit.liste.find(u => u.name === 'Lio')).toMatchObject({ block: { art: 'platz', zahl: 2, wertung: 'Kids-Wertung' }, zusatz: [] });
     expect(urkunden(sicht(app), false).liste.find(u => u.name === 'Lio')).toMatchObject({ block: { art: 'wort', wort: 'Finisher', zeile: 'Platz 5 von 5' } });
-    // „Platzierung zeigen“ aus: auch die Kids-Wertung steht nicht auf der Urkunde
-    expect(urkunden(sicht(app), true, { platz: false, zieleinlauf: true }).liste.map(u => [u.block, u.zusatz])).toEqual(Array(5).fill([{ art: 'wort', wort: 'Finisher', zeile: '' }, []]));
+    // Platzierung „Nur Platz 1 bis 3“: Die Kids-Wertung bleibt (sie zeigt ohnehin nur Plätze bis 3), alle anderen ohne Platz
+    const podest = urkunden(sicht(app), true, { plaetze: 'podest', zieleinlauf: true }).liste;
+    expect(podest.find(u => u.name === 'Kim')).toMatchObject({ block: { art: 'platz', zahl: 1, wertung: 'Gesamtwertung' }, zusatz: ['Kids-Wertung: 1. Platz'] });
+    expect(podest.find(u => u.name === 'Lio')).toMatchObject({ block: { art: 'platz', zahl: 2, wertung: 'Kids-Wertung' }, zusatz: [] });
+    expect(podest.find(u => u.name === 'Lio')!.werte.map(w => w.titel)).toEqual(['Strecke', 'Pace']); // Gesamtplatz 5 steht nicht da
+    expect(podest.find(u => u.name === 'Cleo')).toMatchObject({ block: { art: 'wort', wort: 'Finisher', zeile: '' }, zusatz: [] });
+    // Platzierung „Keine“: auch die Kids-Wertung steht nicht auf der Urkunde
+    expect(urkunden(sicht(app), true, { plaetze: 'keine', zieleinlauf: true }).liste.map(u => [u.block, u.zusatz])).toEqual(Array(5).fill([{ art: 'wort', wort: 'Finisher', zeile: '' }, []]));
   });
 
   describe('Classic Race über eine feste Strecke', () => {
@@ -174,13 +203,20 @@ describe('Urkunden', () => {
     });
 
     it('die Leiste entfällt mit dem Schalter „Zieleinlauf zeigen“ und von selbst bei weniger als drei Personen im Ziel', () => {
-      expect(urkunden(sicht(sechs), false, { platz: true, zieleinlauf: false }).liste.every(u => u.leiste === null)).toBe(true);
+      expect(urkunden(sicht(sechs), false, { plaetze: 'alle', zieleinlauf: false }).liste.every(u => u.leiste === null)).toBe(true);
       expect(urkunden(sicht(lauf({ Anna: '25:00', Ben: '26:00' })), false).liste.map(u => u.leiste)).toEqual([null, null]);
       expect(urkunden(sicht(lauf({ Anna: '25:00', Ben: '26:00', Cleo: '27:00' })), false).liste.every(u => u.leiste !== null)).toBe(true);
     });
 
-    it('„Platzierung zeigen“ aus: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ entfällt – auch für die ersten drei', () => {
-      const { liste } = urkunden(sicht(sechs), false, { platz: false, zieleinlauf: false });
+    it('Platzierung „Nur Platz 1 bis 3“: das Podest groß und mit dem Wert „Platz“, alle anderen „FINISHER“ ohne Platzzeile und ohne den Wert', () => {
+      const { liste } = urkunden(sicht(sechs), false, { plaetze: 'podest', zieleinlauf: true });
+      expect(liste.map(u => (u.block.art === 'platz' ? u.block.zahl : `${u.block.wort}|${u.block.zeile}`))).toEqual([1, 2, 3, 'Finisher|', 'Finisher|', 'Finisher|']);
+      expect(liste.map(u => u.werte.map(w => w.titel).join(' '))).toEqual([...Array(3).fill('Strecke Pace Platz'), ...Array(3).fill('Strecke Pace')]);
+      expect(liste[3]!.leiste).not.toBeNull(); // der Zieleinlauf bleibt: Er nennt keine Plätze
+    });
+
+    it('Platzierung „Keine“: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ entfällt – auch für die ersten drei', () => {
+      const { liste } = urkunden(sicht(sechs), false, { plaetze: 'keine', zieleinlauf: false });
       expect(liste.map(u => u.block)).toEqual(Array(6).fill({ art: 'wort', wort: 'Finisher', zeile: '' }));
       expect(liste[0]!.werte.map(w => w.titel)).toEqual(['Strecke', 'Pace']);
       expect(liste[0]!.gesamtPlatz).toBe(1); // die Wertung selbst bleibt, wie sie ist

@@ -4,7 +4,7 @@
   mit Tests abgesichert. Die Vorlagen (ansichten/druck) setzen diese Angaben nur noch.
 */
 import { anzeigeName, istOhneNamen } from '../daten';
-import type { EventDaten, Teilnahme } from '../daten';
+import type { EventDaten, Teilnahme, UrkundenPlaetze } from '../daten';
 import { fmtLimit, fmtPace, kidsWertung, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
@@ -42,6 +42,35 @@ export interface StartnummernKopf { event: string; datum: string; fuss: string; 
 function datumKurz(iso: string): string {
   const d = leseDatum(iso);
   return d ? [String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0'), d.getFullYear()].join('.') : '';
+}
+
+/**
+ * Weißer Rand um den QR-Code in Modulen. Drumherum bleibt das helle Papier frei, zusammen mindestens vier Module
+ * Ruhezone (im Browser-Test „Startnummern drucken“ für beide Formate nachgemessen).
+ */
+export const QR_RAND = 2;
+/** Mitte des QR-Codes in der Höhe: senkrecht mittig zur großen Nummer (Entwurf: 145 px + halbe Höhe). */
+export const QR_MITTE = 242;
+
+/** Schriftgröße so, dass der Text in die Breite passt. */
+export const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
+  Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
+
+/**
+ * Maße der Startnummer im Entwurf (712 px breit) – für die Druckvorlage und für das gezeichnete Bild in der PDF.
+ * @param module Kantenlänge des QR-Codes in Modulen (ohne Rand)
+ */
+export function startnummerMass(kopf: StartnummernKopf, p: StartnummerDaten, blattMm: number, qrCm: number, module: number) {
+  const qr = (qrCm * 10 * (712 / blattMm) * (module + 2 * QR_RAND)) / module;
+  const zahl = /^\d+$/.test(p.nummer) ? p.nummer.padStart(2, '0') : p.nummer;
+  const platz = 712 - 54 - 54 - qr - 32;
+  return {
+    qr, zahl,
+    // Der Eventname hat den Platz bis zum Logo: Ein langer Name wird kleiner gesetzt, notfalls gekürzt.
+    event: passend(kopf.event, 712 - 104 - 150 - 16, 40, 20, 0.48),
+    zahlGroesse: zahl.length <= 2 ? 300 : passend(zahl, platz, 300, 120, 0.47),
+    name: passend(p.name, platz, 54, 22, 0.47)
+  };
 }
 
 /** Was auf der Startnummer einer Person steht. */
@@ -100,7 +129,7 @@ export interface UrkundeDaten {
 }
 export interface UrkundenKopf { event: string; fuss: string; format: FormatId }
 /** Druckoptionen der Urkunden (je Event gemerkt) */
-export interface UrkundenZeige { platz: boolean; zieleinlauf: boolean }
+export interface UrkundenZeige { plaetze: UrkundenPlaetze; zieleinlauf: boolean }
 
 /**
  * Name auf der Urkunde: sehr groß; lange Namen werden auf zwei möglichst gleich lange Zeilen verteilt und kleiner gesetzt,
@@ -223,7 +252,7 @@ const veraenderung = (sek: number): string => (sek < 0 ? '−' : sek > 0 ? '+' :
  * Die Plätze 1 bis 3 stehen groß auf der Urkunde (Gleichstände eingeschlossen), alle anderen bekommen „FINISHER“.
  * Wertung und Daten bleiben, wie sie sind: Hier wird nur gesetzt, was Leaderboard und Ergebnis schon zeigen.
  */
-export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { platz: true, zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' } {
+export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' } {
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
   // Pace Race: statt einer Gesamtzeit die geschafften Runden und ihre Limits (design/AENDERUNGEN.md)
@@ -231,7 +260,10 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
   const art = paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
   const km = regeln.rundenKm;
   const u = tx.urkunden, w = u.werte;
-  const kids = mitKids && zeige.platz ? new Map(kidsWertung(s.W).map(z => [z.teilnehmer.id, z.platz])) : new Map<string, number | null>();
+  // Auswahl „Platzierung“: alle Plätze, nur Platz 1 bis 3 (alle anderen „Finisher“ ohne Platz) oder keine
+  const mitPlatz = zeige.plaetze !== 'keine';
+  const zeigePlatz = (platz: number | null): platz is number => platz !== null && (zeige.plaetze === 'alle' || (zeige.plaetze === 'podest' && platz <= 3));
+  const kids = mitKids && mitPlatz ? new Map(kidsWertung(s.W).map(z => [z.teilnehmer.id, z.platz])) : new Map<string, number | null>();
   const genau = paceUp ? praezision(s.z, { regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) }, s.W) : null;
   const praezisionVon = new Map((genau?.liste ?? []).filter(e => e.dabei).map(e => [e.zeile.teilnehmer.id, e]));
   const platzierte = s.W.zeilen.filter(z => z.platz !== null).length;
@@ -250,15 +282,15 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
 
     // unten links: großer Platz oder „FINISHER“
     const kidsPlatz = kids.get(p.id) ?? null;
-    const gross = !zeige.platz ? null
+    const gross = !mitPlatz ? null
       : z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: u.gesamtwertung }
       : kidsPlatz !== null && kidsPlatz <= 3 ? { zahl: kidsPlatz, wertung: u.kidsWertung } : null;
     const block: UrkundeDaten['block'] = gross ? { art: 'platz', ...gross }
-      : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.platz && z.platz !== null ? u.platzVon(z.platz, platzierte) : '' };
+      : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? u.platzVon(z.platz, platzierte) : '' };
     const zusatz = kidsPlatz !== null && kidsPlatz <= 3 && gross?.wertung !== u.kidsWertung ? [u.auchKids(kidsPlatz)] : [];
 
     // Werte der unteren Zeile
-    const platzWert = zeige.platz && z.platz !== null ? [{ titel: w.platz, wert: String(z.platz), unter: w.von(platzierte) }] : [];
+    const platzWert = zeigePlatz(z.platz) ? [{ titel: w.platz, wert: String(z.platz), unter: w.von(platzierte) }] : [];
     const rundeWert = schnellste && zeiten.length > 1 ? [{ titel: w.schnellsteRunde, wert: kurz(schnellste.sek), unter: w.rundeNr(schnellste.nr) }] : [];
     const kmWert = (anzahl: number) => (km > 0 ? [{ titel: w.strecke, wert: laengeText(anzahl * km), unter: '' }] : []);
     const rundenWert = { titel: w.runden, wert: String(zeiten.length), unter: laengeText(zeiten.length * km) };
@@ -297,7 +329,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
         { titel: w.wertung, wert: ausserWertung ? kurz(laufzeit) : kurz(z.gesamt), unter: ausserWertung ? w.ausserWertung : z.strafen ? w.mitStrafe(kurz(z.strafen)) : w.ohneStrafe },
         // Differenz zwischen erster und letzter vollständiger Runde: Sie entscheidet nach den Regelverstößen die Präzisionswertung.
         ...(e && e.erste !== undefined && e.letzte !== undefined
-          ? [{ titel: w.runde1bis(genau!.letzteVolle + 1), wert: veraenderung(e.letzte - e.erste), unter: zeige.platz && e.platz !== null ? w.praezisionPlatz(e.platz) : '' }]
+          ? [{ titel: w.runde1bis(genau!.letzteVolle + 1), wert: veraenderung(e.letzte - e.erste), unter: zeigePlatz(e.platz) ? w.praezisionPlatz(e.platz) : '' }]
           : []),
         ...rundeWert, ...platzWert
       ];

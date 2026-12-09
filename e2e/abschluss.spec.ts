@@ -16,7 +16,8 @@ async function merkeDruck(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __druck: number[] };
     w.__druck = [];
-    window.print = () => { w.__druck.push(document.querySelectorAll('.dr-druck .dr-bogen').length); };
+    // ein Browser, der druckt, meldet sich mit „beforeprint“ (sonst böte die App eine PDF an)
+    window.print = () => { window.dispatchEvent(new Event('beforeprint')); w.__druck.push(document.querySelectorAll('.dr-druck .dr-bogen').length); };
   });
 }
 const druck = (page: Page) => page.evaluate(() => (window as unknown as { __druck: number[] }).__druck);

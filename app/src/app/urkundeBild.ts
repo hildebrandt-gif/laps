@@ -4,32 +4,31 @@
   gezeichnet in den Maßen des Entwurfs (712 px breit) und dreifach vergrößert. „Alle teilen“ legt die Bilder als
   Seiten in eine PDF (A4 quer, zum Ansehen und Weiterschicken).
 */
-import { LEISTE, leisteTexte, URKUNDE, urkundenName, urkundeRaster, werteMass } from './druck';
+import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundeRaster, werteMass } from './druck';
 import type { UrkundeDaten, UrkundenKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
 import { LOGO_FORM, ladeLogo } from '../design/LogoBild';
 import { t } from '../texte/de';
 
-const B = 712, H = (712 * 210) / 297, MASS = 3;
-const PAPIER = '#FAF8F3', TINTE = '#141012', MITTEL = '#3A3336', GRAU = '#6B645C', BALKEN = '#E9E5DB', LINIE = '#D9D4C8';
-const TITEL = '"Barlow Condensed", Inter, sans-serif', TEXT = 'Inter, system-ui, sans-serif';
+const B = 712, H = (712 * 210) / 297;
+/** Vergrößerung beim Zeichnen: Entwurfsmaß mal drei */
+export const MASS = 3;
+export const PAPIER = '#FAF8F3', TINTE = '#141012';
+const MITTEL = '#3A3336', GRAU = '#6B645C', BALKEN = '#E9E5DB', LINIE = '#D9D4C8';
+export const TITEL = '"Barlow Condensed", Inter, sans-serif', TEXT = 'Inter, system-ui, sans-serif';
 const LOGO_HOEHE = 17;
-type Stift = CanvasRenderingContext2D;
-
-/** Schriftgröße so, dass der Text in die Breite passt – wie in der Druckvorlage. */
-const passend = (text: string, breite: number, hoechstens: number, mindestens: number, proZeichen = 0.5): number =>
-  Math.max(mindestens, Math.min(hoechstens, Math.floor(breite / (Math.max(1, text.length) * proZeichen))));
+export type Stift = CanvasRenderingContext2D;
 
 /** Text mit Buchstabenabstand (in em); gibt die Breite zurück. */
-function sperre(ctx: Stift, text: string, x: number, y: number, em: number, groesse: number, rechts = false): number {
+export function sperre(ctx: Stift, text: string, x: number, y: number, em: number, groesse: number, rechts = false): number {
   const abstand = em * groesse;
   const breite = [...text].reduce((summe, z) => summe + ctx.measureText(z).width + abstand, 0) - abstand;
   let ort = rechts ? x - breite : x;
   for (const z of text) { ctx.fillText(z, ort, y); ort += ctx.measureText(z).width + abstand; }
   return breite;
 }
-function gekuerzt(ctx: Stift, text: string, breite: number): string {
+export function gekuerzt(ctx: Stift, text: string, breite: number): string {
   if (ctx.measureText(text).width <= breite) return text;
   let kurz = text;
   while (kurz.length > 1 && ctx.measureText(kurz + '…').width > breite) kurz = kurz.slice(0, -1);
@@ -45,8 +44,8 @@ function rund(ctx: Stift, x: number, y: number, b: number, h: number, r: number)
 export const formatFarbeJetzt = (format: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--format-${format}`).trim() || '#F1C54E';
 
 /** Grundlinie eines Textes in einem Kasten (Oberkante, Zeilenhöhe) – wie der Browser ihn in der Druckvorlage setzt. */
-const grundTitel = (oben: number, zeile: number, groesse: number): number => oben + zeile / 2 + 0.4 * groesse;
-const grundText = (oben: number, zeile: number, groesse: number): number => oben + zeile / 2 + 0.364 * groesse;
+export const grundTitel = (oben: number, zeile: number, groesse: number): number => oben + zeile / 2 + 0.4 * groesse;
+export const grundText = (oben: number, zeile: number, groesse: number): number => oben + zeile / 2 + 0.364 * groesse;
 
 export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe: string): Promise<HTMLCanvasElement> {
   // Die Schriften liegen in der App; hier wird nur gewartet, bis sie für das Bild bereitstehen.
@@ -230,7 +229,7 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
   return canvas;
 }
 
-const alsBlob = (canvas: HTMLCanvasElement, typ: string, guete?: number) => new Promise<Blob>((fertig, fehler) => canvas.toBlob(b => (b ? fertig(b) : fehler(new Error('kein Bild'))), typ, guete));
+export const alsBlob = (canvas: HTMLCanvasElement, typ: string, guete?: number) => new Promise<Blob>((fertig, fehler) => canvas.toBlob(b => (b ? fertig(b) : fehler(new Error('kein Bild'))), typ, guete));
 
 /** Eine Urkunde als Bild (PNG). */
 export async function urkundeBild(kopf: UrkundenKopf, u: UrkundeDaten, farbe: string): Promise<Blob> {
@@ -244,6 +243,7 @@ export async function urkundenPdf(kopf: UrkundenKopf, liste: UrkundeDaten[], far
     const canvas = await zeichneUrkunde(kopf, u, farbe);
     const jpeg = new Uint8Array(await (await alsBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer());
     bilder.push({ jpeg, breite: canvas.width, hoehe: canvas.height });
+    canvas.width = canvas.height = 0; // gibt den Speicher des Bildes gleich frei (wichtig bei vielen Urkunden auf dem Smartphone)
   }
   return new Blob([bilderPdf(bilder, { breite: 297, hoehe: 210 }) as BlobPart], { type: 'application/pdf' });
 }
