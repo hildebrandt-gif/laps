@@ -19,7 +19,7 @@
   --lb-raus-rand: rgba(255, 90, 44, 0.5);
 }
 :root[data-thema='sonne'] {
-  --lb-gold-flaeche: rgba(168, 116, 0, 0.12);
+  --lb-gold-flaeche: var(--feld);   /* gewählte Zeile: neutral (2.15), der goldene Strich links bleibt */
   --lb-gold-rand: rgba(168, 116, 0, 0.5);
   --lb-silber: #8C939D;
   --lb-bronze: #A8642C;
@@ -28,8 +28,8 @@
   --lb-gold-zahl: #8A5F00;
   --lb-silber-zahl: #5B636D;
   --lb-bronze-zahl: #8C4A12;
-  --lb-pr-rand: rgba(196, 45, 0, 0.5);
-  --lb-raus-rand: rgba(196, 45, 0, 0.45);
+  --lb-pr-rand: rgba(255, 90, 44, 0.8);
+  --lb-raus-rand: rgba(255, 90, 44, 0.7);
 }
 
 /* ---------- Leaderboard ---------- */
@@ -244,7 +244,7 @@
 .ld-zu { position: sticky; top: 8px; z-index: 2; flex: none; align-self: flex-end; margin: -10px -12px -62px 0; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
 .ld h2 { margin: 0; padding-right: 60px; font-size: 38px; line-height: 1.05; font-weight: 900; letter-spacing: 0.01em; font-family: var(--schrift-titel); text-transform: uppercase; overflow-wrap: anywhere; }
 .ld-nr { margin-top: 4px; font-size: 14px; color: var(--text-leise); letter-spacing: 0.05em; }
-.ld-stand { margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: var(--akzent); text-transform: uppercase; }
+.ld-stand { margin-top: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.18em; color: var(--akzent-schrift); text-transform: uppercase; }
 .ld-runden { border-top: 1px solid var(--linie); }
 .ld-zeile { width: 100%; display: grid; grid-template-columns: 90px 100px 100px minmax(0, 1fr); align-items: baseline; gap: 10px; min-height: 48px; padding: 9px 4px; border: 0; border-bottom: 1px solid var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; }
 button.ld-zeile { cursor: pointer; }
@@ -272,7 +272,7 @@ button.ld-zeile { cursor: pointer; }
 .ld-knoepfe:empty { display: none; }
 
 :root[data-thema='sonne'] :is(.lb-tafel, .lb-karte, .lb-hinweis, .ld, .se-block) { border: 1px solid var(--linie); }
-:root[data-thema='sonne'] .lb-sieg { background: var(--lb-gold-flaeche); }
+:root[data-thema='sonne'] .lb-sieg { background: var(--flaeche); }
 :root[data-thema='sonne'] .lb-schalter span { box-shadow: 0 0 0 1px var(--linie); }
 
 /* Schmaler: iPad hoch. Beim Querscrollen bleiben Platz, Name und Startnummer stehen. */

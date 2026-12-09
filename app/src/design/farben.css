@@ -3,7 +3,7 @@
   ----------------------
   Der Code verwendet nur diese Namen, nie feste Farbwerte. Die Werte stammen aus design/AENDERUNGEN.md
   und design/screens/LapsStil. Der Sonnenmodus setzt dieselben Namen auf helle, kontraststarke Werte
-  (design/screens/RaceControlSonne); die Screens selbst bleiben gleich.
+  (design/AENDERUNGEN.md, „Heller Modus in Papierweiß“); die Screens selbst bleiben gleich.
 */
 :root {
   color-scheme: dark;
@@ -30,6 +30,7 @@
   --akzent-weich: rgba(255, 90, 44, 0.13);  /* getönte Fläche hinter Gewähltem */
   --akzent-rand: rgba(255, 90, 44, 0.5);
   --akzent-text: #FF7A52;    /* Verweise im Text */
+  --akzent-schrift: var(--akzent); /* Akzent als Schrift oder Zeichen (Überzeilen, Pfeile); im Sonnenmodus dunkler */
   --blau: #6EA8FE;           /* Hinweise, Beta-Kennzeichen */
   --blau-weich: rgba(110, 168, 254, 0.08);
   --blau-rand: rgba(110, 168, 254, 0.5);
@@ -48,6 +49,13 @@
   --format-last-one-standing: #F1C54E;
   --format-schaetzlauf: #C49BFF;
   --format-spendenlauf: #7ED3A2;
+  /* Kennfarbe als Schrift oder feine Linie; im Sonnenmodus dunkler, damit sie auf Weiß lesbar bleibt */
+  --format-pace-up-schrift: var(--format-pace-up);
+  --format-pace-race-schrift: var(--format-pace-race);
+  --format-klassisch-schrift: var(--format-klassisch);
+  --format-last-one-standing-schrift: var(--format-last-one-standing);
+  --format-schaetzlauf-schrift: var(--format-schaetzlauf);
+  --format-spendenlauf-schrift: var(--format-spendenlauf);
 
   /* Papier: Startnummer und Urkunde sehen in beiden Farbmodi gleich aus (wie gedruckt) */
   --papier: #F4F2ED;
@@ -63,30 +71,32 @@
 :root[data-thema='sonne'] {
   color-scheme: light;
 
-  /* Seit Prüfpunkt C heller und ruhiger: warmer heller Grund, Kacheln reinweiß mit feiner Linie statt gefüllter Fläche.
-     Text auf Grund und Kachel mindestens 7:1 (Text 17:1, Beschriftungen 10:1, Statusfarben über 7:1). */
-  --grund: #F6F4EF;
+  /* Papierweiß (Teilpaket 2.15): fast weißer, neutraler Grund, Kacheln reinweiß mit feiner Linie; nichts Sandfarbenes mehr.
+     Text auf Grund und Kachel mindestens 7:1 (Text 18:1, Beschriftungen 10:1, Statusfarben und farbige Schrift über 7:1). */
+  --grund: #FAFAF8;
   --flaeche: #FFFFFF;
-  --feld: #EEEBE4;
-  --feld-aktiv: #E3DFD6;
-  --linie: #E3DFD6;
-  --linie-stark: #8F8C84;
-  --linie-2: #A9A69E;
-  --linie-3: #8F8C84;
-  --linie-4: #6B6861;
-  --flaeche-tief: #EEEBE4;
+  --feld: #F0F0EC;
+  --feld-aktiv: #E4E4DF;
+  --linie: #E4E4DF;
+  --linie-stark: #8C8C88;    /* neutral, so kräftig wie zuvor: Kacheln bleiben in der Sonne klar begrenzt */
+  --linie-2: #A6A6A1;
+  --linie-3: #8C8C88;
+  --linie-4: #686865;
+  --flaeche-tief: #F0F0EC;
 
   --text: #111112;
-  --text-weich: #2A2926;
-  --text-leise: #3B3A37;
+  --text-weich: #2A2A28;
+  --text-leise: #3A3A38;
   --text-hell: #111112;
-  --text-matt: #6B6861;
+  --text-matt: #686865;
 
-  --akzent: #C42D00;
-  --auf-akzent: #FFFFFF;
-  --akzent-weich: rgba(196, 45, 0, 0.10);
-  --akzent-rand: rgba(196, 45, 0, 0.6);
+  /* Akzent wie im dunklen Modus: dasselbe Orange mit dunkler Schrift darauf. Als Schrift ein dunkleres Orange. */
+  --akzent: #FF5A2C;
+  --auf-akzent: #160803;
+  --akzent-weich: rgba(255, 90, 44, 0.12);
+  --akzent-rand: rgba(255, 90, 44, 0.8);
   --akzent-text: #9C2400;
+  --akzent-schrift: #9C2400;
   --blau: #1A4F9E;
   --blau-weich: rgba(31, 95, 191, 0.08);
   --blau-rand: rgba(31, 95, 191, 0.6);
@@ -98,12 +108,13 @@
   --gefahr: #9E0F25;
   --auf-gefahr: #FFFFFF;
 
-  --format-pace-up: #C42D00;
-  --format-pace-race: #B02A63;
-  --format-klassisch: #1F5FBF;
-  --format-last-one-standing: #A87400;
-  --format-schaetzlauf: #6B3FC0;
-  --format-spendenlauf: #0B6B34;
+  /* Kennfarben: als Punkt oder Fläche kräftig wie im dunklen Modus (oben), als Schrift dunkel */
+  --format-pace-up-schrift: #9C2400;
+  --format-pace-race-schrift: #B02A63;
+  --format-klassisch-schrift: #1F5FBF;
+  --format-last-one-standing-schrift: #A87400;
+  --format-schaetzlauf-schrift: #6B3FC0;
+  --format-spendenlauf-schrift: #0B6B34;
 
   --schatten: 0 12px 32px rgba(0, 0, 0, 0.18);
 }

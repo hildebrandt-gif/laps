@@ -12,14 +12,14 @@
   background: var(--flaeche); color: var(--text); text-align: left; cursor: pointer; overflow: hidden;
   display: flex; flex-direction: column;
 }
-.formatwahl-klassisch { --kennfarbe: var(--format-klassisch); }
-.formatwahl-pace-up { --kennfarbe: var(--format-pace-up); }
-.formatwahl-pace-race { --kennfarbe: var(--format-pace-race); }
+.formatwahl-klassisch { --kennfarbe: var(--format-klassisch); --kennfarbe-schrift: var(--format-klassisch-schrift); }
+.formatwahl-pace-up { --kennfarbe: var(--format-pace-up); --kennfarbe-schrift: var(--format-pace-up-schrift); }
+.formatwahl-pace-race { --kennfarbe: var(--format-pace-race); --kennfarbe-schrift: var(--format-pace-race-schrift); }
 .formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
 
 .formatwahl-karte-kopf {
   height: 92px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
-  background: color-mix(in srgb, var(--kennfarbe) 12%, transparent); color: var(--kennfarbe);
+  background: color-mix(in srgb, var(--kennfarbe) 12%, transparent); color: var(--kennfarbe-schrift);
 }
 .formatwahl-karte-kopf svg { display: block; flex: none; }
 .formatwahl-haken {

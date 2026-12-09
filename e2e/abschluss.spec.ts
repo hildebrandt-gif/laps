@@ -9,7 +9,7 @@
 */
 import { test, expect } from './hilfen';
 import type { BrowserContext, Page } from '@playwright/test';
-import { ERSTER_START, aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
+import { ERSTER_START, aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, nichtsSandfarbenes, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
 
 /** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. */
 async function merkeDruck(page: Page) {
@@ -245,7 +245,7 @@ test.describe('Race Control auf dem Smartphone mit einer Hand', () => {
 });
 
 test.describe('Sonnenmodus überall', () => {
-  test('alle Ansichten vom Anlegen bis zur Urkunde sind hell, ohne seitliches Scrollen und mit großen Tippflächen', async ({ page }) => {
+  test('alle Ansichten vom Anlegen bis zur Urkunde sind hell und ohne Sandfarbenes, ohne seitliches Scrollen und mit großen Tippflächen', async ({ page }) => {
     test.setTimeout(60_000);
     await merkeKamera(page);
     await page.clock.install();
@@ -263,6 +263,7 @@ test.describe('Sonnenmodus überall', () => {
       const hellig = (rgb: string) => { const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number); return (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255; };
       expect(hellig(farben.grund), wo + ' Hintergrund ' + farben.grund).toBeGreaterThan(0.85);
       expect(hellig(farben.schrift), wo + ' Schrift ' + farben.schrift).toBeLessThan(0.3);
+      await nichtsSandfarbenes(page, wo); // Papierweiß (2.15)
       await pruefeAnsicht(page);
     };
     await hell('Erster Start');

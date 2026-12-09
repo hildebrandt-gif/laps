@@ -559,7 +559,7 @@ test.describe('Aussehen nach Prüfpunkt C', () => {
     await expect.poll(() => page.evaluate(() => document.fonts.check('600 46px "Barlow Condensed"'))).toBe(true);
   });
 
-  test('Sonnenmodus: heller Grund #F6F4EF, Kacheln reinweiß mit kräftigerer Linie #BDB7AA (unterwegs, seit 2.9), Text #111112 mit Kontrast über 7:1', async ({ page }) => {
+  test('Sonnenmodus: Grund in Papierweiß #FAFAF8 (seit 2.15), Kacheln reinweiß mit kräftigerer, neutraler Linie #B8B8B3 (unterwegs), Text #111112 mit Kontrast über 7:1', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await starten(page);
     await expect(kachel(page, 'Anna')).toBeVisible();
@@ -573,12 +573,12 @@ test.describe('Aussehen nach Prüfpunkt C', () => {
         kasten: st('.rc-uhr').backgroundColor, stand: st('.rc-kachel .stand').color
       };
     });
-    expect(farben).toMatchObject({ grund: rgb('#F6F4EF'), text: rgb('#111112'), kachel: rgb('#FFFFFF'), linie: rgb('#BDB7AA'), linienbreite: '1px', kachelText: rgb('#111112'), kasten: rgb('#FFFFFF') });
+    expect(farben).toMatchObject({ grund: rgb('#FAFAF8'), text: rgb('#111112'), kachel: rgb('#FFFFFF'), linie: rgb('#B8B8B3'), linienbreite: '1px', kachelText: rgb('#111112'), kasten: rgb('#FFFFFF') });
     expect(kontrast(farben.text, farben.grund)).toBeGreaterThanOrEqual(7);
     expect(kontrast(farben.kachelText, farben.kachel)).toBeGreaterThanOrEqual(7);
     expect(kontrast(farben.stand, farben.kachel), 'Beschriftung auf der Kachel').toBeGreaterThanOrEqual(7);
-    // Akzent unverändert
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim().toUpperCase())).toBe('#C42D00');
+    // Akzent seit 2.15 dasselbe Orange wie im dunklen Modus
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim().toUpperCase())).toBe('#FF5A2C');
     await pruefeAnsicht(page);
   });
 

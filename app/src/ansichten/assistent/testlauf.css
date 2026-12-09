@@ -57,7 +57,7 @@
   align-self: start; min-width: 0; padding: 22px; border-radius: 22px; background: var(--flaeche); border: 1px solid var(--akzent-rand);
   display: flex; flex-direction: column; gap: 14px;
 }
-.test-zusammenfassung-marke { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; line-height: 15px; text-transform: uppercase; color: var(--akzent); }
+.test-zusammenfassung-marke { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; line-height: 15px; text-transform: uppercase; color: var(--akzent-schrift); }
 .test-zusammenfassung h2 { margin: 0; font-size: 28px; font-weight: 900; line-height: 34px; overflow-wrap: anywhere; }
 .test-zeilen { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .test-zeilen > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--linie); font-size: 15px; line-height: 19px; }

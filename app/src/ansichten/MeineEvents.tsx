@@ -26,7 +26,7 @@ import { LogoBild } from '../design/LogoBild';
 
 
 export function formatFarbe(format: FormatId): CSSProperties {
-  return { '--format-farbe': `var(--format-${format})` } as CSSProperties;
+  return { '--format-farbe': `var(--format-${format})`, '--format-schrift': `var(--format-${format}-schrift)` } as CSSProperties;
 }
 
 function wann(u: EventUebersicht, jetzt: Date): string {

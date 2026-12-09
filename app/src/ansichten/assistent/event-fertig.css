@@ -4,7 +4,6 @@
   steht die Startnummer über dem Text, damit „Zum Start“ ohne Scrollen erreichbar bleibt.
 */
 :root { --fertig-auf-akzent-leise: #3A1A0C; }                      /* zweite Zeile auf dem Hauptknopf */
-:root[data-thema='sonne'] { --fertig-auf-akzent-leise: #FFE9E0; }
 
 .fertig {
   flex: 1; min-height: 0; padding: 40px 48px;

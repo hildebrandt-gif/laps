@@ -24,11 +24,11 @@
   --es-strafe: #FF7B87;
 }
 :root[data-thema='sonne'] {
-  --es-schein: rgba(196, 45, 0, 0.07);
-  --es-text-neben: #33322F;
-  --es-gold-weich: rgba(168, 116, 0, 0.12);
+  --es-schein: rgba(255, 90, 44, 0.09);
+  --es-text-neben: #333331;
+  --es-gold-weich: var(--feld);
   --es-erfolg-flaeche: rgba(11, 107, 52, 0.08);
-  --es-gold-flaeche: rgba(168, 116, 0, 0.14);
+  --es-gold-flaeche: var(--feld);
   --es-strafe: var(--gefahr);
 }
 
@@ -81,7 +81,7 @@
 .es-reiter[aria-selected='true'] { border-color: var(--akzent); background: var(--akzent-weich); color: var(--text); }
 .es-reiter:focus-visible { outline: 2px solid var(--akzent); outline-offset: -2px; }
 .es-karte { container-type: inline-size; touch-action: pan-y; flex: none; border-radius: 26px; background: var(--flaeche); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; display: flex; flex-direction: column; }
-.es-marke { margin: 18px 22px 0; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--akzent); }
+.es-marke { margin: 18px 22px 0; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--akzent-schrift); }
 .es-karte-kopf { flex: none; display: flex; flex-direction: column; }
 .es-karte-titel { margin: 6px 22px 0; font-size: 26px; line-height: 1.15; font-weight: 800; }
 /* Platz für zwei Zeilen, damit das Bild beim Wechsel ruhig bleibt */

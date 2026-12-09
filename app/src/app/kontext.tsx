@@ -22,7 +22,7 @@ export function useApp(): AppKontext {
 function zeigeThema(thema: Thema) {
   if (thema === 'sonne') document.documentElement.dataset.thema = 'sonne';
   else delete document.documentElement.dataset.thema;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', thema === 'sonne' ? '#FFFFFF' : '#0B0B0C');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', thema === 'sonne' ? '#FAFAF8' : '#0B0B0C');
 }
 
 export function AppRahmen({ children }: { children: ReactNode }) {

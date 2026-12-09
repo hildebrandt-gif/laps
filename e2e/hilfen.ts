@@ -113,6 +113,39 @@ export async function touchflaechenGrossGenug(page: Page) {
   expect(zuKlein, 'zu kleine Touchflächen').toEqual([]);
 }
 
+/**
+ * Sonnenmodus in Papierweiß (Teilpaket 2.15): Auf der sichtbaren Seite ist keine helle Fläche und keine Linie mehr
+ * sandfarben (leicht gelblich-braun wie #F6F4EF, #EEEBE4, #E3DFD6 oder der frühere Goldton hinter „Proberennen“).
+ * Neutrale Töne (#FAFAF8, #F0F0EC, #E4E4DF), Weiß und die orange, grün oder blau getönten Flächen zählen nicht dazu.
+ * Papier ist ausgenommen: Startnummer und Urkunde sehen in beiden Farbmodi aus wie gedruckt.
+ */
+export async function nichtsSandfarbenes(page: Page, wo = '') {
+  const funde = await page.evaluate(() => {
+    const PAPIER = '.snk, .startnummer, .dr-sn, .dr-ur, .dr-vorlage, .es-papier, .es-zettel, .ee-mini-sn, .ee-mini-ur, canvas, img, svg';
+    const sand = (farbe: string) => {
+      const teile = farbe.match(/[\d.]+/g)?.map(Number);
+      if (!teile || teile.length < 3) return false;
+      const deckung = teile[3] ?? 1;
+      if (deckung === 0) return false;
+      const [r, g, b] = teile.slice(0, 3).map(w => Math.round(w! * deckung + 255 * (1 - deckung))) as [number, number, number];
+      return Math.min(r, g, b) >= 200 && r - g >= 2 && r - g <= 10 && g - b >= 4;
+    };
+    const liste: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+      if (el.closest(PAPIER)) continue;
+      const kasten = el.getBoundingClientRect();
+      if (!kasten.width || !kasten.height) continue;
+      const stil = getComputedStyle(el);
+      if (stil.visibility === 'hidden' || stil.display === 'none') continue;
+      const rand = stil.borderTopStyle !== 'none' && parseFloat(stil.borderTopWidth) > 0 ? stil.borderTopColor : '';
+      for (const [was, farbe] of [['Fläche', stil.backgroundColor], ['Linie', rand]] as const)
+        if (farbe && sand(farbe)) liste.push(`${was} ${farbe} an <${el.tagName.toLowerCase()} class="${el.className}">`);
+    }
+    return [...new Set(liste)].slice(0, 8);
+  });
+  expect(funde, 'sandfarben ' + wo).toEqual([]);
+}
+
 export const pruefeAnsicht = async (page: Page) => { await ohneSeitlichesScrollen(page); await touchflaechenGrossGenug(page); };
 
 /** Datum in n Tagen als JJJJ-MM-TT (Ortszeit des Test-Browsers). */

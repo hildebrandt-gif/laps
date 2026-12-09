@@ -849,7 +849,7 @@ test.describe('Speichern, Neustart, Sicherung', () => {
     await page.getByRole('link', { name: 'App-Einstellungen' }).click();
     await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 244, 239)'); // #F6F4EF
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(250, 250, 248)'); // #FAFAF8, Papierweiß seit 2.15
     await pruefeAnsicht(page);
     await neuLaden(page);
     await expect(page.getByRole('switch', { name: 'Sonnenmodus' })).toBeChecked();
@@ -939,7 +939,8 @@ test.describe('Design-Bausteine', () => {
     await pruefeAnsicht(page);
     await page.getByRole('button', { name: 'Sonnenmodus einschalten' }).click();
     await ohneSeitlichesScrollen(page);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim().toUpperCase())).toBe('#C42D00');
+    // seit 2.15 hell wie dunkel dasselbe Orange
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--akzent').trim().toUpperCase())).toBe('#FF5A2C');
   });
 
   test('Rückfrage und Meldung: die Meldung hält nichts auf, die Rückfrage schließt mit „Abbrechen“', async ({ page }) => {

@@ -626,7 +626,7 @@ test.describe('Teil 3 · Pause in der neuen Form, Sonnenmodus, Schalter', () => 
     await pruefeAnsicht(page);
   });
 
-  test('Sonnenmodus: unterwegs weiß mit schwarzer Nummer und kräftigerer Linie, im Ziel im warmen Grund mit hellgrauer Nummer; Text mindestens 7 : 1', async ({ page }) => {
+  test('Sonnenmodus: unterwegs weiß mit schwarzer Nummer und kräftigerer Linie, im Ziel im papierweißen Grund mit hellgrauer Nummer; Text mindestens 7 : 1', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: namen(6), strecke: p => rundenSetzen(p, 3) });
     await starten(page);
@@ -640,13 +640,13 @@ test.describe('Teil 3 · Pause in der neuen Form, Sonnenmodus, Schalter', () => 
 
     const stil = (name: string, teil = '') => (teil ? kachel(page, name).locator(teil) : kachel(page, name)).evaluate(el => { const s = getComputedStyle(el); return { farbe: s.color, grund: s.backgroundColor, linie: s.borderTopColor }; });
     const grund = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(grund).toBe('rgb(246, 244, 239)');
+    expect(grund).toBe('rgb(250, 250, 248)'); // #FAFAF8, seit 2.15
     // unterwegs: weiße Kachel, schwarze Nummer, kräftigere Linie
-    expect(await stil('Cleo')).toMatchObject({ grund: 'rgb(255, 255, 255)', linie: 'rgb(189, 183, 170)' });
+    expect(await stil('Cleo')).toMatchObject({ grund: 'rgb(255, 255, 255)', linie: 'rgb(184, 184, 179)' }); // #B8B8B3: neutral, so kräftig wie zuvor #BDB7AA
     expect((await stil('Cleo', '.nr')).farbe).toBe('rgb(17, 17, 18)');
-    // im Ziel: tritt in den warmen Grund zurück, feine Linie, Nummer in hellem Grau
-    expect(await stil('Anna')).toMatchObject({ grund: 'rgba(0, 0, 0, 0)', linie: 'rgb(227, 223, 214)' });
-    expect((await stil('Anna', '.nr')).farbe).toBe('rgb(180, 175, 164)');
+    // im Ziel: tritt in den Grund zurück, feine Linie, Nummer in hellem Grau
+    expect(await stil('Anna')).toMatchObject({ grund: 'rgba(0, 0, 0, 0)', linie: 'rgb(228, 228, 223)' });
+    expect((await stil('Anna', '.nr')).farbe).toBe('rgb(176, 176, 171)');
 
     // Kontrast aller Texte auf den Kacheln zum Untergrund: mindestens 7 : 1 (die graue Nummer im Ziel ist bewusst leise; daneben steht der Name)
     const kontrast = (vorn: string, hinten: string) => {
