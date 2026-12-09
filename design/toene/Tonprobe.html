@@ -71,7 +71,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 </style>
 <section class="wahl" aria-label="Deine Auswahl">
   <h2>Deine Auswahl</h2>
-  <p>Countdown, Start, Hinweis und „Nicht schneller“ wie heute. Zieleinlauf, Runde abgeschlossen und Rennende aus A. Die Glocke aus C. In den Zeilen unten ist deine Wahl umrandet.</p>
+  <p>Countdown, Start, Hinweis und „Nicht schneller“ wie heute. Zieleinlauf, Runde abgeschlossen und Rennende aus A. Die Glocke aus C, viermal angeschlagen. In den Zeilen unten ist deine Wahl umrandet.</p>
   <div class="knoepfe">
     <button type="button" class="haupt" data-rennen="wahl">Ganzes Rennen anhören</button>
     <button type="button" id="glocke-wahl">Glocke wie gewählt</button>
@@ -319,6 +319,8 @@ function ton(f, t, o = {}) {
   if (f > 500) stimme(f / 2, 0, 0.07 * laut, dauer * 0.6, halt);
   tick(t, Math.min(f * 3, 5200), 0.2 * laut * (o.tick ?? 1));
 }
+// Vier Schläge im Abstand von 0,42 s, wie in der App seit 09.12.2026
+const glockeVier = (f, t) => [0, 0.42, 0.84, 1.26].forEach((ab, i) => { glocke(f, t + ab, i % 2 ? 0.85 : 1, 0); tick(t + ab, 3000, i % 2 ? 0.13 : 0.16); });
 const C = {
   // Countdown: dreimal derselbe Ton mit deutlichem Tick, die Spannung bleibt stehen …
   countdown: t => ton(A5, t, { dauer: 0.24, laut: 1.2, tick: 1.7, hall: 0.04 }),
@@ -330,8 +332,8 @@ const C = {
   hinweis: t => { dumpf(A4, t, 0.15, 1.05); tick(t, 900, 0.22); dumpf(369.99, t + 0.18, 0.28, 1.1); tick(t + 0.18, 800, 0.2); },
   // Runde abgeschlossen: einmal über alle fünf Töne nach oben gestrichen
   runde: t => [D5, FIS5, A5, D6, FIS6].forEach((f, i) => ton(f, t + i * 0.055, { dauer: i === 4 ? 0.9 : 0.4, laut: i === 4 ? 0.95 : 0.7, tick: 0.6, hall: 0.25 })),
-  // Letzte Runde: eine Handglocke, zweimal angeschlagen. Gestimmt auf H, so liegen ihre Teiltöne in der Tonart
-  glocke: t => { glocke(H4, t, 1.0, 0); glocke(H4, t + 0.42, 0.85, 0); tick(t, 3000, 0.16); tick(t + 0.42, 3000, 0.13); },
+  // Letzte Runde: eine Handglocke, viermal angeschlagen (laut, leiser, laut, leiser). Gestimmt auf H, so liegen ihre Teiltöne in der Tonart
+  glocke: t => glockeVier(H4, t),
   // Rennende: die Signatur, die sich zum Akkord öffnet
   ende: t => {
     ton(A5, t, { dauer: 0.32, laut: 0.95 }); ton(FIS5, t + 0.17, { dauer: 0.32, laut: 0.9 });
@@ -347,7 +349,7 @@ const signatur = t => { ton(A5, t, { dauer: 0.34, laut: 1 }); ton(FIS5, t + 0.18
 const WAHL_VON = { countdown: 'alt', start: 'alt', ziel: 'a', hinweis: 'alt', runde: 'a', glocke: 'c', ende: 'a', langsamer: 'alt' };
 const SATZ = { alt: ALT, a: A, b: B, c: C };
 SATZ.wahl = Object.fromEntries(Object.entries(WAHL_VON).map(([ton, satz]) => [ton, SATZ[satz][ton]]));
-const glockeTief = t => { glocke(A4, t, 1.0, 0); glocke(A4, t + 0.42, 0.85, 0); tick(t, 3000, 0.16); tick(t + 0.42, 3000, 0.13); };
+const glockeTief = t => glockeVier(A4, t);
 
 // ---------- Oberfläche ----------
 const TOENE = [
@@ -356,7 +358,7 @@ const TOENE = [
   ['ziel', 'Zieleinlauf', 'bei jeder erfassten Zeit'],
   ['hinweis', 'Hinweis', 'nicht gezählt oder Nachfrage offen'],
   ['runde', 'Runde abgeschlossen', 'alle sind im Ziel'],
-  ['glocke', 'Glocke', 'letzte Runde'],
+  ['glocke', 'Glocke', 'letzte Runde, bei fester Rundenzahl'],
   ['ende', 'Rennende', 'das Rennen ist vorbei'],
   ['langsamer', 'Nicht schneller', 'Pace Up, Runde nicht schneller als die davor']
 ];
