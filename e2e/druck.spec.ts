@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, legeEventAn, pruefeAnsicht, start, starten } from './hilfen';
+import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten } from './hilfen';
 
 interface Auftrag { boegen: number; blaetter: number; seite: string; namen: string[]; codes: string[] }
 /** Merkt sich jeden Druckauftrag: Zahl der Bögen und Blätter, Papierformat, Namen und QR-Codes auf den Blättern. */
@@ -46,6 +46,20 @@ const ruhezone = (vorschau: Locator) => vorschau.evaluate(el => {
   ];
   const abstand = nachbarn.map(n => Math.max(code.l - n.right, n.left - code.r, code.o - n.bottom, n.top - code.u));
   return Math.min(...abstand, blatt.right - code.r, code.l - blatt.left) / modul;
+});
+
+/** Was aus der rechten Hälfte der Urkunde herausragt oder die Wertezeile berührt (leer, wenn alles passt). */
+const passtAlles = (urkunde: Locator) => urkunde.evaluate(el => {
+  const feld = el.querySelector('.dr-ur-rechts')!.getBoundingClientRect(), werte = el.querySelector('.dr-ur-werte')!.getBoundingClientRect();
+  const aus: string[] = [];
+  for (const teil of el.querySelectorAll('.dr-ur-rechts > *, .dr-ur-werte > div, .dr-ur-runde > *, .dr-ur-marke > *')) {
+    const k = teil.getBoundingClientRect();
+    if (k.right > feld.right + 0.5 || k.bottom > feld.bottom + 0.5) aus.push(`${teil.className || teil.tagName} ragt hinaus`);
+    if (!teil.closest('.dr-ur-werte') && k.bottom > werte.top + 0.5) aus.push(`${teil.className || teil.tagName} berührt die Wertezeile`);
+  }
+  const block = el.querySelector('.dr-ur-block')!.getBoundingClientRect();
+  for (const teil of el.querySelectorAll('.dr-ur-name, .dr-ur-unter, .dr-ur-zusatz')) if (teil.getBoundingClientRect().bottom > block.top + 0.5) aus.push(`${teil.className} berührt den Platz-Block`);
+  return aus;
 });
 
 test.describe('Startnummern drucken', () => {
@@ -201,7 +215,12 @@ test.describe('Lange Namen im Druck', () => {
     const urkunde = page.getByRole('img', { name: /Urkunde/ }).first();
     await expect(urkunde).toContainText('Hohenstein-Wittgenstein');
     // jede Zeile des Namens passt in ihre Spalte, nichts ist abgeschnitten
-    expect(await passtIn(urkunde, '.dr-ur-name span', '.dr-ur-links')).toBe(true);
+    // (große Buchstaben sind um einen Hauch nach links gerückt, damit sie optisch bündig mit der Zeile darüber stehen)
+    expect(await urkunde.evaluate(el => {
+      const spalte = el.querySelector('.dr-ur-links')!.getBoundingClientRect();
+      return [...el.querySelectorAll('.dr-ur-name span')].every(zeile => { const k = zeile.getBoundingClientRect(); return k.width > 0 && k.right <= spalte.right + 0.5 && k.left >= spalte.left - 3.5; });
+    })).toBe(true);
+    expect(await passtAlles(urkunde)).toEqual([]);
     const kopf = await urkunde.evaluate(el => {
       const k = (s: string) => el.querySelector(s)!.getBoundingClientRect();
       return { event: k('.dr-ur-event').right, marke: k('.dr-ur-band .dr-marke').left };
@@ -257,7 +276,7 @@ test.describe('Nachmeldung: „Startnummer mit QR-Code gleich drucken“', () =>
 });
 
 test.describe('Urkunden drucken', () => {
-  test('nach dem Rennen: Vorschau je Person, Platz nur für die Plätze 1 bis 3, „Alle Urkunden“ als eine Datei', async ({ page }) => {
+  test('nach dem Rennen: Vorschau je Person, großer Platz für die Plätze 1 bis 3, sonst „Finisher“; Zieleinlauf; „Alle Urkunden“ als eine Datei', async ({ page }) => {
     await merkeDruck(page);
     await page.clock.install();
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
@@ -270,13 +289,25 @@ test.describe('Urkunden drucken', () => {
     await expect(vorschau).toContainText('Ben');
     await expect(vorschau).toContainText('1.');
     await expect(vorschau).toContainText('Gesamtwertung');
-    await expect(vorschau).toContainText('Zielzeit');
+    // Classic Race über eine feste Strecke: rechts die Zeit sehr groß und der Zieleinlauf aller vier, der eigene beschriftet
+    await expect(vorschau).toContainText('Deine Zeit');
+    await expect(vorschau.locator('.dr-ur-held')).toHaveText('1:00');
+    await expect(vorschau).toContainText('Zieleinlauf');
+    await expect(vorschau.locator('.dr-ur-leiste line')).toHaveCount(5); // die Linie und vier Striche
+    await expect(vorschau.locator('.dr-ur-leiste')).toContainText('Du · 1:00');
+    await expect(vorschau.locator('.dr-ur-leiste')).toContainText('4:00');
+    await expect(vorschau).not.toContainText('Anna'); // keine fremden Namen
+    await expect(vorschau.locator('.dr-ur-band')).not.toContainText('Urkunde'); // das kleine „URKUNDE“ im Band entfällt
+    await expect(vorschau).toContainText('Urkunde für');
+    expect(await passtAlles(vorschau)).toEqual([]);
     await expect(page.getByText('1 von 4 · Platz 1')).toBeVisible();
     await expect(page.getByText('Regelkarte')).toHaveCount(0);
     await pruefeAnsicht(page);
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(vorschau).toContainText('Cleo');
-    await expect(vorschau).not.toContainText('Gesamtwertung'); // Platz 4: keine Platzierung auf der Urkunde
+    await expect(vorschau).not.toContainText('Gesamtwertung'); // Platz 4: kein großer Platz, aber keine leere Fläche
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('FinisherPlatz 4 von 4');
+    expect(await passtAlles(vorschau)).toEqual([]);
     await expect(page.getByText('4 von 4 · Platz 4')).toBeVisible();
 
     await page.getByRole('button', { name: 'Alle 4 Urkunden · eine PDF' }).click();
@@ -312,6 +343,57 @@ test.describe('Urkunden drucken', () => {
     await page.getByRole('region', { name: 'Leaderboard' }).getByRole('button', { name: /Dana/ }).click();
     await page.getByRole('dialog', { name: 'Dana' }).getByRole('link', { name: 'Urkunde' }).click();
     await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('Dana');
+  });
+
+  test('Druckoptionen: „Platzierung zeigen“ und „Zieleinlauf zeigen“ sind standardmäßig an und bleiben je Event gemerkt', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Schullauf', { teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    await starten(page);
+    for (const name of ['Ben', 'Anna', 'Dana', 'Cleo']) { await page.clock.fastForward(60_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
+    const platz = page.getByRole('switch', { name: 'Platzierung zeigen' }), zieleinlauf = page.getByRole('switch', { name: 'Zieleinlauf zeigen' });
+    await expect(platz).toBeChecked();
+    await expect(zieleinlauf).toBeChecked();
+    await expect(vorschau.locator('.dr-ur-platz')).toContainText('1.');
+    await expect(vorschau.locator('.dr-ur-werte')).toContainText('Platz');
+
+    // aus: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ entfällt – auch für die Erste
+    await platz.click();
+    await expect(platz).not.toBeChecked();
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('Finisher');
+    await expect(vorschau.locator('.dr-ur-platz')).toHaveCount(0);
+    await expect(vorschau.locator('.dr-ur-werte')).not.toContainText('Platz');
+    await expect(page.getByText('Alle bekommen „Finisher“, ohne Platz')).toBeVisible();
+    await zieleinlauf.click();
+    await expect(vorschau.locator('.dr-ur-leiste')).toHaveCount(0);
+    await expect(vorschau).not.toContainText('Zieleinlauf');
+    await expect(vorschau.locator('.dr-ur-held')).toHaveText('1:00'); // die Zeit bleibt
+    await pruefeAnsicht(page);
+
+    // gemerkt: nach dem Neuladen ist es noch so
+    await neuLaden(page);
+    await expect(page.getByRole('switch', { name: 'Platzierung zeigen' })).not.toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Zieleinlauf zeigen' })).not.toBeChecked();
+    await expect(page.getByRole('img', { name: 'Urkunden drucken' }).locator('.dr-ur-wort')).toHaveText('Finisher');
+  });
+
+  test('feste Rundenzahl: „Deine Zeit“ mit der Gesamtzeit und die Rundenbalken; den Schalter „Zieleinlauf zeigen“ gibt es nur bei fester Strecke', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Rundenlauf', { teilnehmer: ['Anna', 'Ben'], strecke: async p => { await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 3); } });
+    await starten(page);
+    for (let runde = 0; runde < 3; runde++) for (const name of ['Anna', 'Ben']) { await page.clock.fastForward(40_000); await kachel(page, name).click(); }
+    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
+    await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+    const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
+    await expect(vorschau.locator('.dr-ur-held')).toHaveText('3:20');
+    await expect(vorschau).toContainText('Deine 3 Runden');
+    await expect(vorschau.locator('.dr-ur-runde')).toHaveCount(3);
+    await expect(vorschau.locator('.dr-ur-leiste')).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Platzierung zeigen' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Zieleinlauf zeigen' })).toHaveCount(0);
+    expect(await passtAlles(vorschau)).toEqual([]);
   });
 
   test('vor dem Ende des Rennens gibt es noch keine Urkunden', async ({ page }) => {

@@ -675,18 +675,18 @@ test.describe('Pace Race · Ergebnisse', () => {
     expect(await zeileText(page, 'Clara')).toBe('7 Clara 07 · raus in Runde 2 06:48 −1:12 ✓ — ✕ raus 1 beste 06:48');
     await pruefeAnsicht(page);
 
-    // Urkunde: Runden, das letzte Limit mit Tempo und die schnellste Runde – keine Zielzeit
+    // Urkunde: Runden im Limit als Balken, Runden, das letzte Limit, die schnellste Runde und der Platz – keine Zielzeit
     await page.getByRole('link', { name: 'Urkunden drucken' }).click();
     const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
     await expect(vorschau).toContainText('Andi');
-    await expect(vorschau).toContainText('Als Letzte(r) im Rennen');
+    await expect(vorschau.locator('.dr-ur-marke')).toHaveText('Bis zum Schluss im Rennen');
     await expect(vorschau).toContainText('Gesamtwertung');
-    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 5 5 km LETZTES LIMIT 6:00 Runde 5 · 6:00 min\/km SCHNELLSTE RUNDE 3:55 Runde 5 · 3:55 min\/km/);
-    // die geschafften Runden einzeln mit ihrer Zeit
-    expect(glatt(await vorschau.innerText())).toMatch(/R1 5:12 R2 4:58 R3 4:10 R4 4:00 R5 3:55/);
+    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 5 5 km LETZTES LIMIT 6:00 Runde 5 SCHNELLSTE RUNDE 3:55 Runde 5 PLATZ 1 von 7/);
+    // die geschafften Runden einzeln mit ihrer Zeit und ihrem Limit
+    expect(glatt(await vorschau.innerText())).toMatch(/5 RUNDEN IM LIMIT R1 5:12 Limit 8:00 R2 4:58 Limit 7:30 R3 4:10 Limit 7:00 R4 4:00 Limit 6:30 R5 3:55 Limit 6:00/i);
     await expect(vorschau).not.toContainText('Zielzeit');
     await expect(vorschau).not.toContainText('Gesamtzeit');
-    // die drei Werte stehen nebeneinander, ohne sich zu überdecken
+    // die Werte stehen nebeneinander, ohne sich zu überdecken
     const kanten = await vorschau.evaluate(el => {
       const marken = [...el.querySelectorAll('*')].filter(k => k.children.length === 0 && ['Runden', 'Letztes Limit', 'Schnellste Runde'].includes(k.textContent!.trim()));
       return marken.map(k => { const r = k.getBoundingClientRect(); return [r.left, r.right]; });
@@ -696,8 +696,8 @@ test.describe('Pace Race · Ergebnisse', () => {
     expect(kanten[1]![1]!).toBeLessThanOrEqual(kanten[2]![0]!);
     await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(vorschau).toContainText('Michi');
-    await expect(vorschau).not.toContainText('Als Letzte(r) im Rennen');
-    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 · 6:30 min\/km SCHNELLSTE RUNDE 4:21/);
+    await expect(vorschau.locator('.dr-ur-marke')).toHaveCount(0);
+    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 SCHNELLSTE RUNDE 4:21/);
     await pruefeAnsicht(page);
 
     // Excel: Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace, schnellste Runde – keine „Gesamtzeit“

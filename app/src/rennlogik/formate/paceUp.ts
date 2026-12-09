@@ -295,7 +295,7 @@ export interface PraezisionsZeile {
   2. Bei gleicher Anzahl: kleinste Differenz zwischen Runde 1 und der letzten vollständigen Runde.
   Ohne Strafzeiten. Nur regulär Gewertete, ab zwei vollständigen Runden.
 */
-export function praezision(z: Zustand, k: Kontext, W: Wertung = wertung(z, k)): { liste: PraezisionsZeile[]; abgeschlossen: number } {
+export function praezision(z: Zustand, k: Kontext, W: Wertung = wertung(z, k)): { liste: PraezisionsZeile[]; abgeschlossen: number; letzteVolle: number } {
   const voll = z.runden.map((_, r) => rundenInfo(z, k, r).vollstaendig);
   const letzteVolle = voll.lastIndexOf(true); // die letzte tatsächlich vollständige Runde (docs/05, Entscheidung 10)
   const C = W.abgeschlossen;
@@ -311,7 +311,7 @@ export function praezision(z: Zustand, k: Kontext, W: Wertung = wertung(z, k)): 
   for (const e of dabei) e.platz = 1 + dabei.filter(o => besser(o, e)).length;
   const raus = (e: PraezisionsZeile) => (e.zeile.status === 'raus' ? 1 : 0);
   liste.sort((a, b) => (Number(b.dabei) - Number(a.dabei)) || ((a.platz ?? 0) - (b.platz ?? 0)) || (raus(a) - raus(b)) || nachStartnummer(a.zeile.teilnehmer, b.zeile.teilnehmer));
-  return { liste, abgeschlossen: C };
+  return { liste, abgeschlossen: C, letzteVolle };
 }
 
 /** Stand, als hätte es nur die ersten n Runden gegeben (für die Platzierungspfeile). */

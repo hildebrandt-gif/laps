@@ -55,9 +55,13 @@ export interface Optionen {
   nummer: boolean;
   /** Zieleingabe „Kamera-Scan“ anbieten. Standard: an. */
   kamera: boolean;
+  /** Urkunden: Platzierung zeigen. Aus: alle bekommen „Finisher“ ohne Platz (Teilpaket 2.16). */
+  urkundePlatz: boolean;
+  /** Urkunden im Classic Race über eine feste Strecke: die Leiste „Zieleinlauf“ zeigen. */
+  urkundeZieleinlauf: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeZieleinlauf: true };
 
 export interface Lauf {
   id: string;

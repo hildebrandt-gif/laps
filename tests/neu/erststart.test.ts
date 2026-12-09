@@ -162,19 +162,14 @@ describe('Die Vorschauen zeigen ein Rennen: „Lauftreff-Abend“, Pace Up, 3 Ru
     expect(quelle).toContain('scanCodeFuer(s.nummer)');
   });
 
-  it('Urkunde: Andi, Platz 1, drei Runden – Wort für Wort die Angaben, die die App für dieses Rennen druckt', () => {
+  it('Urkunde: Andi, Platz 1, drei Runden – Wort für Wort das Blatt, das die App für dieses Rennen druckt', () => {
     const { kopf, liste } = urkunden(sicht, false);
     const andi = liste.find(x => x.name === 'Andi')!;
     const u = tt.urkunde;
     expect({ event: u.event, fuss: u.fuss }).toEqual({ event: kopf.event, fuss: kopf.fuss });
     expect(kopf.format).toBe('pace-up');
-    expect(u.person).toBe(andi.name);
-    expect(u.zeile('Pace Up')).toBe(andi.unter);
-    expect({ platz: u.platz, wertung: u.wertung }).toEqual({ platz: andi.platz!.zahl + '.', wertung: andi.platz!.wertung.toUpperCase() });
-    expect(u.rundenTitel).toBe(de.druck.urkunden.deineRunden(3).toUpperCase());
-    expect(u.schnellste).toBe(de.druck.urkunden.schnellste);
-    expect(u.runden.map(r => ({ runde: r.runde, zeit: r.zeit, anteil: r.anteil, beste: r.beste }))).toEqual(andi.runden.map(r => ({ runde: 'R' + r.nr, zeit: r.zeit, anteil: Math.round(r.anteil * 100), beste: r.schnellste })));
-    expect(u.werte.map(w => ({ titel: w.titel, wert: w.wert, unter: w.zusatz }))).toEqual(andi.werte.map(w => ({ ...w, titel: w.titel.toUpperCase() })));
-    expect(andi.zusatz).toEqual([]); // keine weitere Auszeichnung, die in der Vorschau fehlen würde
+    // die Vorschau setzt dieselbe Vorlage wie der Druck (UrkundeBlatt) mit genau diesen Angaben
+    expect({ ...u.blatt, unter: u.zeile('Pace Up') }).toEqual({ ...andi, id: u.blatt.id });
+    expect(quelle).toContain('<UrkundeBlatt');
   });
 });

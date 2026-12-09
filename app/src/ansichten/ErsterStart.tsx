@@ -12,13 +12,17 @@ import { wegZu } from '../app/weg';
 import { QrCode } from '../design/QrCode';
 import { scanCodeFuer } from '../rennlogik';
 import { t } from '../texte/de';
+import './druck/druck.css';
 import './erster-start.css';
+import type { UrkundeDaten } from '../app/druck';
+import { ENTWURF, UrkundeBlatt, Vorschau } from './druck/Vorlagen';
 import { LogoBild } from '../design/LogoBild';
 
 const tx = t.ersterStart;
 const tt = tx.tafeln;
 /** Das Beispielrennen ist ein Pace Up */
-const FORMAT = t.formate['pace-up'].name;
+const FORMAT_ID = 'pace-up' as const;
+const FORMAT = t.formate[FORMAT_ID].name;
 /** Ab dieser Strecke gilt eine Fingerbewegung als Wischen (in Pixeln). */
 const WISCH_STRECKE = 40;
 
@@ -218,42 +222,11 @@ function StartnummerBild() {
 
 function UrkundeBild() {
   const u = tt.urkunde;
+  // dieselbe Vorlage wie im Druck, auf die Breite der Bühne verkleinert (design/AENDERUNGEN.md, „Urkunden je Format“)
+  const blatt = { ...u.blatt, unter: u.zeile(FORMAT) } as unknown as UrkundeDaten;
   return (
     <div className="es-urkunde-buehne"><div className="es-urkunde es-papier">
-      <div className="es-urkunde-band">
-        <span className="es-urkunde-event"><span>{u.event}</span><span>{u.urkunde}</span></span>
-        <LogoBild einfarbig="dunkel" hoehe="calc(19 * var(--e))" />
-      </div>
-      <div className="es-urkunde-inhalt">
-        <div className="es-urkunde-oben">
-          <div className="es-urkunde-wer">
-            <span>{u.fuer}</span>
-            <b>{u.person}</b>
-            <span>{u.zeile(FORMAT)}</span>
-          </div>
-          <div className="es-urkunde-runden">
-            <span className="es-urkunde-runden-titel">{u.rundenTitel}<span /></span>
-            {u.runden.map(r => (
-              <div key={r.runde} className={'es-urkunde-runde' + (r.beste ? ' beste' : '')}>
-                <b>{r.runde}</b>
-                <span><span style={{ width: r.anteil + '%' }} /></span>
-                <b>{r.zeit}</b>
-              </div>
-            ))}
-            <span className="es-urkunde-legende"><span />{u.schnellste}</span>
-          </div>
-        </div>
-        <div className="es-urkunde-unten">
-          <span className="es-urkunde-platz">
-            <span><b>{u.platz}</b><span /></span>
-            <span><b>{u.platzWort}</b><span>{u.wertung}</span></span>
-          </span>
-          <span className="es-urkunde-werte">
-            {u.werte.map(w => <span key={w.titel}><span>{w.titel}</span><b>{w.wert}</b><span>{w.zusatz}</span></span>)}
-          </span>
-        </div>
-        <div className="es-urkunde-fuss"><span>{u.fuss}</span></div>
-      </div>
+      <Vorschau hoehe={ENTWURF.urkunde}><UrkundeBlatt kopf={{ event: u.event, fuss: u.fuss, format: FORMAT_ID }} u={blatt} /></Vorschau>
     </div></div>
   );
 }

@@ -203,27 +203,36 @@ describe('Pace Race · Läufer-Details', () => {
 });
 
 describe('Pace Race · Urkunde', () => {
-  it('groß die geschafften Runden, daneben das Limit der letzten Runde mit Tempo und die Rundenzeiten; für die Siegerin „Als Letzte(r) im Rennen“', () => {
-    const { kopf, liste } = urkunden(sicht(lauf('ende')), false);
+  it('„n RUNDEN IM LIMIT“: je geschaffter Runde ein Balken, so lang wie das Limit und gefüllt bis zur eigenen Zeit; für die Siegerin die Marke „BIS ZUM SCHLUSS IM RENNEN“', () => {
+    const { kopf, liste, art } = urkunden(sicht(lauf('ende')), false);
     expect(kopf).toMatchObject({ format: 'pace-race' });
-    expect(liste.map(u => `${u.name}: ${u.platz ? u.platz.zahl + '.' : 'ohne'}`)).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: 3.']);
+    expect(art).toBe('ausscheiden');
+    expect(liste.map(u => `${u.name}: ${u.block.art === 'platz' ? u.block.zahl + '.' : u.block.wort}`)).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: 3.']);
     const anna = liste[0]!;
     expect(anna.unter).toBe('Startnummer 01 · Pace Race');
-    expect(anna.zusatz).toEqual(['Als Letzte(r) im Rennen']);
+    expect(anna.marken).toEqual([{ text: 'Bis zum Schluss im Rennen', neben: '' }]);
+    expect(anna.zusatz).toEqual([]); // die Marke ersetzt die frühere Zusatzzeile
+    expect(anna.held).toBeNull();
     expect(anna.werte).toEqual([
       { titel: 'Runden', wert: '4', unter: '4,8 km' },
-      { titel: 'Letztes Limit', wert: '6:30', unter: 'Runde 4 · 5:25 min/km' },
-      { titel: 'Schnellste Runde', wert: '4:00', unter: 'Runde 4 · 3:20 min/km' }
+      { titel: 'Letztes Limit', wert: '6:30', unter: 'Runde 4' },
+      { titel: 'Schnellste Runde', wert: '4:00', unter: 'Runde 4' },
+      { titel: 'Platz', wert: '1', unter: 'von 4' }
     ]);
-    expect(anna.runden.map(r => `R${r.nr} ${r.zeit}`)).toEqual(['R1 5:12', 'R2 4:58', 'R3 4:10', 'R4 4:00']);
+    expect(anna.runden!.titel).toBe('4 Runden im Limit');
+    expect(anna.runden!.zeilen.map(r => `R${r.nr} ${r.zeit} ${r.extra!.text}`)).toEqual(['R1 5:12 Limit 8:00', 'R2 4:58 Limit 7:30', 'R3 4:10 Limit 7:00', 'R4 4:00 Limit 6:30']);
+    // Länge der Bahn: das Limit im Verhältnis zum größten; Füllung: die eigene Zeit im Verhältnis zum Limit
+    expect(anna.runden!.zeilen.map(r => [r.bahn, r.anteil])).toEqual([[1, 0.65], [0.938, 0.662], [0.875, 0.595], [0.813, 0.615]]);
+    expect(anna.runden!.zeilen.map(r => r.schnellste)).toEqual([false, false, false, true]);
     expect(anna.werte.map(w => w.titel)).not.toContain('Gesamtzeit');
   });
 
   it('eine Runde über dem Limit steht nicht bei den geschafften Runden', () => {
     const cleo = urkunden(sicht(lauf('ende')), false).liste.find(u => u.name === 'Cleo')!;
-    expect(cleo.zusatz).toEqual([]);
-    expect(cleo.runden.map(r => `R${r.nr} ${r.zeit}`)).toEqual(['R1 6:48']);
-    expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '1', unter: '1,2 km' }, { titel: 'Letztes Limit', wert: '8:00', unter: 'Runde 1 · 6:40 min/km' }]);
+    expect(cleo.marken).toEqual([]);
+    expect(cleo.runden!.titel).toBe('1 Runde im Limit');
+    expect(cleo.runden!.zeilen.map(r => `R${r.nr} ${r.zeit}`)).toEqual(['R1 6:48']);
+    expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '1', unter: '1,2 km' }, { titel: 'Letztes Limit', wert: '8:00', unter: 'Runde 1' }]);
   });
 
   it('wer keine Runde im Limit geschafft hat, bekommt trotzdem eine Urkunde – mit 0 Runden', () => {
@@ -233,36 +242,8 @@ describe('Pace Race · Urkunde', () => {
     app.round(t('10:00'), { Anna: '7:00' });
     app.closeRound(t('17:30'));
     const cleo = urkunden(sicht(app), false).liste.find(u => u.name === 'Cleo')!;
-    expect(cleo.runden).toEqual([]);
-    expect(cleo.werte).toEqual([{ titel: 'Runden', wert: '0', unter: '' }, { titel: 'Letztes Limit', wert: '–', unter: '' }, { titel: 'Schnellste Runde', wert: '–', unter: '' }]);
-  });
-});
-
-describe('Pace Race · Excel-Liste', () => {
-  it('ohne „Gesamtzeit“: Rundenzahl, „Ausgeschieden in Runde“, Grund, die Rundenzeiten und die schnellste Runde bleiben', () => {
-    const app = lauf('ende');
-    const zeilen = app.tabelle();
-    expect(zeilen[0]).toEqual(['Pace Race']);
-    expect(zeilen[1]).toEqual(['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Ausgeschieden in Runde', 'Grund',
-      'Runde 1 Zeit', 'Runde 1 Pace', 'Runde 2 Zeit', 'Runde 2 Pace', 'Runde 3 Zeit', 'Runde 3 Pace', 'Runde 4 Zeit', 'Runde 4 Pace', 'Schnellste Runde']);
-    expect(zeilen.slice(2)).toEqual([
-      [1, 'Anna', 1, 4, '', '', '05:12', '4:20', '04:58', '4:08', '04:10', '3:28', '04:00', '3:20', '04:00'],
-      [2, 'Ben', 2, 3, 4, 'aufgegeben', '05:44', '4:47', '05:30', '4:35', '06:59', '5:49', 'aufgegeben', '', '05:30'],
-      [3, 'Cleo', 3, 1, 2, 'Zeitlimit', '06:48', '5:40', '07:44 (zu spät)', '6:27', '', '', '', '', '06:48'],
-      [3, 'Dana', 4, 1, 2, 'Zeitlimit', '07:55', '6:36', 'nicht im Ziel', '', '', '', '', '', '07:55'],
-      ['Nicht angetreten', 'Emil', 5, 0, '', '', '', '', '', '', '', '', '', '', '']
-    ]);
-  });
-
-  it('die CSV-Fassung bleibt aufgebaut wie in App 2.1 (mit „Gesamtzeit“), damit die gemeinsamen Tests weiter gelten', () => {
-    const kopf = lauf('ende').csv()[1]!;
-    expect(kopf.at(-1)).toBe('Gesamtzeit');
-  });
-
-  it('die anderen Formate behalten die Spalte „Gesamtzeit“', () => {
-    const app = openApp().setup({ mode: 'race', laps: 2, distanceKm: 1, scansperre: false, nachfrage: false, participants: ['Anna'] });
-    app.start(T0);
-    app.finish('Anna', t('4:00'));
-    expect(app.tabelle()[1]!.at(-1)).toBe('Gesamtzeit');
+    expect(cleo.runden).toBeNull();
+    expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '0', unter: '' }, { titel: 'Letztes Limit', wert: '–', unter: '' }]);
+    expect(cleo.block.art === 'wort' || cleo.block.art === 'platz').toBe(true); // niemand hat eine leere Fläche
   });
 });

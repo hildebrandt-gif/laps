@@ -152,8 +152,9 @@ test.describe('Erster Start', () => {
     // Urkunde: Andi, Platz 1, drei Runden
     await reiter(page, 'Urkunden').click();
     const urkunde = page.getByRole('img', { name: 'Beispielansicht: Urkunde von Andi mit Platz 1, drei Rundenzeiten und Wertung' });
-    for (const text of ['Lauftreff-Abend', 'Andi', 'Startnummer 05 · Pace Up', 'DEINE 3 RUNDEN', '4:26', '4:13', '4:12', '1.', 'GESAMTWERTUNG', '12:51', 'ohne Strafe', 'Freitag, 4. Dezember 2026 · 3 × 1 km']) await expect(urkunde).toContainText(text);
-    await expect(urkunde.locator('.es-urkunde-runde')).toHaveCount(3);
+    // dieselbe Vorlage wie im Druck: Rundenbalken mit der Veränderung zur Runde davor, Marke, Werte
+    for (const text of ['Lauftreff-Abend', 'Urkunde für', 'Andi', 'Startnummer 05 · Pace Up', 'Deine 3 Runden', '4:26', '4:13', '−0:13', '4:12', '−0:01', 'Jede Runde schneller', 'keine Strafzeit', '1.', 'Gesamtwertung', '12:51', 'ohne Strafe', 'Runde 1 → 3', 'Freitag, 4. Dezember 2026 · 3 × 1 km']) await expect(urkunde).toContainText(text);
+    await expect(urkunde.locator('.dr-ur-runde')).toHaveCount(3);
     // das Blatt hat das Seitenverhältnis von A4 quer
     const blatt = (await urkunde.locator('.es-urkunde').boundingBox())!;
     expect(Math.abs(blatt.width / blatt.height - 297 / 210)).toBeLessThan(0.02);

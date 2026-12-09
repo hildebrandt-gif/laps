@@ -172,44 +172,9 @@
 
 /* Vorschau 4: Urkunde – im Seitenverhältnis des Blatts (A4 quer), auf derselben dunklen Fläche wie die Startnummer */
 .es-urkunde-buehne { flex: 1; min-height: 0; border-radius: calc(12 * var(--e)); background: var(--es-buehne); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.es-urkunde { flex: none; width: min(100%, calc(var(--es-bildhoehe) * 297 / 210)); aspect-ratio: 297 / 210; }
-.es-urkunde-band { height: calc(34 * var(--e)); flex: none; padding: 0 calc(18 * var(--e)); background: var(--es-papier-band); display: flex; align-items: center; justify-content: space-between; font-family: var(--schrift-titel); font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; }
-.es-urkunde-event { display: flex; align-items: baseline; gap: calc(10 * var(--e)); }
-.es-urkunde-event span:first-child { text-transform: uppercase; }
-.es-urkunde-event span:first-child { font-size: calc(17 * var(--e)); }
-.es-urkunde-event span:last-child { font-family: var(--schrift); font-size: calc(9 * var(--e)); letter-spacing: 0.2em; }
-.es-urkunde-inhalt { flex: 1; min-height: 0; padding: calc(14 * var(--e)) calc(20 * var(--e)) calc(10 * var(--e)); display: flex; flex-direction: column; gap: calc(10 * var(--e)); }
-.es-urkunde-oben { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: calc(18 * var(--e)); }
-.es-urkunde-wer { display: flex; flex-direction: column; gap: calc(2 * var(--e)); }
-.es-urkunde-wer span:first-child { font-size: calc(9.5 * var(--e)); font-weight: 800; letter-spacing: 0.3em; color: var(--es-papier-leise); }
-.es-urkunde-wer b { font-family: var(--schrift-titel); font-size: calc(86 * var(--e)); font-weight: 900; line-height: 0.92; text-transform: uppercase; }
-.es-urkunde-wer span:last-child { margin-top: calc(4 * var(--e)); font-size: calc(11.5 * var(--e)); color: var(--es-papier-leise); }
-.es-urkunde-runden { display: flex; flex-direction: column; gap: calc(5 * var(--e)); }
-.es-urkunde-runden-titel { display: flex; align-items: center; gap: calc(8 * var(--e)); font-size: calc(9 * var(--e)); font-weight: 800; letter-spacing: 0.2em; white-space: nowrap; }
-.es-urkunde-runden-titel span { flex: 1; height: 1px; background: var(--tinte); }
-.es-urkunde-runde { display: grid; grid-template-columns: calc(20 * var(--e)) minmax(0, 1fr) calc(34 * var(--e)); align-items: center; gap: calc(8 * var(--e)); height: calc(19 * var(--e)); }
-.es-urkunde-runde b:first-child { font-family: var(--schrift-titel); font-size: calc(12 * var(--e)); font-weight: 800; }
-.es-urkunde-runde > span { height: calc(8 * var(--e)); border-radius: calc(4 * var(--e)); background: var(--es-papier-spur); display: flex; }
-.es-urkunde-runde > span span { border-radius: calc(4 * var(--e)); background: var(--tinte); }
-.es-urkunde-runde.beste > span span { background: var(--es-papier-band); }
-.es-urkunde-runde b:last-child { font-size: calc(10.5 * var(--e)); text-align: right; }
-.es-urkunde-legende { display: flex; align-items: center; gap: calc(5 * var(--e)); font-size: calc(8 * var(--e)); color: var(--es-papier-leise); }
-.es-urkunde-legende span { width: calc(8 * var(--e)); height: calc(8 * var(--e)); border-radius: 50%; background: var(--es-papier-band); }
-.es-urkunde-unten { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: calc(14 * var(--e)); }
-.es-urkunde-platz { display: flex; align-items: flex-end; gap: calc(10 * var(--e)); }
-.es-urkunde-platz > span:first-child { display: flex; flex-direction: column; gap: calc(4 * var(--e)); }
-.es-urkunde-platz > span:first-child b { font-family: var(--schrift-titel); font-size: calc(98 * var(--e)); font-weight: 900; line-height: 0.78; }
-.es-urkunde-platz > span:first-child span { height: calc(6 * var(--e)); background: var(--es-papier-band); }
-.es-urkunde-platz > span:last-child { display: flex; flex-direction: column; padding-bottom: calc(8 * var(--e)); }
-.es-urkunde-platz > span:last-child b { font-family: var(--schrift-titel); font-size: calc(26 * var(--e)); font-weight: 800; line-height: 1; }
-.es-urkunde-platz > span:last-child span { font-size: calc(8.5 * var(--e)); font-weight: 800; letter-spacing: 0.18em; }
-.es-urkunde-werte { display: flex; gap: calc(16 * var(--e)); padding: calc(8 * var(--e)) 0 calc(6 * var(--e)); border-top: 1px solid var(--tinte); }
-.es-urkunde-werte > span { display: flex; flex-direction: column; gap: calc(2 * var(--e)); white-space: nowrap; }
-.es-urkunde-werte > span span:first-child { font-size: calc(7.5 * var(--e)); font-weight: 800; letter-spacing: 0.14em; }
-.es-urkunde-werte > span b { font-family: var(--schrift-titel); font-size: calc(28 * var(--e)); font-weight: 800; line-height: 1; }
-.es-urkunde-werte > span span:last-child { font-size: calc(8.5 * var(--e)); color: var(--es-papier-leise); }
-.es-urkunde-fuss { padding-top: calc(8 * var(--e)); border-top: 1px solid var(--es-papier-linie); display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--e)); font-size: calc(9 * var(--e)); color: var(--es-papier-leise); white-space: nowrap; }
-.es-urkunde-fuss > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Die Urkunde ist die Druckvorlage selbst (ansichten/druck), auf diese Breite verkleinert. */
+.es-urkunde { flex: none; width: min(100%, 997px, calc(var(--es-bildhoehe) * 297 / 210)); aspect-ratio: 297 / 210; }
+.es-urkunde .dr-skaliert { border-radius: 0; border: 0; }
 
 /* ---------- Darunter: zwei kompakte Hinweise, dann Impressum und Datenschutz ---------- */
 .es-unten { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }

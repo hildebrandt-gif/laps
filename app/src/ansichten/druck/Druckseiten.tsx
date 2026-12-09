@@ -11,15 +11,18 @@ import { dateiName, speichereBlob } from '../../app/datei';
 import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
 import type { BlattFormat } from '../../app/druck';
 import { formatFarbeJetzt, urkundeBild, urkundenPdf } from '../../app/urkundeBild';
+import { useApp } from '../../app/kontext';
 import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import { leseWeg, wegZu, woher } from '../../app/weg';
-import type { EventDaten } from '../../daten';
+import { optionenVon } from '../../daten';
+import type { EventDaten, Optionen } from '../../daten';
 import { KnopfLink, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { ProbeLeiste } from '../rennen/EventRahmen';
 import { startnummernBoegen, useDruck } from './drucker';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
+import '../assistent/strecke.css'; // Schalter
 import './druck.css';
 
 const tx = t.druck;
@@ -141,6 +144,15 @@ function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => 
 
 /* ---------- Urkunden ---------- */
 
+function Schalter({ text, an, onSchalte }: { text: { name: string; text: string }; an: boolean; onSchalte: () => void }) {
+  return (
+    <div className="dr-option">
+      <span><span>{text.name}</span><span>{text.text}</span></span>
+      <button type="button" className="sr-schalter" role="switch" aria-checked={an} aria-label={text.name} onClick={onSchalte}><span /></button>
+    </div>
+  );
+}
+
 export function UrkundenDrucken({ id, wer }: { id: string; wer?: string }) {
   return <MitEvent id={id}>{(daten, neuLaden) => <Urkunden daten={daten} neuLaden={neuLaden} wer={wer} />}</MitEvent>;
 }
@@ -149,7 +161,11 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   const u = tx.urkunden;
   const sicht = useRennenSicht(daten, neuLaden);
   const beendet = sicht.st.phase === 'beendet';
-  const { kopf, liste, kinder } = urkunden(sicht, !!daten.event.wertungsgruppen);
+  // Druckoptionen, je Event gemerkt: Platzierung und (Classic Race über eine feste Strecke) der Zieleinlauf
+  const { speicher } = useApp();
+  const optionen = optionenVon(daten.lauf);
+  const { kopf, liste, kinder, art } = urkunden(sicht, !!daten.event.wertungsgruppen, { platz: optionen.urkundePlatz, zieleinlauf: optionen.urkundeZieleinlauf });
+  const schalte = (aenderung: Partial<Optionen>) => void speicher.optionenAendern(daten.event.id, aenderung).then(neuLaden);
   const [nr, setNr] = useState(() => Math.max(0, liste.findIndex(x => x.id === wer)));
   const { drucke, bereich } = useDruck();
   const p = liste[Math.min(nr, liste.length - 1)];
@@ -189,7 +205,12 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.design}</h2>
           <div className="dr-vorlage" style={farbe}><span /><span><b>{u.vorlage}</b><span>{u.vorlageText}</span></span></div>
-          <div className="dr-hinweis">{u.plaetze}{kinder > 0 && <> · <b>{u.kinder(kinder)}</b></>}</div>
+          <div className="dr-hinweis">{optionen.urkundePlatz ? u.plaetze : u.ohnePlaetze}{kinder > 0 && optionen.urkundePlatz && <> · <b>{u.kinder(kinder)}</b></>}</div>
+        </section>
+        <section className="dr-karte">
+          <h2 className="dr-marke-titel">{u.optionen}</h2>
+          <Schalter text={u.platzZeigen} an={optionen.urkundePlatz} onSchalte={() => schalte({ urkundePlatz: !optionen.urkundePlatz })} />
+          {art === 'strecke' && <Schalter text={u.zieleinlaufZeigen} an={optionen.urkundeZieleinlauf} onSchalte={() => schalte({ urkundeZieleinlauf: !optionen.urkundeZieleinlauf })} />}
         </section>
         <div className="dr-knoepfe">
           <button type="button" className="dr-haupt" disabled={!beendet || !liste.length} onClick={() => drucke(boegen(liste))}>{u.alle(liste.length)}</button>

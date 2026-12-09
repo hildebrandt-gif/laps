@@ -42,6 +42,10 @@
 .dr-vorlage span span { font-size: 13px; color: var(--text-leise); }
 .dr-hinweis { font-size: 14px; line-height: 1.45; color: var(--text-leise); }
 .dr-hinweis b { color: var(--text); }
+.dr-option { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; }
+.dr-option > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dr-option > span span:first-child { font-size: 15px; font-weight: 700; }
+.dr-option > span span:last-child { font-size: 12.5px; line-height: 1.35; color: var(--text-leise); }
 .dr-link { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); text-decoration: none; }
 .dr-link b { font-size: 15px; font-weight: 700; }
 .dr-link span { font-size: 12.5px; color: var(--text-leise); }
@@ -70,43 +74,56 @@
 .dr-sn-fuss .dr-sn-datum { flex: none; }
 
 /* ---------- Urkunde ---------- */
-.dr-ur { height: 503.434px; } /* 712 × 210 / 297 */
-.dr-ur-band { height: 44px; padding: 0 27px; background: var(--dr-farbe, #F1C54E); color: #141012; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.dr-ur-event { display: flex; align-items: baseline; gap: 11px; min-width: 0; }
-.dr-ur-event b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.dr-ur-event span { flex: none; font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-.dr-ur-links { position: absolute; left: 40px; top: 74px; width: 320px; bottom: 54px; display: flex; flex-direction: column; }
-.dr-ur-fuer { font-size: 9px; font-weight: 800; letter-spacing: 0.3em; color: #6B645C; text-transform: uppercase; }
-.dr-ur-name { margin-top: 2px; display: flex; flex-direction: column; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; line-height: 0.88; text-transform: uppercase; letter-spacing: 0.005em; }
-.dr-ur-name span { white-space: nowrap; }
-.dr-ur-unter { margin-top: 8px; font-size: 10px; font-weight: 600; color: #6B645C; }
-.dr-ur-zusatz { margin-top: 5px; align-self: flex-start; padding: 3px 7px; border-radius: 4px; background: #141012; color: #FAF8F3; font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.dr-ur-platz { margin-top: auto; display: flex; align-items: flex-end; gap: 14px; }
-.dr-ur-platz > span:first-child { display: flex; flex-direction: column; }
-.dr-ur-platz > span:first-child b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 136px; line-height: 0.8; }
-.dr-ur-platz > span:first-child i { margin-top: 8px; height: 8px; background: var(--dr-farbe, #F1C54E); }
-.dr-ur-platz > span:last-child { display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; }
-.dr-ur-platz > span:last-child b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; text-transform: uppercase; }
-.dr-ur-platz > span:last-child span { font-size: 9px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
-.dr-ur-rechts { position: absolute; left: 380px; right: 40px; top: 74px; bottom: 54px; display: flex; flex-direction: column; }
-.dr-ur-titel { display: flex; align-items: center; gap: 8px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+.dr-ur { height: 503.434px; font-variant-numeric: normal; } /* 712 × 210 / 297; Ziffern wie im Entwurf und im geteilten Bild */
+/* Maße und Schriften aus design/urkunden/stil.css; die Lage der Teile rechts kommt aus urkundeRaster() (app/druck.ts) */
+.dr-ur-band { height: 44px; padding: 0 28px 0 40px; background: var(--dr-farbe, #F1C54E); color: #141012; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.dr-ur-event { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dr-ur-titel { display: flex; align-items: center; gap: 10px; height: 11px; font-size: 8.5px; line-height: 11px; font-weight: 700; letter-spacing: 0.24em; color: #3A3336; text-transform: uppercase; white-space: nowrap; }
 .dr-ur-titel i { flex: 1; height: 1px; background: #141012; }
-.dr-ur-runden { margin-top: 10px; display: flex; flex-direction: column; }
-.dr-ur-runden > div { display: grid; grid-template-columns: 26px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
-.dr-ur-runden b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; line-height: 1; }
-.dr-ur-runden > div > span:nth-child(2) { border-radius: 5px; background: #E9E5DB; display: flex; overflow: hidden; }
-.dr-ur-runden i { height: 100%; border-radius: 5px; background: #141012; }
-.dr-ur-runden i.schnellste { background: var(--dr-farbe, #F1C54E); }
-.dr-ur-runden > div > span:last-child { text-align: right; font-weight: 700; }
-.dr-ur-legende { margin-top: 6px; font-size: 7.5px; color: #6B645C; }
-.dr-ur-legende i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: var(--dr-farbe, #F1C54E); vertical-align: -1px; }
-.dr-ur-werte { margin-top: auto; padding-top: 12px; border-top: 1px solid #141012; display: grid; grid-template-columns: 0.8fr 1fr 1.2fr; gap: 14px; }
-.dr-ur-werte > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.dr-ur-werte span { font-size: 7.5px; color: #6B645C; white-space: nowrap; }
-.dr-ur-werte span:first-child { font-size: 7px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
-.dr-ur-werte b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 34px; line-height: 1; white-space: nowrap; }
-.dr-ur-fuss { position: absolute; left: 40px; right: 40px; bottom: 16px; padding-top: 8px; border-top: 1px solid #D9D4C8; display: flex; justify-content: space-between; align-items: center; font-size: 8px; letter-spacing: 0.04em; color: #6B645C; }
-.dr-ur-fuss span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-ur-links { position: absolute; left: 40px; top: 78px; width: 300px; height: 365px; display: flex; flex-direction: column; }
+.dr-ur-name { margin: 12px 0 0 -0.029em; display: flex; flex-direction: column; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; line-height: 0.86; text-transform: uppercase; }
+.dr-ur-name span { white-space: nowrap; }
+.dr-ur-unter { margin-top: 10px; font-size: 11px; line-height: 14px; font-weight: 500; color: #6B645C; }
+.dr-ur-zusatz { margin-top: 6px; align-self: flex-start; height: 17px; padding: 0 7px; border-radius: 4px; background: #141012; color: #FAF8F3; font-size: 8.5px; line-height: 17px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.dr-ur-block { margin-top: auto; padding-bottom: 6px; display: flex; flex-direction: column; align-items: flex-start; }
+.dr-ur-platz { display: flex; align-items: flex-end; gap: 12px; }
+.dr-ur-platz > b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 112px; line-height: 0.8; }
+.dr-ur-platz > span { display: flex; flex-direction: column; padding-bottom: 6px; }
+.dr-ur-platz > span b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; text-transform: uppercase; }
+.dr-ur-platz > span i { margin-top: 5px; font-style: normal; font-size: 8.5px; line-height: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.dr-ur-wort b { display: block; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 62px; line-height: 0.9; text-transform: uppercase; }
+.dr-ur-wort i { display: block; margin-top: 6px; font-style: normal; font-size: 12px; line-height: 15px; font-weight: 600; color: #3A3336; }
+.dr-ur-strich { margin-top: 8px; width: 76px; height: 7px; background: var(--dr-farbe, #F1C54E); }
+.dr-ur-rechts { position: absolute; left: 376px; top: 78px; width: 296px; height: 365px; }
+.dr-ur-rechts > * { position: absolute; left: 0; right: 0; }
+.dr-ur-held { margin-left: -4px; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+.dr-ur-held.zahlwort { display: flex; align-items: flex-end; gap: 12px; letter-spacing: 0; }
+.dr-ur-held.zahlwort > span { display: flex; flex-direction: column; font-weight: 800; font-size: 0.3em; line-height: 1; padding-bottom: 0.238em; text-transform: uppercase; }
+.dr-ur-held.zahlwort i { margin-top: 4px; font-family: Inter, system-ui, sans-serif; font-style: normal; font-weight: 600; font-size: 12px; line-height: 15px; color: #3A3336; text-transform: none; }
+.dr-ur-leiste { display: block; height: 54px; overflow: visible; }
+.dr-ur-leiste text { font-family: Inter, system-ui, sans-serif; font-size: 9px; font-weight: 500; fill: #6B645C; }
+.dr-ur-leiste text.du { font-size: 9.5px; font-weight: 700; fill: #141012; }
+.dr-ur-runde { display: grid; grid-template-columns: 22px minmax(0, 1fr) 34px; gap: 10px; align-items: center; }
+.dr-ur-runde.schmal { grid-template-columns: 22px minmax(0, 1fr) 34px 40px; }
+.dr-ur-runde.breit { grid-template-columns: 22px minmax(0, 1fr) 34px 58px; }
+.dr-ur-runde b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; line-height: 1; }
+.dr-ur-runde > span { display: block; }
+.dr-ur-runde > span > span { display: block; height: 100%; border-radius: 5px; background: #E9E5DB; overflow: hidden; }
+.dr-ur-runde > span > span > i { display: block; height: 100%; border-radius: 5px; background: #141012; }
+.dr-ur-runde > span > span > i.schnellste { background: var(--dr-farbe, #F1C54E); }
+.dr-ur-runde em { font-style: normal; font-weight: 700; line-height: 1; text-align: right; white-space: nowrap; }
+.dr-ur-runde u { text-decoration: none; font-weight: 500; line-height: 1; text-align: right; color: #6B645C; white-space: nowrap; }
+.dr-ur-runde u.farbig { font-weight: 700; color: var(--dr-farbe, #F1C54E); }
+.dr-ur-marke { height: 35px; padding: 0 12px; border: 1.5px solid var(--dr-farbe, #F1C54E); border-radius: 8px; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+.dr-ur-marke b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 800; font-size: 17px; line-height: 20px; letter-spacing: 0.02em; text-transform: uppercase; }
+.dr-ur-marke i { font-style: normal; font-size: 10.5px; line-height: 20px; padding-top: 3px; font-weight: 500; color: #6B645C; }
+.dr-ur-werte { height: 66.5px; padding-top: 10px; border-top: 1px solid #141012; display: flex; justify-content: space-between; gap: 10px; }
+.dr-ur-werte > div { display: flex; flex-direction: column; white-space: nowrap; }
+.dr-ur-werte small { font-size: calc(7.5px * var(--k, 1)); line-height: 9px; font-weight: 700; letter-spacing: 0.14em; color: #3A3336; text-transform: uppercase; }
+.dr-ur-werte b { font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: calc(30px * var(--k, 1)); line-height: 31.5px; }
+.dr-ur-werte i { font-style: normal; font-size: calc(9px * var(--k, 1)); line-height: 11px; font-weight: 500; color: #6B645C; }
+.dr-ur-fuss { position: absolute; left: 40px; right: 40px; bottom: 16px; padding-top: 9px; border-top: 1px solid #D9D4C8; font-size: 9px; line-height: 11px; font-weight: 500; color: #6B645C; }
+.dr-ur-fuss span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Druck: Nur die Blätter kommen aufs Papier ---------- */
 .dr-druck { display: none; }

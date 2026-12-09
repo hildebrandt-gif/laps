@@ -31,7 +31,11 @@ export const druck = {
     design: 'Design',
     vorlage: APP_NAME,
     vorlageText: 'in der Farbe des Formats · weitere Vorlagen folgen',
-    plaetze: 'Platzierungen nur für Platz 1–3',
+    plaetze: 'Großer Platz für Platz 1–3, alle anderen „Finisher“',
+    ohnePlaetze: 'Alle bekommen „Finisher“, ohne Platz',
+    optionen: 'Auf der Urkunde',
+    platzZeigen: { name: 'Platzierung zeigen', text: 'Aus: Alle bekommen „Finisher“ ohne Platz, zum Beispiel für Schulen und Kinderläufe.' },
+    zieleinlaufZeigen: { name: 'Zieleinlauf zeigen', text: 'Eine Linie mit allen Zieleinläufen, der eigene hervorgehoben. Ohne fremde Namen.' },
     kinder: (n: number) => (n === 1 ? '1 Kind in der Kids-Wertung' : `${n} Kinder in der Kids-Wertung`),
     alle: (n: number) => (n === 1 ? '1 Urkunde · eine PDF' : `Alle ${n} Urkunden · eine PDF`),
     diese: 'Diese Urkunde',
@@ -43,7 +47,6 @@ export const druck = {
     dateiAlle: `${DATEI_NAME}-urkunden`,
     platzInfo: (n: number) => `Platz ${n}`,
     /* auf der Urkunde */
-    urkunde: 'Urkunde',
     fuer: 'Urkunde für',
     startnummer: (nr: string, format: string) => `Startnummer ${nr} · ${format}`,
     /** unter dem Namen, wenn der Name entfernt wurde: Dann steht die Startnummer schon groß darüber */
@@ -52,16 +55,33 @@ export const druck = {
     gesamtwertung: 'Gesamtwertung',
     kidsWertung: 'Kids-Wertung',
     auchKids: (n: number) => `Kids-Wertung: ${n}. Platz`,
-    praezision: 'Präzisionspreis',
-    alsLetzte: 'Als Letzte(r) im Rennen',
+    /** statt des großen Platzes: für alle ab Platz 4 und, ohne Platzierung, für alle */
+    finisher: 'Finisher',
+    /** ohne Platz in der Wertung (aufgegeben, außer Wertung) */
+    dabei: 'Dabei',
+    platzVon: (platz: number, von: number) => `Platz ${platz} von ${von}`,
+    deineZeit: 'Deine Zeit',
+    zieleinlauf: 'Zieleinlauf',
+    du: (zeit: string) => `Du · ${zeit}`,
+    inMinuten: (min: number) => (min === 1 ? 'In 1 Minute' : `In ${min} Minuten`),
+    rundenWort: (n: number) => (n === 1 ? 'Runde' : 'Runden'),
     deineRunden: (n: number) => (n === 1 ? 'Deine Runde' : `Deine ${n} Runden`),
-    schnellste: 'schnellste Runde',
+    rundenImLimit: (n: number) => (n === 1 ? '1 Runde im Limit' : `${n} Runden im Limit`),
+    /** Pace Up, hinter der ersten Runde statt einer Veränderung */
+    start: 'Start',
+    limit: (zeit: string) => `Limit ${zeit}`,
+    jedeRundeSchneller: 'Jede Runde schneller',
+    keineStrafzeit: 'keine Strafzeit',
+    praezision: 'Präzisionspreis',
+    bisZumSchluss: 'Bis zum Schluss im Rennen',
     werte: {
-      runden: 'Runden', gesamtzeit: 'Gesamtzeit', wertung: 'Wertung', schnellsteRunde: 'Schnellste Runde', strecke: 'Strecke', zielzeit: 'Zielzeit', pace: 'Pace', laufzeit: 'Laufzeit',
-      proKm: (pace: string) => `${pace} min/km`, rundePace: (runde: number, pace: string) => (pace ? `Runde ${runde} · ${pace} min/km` : `Runde ${runde}`),
-      /* Pace Race: Limit der letzten geschafften Runde – kurz, damit es in die Spalte passt; darunter „Runde 5 · 6:00 min/km“ */
+      runden: 'Runden', wertung: 'Wertung', schnellsteRunde: 'Schnellste Runde', strecke: 'Strecke', pace: 'Pace', minKm: 'min/km',
+      schnitt: 'Schnitt', proRunde: 'pro Runde', platz: 'Platz', von: (n: number) => `von ${n}`, rundeNr: (runde: number) => `Runde ${runde}`,
+      /** Pace Up: Differenz zwischen erster und letzter vollständiger Runde */
+      runde1bis: (n: number) => `Runde 1 → ${n}`, praezisionPlatz: (platz: number) => `Präzision: Platz ${platz}`,
+      /* Pace Race: Limit der letzten geschafften Runde */
       letztesLimit: 'Letztes Limit',
-      ohneStrafe: 'ohne Strafe', mitStrafe: (zeit: string) => `inkl. +${zeit} Strafe`, minuten: (min: number) => `${min} Minuten`, ausserWertung: 'außer Wertung'
+      ohneStrafe: 'ohne Strafe', mitStrafe: (zeit: string) => `inkl. +${zeit} Strafe`, ausserWertung: 'außer Wertung'
     }
   }
 } as const;

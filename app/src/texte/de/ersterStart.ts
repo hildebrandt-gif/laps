@@ -82,25 +82,27 @@ export const ersterStart = {
       text: 'Drucke persönliche Urkunden mit den Ergebnissen eures Rennens.',
       bild: 'Beispielansicht: Urkunde von Andi mit Platz 1, drei Rundenzeiten und Wertung',
       event: 'Lauftreff-Abend',
-      urkunde: 'URKUNDE',
-      fuer: 'URKUNDE FÜR',
-      person: 'Andi',
       zeile: (format: string) => `Startnummer 05 · ${format}`,
-      rundenTitel: 'DEINE 3 RUNDEN',
-      runden: [
-        { runde: 'R1', zeit: '4:26', anteil: 100, beste: false },
-        { runde: 'R2', zeit: '4:13', anteil: 95, beste: false },
-        { runde: 'R3', zeit: '4:12', anteil: 95, beste: true }
-      ],
-      schnellste: 'schnellste Runde',
-      platz: '1.',
-      platzWort: 'PLATZ',
-      wertung: 'GESAMTWERTUNG',
-      werte: [
-        { titel: 'RUNDEN', wert: '3', zusatz: '3 km' },
-        { titel: 'WERTUNG', wert: '12:51', zusatz: 'ohne Strafe' },
-        { titel: 'SCHNELLSTE RUNDE', wert: '4:12', zusatz: 'Runde 3 · 4:12 min/km' }
-      ],
+      /* das Blatt von Andi, wie es die App für dieses Rennen druckt (tests/neu/erststart.test.ts vergleicht es mit der Rennlogik) */
+      blatt: {
+        id: 'andi', name: 'Andi', unter: '',
+        block: { art: 'platz', zahl: 1, wertung: 'Gesamtwertung' }, gesamtPlatz: 1, zusatz: [], held: null, leiste: null,
+        runden: {
+          titel: 'Deine 3 Runden', extra: 'schmal',
+          zeilen: [
+            { nr: 1, zeit: '4:26', bahn: 1, anteil: 1, schnellste: false, extra: { text: 'Start', farbig: false } },
+            { nr: 2, zeit: '4:13', bahn: 1, anteil: 0.951, schnellste: false, extra: { text: '−0:13', farbig: true } },
+            { nr: 3, zeit: '4:12', bahn: 1, anteil: 0.947, schnellste: true, extra: { text: '−0:01', farbig: true } }
+          ]
+        },
+        marken: [{ text: 'Jede Runde schneller', neben: 'keine Strafzeit' }],
+        werte: [
+          { titel: 'Wertung', wert: '12:51', unter: 'ohne Strafe' },
+          { titel: 'Runde 1 → 3', wert: '−0:14', unter: 'Präzision: Platz 5' },
+          { titel: 'Schnellste Runde', wert: '4:12', unter: 'Runde 3' },
+          { titel: 'Platz', wert: '1', unter: 'von 6' }
+        ]
+      },
       fuss: 'Freitag, 4. Dezember 2026 · 3 × 1 km'
     },
 
