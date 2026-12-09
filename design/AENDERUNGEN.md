@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 08.12.2026 (zuletzt: Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 09.12.2026 (zuletzt: Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -292,9 +292,22 @@ Der Sonnenmodus wirkt mit Sandbeige und Ziegelrot zu billig. Er wird heller und 
 | Lesbarkeit | Die bisherigen Kontrastregeln gelten weiter (Text auf Grund und Kachel mindestens 7:1); Tests anpassen. |
 | Prüfung | Bilder im Sonnenmodus von erstem Start, Meine Events, Assistent, Rennen bereit, Race Control, Leaderboard, Siegerehrung und Einstellungen auf Smartphone und iPad. Michi prüft zusätzlich draußen auf dem iPad. |
 
-## Signaltöne: Entwurf (09.12.2026, noch kein Auftrag)
+## Signaltöne: Michis Auswahl (Teil von Teilpaket 2.15, entschieden am 09.12.2026)
 
-Michi findet die heutigen Töne zu billig. In `design/toene/Tonprobe.html` (auch als Artefakt „AnyRace Tonprobe“) liegen drei Fassungen zum Anhören; Fassung C ist eine eigene Klangsprache (ein Instrument mit hölzernem Tick, Erkennungsmelodie A – Fis – D, alles in D-Dur-Pentatonik). Die Klänge sind wie in `app/src/app/ton.ts` auf dem Gerät erzeugt. Entscheidung von Michi steht aus.
+Vier Töne klingen hochwertiger, vier bleiben. Maßgeblich ist die Hörprobe `design/toene/Tonprobe.html` (auch als Artefakt „AnyRace Tonprobe“): Dort steht die Auswahl in `WAHL_VON`, die Klänge in den Sätzen `A` und `C`, die Klangfarben in den Funktionen `schlag`, `blech`, `glocke`, `tick` und `huelle`. Die Töne sollen in der App genauso klingen wie auf der Seite; der Code darf übernommen werden. Michi hat nach Gehör gewählt.
+
+| Ton | Vorgabe |
+| --- | --- |
+| Countdown, Start, Hinweis, Nicht schneller | **unverändert** wie heute in `app/src/app/ton.ts`. |
+| Zieleinlauf | Fassung A: zwei angeschlagene Töne aufwärts, `schlag(1318,5 Hz, Dauer 0,2)` und nach 0,085 s `schlag(1760 Hz, Dauer 0,34, etwas lauter)`, ohne Nachklang, damit viele Zieleinläufe kurz hintereinander klar bleiben. |
+| Runde abgeschlossen | Fassung A: drei angeschlagene Töne aufwärts (1046,5 · 1318,5 · 1568 Hz, je 0,1 s versetzt), der letzte klingt 0,75 s aus, mit leichtem Echo. |
+| Glocke (letzte Runde) | Fassung C: Handglocke, zweimal angeschlagen (Abstand 0,42 s, der zweite Schlag etwas leiser), acht Teiltöne wie in `glocke()`, Grundton H4 (493,88 Hz), dazu je ein kurzer Anschlag aus gefiltertem Rauschen (`tick`). Offen: Michi vergleicht noch eine Stimmung einen Ton tiefer (A4, 440 Hz), die zur Tonhöhe von Zieleinlauf und Countdown passt; bis zu seiner Antwort gilt H4. |
+| Rennende | Fassung A: drei kurze Bläsertöne aufwärts (392 · 523 · 659 Hz), dann ein gehaltener Akkord (523 · 659 · 784 · 1047 Hz, 1 s) mit einem hellen angeschlagenen Ton darüber (2093 Hz). |
+| Klangfarben | `schlag`: Grundton plus zwei Obertöne und ein sehr kurzer heller Anschlag; die Hülle schwingt in 4 ms ein, hält kurz die volle Lautstärke und klingt dann aus (trägt draußen weiter als ein reiner Ausklang). `blech`: zwei leicht verstimmte Sägezahn-Töne hinter einem Tiefpass, der sich öffnet. Echo: kurze Verzögerung (0,105 s) mit gedämpfter Rückführung, nur dort, wo die Seite es nutzt. |
+| Technik | Weiter ohne Tondateien und ohne Internet (Web Audio), ohne Verzögerung, mit allen Schutzmechanismen aus `ton.ts` (Wecken, hängender Tonausgang, Hörprobe im Testlauf). Ein Begrenzer am Ausgang wie auf der Seite, damit zusammenfallende Töne nicht verzerren. Die neuen Töne dürfen nicht leiser sein als die heutigen (auf der Seite gemessen: gleich laut oder lauter). Tests zur Länge der Klänge anpassen. |
+| Prüfung | Michi hört auf dem iPad, drinnen und draußen, mit mehreren Zieleinläufen direkt hintereinander. Ohne Gerät nicht prüfbar. |
+
+Die Fassungen B und die übrigen Töne aus C (eigene Klangsprache mit Erkennungsmelodie) sind nicht gewählt; sie bleiben nur als Entwurf in der Hörprobe.
 
 ## Markenfarbe Volt statt Orange: GEPRÜFT, NICHT UMSETZEN
 

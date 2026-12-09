@@ -46,6 +46,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .zeile button.neu { border-color: #55534E; }
 .zeile button.sig-c { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
 .zeile button.spielt { outline: 3px solid var(--text); outline-offset: 2px; }
+.zeile button.gewaehlt { box-shadow: 0 0 0 3px var(--grund), 0 0 0 5px var(--text); }
 .zeile button[disabled] { opacity: .35; cursor: default; }
 @media (max-width: 520px) {
   .legende { display: none; }
@@ -60,6 +61,25 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .sig ul b { color: var(--text); }
 .sig button { align-self: flex-start; min-height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-weight: 700; }
 </style>
+<style>
+.wahl { background: var(--flaeche); border: 1px solid var(--akzent); border-radius: 16px; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+.wahl h2 { font-size: 28px; }
+.wahl p { margin: 0; font-size: 14px; color: #CFCDC8; max-width: 62ch; }
+.wahl .knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.wahl button { min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie); background: var(--feld); font-weight: 700; }
+.wahl button.haupt { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+</style>
+<section class="wahl" aria-label="Deine Auswahl">
+  <h2>Deine Auswahl</h2>
+  <p>Countdown, Start, Hinweis und „Nicht schneller“ wie heute. Zieleinlauf, Runde abgeschlossen und Rennende aus A. Die Glocke aus C. In den Zeilen unten ist deine Wahl umrandet.</p>
+  <div class="knoepfe">
+    <button type="button" class="haupt" data-rennen="wahl">Ganzes Rennen anhören</button>
+    <button type="button" id="glocke-wahl">Glocke wie gewählt</button>
+    <button type="button" id="glocke-tief">Glocke einen Ton tiefer</button>
+  </div>
+  <p>Die tiefere Glocke passt in der Tonhöhe genau zu deinem Zieleinlauf und zum Countdown. Vergleiche beide und sag mir, welche bleibt.</p>
+</section>
+
 <section class="sig" aria-label="Die Signatur">
   <h2>C · Die AnyRace-Signatur</h2>
   <ul>
@@ -323,7 +343,11 @@ const C = {
   langsamer: t => { posaune(D4, t, 0.28); posaune(246.94, t + 0.32, 0.62, 233); }
 };
 const signatur = t => { ton(A5, t, { dauer: 0.34, laut: 1 }); ton(FIS5, t + 0.18, { dauer: 0.34, laut: 0.95 }); ton(D6, t + 0.36, { dauer: 1.5, laut: 1.1, hall: 0.3 }); ton(D5, t + 0.36, { dauer: 1.2, laut: 0.45, hall: 0.3 }); };
+// Michis Auswahl vom 09.12.2026
+const WAHL_VON = { countdown: 'alt', start: 'alt', ziel: 'a', hinweis: 'alt', runde: 'a', glocke: 'c', ende: 'a', langsamer: 'alt' };
 const SATZ = { alt: ALT, a: A, b: B, c: C };
+SATZ.wahl = Object.fromEntries(Object.entries(WAHL_VON).map(([ton, satz]) => [ton, SATZ[satz][ton]]));
+const glockeTief = t => { glocke(A4, t, 1.0, 0); glocke(A4, t + 0.42, 0.85, 0); tick(t, 3000, 0.16); tick(t + 0.42, 3000, 0.13); };
 
 // ---------- Oberfläche ----------
 const TOENE = [
@@ -345,6 +369,7 @@ for (const [id, name, wann] of TOENE) {
     const k = document.createElement('button'); k.type = 'button'; k.textContent = titel;
     k.setAttribute('aria-label', name + ', ' + (satz === 'alt' ? 'heutiger Ton' : 'Fassung ' + titel));
     if (satz !== 'alt') k.className = satz === 'c' ? 'sig-c' : 'neu';
+    if (WAHL_VON[id] === satz) { k.classList.add('gewaehlt'); k.setAttribute('aria-label', k.getAttribute('aria-label') + ', deine Wahl'); }
     if (id === 'langsamer' && (satz === 'a' || satz === 'b')) { k.disabled = true; k.textContent = '='; }
     k.addEventListener('click', () => {
       if (!bereit()) return;
@@ -357,6 +382,11 @@ for (const [id, name, wann] of TOENE) {
   liste.append(zeile);
 }
 
+for (const [id, klang] of [['glocke-wahl', t => C.glocke(t)], ['glocke-tief', glockeTief]]) document.getElementById(id).addEventListener('click', () => {
+  if (!bereit()) return;
+  const spiele = () => klang(ctx.currentTime + 0.02);
+  ctx.state === 'running' ? spiele() : ctx.resume().then(spiele).catch(() => {});
+});
 document.getElementById('signatur').addEventListener('click', () => {
   if (!bereit()) return;
   const spiele = () => signatur(ctx.currentTime + 0.02);
