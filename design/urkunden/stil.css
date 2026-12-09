@@ -1,0 +1,19 @@
+@font-face{font-family:BC;font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:BC;font-weight:800;src:url(barlow-condensed-latin-800-normal.woff2)}@font-face{font-family:BC;font-weight:900;src:url(barlow-condensed-latin-900-normal.woff2)}
+@font-face{font-family:IN;font-weight:400;src:url(inter-latin-400-normal.woff2)}@font-face{font-family:IN;font-weight:500;src:url(inter-latin-500-normal.woff2)}@font-face{font-family:IN;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:IN;font-weight:700;src:url(inter-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#D8D8D8;padding:20px;display:flex;flex-direction:column;gap:20px;font-family:IN;color:#141012}
+h2{font:700 17px IN;margin:6px 0 -8px;color:#222}
+.u{width:712px;height:503px;background:#FAF8F3;position:relative;overflow:hidden}
+.band{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 40px}.band b{font:800 22px BC;letter-spacing:.01em}.logo{height:17px;width:auto}
+.inhalt{display:grid;grid-template-columns:300px 1fr;gap:36px;padding:34px 40px 0 40px;height:399px}
+.eb{font:700 8.5px IN;letter-spacing:.24em;color:#3A3336}.eb.linie{display:flex;align-items:center;gap:10px}.eb.linie::after{content:"";flex:1;height:1px;background:#141012}
+.li{display:flex;flex-direction:column}.name{font:900 104px/0.86 BC;margin:12px 0 10px -3px}.unter{font:500 11px IN;color:#6B645C}
+.platz{margin-top:auto;padding-bottom:6px}.pz{display:flex;align-items:flex-end;gap:12px}.zahl{font:900 112px/0.8 BC}.pt{display:flex;flex-direction:column;padding-bottom:6px}.pt b{font:800 34px/1 BC}.pt i{font:700 8.5px IN;font-style:normal;letter-spacing:.2em;margin-top:5px}
+.strich{height:7px;width:76px;margin-top:8px}.fin b{font:900 62px/0.9 BC;display:block}.fin i{font:600 12px IN;font-style:normal;color:#3A3336;display:block;margin-top:6px}
+.re{display:flex;flex-direction:column}.held{font:900 132px/0.84 BC;margin:14px 0 0 -4px;letter-spacing:-.01em}.held.mittel{font-size:84px;margin-top:10px}
+.held.zahlwort{display:flex;align-items:flex-end;gap:12px;font-size:112px;margin-top:10px}.held.zahlwort span{font:800 34px/1 BC;padding-bottom:8px;display:flex;flex-direction:column}.held.zahlwort i{font:600 12px IN;font-style:normal;color:#3A3336;margin-top:4px;letter-spacing:0}
+.leiste{width:276px;margin-top:10px;overflow:visible}.lt{font:500 9px IN;fill:#6B645C}.ld{font:700 9.5px IN;fill:#141012}
+.rz{display:grid;grid-template-columns:22px 1fr 34px;align-items:center;gap:10px;margin-top:12px}.rz.mit{grid-template-columns:22px 1fr 34px 40px}.rz.mit.breit{grid-template-columns:22px 1fr 34px 58px}.rz.eng{margin-top:8px}.rz b{font:800 15px BC}.rz em{font:700 12px IN;font-style:normal;text-align:right}.rz u{font:500 10.5px IN;text-decoration:none;text-align:right;color:#6B645C}
+.bahn{height:9px;border-radius:5px;background:#E9E5DB;display:block;overflow:hidden}.bahn span{display:block;height:100%;border-radius:5px}
+.marke{margin-top:16px;border:1.5px solid;border-radius:8px;padding:8px 12px;display:flex;align-items:baseline;gap:10px}.marke b{font:800 17px BC;letter-spacing:.02em;white-space:nowrap}.marke i{font:500 10.5px IN;font-style:normal;color:#6B645C}
+.werte{display:flex;justify-content:space-between;gap:10px;margin-top:auto;border-top:1px solid #141012;padding:10px 0 4px}.werte small{font:700 7.5px IN;letter-spacing:.14em;color:#3A3336;display:block}.werte b{font:900 30px/1.05 BC;display:block}.werte i{font:500 9px IN;font-style:normal;color:#6B645C}
+.fuss{position:absolute;left:40px;right:40px;bottom:16px;border-top:1px solid #D9D4C8;padding-top:9px;font:500 9px IN;color:#6B645C}

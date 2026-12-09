@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 08.12.2026 (zuletzt: heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 08.12.2026 (zuletzt: Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -259,6 +259,25 @@ Michi gefällt die Gestaltung der Seite „AnyRace Tonprobe“ (`design/toene/To
 | Grautöne | Vorschlag, mit dem nächsten Farbpaket zu prüfen: neutral-warme statt bläulicher Grautöne (`--flaeche #151514`, `--feld #1F1F1E`, `--linie #2B2B29`, `--text-weich #CFCDC8`, `--text-leise #9C9A94`). Der Unterschied ist klein; Kontraste prüfen. |
 
 Bestehende Beta-Ansichten werden deshalb nicht umgebaut. Die Regeln gelten, sobald eine Ansicht ohnehin angefasst wird.
+
+## Urkunden je Format (Teilpaket 2.16, von Michi am 09.12.2026 entschieden)
+
+Die Urkunde wirkt beim Classic Race über eine feste Strecke leer (keine Runden, rechte Hälfte weiß) und ohne Podestplatz fast ganz leer (`design/urkunden/Stand_heute.png`). Jedes Format bekommt deshalb eine eigene rechte Hälfte. Entwürfe: `design/urkunden/Entwurf_Classic_Race.png` und `Entwurf_Pace_Up_und_Pace_Race.png` (Quelle `entwurf.html` mit `stil.css`, Maße wie die heutige Vorlage, 712 breit). Gilt für Druck, Vorschau, das geteilte Bild und die Vorschau beim ersten Start. Wertung und Daten ändern sich nicht.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Gemeinsam | Band in der Formatfarbe mit Eventname und einfarbigem Logo; links „URKUNDE FÜR“, Name, „Startnummer 05 · Format“, unten der Platz-Block; rechts der formatspezifische Teil; unten eine Zeile mit drei bis vier Werten; Fußzeile wie bisher. Regeln für lange Namen bleiben. |
+| Wort „Urkunde“ | Das kleine „URKUNDE“ hinter dem Eventnamen im Band entfällt. Es steht nur noch „URKUNDE FÜR“ über dem Namen. |
+| Finisher | Plätze 1 bis 3 behalten den großen Block „1. PLATZ · GESAMTWERTUNG“. Alle anderen bekommen an derselben Stelle groß „FINISHER“ und darunter „Platz 4 von 6“. Niemand hat mehr eine leere Fläche. Kids-Wertung und weitere Auszeichnungen wie bisher. |
+| Schalter „Platzierung zeigen“ | In den Druckoptionen der Urkunden, standardmäßig an, je Event gemerkt. Aus: alle bekommen „FINISHER“ ohne Platzzeile, der Wert „Platz“ in der unteren Zeile entfällt, der große Platz-Block auch für die ersten drei (für Schulen und Kinderläufe). |
+| Classic Race, feste Strecke | Rechts „DEINE ZEIT“ mit der Zielzeit sehr groß. Darunter „ZIELEINLAUF“: eine Linie vom ersten bis zum letzten Zieleinlauf mit einem Strich je Person, der eigene hervorgehoben und mit „Du · Zeit“ beschriftet, an den Enden die erste und letzte Zeit; keine fremden Namen. Werte: Strecke, Pace, Platz. |
+| Schalter „Zieleinlauf zeigen“ | In den Druckoptionen, standardmäßig an, nur beim Classic Race über eine feste Strecke sichtbar. Aus: Die Leiste entfällt. Bei weniger als drei Personen im Ziel entfällt sie von selbst. |
+| Classic Race, feste Rundenzahl | Rechts „DEINE ZEIT“ mit der Gesamtzeit (mittelgroß), darunter „DEINE n RUNDEN“ als Balken wie bisher. Werte: Runden, Pace, schnellste Runde, Platz. |
+| Classic Race, feste Zeit | Rechts „IN 30 MINUTEN“ mit der Rundenzahl sehr groß („7 RUNDEN“, darunter die Strecke), darunter die Rundenbalken. Werte: Strecke, Schnitt pro Runde, schnellste Runde, Platz. |
+| Pace Up | Rundenbalken wie bisher, hinter jeder Runde die Veränderung zur eigenen Runde davor („−0:12“, bei Runde 1 „Start“). Darunter eine Marke „JEDE RUNDE SCHNELLER · keine Strafzeit“, wenn es stimmt; sonst keine Marke, die Strafzeit steht wie bisher beim Wert „Wertung“. Werte: Runden, Wertung, schnellste Runde, Platz. „Außer Wertung“ wie bisher. |
+| Pace Race | „n RUNDEN IM LIMIT“: je geschaffter Runde ein Balken, dessen Länge das Limit zeigt und dessen Füllung die eigene Zeit, rechts Zeit und „Limit 5:40“. Marke „BIS ZUM SCHLUSS IM RENNEN“ für die Letzten im Rennen (ersetzt die bisherige Zusatzzeile). Werte: Runden, letztes Limit, schnellste Runde, Platz. |
+| Viele Runden | Die Balken werden wie bisher enger gesetzt; nichts darf die Wertezeile berühren. Ab der Rundenzahl, die nicht mehr passt, wie bisher kürzen. Bitte mit 1, 3, 7, 12 und 20 Runden prüfen. |
+| Spätere Formate | Last One Standing, Schätzlauf, Spendenlauf und Freie Zeitmessung bekommen ihre rechte Hälfte mit ihrem Paket (z. B. Schätzlauf: Prognose und Abweichung). |
 
 ## Heller Modus in Papierweiß (Teilpaket 2.15, von Michi am 09.12.2026 entschieden)
 
