@@ -16,7 +16,7 @@
  * langsamer   Pace Up, Zieleinlauf nicht schneller als die eigene Runde davor: trauriger Doppelton im Posaunenklang von App 2.1
  * hinweis     Hinweis (nicht gezählt, offen): zwei tiefe absteigende Töne
  * runde       Runde abgeschlossen: drei angeschlagene Töne aufwärts, der letzte klingt aus
- * glocke      letzte Runde: Handglocke, zweimal angeschlagen
+ * glocke      letzte Runde bei fester Rundenzahl: Handglocke, viermal angeschlagen
  * ende        Rennende: drei kurze Bläsertöne aufwärts, dann ein gehaltener Akkord
  */
 export type Ton = 'countdown' | 'start' | 'ziel' | 'langsamer' | 'hinweis' | 'runde' | 'glocke' | 'ende';
@@ -56,6 +56,8 @@ export type Klang = Note | Stimme;
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, G4 = 392, D4 = 293.66;
 /** Grundton der Glocke: H4. Offen ist nur, ob sie einen Ton tiefer (A4, 440 Hz) gestimmt wird; bis dahin gilt H4. */
 export const GLOCKE_GRUNDTON = 493.88;
+/** Die vier Schläge der Glocke, im Abstand der Hörprobe (0,42 s) */
+export const GLOCKE_SCHLAEGE = [0, 0.42, 0.84, 1.26];
 /** Teiltöne der Glocke: Vielfaches des Grundtons, Stärke, Ausklang in Sekunden */
 const GLOCKE_TEILTOENE: [faktor: number, staerke: number, dauer: number][] = [
   [0.5, 0.22, 2.4], [1, 0.42, 2.2], [1.2, 0.22, 1.6], [1.5, 0.14, 1.3], [2, 0.24, 1.1], [2.5, 0.09, 0.8], [3, 0.1, 0.6], [4.2, 0.05, 0.4]
@@ -77,11 +79,11 @@ export const KLAENGE: Record<Ton, Klang[]> = {
     { art: 'schlag', f: 1046.5, ab: 0, dauer: 0.3, laut: 0.9, raum: 0.3 }, { art: 'schlag', f: 1318.5, ab: 0.1, dauer: 0.3, laut: 0.9, raum: 0.3 },
     { art: 'schlag', f: 1568, ab: 0.2, dauer: 0.75, laut: 1, raum: 0.4 }
   ],
-  // Glocke (Fassung C): Handglocke, zweimal angeschlagen, der zweite Schlag etwas leiser; je ein kurzer Anschlag dazu
-  glocke: [
-    { art: 'glocke', f: GLOCKE_GRUNDTON, ab: 0, laut: 1 }, { art: 'glocke', f: GLOCKE_GRUNDTON, ab: 0.42, laut: 0.85 },
-    { art: 'tick', mitte: 3000, ab: 0, laut: 0.16 }, { art: 'tick', mitte: 3000, ab: 0.42, laut: 0.13 }
-  ],
+  // Glocke (Fassung C): Handglocke, viermal angeschlagen. Die Hörprobe schlägt zweimal an (der zweite Schlag etwas leiser);
+  // hier folgt dasselbe Paar im selben Takt ein zweites Mal. Zu jedem Schlag gehört ein kurzer Anschlag.
+  glocke: GLOCKE_SCHLAEGE.flatMap((ab, i): Stimme[] => [
+    { art: 'glocke', f: GLOCKE_GRUNDTON, ab, laut: i % 2 ? 0.85 : 1 }, { art: 'tick', mitte: 3000, ab, laut: i % 2 ? 0.13 : 0.16 }
+  ]),
   // Rennende (Fassung A): drei kurze Bläsertöne aufwärts, dann ein gehaltener Akkord mit einem hellen Schlag darüber
   ende: [
     { art: 'blech', f: G4, ab: 0, dauer: 0.14, laut: 0.9, raum: 0.25 }, { art: 'blech', f: C5, ab: 0.14, dauer: 0.14, laut: 0.9, raum: 0.25 },

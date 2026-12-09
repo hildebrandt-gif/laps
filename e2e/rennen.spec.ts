@@ -542,6 +542,63 @@ test.describe('Töne', () => {
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
     expect(await toene(page)).toEqual([]);
   });
+
+  test('Glocke: bei fester Rundenzahl einmal, sobald die führende Person in die letzte Runde geht', async ({ page }) => {
+    await merkeToene(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Rundenlauf', {
+      teilnehmer: ['Anna', 'Ben'],
+      strecke: async p => { await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 3); }
+    });
+    await toeneLeeren(page);
+    await starten(page);
+    const runde = async (wer: string, text: string) => {
+      await page.clock.runFor(30000);
+      await kachel(page, wer).click();
+      await expect(kachel(page, wer)).toContainText(text);
+      await page.clock.runFor(600); // die Glocke folgt dem Ton „Im Ziel“ mit kleinem Abstand
+    };
+    await runde('Anna', 'Runde 2 von 3');
+    await runde('Ben', 'Runde 2 von 3');
+    expect(await toene(page)).toEqual(['start', 'ziel', 'ziel']); // nach der ersten Runde noch keine Glocke
+    await runde('Anna', 'Runde 3 von 3'); // Anna führt und geht in die letzte Runde
+    expect(await toene(page)).toEqual(['start', 'ziel', 'ziel', 'ziel', 'glocke']);
+    await runde('Ben', 'Runde 3 von 3'); // Ben folgt: keine zweite Glocke
+    await runde('Anna', '✓');
+    await page.clock.runFor(30000);
+    await kachel(page, 'Ben').click(); // der letzte Zieleinlauf beendet das Rennen
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await page.clock.runFor(1500);
+    expect(await toene(page)).toEqual(['start', 'ziel', 'ziel', 'ziel', 'glocke', 'ziel', 'ziel', 'ziel', 'ende']);
+  });
+
+  test('Glocke: bei fester Zeit gibt es keine letzte Runde und keine Glocke', async ({ page }) => {
+    await merkeToene(page);
+    await page.clock.install();
+    await bisRennenBereit(page, 'Minutenlauf', {
+      teilnehmer: ['Anna', 'Ben'],
+      strecke: async p => {
+        await p.getByRole('radio', { name: 'Feste Zeit' }).click();
+        await p.getByRole('textbox', { name: 'Laufzeit' }).fill('1');
+        await p.getByRole('textbox', { name: 'Laufzeit' }).press('Enter');
+        await expect(p.getByRole('textbox', { name: 'Laufzeit' })).toHaveValue('1');
+      }
+    });
+    await toeneLeeren(page);
+    await starten(page);
+    for (const n of [1, 2, 3]) {
+      await page.clock.runFor(15000);
+      await kachel(page, 'Anna').click();
+      await expect(kachel(page, 'Anna')).toContainText(n === 1 ? '1 Runde' : `${n} Runden`);
+      await page.clock.runFor(600);
+    }
+    await page.clock.runFor(20000);
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await page.clock.runFor(1500);
+    const gehoert = await toene(page);
+    expect(gehoert).not.toContain('glocke');
+    expect(gehoert.filter(x => x === 'ziel')).toHaveLength(3);
+  });
 });
 
 test.describe('Race Control auf dem iPad', () => {

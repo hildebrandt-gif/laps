@@ -123,18 +123,19 @@ describe('Michis Auswahl: vier Töne bleiben, vier sind neu', () => {
     expect(schwinger[0]!.erreicht(echo) && schwinger[8]!.erreicht(echo)).toBe(true);
   });
 
-  it('Glocke (Fassung C): Handglocke auf H4, zweimal angeschlagen im Abstand von 0,42 s, der zweite Schlag leiser, acht Teiltöne und je ein Anschlag aus Rauschen', () => {
+  it('Glocke (Fassung C): Handglocke auf H4, viermal angeschlagen im Abstand von 0,42 s (das Paar der Hörprobe zweimal: laut, etwas leiser), acht Teiltöne und je ein Anschlag aus Rauschen', () => {
     const { plan, schwinger, ctx, echo } = spiele('glocke');
     expect(ton.GLOCKE_GRUNDTON).toBe(493.88);
+    expect(ton.GLOCKE_SCHLAEGE).toEqual([0, 0.42, 0.84, 1.26]);
     const teiltoene = [0.5, 1, 1.2, 1.5, 2, 2.5, 3, 4.2].map(faktor => Math.round(493.88 * faktor * 100) / 100);
-    expect(plan).toEqual([...teiltoene.map(f => [f, 0]), ...teiltoene.map(f => [f, 0.42])]);
+    expect(plan).toEqual(ton.GLOCKE_SCHLAEGE.flatMap(ab => teiltoene.map(f => [f, ab])));
     const pegel = (k: Knoten) => (k.ziele[0] as Knoten).gain.spitze;
-    expect(pegel(schwinger[1]!)).toBeCloseTo(0.42);          // Grundton, erster Schlag
-    expect(pegel(schwinger[9]!)).toBeCloseTo(0.42 * 0.85);   // zweiter Schlag etwas leiser
+    // Grundton je Schlag: der zweite und vierte etwas leiser, wie der zweite Schlag der Hörprobe
+    [0.42, 0.42 * 0.85, 0.42, 0.42 * 0.85].forEach((soll, i) => expect(pegel(schwinger[i * 8 + 1]!)).toBeCloseTo(soll));
     const anschlaege = ctx.arten('rauschen');
-    expect(anschlaege.map(k => k.beginn)).toEqual([0, 0.42]);
+    expect(anschlaege.map(k => k.beginn)).toEqual(ton.GLOCKE_SCHLAEGE);
     expect(anschlaege.every(k => k.buffer !== null)).toBe(true);
-    expect((anschlaege[0]!.ziele[0] as Knoten).frequency.value).toBe(3000);
+    expect(anschlaege.map(k => (k.ziele[0] as Knoten).frequency.value)).toEqual([3000, 3000, 3000, 3000]);
     expect(schwinger.some(k => k.erreicht(echo))).toBe(false);
   });
 
@@ -154,7 +155,7 @@ describe('Michis Auswahl: vier Töne bleiben, vier sind neu', () => {
 
   it('Längen der Klänge (ohne das leise Echo danach)', () => {
     const laengen = Object.fromEntries((Object.keys(ton.KLAENGE) as Ton[]).map(name => [name, Math.round(ton.klangDauer(name) * 1000) / 1000]));
-    expect(laengen).toEqual({ countdown: 0.13, start: 0.75, ziel: 0.425, langsamer: 0.94, hinweis: 0.41, runde: 0.95, glocke: 2.82, ende: 1.42 });
+    expect(laengen).toEqual({ countdown: 0.13, start: 0.75, ziel: 0.425, langsamer: 0.94, hinweis: 0.41, runde: 0.95, glocke: 3.66, ende: 1.42 });
     // der Zieleinlauf bleibt kurz: Bei vielen Einläufen hintereinander überlagert er sich nicht lange
     expect(ton.klangDauer('ziel')).toBeLessThan(0.5);
   });
