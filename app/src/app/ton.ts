@@ -54,7 +54,7 @@ export type Stimme =
 export type Klang = Note | Stimme;
 
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, G4 = 392, D4 = 293.66;
-/** Grundton der Glocke: H4. Offen ist nur, ob sie einen Ton tiefer (A4, 440 Hz) gestimmt wird; bis dahin gilt H4. */
+/** Grundton der Glocke: H4 (von Michi am 09.12.2026 entschieden; die Stimmung einen Ton tiefer, A4, ist verworfen). */
 export const GLOCKE_GRUNDTON = 493.88;
 /** Die vier Schläge der Glocke, im Abstand der Hörprobe (0,42 s) */
 export const GLOCKE_SCHLAEGE = [0, 0.42, 0.84, 1.26];
@@ -79,8 +79,8 @@ export const KLAENGE: Record<Ton, Klang[]> = {
     { art: 'schlag', f: 1046.5, ab: 0, dauer: 0.3, laut: 0.9, raum: 0.3 }, { art: 'schlag', f: 1318.5, ab: 0.1, dauer: 0.3, laut: 0.9, raum: 0.3 },
     { art: 'schlag', f: 1568, ab: 0.2, dauer: 0.75, laut: 1, raum: 0.4 }
   ],
-  // Glocke (Fassung C): Handglocke, viermal angeschlagen. Die Hörprobe schlägt zweimal an (der zweite Schlag etwas leiser);
-  // hier folgt dasselbe Paar im selben Takt ein zweites Mal. Zu jedem Schlag gehört ein kurzer Anschlag.
+  // Glocke (Fassung C): Handglocke, viermal angeschlagen, abwechselnd laut und etwas leiser (in der Hörprobe glockeVier);
+  // zu jedem Schlag gehört ein kurzer Anschlag.
   glocke: GLOCKE_SCHLAEGE.flatMap((ab, i): Stimme[] => [
     { art: 'glocke', f: GLOCKE_GRUNDTON, ab, laut: i % 2 ? 0.85 : 1 }, { art: 'tick', mitte: 3000, ab, laut: i % 2 ? 0.13 : 0.16 }
   ]),
