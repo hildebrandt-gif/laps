@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnyRace Tonprobe</title>
+<meta name="claude:search" content="Hörprobe für die Signaltöne der App AnyRace. Zu jedem der acht Töne (Countdown, Start, Zieleinlauf, Hinweis, Runde, Glocke, Rennende) lassen sich der heutige Klang und zwei neue Fassungen per Knopf abspielen, dazu ein ganzes Rennen im Schnelldurchlauf. Dunkle Seite mit orangen Knöpfen, Soundboard, Klangvergleich.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Plan: eine Spalte, oben kurze Anleitung, darunter je Ton eine Zeile mit drei gleich großen Knöpfen (Heute, A, B). AnyRace-Farben, nur dunkel. */
+:root { color-scheme: dark; --grund:#0B0B0C; --flaeche:#151514; --feld:#1F1F1E; --linie:#2B2B29; --text:#F4F2ED; --leise:#9C9A94; --akzent:#FF5A2C; --auf-akzent:#160803;
+  --titel:'Barlow Condensed','Arial Narrow',sans-serif; --schrift:'Inter',system-ui,sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--grund); color: var(--text); font-family: var(--schrift); font-size: 16px; line-height: 1.45; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--titel); font-weight: 800; text-transform: uppercase; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.kopf small { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--leise); }
+.kopf h1 { font-size: 46px; line-height: 1; margin: 6px 0 12px; }
+.kopf p { margin: 0 0 8px; max-width: 62ch; color: #CFCDC8; }
+.kopf .tipp { font-size: 14px; color: var(--leise); }
+</style>
+<header class="kopf">
+  <small>AnyRace · Hörprobe</small>
+  <h1>Welche Töne passen?</h1>
+  <p>Tippe die Knöpfe an und vergleiche. <b>Heute</b> ist der Klang, den die App jetzt hat. <b>A</b> ist klar und kräftig, <b>B</b> weicher. <b>C</b> ist neu entworfen: eine eigene Klangsprache für AnyRace.</p>
+  <p class="tipp">Lautstärke aufdrehen und am besten auf dem iPad hören, auf dem du später misst. Am iPhone den Stummschalter ausschalten.</p>
+</header>
+
+<style>
+.legende { display: grid; grid-template-columns: 1fr repeat(4, 72px); gap: 8px; align-items: end; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--leise); padding: 0 14px; }
+.legende span { text-align: center; }
+.liste { display: flex; flex-direction: column; gap: 8px; }
+.zeile { display: grid; grid-template-columns: 1fr repeat(4, 72px); gap: 8px; align-items: center; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; padding: 12px 14px; }
+.zeile h2 { font-size: 24px; line-height: 1.05; }
+.zeile p { margin: 2px 0 0; font-size: 13px; color: var(--leise); }
+.zeile button { min-height: 52px; border-radius: 12px; border: 1px solid var(--linie); background: var(--feld); font-weight: 700; font-size: 15px; }
+.zeile button.neu { border-color: #55534E; }
+.zeile button.sig-c { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+.zeile button.spielt { outline: 3px solid var(--text); outline-offset: 2px; }
+.zeile button[disabled] { opacity: .35; cursor: default; }
+@media (max-width: 520px) {
+  .legende { display: none; }
+  .zeile { grid-template-columns: repeat(4, 1fr); }
+  .zeile > div { grid-column: 1 / -1; }
+}
+</style>
+<style>
+.sig { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+.sig h2 { font-size: 28px; }
+.sig ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #CFCDC8; max-width: 62ch; }
+.sig ul b { color: var(--text); }
+.sig button { align-self: flex-start; min-height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--akzent); background: var(--akzent); color: var(--auf-akzent); font-weight: 700; }
+</style>
+<section class="sig" aria-label="Die Signatur">
+  <h2>C · Die AnyRace-Signatur</h2>
+  <ul>
+    <li><b>Ein Instrument für alles.</b> Ein warmer, angeschlagener Ton mit einem kleinen hölzernen Tick am Anfang, wie das Klicken einer Stoppuhr.</li>
+    <li><b>Drei Töne als Erkennungszeichen.</b> Kurz, kurz, lang, wie „A-ny-Race“. Die Melodie geht erst ein Stück hinunter und dann weit hinauf, wie der Haken im Logo.</li>
+    <li><b>Alles in einer Tonart.</b> Wenn mehrere Töne zusammenfallen, etwa drei Zieleinläufe und die Glocke, klingt es wie ein Akkord und nie schief.</li>
+  </ul>
+  <button type="button" id="signatur">Signatur anhören</button>
+</section>
+
+<section aria-label="Einzelne Töne">
+  <div class="legende"><i></i><span>Heute</span><span>A</span><span>B</span><span>C</span></div>
+  <div class="liste" id="liste"></div>
+</section>
+
+<style>
+.rennen { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+.rennen h2 { font-size: 28px; }
+.rennen p { margin: 0; font-size: 14px; color: var(--leise); max-width: 62ch; }
+.rennen .knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.rennen button { min-height: 52px; border-radius: 12px; border: 1px solid var(--linie); background: var(--feld); font-weight: 700; }
+.rennen button.neu { border-color: #55534E; }
+.rennen button.sig-c { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+.rennen button.stopp { background: transparent; }
+.rennen .stand { min-height: 1.4em; font-weight: 600; color: var(--text); }
+</style>
+<section class="rennen" aria-label="Ganzes Rennen">
+  <h2>Ein ganzes Rennen in 20 Sekunden</h2>
+  <p>So klingen die Töne hintereinander: Countdown, Start, einige Zieleinläufe, ein Hinweis, Runde abgeschlossen, Glocke zur letzten Runde, weitere Zieleinläufe, Rennende.</p>
+  <div class="knoepfe">
+    <button type="button" data-rennen="alt">Heute</button>
+    <button type="button" class="neu" data-rennen="a">A · Klar</button>
+    <button type="button" class="neu" data-rennen="b">B · Weich</button>
+    <button type="button" class="sig-c" data-rennen="c">C · Signatur</button>
+    <button type="button" class="stopp" id="stopp">Stopp</button>
+  </div>
+  <p class="stand" id="stand" aria-live="polite"></p>
+</section>
+
+<style>
+.fuss { font-size: 13px; color: var(--leise); max-width: 62ch; }
+.fuss p { margin: 0 0 6px; }
+</style>
+<footer class="fuss">
+  <p>Alle Klänge entstehen wie in der App direkt auf dem Gerät, ohne Tondateien und ohne Internet. Was du hier hörst, klingt in der App genauso.</p>
+  <p>Der Ton „Nicht schneller“ (Posaune bei Pace Up) stammt aus dem ersten Pace &amp; Pizza Run. In A und B ist er unverändert, in C nur in die gemeinsame Tonart gestimmt.</p>
+</footer>
+
+</main>
+<script>
+// ---------- Tonausgang ----------
+let ctx = null, haupt = null, raumEin = null, weich = null, hallEin = null, rauschen = null;
+function bereit() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC({ latencyHint: 'interactive' });
+    const grenze = ctx.createDynamicsCompressor();           // fängt Spitzen ab, wenn viele Töne zusammenfallen
+    grenze.threshold.value = -3; grenze.knee.value = 3; grenze.ratio.value = 12; grenze.attack.value = 0.002; grenze.release.value = 0.12;
+    haupt = ctx.createGain(); haupt.gain.value = 0.9; haupt.connect(grenze); grenze.connect(ctx.destination);
+    // Raum: ein kurzes, gedämpftes Echo
+    raumEin = ctx.createGain();
+    const echo = ctx.createDelay(0.5); echo.delayTime.value = 0.105;
+    const rueck = ctx.createGain(); rueck.gain.value = 0.3;
+    const daempf = ctx.createBiquadFilter(); daempf.type = 'lowpass'; daempf.frequency.value = 2400;
+    const nass = ctx.createGain(); nass.gain.value = 0.24;
+    raumEin.connect(echo); echo.connect(daempf); daempf.connect(rueck); rueck.connect(echo); daempf.connect(nass); nass.connect(haupt);
+    weich = ctx.createBiquadFilter(); weich.type = 'lowpass'; weich.frequency.value = 1400; weich.connect(haupt); // für die heutigen Rechteck-Töne
+    // Hall für die Signatur: ein kleiner, weicher Raum, auf dem Gerät erzeugt
+    const rate = ctx.sampleRate, laenge = Math.floor(rate * 1.1), antwort = ctx.createBuffer(1, laenge, rate), daten = antwort.getChannelData(0);
+    let davor = 0;
+    for (let i = 0; i < laenge; i++) { const x = (Math.random() * 2 - 1) * Math.pow(1 - i / laenge, 2.2) * Math.exp(-i / rate * 3); davor = davor * 0.55 + x * 0.45; daten[i] = davor; }
+    const hall = ctx.createConvolver(); hall.buffer = antwort;
+    hallEin = ctx.createGain(); const hallAus = ctx.createGain(); hallAus.gain.value = 0.55;
+    hallEin.connect(hall); hall.connect(hallAus); hallAus.connect(haupt);
+    rauschen = ctx.createBuffer(1, Math.floor(rate * 0.06), rate);
+    const r = rauschen.getChannelData(0); for (let i = 0; i < r.length; i++) r[i] = Math.random() * 2 - 1;
+  }
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  return ctx;
+}
+function aus(knoten, raum) {
+  knoten.connect(haupt);
+  if (raum) { const s = ctx.createGain(); s.gain.value = raum; knoten.connect(s); s.connect(raumEin); }
+}
+// Hülle: schneller Anschlag, kurz auf voller Lautstärke halten (trägt draußen weiter), dann ausklingen
+function huelle(g, t, dauer, spitze, ein = 0.004, halt = 0) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(spitze, t + ein);
+  if (halt) g.gain.setValueAtTime(spitze, t + ein + halt);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+}
+function teil(f, t, dauer, laut, raum = 0, halt = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = f; huelle(g, t, dauer, laut, 0.004, halt);
+  o.connect(g); aus(g, raum); o.start(t); o.stop(t + dauer + 0.05);
+}
+
+// ---------- Klangfarben ----------
+// Schlag: wie ein angeschlagener Metallstab, klarer Anschlag, schnelles Ausklingen
+function schlag(f, t, dauer = 0.35, laut = 1, raum = 0) {
+  const halt = Math.min(0.07, dauer * 0.3);
+  teil(f, t, dauer, 0.5 * laut, raum, halt);
+  teil(f * 2, t, dauer * 0.6, 0.16 * laut, raum, halt * 0.6);
+  teil(f * 4, t, dauer * 0.3, 0.10 * laut, raum);
+  teil(Math.min(f * 6.3, 9000), t, 0.035, 0.07 * laut, 0);   // Anschlag
+}
+// Glas: weicher, glockiger Klang mit Obertönen, die schnell verschwinden
+function glas(f, t, dauer = 0.5, laut = 1, raum = 0.5) {
+  const tr = ctx.createOscillator(), mo = ctx.createOscillator(), hub = ctx.createGain(), g = ctx.createGain();
+  tr.frequency.value = f; mo.frequency.value = f * 3.5;
+  hub.gain.setValueAtTime(f * 1.4, t); hub.gain.exponentialRampToValueAtTime(f * 0.04, t + dauer * 0.4);
+  mo.connect(hub); hub.connect(tr.frequency);
+  huelle(g, t, dauer, 0.42 * laut, 0.006, Math.min(0.06, dauer * 0.25)); tr.connect(g); aus(g, raum);
+  tr.start(t); mo.start(t); tr.stop(t + dauer + 0.05); mo.stop(t + dauer + 0.05);
+  teil(f, t, dauer * 0.8, 0.2 * laut, raum, Math.min(0.05, dauer * 0.2));
+}
+// Blech: Bläserklang für Startsignal und Fanfare
+function blech(f, t, dauer, laut = 1, raum = 0.25) {
+  const filter = ctx.createBiquadFilter(), g = ctx.createGain(), ende = t + dauer;
+  filter.type = 'lowpass'; filter.Q.value = 1.6;
+  filter.frequency.setValueAtTime(500, t);
+  filter.frequency.linearRampToValueAtTime(Math.min(f * 5.5, 4200), t + 0.07);
+  filter.frequency.linearRampToValueAtTime(Math.min(f * 3, 2600), ende);
+  const spitze = 0.24 * laut;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(spitze, t + 0.03);
+  g.gain.setValueAtTime(spitze, Math.max(t + 0.04, ende - 0.1)); g.gain.linearRampToValueAtTime(0.0001, ende);
+  for (const cent of [-6, 6]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = cent; o.connect(filter); o.start(t); o.stop(ende + 0.03); }
+  filter.connect(g); aus(g, raum);
+}
+// Dumpf: gedeckter Ton für Hinweise, auch auf kleinen Lautsprechern hörbar
+function dumpf(f, t, dauer, laut = 1) {
+  const filter = ctx.createBiquadFilter(), g = ctx.createGain(), ende = t + dauer;
+  filter.type = 'lowpass'; filter.frequency.value = 1500; filter.Q.value = 0.8;
+  const spitze = 0.38 * laut;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(spitze, t + 0.008);
+  g.gain.setValueAtTime(spitze, ende - 0.05); g.gain.linearRampToValueAtTime(0.0001, ende);
+  for (const [faktor, form] of [[1, 'triangle'], [2, 'sawtooth']]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = form; o.frequency.value = f * faktor; og.gain.value = faktor === 1 ? 1 : 0.35; o.connect(og); og.connect(filter); o.start(t); o.stop(ende + 0.03); }
+  filter.connect(g); aus(g, 0);
+}
+// Glocke mit den Teiltönen einer gegossenen Glocke
+function glocke(f, t, laut = 1, raum = 0.5) {
+  for (const [faktor, staerke, dauer] of [[0.5, 0.22, 2.4], [1, 0.42, 2.2], [1.2, 0.22, 1.6], [1.5, 0.14, 1.3], [2, 0.24, 1.1], [2.5, 0.09, 0.8], [3, 0.1, 0.6], [4.2, 0.05, 0.4]])
+    teil(f * faktor, t, dauer, staerke * laut, raum);
+}
+// Posaune aus der App (unverändert)
+function posaune(f, t, dauer, bis) {
+  const ende = t + dauer, g = ctx.createGain(), d = ctx.createBiquadFilter();
+  d.type = 'lowpass'; d.Q.value = 6; d.frequency.setValueAtTime(350, t);
+  d.frequency.linearRampToValueAtTime(1500, t + Math.min(0.12, dauer * 0.4)); d.frequency.linearRampToValueAtTime(600, ende);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.04); g.gain.setValueAtTime(0.3, t + dauer * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, ende);
+  for (const cent of [0, 4]) {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.detune.value = cent;
+    if (bis) { o.frequency.linearRampToValueAtTime(bis, ende); const v = ctx.createOscillator(), h = ctx.createGain(); v.frequency.value = 5.5; h.gain.value = 7; v.connect(h); h.connect(o.frequency); v.start(t + Math.min(0.25, dauer / 2)); v.stop(ende); }
+    o.connect(d); o.start(t); o.stop(ende + 0.02);
+  }
+  d.connect(g); g.connect(haupt);
+}
+const langsamer = t => { posaune(311.13, t, 0.28); posaune(261.63, t + 0.32, 0.62, 246); };
+
+// ---------- Die heutigen Töne der App (wie in app/src/app/ton.ts) ----------
+function altNote(t, f, ab, dauer, o = {}) {
+  const q = ctx.createOscillator(), g = ctx.createGain(), t0 = t + ab, t1 = t0 + dauer;
+  q.type = o.form || 'sine'; q.frequency.value = f;
+  const laut = (o.laut ?? 1) * (o.form === 'square' ? 0.3 : 0.5);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(laut, t0 + 0.006);
+  if (o.aus) g.gain.exponentialRampToValueAtTime(0.0001, t1);
+  else { g.gain.setValueAtTime(laut, t1 - Math.min(0.04, dauer / 3)); g.gain.linearRampToValueAtTime(0, t1); }
+  q.connect(g); g.connect(o.form === 'square' ? weich : haupt); q.start(t0); q.stop(t1 + 0.03);
+}
+const C5 = 523.25, E5 = 659.25, G5 = 783.99, G4 = 392, D4 = 293.66;
+const ALT = {
+  countdown: t => altNote(t, 880, 0, 0.13),
+  start: t => { altNote(t, 1320, 0, 0.75); altNote(t, 660, 0, 0.75, { laut: 0.55 }); },
+  ziel: t => { altNote(t, 1175, 0, 0.11); altNote(t, 1568, 0.11, 0.14); },
+  langsamer,
+  hinweis: t => { altNote(t, G4, 0, 0.16, { form: 'square' }); altNote(t, D4, 0.17, 0.24, { form: 'square' }); },
+  runde: t => { altNote(t, C5, 0, 0.13); altNote(t, E5, 0.12, 0.13); altNote(t, G5, 0.24, 0.34, { aus: true }); },
+  glocke: t => { altNote(t, 880, 0, 1.5, { aus: true }); altNote(t, 1760, 0, 1.1, { laut: 0.45, aus: true }); altNote(t, 2429, 0, 0.8, { laut: 0.3, aus: true }); altNote(t, 3590, 0, 0.5, { laut: 0.18, aus: true }); },
+  ende: t => { altNote(t, G4, 0, 0.13, { form: 'triangle' }); altNote(t, C5, 0.13, 0.13, { form: 'triangle' }); altNote(t, E5, 0.26, 0.13, { form: 'triangle' }); altNote(t, G5, 0.39, 0.7, { form: 'triangle', aus: true }); altNote(t, C5, 0.39, 0.7, { laut: 0.4, aus: true }); }
+};
+
+// ---------- Fassung A: klar und kräftig ----------
+const A = {
+  countdown: t => { schlag(880, t, 0.26, 1.25); teil(1760, t, 0.2, 0.14, 0, 0.05); },
+  start: t => { blech(440, t, 0.95, 1); blech(659.25, t, 0.95, 0.8); blech(880, t, 0.95, 0.9); schlag(1760, t, 0.9, 0.7, 0.3); },
+  ziel: t => { schlag(1318.5, t, 0.2, 1); schlag(1760, t + 0.085, 0.34, 1.05); },
+  langsamer,
+  hinweis: t => { dumpf(392, t, 0.15, 1); dumpf(293.66, t + 0.17, 0.26, 1.05); },
+  runde: t => { schlag(1046.5, t, 0.3, 0.9, 0.3); schlag(1318.5, t + 0.1, 0.3, 0.9, 0.3); schlag(1568, t + 0.2, 0.75, 1, 0.4); },
+  glocke: t => glocke(587.33, t, 1.15, 0.45),
+  ende: t => {
+    blech(392, t, 0.14, 0.9); blech(523.25, t + 0.14, 0.14, 0.9); blech(659.25, t + 0.28, 0.14, 0.9);
+    for (const f of [523.25, 659.25, 783.99]) blech(f, t + 0.42, 1.0, 0.75);
+    blech(1046.5, t + 0.42, 1.0, 0.6); schlag(2093, t + 0.42, 1.0, 0.5, 0.4);
+  }
+};
+
+// ---------- Fassung B: weich, klingt nach ----------
+const B = {
+  countdown: t => glas(783.99, t, 0.3, 1.25, 0.25),
+  start: t => { glas(783.99, t, 1.1, 0.9, 0.5); glas(1174.66, t, 1.1, 0.75, 0.5); glas(1568, t, 1.2, 0.8, 0.5); teil(392, t, 0.9, 0.18, 0.3); },
+  ziel: t => { glas(1568, t, 0.22, 0.9, 0.3); glas(2093, t + 0.075, 0.4, 0.95, 0.4); },
+  langsamer,
+  hinweis: t => { glas(440, t, 0.2, 1.1, 0.15); glas(349.23, t + 0.17, 0.36, 1.15, 0.15); },
+  runde: t => { glas(783.99, t, 0.4, 0.8); glas(987.77, t + 0.09, 0.4, 0.8); glas(1174.66, t + 0.18, 0.45, 0.85); glas(1568, t + 0.27, 0.9, 0.95, 0.6); },
+  glocke: t => { glas(880, t, 2.0, 1.1, 0.6); teil(1760, t, 1.2, 0.12, 0.5); teil(440, t, 1.8, 0.14, 0.4); },
+  ende: t => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => glas(f, t + i * 0.1, 0.5, 0.8));
+    for (const f of [523.25, 783.99, 1046.5, 1318.5]) glas(f, t + 0.44, 1.5, 0.6, 0.6);
+  }
+};
+// ---------- Fassung C: die AnyRace-Signatur ----------
+// Tonart D-Dur, nur die fünf Töne D, E, Fis, A, H: Alles, was gleichzeitig erklingt, passt zusammen.
+const A4 = 440, H4 = 493.88, D5 = 587.33, FIS5 = 739.99, A5 = 880, D6 = 1174.66, FIS6 = 1479.98, A6 = 1760, D7 = 2349.32;
+function insHall(knoten, anteil) { knoten.connect(haupt); if (anteil) { const s = ctx.createGain(); s.gain.value = anteil; knoten.connect(s); s.connect(hallEin); } }
+// Tick: der hölzerne Anschlag, wie das Klicken einer Stoppuhr
+function tick(t, mitte, laut) {
+  const q = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  q.buffer = rauschen; f.type = 'bandpass'; f.frequency.value = mitte; f.Q.value = 1.3;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+  q.connect(f); f.connect(g); g.connect(haupt); q.start(t); q.stop(t + 0.05);
+}
+// Das Instrument: warmer Grundton, der kurz trägt, eine leise schwebende Oktave darüber, ein kurzer heller Glanz, davor der Tick
+function ton(f, t, o = {}) {
+  const dauer = o.dauer ?? 0.45, laut = o.laut ?? 1, hall = o.hall ?? 0.12, halt = Math.min(0.07, dauer * 0.3);
+  const stimme = (freq, cent, spitze, lang, h) => {
+    const q = ctx.createOscillator(), g = ctx.createGain();
+    q.frequency.value = freq; q.detune.setValueAtTime(cent + 16, t); q.detune.linearRampToValueAtTime(cent, t + 0.04); // setzt minimal zu hoch an, wie eine gezupfte Zunge
+    huelle(g, t, lang, spitze, 0.004, h); q.connect(g); insHall(g, hall); q.start(t); q.stop(t + lang + 0.05);
+  };
+  stimme(f, 0, 0.5 * laut, dauer, halt);
+  stimme(f * 2, -2, 0.08 * laut, dauer * 0.7, halt * 0.6);
+  stimme(f * 2, 2, 0.08 * laut, dauer * 0.7, halt * 0.6);
+  stimme(f * 3, 0, 0.06 * laut, dauer * 0.35, 0);
+  if (f > 500) stimme(f / 2, 0, 0.07 * laut, dauer * 0.6, halt);
+  tick(t, Math.min(f * 3, 5200), 0.2 * laut * (o.tick ?? 1));
+}
+const C = {
+  // Countdown: dreimal derselbe Ton mit deutlichem Tick, die Spannung bleibt stehen …
+  countdown: t => ton(A5, t, { dauer: 0.24, laut: 1.2, tick: 1.7, hall: 0.04 }),
+  // … und löst sich beim Start nach oben auf: A, A, A, D
+  start: t => { ton(D6, t, { dauer: 1.15, laut: 0.95, hall: 0.2 }); ton(D5, t, { dauer: 1.1, laut: 0.75, hall: 0.2 }); ton(A5, t, { dauer: 1.0, laut: 0.45, hall: 0.2 }); blech(D4, t, 0.85, 0.6, 0); blech(A4, t, 0.85, 0.5, 0); },
+  // Zieleinlauf: der Haken. Ein ganz kurzer Ton unten, dann der Sprung nach oben
+  ziel: t => { ton(D6, t, { dauer: 0.1, laut: 0.7, tick: 0.7, hall: 0.04 }); ton(A6, t + 0.065, { dauer: 0.36, laut: 1.05, tick: 0.5, hall: 0.1 }); },
+  // Hinweis: der Haken umgekehrt, gedeckt und tief, das bekannte „Oh-oh“ (A – Fis)
+  hinweis: t => { dumpf(A4, t, 0.15, 1.05); tick(t, 900, 0.22); dumpf(369.99, t + 0.18, 0.28, 1.1); tick(t + 0.18, 800, 0.2); },
+  // Runde abgeschlossen: einmal über alle fünf Töne nach oben gestrichen
+  runde: t => [D5, FIS5, A5, D6, FIS6].forEach((f, i) => ton(f, t + i * 0.055, { dauer: i === 4 ? 0.9 : 0.4, laut: i === 4 ? 0.95 : 0.7, tick: 0.6, hall: 0.25 })),
+  // Letzte Runde: eine Handglocke, zweimal angeschlagen. Gestimmt auf H, so liegen ihre Teiltöne in der Tonart
+  glocke: t => { glocke(H4, t, 1.0, 0); glocke(H4, t + 0.42, 0.85, 0); tick(t, 3000, 0.16); tick(t + 0.42, 3000, 0.13); },
+  // Rennende: die Signatur, die sich zum Akkord öffnet
+  ende: t => {
+    ton(A5, t, { dauer: 0.32, laut: 0.95 }); ton(FIS5, t + 0.17, { dauer: 0.32, laut: 0.9 });
+    ton(D6, t + 0.34, { dauer: 1.7, laut: 1.05, hall: 0.3 }); ton(D5, t + 0.34, { dauer: 1.5, laut: 0.6, hall: 0.3 }); ton(A5, t + 0.34, { dauer: 1.4, laut: 0.4, hall: 0.3 });
+    ton(FIS6, t + 0.5, { dauer: 1.1, laut: 0.4, tick: 0.3, hall: 0.35 }); ton(A6, t + 0.62, { dauer: 1.0, laut: 0.36, tick: 0.3, hall: 0.35 }); ton(D7, t + 0.74, { dauer: 1.0, laut: 0.3, tick: 0.3, hall: 0.35 });
+    blech(D4, t + 0.34, 1.1, 0.45, 0); blech(A4, t + 0.34, 1.1, 0.35, 0);
+  },
+  // Nicht schneller: die Posaune bleibt, nur in der Tonart (D – H, die traurige Schwester von D-Dur)
+  langsamer: t => { posaune(D4, t, 0.28); posaune(246.94, t + 0.32, 0.62, 233); }
+};
+const signatur = t => { ton(A5, t, { dauer: 0.34, laut: 1 }); ton(FIS5, t + 0.18, { dauer: 0.34, laut: 0.95 }); ton(D6, t + 0.36, { dauer: 1.5, laut: 1.1, hall: 0.3 }); ton(D5, t + 0.36, { dauer: 1.2, laut: 0.45, hall: 0.3 }); };
+const SATZ = { alt: ALT, a: A, b: B, c: C };
+
+// ---------- Oberfläche ----------
+const TOENE = [
+  ['countdown', 'Countdown', 'bei 3, 2 und 1'],
+  ['start', 'Start', 'Startsignal bei 0'],
+  ['ziel', 'Zieleinlauf', 'bei jeder erfassten Zeit'],
+  ['hinweis', 'Hinweis', 'nicht gezählt oder Nachfrage offen'],
+  ['runde', 'Runde abgeschlossen', 'alle sind im Ziel'],
+  ['glocke', 'Glocke', 'letzte Runde'],
+  ['ende', 'Rennende', 'das Rennen ist vorbei'],
+  ['langsamer', 'Nicht schneller', 'Pace Up, Runde nicht schneller als die davor']
+];
+const liste = document.getElementById('liste');
+for (const [id, name, wann] of TOENE) {
+  const zeile = document.createElement('div'); zeile.className = 'zeile';
+  const text = document.createElement('div'); text.innerHTML = '<h2></h2><p></p>';
+  text.firstChild.textContent = name; text.lastChild.textContent = wann; zeile.append(text);
+  for (const [satz, titel] of [['alt', 'Heute'], ['a', 'A'], ['b', 'B'], ['c', 'C']]) {
+    const k = document.createElement('button'); k.type = 'button'; k.textContent = titel;
+    k.setAttribute('aria-label', name + ', ' + (satz === 'alt' ? 'heutiger Ton' : 'Fassung ' + titel));
+    if (satz !== 'alt') k.className = satz === 'c' ? 'sig-c' : 'neu';
+    if (id === 'langsamer' && (satz === 'a' || satz === 'b')) { k.disabled = true; k.textContent = '='; }
+    k.addEventListener('click', () => {
+      if (!bereit()) return;
+      const spiele = () => SATZ[satz][id](ctx.currentTime + 0.02);
+      try { ctx.state === 'running' ? spiele() : ctx.resume().then(spiele).catch(() => {}); } catch (e) {}
+      k.classList.add('spielt'); setTimeout(() => k.classList.remove('spielt'), 350);
+    });
+    zeile.append(k);
+  }
+  liste.append(zeile);
+}
+
+document.getElementById('signatur').addEventListener('click', () => {
+  if (!bereit()) return;
+  const spiele = () => signatur(ctx.currentTime + 0.02);
+  ctx.state === 'running' ? spiele() : ctx.resume().then(spiele).catch(() => {});
+});
+
+// Ganzes Rennen: [Sekunde, Ton, Anzeige]
+const ABLAUF = [
+  [0.3, 'countdown', '3'], [1.3, 'countdown', '2'], [2.3, 'countdown', '1'], [3.3, 'start', 'Start'],
+  [5.6, 'ziel', 'Zieleinlauf'], [6.3, 'ziel', 'Zieleinlauf'], [6.6, 'ziel', 'Zieleinlauf'], [7.9, 'hinweis', 'Hinweis: nicht gezählt'],
+  [9.2, 'ziel', 'Zieleinlauf'], [10.4, 'runde', 'Runde abgeschlossen'], [12.3, 'glocke', 'Glocke: letzte Runde'],
+  [15.0, 'ziel', 'Zieleinlauf'], [15.5, 'ziel', 'Zieleinlauf'], [16.4, 'ziel', 'Zieleinlauf'], [17.6, 'ende', 'Rennende']
+];
+const stand = document.getElementById('stand');
+let uhren = [];
+function stoppe() {
+  uhren.forEach(clearTimeout); uhren = []; stand.textContent = '';
+  if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+}
+document.getElementById('stopp').addEventListener('click', stoppe);
+for (const k of document.querySelectorAll('[data-rennen]')) k.addEventListener('click', () => {
+  stoppe();
+  if (!bereit()) return;
+  const los = () => {
+    const t0 = ctx.currentTime + 0.05;
+    for (const [sek, ton, text] of ABLAUF) {
+      SATZ[k.dataset.rennen][ton](t0 + sek);
+      uhren.push(setTimeout(() => { stand.textContent = text; }, sek * 1000 + 50));
+    }
+    uhren.push(setTimeout(() => { stand.textContent = ''; }, 20500));
+  };
+  ctx.state === 'running' ? los() : ctx.resume().then(los).catch(() => {});
+});
+</script>
+</body>
+</html>
