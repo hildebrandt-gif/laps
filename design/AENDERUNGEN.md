@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 08.12.2026 (zuletzt: Gestaltungsregeln für neue Ansichten, Volt zurückgestellt, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 08.12.2026 (zuletzt: heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -260,20 +260,29 @@ Michi gefällt die Gestaltung der Seite „AnyRace Tonprobe“ (`design/toene/To
 
 Bestehende Beta-Ansichten werden deshalb nicht umgebaut. Die Regeln gelten, sobald eine Ansicht ohnehin angefasst wird.
 
-## Heller Modus: vorgemerkt (09.12.2026, noch kein Auftrag)
+## Heller Modus in Papierweiß (Teilpaket 2.15, von Michi am 09.12.2026 entschieden)
 
-Michi findet das Sandbeige des Sonnenmodus zu billig. Vorgemerkt ist die Fassung „Papierweiß“: Grund `#FAFAF8`, Karten weiß, Felder `#F0F0EC`, Linien `#E4E4DF`, dazu das kräftige Orange `#FF5A2C` mit dunkler Schrift statt des Ziegelrots (kleine farbige Schrift bleibt dunkler). Der Balken „Proberennen“ und die Kacheln der kleinen Vorschau werden angepasst. Lesbarkeit in der Sonne auf dem iPad prüfen. Umsetzung erst, wenn die Markenfarbe entschieden ist.
+Der Sonnenmodus wirkt mit Sandbeige und Ziegelrot zu billig. Er wird heller und neutraler, und die Akzentfarbe ist hell wie dunkel dasselbe Orange. Es ändern sich nur Farbwerte, keine Funktion und kein Aufbau. Die Markenfarbe bleibt Orange.
+
+| Bereich | Vorgabe |
+| --- | --- |
+| Grund und Flächen | `--grund #FAFAF8`, `--flaeche #FFFFFF`, `--feld #F0F0EC`, `--feld-aktiv #E4E4DF`, `--linie #E4E4DF`, `--flaeche-tief #F0F0EC`. Die dunkleren Linien (`--linie-stark` und folgende) werden neutral statt bräunlich, bleiben aber so kräftig wie heute, damit Kacheln in der Sonne klar begrenzt sind. |
+| Akzent | `--akzent #FF5A2C` mit dunkler Schrift darauf (`#160803`), wie im dunklen Modus; getönte Fläche und Rand aus demselben Ton. Das Ziegelrot `#C42D00` entfällt als Fläche. |
+| Farbige Schrift | Kleine farbige Schrift und Verweise (`--akzent-text`, Überzeilen wie „ZEITERFASSUNG“) bleiben ein dunkleres Orange, das auf Weiß gut lesbar ist. Formatfarben: als Punkt oder Fläche kräftig, als Schrift dunkel wie bisher. |
+| Beige Reste | Alles, was noch sandfarben wirkt, wird neutral: der Balken „Proberennen“ (neutrale Fläche, goldene gestrichelte Linie und goldene Schrift bleiben), die Kacheln der kleinen Vorschau beim ersten Start, gedrückte und gewählte Zustände. Startnummer und Urkunde behalten ihre Papierfarbe. |
+| Lesbarkeit | Die bisherigen Kontrastregeln gelten weiter (Text auf Grund und Kachel mindestens 7:1); Tests anpassen. |
+| Prüfung | Bilder im Sonnenmodus von erstem Start, Meine Events, Assistent, Rennen bereit, Race Control, Leaderboard, Siegerehrung und Einstellungen auf Smartphone und iPad. Michi prüft zusätzlich draußen auf dem iPad. |
 
 ## Signaltöne: Entwurf (09.12.2026, noch kein Auftrag)
 
 Michi findet die heutigen Töne zu billig. In `design/toene/Tonprobe.html` (auch als Artefakt „AnyRace Tonprobe“) liegen drei Fassungen zum Anhören; Fassung C ist eine eigene Klangsprache (ein Instrument mit hölzernem Tick, Erkennungsmelodie A – Fis – D, alles in D-Dur-Pentatonik). Die Klänge sind wie in `app/src/app/ton.ts` auf dem Gerät erzeugt. Entscheidung von Michi steht aus.
 
-## Markenfarbe Volt statt Orange (Teilpaket 2.15): ZURÜCKGESTELLT, nicht umsetzen
+## Markenfarbe Volt statt Orange: GEPRÜFT, NICHT UMSETZEN
 
-> **Stand 09.12.2026:** Michi ist zwischen Orange und Volt noch unentschieden und neigt wieder zu Orange. Dieser Abschnitt ist deshalb **kein Auftrag**. Die App bleibt orange. Die Logo-Dateien in `design/logo/` sind wieder orange; die Volt-Fassungen liegen in `design/logo/volt/`.
+> **Entschieden am 09.12.2026:** Die Markenfarbe bleibt Orange. Dieser Abschnitt ist **kein Auftrag** und bleibt nur als Notiz für später stehen (die Nummer 2.15 trägt jetzt der helle Modus). Die App bleibt orange. Die Logo-Dateien in `design/logo/` sind wieder orange; die Volt-Fassungen liegen in `design/logo/volt/`.
 
 
-Die Akzentfarbe von AnyRace ist ab jetzt **Volt `#D4F53C`** statt Orange `#FF5A2C`. Grund: Orange ist bei Apps und im Laufsport (Strava) sehr verbreitet; Volt ist eigenständig und hält Abstand zu den Statusfarben. Diese Tabelle geht allen älteren Stellen vor, an denen „orange“ für die Farbe der App oder des Hakens steht. Es ändert sich nur die Farbe, keine Funktion.
+Geprüfter Vorschlag: Akzentfarbe **Volt `#D4F53C`** statt Orange `#FF5A2C`. Grund: Orange ist bei Apps und im Laufsport (Strava) sehr verbreitet; Volt ist eigenständig und hält Abstand zu den Statusfarben. Diese Tabelle geht allen älteren Stellen vor, an denen „orange“ für die Farbe der App oder des Hakens steht. Es ändert sich nur die Farbe, keine Funktion.
 
 | Bereich | Vorgabe |
 | --- | --- |
