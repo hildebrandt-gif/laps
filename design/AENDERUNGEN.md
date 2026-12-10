@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 09.12.2026 (zuletzt: Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 10.12.2026 (zuletzt: Schätzlauf mit verdeckten Zeiten, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,24 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Schätzlauf: Regeln und Screens (Teilpaket 3.3, von Michi am 10.12.2026 entschieden)
+
+Gilt, sobald Michi Teilpaket 3.3 freigibt; Paket 3 ist noch nicht gestartet. Die Vorlagen liegen in `design/paket3/schaetzlauf/` (iPad, Smartphone, Urkunden, mit `LIESMICH.md`) und ersetzen die Prototyp-Screens `SchaetzlaufLive`, `Schaetzlauf`, `StreckeSchaetz` und `AssistentPrognose`. Sie sind aus den gebauten Ansichten abgeleitet: gleiche Bausteine, nur die Inhalte sind neu. Formatfarbe Lila `--format-schaetzlauf`.
+
+| Thema | Vorgabe |
+| --- | --- |
+| Wertung | Kleinste Abweichung zwischen eigener Prognose und gelaufener Zeit. Minus = schneller als geschätzt, Plus = langsamer; für den Platz zählt der Betrag. Die schnellste Zeit ist eine Auszeichnung (eigene Karte), kein Platz. |
+| Prognosen sperren | Bis zum Start eintragen und ändern, ab dem Start gesperrt. Tippfehler danach nur über den Korrekturmodus. |
+| Ohne Prognose | Läuft außer Wertung mit: Zeit und Urkunde ja, Platz nein („a. W.“, auf der Urkunde „Finisher · ohne Prognose gelaufen“). Vor dem Start ist die Kachel gelb („Prognose fehlt“). |
+| Alles verdeckt | **Uhr, gelaufene Zeiten und die einzelnen Prognosen sind bis zur Auflösung verdeckt**, in Race Control, im Leaderboard und vor dem Start (niemand soll sehen, was andere geschätzt haben). Startbereit zeigt je Kachel nur „✓ Prognose“ oder „Prognose fehlt“ und die Marke „5 von 6 Prognosen“. Im Rennen: Uhr als „••:••“, Kacheln „unterwegs“ oder „✓ im Ziel“, Leiste „Zuletzt“ ohne Zeit. |
+| Knopf „Zeiten zeigen“ | In Race Control im Zeit-Kasten (Auge; auf dem Smartphone nur das Symbol). **Nur solange der Knopf gedrückt ist**, erscheint alles: die Uhr in Lila, auf den Kacheln „Prognose 29:00“ (unterwegs) und „✓ 27:12 · Prognose 26:00“ (im Ziel, auf dem Smartphone nur die Zeit), in „Zuletzt“ die Zeiten. Loslassen verdeckt sofort wieder. Kein Schalter, der offen stehen bleiben kann. Im Korrekturmodus sind die Zeiten wie gewohnt sichtbar. |
+| Gleiche Zielzeit für alle | Die gemeinsame Zielzeit ist nicht geheim und steht einmal in der Kopfzeile des Zeit-Kastens („Zielzeit für alle 27:00“). Uhr und gelaufene Zeiten bleiben verdeckt wie oben. |
+| Auflösung | Nach „Alle im Ziel“ großer Knopf „Auflösung starten“. **Platz für Platz von hinten nach vorn, das Podest zum Schluss**, ein Tipp pro Platz („Platz 3 aufdecken“); daneben „Alle zeigen“ und „Einen Platz zurück“. Abkürzung „Alle auf einmal zeigen“. Vor „Alle im Ziel“ nur mit Rückfrage. |
+| Ergebnis | Siegerehrung: groß die Abweichung, klein „geschätzt … · gelaufen …“. Endstand mit Prognose, Gelaufen, Abweichung; auf dem Smartphone Prognose und Zeit in einer Spalte („29:00 → 28:56“), nichts verschwindet seitlich. |
+| Urkunde | Rechte Hälfte: groß die Abweichung, darunter Prognose und gelaufene Zeit als zwei Balken, dann Strecke, Pace, Platz. „Platzierung“ und „Finisher“ wie in 2.16. |
+
+Noch nicht gezeichnet (folgt vor dem Bau): Prognosen eintragen beim Anlegen, Ergebnisbild zum Teilen, heller Modus.
 
 ## Gestaltungsregeln für neue Ansichten (von Michi am 09.12.2026 gewünscht)
 
