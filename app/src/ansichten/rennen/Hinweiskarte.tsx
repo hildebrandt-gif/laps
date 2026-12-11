@@ -11,7 +11,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/kontext';
 import { offeneAngaben } from '../../app/rennanzeige';
-import { uhrzeit } from '../../app/useRennen';
 import { useMeldung } from '../../design/bausteine';
 import { fmtZeit } from '../../rennlogik';
 import { t } from '../../texte/de';
@@ -78,7 +77,8 @@ export function Hinweiskarte({ leit, links = false, imFenster = false }: {
       <div className="hk-wer">
         <b className="nr">{nr}</b><b>{name}</b>
         {mehrfach && <em className="hk-mehrfach">{mehrfach}</em>}
-        <span>{tx.festgehalten(uhrzeit(e.zeit))}</span>
+        {/* die erfasste Laufzeit, wie sie nach „Trotzdem zählen“ gewertet würde – keine Uhrzeit (Teilpaket 2.17 Nr. 6) */}
+        <span>{tx.festgehalten(fmtZeit(angaben.seitSek))}</span>
       </div>
       <div className="hk-knoepfe">
         <button type="button" className="hk-zaehlen" onClick={() => void entscheide('bestaetigt')}>{tx.zaehlen}</button>

@@ -283,7 +283,8 @@ test.describe('Race Control · Pace Up', () => {
 });
 
 test.describe('Korrekturmodus', () => {
-  const zeile = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
+  // die Zeilen der Zieleinläufe; wer noch keinen hat, steht seit Teilpaket 2.17 als eigene Zeile darunter (`person`)
+  const zeile = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).locator('.kr-zeile:not(.person)').and(page.getByRole('button', { name: text }));
   const korrekturAn = async (page: Page) => {
     await aktion(page, 'Korrekturmodus');
     await expect(page.getByText('Antippen öffnet jetzt die Korrektur.')).toBeVisible();
@@ -367,6 +368,9 @@ test.describe('Korrekturmodus', () => {
     await expect(page.getByText('Zieleinlauf von Anna gelöscht')).toBeVisible();
     await expect(zeile(page, /Ziel.*Anna/)).toHaveCount(0);
 
+    // auf dem Smartphone liegt das Fenster der gewählten Person über der Liste: erst schließen, dann die nächste wählen
+    const auswahlZu = async () => { const zu = page.getByRole('button', { name: 'Auswahl schließen' }); if (await zu.isVisible()) await zu.click(); };
+    await auswahlZu();
     await page.getByRole('button', { name: 'Person wählen' }).click();
     await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
@@ -375,6 +379,7 @@ test.describe('Korrekturmodus', () => {
     await page.getByRole('button', { name: /Wieder ins Rennen holen/ }).click();
     await expect(page.getByText('03 · unterwegs')).toBeVisible();
 
+    await auswahlZu();
     await page.getByRole('button', { name: 'Person wählen' }).click();
     await page.getByRole('dialog', { name: 'Person wählen' }).getByLabel('Name oder Nummer suchen').fill('dan');
     await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Dana/ }).click();

@@ -117,6 +117,17 @@
 .lb-pr-bilanz { font-family: var(--schrift-titel); font-size: 26px; line-height: 1.1; font-weight: 800; text-transform: uppercase; }
 .lb-pr-starten { flex: none; height: 52px; padding: 0 20px; border-radius: 14px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 16.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
 .lb-pr-starten:active { transform: translateY(1px); filter: brightness(0.94); }
+/* Classic Race: die Rennzeit groß über der Tabelle – Aufbau wie der Kopf beim Pace Race, ohne dessen Rundendetails */
+.lb-uhr { margin-top: 12px; padding: 8px 20px; border-color: var(--linie); }
+.lb-uhr .lb-pr-zeit { font-size: 54px; }
+.lb-uhr .lb-pr-text { font-size: 16px; }
+.lb-uhr .lb-pr-text b { font-size: 18px; }
+/* Auswahl der Wertung („Gesamt · Kids“): Knopfreihe wie der Umschalter, ab vier Wertungen eine Auswahlliste */
+.lb-wertung { flex: none; align-self: center; }
+.lb-wertung-zeile { flex: none; display: flex; justify-content: flex-end; margin-bottom: -2px; }
+.lb-wertung-liste { flex: none; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text-leise); }
+.lb-wertung-liste select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; }
+.se-links > .lb-wertung, .se-links > .lb-wertung-liste { align-self: flex-start; }
 /* die letzten 10 Sekunden vor dem Zielschluss */
 .lb-pr.knapp .lb-pr-zeit, .lb-pr.knapp .lb-pr-marke { color: var(--rl-gefahr-text); }
 
@@ -183,18 +194,10 @@
 .lb-karte { padding: 16px 20px; border-radius: 24px; background: var(--flaeche); }
 .lb-karte-name { margin-top: 6px; font-size: 24px; font-weight: 900; overflow-wrap: anywhere; }
 .lb-karte-text { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-weich); }
-.lb-kids > div { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 15.5px; }
-.lb-kids .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-kids .wert { color: var(--text-leise); white-space: nowrap; }
 .lb-kreis { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: var(--lb-auf-kreis); background: var(--text-leise); }
 .lb-kreis.gold, .se-kreis.gold { background: var(--gold); }
 .lb-kreis.silber, .se-kreis.silber { background: var(--lb-silber); }
 .lb-kreis.bronze, .se-kreis.bronze { background: var(--lb-bronze); }
-.lb-kids.gross { padding: 18px 20px; }
-.lb-kids.gross > div { gap: 12px; min-height: 44px; margin-top: 0; }
-.lb-kids.gross .lb-kreis { width: 30px; height: 30px; font-size: 14px; }
-.lb-kids.gross .name { font-size: 17px; font-weight: 700; }
-.lb-kids.gross .wert { font-size: 14px; }
 .lb-kopf-ende { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lb-kopf-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
 .lb-zurueck { min-height: 44px; padding: 0 4px 0 0; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -308,6 +311,13 @@ button.ld-zeile { cursor: pointer; }
   .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile { flex-direction: column; align-items: flex-start; gap: 1px; }
   .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile b, .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lb-pr-starten { flex: 1 1 100%; }
+  .lb-uhr { margin-top: 8px; padding: 8px 14px; }
+  .lb-uhr .lb-pr-zeit { font-size: 44px; }
+  .lb-uhr .lb-pr-text { flex: 1 1 0; font-size: 14px; }
+  .lb-uhr .lb-pr-text b { font-size: 15.5px; }
+  .lb-uhr .lb-wertung { flex: 1 1 100%; }
+  .lb-wertung button { flex: 1; }
+  .lb-wertung-zeile .lb-wertung { flex: 1; }
   .lb-name b { font-size: 16px; }
   .lb-fest.zwei { left: 40px; }
   .lb-leiste { flex-wrap: wrap; }

@@ -103,6 +103,8 @@
 .ee-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 .ee-knopf { min-height: 52px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .ee-knopf:active { background: var(--feld-aktiv); }
+/* „Alle Teilnehmer entfernen“: ein Textknopf in Warnfarbe am Ende der Liste, kein Hauptknopf */
+.ee-alle-weg { align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--gefahr); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Zieleingabe */
 .ee-eingaben { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

@@ -5,7 +5,7 @@
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { bisRennenBereit, kachel, karte, neuLaden, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
+import { bisRennenBereit, gleichstandUeberspringen, kachel, karte, neuLaden, pruefeAnsicht, rundenSetzen, starten, zuMeineEvents } from './hilfen';
 
 const reiter = (page: Page, name: 'Leaderboard' | 'Race Control') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
@@ -27,9 +27,12 @@ test.describe('Leaderboard · Classic Race', () => {
     await page.clock.fastForward(600_000);
     await kachel(page, 'Ben').click();
     await reiter(page, 'Leaderboard');
-    // die Uhr läuft in der oberen Leiste weiter
-    await expect(page.getByRole('banner').getByRole('timer')).toContainText('Rennzeit 10:0');
-    await expect(page.getByText('1 von 4 im Ziel')).toBeVisible();
+    // die Rennzeit steht groß über der Tabelle, daneben Format, Strecke und wie viele im Ziel sind (Teilpaket 2.17 Nr. 8)
+    const kopf = page.locator('.lb-uhr');
+    await expect(kopf.getByRole('timer', { name: 'Rennzeit' })).toContainText('10:0');
+    await expect(page.getByRole('timer')).toHaveCount(1); // nicht noch einmal in der oberen Leiste
+    await expect(kopf).toContainText('Classic Race');
+    await expect(kopf.getByText('1 von 4 im Ziel')).toBeVisible();
     expect(await zeilen(page)).toEqual(['1 Ben 02 10:00', '– Anna 01 unterwegs', '– Cleo 03 unterwegs', '– Dana 04 unterwegs']);
     await pruefeAnsicht(page);
 
@@ -104,9 +107,9 @@ test.describe('Leaderboard · Classic Race', () => {
     await expect.poll(() => zeilen(page)).toEqual(['~1 Ben 02 2:10 unterwegs 1/2 2:10', '~2 Anna 01 3:50 unterwegs 1/2 3:50']);
   });
 
-  test('Gleichstand: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {
+  test('Gleichstand „1, 1, 3“ gewählt: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {
     await page.clock.install();
-    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'], strecke: gleichstandUeberspringen });
     await starten(page);
     await page.clock.fastForward(600_000);
     await kachel(page, 'Anna').click();
@@ -137,14 +140,13 @@ test.describe('Leaderboard · Classic Race', () => {
 });
 
 test.describe('Gleichstand wählbar', () => {
-  test('„Plätze fortlaufend (1, 1, 2)“ gilt für Leaderboard, Siegerehrung und Endstand', async ({ page }) => {
+  test('„Plätze fortlaufend (1, 1, 2)“ ist für neue Events voreingestellt und gilt für Leaderboard, Siegerehrung und Endstand', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Schulsportfest', {
       teilnehmer: ['Anna', 'Ben', 'Cleo'],
       strecke: async p => {
+        // nichts einstellen: Die Voreinstellung steht schon da (Teilpaket 2.17 Nr. 3)
         await p.getByRole('button', { name: /^Optionen/ }).click();
-        await p.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
-        await p.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
         await expect(p.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' })).toBeVisible();
         await p.keyboard.press('Escape');
       }
@@ -215,7 +217,7 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(page.getByRole('switch', { name: 'Vorläufige Plätze anzeigen' })).not.toBeChecked();
   });
 
-  test('Endergebnis: Siegerehrung, Endstand mit Strafe und Präzision, Kids-Wertung, „Ergebnis teilen“ als Bild', async ({ page }) => {
+  test('Endergebnis: Siegerehrung, Endstand mit Strafe und Präzision, Auswahl „Gesamt · Kids“, „Ergebnis teilen“ als Bild', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben', { name: 'Kim', kind: true }, { name: 'Lio', kind: true }], strecke: p => rundenSetzen(p, 2) });
     await starten(page);
@@ -230,12 +232,36 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(page.getByRole('heading', { name: 'Anna gewinnt!' })).toBeVisible();
     await expect(page.getByText('Pace Up · Endstand nach 2 Runden')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Podest' }).getByRole('listitem')).toHaveCount(3);
-    const kids = page.locator('.lb-kids');
-    await expect(kids).toContainText('Kids-Wertung');
-    await expect(kids).toContainText('Kim');
+    // Auswahl der Wertung „Gesamt · Kids“ (Teilpaket 2.17 Nr. 10): immer genau eine Wertung, zuerst „Gesamt“
+    const wertung = page.getByRole('radiogroup', { name: 'Wertung' });
+    await expect(wertung.getByRole('radio')).toHaveText(['Gesamt', 'Kids']);
+    await expect(wertung.getByRole('radio', { name: 'Gesamt' })).toBeChecked();
+    await expect(page.locator('.lb-kids')).toHaveCount(0); // keine zweite Wertung mehr daneben
+    await pruefeAnsicht(page);
+    // „Kids“: dasselbe Podest, nur mit den Kindern – Kim (1:30 + 1:20) vor Lio
+    await wertung.getByRole('radio', { name: 'Kids' }).click();
+    await expect(page.getByRole('heading', { name: 'Kim gewinnt!' })).toBeVisible();
+    const podest = page.getByRole('list', { name: 'Podest' });
+    await expect(podest).toHaveCount(1);
+    await expect(podest.getByRole('listitem')).toHaveCount(2);
+    await expect(podest.getByRole('listitem', { name: 'Platz 2' })).toContainText('Lio');
+    await expect(page.getByRole('link', { name: 'Urkunden drucken' })).toHaveAttribute('href', /urkunden\/wertung\/kids$/);
     await pruefeAnsicht(page);
 
+    // die Auswahl gilt auch im Endstand: nur die Kinder, mit eigenen Plätzen
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    await expect(wertung.getByRole('radio', { name: 'Kids' })).toBeChecked();
+    await expect(tafel(page).getByRole('button')).toHaveCount(2);
+    await expect(zeile(page, 'Kim').locator('.lb-platz')).toHaveText('1');
+    await expect(zeile(page, 'Lio').locator('.lb-platz')).toHaveText('2');
+    await expect(zeile(page, 'Anna')).toHaveCount(0);
+    await expect(page.locator('.lb-sieg')).toContainText('Kim');
+    await expect(page.getByText('Präzisionspreis')).toHaveCount(0); // der gehört zur Gesamtwertung
+    await pruefeAnsicht(page);
+    await wertung.getByRole('radio', { name: 'Gesamt' }).click();
+    await expect(tafel(page).getByRole('button')).toHaveCount(4);
+    await expect(page.getByRole('link', { name: 'Urkunden drucken' })).toHaveAttribute('href', /urkunden$/);
+
     // als Spaltenkopf oder, auf dem Smartphone, als „Zeit 1:55“ unter dem Namen
     for (const spalte of ['Zeit', 'Strafe', 'Präzision', 'Wertung']) await expect(tafel(page).getByText(new RegExp(`^${spalte}( |$)`)).first()).toBeVisible();
     // Anna: 1:00 + 0:55, jede Runde schneller, keine Strafe
@@ -268,7 +294,7 @@ test.describe('Leaderboard · Pace Up', () => {
     await expect(page.getByText('Ergebnisbild erzeugt.')).toBeVisible();
   });
 
-  test('ohne „Wertungsgruppen“ keine Kids-Wertung; die Präzisionswertung ist immer dabei', async ({ page }) => {
+  test('ohne „Wertungsgruppen“ keine Auswahl der Wertung; die Präzisionswertung ist immer dabei', async ({ page }) => {
     await page.clock.install();
     await bisRennenBereit(page, 'Pace-Abend', { format: 'Pace Up', teilnehmer: ['Anna', 'Ben'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'], strecke: p => rundenSetzen(p, 2) });
     await starten(page);
@@ -276,8 +302,9 @@ test.describe('Leaderboard · Pace Up', () => {
     await starten(page);
     for (const [name, nach] of [['Anna', 55], ['Ben', 10]] as const) { await page.clock.fastForward(nach * 1000); await kachel(page, name).click(); }
     await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
-    await expect(page.getByText('Kids-Wertung')).toHaveCount(0);
+    await expect(page.getByRole('radiogroup', { name: 'Wertung' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    await expect(page.getByRole('radiogroup', { name: 'Wertung' })).toHaveCount(0);
     await expect(tafel(page)).toContainText('Präzision'); // als Spalte, auf dem Smartphone unter dem Namen
     await expect(page.getByText('Präzisionspreis')).toBeVisible();
     for (const spaeter of ['Live-Link', 'Serie', 'QR-Karten', 'Nur neue drucken']) await expect(page.getByText(spaeter)).toHaveCount(0); // kommt später

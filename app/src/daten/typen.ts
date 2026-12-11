@@ -31,6 +31,11 @@ export interface Event {
   wertungsgruppen?: boolean;
   /** Schalter „Startnummern beim Verschieben anpassen“. Standard: an. */
   nummernAnpassen?: boolean;
+  /**
+   * Für dieses Event wurden schon Startnummern gedruckt oder als PDF geteilt. Nur dann warnt die Teilnehmerliste,
+   * bevor sich Startnummern durch Verschieben ändern (design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 11).
+   */
+  startnummernGedruckt?: boolean;
   /** Proberennen: ein normales Event mit Beispiel-Teilnehmern, das nie als Event zählt und nicht in „Meine Events“ steht. */
   probe?: boolean;
   erstelltAm: number;
@@ -61,9 +66,11 @@ export interface Optionen {
   urkundeNurPodest: boolean;
   /** Urkunden im Classic Race über eine feste Strecke: die Leiste „Zieleinlauf“ zeigen. */
   urkundeZieleinlauf: boolean;
+  /** Ziel-Leiste im Leaderboard (Classic Race, Pace Race): Antippen erfasst dort den Zieleinlauf. Aus: reine Anzeige. */
+  zielLeiste: boolean;
 }
 
-export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeNurPodest: false, urkundeZieleinlauf: true };
+export const STANDARD_OPTIONEN: Optionen = { countdown: true, toene: true, vorlaeufig: true, glocke: true, scanner: false, nummer: true, kamera: true, urkundePlatz: true, urkundeNurPodest: false, urkundeZieleinlauf: true, zielLeiste: true };
 
 export interface Lauf {
   id: string;

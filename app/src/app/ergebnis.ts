@@ -3,7 +3,7 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtLimit, fmtPace, fmtZeit, kidsWertung, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, teilwertung, wertungsart } from '../rennlogik';
 import type { Abschnitt, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
@@ -212,8 +212,11 @@ function paceUpLive(s: RennenSicht, vorlaeufig: boolean): Tabelle {
   };
 }
 
-/** Kontext der Rennlogik ohne die, die nicht angetreten sind (wie in der Wertung). */
-const kontext = (s: RennenSicht) => ({ regeln: s.rennen.regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) });
+/** Kontext der Rennlogik ohne die, die nicht angetreten sind (wie in der Wertung) – und nur mit denen der gezeigten Wertung. */
+const kontext = (s: RennenSicht) => {
+  const dabei = new Set(s.W.zeilen.map(z => z.teilnehmer.id));
+  return { regeln: s.rennen.regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id] && dabei.has(p.id)) };
+};
 const laufzeit = (z: Zeile): number => z.abschnitte.reduce((summe, a) => summe + (a?.sek ?? 0), 0);
 
 /** Endstand Pace Up – die Präzisionswertung ist immer dabei (Entscheidung vom 05.12.2026). */
@@ -331,7 +334,36 @@ export function hatAlleRunden(s: RennenSicht): boolean {
   return regeln.format === 'pace-up' ? s.z.runden.length > 0 : rundenSoll(regeln) > 1;
 }
 
-/* ---------- Endergebnis: Sieg, Präzisionspreis, Kids-Wertung ---------- */
+/* ---------- Auswahl der Wertung ---------- */
+
+/**
+ * Eine Wertung, die Leaderboard und Siegerehrung zeigen können (design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 10).
+ * Es wird immer nur eine gezeigt, voreingestellt „Gesamt“. Die Wertungsgruppen aus Teilpaket 3.2 kommen in
+ * `wertungen` als weitere Einträge dazu – alles andere (Tabelle, Podest, Ergebnisbild, Urkunden) folgt der Auswahl.
+ */
+export interface WertungsEintrag {
+  id: string;
+  name: string;
+  /** Wer zu dieser Wertung gehört; fehlt bei der Gesamtwertung */
+  auswahl?: (p: Teilnehmer) => boolean;
+}
+export const GESAMT: WertungsEintrag = { id: 'gesamt', name: tx.wertung.gesamt };
+
+/** Die Wertungen dieses Events; mit nur einem Eintrag gibt es keine Auswahl. */
+export function wertungen(s: RennenSicht): WertungsEintrag[] {
+  return [GESAMT, ...(s.daten.event.wertungsgruppen ? [{ id: 'kids', name: tx.wertung.kids, auswahl: (p: Teilnehmer) => p.kind }] : [])];
+}
+export const wertungMit = (s: RennenSicht, id: string | undefined): WertungsEintrag => wertungen(s).find(w => w.id === id) ?? GESAMT;
+
+/**
+ * Das Rennen aus Sicht einer Wertung: dieselben Kriterien und dieselbe Reihenfolge wie die Gesamtwertung,
+ * Plätze neu gezählt unter den Ausgewählten (docs/05, Entscheidung 4). Am Rennen selbst ändert sich nichts.
+ */
+export function fuerWertung(s: RennenSicht, w: WertungsEintrag): RennenSicht {
+  return w.auswahl ? { ...s, W: { ...s.W, zeilen: teilwertung(s.W, w.auswahl) } } : s;
+}
+
+/* ---------- Endergebnis: Sieg und Präzisionspreis ---------- */
 
 /** Die Leistung einer Person in einem Satz, je nach Format und Wertungsart. */
 function leistung(s: RennenSicht, z: Zeile): string {
@@ -347,10 +379,9 @@ export interface Platzierte { platz: number; name: string; text: string }
 export interface Karten {
   sieg: { namen: string[]; text: string } | null;
   praezision: { namen: string[]; text: string } | null;
-  kids: Platzierte[];
 }
 
-export function karten(s: RennenSicht, mitKids: boolean): Karten {
+export function karten(s: RennenSicht): Karten {
   const regeln = s.rennen.regeln;
   const erste = s.W.zeilen.filter(z => z.platz === 1);
   let sieg: Karten['sieg'] = null;
@@ -376,8 +407,7 @@ export function karten(s: RennenSicht, mitKids: boolean): Karten {
     const beste = praezision(s.z, kontext(s), s.W).liste.filter(e => e.dabei && e.platz === 1);
     if (beste.length) preis = { namen: beste.map(e => e.zeile.teilnehmer.name), text: tx.ende.abweichung(beste[0]!.differenz ?? 0) };
   }
-  const kids = mitKids ? kidsWertung(s.W).filter(z => z.platz !== null).map(z => ({ platz: z.platz!, name: z.teilnehmer.name, text: leistung(s, z) })) : [];
-  return { sieg, praezision: preis, kids };
+  return { sieg, praezision: preis };
 }
 
 /* ---------- Siegerehrung ---------- */
@@ -391,18 +421,18 @@ export interface Stufe {
   einheit: string;
   hinweis: string;
 }
-export interface Ehrung { kopf: string; titel: string; zeile: string; stufen: Stufe[]; weitere: Platzierte[]; kids: Platzierte[] }
+export interface Ehrung { kopf: string; titel: string; zeile: string; stufen: Stufe[]; weitere: Platzierte[] }
 
 /**
  * Siegerehrung: Podest für die Plätze 1 bis 3. Gleichstände stehen gemeinsam auf einer Stufe; die Plätze laufen
  * danach weiter wie in der Wertung (1, 1, 3 bzw. 1, 2, 2, 4).
  */
-export function ehrung(s: RennenSicht, mitKids: boolean): Ehrung {
+export function ehrung(s: RennenSicht): Ehrung {
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
   const ausscheiden = mitAusscheiden(regeln.format);
   const art = paceUp || ausscheiden ? null : wertungsart(regeln);
-  const k = karten(s, mitKids);
+  const k = karten(s);
   const gewertete = s.W.zeilen.filter(z => z.platz !== null);
   const stufen: Stufe[] = [...new Set(gewertete.map(z => z.platz!).filter(p => p <= 3))].sort((a, b) => a - b).map(platz => {
     const gruppe = gewertete.filter(z => z.platz === platz);
@@ -439,7 +469,7 @@ export function ehrung(s: RennenSicht, mitKids: boolean): Ehrung {
     kopf: tx.ehrung.kopf(t.formate[regeln.format].name, info),
     titel: k.sieg ? tx.ehrung.gewinnt(k.sieg.namen) : tx.ehrung.keine,
     zeile,
-    stufen, weitere, kids: k.kids
+    stufen, weitere
   };
 }
 
@@ -454,6 +484,8 @@ export interface Detail {
   werte: { titel: string; wert: string }[];
   /** letzte erfasste Runde (0 = erste), deren Zeit sich hier korrigieren lässt */
   letzte: { runde: number; sek: number } | null;
+  /** Classic Race über eine Strecke: Es gibt keine Runden zu zeigen – nur Zeit, Pace und Strecke. */
+  eineStrecke: boolean;
 }
 
 export function detail(s: RennenSicht, id: string): Detail | null {
@@ -510,8 +542,14 @@ export function detail(s: RennenSicht, id: string): Detail | null {
 
   const erfasst = z.abschnitte.map((a, i) => ({ a, i })).filter(x => x.a?.sek !== undefined);
   const letzte = erfasst.length ? { runde: erfasst[erfasst.length - 1]!.i, sek: erfasst[erfasst.length - 1]!.a!.sek! } : null;
+  // Classic Race über eine Strecke: Zeit, Pace und Strecke – keine „Schnellste Runde“ (Teilpaket 2.17 Nr. 9)
+  const eineStrecke = regeln.format === 'klassisch' && rundenSoll(regeln) === 1;
+  const imZiel = z.gesamt !== null && z.runden > 0;
   // Pace Race: keine Gesamtzeit – Runden, schnellste Runde und in welcher Runde jemand ausgeschieden ist
-  const werte = ausscheiden ? [
+  const werte = eineStrecke ? [
+    { titel: d.werte.zeit, wert: imZiel ? kurz(z.gesamt) : tx.zelle.keine },
+    ...(km > 0 ? [{ titel: d.werte.pace, wert: imZiel && z.gesamt! > 0 ? d.proKm(fmtPace(z.gesamt!, km)) : tx.zelle.keine }, { titel: d.werte.strecke, wert: laengeText(km) }] : [])
+  ] : ausscheiden ? [
     { titel: d.werte.runden, wert: String(z.runden) },
     { titel: d.werte.schnellste, wert: z.beste != null ? kurz(z.beste) : tx.zelle.keine },
     { titel: tx.paceRace.ausgeschieden, wert: z.aus ? tx.paceRace.inRunde(z.aus.runde + 1) : tx.zelle.keine }
@@ -522,7 +560,7 @@ export function detail(s: RennenSicht, id: string): Detail | null {
       : wertungsart(regeln) === 'zeit' && km > 0 ? { titel: d.werte.distanz, wert: z.runden ? laengeText(z.runden * km) : tx.zelle.keine }
       : { titel: d.werte.schnellste, wert: z.beste != null ? kurz(z.beste) : tx.zelle.keine }
   ];
-  return { teilnehmer: z.teilnehmer, stand, runden, werte, letzte };
+  return { teilnehmer: z.teilnehmer, stand, runden, werte, letzte, eineStrecke };
 }
 
 /* ---------- Ziel-Leiste ---------- */
@@ -555,7 +593,7 @@ export const BILD_ZEILEN = { erstes: 10, weitere: 15 };
  * Inhalt der Ergebnisbilder („Ergebnis teilen“): Event, Format und alle Teilnehmer mit Platz und Leistung.
  * Bis zehn Personen ein Bild; sonst das erste mit den ersten Plätzen und weitere Bilder für die übrigen.
  */
-export function bildSeiten(s: RennenSicht, datumOrt: string): BildDaten[] {
+export function bildSeiten(s: RennenSicht, datumOrt: string, /** Name der gezeigten Wertung, wenn es nicht die Gesamtwertung ist */ wertung = ''): BildDaten[] {
   const regeln = s.rennen.regeln;
   const zustand = (z: Zeile): string => z.status === 'nicht-angetreten' ? tx.zelle.nichtAngetreten : z.status === 'ausser-wertung' ? tx.zelle.ausserWertung
     : z.status === 'raus' ? (regeln.format === 'pace-up' ? tx.zelle.fertig : tx.zelle.aufgegeben) : '';
@@ -564,7 +602,7 @@ export function bildSeiten(s: RennenSicht, datumOrt: string): BildDaten[] {
   for (let i = BILD_ZEILEN.erstes; i < alle.length; i += BILD_ZEILEN.weitere) teile.push(alle.slice(i, i + BILD_ZEILEN.weitere));
   const kopf = {
     event: s.daten.event.name, unter: datumOrt, format: regeln.format === 'klassisch' ? tabelle(s).info : formatZeile(s),
-    stand: regeln.format === 'klassisch' ? tx.info.endstand : tx.info.endstandRunden(s.W.abgeschlossen)
+    stand: [regeln.format === 'klassisch' ? tx.info.endstand : tx.info.endstandRunden(s.W.abgeschlossen), wertung].filter(Boolean).join(' · ')
   };
   return teile.map((zeilen, i) => ({ ...kopf, zeilen, seite: i + 1, seiten: teile.length }));
 }

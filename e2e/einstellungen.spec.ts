@@ -175,11 +175,13 @@ test.describe('Event-Einstellungen', () => {
     for (const name of ['Vorläufiger Platz während der Runde', 'Start-Countdown', 'Töne', 'Hinweis bei zu schnellen Zeiten', 'Sonnenmodus']) await expect(page.getByRole('switch', { name, exact: true })).toBeVisible();
     // der Präzisionspreis ist bei Pace Up immer dabei: kein Schalter, dafür eine feste Zeile
     await expect(page.locator('.ee-optionen .sr-info').filter({ hasText: 'Präzisionspreis' })).toHaveText('Präzisionspreiszweite Wertung, immer dabei');
-    for (const name of ['Präzisionswertung', 'Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Check-in vor dem Start', 'Glocke zur letzten Runde']) await expect(page.getByRole('switch', { name })).toHaveCount(0);
+    // „Ziel-Leiste im Leaderboard“ gibt es nur bei Formaten mit Ziel-Leiste (Teilpaket 2.17 Nr. 7)
+    for (const name of ['Präzisionswertung', 'Scansperre bei zu frühen Runden', 'Sicherheitsnachfrage', 'Check-in vor dem Start', 'Glocke zur letzten Runde', 'Ziel-Leiste im Leaderboard']) await expect(page.getByRole('switch', { name })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Hinweis bei zu schnellen Zeiten' }).click();
     await page.getByRole('switch', { name: 'Start-Countdown' }).click();
-    await page.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
-    await page.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
+    // voreingestellt sind fortlaufende Plätze (Teilpaket 2.17)
+    await page.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' }).click();
+    await page.getByRole('option', { name: '1, 1, 3 · nächster Platz wird übersprungen' }).click();
 
     await toeneLeeren(page);
     const knoepfe = ['Countdown', 'Startsignal', 'Im Ziel', 'Nicht schneller', 'Hinweis', 'Runde abgeschlossen', 'Letzte Runde', 'Rennende'];
@@ -190,7 +192,7 @@ test.describe('Event-Einstellungen', () => {
     await neuLaden(page);
     await expect(page.getByRole('switch', { name: 'Hinweis bei zu schnellen Zeiten' })).not.toBeChecked();
     await expect(page.getByRole('switch', { name: 'Start-Countdown' })).not.toBeChecked();
-    await expect(page.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' })).toBeVisible();
     // Sonnenmodus gilt für die ganze App
     await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
@@ -217,15 +219,8 @@ test.describe('Event-Einstellungen', () => {
 
   test('Daten: „Ergebnisliste exportieren“ speichert eine Excel-Datei mit einer Spalte pro Wert und der Gleichstands-Auswahl des Events', async ({ page }) => {
     await page.clock.install();
-    await bisRennenBereit(page, 'Sonntagslauf', {
-      teilnehmer: ['Anna', 'Ben', 'Cleo'],
-      strecke: async p => {
-        await p.getByRole('button', { name: /^Optionen/ }).click();
-        await p.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' }).click();
-        await p.getByRole('option', { name: '1, 1, 2 · Plätze fortlaufend' }).click();
-        await p.keyboard.press('Escape');
-      }
-    });
+    // neue Events zählen bei Gleichstand fortlaufend (1, 1, 2), ohne dass etwas eingestellt wird
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
     await starten(page);
     await page.clock.fastForward(600_000);
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
@@ -567,9 +562,10 @@ test.describe('Bildschirm wach halten', () => {
     await kachel(page, 'Ben').click();
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
     await expect.poll(wach).toEqual({ gebeten: 1, frei: 1 });
-    // die App-Einstellungen sagen, dass dieses Gerät es kann
+    // kann das Gerät es, zeigen die App-Einstellungen dazu keine Zeile (Teilpaket 2.17 Nr. 5)
     await page.goto('/#/einstellungen');
-    await expect(page.getByText('im laufenden Rennen bleibt der Bildschirm an')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scanner (dieses Gerät)' })).toBeVisible();
+    await expect(page.getByText('Bildschirm wach halten')).toHaveCount(0);
   });
 
   test('kann das Gerät es nicht, läuft alles normal und die App-Einstellungen nennen „Automatische Sperre: Nie“', async ({ page }) => {
@@ -579,6 +575,7 @@ test.describe('Bildschirm wach halten', () => {
     await kachel(page, 'Anna').click();
     await expect(page.getByText('Rennen beendet').first()).toBeVisible();
     await page.goto('/#/einstellungen');
+    await expect(page.getByText('Bildschirm wach halten')).toBeVisible();
     await expect(page.getByText('dieses Gerät unterstützt das nicht: bitte „Automatische Sperre: Nie“ einstellen')).toBeVisible();
   });
 });

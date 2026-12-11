@@ -120,11 +120,12 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const { drucke, bereich: druckBereich } = useDruck();
   const druckeStartnummer = useCallback((person: Teilnahme) => {
     const kopf = startnummern(daten).kopf, nummer = startnummerVon(person);
+    if (!daten.event.startnummernGedruckt) void speicher.eventAendern(daten.event.id, { startnummernGedruckt: true }).then(neuLaden).catch(() => undefined);
     drucke(startnummernBoegen(kopf, [nummer], 'a5'), {
       name: dateiName(t.druck.startnummern.dateiEine, `${nummer.nummer} ${daten.event.name}`, new Date(), 'pdf'), stand: nummer.id,
       pdf: () => startnummernPdf(kopf, [nummer], 'a5', formatFarbeJetzt(kopf.format))
     });
-  }, [drucke, daten]);
+  }, [drucke, daten, speicher, neuLaden]);
 
   const ton = useCallback((name: Ton) => { if (optionen.toene) spieleTon(name); }, [optionen.toene]);
   /** Ton nach einem Zieleinlauf, der unmittelbar davor erklang: kurz warten, damit sich die Töne nicht überlagern. */
@@ -188,7 +189,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     if (!laeuft || st.endeUm === undefined || jetzt < st.endeUm || st.offen.length) return;
     if (beendetBei.current === st.endeUm) return;
     beendetBei.current = st.endeUm;
-    void s.eingabe({ art: 'ende', zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (!a.ok) beendetBei.current = null; });
+    void s.eingabe({ art: 'ende', nichtAngetreten: true, zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (!a.ok) beendetBei.current = null; });
   }, [laeuft, st.endeUm, st.offen.length, jetzt, s]);
 
   // Pace Race: Mit dem Zielschluss ist die Runde von selbst abgeschlossen – nach der Uhr der App. Der Zeitpunkt im
@@ -248,14 +249,15 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laufzeit = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   const u = tx.korrektur.uhr;
+  const uhrOben = laeuft && (korrektur || (stand && regeln.format !== 'klassisch'));
   const rechts = (
     <>
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
       {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && !korrektur && !stand && <span className="el-marke akzent"><span />{regeln.format !== 'klassisch' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
-      {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit. */}
-      {laeuft && (korrektur || stand) && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format !== 'klassisch' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
+      {laeuft && !uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined}><span />{regeln.format !== 'klassisch' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit – außer im Leaderboard des Classic Race: Dort steht sie groß über der Tabelle. */}
+      {uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format !== 'klassisch' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
       {st.phase === 'beendet' && <span className="el-marke">{m.beendet}</span>}
       {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}

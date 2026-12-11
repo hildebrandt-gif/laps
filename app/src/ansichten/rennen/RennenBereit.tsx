@@ -6,7 +6,7 @@
 */
 import { useState } from 'react';
 import { kopfZeile, limitText } from '../../app/rennanzeige';
-import { kachelName } from '../../daten';
+import { istOhneNamen, kachelName } from '../../daten';
 import type { Speicher } from '../../daten';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
@@ -62,14 +62,14 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
         )}
       </div>
 
-      <div className="rb-kacheln">
+      <div className={'rb-kacheln' + (q ? ' treffer' : '')}>
         {sichtbar.map(p => {
           const fehlt = !!s.z.dns[p.id];
           return (
             <button key={p.id} type="button" className={'rb-kachel' + (fehlt ? ' fehlt' : '')} aria-pressed={fehlt} aria-label={tx.kachel(p.name, fehlt)}
               onClick={() => void s.eingabe({ art: 'nicht-angetreten', teilnehmer: p.id, an: !fehlt })}>
               <span className="nr">{p.startnummer.padStart(2, '0')}</span>
-              <span className="name">{kachelName(p)}</span>
+              <span className="name">{q && !istOhneNamen(p) ? p.name : kachelName(p)}</span>
               <span className="stand">{fehlt ? tx.nichtAngetreten : tx.amStart}</span>
             </button>
           );

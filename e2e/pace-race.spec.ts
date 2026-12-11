@@ -13,7 +13,7 @@
 import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { aktion, bisRennenBereit, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, gleichstandUeberspringen, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
 
 const feld = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const tippe = async (page: Page, name: string, wert: string) => { await feld(page, name).fill(wert); await feld(page, name).press('Enter'); };
@@ -537,7 +537,8 @@ test.describe('Pace Race · Ergebnisse', () => {
     test.setTimeout(180_000);
     const handy = info.project.name === 'Smartphone';
     await page.clock.install();
-    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: SIEBEN });
+    // mit „1, 1, 3“ gewählt; neue Events zählen sonst fortlaufend (Teilpaket 2.17 Nr. 3)
+    await bisRennenBereit(page, 'Lauftreff-Abend', { format: 'Pace Race', teilnehmer: SIEBEN, strecke: gleichstandUeberspringen });
     await halteUhrAn(page);
     /** Tippt die Kacheln zu den Rundenzeiten in Sekunden an; liefert die zuletzt erreichte Rundenzeit. */
     const runde = async (zeiten: [string, number][]) => {

@@ -120,10 +120,13 @@ export function AppEinstellungen() {
               <span><b>{tx.geraet.scanner.name}</b><span>{tx.geraet.scanner.text}</span></span>
               <button type="button" className="ae-knopf klein" aria-label={`${tx.geraet.scanner.name}: ${tx.geraet.scanner.knopf}`} onClick={() => setScannerTest(true)}>{tx.geraet.scanner.knopf}</button>
             </div>
-            <div className="ae-zeile">
-              <span><b>{tx.geraet.wach.name}</b><span>{wach ? tx.geraet.wach.an : tx.geraet.wach.aus}</span></span>
-              <span className={'ae-wert' + (wach ? ' an' : '')}>{wach ? tx.geraet.wachAn : tx.geraet.wachAus}</span>
-            </div>
+            {/* nur, wenn das Gerät den Bildschirm nicht selbst wach halten kann: dann hilft der Hinweis (Teilpaket 2.17 Nr. 5) */}
+            {!wach && (
+              <div className="ae-zeile">
+                <span><b>{tx.geraet.wach.name}</b><span>{tx.geraet.wach.aus}</span></span>
+                <span className="ae-wert">{tx.geraet.wachAus}</span>
+              </div>
+            )}
           </section>
 
           <section className="ae-karte">

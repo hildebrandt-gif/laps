@@ -1,7 +1,9 @@
 /*
   Korrekturmodus (design/screens/Korrektur, design/AENDERUNGEN.md Nr. 38 und Design-Check 2).
   Links der Erfassungsverlauf: alle Zieleinläufe, neueste zuerst – dazu, was nicht zählt (offen, abgelehnt,
-  verworfen, zurückgenommen), damit keine Zielzeit unbemerkt verloren geht. Rechts die Korrektur zur Auswahl:
+  verworfen, zurückgenommen), damit keine Zielzeit unbemerkt verloren geht. Darunter stehen alle, die noch keinen
+  Zieleinlauf haben (unterwegs, aufgegeben, nicht angetreten). Darüber dieselbe Filterzeile wie in Race Control:
+  „Alle · Unterwegs · Im Ziel“ und als vierter Filter „Raus“ (Teilpaket 2.17 Nr. 2); geöffnet wird mit „Alle“. Rechts die Korrektur zur Auswahl:
   Zeit ändern, umbuchen, löschen, Aufgabe eintragen oder zurücknehmen. Das Rennen läuft im Hintergrund weiter:
   Scans und Nummerneingaben werden weiter erfasst, Uhr und Stand stehen in der oberen Leiste.
   Jede Korrektur ist ein eigener Eintrag im Protokoll; Plätze und Strafen werden danach neu berechnet.
@@ -24,6 +26,8 @@ const tx = t.rennen.korrektur;
 
 type Wahl = { art: 'einlauf'; teilnehmer: string; runde: number } | { art: 'person'; teilnehmer: string } | { art: 'erfassung'; id: string };
 type Knopf = { text: { titel: string; text: string }; rot?: boolean; tun: () => void };
+/** Filter wie in Race Control, dazu „Raus“: nicht angetreten, aufgegeben, ausgeschieden */
+type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'raus';
 
 const nr = (p: Teilnehmer): string => p.startnummer.padStart(2, '0');
 /** Warum eine Erfassung nicht zählt – mit klarem Grund: offen, doppelt angetippt, verworfen, zurückgenommen, sonst „nicht gezählt“. */
@@ -43,9 +47,28 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const [suche, setSuche] = useState('');
   const [alle, setAlle] = useState(false);
 
+  const [filter, setFilter] = useState<Filter>('alle');
+
   const verlauf = useMemo(() => korrekturVerlauf(s, alle), [s, alle]);
+  // Stand jeder Person wie auf ihrer Kachel in Race Control; „weiter“ (Pace Race zwischen den Runden) heißt hier „im Ziel“.
+  const staende = useMemo(() => new Map(s.rennen.teilnehmer.map(p => {
+    const stand = kachelStand(s, p);
+    return [p.id, { text: stand.text, art: (stand.art === 'weiter' ? 'im-ziel' : stand.art) as Exclude<Filter, 'alle'> }];
+  })), [s]);
+  // Wer noch keinen Zieleinlauf hat, steht als eigene Zeile unter dem Verlauf – „Alle“ zeigt damit wirklich alle.
+  const ohneEinlauf = useMemo(() => {
+    const mit = new Set(verlauf.filter(v => v.art === 'einlauf').map(v => v.teilnehmer.id));
+    return [...s.rennen.teilnehmer].filter(p => !mit.has(p.id)).sort(nachStartnummer);
+  }, [s, verlauf]);
+  const zahl = (f: Filter) => (f === 'alle' ? staende.size : [...staende.values()].filter(x => x.art === f).length);
+  const filterWahl: [Filter, string][] = [
+    ['alle', t.rennen.control.filter.alle(zahl('alle'))], ['unterwegs', t.rennen.control.filter.unterwegs(zahl('unterwegs'))],
+    ['im-ziel', t.rennen.control.filter.imZiel(zahl('im-ziel'))], ['raus', tx.filterRaus(zahl('raus'))]
+  ];
   const q = suche.trim().toLowerCase();
-  const sichtbar = q ? verlauf.filter(v => v.teilnehmer.name.toLowerCase().includes(q) || nr(v.teilnehmer).includes(q)) : verlauf;
+  const passt = (p: Teilnehmer) => (filter === 'alle' || staende.get(p.id)?.art === filter) && (!q || p.name.toLowerCase().includes(q) || nr(p).includes(q));
+  const sichtbar = verlauf.filter(v => passt(v.teilnehmer));
+  const personen = ohneEinlauf.filter(passt);
   const einlauf = wahl?.art === 'einlauf' ? verlauf.find(v => v.art === 'einlauf' && v.teilnehmer.id === wahl.teilnehmer && v.runde === wahl.runde) : undefined;
   const erfassung = wahl?.art === 'erfassung' ? verlauf.find(v => v.art === 'erfassung' && v.schluessel === wahl.id) : undefined;
   // Gibt es den gewählten Zieleinlauf nicht mehr (gelöscht, umgebucht), bleibt die Person gewählt.
@@ -89,7 +112,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       }
     } else {
       const fertig = klassisch && (z.durchfahrten[id]?.length ?? 0) >= rundenSoll(regeln);
-      if (st.phase !== 'beendet' && !fertig) {
+      // nach dem Ende nur noch für jemanden ohne jede Erfassung (Status richtigstellen, Teilpaket 2.17 Nr. 14)
+      if (!fertig && (st.phase !== 'beendet' || geht({ art: 'raus', teilnehmer: id, an: true }))) {
         const text = paceUp ? tx.fertig : tx.aufgabe;
         knoepfe.push({ text, rot: true, tun: () => void tue({ art: 'raus', teilnehmer: id, an: true }, text.getan(name)) });
       }
@@ -124,11 +148,13 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       <div className="kr-spalten">
         <section className="kr-verlauf" aria-label={tx.alle}>
           <div className="kr-verlauf-kopf">
-            <span>{tx.alle}</span>
             <label className="kr-suche">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               <input aria-label={tx.personSuchen} placeholder={tx.personSuchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
             </label>
+            <div className="rc-filterknoepfe">
+              {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={filter === f} onClick={() => setFilter(f)}>{text}</button>)}
+            </div>
           </div>
           {/* für alle, die noch keinen Zieleinlauf haben (Zeit nachtragen, Aufgabe, nicht angetreten) */}
           <div className="kr-person-zeile">
@@ -136,8 +162,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
             <button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button>
           </div>
           <div className="kr-zeilen">
-            {verlauf.length === 0 && <p className="kr-leer">{tx.keine}</p>}
-            {verlauf.length > 0 && sichtbar.length === 0 && <p className="kr-leer">{t.rennen.control.nichtsGefunden}</p>}
+            {verlauf.length === 0 && filter === 'alle' && !q && <p className="kr-leer">{tx.keine}</p>}
+            {(verlauf.length > 0 || filter !== 'alle' || !!q) && sichtbar.length + personen.length === 0 && <p className="kr-leer">{t.rennen.control.nichtsGefunden}</p>}
             {sichtbar.map(v => {
               const gewaehlt = v.art === 'einlauf' ? einlauf === v : erfassung === v;
               return (
@@ -149,6 +175,18 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   <b className="kr-name">{v.teilnehmer.name}</b>
                   <span className="kr-zeit">{fmtZeit(v.sek)}</span>
                   <span className="kr-quelle">{tx.quelle[v.quelle ?? 'korrektur']}</span>
+                </button>
+              );
+            })}
+            {personen.map(p => {
+              const gewaehlt = wahl?.art === 'person' && wahl.teilnehmer === p.id;
+              return (
+                <button key={p.id} type="button" aria-pressed={gewaehlt} className={'kr-zeile person' + (gewaehlt ? ' gewaehlt' : '') + (staende.get(p.id)?.art === 'raus' ? ' raus' : '')}
+                  onClick={() => setWahl({ art: 'person', teilnehmer: p.id })}>
+                  <span className="kr-runde" />
+                  <b className="kr-nr">{nr(p)}</b>
+                  <b className="kr-name">{p.name}</b>
+                  <span className="kr-stand">{staende.get(p.id)?.text}</span>
                 </button>
               );
             })}

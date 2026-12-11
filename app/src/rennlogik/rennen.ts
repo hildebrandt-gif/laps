@@ -12,7 +12,7 @@ import { FORMATE } from './formate';
 import { finde, leererZustand, mitAusscheiden, nachStartnummer, rundenSoll } from './gemeinsam';
 import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
 import { fehler } from './typen';
-import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
+import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Gleichstand, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
 export interface Rennen {
   regeln: Regeln;
@@ -21,6 +21,12 @@ export interface Rennen {
 }
 
 /** Voreinstellungen: Der einfachste Fall (Classic Race, eine Strecke) braucht keine Einstellung. */
+/**
+ * Gleichstand in neu angelegten Events: Plätze fortlaufend (1, 1, 2) – design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 3.
+ * Steht bewusst nicht in standardRegeln(): Regeln ohne Angabe (alle Events von vor 2.17) zählen weiter 1, 1, 3.
+ */
+export const GLEICHSTAND_NEU: Gleichstand = 'fortlaufend';
+
 export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
   return {
     format,
@@ -60,6 +66,16 @@ function zaehle(z: Zustand, k: Kontext, id: string, zeit: number, nachtraeglich?
 const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeiten[id] !== undefined) || (z.durchfahrten[id]?.length ?? 0) > 0;
 
 /**
+ * Wer beim Beenden als „nicht angetreten“ gilt (design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 14): wer mitläuft und keine
+ * einzige gezählte Erfassung hat. Wer von Hand auf „aufgegeben“ oder „läuft nicht mehr mit“ gesetzt wurde, behält das.
+ * Bei Formaten mit Ausscheiden gehen die Regeln des Formats vor: Dort scheidet aus, wer nicht ins Ziel kommt.
+ */
+function ohneErfassungIn(z: Zustand, k: Kontext): Teilnehmer[] {
+  if (mitAusscheiden(k.regeln.format)) return [];
+  return sicht(z, k).teilnehmer.filter(p => z.raus[p.id] === undefined && !hatZeiten(z, p.id));
+}
+
+/**
  * Einstieg nach dem Start (Nachmeldung oder zurückgenommenes „nicht angetreten“), docs/05, Entscheidungen vom 01.12.2026:
  *   Classic Race  jederzeit, die Zeit zählt ab dem gemeinsamen Start.
  *   Pace Up             regulär bis zum Start der ersten Runde; danach läuft die Person ab der nächsten Runde
@@ -67,10 +83,16 @@ const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeit
  *   Pace Race, Last One Standing   nur bis zum Start der ersten Runde.
  * Die Person ist beim Aufruf noch nicht in der Sicht der Formate.
  */
-function einsteigen(z: Zustand, k: Kontext, id: string): Ergebnis<{ runde: number }> {
+function einsteigen(z: Zustand, k: Kontext, id: string, dnsZurueck = false): Ergebnis<{ runde: number }> {
   const st = FORMATE[k.regeln.format].status(z, sicht(z, k));
   if (st.phase === 'bereit') return { ok: true, runde: 0 };
-  if (st.phase === 'beendet') return fehler('beendet');
+  if (st.phase === 'beendet') {
+    // Nach dem Beenden von Hand lässt sich „nicht angetreten“ noch zurücknehmen (Teilpaket 2.17 Nr. 14): Die Person steht
+    // dann da wie jemand, der bis zum Ende nicht erfasst wurde. Eine Nachmeldung gibt es nach dem Ende nicht.
+    if (!dnsZurueck || !z.beendet || mitAusscheiden(k.regeln.format)) return fehler('beendet');
+    if (k.regeln.format === 'pace-up' && z.runden.length) z.pausen[id] = z.runden.map((_, r) => r);
+    return { ok: true, runde: 0 };
+  }
   if (mitAusscheiden(k.regeln.format)) return fehler('zu-spaet');
   if (k.regeln.format === 'pace-up') {
     const n = z.runden.length; // schon gestartete Runden, einschließlich der laufenden
@@ -164,8 +186,14 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
     }
     case 'zielschluss':
       return f.zielschluss(z, k, e.zeit);
-    case 'ende':
-      return f.beenden(z, k);
+    case 'ende': {
+      // festgestellt vor dem Beenden: Bei Pace Up entfällt eine laufende Runde, wer darin erfasst wurde, ist angetreten
+      const ohne = e.nichtAngetreten ? ohneErfassungIn(z, voll) : [];
+      const r = f.beenden(z, k);
+      if (!r.ok) return r;
+      for (const p of ohne) z.dns[p.id] = true;
+      return r;
+    }
     case 'nicht-angetreten': {
       const id = e.teilnehmer;
       if (!finde(voll.teilnehmer, id) || z.spaeter[id]) return fehler('unbekannt');
@@ -177,7 +205,7 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
         return { ok: true };
       }
       if (!z.dns[id]) return fehler('nicht-raus');
-      const r = einsteigen(z, voll, id);
+      const r = einsteigen(z, voll, id, true);
       if (r.ok) delete z.dns[id];
       return r;
     }
@@ -392,6 +420,11 @@ export function kannStartZurueck(rennen: Rennen, jetzt: number): boolean {
   if (beginn === null || jetzt - beginn >= START_ZURUECK_MS) return false;
   const gezaehlt = klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
   return gezaehlt === 0 && offene(z).length === 0;
+}
+
+/** Wer würde beim Beenden jetzt als „nicht angetreten“ gelten? (für die Rückfrage vor „Rennen beenden“) */
+export function ohneErfassung(rennen: Rennen): Teilnehmer[] {
+  return status(rennen).phase === 'bereit' ? [] : ohneErfassungIn(zustand(rennen), kontext(rennen));
 }
 
 /** Alle Erfassungen mit ihrem aktuellen Zustand, in der Reihenfolge der Eingabe (Erfassungsverlauf). */

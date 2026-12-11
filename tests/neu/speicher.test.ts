@@ -198,6 +198,36 @@ describe('Person und Teilnahme', () => {
     expect(await problem(sp.teilnehmerEntfernen(k.id))).toBe('schon-gestartet');
   });
 
+  it('„Alle Teilnehmer entfernen“: leert die Liste vor dem Start, die Personen gehen mit; nach dem Start nicht mehr (Teilpaket 2.17 Nr. 1)', async () => {
+    const { id } = await rennen();
+    // dieselbe Person in einem zweiten Event: Sie bleibt, weil sie dort noch teilnimmt
+    const anderes = await rennen();
+    expect(await sp.teilnehmerAlleEntfernen(id)).toBe(3);
+    const d = await daten(id);
+    expect(d.teilnahmen).toEqual([]);
+    expect(d.personen).toEqual([]);
+    expect((await daten(anderes.id)).teilnahmen.map(x => x.vorname)).toEqual(['Anna', 'Ben', 'Kim']);
+    // die Liste lässt sich danach neu füllen, die Nummern beginnen wieder vorn
+    expect((await sp.teilnehmerHinzufuegen(id, { vorname: 'Neu' })).startnummer).toBe('1');
+    await sp.eingabe(anderes.id, { art: 'start', zeit: T0 });
+    expect(await problem(sp.teilnehmerAlleEntfernen(anderes.id))).toBe('schon-gestartet');
+    expect((await daten(anderes.id)).teilnahmen).toHaveLength(3);
+  });
+
+  it('„Startnummern gedruckt“ und der Schalter „Ziel-Leiste“ gehören zum Event und überstehen Sicherung und Neustart (Nr. 7, Nr. 11)', async () => {
+    const { id } = await rennen();
+    expect((await daten(id)).event.startnummernGedruckt).toBeUndefined();
+    await sp.eventAendern(id, { startnummernGedruckt: true });
+    await sp.optionenAendern(id, { zielLeiste: false });
+    const d = await daten(id);
+    expect(d.event.startnummernGedruckt).toBe(true);
+    expect(d.lauf.optionen).toMatchObject({ zielLeiste: false });
+    const sicherung = await sp.sicherung(id);
+    expect(pruefeSicherung(sicherung)).toEqual([]);
+    // ein falscher Wert fällt bei der Prüfung auf
+    expect(pruefeSicherung({ ...sicherung, event: { ...sicherung.event, startnummernGedruckt: 'ja' } } as never)).toContain('event');
+  });
+
   it('Anonymisieren: der Name verschwindet überall, Zeiten, Plätze und Startnummern bleiben', async () => {
     const { id, a, b, k } = await rennen();
     await sp.eingabe(id, { art: 'start', zeit: T0 });
@@ -652,5 +682,58 @@ describe('Sicherung aller Events in einer Datei', () => {
     await sp.teilnehmerAendern(a.id, { name: 'Geändert' });
     expect(await problem(sp.sicherungLaden(datei.events[0]))).toBe('existiert-schon');
     expect((await daten(id)).teilnahmen[0]!.vorname).toBe('Geändert');
+  });
+});
+
+/*
+  Teilpaket 2.17, Nr. 3 (design/AENDERUNGEN.md, docs/05): Neu angelegte Events zählen die Plätze bei Gleichstand
+  fortlaufend (1, 1, 2). Bestehende Events und Events ohne Angabe behalten 1, 1, 3 – alte Ergebnisse ändern sich nicht.
+*/
+describe('Gleichstand: Voreinstellung für neue Events', () => {
+  /** Classic Race über eine Strecke, Anna und Ben zeitgleich, Kim dahinter */
+  async function mitGleichstand(id: string, a: string, b: string, k: string) {
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    for (const [wer, zeit] of [[a, '20:00'], [b, '20:00'], [k, '25:00']] as const) await sp.eingabe(id, { art: 'erfassung', teilnehmer: wer, quelle: 'rennleitung', zeit: t(zeit) });
+    return wertung(alsRennen(await daten(id))).zeilen.map(z => z.platz);
+  }
+
+  it('ein neues Event zählt 1, 1, 2 – die Auswahl steht in den Regeln des Laufs', async () => {
+    const { id, a, b, k } = await rennen();
+    expect((await daten(id)).lauf.regeln.gleichstand).toBe('fortlaufend');
+    expect(await mitGleichstand(id, a.id, b.id, k.id)).toEqual([1, 1, 2]);
+  });
+
+  it('die Auswahl bleibt: Wer 1, 1, 3 wählt, bekommt 1, 1, 3', async () => {
+    const { id, a, b, k } = await rennen();
+    await sp.regelnAendern(id, { gleichstand: 'ueberspringen' });
+    expect(await mitGleichstand(id, a.id, b.id, k.id)).toEqual([1, 1, 3]);
+  });
+
+  it('ein Event ohne Angabe (von vor 2.17) behält 1, 1, 3 – auch nach dem Laden aus einer Sicherung und im beendeten Rennen', async () => {
+    const { id, a, b, k } = await rennen();
+    await mitGleichstand(id, a.id, b.id, k.id);
+    const alt = await sp.sicherung(id);
+    delete alt.lauf.regeln.gleichstand; // so sehen die Regeln aller Events aus, die vor 2.17 angelegt wurden
+    await sp.sicherungLaden(alt, { ersetzen: true });
+    const d = await daten(id);
+    expect(d.lauf.regeln.gleichstand).toBeUndefined();
+    expect(wertung(alsRennen(d)).zeilen.map(z => z.platz)).toEqual([1, 1, 3]);
+  });
+
+  it('Format wechseln: Die Auswahl bleibt – beim neuen Event fortlaufend, beim alten ohne Angabe', async () => {
+    const neu = await sp.eventAnlegen({ name: 'Neu', format: 'pace-up' }, T0);
+    expect((await sp.formatWechseln(neu.event.id, 'klassisch')).regeln.gleichstand).toBe('fortlaufend');
+    await sp.regelnAendern(neu.event.id, { gleichstand: 'ueberspringen' });
+    expect((await sp.formatWechseln(neu.event.id, 'pace-race')).regeln.gleichstand).toBe('ueberspringen');
+
+    const alt = await sp.sicherung(neu.event.id);
+    delete alt.lauf.regeln.gleichstand;
+    await sp.sicherungLaden(alt, { ersetzen: true });
+    expect((await sp.formatWechseln(neu.event.id, 'pace-up')).regeln.gleichstand).toBeUndefined();
+  });
+
+  it('das Proberennen folgt der neuen Voreinstellung', async () => {
+    const d = await sp.proberennenAnlegen({ name: 'Proberennen', format: 'klassisch', regeln: { rundenKm: 1, runden: 1, wertungsart: 'strecke' }, namen: ['Mia', 'Noah'] }, T0);
+    expect(d.lauf.regeln.gleichstand).toBe('fortlaufend');
   });
 });

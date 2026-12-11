@@ -62,6 +62,12 @@
 .el-reiter a, .el-reiter span { min-height: 44px; padding: 0 18px; border-radius: 10px; color: var(--text-leise); font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none; white-space: nowrap; }
 .el-reiter .aktiv { background: var(--feld); box-shadow: inset 0 0 0 1px var(--linie); color: var(--text); }
 .el-rechts { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.el-marken { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* iPad quer und Desktop: Zwei Marken und das Sonnenmodus-Symbol brauchen ihren Platz – die Reiter rücken dann ein Stück nach links. */
+@media (min-width: 1001px) { .el-rechts, .el-marken { min-width: max-content; } }
+/* Sonnenmodus: Sonne oder Mond, ein Tippen schaltet um (Tippfläche 44 px) */
+.el-sonne { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text-weich); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.el-sonne:active { background: var(--feld); }
 /* Proberennen: gestrichelte gelbe Leiste in jeder Ansicht des Events */
 .el-probe { flex: none; margin: 10px 24px 0; padding: 6px 8px 6px 16px; border-radius: 14px; border: 1.5px dashed var(--gold); background: var(--rl-gold-weich); color: var(--gold); display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; }
 .el-probe > span { flex: 1; min-width: 0; }
@@ -100,7 +106,7 @@
 .rl-schleier { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
 
 /* ---------- Rennen bereit ---------- */
-.rb { flex: 1; min-height: 0; padding: 20px 24px 16px; display: flex; flex-direction: column; gap: 16px; }
+.rb { --rb-rand: 24px; flex: 1; min-height: 0; padding: 20px var(--rb-rand) 0; display: flex; flex-direction: column; gap: 16px; }
 .rb-oben { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
 .rb-stand { padding: 22px 26px; border-radius: 24px; background: var(--flaeche); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .rb-titel { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; font-family: var(--schrift-titel); font-weight: 900; text-transform: uppercase; }
@@ -134,7 +140,17 @@
 .rb-kachel.fehlt { background: var(--feld); border-color: var(--linie-stark); opacity: 0.6; }
 .rb-kachel.fehlt .name { color: var(--text-weich); text-decoration: line-through; }
 .rb-kachel.fehlt .stand { color: var(--text-leise); }
-.rb-unten { margin-top: auto; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+/* Treffer der Suche: breit und mit vollem Namen (iPad zwei Spalten, Smartphone eine), Antippen wie in der Kachel */
+.rb-kacheln.treffer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rb-kacheln.treffer .rb-kachel { flex-direction: row; align-items: center; gap: 12px; height: auto; min-height: 64px; }
+.rb-kacheln.treffer .nr { flex: none; min-width: 30px; font-size: 16px; }
+.rb-kacheln.treffer .name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.rb-kacheln.treffer .stand { flex: none; margin-top: 0; font-size: 13.5px; }
+/* Die Knöpfe stehen in einer festen Leiste am unteren Rand, die Kacheln scrollen darüber (wie in Race Control). */
+.rb-unten {
+  position: sticky; bottom: 0; z-index: 5; margin: auto calc(-1 * var(--rb-rand)) 0; padding: 10px var(--rb-rand) calc(12px + var(--sicher-unten));
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; background: var(--grund); border-top: 1px solid var(--linie);
+}
 .rb-unten .rl-knopf { border-radius: 16px; padding: 0 20px; }
 
 /* ---------- Countdown ---------- */
@@ -472,7 +488,10 @@ div.rc-kachel { cursor: default; }
 .kr-beenden { height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--gold); color: var(--kr-auf-gold); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .kr-spalten { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
 .kr-verlauf { min-height: 0; max-height: calc(100dvh - 190px); border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
-.kr-verlauf-kopf { flex: none; padding: 8px 10px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--linie); }
+/* Suche und Filter wie in Race Control: „Alle · Unterwegs · Im Ziel · Raus“ */
+.kr-verlauf-kopf { flex: none; padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--linie); }
+.kr-verlauf-kopf .kr-suche { flex: 1 1 170px; width: auto; }
+.kr-verlauf-kopf .rc-filterknopf { padding: 0 12px; }
 .kr-verlauf-kopf > span { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
 .kr-suche { display: flex; align-items: center; gap: 8px; width: 270px; max-width: 100%; height: 44px; padding: 0 12px; border-radius: 11px; background: var(--rl-tief); color: var(--text-leise); }
 .kr-suche input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; outline: none; }
@@ -484,6 +503,10 @@ div.rc-kachel { cursor: default; }
 .kr-zeilen { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .kr-zeile { flex: none; display: grid; grid-template-columns: 70px 44px minmax(0, 1fr) 96px 90px; gap: 10px; align-items: center; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .kr-zeile.gewaehlt { background: var(--kr-gold-flaeche); box-shadow: inset 3px 0 0 var(--gold); }
+/* Person ohne Zieleinlauf: statt Zeit und Quelle steht ihr Stand (unterwegs, aufgegeben, nicht angetreten) */
+.kr-zeile.person { grid-template-columns: 70px 44px minmax(0, 1fr) auto; }
+.kr-stand { font-size: 14px; font-weight: 600; color: var(--text-leise); white-space: nowrap; }
+.kr-zeile.person.raus .kr-name { color: var(--text-weich); }
 .kr-runde { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
 .kr-nr { font-size: 15px; color: var(--text-leise); }
 .kr-name { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -543,7 +566,8 @@ div.rc-kachel { cursor: default; }
   .el-kopf { grid-template-columns: 1fr auto; row-gap: 8px; padding: 8px 16px 10px; padding-top: calc(8px + var(--sicher-oben)); }
   .el-reiter { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
   .el-reiter a, .el-reiter span { flex: 1; justify-content: center; padding: 0 8px; }
-  .rb, .rc { padding-left: 16px; padding-right: 16px; }
+  .rb { --rb-rand: 16px; }
+  .rc { padding-left: 16px; padding-right: 16px; }
   .rl-weiter { margin: 12px 16px 0; }
   .rb-oben { grid-template-columns: minmax(0, 1fr) 260px; }
   .rb-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -575,7 +599,9 @@ div.rc-kachel { cursor: default; }
   .el-probe button { padding: 0 10px; }
   .el-marke { padding: 7px 10px; font-size: 13px; }
   .el-reiter a, .el-reiter span { font-size: 14px; }
-  .rb { padding: 12px 16px 12px; gap: 12px; } /* seitlich wie die Kopfzeile darüber */
+  .rb { padding: 12px 16px 0; gap: 12px; } /* seitlich wie die Kopfzeile darüber */
+  .rb-kacheln.treffer { grid-template-columns: 1fr; }
+  .el-sonne { width: 44px; height: 44px; }
   .rb-oben { grid-template-columns: 1fr; gap: 10px; }
   .rb-stand { padding: 16px 18px; }
   .rb-titel span:first-child { font-size: 44px; }
@@ -647,6 +673,11 @@ div.rc-kachel { cursor: default; }
   .kr-banner .rl-knopf, .kr-beenden { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 14.5px; }
   .kr-banner .kr-nummer { flex: 0.7 1 0; }
   .kr-zeile { grid-template-columns: 62px 30px minmax(0, 1fr) 54px; gap: 8px; padding: 0 12px; }
+  .kr-zeile.person { grid-template-columns: 62px 30px minmax(0, 1fr) auto; }
+  /* vier Filter in einer Zeile: so breit wie ihr Text, nicht gleich breit */
+  .kr-verlauf-kopf .rc-filterknoepfe { display: flex; gap: 5px; }
+  .kr-verlauf-kopf .rc-filterknopf { flex: 1 1 auto; padding: 0 4px; font-size: 13px; }
+  .kr-stand { font-size: 13px; }
   .kr-quelle { display: none; }
   .kr-runde { font-size: 12px; letter-spacing: 0.04em; }
   .kr-seite.offen { padding: 10px 12px calc(12px + var(--sicher-unten)); }

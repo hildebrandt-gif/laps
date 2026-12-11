@@ -10,7 +10,11 @@ export const rennen = {
   ohneNamen: (nr: string) => `Startnummer ${nr}`,
   /** auf den Kacheln steht die Nummer schon groß daneben */
   kachelOhneNamen: 'ohne Namen',
-  leiste: { titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events' },
+  leiste: {
+    titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events',
+    /* Symbol oben rechts im Rennen (Sonne/Mond), auf dem Smartphone notfalls als erster Eintrag unter „⋯“ */
+    sonne: 'Sonnenmodus', sonneAn: 'Sonnenmodus einschalten', sonneAus: 'Sonnenmodus ausschalten'
+  },
   marke: {
     startbereit: 'Startbereit',
     geplant: (zeit: string) => `Startbereit · geplant ${zeit}`,
@@ -153,7 +157,9 @@ export const rennen = {
   ende: {
     titel: 'Rennen wirklich beenden?',
     unterwegs: (n: number) => (n === 1 ? '1 Läufer ist noch unterwegs:' : `${n} Läufer sind noch unterwegs:`),
-    folge: 'Wer beim Beenden noch unterwegs ist, wird mit den bis dahin erfassten Runden gewertet.',
+    folge: 'Wer schon Runden hat, wird mit den bis dahin erfassten Runden gewertet.',
+    /* Teilpaket 2.17, Nr. 14: Wer keine einzige Erfassung hat, gilt mit dem Beenden als „nicht angetreten“ */
+    ohneErfassung: (n: number) => (n === 1 ? '1 ohne Erfassung gilt als nicht angetreten.' : `${n} ohne Erfassung gelten als nicht angetreten.`),
     alleDa: 'Alle sind im Ziel.',
     weiter: 'Weiterlaufen lassen',
     beenden: 'Rennen beenden',
@@ -255,7 +261,7 @@ export const rennen = {
     aus: 'Bei diesem Rennen keine Hinweise mehr',
     text: (seit: string, runde: number | null) => ({ vor: runde ? `Runde ${runde} läuft erst seit ` : 'Das Rennen läuft erst seit ', zeit: seit, nach: '. Die Erfassung zählt noch nicht. Du kannst währenddessen normal weiter erfassen.' }),
     ausgeschaltet: 'Ausgeschaltet. Wieder einschalten unter Einstellungen → Optionen.',
-    festgehalten: (uhrzeit: string) => `festgehalten um ${uhrzeit}`,
+    festgehalten: (laufzeit: string) => `festgehalten bei ${laufzeit}`,
     /* dieselbe Person mehrfach zu früh erfasst: ein Hinweis, er gilt für die erste Erfassung */
     mehrfach: (n: number) => `${n}× erfasst`,
     nochNicht: 'noch nicht gezählt',
@@ -293,6 +299,8 @@ export const rennen = {
     beenden: 'Korrekturmodus beenden',
     uhr: { runde: (n: number, zeit: string) => `Runde ${n} · ${zeit}`, laeuft: (zeit: string) => `Rennzeit ${zeit}` },
     alle: 'Alle Zieleinläufe · neueste zuerst',
+    /* vierter Filter neben „Alle · Unterwegs · Im Ziel“: nicht angetreten, aufgegeben, ausgeschieden */
+    filterRaus: (n: number) => `Raus ${n}`,
     keine: 'Noch kein Zieleinlauf.',
     runde: (n: number) => `Runde ${n}`,
     ziel: 'Ziel',

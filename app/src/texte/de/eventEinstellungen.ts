@@ -29,7 +29,19 @@ export const eventEinstellungen = {
       titel: 'Startnummern beim Verschieben anpassen',
       an: 'Nummern laufen nach dem Verschieben wieder von oben nach unten durch',
       aus: 'Aus: Jede Person behält beim Verschieben ihre Nummer',
-      frage: { titel: 'Startnummern ändern sich.', text: 'Schon gedruckte Startnummern müssen neu gedruckt werden.', ja: 'Ändern' }
+      /* nur, wenn für das Event schon Startnummern gedruckt oder geteilt wurden; „Verschieben“ beim Verschieben, „Ändern“ beim Schalter */
+      frage: { titel: 'Startnummern ändern sich.', text: 'Schon gedruckte Startnummern müssen neu gedruckt werden.', ja: 'Ändern', verschieben: 'Verschieben' }
+    },
+    /* unauffällig am Ende der Liste, nur vor dem Start; zwei Rückfragen nacheinander */
+    alleEntfernen: {
+      knopf: 'Alle Teilnehmer entfernen',
+      frage: {
+        titel: (n: number) => (n === 1 ? 'Den einen Teilnehmer entfernen?' : `Alle ${n} Teilnehmer entfernen?`),
+        text: 'Die ganze Teilnehmerliste dieses Events wird geleert, mit allen Startnummern.',
+        ja: 'Alle entfernen'
+      },
+      sicher: { titel: 'Wirklich alle entfernen?', text: 'Das lässt sich nicht zurücknehmen.', ja: 'Ja, alle entfernen' },
+      getan: (n: number) => (n === 1 ? '1 Teilnehmer entfernt' : `${n} Teilnehmer entfernt`)
     },
     griff: (name: string) => `${name} verschieben`,
     griffHilfe: 'Gedrückt halten und ziehen oder mit den Pfeiltasten nach oben und unten verschieben.',
@@ -85,6 +97,7 @@ export const eventEinstellungen = {
   optionen: {
     hinweis: 'nur für dieses Event, passend zum Format',
     sonne: { name: 'Sonnenmodus', text: 'hell mit starkem Kontrast für draußen · gilt für die ganze App' },
+    zielLeiste: { name: 'Ziel-Leiste im Leaderboard', text: 'Namen unten im Leaderboard, zum Antippen im Ziel' },
     toene: {
       titel: 'Töne testen',
       namen: { countdown: 'Countdown', start: 'Startsignal', ziel: 'Im Ziel', langsamer: 'Nicht schneller', hinweis: 'Hinweis', runde: 'Runde abgeschlossen', glocke: 'Letzte Runde', ende: 'Rennende' },

@@ -112,6 +112,8 @@ export const ergebnis = {
     platz: (n: number) => `Platz ${n}`
   },
   /* Läufer-Details */
+  /* Auswahl der Wertung in Leaderboard und Siegerehrung; es wird immer nur eine gezeigt */
+  wertung: { titel: 'Wertung', gesamt: 'Gesamt', kids: 'Kids' },
   detail: {
     schliessen: 'Schließen',
     startnr: (nr: string) => `Startnr. ${nr}`,
@@ -125,7 +127,7 @@ export const ergebnis = {
       erste: 'Ausgangsrunde', zwischenzeit: (zeit: string) => `nach ${zeit}`, ausgesetzt: 'ausgesetzt', ausserWertung: 'außer Wertung', laeuft: 'unterwegs'
     },
     keineRunden: 'Noch keine Zeit erfasst.',
-    werte: { runden: 'Runden', gesamt: 'Gesamt', strafen: 'Strafen', schnellste: 'Schnellste Runde', distanz: 'Distanz' },
+    werte: { runden: 'Runden', gesamt: 'Gesamt', strafen: 'Strafen', schnellste: 'Schnellste Runde', distanz: 'Distanz', zeit: 'Zeit', pace: 'Pace', strecke: 'Strecke' },
     korrektur: 'Korrektur',
     korrekturVon: (runde: number) => `Korrektur · Runde ${runde}`,
     rundeWaehlen: (runde: number, zeit: string) => `Runde ${runde}, ${zeit}: korrigieren`,

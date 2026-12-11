@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, nachmelden, standardRegeln, status, wertung, zustand } from '../rennlogik';
+import { ausfuehren, GLEICHSTAND_NEU, nachmelden, standardRegeln, status, wertung, zustand } from '../rennlogik';
 import type { Ausgang, FormatId, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -206,7 +206,9 @@ export async function oeffneSpeicher(name = 'laps') {
         };
         const lauf: Lauf = {
           id: neueId(), eventId: event.id,
-          regeln: { ...standardRegeln(angaben.format ?? 'klassisch'), nachfrage: st.nachfrage, scansperre: st.scansperre },
+          // Gleichstand: Neue Events zählen die Plätze fortlaufend (1, 1, 2). Events ohne Angabe – alle von vor
+          // Teilpaket 2.17 – behalten 1, 1, 3, damit alte Ergebnisse bleiben (design/AENDERUNGEN.md, 2.17 Nr. 3; docs/05).
+          regeln: { ...standardRegeln(angaben.format ?? 'klassisch'), nachfrage: st.nachfrage, scansperre: st.scansperre, gleichstand: GLEICHSTAND_NEU },
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const tx = db.transaction(['events', 'laeufe'], 'readwrite');
@@ -218,7 +220,7 @@ export async function oeffneSpeicher(name = 'laps') {
     laden,
 
     /** Angaben des Events ändern. vorbereitung: null = der Assistent ist abgeschlossen. */
-    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort' | 'startzeit' | 'wertungsgruppen' | 'nummernAnpassen'>> & { vorbereitung?: number | null }, jetzt = Date.now()): Promise<Event> {
+    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort' | 'startzeit' | 'wertungsgruppen' | 'nummernAnpassen' | 'startnummernGedruckt'>> & { vorbereitung?: number | null }, jetzt = Date.now()): Promise<Event> {
       return nacheinander(async () => {
         const e = await db.get('events', eventId);
         if (!e) throw new SpeicherProblem('nicht-gefunden');
@@ -254,14 +256,15 @@ export async function oeffneSpeicher(name = 'laps') {
 
     /**
      * Format wechseln (nur bis zum Start): Die Regeln beginnen mit den Voreinstellungen des neuen Formats,
-     * Sicherheitsnachfrage und Scansperre bleiben, wie sie eingestellt waren.
+     * Sicherheitsnachfrage, Scansperre und die Gleichstands-Auswahl bleiben, wie sie eingestellt waren.
      */
     async formatWechseln(eventId: string, format: FormatId, jetzt = Date.now()): Promise<Lauf> {
       return nacheinander(async () => {
         const d = await geprueft(eventId);
         if (format === d.lauf.regeln.format) return d.lauf;
         if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
-        const lauf: Lauf = { ...d.lauf, regeln: { ...standardRegeln(format), nachfrage: d.lauf.regeln.nachfrage, scansperre: d.lauf.regeln.scansperre } };
+        const { nachfrage, scansperre, gleichstand } = d.lauf.regeln;
+        const lauf: Lauf = { ...d.lauf, regeln: { ...standardRegeln(format), nachfrage, scansperre, ...(gleichstand ? { gleichstand } : {}) } };
         await db.put('laeufe', lauf);
         await beruehrt(eventId, jetzt);
         return lauf;
@@ -309,7 +312,7 @@ export async function oeffneSpeicher(name = 'laps') {
         const event: Event = { id: neueId(), name: angaben.name, datum: '', ort: '', probe: true, erstelltAm: jetzt, geaendertAm: jetzt };
         const lauf: Lauf = {
           id: neueId(), eventId: event.id,
-          regeln: { ...standardRegeln(angaben.format), ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
+          regeln: { ...standardRegeln(angaben.format), gleichstand: GLEICHSTAND_NEU, ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const personen: Person[] = angaben.namen.map(vorname => ({ id: neueId(), vorname, nachname: '' }));
@@ -440,6 +443,25 @@ export async function oeffneSpeicher(name = 'laps') {
         if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
         await tx.done;
         await beruehrt(t.eventId, jetzt);
+      });
+    },
+
+    /**
+     * „Alle Teilnehmer entfernen“ (z. B. nach einer falsch eingefügten Liste; design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 1):
+     * nur vor dem Start. Personen, die in keinem anderen Event vorkommen, verschwinden mit. Zurück kommt die Zahl.
+     */
+    async teilnehmerAlleEntfernen(eventId: string, jetzt = Date.now()): Promise<number> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
+        const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
+        for (const t of d.teilnahmen) await tx.objectStore('teilnahmen').delete(t.id);
+        for (const personId of new Set(d.teilnahmen.map(t => t.personId))) {
+          if (!(await tx.objectStore('teilnahmen').index('personId').count(personId))) await tx.objectStore('personen').delete(personId);
+        }
+        await tx.done;
+        await beruehrt(eventId, jetzt);
+        return d.teilnahmen.length;
       });
     },
 

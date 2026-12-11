@@ -1,6 +1,6 @@
 # AnyRace | Entscheidungen zur technischen Grundlage
 
-Stand: 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Classic Race“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
+Stand: 11.12.2026 (Gleichstand „Plätze fortlaufend“ als Voreinstellung für neue Events, „nicht angetreten“ beim Beenden; siehe „Entscheidungen vom 11.12.2026“) · davor 02.12.2026 (Gleichstand wählbar, ein Schalter für Hinweise, Kind-Markierung; siehe „Entscheidungen vom 02.12.2026“ · davor: Namensfeld, Nachmeldung, Proberennen, Eventideen; siehe „Entscheidungen vom 01.12.2026“) · von Michi bestätigt, Abgleich mit App 2.1 entschieden (siehe Ende). Formatnamen: „Pace Up“ (früher Pace & Pizza), „Classic Race“ (früher Normales Rennen). Kurzfassung im Projektsteckbrief (Revision 2.4); dieses Dokument enthält die Details für das Übergabe-Paket an Claude Code (dort als `docs/05_Entscheidungen_technische_Grundlage.md`).
 
 ## 1. Mehrere Läufe pro Event
 
@@ -139,7 +139,7 @@ Folgende Status sollen berücksichtigt werden:
 | Im Ziel | Automatisch | Regulär gewertet |
 | Ausgeschieden | Durch Wettkampfregeln | Gemäß Wettkampfformat |
 | Aufgegeben (DNF) | Manuell | Keine Platzierung. Ausnahme Last One Standing: Wertung nach den gültig absolvierten Runden. |
-| Nicht angetreten (DNS) | Manuell | Keine Platzierung |
+| Nicht angetreten (DNS) | Manuell; seit 11.12.2026 außerdem automatisch beim Beenden des Rennens für alle ohne jede Erfassung (siehe „Entscheidungen vom 11.12.2026“) | Keine Platzierung |
 | Disqualifiziert (DSQ) | Manuell | Keine Platzierung |
 | Außer Wertung (a. W.) | Nur Pace Up: nach ausgesetzter Runde | Keine Platzierung, Zeiten sichtbar |
 
@@ -173,7 +173,7 @@ Beide Zustände dürfen technisch und in der Benutzeroberfläche nicht miteinand
 
 ## 6. Gleichstand und Zeitgenauigkeit
 
-Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der folgende Platz wird entsprechend übersprungen (1, 1, 3, 4).
+Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der folgende Platz wird entsprechend übersprungen (1, 1, 3, 4). Seit 02.12.2026 pro Event wählbar; seit 11.12.2026 ist für neu angelegte Events „Plätze fortlaufend (1, 1, 2)“ voreingestellt (siehe „Entscheidungen vom 11.12.2026“).
 
 Intern werden Zeitstempel mit der verfügbaren Auflösung in Millisekunden gespeichert. Das bedeutet nicht, dass die tatsächliche Messgenauigkeit einer Millisekunde entspricht.
 
@@ -343,7 +343,7 @@ Standardmäßig an, unabhängig abschaltbar. Automatische Scans erfolgen grunds�
 
 Von Michi nach Prüfpunkt B entschieden (siehe auch `design/AENDERUNGEN.md`, „Rückmeldungen nach Prüfpunkt B“).
 
-**Gleichstand wählbar.** Pro Event unter „Optionen“: **„Nächster Platz wird übersprungen (1, 1, 3)“** (Standard, gilt auch für Events ohne Angabe) oder **„Plätze fortlaufend (1, 1, 2)“**. Gleiche Leistung ist in beiden Fällen derselbe Platz; die Reihenfolge ändert sich nicht. Die Auswahl sitzt an genau einer Stelle der Wertung (`wertung()` in `app/src/rennlogik/rennen.ts`, `plaetzeFortlaufend`) und gilt damit einheitlich für Leaderboard, vorläufige Plätze, Siegerehrung, Ergebnisbild, Urkunden und Export sowie für alle Wertungen des Events (Gesamt, Kids, später Gruppen). Keine Frage im Assistenten, kein Standard in den App-Einstellungen. Bei Last One Standing gewinnt weiterhin allein, wer als Letzte oder Letzter übrig bleibt. Gespeichert in den Regeln des Laufs (`gleichstand`). Tests in `tests/neu/gleichstand.test.ts`.
+**Gleichstand wählbar.** Pro Event unter „Optionen“: **„Nächster Platz wird übersprungen (1, 1, 3)“** (gilt für Events ohne Angabe; bis 11.12.2026 auch der Standard für neue Events, seitdem ist dort „Plätze fortlaufend“ voreingestellt, siehe „Entscheidungen vom 11.12.2026“) oder **„Plätze fortlaufend (1, 1, 2)“**. Gleiche Leistung ist in beiden Fällen derselbe Platz; die Reihenfolge ändert sich nicht. Die Auswahl sitzt an genau einer Stelle der Wertung (`wertung()` in `app/src/rennlogik/rennen.ts`, `plaetzeFortlaufend`) und gilt damit einheitlich für Leaderboard, vorläufige Plätze, Siegerehrung, Ergebnisbild, Urkunden und Export sowie für alle Wertungen des Events (Gesamt, Kids, später Gruppen). Keine Frage im Assistenten, kein Standard in den App-Einstellungen. Bei Last One Standing gewinnt weiterhin allein, wer als Letzte oder Letzter übrig bleibt. Gespeichert in den Regeln des Laufs (`gleichstand`). Tests in `tests/neu/gleichstand.test.ts`.
 
 **Ein Schalter „Hinweis bei zu schnellen Zeiten“.** Scansperre und Sicherheitsnachfrage erscheinen in der Oberfläche als ein Schalter (Optionen im Assistenten, Event-Einstellungen, Standards in den App-Einstellungen). Er schaltet beide gemeinsam; ersetzt „einzeln abschaltbar“ aus der Entscheidung vom 30.11.2026. Die Grenzwerte sind seit der Entscheidung „Gleiche Grenzwerte für Scans“ (unten) für alle Erfassungsarten gleich: je nach Strecke unter 1:30, 1:45 oder 2:00 min/km. Der Doppelscanschutz von 5 Sekunden bleibt immer an. Das Auswahlfeld in der Hinweiskarte heißt einheitlich „Bei diesem Rennen keine Hinweise mehr“ und schaltet beides aus, wirksam ab dem Schließen der Karte. In den Daten bleiben es zwei Angaben (`scansperre`, `nachfrage`); bei älteren Events mit unterschiedlichen Werten zeigt der Schalter „an“, sobald eine von beiden an ist.
 
@@ -531,6 +531,32 @@ Vorgabe: `design/AENDERUNGEN.md`, „Startnummer: Datum in die Fußzeile“. Das
 Vorgabe: `design/AENDERUNGEN.md`, Zeile „App-Icon, Favicon, Home-Bildschirm“. Schwarzer Grund (`#0B0B0C`), helle Stoppuhr, oranger Haken. `node scripts/icons.mjs` legt die Dateien aus `design/logo/` unverändert in `app/public/` ab und erzeugt das maskierbare Symbol (512 px, Fläche bis in die Ecken) aus `anyrace-app-icon.svg`; das Skript erzeugte vorher noch das alte LAPS-Symbol und ist ersetzt. Die Webseite bekommt Favicon und Apple-Symbol über `npm run webseite`. Themenfarbe und Hintergrund im Manifest sowie `theme-color` in App und Webseite standen schon auf `#0B0B0C`; der Browser-Test prüft das jetzt mit. Das Vorschaubild der Webseite (`vorschau.png`) zeigt das Logo, nicht das Icon, und bleibt.
 
 Hinweis: Wer AnyRace schon auf dem Home-Bildschirm hat, behält dort das alte Symbol, bis er das Icon entfernt und neu hinzufügt; das legt das Gerät fest.
+
+## Entscheidungen vom 11.12.2026
+
+Von Michi nach seinem Beta-Test entschieden (`design/AENDERUNGEN.md`, „Rückmeldungen aus dem Beta-Test (Teilpaket 2.17)“). Zwei der 14 Punkte ändern Regeln; die übrigen betreffen Bedienung und Darstellung und stehen in `PLAN.md`.
+
+### Gleichstand: „Plätze fortlaufend (1, 1, 2)“ ist die Voreinstellung für neue Events (Nr. 3)
+
+- **Neu angelegte Events** (auch Proberennen) bekommen „Plätze fortlaufend (1, 1, 2)“. Die Auswahl unter „Optionen“ bleibt; wer 1, 1, 3 möchte, stellt es dort um.
+- **Bestehende Events und Events ohne Angabe behalten 1, 1, 3.** Alte Ergebnisse ändern sich dadurch nicht. Umgesetzt, indem der Wert beim Anlegen ausdrücklich in den Regeln des Laufs gespeichert wird (`gleichstand: 'fortlaufend'`, `GLEICHSTAND_NEU` in `app/src/rennlogik/rennen.ts`); die Wertung selbst liest weiter „ohne Angabe = 1, 1, 3“.
+- Ein Formatwechsel im Event behält die getroffene Auswahl.
+- Gilt wie bisher einheitlich für Leaderboard, vorläufige Plätze, Siegerehrung, Ergebnisbild, Urkunden, Export und alle Wertungen des Events (Gesamt, Kids, später Gruppen).
+- Tests: `tests/neu/speicher.test.ts` („Gleichstand: Voreinstellung für neue Events“), `tests/neu/gleichstand.test.ts`.
+
+### Wer beim Beenden keine Erfassung hat, gilt als „nicht angetreten“ (Nr. 14)
+
+- **Regel.** Wird das Rennen beendet, gilt automatisch als „nicht angetreten“, wer keine einzige Erfassung hat. Wer mindestens eine Erfassung hat, wird gewertet wie bisher. Der Dialog „Rennen wirklich beenden?“ nennt die Zahl („12 ohne Erfassung gelten als nicht angetreten.“). Gilt auch, wenn das Rennen bei „feste Zeit“ von selbst endet.
+- **Bleibt, wie es ist:** Wer vorher von Hand „aufgegeben“ („läuft nicht mehr mit“) oder „nicht angetreten“ gesetzt wurde, behält diesen Status. Abwählen vor dem Start bleibt möglich.
+- **Formate mit Ausscheiden durch die Regeln (Pace Race, später Last One Standing):** Die Formatregeln gehen vor. Dort wird niemand nachträglich „nicht angetreten“; wer in Runde 1 nicht im Limit zurück war, ist nach den Regeln ausgeschieden.
+- **Pace Up:** Wird in einer laufenden Runde beendet, zählt diese Runde nicht (wie bisher). Wer in ihr schon erfasst war, gilt trotzdem als angetreten.
+- **Korrektur danach.** Im Korrekturmodus lässt sich der Status ändern: „Doch angetreten“ (danach z. B. eine Zielzeit nachtragen) und, im Classic Race, „aufgegeben“ für jemanden ohne Erfassung – und wieder zurück. Für alle mit Erfassung bleibt nach dem Ende alles wie bisher.
+- **Alte Ergebnisse bleiben unverändert.** Die Regel hängt am Eintrag „Rennen beendet“ im Protokoll (`nichtAngetreten: true`). Rennen, die vor Teilpaket 2.17 beendet wurden, tragen dieses Kennzeichen nicht und werden gewertet wie damals. Die gemeinsamen Tests mit App 2.1 (dort gibt es die Regel nicht) laufen weiter unverändert.
+- Tests: `tests/neu/nicht-angetreten.test.ts` („Nicht angetreten · beim Beenden des Rennens“), Browser-Tests in `e2e/rennen.spec.ts`.
+
+### Auswahl der Wertung (Nr. 10, Vorbereitung für die Wertungsgruppen aus 3.2)
+
+Leaderboard und Siegerehrung zeigen immer genau eine Wertung, voreingestellt „Gesamt“. Welche es gibt, liefert eine Liste (`wertungen` in `app/src/app/ergebnis.ts`); heute „Gesamt“ und, mit Kids-Wertung, „Kids“. Jede weitere Wertungsgruppe ist dort ein weiterer Eintrag mit ihrer Auswahl der Teilnehmer; Tabelle, Podest, Ergebnisbild und die Urkunden-Auswahl folgen ohne weitere Änderung. Gerechnet wird wie bisher (docs/05, Entscheidung 4): dieselben Kriterien und dieselbe Reihenfolge wie die Gesamtwertung, Plätze neu gezählt unter den Ausgewählten. Bis drei Einträge als Knopfreihe, darüber als Auswahlliste.
 
 ## Weiteres Vorgehen
 

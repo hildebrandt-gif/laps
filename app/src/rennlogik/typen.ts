@@ -44,8 +44,9 @@ export interface Regeln {
   dauerSek?: number;
   /**
    * Plätze bei Gleichstand (docs/05, Entscheidung vom 02.12.2026): gleiche Leistung ist immer derselbe Platz.
-   * 'ueberspringen' (Standard, auch ohne Angabe): der nächste Platz wird übersprungen (1, 1, 3) ·
-   * 'fortlaufend': die Plätze laufen weiter (1, 1, 2).
+   * 'ueberspringen' (gilt auch ohne Angabe, also für alle Events von vor Teilpaket 2.17): der nächste Platz wird
+   * übersprungen (1, 1, 3) · 'fortlaufend': die Plätze laufen weiter (1, 1, 2) – seit 2.17 die Voreinstellung für
+   * neu angelegte Events (GLEICHSTAND_NEU in rennen.ts; design/AENDERUNGEN.md, 2.17 Nr. 3).
    */
   gleichstand?: Gleichstand;
 }
@@ -91,8 +92,12 @@ export type Kommando =
   | { art: 'raus'; teilnehmer: string; an: boolean; versehen?: boolean; zeit: number; quelle?: Quelle }
   /** Last One Standing: Zielschluss der laufenden Runde. */
   | { art: 'zielschluss'; zeit: number; quelle?: Quelle }
-  /** Rennen von Hand beenden. */
-  | { art: 'ende'; zeit: number; quelle?: Quelle }
+  /**
+   * Rennen von Hand beenden (oder mit Ablauf der Laufzeit). nichtAngetreten (design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 14):
+   * Wer bis dahin keine einzige Erfassung hat, gilt als „nicht angetreten“. Die App setzt das Kennzeichen bei jedem
+   * Beenden; Einträge ohne es (Rennen vor 2.17) werden gewertet wie damals.
+   */
+  | { art: 'ende'; nichtAngetreten?: boolean; zeit: number; quelle?: Quelle }
   /** „Nicht angetreten“ setzen (an) oder zurücknehmen (aus). */
   | { art: 'nicht-angetreten'; teilnehmer: string; an: boolean; zeit: number; quelle?: Quelle }
   /** Eine Person wurde nach dem Start nachgemeldet (wird von nachmelden() geschrieben). */

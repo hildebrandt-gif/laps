@@ -52,6 +52,8 @@ export const druck = {
     },
     zieleinlaufZeigen: { name: 'Zieleinlauf zeigen', text: 'Eine Linie mit allen Zieleinläufen, der eigene hervorgehoben. Ohne fremde Namen.' },
     kinder: (n: number) => (n === 1 ? '1 Kind in der Kids-Wertung' : `${n} Kinder in der Kids-Wertung`),
+    /* geöffnet aus Leaderboard oder Siegerehrung mit einer anderen Wertung als „Gesamt“ */
+    nurWertung: (name: string) => `Nur die Urkunden der Wertung „${name}“`,
     alle: (n: number) => (n === 1 ? '1 Urkunde · eine PDF' : `Alle ${n} Urkunden · eine PDF`),
     diese: 'Diese Urkunde',
     teilen: 'Urkunde teilen',

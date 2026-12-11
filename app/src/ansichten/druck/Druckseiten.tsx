@@ -22,6 +22,7 @@ import type { EventDaten, Optionen } from '../../daten';
 import { KnopfLink, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { ProbeLeiste } from '../rennen/EventRahmen';
+import { wertungMit } from '../../app/ergebnis';
 import { startnummernBoegen, useDruck } from './drucker';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
 import '../assistent/strecke.css'; // Schalter
@@ -98,7 +99,13 @@ function Startnummern({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => 
   const { kopf, liste } = startnummern(daten);
   const [format, setFormat] = useState<BlattFormat>('a5');
   const [nr, setNr] = useState(0);
-  const { drucke, bereich, direkt, beschaeftigt } = useDruck();
+  const { drucke: druckeBoegen, bereich, direkt, beschaeftigt } = useDruck();
+  const { speicher } = useApp();
+  // Ab dem ersten Drucken oder Teilen warnt die Teilnehmerliste, bevor sich Startnummern durch Verschieben ändern.
+  const drucke: typeof druckeBoegen = (...angaben) => {
+    if (!daten.event.startnummernGedruckt) void speicher.eventAendern(daten.event.id, { startnummernGedruckt: true }).then(neuLaden).catch(() => undefined);
+    druckeBoegen(...angaben);
+  };
   const blatt = BLATT[format];
   const qr = blatt.qrCm; // fest je Format: A5 5 × 5 cm, A4 6 × 6 cm
   const p = liste[Math.min(nr, liste.length - 1)];
@@ -161,11 +168,11 @@ function Schalter({ text, an, onSchalte }: { text: { name: string; text: string 
   );
 }
 
-export function UrkundenDrucken({ id, wer }: { id: string; wer?: string }) {
-  return <MitEvent id={id}>{(daten, neuLaden) => <Urkunden daten={daten} neuLaden={neuLaden} wer={wer} />}</MitEvent>;
+export function UrkundenDrucken({ id, wer, wertung }: { id: string; wer?: string; wertung?: string }) {
+  return <MitEvent id={id}>{(daten, neuLaden) => <Urkunden daten={daten} neuLaden={neuLaden} wer={wer} wertung={wertung} />}</MitEvent>;
 }
 
-function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () => Promise<void>; wer?: string }) {
+function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLaden: () => Promise<void>; wer?: string; /** aus Leaderboard oder Siegerehrung: nur die Urkunden der dort gewählten Wertung */ wertung?: string }) {
   const u = tx.urkunden;
   const sicht = useRennenSicht(daten, neuLaden);
   const beendet = sicht.st.phase === 'beendet';
@@ -173,7 +180,11 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
   const { speicher } = useApp();
   const optionen = optionenVon(daten.lauf);
   const plaetze = urkundenPlaetze(optionen);
-  const { kopf, liste, kinder, art } = urkunden(sicht, !!daten.event.wertungsgruppen, { plaetze, zieleinlauf: optionen.urkundeZieleinlauf });
+  const { kopf, liste: alle, kinder, art } = urkunden(sicht, !!daten.event.wertungsgruppen, { plaetze, zieleinlauf: optionen.urkundeZieleinlauf });
+  // Die Urkunden selbst bleiben, wie sie sind (Kids-Urkunden wie bisher) – die Wertung wählt nur aus, wessen Urkunden hier stehen.
+  const gewaehlt = wertungMit(sicht, wertung);
+  const inWertung = new Set(sicht.rennen.teilnehmer.filter(x => !gewaehlt.auswahl || gewaehlt.auswahl(x)).map(x => x.id));
+  const liste = alle.filter(x => inWertung.has(x.id));
   const schalte = (aenderung: Partial<Optionen>) => void speicher.optionenAendern(daten.event.id, aenderung).then(neuLaden);
   const [nr, setNr] = useState(() => Math.max(0, liste.findIndex(x => x.id === wer)));
   const { drucke, bereich, direkt, beschaeftigt } = useDruck();
@@ -221,7 +232,9 @@ function Urkunden({ daten, neuLaden, wer }: { daten: EventDaten; neuLaden: () =>
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.design}</h2>
           <div className="dr-vorlage" style={farbe}><span /><span><b>{u.vorlage}</b><span>{u.vorlageText}</span></span></div>
-          {kinder > 0 && plaetze !== 'keine' && <div className="dr-hinweis"><b>{u.kinder(kinder)}</b></div>}
+          {gewaehlt.auswahl
+            ? <div className="dr-hinweis"><b>{u.nurWertung(gewaehlt.name)}</b></div>
+            : kinder > 0 && plaetze !== 'keine' && <div className="dr-hinweis"><b>{u.kinder(kinder)}</b></div>}
         </section>
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.optionen}</h2>

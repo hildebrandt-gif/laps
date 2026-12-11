@@ -3,10 +3,12 @@
   Classic Race: wer noch unterwegs ist, wird mit den bis dahin erfassten Runden gewertet.
   Pace Up (docs/05, Entscheidungen vom 01.12.2026): Gewertet werden nur die abgeschlossenen Runden; eine laufende Runde zählt nicht.
   Pace Race: Beenden während einer Runde ist ein sofortiger Zielschluss – wer unterwegs ist, wird für diese Runde nicht gewertet.
+  Seit Teilpaket 2.17 (design/AENDERUNGEN.md, Nr. 14): Wer beim Beenden keine einzige Erfassung hat, gilt als „nicht
+  angetreten“; die Rückfrage nennt die Zahl. Bei Pace Race gehen die Regeln des Formats vor.
 */
 import { nochUnterwegs } from '../../app/rennanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { mitAusscheiden } from '../../rennlogik';
+import { mitAusscheiden, ohneErfassung } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
@@ -18,9 +20,11 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
   const paceUp = s.rennen.regeln.format === 'pace-up';
   const unterwegs = nochUnterwegs(s);
   const offen = st.offen.length > 0;
+  const ohne = ohneErfassung(s.rennen).length;
+  const namen = (liste: typeof unterwegs) => liste.slice(0, 6).map(p => `${p.name} (${p.startnummer.padStart(2, '0')})`).join(', ') + (liste.length > 6 ? ' …' : '');
 
   async function beende() {
-    const a = await s.eingabe({ art: 'ende' });
+    const a = await s.eingabe({ art: 'ende', nichtAngetreten: true });
     onZu();
     if (!a.ok) melde(a.grund === 'offene-erfassungen' ? e.offen : t.rennen.grund[a.grund] ?? t.rennen.grundSonst, true);
   }
@@ -35,18 +39,20 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
       ? <><b>{e.rundeLaeuft((st.runde ?? 0) + 1)}</b> {e.rundeLaeuftText} {e.gewertet(fertig)}</>
       : <>{e.gewertet(fertig)} {rest > 0 ? e.entfallen(rest) : ''}</>;
   } else if (mitAusscheiden(s.rennen.regeln.format)) {
-    const namen = unterwegs.slice(0, 6).map(p => `${p.name} (${p.startnummer.padStart(2, '0')})`).join(', ') + (unterwegs.length > 6 ? ' …' : '');
     text = st.phase === 'laeuft' && unterwegs.length
-      ? <><b>{e.paceRace.unterwegs(unterwegs.length)}</b> {namen}. {e.paceRace.folge((st.runde ?? 0) + 1)}</>
+      ? <><b>{e.paceRace.unterwegs(unterwegs.length)}</b> {namen(unterwegs)}. {e.paceRace.folge((st.runde ?? 0) + 1)}</>
       : e.paceRace.alleDa;
   } else if (unterwegs.length === 0) text = e.alleDa;
-  else text = <><b>{e.unterwegs(unterwegs.length)}</b> {unterwegs.slice(0, 6).map(p => `${p.name} (${p.startnummer.padStart(2, '0')})`).join(', ')}{unterwegs.length > 6 ? ' …' : ''}. {e.folge}</>;
+  // alle, die noch unterwegs sind, haben keine Erfassung: Dann sagt die Zeile darunter schon alles
+  else if (ohne === unterwegs.length) text = <><b>{e.unterwegs(unterwegs.length)}</b> {namen(unterwegs)}.</>;
+  else text = <><b>{e.unterwegs(unterwegs.length)}</b> {namen(unterwegs)}. {e.folge}</>;
 
   return (
     <div className="rl-schleier">
       <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="rc-frage-titel">
         <h2 id="rc-frage-titel">{e.titel}</h2>
         <p>{text}</p>
+        {!offen && ohne > 0 && <p className="rc-frage-dns">{e.ohneErfassung(ohne)}</p>}
         <div>
           <button type="button" className="rl-knopf" onClick={onZu}>{paceUp ? e.weiterPace : e.weiter}</button>
           <button type="button" className="rc-frage-ja" disabled={offen} onClick={() => void beende()}>{e.beenden}</button>

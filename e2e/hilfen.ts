@@ -226,6 +226,18 @@ export async function bisRennenBereit(page: Page, name: string, { format, teilne
   await expect(page.getByText('Startbereit', { exact: true }).first()).toBeVisible();
 }
 
+/**
+ * Für `strecke` in `bisRennenBereit`: stellt den Gleichstand auf „1, 1, 3 · nächster Platz wird übersprungen“.
+ * Neue Events sind seit Teilpaket 2.17 auf „1, 1, 2 · Plätze fortlaufend“ voreingestellt.
+ */
+export async function gleichstandUeberspringen(page: Page) {
+  await page.getByRole('button', { name: /^Optionen/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 2' }).click();
+  await page.getByRole('option', { name: '1, 1, 3 · nächster Platz wird übersprungen' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Bei Gleichstand: 1, 1, 3' })).toBeVisible();
+  await page.keyboard.press('Escape');
+}
+
 export const starten = (page: Page) => page.getByRole('button', { name: /Starten/ }).click();
 /** „⋯“ in Race Control auf dem Smartphone: dahinter liegen Nachmelden, Korrekturmodus und Rennen beenden. */
 export const mehr = (page: Page) => page.getByRole('button', { name: /^Mehr:/ });

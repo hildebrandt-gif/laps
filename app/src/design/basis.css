@@ -49,7 +49,7 @@ body { padding-left: var(--sicher-links); padding-right: var(--sicher-rechts); }
   border: solid transparent; border-width: var(--sicher-oben) var(--sicher-rechts) var(--sicher-unten) var(--sicher-links);
 }
 /* Ansichten ohne feste Leiste am unteren Rand: Die letzte Zeile und die Knöpfe bleiben über dem Home-Balken. */
-:is(.rb, .kr, .se, .dr, .ae-inhalt, .ee-inhalt, .fertig, .lb:not(:has(.lb-leiste))) { border-bottom: var(--sicher-unten) solid transparent; }
+:is(.kr, .se, .dr, .ae-inhalt, .ee-inhalt, .fertig, .lb:not(:has(.lb-leiste))) { border-bottom: var(--sicher-unten) solid transparent; }
 
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }

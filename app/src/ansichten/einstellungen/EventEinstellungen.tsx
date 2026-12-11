@@ -19,7 +19,7 @@ import { useEvent } from '../../app/useEvent';
 import { useRennenSicht } from '../../app/useRennen';
 import type { RennenSicht } from '../../app/useRennen';
 import { geheZu, wegZu } from '../../app/weg';
-import { anzeigeName, nameOderNummer, nummeriere, SpeicherProblem } from '../../daten';
+import { anzeigeName, nameOderNummer, nummeriere, optionenVon, SpeicherProblem } from '../../daten';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
@@ -271,6 +271,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
                 <Schalterzeile key={x.name} name={t.assistent.strecke.optionen.schalter[x.name].name} text={t.assistent.strecke.optionen.schalter[x.name].text} an={x.an} onSchalte={x.schalte} />
               ))}
               <Schalterzeile name={tx.optionen.sonne.name} text={tx.optionen.sonne.text} an={sonne} onSchalte={() => setThema(sonne ? 'dunkel' : 'sonne')} />
+              {/* Die Ziel-Leiste gibt es nur, wo im Leaderboard erfasst wird (nicht im Pace Up). */}
+              {format !== 'pace-up' && <Schalterzeile name={tx.optionen.zielLeiste.name} text={tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
               {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
               <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />
             </div>
@@ -343,7 +345,12 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   const [fenster, setFenster] = useState(false);
   const [nummerFrage, setNummerFrage] = useState<{ p: Teilnahme; neu: string } | null>(null);
   /** Rückfrage, bevor sich vorhandene Startnummern ändern: beim Einschalten des Schalters und vor dem Verschieben */
-  const [aendernFrage, setAendernFrage] = useState<{ tun: () => void } | null>(null);
+  const [aendernFrage, setAendernFrage] = useState<{ tun: () => void; verschieben?: boolean } | null>(null);
+  // Gewarnt wird nur, wenn schon Startnummern gedruckt oder geteilt wurden – beim Verschieben einmal je Besuch der Liste.
+  const gedruckt = !!event.startnummernGedruckt;
+  const verschiebenBestaetigt = useRef(false);
+  /** „Alle Teilnehmer entfernen“: erst die Rückfrage mit der Zahl, dann eine zweite Bestätigung */
+  const [alleWeg, setAlleWeg] = useState<null | 'frage' | 'sicher'>(null);
   /** Reihenfolge direkt nach dem Loslassen, bis der Speicher sie bestätigt hat */
   const [vorlaeufig, setVorlaeufig] = useState<string[] | null>(null);
   const [ansage, setAnsage] = useState('');
@@ -386,7 +393,8 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
       void speichere(() => speicher.teilnehmerVerschieben(id, nach)).then(() => { setVorlaeufig(null); danach?.(); });
     };
     const aendertNummern = anpassen && nummeriere(ids).some((x, i) => x.startnummer !== ids[i]!.startnummer);
-    if (aendertNummern) setAendernFrage({ tun }); else tun();
+    if (aendertNummern && gedruckt && !verschiebenBestaetigt.current) setAendernFrage({ tun: () => { verschiebenBestaetigt.current = true; tun(); }, verschieben: true });
+    else tun();
   };
   const verschiebbar = !gestartet && !q;
   const { zug, zieht, griff, versatz } = useZiehen({
@@ -410,7 +418,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   }, [ansage]);
   const schalteAnpassen = () => {
     const tun = () => void speichere(() => speicher.eventAendern(event.id, { nummernAnpassen: !anpassen }));
-    if (!anpassen && liste.length) setAendernFrage({ tun }); else tun();
+    if (!anpassen && liste.length && gedruckt) setAendernFrage({ tun }); else tun();
   };
 
   const hinzufuegen = (e: FormEvent) => {
@@ -485,6 +493,24 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         <a className="ee-knopf" href={wegZu.eventStartnummern(event.id)}>{tt.drucken}</a>
       </div>
 
+      {/* unauffällig am Ende der Liste, in Warnfarbe, kein Hauptknopf – und nur, solange das Rennen nicht gestartet ist */}
+      {!gestartet && liste.length > 0 && <button type="button" className="ee-alle-weg" onClick={() => setAlleWeg('frage')}>{tt.alleEntfernen.knopf}</button>}
+      {alleWeg === 'frage' && (
+        <Dialog titel={tt.alleEntfernen.frage.titel(liste.length)} onSchliessen={() => setAlleWeg(null)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setAlleWeg(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf art="gefahr" onClick={() => setAlleWeg('sicher')}>{tt.alleEntfernen.frage.ja}</Knopf>
+          </>
+        }>{tt.alleEntfernen.frage.text}</Dialog>
+      )}
+      {alleWeg === 'sicher' && (
+        <Dialog titel={tt.alleEntfernen.sicher.titel} onSchliessen={() => setAlleWeg(null)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setAlleWeg(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf art="gefahr" onClick={() => { setAlleWeg(null); setSuche(''); void speichere(async () => { melde(tt.alleEntfernen.getan(await speicher.teilnehmerAlleEntfernen(event.id))); }); }}>{tt.alleEntfernen.sicher.ja}</Knopf>
+          </>
+        }>{tt.alleEntfernen.sicher.text}</Dialog>
+      )}
       {fenster && <NamenslisteFenster onSchliessen={() => setFenster(false)} onHinzufuegen={namen => { setFenster(false); void speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n })))).then(() => melde(tt.hinzugefuegt(namen.length))); }} />}
       <span id={hilfeId} hidden>{tt.griffHilfe}</span>
       <span className="nur-vorlesen" role="status">{ansage}</span>
@@ -492,7 +518,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         <Dialog titel={tt.nummern.frage.titel} onSchliessen={() => setAendernFrage(null)} knoepfe={
           <>
             <Knopf art="neben" onClick={() => setAendernFrage(null)}>{t.app.abbrechen}</Knopf>
-            <Knopf onClick={() => { const f = aendernFrage; setAendernFrage(null); f.tun(); }}>{tt.nummern.frage.ja}</Knopf>
+            <Knopf onClick={() => { const f = aendernFrage; setAendernFrage(null); f.tun(); }}>{aendernFrage.verschieben ? tt.nummern.frage.verschieben : tt.nummern.frage.ja}</Knopf>
           </>
         }>{tt.nummern.frage.text}</Dialog>
       )}

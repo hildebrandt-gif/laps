@@ -4,26 +4,52 @@
   Während des Rennens die Live-Tabelle des Formats – beim Classic Race und bei Pace Race mit der Ziel-Leiste,
   bei Pace Up mit dem Schalter „Vorläufige Plätze“, bei Pace Race mit demselben Kopf wie in Race Control. Nach dem Ende die Siegerehrung und, mit einem Tipp, der ganze Endstand.
   Antippen einer Zeile öffnet die Läufer-Details. Alle Zahlen kommen aus derselben Rennlogik wie Race Control.
+
+  Seit Teilpaket 2.17: Im Classic Race steht die Rennzeit groß über der Tabelle (Aufbau wie der Kopf beim Pace Race).
+  Gibt es im Event mehr als eine Wertung (heute „Gesamt · Kids“, später die Wertungsgruppen), wählt man oben, welche
+  gezeigt wird – Tabelle, Podest, „Teilen“ und „Urkunden drucken“ folgen der Auswahl; es steht immer nur eine da.
 */
 import { useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
-import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/ergebnis';
-import type { Platzierte, TabZeile, Tabelle, Zelle } from '../../app/ergebnis';
+import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, tabelle, wertungen, wertungMit, zielLeiste } from '../../app/ergebnis';
+import type { TabZeile, Tabelle, WertungsEintrag, Zelle } from '../../app/ergebnis';
+import type { RennenSicht } from '../../app/useRennen';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
 import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
 import './leaderboard.css';
 
 const tx = t.ergebnis;
+
+/**
+ * Auswahl der Wertung: bis drei Einträge als Knopfreihe, darüber als Auswahlliste. Gibt es nur eine Wertung, steht
+ * sie nicht da. Neue Wertungen (Wertungsgruppen, Teilpaket 3.2) brauchen hier nichts – sie kommen über `wertungen`.
+ */
+function WertungWahl({ liste, wert, onWahl }: { liste: WertungsEintrag[]; wert: string; onWahl: (id: string) => void }) {
+  if (liste.length < 2) return null;
+  if (liste.length > 3) {
+    return (
+      <label className="lb-wertung-liste">
+        <span>{tx.wertung.titel}</span>
+        <select value={wert} onChange={ev => onWahl(ev.target.value)}>{liste.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
+      </label>
+    );
+  }
+  return (
+    <div className="lb-umschalter lb-wertung" role="radiogroup" aria-label={tx.wertung.titel}>
+      {liste.map(w => <button key={w.id} type="button" role="radio" aria-checked={w.id === wert} onClick={() => onWahl(w.id)}>{w.name}</button>)}
+    </div>
+  );
+}
 
 export function Leaderboard({ leit }: { leit: Leitstand }) {
   const { s } = leit;
@@ -33,20 +59,25 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const beendet = phase === 'beendet';
   const paceUp = s.rennen.regeln.format === 'pace-up';
   const paceRace = mitAusscheiden(s.rennen.regeln.format);
-  const mitKids = !!s.daten.event.wertungsgruppen;
+  // Welche Wertung gezeigt wird: voreingestellt „Gesamt“; alles darunter rechnet mit `sw`, dem Rennen aus Sicht dieser Wertung.
+  const [wertungId, setWertungId] = useState('gesamt');
+  const wertung = wertungMit(s, wertungId);
+  const sw = fuerWertung(s, wertung);
+  const wahl = <WertungWahl liste={wertungen(s)} wert={wertung.id} onWahl={setWertungId} />;
   // Nach dem Ende zuerst die Siegerehrung; mit einem Tipp zum ganzen Endstand und zurück.
   const [ehrungAn, setEhrung] = useState(true);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   // Ergebnisseite: „Endstand“ oder „Alle Runden“ (alle Rundenzeiten aller Personen)
   const [alleRunden, setAlleRunden] = useState(false);
-  const tab = tabelle(s, beendet && alleRunden);
+  const tab = tabelle(sw, beendet && alleRunden);
 
   async function teile() {
     try {
       const tag = leseDatum(s.daten.event.datum);
       const wann = tag ? tag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
       // alle Teilnehmer: bei mehr als zehn Personen mehrere Bilder, die zusammen ins Teilen-Menü gehen
-      const seiten = bildSeiten(s, [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · '));
+      // das Ergebnisbild zeigt die gewählte Wertung und nennt sie, wenn es nicht „Gesamt“ ist
+      const seiten = bildSeiten(sw, [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · '), wertung.auswahl ? wertung.name : '');
       const name = dateiName(tx.bild.datei, s.daten.event.name, new Date(), 'png');
       const dateien: { name: string; blob: Blob }[] = [];
       for (const seite of seiten) dateien.push({ name: seiten.length > 1 ? name.replace(/\.png$/, `-${seite.seite}.png`) : name, blob: await erzeugeErgebnisBild(seite) });
@@ -55,12 +86,14 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
     } catch { melde(tx.ende.teilenFehler, true); }
   }
 
-  const fenster = gewaehlt && <LaeuferDetail leit={leit} id={gewaehlt} onSchliessen={() => setGewaehlt(null)} />;
+  const fenster = gewaehlt && <LaeuferDetail leit={leit} sicht={sw} id={gewaehlt} onSchliessen={() => setGewaehlt(null)} />;
+  // „Urkunden drucken“ öffnet die Urkunden der gewählten Wertung
+  const urkunden = wegZu.eventUrkunden(s.id, undefined, wertung.auswahl ? wertung.id : undefined);
 
-  if (beendet && ehrungAn) return <><Siegerehrung leit={leit} mitKids={mitKids} onEndstand={() => setEhrung(false)} onTeilen={() => void teile()} />{fenster}</>;
+  if (beendet && ehrungAn) return <><Siegerehrung sicht={sw} wahl={wahl} urkunden={urkunden} onEndstand={() => setEhrung(false)} onTeilen={() => void teile()} />{fenster}</>;
 
   if (beendet) {
-    const k = karten(s, mitKids);
+    const k = karten(sw);
     const breit = alleRunden && hatAlleRunden(s);
     return (
       <main className="lb ende">
@@ -75,9 +108,10 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
                 <button type="button" role="radio" aria-checked={alleRunden} onClick={() => setAlleRunden(true)}>{tx.ende.ansicht.alleRunden}</button>
               </div>
             )}
+            {wahl}
           </div>
           <div className="lb-aktionen">
-            <a className="lb-haupt" href={wegZu.eventUrkunden(s.id)}>{tx.ende.urkundenAlle}</a>
+            <a className="lb-haupt" href={urkunden}>{tx.ende.urkundenAlle}</a>
             <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
           </div>
         </div>
@@ -94,14 +128,14 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
                 <div className="lb-sieg-text">{k.sieg ? k.sieg.text : tx.ende.keinSiegText}</div>
               </section>
             )}
-            {k.praezision && (
+            {/* Der Präzisionspreis ist ein Preis des ganzen Rennens: Er steht bei „Gesamt“. */}
+            {k.praezision && !wertung.auswahl && (
               <section className="lb-karte">
                 <div className="lb-marke">{tx.ende.praezisionspreis}</div>
                 <div className="lb-karte-name">{k.praezision.namen.join(' · ')}</div>
                 <div className="lb-karte-text">{k.praezision.text}</div>
               </section>
             )}
-            {k.kids.length > 0 && <KidsKarte kids={k.kids} />}
           </aside>
         </div>
         {fenster}
@@ -112,9 +146,23 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const laeuft = phase === 'laeuft';
   const leiste = zielLeiste(s);
   const v = tx.vorlaeufig;
+  // Classic Race im Rennen: die Rennzeit groß, daneben Format und Strecke und „8 von 14 im Ziel“ (Teilpaket 2.17 Nr. 8)
+  const uhr = laeuft && !paceUp && !paceRace && s.z.start !== null;
+  const art = wertungsart(s.rennen.regeln);
+  const imZiel = art === 'zeit' ? tab.infoFett : tx.info.imZiel(s.st.imZiel?.length ?? 0, s.st.aktive?.length ?? 0);
   return (
     <main className="lb">
-      {paceUp && phase !== 'bereit' ? (
+      {uhr ? (
+        <section className="lb-pr lb-uhr">
+          <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - (s.z.start ?? leit.jetzt))))}</div>
+          <div className="lb-pr-text">
+            <span>{tab.info}</span>
+            {/* feste Rundenzahl: der Hinweis auf die vorläufigen Plätze bleibt stehen */}
+            {art === 'runden' ? <span><b>{imZiel}</b> · {tab.infoFett}</span> : <b>{imZiel}</b>}
+          </div>
+          {wahl}
+        </section>
+      ) : paceUp && phase !== 'bereit' ? (
         <div className="lb-hinweis">
           {laeuft && s.optionen.vorlaeufig && <span className="lb-hinweis-marke">{v.marke}</span>}
           <span className="lb-hinweis-text">{!laeuft ? v.textPause : s.optionen.vorlaeufig ? v.text((s.st.runde ?? 0) + 1) : v.textAus}</span>
@@ -128,8 +176,10 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
       ) : (
         <div className="lb-info"><span>{tab.info} · <b>{tab.infoFett}</b></span></div>
       )}
+      {/* außerhalb des großen Kopfs steht die Auswahl der Wertung in einer eigenen Zeile über der Tabelle */}
+      {!uhr && wertungen(s).length > 1 && <div className="lb-wertung-zeile">{wahl}</div>}
       <Tafel tab={tab} onZeile={setGewaehlt} />
-      {!paceUp && laeuft && (
+      {!paceUp && laeuft && s.optionen.zielLeiste && (
         <div className="lb-leiste">
           <span className="rl-marke">{tx.zielLeiste.titel}</span>
           <div className="lb-leiste-knoepfe">
@@ -281,28 +331,17 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
 
 const stufenFarbe = (platz: number): string => (platz === 1 ? 'gold' : platz === 2 ? 'silber' : platz === 3 ? 'bronze' : 'sonst');
 
-function KidsKarte({ kids, gross }: { kids: Platzierte[]; gross?: boolean }) {
-  return (
-    <section className={'lb-karte lb-kids' + (gross ? ' gross' : '')}>
-      <h2 className="lb-marke">{tx.ende.kids}</h2>
-      {kids.map(k => (
-        <div key={k.name + k.platz}>
-          <span className={'lb-kreis ' + stufenFarbe(k.platz)}>{k.platz}</span>
-          <span className="name">{k.name}</span>
-          <span className="wert">{k.text}</span>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-/** Siegerehrung: Podest mit den Plätzen 1 bis 3 (Gleichstände gemeinsam auf einer Stufe), Kids-Wertung, weitere Plätze. */
-function Siegerehrung({ leit, mitKids, onEndstand, onTeilen }: { leit: Leitstand; mitKids: boolean; onEndstand: () => void; onTeilen: () => void }) {
-  const e = ehrung(leit.s, mitKids);
+/**
+ * Siegerehrung: Podest mit den Plätzen 1 bis 3 (Gleichstände gemeinsam auf einer Stufe) und die weiteren Plätze –
+ * immer genau ein Podest, das der gewählten Wertung. Die Auswahl steht oben über dem Titel.
+ */
+function Siegerehrung({ sicht, wahl, urkunden, onEndstand, onTeilen }: { /** das Rennen aus Sicht der gewählten Wertung */ sicht: RennenSicht; wahl: ReactNode; urkunden: string; onEndstand: () => void; onTeilen: () => void }) {
+  const e = ehrung(sicht);
   const h = tx.ehrung;
   return (
     <main className="se">
       <section className="se-links">
+        {wahl}
         <div className="se-kopf">
           <div className="se-marke">{e.kopf}</div>
           <h1>{e.titel}</h1>
@@ -324,13 +363,12 @@ function Siegerehrung({ leit, mitKids, onEndstand, onTeilen }: { leit: Leitstand
         </div>
       </section>
       <aside className="se-seite">
-        {e.kids.length > 0 && <KidsKarte kids={e.kids} gross />}
         <section className="lb-karte se-weitere">
           {e.weitere.length > 0 && <h2 className="lb-marke">{h.weitere}</h2>}
           {e.weitere.map(w => <div key={w.name + w.platz}><b>{w.platz}</b><span className="name">{w.name}</span><span className="wert">{w.text}</span></div>)}
           <button type="button" className="se-endstand" onClick={onEndstand}>{h.endstand}</button>
         </section>
-        <a className="se-haupt" href={wegZu.eventUrkunden(leit.s.id)}>{tx.ende.urkunden}</a>
+        <a className="se-haupt" href={urkunden}>{tx.ende.urkunden}</a>
         <div className="se-knoepfe">
           <button type="button" className="rl-knopf" onClick={onTeilen}>{tx.ende.teilen}</button>
           <a className="rl-knopf" href={wegZu.events}>{tx.ende.uebersicht}</a>
@@ -344,7 +382,7 @@ function Siegerehrung({ leit, mitKids, onEndstand, onTeilen }: { leit: Leitstand
  * Läufer-Details: alle Runden einer Person, bestätigte und die vorläufige klar unterschieden. Jede Runde lässt sich
  * antippen und korrigieren (Zeit ändern, löschen, umbuchen); alles Abhängige wird danach neu berechnet.
  */
-function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string; onSchliessen: () => void }) {
+function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /** das Rennen aus Sicht der gewählten Wertung: Der Platz im Fenster ist der aus der Tabelle */ sicht: RennenSicht; id: string; onSchliessen: () => void }) {
   const { s } = leit;
   const melde = useMeldung();
   const titelId = useId();
@@ -356,7 +394,7 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen, umbuchen]);
   useEffect(() => { ref.current?.focus(); }, []);
-  const d = detail(s, id);
+  const d = detail(sicht, id);
   const x = tx.detail;
   const k = t.rennen.korrektur;
   // Welche Runde korrigiert wird (0 = erste); ohne Auswahl die zuletzt erfasste
@@ -406,7 +444,8 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
           <div className="ld-nr">{x.startnr(p.startnummer.padStart(2, '0'))}</div>
           {d.stand && <div className="ld-stand">{d.stand}</div>}
         </div>
-        <div className="ld-runden">
+        {/* Classic Race über eine Strecke: keine Rundenliste – Zeit, Pace und Strecke stehen darunter */}
+        {!d.eineStrecke && <div className="ld-runden">
           {d.runden.length === 0 && <p>{x.keineRunden}</p>}
           {d.runden.map(r => {
             const inhalt = (
@@ -421,7 +460,7 @@ function LaeuferDetail({ leit, id, onSchliessen }: { leit: Leitstand; id: string
               ? <div key={r.runde} className="ld-zeile">{inhalt}</div>
               : <button key={r.runde} type="button" className={'ld-zeile' + (gewaehlt === r ? ' gewaehlt' : '')} aria-pressed={gewaehlt === r} aria-label={x.rundeWaehlen(r.runde, r.zeit)} onClick={() => waehle(r.runde - 1)}>{inhalt}</button>;
           })}
-        </div>
+        </div>}
         <div className="ld-werte">
           {d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}
         </div>

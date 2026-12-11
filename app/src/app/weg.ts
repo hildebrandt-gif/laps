@@ -16,7 +16,7 @@ export type Weg =
   | { seite: 'event-einstellungen'; id: string }
   /** Startnummern bzw. Urkunden drucken */
   | { seite: 'event-startnummern'; id: string }
-  | { seite: 'event-urkunden'; id: string; /** Teilnehmer, dessen Urkunde zuerst gezeigt wird */ wer?: string }
+  | { seite: 'event-urkunden'; id: string; /** Teilnehmer, dessen Urkunde zuerst gezeigt wird */ wer?: string; /** nur die Urkunden dieser Wertung (z. B. „kids“) */ wertung?: string }
   /** App-Einstellungen (Zahnrad in „Meine Events“): gelten für alle Events */
   | { seite: 'einstellungen' }
   /** Textseiten: Impressum und Datenschutzerklärung */
@@ -34,6 +34,7 @@ export function leseWeg(hash: string): Weg {
     if (teile[2] === 'einstellungen') return { seite: 'event-einstellungen', id };
     if (teile[2] === 'stand') return { seite: 'event-stand', id };
     if (teile[2] === 'startnummern') return { seite: 'event-startnummern', id };
+    if (teile[2] === 'urkunden' && teile[3] === 'wertung' && teile[4]) return { seite: 'event-urkunden', id, wertung: decodeURIComponent(teile[4]) };
     if (teile[2] === 'urkunden') return { seite: 'event-urkunden', id, ...(teile[3] ? { wer: decodeURIComponent(teile[3]) } : {}) };
     return { seite: 'event', id };
   }
@@ -54,7 +55,7 @@ export const wegZu = {
   eventEinstellungen: (id: string) => event(id) + '/einstellungen',
   eventStand: (id: string) => event(id) + '/stand',
   eventStartnummern: (id: string) => event(id) + '/startnummern',
-  eventUrkunden: (id: string, wer?: string) => event(id) + '/urkunden' + (wer ? '/' + encodeURIComponent(wer) : ''),
+  eventUrkunden: (id: string, wer?: string, wertung?: string) => event(id) + '/urkunden' + (wer ? '/' + encodeURIComponent(wer) : wertung ? '/wertung/' + encodeURIComponent(wertung) : ''),
   einstellungen: '#/einstellungen',
   impressum: '#/impressum',
   datenschutz: '#/datenschutz',

@@ -5,8 +5,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
+import { useApp } from '../../app/kontext';
 import { KACHEL, kachelRaster, kachelSchrift, rasterDerRunde } from '../../app/kachelraster';
 import { t } from '../../texte/de';
+import { SonneZeichen, useSonneImMenue } from './EventRahmen';
 
 const tx = t.rennen.control;
 
@@ -99,6 +101,10 @@ export function Mehr({ onNachmelden, onKorrektur, onBeenden }: AktionenProps) {
     return () => document.removeEventListener('keydown', taste);
   }, [offen]);
   const waehle = (was: () => void) => () => { setOffen(false); was(); };
+  // Passt das Sonnenmodus-Symbol nicht in die Kopfzeile, steht der Sonnenmodus hier als erster Eintrag.
+  const sonneHier = useSonneImMenue();
+  const { thema, setThema } = useApp();
+  const sonne = thema === 'sonne';
   return (
     <div className="rc-mehr">
       <button type="button" className="rc-mehr-knopf" aria-label={tx.mehr} aria-expanded={offen} onClick={() => setOffen(v => !v)}><span aria-hidden="true">⋯</span></button>
@@ -106,6 +112,7 @@ export function Mehr({ onNachmelden, onKorrektur, onBeenden }: AktionenProps) {
         <>
           <div className="rc-mehr-grund" onClick={() => setOffen(false)} />
           <div className="rc-mehr-blatt" role="group" aria-label={tx.mehrTitel}>
+            {sonneHier && <button type="button" onClick={waehle(() => setThema(sonne ? 'dunkel' : 'sonne'))}><SonneZeichen sonne={sonne} />{sonne ? t.rennen.leiste.sonneAus : t.rennen.leiste.sonneAn}</button>}
             <button type="button" onClick={waehle(onNachmelden)}><span aria-hidden="true">+</span>{tx.nachmelden}</button>
             <button type="button" onClick={waehle(onKorrektur)}>{tx.korrekturAus}</button>
             <button type="button" className="beenden" onClick={waehle(onBeenden)}>{tx.beenden}</button>

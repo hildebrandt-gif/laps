@@ -167,20 +167,22 @@ export const klassisch: Format = {
     const st = status(z, k);
     if (an) {
       if (z.raus[id] !== undefined) return fehler('schon-raus');
-      if (st.phase === 'beendet') return fehler('beendet');
       const gelaufen = durchfahrten(z, id).length;
+      // Nach dem Ende ändert sich nichts mehr – außer für jemanden ohne jede Erfassung nach dem Beenden von Hand:
+      // Der Status lässt sich im Korrekturmodus noch richtigstellen (Teilpaket 2.17 Nr. 14).
+      if (st.phase === 'beendet' && !(z.beendet && gelaufen === 0)) return fehler('beendet');
       if (z.start !== null && gelaufen >= rundenSoll(k.regeln)) return fehler('im-ziel');
       z.raus[id] = gelaufen;
       return { ok: true, runde: gelaufen };
     }
     const r = z.raus[id];
     if (r === undefined) return fehler('nicht-raus');
-    if (z.beendet) return fehler('zu-spaet');
+    if (z.beendet && durchfahrten(z, id).length > 0) return fehler('zu-spaet');
     delete z.raus[id];
     return { ok: true, runde: r, versehen: true };
   },
 
-  kannRausZurueck: (z, _k, id) => z.raus[id] !== undefined && !z.beendet,
+  kannRausZurueck: (z, _k, id) => z.raus[id] !== undefined && (!z.beendet || durchfahrten(z, id).length === 0),
 
   zielschluss: () => fehler('falsches-format'),
 

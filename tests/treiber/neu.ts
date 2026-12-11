@@ -9,7 +9,7 @@
   decide(), open(), log(), kids().
 */
 import {
-  ausfuehren, csvText, csvZeilen, ergebnisTabelle, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
+  ausfuehren, csvText, csvZeilen, ergebnisTabelle, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, ohneErfassung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
   nummernStellen, parseZeit, platzwechsel, praezision, pruefeNummer, sek, standardRegeln, status as statusVon, wertung, zustand
 } from '../../app/src/rennlogik';
 import type { Abschnitt, Ausgang, Kommando, Quelle, Regeln, Rennen, Teilnehmer, Wertungsart, Zeile } from '../../app/src/rennlogik';
@@ -140,6 +140,9 @@ export function openApp() {
     },
     canUndoDnf: (who: string) => kannRausZurueck(rennen, id(who)),
     endRace() { const a = run({ art: 'ende', zeit: 0 }); return a.ok ? { ok: true } : fail(a); },
+    // wie die App seit Teilpaket 2.17 beendet: Wer keine einzige Erfassung hat, gilt als „nicht angetreten“
+    beenden(at = 0) { const a = run({ art: 'ende', nichtAngetreten: true, zeit: at }); return a.ok ? { ok: true } : fail(a); },
+    withoutCapture: () => ohneErfassung(rennen).map(p => p.name),
     limitFor: (round: number) => limitFuer(rennen.regeln, round - 1),
     // Zielschluss prüfen: true = Runde wurde jetzt geschlossen
     closeRound: (at: number) => run({ art: 'zielschluss', zeit: at, quelle: 'automatik' }).ok,

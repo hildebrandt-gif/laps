@@ -56,12 +56,11 @@ export const appEinstellungen = {
   geraet: {
     titel: 'Scanner (dieses Gerät)',
     scanner: { name: 'Bluetooth-Scanner', text: 'koppeln in den Bluetooth-Einstellungen des Geräts, hier testen', knopf: 'Testen' },
+    /* Die Zeile erscheint nur auf Geräten, die den Bildschirm nicht selbst wach halten können. */
     wach: {
       name: 'Bildschirm wach halten',
-      an: 'im laufenden Rennen bleibt der Bildschirm an',
       aus: 'dieses Gerät unterstützt das nicht: bitte „Automatische Sperre: Nie“ einstellen'
     },
-    wachAn: 'Automatisch',
     wachAus: 'Nicht möglich'
   },
 

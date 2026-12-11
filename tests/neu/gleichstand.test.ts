@@ -1,6 +1,6 @@
 /*
-  Gleichstand wählbar (docs/05, Entscheidung vom 02.12.2026): „Nächster Platz wird übersprungen (1, 1, 3)“ ist der
-  Standard, „Plätze fortlaufend (1, 1, 2)“ die Auswahl pro Event. Gleiche Leistung ist in beiden Fällen derselbe
+  Gleichstand wählbar (docs/05, Entscheidung vom 02.12.2026): „Nächster Platz wird übersprungen (1, 1, 3)“ gilt ohne
+  Angabe (seit 2.17 sind neue Events auf 1, 1, 2 voreingestellt, siehe speicher.test.ts), „Plätze fortlaufend (1, 1, 2)“ die Auswahl pro Event. Gleiche Leistung ist in beiden Fällen derselbe
   Platz. Die Auswahl sitzt an einer Stelle in der Wertung und gilt damit für alle Ansichten und alle Wertungen.
 */
 import { describe, it, expect } from 'vitest';
@@ -47,9 +47,9 @@ describe('Classic Race', () => {
   it('gilt einheitlich: Leaderboard und Siegerehrung zeigen dieselben Plätze', () => {
     const s = sicht(lauf('fortlaufend'));
     expect(tabelle(s).zeilen.map(z => `${z.platz} ${z.name}`)).toEqual(['1 Anna', '1 Ben', '2 Cleo', '2 Dana', '3 Emil']);
-    expect(ehrung(s, false).stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}`)).toEqual(['1: Anna+Ben', '2: Cleo+Dana', '3: Emil']);
+    expect(ehrung(s).stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}`)).toEqual(['1: Anna+Ben', '2: Cleo+Dana', '3: Emil']);
     const standard = sicht(lauf());
-    expect(ehrung(standard, false).stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}`)).toEqual(['1: Anna+Ben', '3: Cleo+Dana']);
+    expect(ehrung(standard).stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}`)).toEqual(['1: Anna+Ben', '3: Cleo+Dana']);
   });
 
   it('feste Zeit: gleiche Rundenzahl und gleicher Zeitpunkt teilen den Platz, danach geht es fortlaufend weiter', () => {

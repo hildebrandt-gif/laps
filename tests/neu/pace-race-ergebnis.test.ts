@@ -141,11 +141,11 @@ describe('Pace Race · Endstand und Siegerehrung', () => {
   });
 
   it('Sieger-Karte: Runden, Limit der letzten Runde und „Als Letzte(r) im Rennen“', () => {
-    expect(karten(sicht(lauf('ende')), false).sieg).toEqual({ namen: ['Anna'], text: '4 Runden · Limit in der letzten Runde: 6:30 · Als Letzte(r) im Rennen' });
+    expect(karten(sicht(lauf('ende'))).sieg).toEqual({ namen: ['Anna'], text: '4 Runden · Limit in der letzten Runde: 6:30 · Als Letzte(r) im Rennen' });
   });
 
   it('Siegerehrung: groß die Runden statt einer Zeit; gleiche Rundenzahl steht gemeinsam auf einer Stufe', () => {
-    const e = ehrung(sicht(lauf('ende')), false);
+    const e = ehrung(sicht(lauf('ende')));
     expect(e.kopf).toBe('Pace Race · Endstand nach 4 Runden');
     expect(e.titel).toBe('Anna gewinnt!');
     expect(e.zeile).toBe('4 Runden · 4,8 km · Limit in der letzten Runde: 6:30 · schnellste Runde 4:00');
@@ -163,8 +163,8 @@ describe('Pace Race · Endstand und Siegerehrung', () => {
     app.start(t('10:00'));
     app.closeRound(t('17:30'));
     const s = sicht(app);
-    expect(karten(s, false).sieg).toEqual({ namen: ['Anna', 'Ben'], text: '1 Runde · Limit in der letzten Runde: 8:00' });
-    expect(ehrung(s, false).titel).toBe('Anna und Ben gewinnen!');
+    expect(karten(s).sieg).toEqual({ namen: ['Anna', 'Ben'], text: '1 Runde · Limit in der letzten Runde: 8:00' });
+    expect(ehrung(s).titel).toBe('Anna und Ben gewinnen!');
   });
 
   it('Ergebnisbild: je Person die Rundenzahl', () => {

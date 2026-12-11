@@ -5,7 +5,7 @@
 */
 import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
-import { aktion, bisRennenBereit, innerhalbDerRaender, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, setzeRaender, start, starten, trageEin, zeigeCode, zumEvent } from './hilfen';
+import { aktion, bisRennenBereit, gleichstandUeberspringen, innerhalbDerRaender, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, rundenSetzen, setzeRaender, start, starten, trageEin, zeigeCode, zumEvent } from './hilfen';
 
 /** Liegt das Element oben, also von nichts verdeckt? Geprüft an seiner Mitte und an seinen vier Ecken (leicht eingerückt). */
 async function unverdeckt(ziel: Locator) {
@@ -293,39 +293,61 @@ test.describe('Event-Einstellungen', () => {
     await pruefeAnsicht(page);
   });
 
-  test('Teilnehmer vor dem Start: verschieben am Griff; ändern sich Startnummern, fragt die App vorher nach', async ({ page }) => {
+  test('Teilnehmer vor dem Start: verschieben am Griff; die App fragt nur, wenn Startnummern schon gedruckt sind, und dann einmal je Besuch der Liste', async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => { window.dispatchEvent(new Event('beforeprint')); }; });
     await start(page);
     await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo'] });
     await zumEvent(page, 'Lauftreff-Abend');
     await expect(anpassen(page)).toBeChecked();
+    const hoch = async (name: string) => { await page.getByRole('button', { name: `${name} verschieben` }).focus(); await page.keyboard.press('ArrowUp'); };
 
-    // mit den Pfeiltasten: erst die Rückfrage, „Abbrechen“ lässt alles, wie es ist
-    await page.getByRole('button', { name: 'Cleo verschieben' }).focus();
-    await page.keyboard.press('ArrowUp');
-    await expect(frage(page)).toContainText('Schon gedruckte Startnummern müssen neu gedruckt werden.');
-    await frage(page).getByRole('button', { name: 'Abbrechen' }).click();
-    expect(await namen(page)).toEqual(['Anna', 'Ben', 'Cleo']);
+    // noch nichts gedruckt: verschieben ohne Rückfrage (Teilpaket 2.17 Nr. 11); die Nummern laufen wieder von oben nach unten durch
+    await hoch('Cleo');
+    await expect.poll(() => namen(page)).toEqual(['Anna', 'Cleo', 'Ben']);
     await expect.poll(() => nummern(page)).toEqual(['001', '002', '003']);
+    await expect(frage(page)).toHaveCount(0);
 
-    // „Ändern“: Die Reihenfolge wechselt, die Nummern laufen wieder von oben nach unten durch
-    await page.getByRole('button', { name: 'Cleo verschieben' }).focus();
-    await page.keyboard.press('ArrowUp');
-    await frage(page).getByRole('button', { name: 'Ändern' }).click();
+    // Schalter aus: jede Person behält beim Verschieben ihre Nummer
+    await anpassen(page).click();
+    await expect(anpassen(page)).not.toBeChecked();
+    await hoch('Ben');
+    await expect.poll(() => namen(page)).toEqual(['Anna', 'Ben', 'Cleo']);
+    await expect.poll(() => nummern(page)).toEqual(['001', '003', '002']);
+    await expect(page.getByRole('button', { name: 'Ben verschieben' })).toBeFocused();
+    // Schalter wieder ein: ebenfalls ohne Rückfrage, solange nichts gedruckt ist
+    await anpassen(page).click();
+    await expect(anpassen(page)).toBeChecked();
+    await expect(frage(page)).toHaveCount(0);
+    await hoch('Cleo');
     await expect.poll(() => namen(page)).toEqual(['Anna', 'Cleo', 'Ben']);
     await expect.poll(() => nummern(page)).toEqual(['001', '002', '003']);
 
-    // Schalter aus: verschieben ohne Rückfrage, jede Person behält ihre Nummer
+    // Startnummern drucken – ab jetzt warnt die Teilnehmerliste, bevor sich Nummern ändern
+    await page.getByRole('link', { name: 'Startnummern drucken' }).click();
+    await page.getByRole('button', { name: /^Alle 3 Startnummern/ }).click();
+    await page.waitForTimeout(300);
+    await page.goBack();
+    await expect(page.getByLabel('Eventname')).toHaveValue('Lauftreff-Abend');
+    await hoch('Ben');
+    await expect(frage(page)).toContainText('Schon gedruckte Startnummern müssen neu gedruckt werden.');
+    await expect(frage(page).getByRole('button', { name: 'Ändern' })).toHaveCount(0);
+    await pruefeAnsicht(page);
+    // „Abbrechen“ lässt alles, wie es ist
+    await frage(page).getByRole('button', { name: 'Abbrechen' }).click();
+    expect(await namen(page)).toEqual(['Anna', 'Cleo', 'Ben']);
+    // „Verschieben“: Die Reihenfolge wechselt, die Nummern laufen wieder von oben nach unten durch
+    await hoch('Ben');
+    await frage(page).getByRole('button', { name: 'Verschieben' }).click();
+    await expect.poll(() => namen(page)).toEqual(['Anna', 'Ben', 'Cleo']);
+    await expect.poll(() => nummern(page)).toEqual(['001', '002', '003']);
+    // einmal je Besuch der Liste: Das nächste Verschieben fragt nicht noch einmal
+    await hoch('Cleo');
+    await expect.poll(() => namen(page)).toEqual(['Anna', 'Cleo', 'Ben']);
+    await expect(frage(page)).toHaveCount(0);
+
+    // der Schalter fragt jetzt, bevor er die Nummern neu durchzählt
     await anpassen(page).click();
     await expect(anpassen(page)).not.toBeChecked();
-    await expect(frage(page)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ben verschieben' }).focus();
-    await page.keyboard.press('ArrowUp');
-    await expect.poll(() => namen(page)).toEqual(['Anna', 'Ben', 'Cleo']);
-    await expect.poll(() => nummern(page)).toEqual(['001', '003', '002']);
-    await expect(frage(page)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Ben verschieben' })).toBeFocused();
-
-    // Schalter wieder ein: erst die Rückfrage
     await anpassen(page).click();
     await frage(page).getByRole('button', { name: 'Abbrechen' }).click();
     await expect(anpassen(page)).not.toBeChecked();
@@ -333,14 +355,17 @@ test.describe('Event-Einstellungen', () => {
     await frage(page).getByRole('button', { name: 'Ändern' }).click();
     await expect(anpassen(page)).toBeChecked();
 
-    // eine von Hand gesetzte Nummer bleibt beim Verschieben; bleibt dabei jede Nummer gleich, fragt die App nicht
+    // eine von Hand gesetzte Nummer bleibt beim Verschieben
     await page.getByRole('textbox', { name: 'Startnummer von Anna' }).fill('40');
     await page.getByRole('textbox', { name: 'Startnummer von Anna' }).press('Enter');
     await expect(page.getByRole('textbox', { name: 'Startnummer von Anna' })).toHaveValue('040');
     await pruefeAnsicht(page);
+    // neuer Besuch der Liste: Die App fragt wieder
     await neuLaden(page);
-    await expect.poll(() => namen(page)).toEqual(['Anna', 'Ben', 'Cleo']);
+    await expect.poll(() => namen(page)).toEqual(['Anna', 'Cleo', 'Ben']);
     await expect(anpassen(page)).toBeChecked();
+    await hoch('Ben');
+    await expect(frage(page).getByRole('button', { name: 'Verschieben' })).toBeVisible();
   });
 
   test('Teilnehmer vor dem Start: ziehen mit Finger oder Maus; hinzufügen, Namensliste und entfernen wie im Assistenten', async ({ page }) => {
@@ -355,8 +380,8 @@ test.describe('Event-Einstellungen', () => {
     await griff.dispatchEvent('pointermove', { pointerId: 1, pointerType: 'touch', clientX: von.x + von.width / 2, clientY: von.y + von.height / 2 - 2 * hoehe, bubbles: true });
     await expect(page.locator('.ee-zeile.gezogen')).toHaveCount(1);
     await griff.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch', bubbles: true });
-    await frage(page).getByRole('button', { name: 'Ändern' }).click();
     await expect.poll(() => namen(page)).toEqual(['Anna', 'Dana', 'Ben', 'Cleo']);
+    await expect(frage(page)).toHaveCount(0); // nichts gedruckt: keine Rückfrage
     await expect.poll(() => nummern(page)).toEqual(['001', '002', '003', '004']);
 
     await page.getByLabel('Neue Person').fill('Emil');
@@ -703,7 +728,7 @@ test.describe('Endstand und „Alle Runden“: Platz 1 bis 3 in Gold, Silber und
       const paceUp = format === 'Pace Up';
       await bisRennenBereit(page, 'Abendlauf', {
         ...(paceUp ? { format: 'Pace Up' as const } : {}), teilnehmer: ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'], aus: ['Start-Countdown', 'Hinweis bei zu schnellen Zeiten'],
-        strecke: async p => { if (!paceUp) await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); }
+        strecke: async p => { if (!paceUp) await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); await gleichstandUeberspringen(p); }
       });
       for (let runde = 0; runde < 2; runde++) {
         if (paceUp || runde === 0) await starten(page); // Pace Up: jede Runde startet neu; Klassisch: ein Start für alle Runden

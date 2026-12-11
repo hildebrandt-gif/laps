@@ -31,7 +31,7 @@ export function App() {
         {(weg.seite === 'event' || weg.seite === 'event-stand') && <Rennleitung key={weg.id} id={weg.id} reiter={weg.seite === 'event' ? 'race-control' : 'leaderboard'} />}
         {weg.seite === 'event-einstellungen' && <EventEinstellungen key={weg.id} id={weg.id} />}
         {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
-        {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} />}
+        {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} wertung={weg.wertung} />}
         {weg.seite === 'einstellungen' && <AppEinstellungen />}
         {(weg.seite === 'impressum' || weg.seite === 'datenschutz') && <Rechtstext key={weg.seite} welche={weg.seite} />}
         {weg.seite === 'bausteine' && <BausteineSeite />}
