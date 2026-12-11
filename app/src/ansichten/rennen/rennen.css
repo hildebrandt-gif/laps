@@ -62,12 +62,6 @@
 .el-reiter a, .el-reiter span { min-height: 44px; padding: 0 18px; border-radius: 10px; color: var(--text-leise); font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none; white-space: nowrap; }
 .el-reiter .aktiv { background: var(--feld); box-shadow: inset 0 0 0 1px var(--linie); color: var(--text); }
 .el-rechts { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.el-marken { display: flex; align-items: center; gap: 8px; min-width: 0; }
-/* iPad quer und Desktop: Zwei Marken und das Sonnenmodus-Symbol brauchen ihren Platz – die Reiter rücken dann ein Stück nach links. */
-@media (min-width: 1001px) { .el-rechts, .el-marken { min-width: max-content; } }
-/* Sonnenmodus: Sonne oder Mond, ein Tippen schaltet um (Tippfläche 44 px) */
-.el-sonne { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text-weich); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.el-sonne:active { background: var(--feld); }
 /* Proberennen: gestrichelte gelbe Leiste in jeder Ansicht des Events */
 .el-probe { flex: none; margin: 10px 24px 0; padding: 6px 8px 6px 16px; border-radius: 14px; border: 1.5px dashed var(--gold); background: var(--rl-gold-weich); color: var(--gold); display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; }
 .el-probe > span { flex: 1; min-width: 0; }
@@ -601,7 +595,6 @@ div.rc-kachel { cursor: default; }
   .el-reiter a, .el-reiter span { font-size: 14px; }
   .rb { padding: 12px 16px 0; gap: 12px; } /* seitlich wie die Kopfzeile darüber */
   .rb-kacheln.treffer { grid-template-columns: 1fr; }
-  .el-sonne { width: 44px; height: 44px; }
   .rb-oben { grid-template-columns: 1fr; gap: 10px; }
   .rb-stand { padding: 16px 18px; }
   .rb-titel span:first-child { font-size: 44px; }

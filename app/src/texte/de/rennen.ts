@@ -10,11 +10,7 @@ export const rennen = {
   ohneNamen: (nr: string) => `Startnummer ${nr}`,
   /** auf den Kacheln steht die Nummer schon groß daneben */
   kachelOhneNamen: 'ohne Namen',
-  leiste: {
-    titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events',
-    /* Symbol oben rechts im Rennen (Sonne/Mond), auf dem Smartphone notfalls als erster Eintrag unter „⋯“ */
-    sonne: 'Sonnenmodus', sonneAn: 'Sonnenmodus einschalten', sonneAus: 'Sonnenmodus ausschalten'
-  },
+  leiste: { titel: 'Event', leaderboard: 'Leaderboard', raceControl: 'Race Control', einstellungen: 'Einstellungen', zurueck: 'Zu Meine Events' },
   marke: {
     startbereit: 'Startbereit',
     geplant: (zeit: string) => `Startbereit · geplant ${zeit}`,

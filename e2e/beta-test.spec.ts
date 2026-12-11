@@ -1,17 +1,17 @@
 /*
   Browser-Tests zu Teilpaket 2.17 „Rückmeldungen aus dem Beta-Test“ (design/AENDERUNGEN.md, 14 Punkte).
   Hier steht, was nicht schon in den anderen Dateien geprüft wird: Nr. 3, 8 und 10 (Pace Up) in ergebnis.spec.ts,
-  Nr. 5 in einstellungen.spec.ts, Nr. 11 in pruefpunkt-c.spec.ts. Nur erfundene Namen.
+  Nr. 5 in einstellungen.spec.ts, Nr. 11 in pruefpunkt-c.spec.ts. Nr. 4 (Sonnenmodus-Symbol in der Kopfzeile) hat Michi
+  am 11.12.2026 zurückgenommen. Nur erfundene Namen.
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, legeEventAn, mehr, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, zumEvent } from './hilfen';
+import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, zumEvent } from './hilfen';
 
 const reiter = (page: Page, name: 'Leaderboard' | 'Race Control' | 'Einstellungen') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
 const zeile = (page: Page, name: string) => tafel(page).getByRole('button', { name: new RegExp(name) });
 const zeilen = (page: Page) => tafel(page).getByRole('button').allInnerTexts().then(l => l.map(x => x.replace(/\s+/g, ' ').trim()));
-const symbol = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Sonnenmodus' });
 const korrekturListe = (page: Page) => page.getByRole('region', { name: /Alle Zieleinläufe/ });
 
 test.describe('Nr. 1 · Alle Teilnehmer entfernen', () => {
@@ -110,69 +110,6 @@ test.describe('Nr. 2 · Korrekturmodus mit Filter', () => {
     await filter.first().click();
     await expect(eintraege).toHaveCount(1);
     await expect(eintraege).toContainText('Anna');
-  });
-});
-
-test.describe('Nr. 4 · Sonnenmodus-Symbol in der oberen Leiste', () => {
-  test('ein Tipp schaltet um – in Rennen bereit, Race Control, Leaderboard und Siegerehrung', async ({ page }) => {
-    await page.clock.install();
-    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
-    const html = page.locator('html');
-    // Rennen bereit
-    await expect(symbol(page)).toHaveAttribute('aria-pressed', 'false');
-    const flaeche = (await symbol(page).boundingBox())!;
-    expect(Math.min(flaeche.width, flaeche.height)).toBeGreaterThanOrEqual(44);
-    // in derselben Zeile wie das Logo, ohne Umbruch
-    const logo = (await page.getByRole('banner').locator('.logo-bild').first().boundingBox())!;
-    expect(Math.abs(flaeche.y + flaeche.height / 2 - (logo.y + logo.height / 2))).toBeLessThanOrEqual(16);
-    await symbol(page).click();
-    await expect(html).toHaveAttribute('data-thema', 'sonne');
-    await expect(symbol(page)).toHaveAttribute('aria-pressed', 'true');
-    await pruefeAnsicht(page);
-    await symbol(page).click();
-    await expect(html).not.toHaveAttribute('data-thema', 'sonne');
-
-    // Race Control
-    await starten(page);
-    await page.clock.fastForward(600_000);
-    await symbol(page).click();
-    await expect(html).toHaveAttribute('data-thema', 'sonne');
-    await pruefeAnsicht(page);
-    // Leaderboard
-    await reiter(page, 'Leaderboard');
-    await symbol(page).click();
-    await expect(html).not.toHaveAttribute('data-thema', 'sonne');
-    await pruefeAnsicht(page);
-    // Siegerehrung
-    await reiter(page, 'Race Control');
-    await kachel(page, 'Anna').click();
-    await kachel(page, 'Ben').click();
-    await page.getByRole('link', { name: 'Zur Siegerehrung' }).click();
-    await expect(page.getByRole('list', { name: 'Podest' })).toBeVisible();
-    await symbol(page).click();
-    await expect(html).toHaveAttribute('data-thema', 'sonne');
-    await pruefeAnsicht(page);
-    // die Wahl gilt für die ganze App und bleibt
-    await neuLaden(page);
-    await expect(html).toHaveAttribute('data-thema', 'sonne');
-  });
-
-  test('Smartphone: bleibt neben der Statusmarke kein Platz, ist es der erste Eintrag unter „…“', async ({ page }, info) => {
-    test.skip(info.project.name !== 'Smartphone', 'eng wird es nur auf dem Smartphone');
-    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
-    await starten(page);
-    await expect(symbol(page)).toBeVisible();
-    // die Statusmarken künstlich so breit machen, dass das Symbol nicht mehr in die Zeile passt
-    await page.addStyleTag({ content: '.el-marken { min-width: 300px; }' });
-    await expect(symbol(page)).toHaveCount(0);
-    await mehr(page).click();
-    const eintraege = page.getByRole('group', { name: 'Mehr' }).getByRole('button');
-    await expect(eintraege.first()).toHaveText(/Sonnenmodus einschalten/);
-    await pruefeAnsicht(page);
-    await eintraege.first().click();
-    await expect(page.locator('html')).toHaveAttribute('data-thema', 'sonne');
-    await mehr(page).click();
-    await expect(eintraege.first()).toHaveText(/Sonnenmodus ausschalten/);
   });
 });
 
