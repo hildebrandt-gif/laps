@@ -48,6 +48,45 @@ test.describe('Nr. 1 · Alle Teilnehmer entfernen', () => {
     await expect(namen).toHaveCount(0);
   });
 
+  test('auch im Assistenten, Schritt 3 „Teilnehmer“, mit derselben doppelten Rückfrage', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Lauftreff-Abend', { teilnehmer: ['Anna', 'Ben', 'Cleo'], bis: 3 });
+    const knopf = page.getByRole('button', { name: 'Alle Teilnehmer entfernen' });
+    const liste = page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
+    await expect(liste).toHaveCount(3);
+    // unauffällig unter der Eingabezeile, über der Leiste mit „Weiter“
+    const lage = { knopf: (await knopf.boundingBox())!, feld: (await page.getByLabel('Person hinzufügen').boundingBox())!, weiter: (await page.getByRole('button', { name: 'Weiter: Testlauf' }).boundingBox())! };
+    expect(lage.knopf.y).toBeGreaterThan(lage.feld.y + lage.feld.height - 1);
+    expect(lage.knopf.y + lage.knopf.height).toBeLessThanOrEqual(lage.weiter.y + 1);
+    await pruefeAnsicht(page);
+
+    await knopf.click();
+    const erste = page.getByRole('alertdialog', { name: 'Alle 3 Teilnehmer entfernen?' });
+    await erste.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(liste).toHaveCount(3);
+    await knopf.click();
+    await erste.getByRole('button', { name: 'Alle entfernen' }).click();
+    const zweite = page.getByRole('alertdialog', { name: 'Wirklich alle entfernen?' });
+    await expect(zweite).toContainText('Das lässt sich nicht zurücknehmen.');
+    await pruefeAnsicht(page);
+    await zweite.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(liste).toHaveCount(3);
+
+    await knopf.click();
+    await erste.getByRole('button', { name: 'Alle entfernen' }).click();
+    await zweite.getByRole('button', { name: 'Ja, alle entfernen' }).click();
+    await expect(page.getByText('3 Teilnehmer entfernt')).toBeVisible();
+    await expect(liste).toHaveCount(0);
+    await expect(knopf).toHaveCount(0);
+    await neuLaden(page);
+    await expect(page.getByRole('heading', { name: 'Wer läuft mit?' })).toBeVisible();
+    await expect(liste).toHaveCount(0);
+    // danach geht es normal weiter: Die Startnummern beginnen wieder bei 01
+    await page.getByLabel('Person hinzufügen').fill('Dana');
+    await page.getByLabel('Person hinzufügen').press('Enter');
+    await expect(liste).toHaveText([/01\s*Dana/]);
+  });
+
   test('nach dem Start gibt es den Knopf nicht mehr', async ({ page }) => {
     await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Ben'] });
     await reiter(page, 'Einstellungen');

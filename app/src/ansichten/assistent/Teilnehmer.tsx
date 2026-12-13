@@ -3,13 +3,14 @@
   Ein Feld „Name“ (steht vollständig im Vornamen, docs/05 vom 01.12.2026), Enter trägt ein und leert das Feld.
   Die Reihenfolge ändert man am Griff: ziehen mit Finger oder Maus, oder Pfeiltasten. Jede Eingabe wird sofort gespeichert.
   Beta: „Wertungsgruppen“ blendet nur die Spalte „Kind“ ein; „Mehrere hinzufügen“ öffnet direkt die Namensliste.
+  „Alle Teilnehmer entfernen“ steht unauffällig unter der Eingabezeile, mit derselben doppelten Rückfrage wie in den Einstellungen (2.17 Nr. 1).
 */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { useApp } from '../../app/kontext';
 import { geheZu, wegZu } from '../../app/weg';
 import { anzeigeName } from '../../daten';
-import { useMeldung } from '../../design/bausteine';
+import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { leseNamensliste } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
@@ -38,6 +39,9 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   /** Reihenfolge direkt nach dem Loslassen, bis der Speicher sie bestätigt hat */
   const [vorlaeufig, setVorlaeufig] = useState<string[] | null>(null);
   const [ansage, setAnsage] = useState('');
+  /** „Alle Teilnehmer entfernen“ (2.17 Nr. 1): zwei Rückfragen nacheinander, wie in den Einstellungen */
+  const [alleWeg, setAlleWeg] = useState<null | 'frage' | 'sicher'>(null);
+  const ta = t.eventEinstellungen.teilnehmer.alleEntfernen;
 
   const feld = useRef<HTMLInputElement>(null);
   const tabelle = useRef<HTMLDivElement>(null);
@@ -60,6 +64,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   // Die Liste nutzt die ganze Höhe bis zur unteren Leiste, bevor sie scrollt – gemessen, nicht geschätzt.
   const [hoehe, setHoehe] = useState<number | null>(null);
   const leer = liste.length === 0;
+  const alleWegMoeglich = !leer && daten.protokoll.length === 0;
   useLayoutEffect(() => {
     const miss = () => {
       const zeilen = tabelle.current;
@@ -67,12 +72,13 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
       const neu = zeilen?.parentElement?.querySelector('.tn-neu');
       if (!zeilen || !fuss || !neu) return;
       const oben = zeilen.getBoundingClientRect().top + window.scrollY;
-      setHoehe(Math.max(220, Math.floor(window.innerHeight - fuss.getBoundingClientRect().height - oben - neu.getBoundingClientRect().height - 16)));
+      const darunter = neu.getBoundingClientRect().height + (zeilen.parentElement?.querySelector('.tn-alle-weg')?.getBoundingClientRect().height ?? 0);
+      setHoehe(Math.max(220, Math.floor(window.innerHeight - fuss.getBoundingClientRect().height - oben - darunter - 16)));
     };
     miss();
     window.addEventListener('resize', miss);
     return () => window.removeEventListener('resize', miss);
-  }, [mitSuche, leer, gruppen]);
+  }, [mitSuche, leer, gruppen, alleWegMoeglich]);
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
   const speichere = async (tun: () => Promise<unknown>) => {
@@ -202,6 +208,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                 autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={80}
               />
             </form>
+            {alleWegMoeglich && <button type="button" className="tn-alle-weg" onClick={() => setAlleWeg('frage')}>{ta.knopf}</button>}
             <span id={hilfeId} hidden>{tx.griffHilfe}</span>
             <span className="nur-vorlesen" role="status">{ansage}</span>
           </div>
@@ -227,6 +234,21 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
         </aside>
       </div>
 
+      {alleWeg === 'frage' && (
+        <Dialog
+          titel={ta.frage.titel(liste.length)} onSchliessen={() => setAlleWeg(null)}
+          knoepfe={<><Knopf art="neben" onClick={() => setAlleWeg(null)}>{t.app.abbrechen}</Knopf><Knopf art="gefahr" onClick={() => setAlleWeg('sicher')}>{ta.frage.ja}</Knopf></>}
+        >{ta.frage.text}</Dialog>
+      )}
+      {alleWeg === 'sicher' && (
+        <Dialog
+          titel={ta.sicher.titel} onSchliessen={() => setAlleWeg(null)}
+          knoepfe={<>
+            <Knopf art="neben" onClick={() => setAlleWeg(null)}>{t.app.abbrechen}</Knopf>
+            <Knopf art="gefahr" onClick={() => { setAlleWeg(null); setSuche(''); void speichere(async () => { melde(ta.getan(await speicher.teilnehmerAlleEntfernen(event.id))); }); }}>{ta.sicher.ja}</Knopf>
+          </>}
+        >{ta.sicher.text}</Dialog>
+      )}
       {fenster && <NamenslisteFenster onSchliessen={schliesseFenster} onHinzufuegen={namen => void mehrereHinzufuegen(namen)} />}
     </AssistentRahmen>
   );
