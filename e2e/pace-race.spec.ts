@@ -13,7 +13,7 @@
 import { test, expect } from './hilfen';
 import type { Locator, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { aktion, bisRennenBereit, gleichstandUeberspringen, kachel, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, gleichstandUeberspringen, kachel, korrektur, legeEventAn, merkeKamera, merkeToene, neuLaden, pruefeAnsicht, start, starten, toene, toeneLeeren, trageEin, zeigeCode, zuMeineEvents } from './hilfen';
 
 const feld = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const tippe = async (page: Page, name: string, wert: string) => { await feld(page, name).fill(wert); await feld(page, name).press('Enter'); };
@@ -366,10 +366,9 @@ test.describe('Pace Race durchführen', () => {
 
     // Aufgabe im Korrekturmodus
     await aktion(page, 'Korrekturmodus');
-    await page.getByRole('button', { name: 'Person wählen' }).click();
-    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
+    await korrektur.waehle(page, 'Cleo');
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await expect(kachel(page, 'Cleo')).toContainText('aufgegeben');
     await expect(kasten).toContainText('0 von 2 im Ziel');
 
@@ -785,7 +784,7 @@ test.describe('Zieleingabe ein- und ausschalten (alle Formate)', () => {
     await fenster.getByRole('button', { name: 'Schließen' }).click();
     await aktion(page, 'Korrekturmodus');
     await expect(nummerKnopf(page)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await reiter(page, 'Leaderboard');
     await expect(page.getByRole('button', { name: /im Ziel erfassen/ })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'Startnummer eingeben' })).toHaveCount(0);

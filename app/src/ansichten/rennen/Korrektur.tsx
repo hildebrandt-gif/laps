@@ -1,16 +1,19 @@
 /*
-  Korrekturmodus (design/screens/Korrektur, design/AENDERUNGEN.md Nr. 38 und Design-Check 2).
-  Links der Erfassungsverlauf: alle Zieleinläufe, neueste zuerst – dazu, was nicht zählt (offen, abgelehnt,
-  verworfen, zurückgenommen), damit keine Zielzeit unbemerkt verloren geht. Darunter stehen alle, die noch keinen
-  Zieleinlauf haben (unterwegs, aufgegeben, nicht angetreten). Darüber dieselbe Filterzeile wie in Race Control:
-  „Alle · Unterwegs · Im Ziel“ und als vierter Filter „Raus“ (Teilpaket 2.17 Nr. 2); geöffnet wird mit „Alle“. Rechts die Korrektur zur Auswahl:
-  Zeit ändern, umbuchen, löschen, Aufgabe eintragen oder zurücknehmen. Das Rennen läuft im Hintergrund weiter:
-  Scans und Nummerneingaben werden weiter erfasst, Uhr und Stand stehen in der oberen Leiste.
-  Jede Korrektur ist ein eigener Eintrag im Protokoll; Plätze und Strafen werden danach neu berechnet.
+  Korrekturmodus (design/AENDERUNGEN.md „Korrekturmodus: Personen statt gemischter Liste“, Teilpaket 2.18; Vorlagen in
+  design/korrekturmodus/).
+  Links eine Zeile je Person in Startnummern-Reihenfolge, auch nicht Angetretene, Aufgegebene und Ausgeschiedene. Darüber
+  eine einzige Zeile: Suche, die vier Filter „Alle · Unterwegs · Im Ziel · Raus“ (2.17 Nr. 2) und der Knopf „Verlauf“.
+  Ein Tipp auf eine Person zeigt rechts (Smartphone: als Blatt) alle ihre Erfassungen in zeitlicher Reihenfolge, auch die
+  nicht gezählten. Eine Erfassung antippen öffnet sie an Ort und Stelle: Zeit ändern, umbuchen, löschen; nicht gezählte:
+  „Doch zählen“. Darunter „Erfassung nachtragen“, „Status ändern“ und „Namen entfernen“.
+  „Verlauf“ zeigt alle Erfassungen der Reihe nach, das Neueste oben, ohne Filter – für den Fall, dass man nicht weiß, bei
+  wem etwas falsch gelandet ist.
+  Nur die Darstellung ist neu: Die Korrekturen selbst sind dieselben wie zuvor. Das Rennen läuft im Hintergrund weiter;
+  jede Korrektur ist ein eigener Eintrag im Protokoll, Plätze und Strafen werden danach neu berechnet.
 */
 import { useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { kachelStand, korrekturVerlauf } from '../../app/rennanzeige';
+import { kachelStand, korrekturStand, korrekturVerlauf } from '../../app/rennanzeige';
 import type { VerlaufZeile } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
 import type { Eingabe } from '../../app/useRennen';
@@ -24,14 +27,41 @@ import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.korrektur;
 
-type Wahl = { art: 'einlauf'; teilnehmer: string; runde: number } | { art: 'person'; teilnehmer: string } | { art: 'erfassung'; id: string };
 type Knopf = { text: { titel: string; text: string }; rot?: boolean; tun: () => void };
 /** Filter wie in Race Control, dazu „Raus“: nicht angetreten, aufgegeben, ausgeschieden */
 type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'raus';
+type Tue = (k: Eingabe, erfolg: string) => Promise<boolean>;
 
 const nr = (p: Teilnehmer): string => p.startnummer.padStart(2, '0');
-/** Warum eine Erfassung nicht zählt – mit klarem Grund: offen, doppelt angetippt, verworfen, zurückgenommen, sonst „nicht gezählt“. */
-const grundArt = (e: ErfassungsStand): keyof typeof tx.zustand => (e.grund === 'doppelt' ? 'doppelt' : (e.zustand as keyof typeof tx.zustand));
+const NACHTRAG = 'nachtrag';
+
+/** Kurzer Grund, warum eine Erfassung nicht zählt – steht dort, wo sonst die Quelle steht. */
+function grundKurz(e: ErfassungsStand): string {
+  const g = tx.grundKurz;
+  if (e.grund === 'doppelt') return e.quelle === 'scan' ? g.doppelscan : e.quelle === 'tippen' ? g.doppeltGetippt : g.doppelt;
+  if (e.zustand === 'verworfen') return g.verworfen;
+  if (e.zustand === 'zurueckgenommen') return g.zurueckgenommen;
+  switch (e.grund) {
+    case 'nachfrage': case 'scansperre': case 'schon-offen': return g.zuSchnell;
+    case 'zeit-abgelaufen': return g.zuSpaet;
+    case 'im-ziel': case 'schon-erfasst': return g.schonImZiel;
+    case 'aufgegeben': return g.aufgegeben;
+    case 'ausgeschieden': return g.ausgeschieden;
+    case 'fertig': return g.laeuftNichtMit;
+    case 'nicht-angetreten': return g.nichtAngetreten;
+    case 'limit-ueberschritten': return g.nachZielschluss;
+    case 'ungueltige-zeit': return g.zeitPasstNicht;
+    default: return tx.quelle[e.quelle];
+  }
+}
+/** „Runde 2“, bei einer einzelnen Strecke „Ziel“, in der letzten Runde eines Classic Race „Runde 3 · Ziel“ (kurz, für die schmale Spalte im Verlauf: „Runde 3“); nicht gezählt: „nicht gezählt“ oder „offen“. */
+function zeilenName(leit: Leitstand, v: VerlaufZeile, kurz = false): string {
+  if (v.art === 'erfassung') return v.erfassung.zustand === 'offen' ? tx.offenKurz : tx.nichtGezaehltKurz;
+  const regeln = leit.s.rennen.regeln;
+  const soll = regeln.format === 'klassisch' ? rundenSoll(regeln) : Infinity;
+  return soll === 1 ? tx.ziel : v.runde + 1 === soll && !kurz ? tx.rundeZiel(v.runde + 1) : tx.runde(v.runde + 1);
+}
+const zeilenQuelle = (v: VerlaufZeile): string => (v.art === 'erfassung' ? grundKurz(v.erfassung) : tx.quelle[v.quelle ?? 'korrektur']);
 
 export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => void }) {
   const { s, oeffneNummer } = leit;
@@ -41,58 +71,52 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const klassisch = regeln.format === 'klassisch';
   const paceUp = regeln.format === 'pace-up';
   const strecke = klassisch && rundenSoll(regeln) === 1;
-  const [wahl, setWahl] = useState<Wahl | null>(null);
-  const [fenster, setFenster] = useState<null | 'person' | 'umbuchen' | 'name'>(null);
   const { speicher } = useApp();
-  const [suche, setSuche] = useState('');
-  const [alle, setAlle] = useState(false);
 
+  const [ansicht, setAnsicht] = useState<'personen' | 'verlauf'>('personen');
+  /** Personen: die gewählte Person */
+  const [personId, setPersonId] = useState<string | null>(null);
+  /** welche Erfassung in der Karte der Person offen ist; undefined = von selbst (genau eine Erfassung: offen), null = keine */
+  const [auf, setAuf] = useState<string | null | undefined>(undefined);
+  /** Verlauf: die gewählte Erfassung */
+  const [zeileId, setZeileId] = useState<string | null>(null);
+  const [fenster, setFenster] = useState<null | 'name' | { von: Teilnehmer; runde: number }>(null);
+  const [suche, setSuche] = useState('');
   const [filter, setFilter] = useState<Filter>('alle');
 
-  const verlauf = useMemo(() => korrekturVerlauf(s, alle), [s, alle]);
-  // Stand jeder Person wie auf ihrer Kachel in Race Control; „weiter“ (Pace Race zwischen den Runden) heißt hier „im Ziel“.
-  const staende = useMemo(() => new Map(s.rennen.teilnehmer.map(p => {
-    const stand = kachelStand(s, p);
-    return [p.id, { text: stand.text, art: (stand.art === 'weiter' ? 'im-ziel' : stand.art) as Exclude<Filter, 'alle'> }];
-  })), [s]);
-  // Wer noch keinen Zieleinlauf hat, steht als eigene Zeile unter dem Verlauf – „Alle“ zeigt damit wirklich alle.
-  const ohneEinlauf = useMemo(() => {
-    const mit = new Set(verlauf.filter(v => v.art === 'einlauf').map(v => v.teilnehmer.id));
-    return [...s.rennen.teilnehmer].filter(p => !mit.has(p.id)).sort(nachStartnummer);
-  }, [s, verlauf]);
+  const verlauf = useMemo(() => korrekturVerlauf(s), [s]);
+  const staende = useMemo(() => new Map(s.rennen.teilnehmer.map(p => [p.id, korrekturStand(s, p)])), [s]);
   const zahl = (f: Filter) => (f === 'alle' ? staende.size : [...staende.values()].filter(x => x.art === f).length);
   const filterWahl: [Filter, string][] = [
     ['alle', t.rennen.control.filter.alle(zahl('alle'))], ['unterwegs', t.rennen.control.filter.unterwegs(zahl('unterwegs'))],
     ['im-ziel', t.rennen.control.filter.imZiel(zahl('im-ziel'))], ['raus', tx.filterRaus(zahl('raus'))]
   ];
   const q = suche.trim().toLowerCase();
-  const passt = (p: Teilnehmer) => (filter === 'alle' || staende.get(p.id)?.art === filter) && (!q || p.name.toLowerCase().includes(q) || nr(p).includes(q));
-  const sichtbar = verlauf.filter(v => passt(v.teilnehmer));
-  const personen = ohneEinlauf.filter(passt);
-  const einlauf = wahl?.art === 'einlauf' ? verlauf.find(v => v.art === 'einlauf' && v.teilnehmer.id === wahl.teilnehmer && v.runde === wahl.runde) : undefined;
-  const erfassung = wahl?.art === 'erfassung' ? verlauf.find(v => v.art === 'erfassung' && v.schluessel === wahl.id) : undefined;
-  // Gibt es den gewählten Zieleinlauf nicht mehr (gelöscht, umgebucht), bleibt die Person gewählt.
-  const person = erfassung?.teilnehmer ?? (wahl && wahl.art !== 'erfassung' ? s.rennen.teilnehmer.find(p => p.id === wahl.teilnehmer) : undefined);
+  const gesucht = (p: Teilnehmer) => !q || p.name.toLowerCase().includes(q) || nr(p).includes(q);
+  const personen = [...s.rennen.teilnehmer].sort(nachStartnummer).filter(p => (filter === 'alle' || staende.get(p.id)?.art === filter) && gesucht(p));
+  const sichtbar = verlauf.filter(v => gesucht(v.teilnehmer));
+
+  const person = ansicht === 'personen' && personId ? s.rennen.teilnehmer.find(p => p.id === personId) : undefined;
+  // alle Erfassungen der Person in zeitlicher Reihenfolge, die älteste oben
+  const erfassungen = person ? verlauf.filter(v => v.teilnehmer.id === person.id).reverse() : [];
+  const gewaehlt = ansicht === 'verlauf' && zeileId ? verlauf.find(v => v.schluessel === zeileId) : undefined;
 
   const fehlerText = (a: Ausgang): string => (a.ok ? '' : tx.fehler[a.grund] ?? t.rennen.grund[a.grund] ?? tx.fehlerSonst);
   /** Korrektur ausführen und speichern; das Ergebnis wird kurz gemeldet. */
-  async function tue(k: Eingabe, erfolg: string): Promise<boolean> {
+  const tue: Tue = async (k, erfolg) => {
     const a = await s.eingabe(k);
     melde(a.ok ? erfolg : fehlerText(a), !a.ok);
     return a.ok;
-  }
+  };
   /** Ginge diese Korrektur gerade? (rechnet nur, speichert nichts) */
   const geht = (k: Eingabe): boolean => ausfuehren(s.rennen, { ...k, zeit: Date.now() } as Kommando, () => 'probe').ok;
 
   /* ---------- Was sich für die gewählte Person korrigieren lässt ---------- */
-  const knoepfe: Knopf[] = [];
+  const knoepfe: Knopf[] = []; // „Status ändern“
   let nachtrag: number | null = null; // Runde (0 = erste), für die sich eine Zeit nachtragen lässt
-  if (person && !erfassung) {
+  if (person) {
     const id = person.id, name = person.name;
-    if (einlauf?.art === 'einlauf') {
-      knoepfe.push({ text: tx.umbuchen, tun: () => setFenster('umbuchen') });
-      knoepfe.push({ text: { titel: tx.loeschen.titel, text: tx.loeschen.text(name) }, tun: () => void tue({ art: 'zeit', teilnehmer: id, runde: einlauf.runde, sek: null }, tx.loeschen.getan(name)) });
-    } else if (klassisch) {
+    if (klassisch) {
       const i = z.durchfahrten[id]?.length ?? 0;
       if (geht({ art: 'zeit', teilnehmer: id, runde: i, sek: 1 })) nachtrag = i;
     } else {
@@ -120,9 +144,12 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       if (geht({ art: 'nicht-angetreten', teilnehmer: id, an: true })) knoepfe.push({ text: tx.dns, tun: () => void tue({ art: 'nicht-angetreten', teilnehmer: id, an: true }, tx.dns.getan(name)) });
     }
   }
+  // Immer nur eine Erfassung offen. Von selbst offen: die einzige Erfassung – oder, wenn es noch keine gibt, das Nachtragen.
+  const vonSelbst = erfassungen.length === 1 ? erfassungen[0]!.schluessel : erfassungen.length === 0 && nachtrag !== null ? NACHTRAG : null;
+  const offeneZeile = auf === undefined || (auf !== null && auf !== NACHTRAG && !erfassungen.some(v => v.schluessel === auf)) ? vonSelbst : auf;
 
   /* „Namen entfernen“: nur solange die Person einen Namen hat. Kein Eintrag im Protokoll – am Rennen ändert sich nichts. */
-  const teilnahme = person && !erfassung ? s.daten.teilnahmen.find(x => x.id === person.id) : undefined;
+  const teilnahme = person ? s.daten.teilnahmen.find(x => x.id === person.id) : undefined;
   const hatNamen = !!teilnahme && anzeigeName(teilnahme) !== '';
   async function entferneNamen() {
     setFenster(null);
@@ -134,8 +161,24 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
     } catch { melde(tx.nameEntfernen.fehler, true); }
   }
 
+  const waehlePerson = (id: string, offen?: string) => { setPersonId(id); setAuf(offen); };
+  const zeige = (neu: 'personen' | 'verlauf') => { setAnsicht(neu); setSuche(''); };
+  /** Verlauf → „Alle Erfassungen von …“: zur Person wechseln, dieselbe Erfassung bleibt offen */
+  const zurPerson = (v: VerlaufZeile) => { zeige('personen'); setFilter('alle'); waehlePerson(v.teilnehmer.id, v.schluessel); };
+  const schliesse = () => { setPersonId(null); setZeileId(null); };
+
   const laeuft = st.phase === 'laeuft';
-  const offen = wahl !== null && (person !== undefined || erfassung !== undefined);
+  const offen = person !== undefined || gewaehlt !== undefined;
+  const lupe = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>;
+  const sucheFeld = (
+    <label className="kr-suche">
+      {lupe}
+      <input aria-label={tx.personSuchen} placeholder={tx.personSuchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
+    </label>
+  );
+  const inhalt = (v: VerlaufZeile) => (
+    <ErfassungInhalt key={v.schluessel} leit={leit} v={v} tue={tue} onUmbuchen={() => v.art === 'einlauf' && setFenster({ von: v.teilnehmer, runde: v.runde })} />
+  );
 
   return (
     <main className="kr">
@@ -146,88 +189,109 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       </div>
 
       <div className="kr-spalten">
-        <section className="kr-verlauf" aria-label={tx.alle}>
-          <div className="kr-verlauf-kopf">
-            <label className="kr-suche">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-              <input aria-label={tx.personSuchen} placeholder={tx.personSuchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
-            </label>
-            <div className="rc-filterknoepfe">
-              {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={filter === f} onClick={() => setFilter(f)}>{text}</button>)}
+        {ansicht === 'personen' ? (
+          <section className="kr-verlauf" aria-label={tx.personen}>
+            <div className="kr-verlauf-kopf">
+              {sucheFeld}
+              <div className="rc-filterknoepfe">
+                {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={filter === f} onClick={() => setFilter(f)}>{text}</button>)}
+              </div>
+              <button type="button" className="kr-wechsel" onClick={() => { zeige('verlauf'); setPersonId(null); }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                {tx.verlauf.knopf}
+              </button>
             </div>
-          </div>
-          {/* für alle, die noch keinen Zieleinlauf haben (Zeit nachtragen, Aufgabe, nicht angetreten) */}
-          <div className="kr-person-zeile">
-            <label className="kr-alle"><input type="checkbox" checked={alle} onChange={ev => setAlle(ev.target.checked)} />{tx.auchNichtGezaehlte}</label>
-            <button type="button" className="kr-person" onClick={() => setFenster('person')}>{tx.personWaehlen}</button>
-          </div>
-          <div className="kr-zeilen">
-            {verlauf.length === 0 && filter === 'alle' && !q && <p className="kr-leer">{tx.keine}</p>}
-            {(verlauf.length > 0 || filter !== 'alle' || !!q) && sichtbar.length + personen.length === 0 && <p className="kr-leer">{t.rennen.control.nichtsGefunden}</p>}
-            {sichtbar.map(v => {
-              const gewaehlt = v.art === 'einlauf' ? einlauf === v : erfassung === v;
-              return (
-                <button key={v.schluessel} type="button" aria-pressed={gewaehlt}
-                  className={'kr-zeile' + (gewaehlt ? ' gewaehlt' : '') + (v.art === 'erfassung' ? ' ohne ' + v.erfassung.zustand : '')}
-                  onClick={() => setWahl(v.art === 'einlauf' ? { art: 'einlauf', teilnehmer: v.teilnehmer.id, runde: v.runde } : { art: 'erfassung', id: v.schluessel })}>
-                  <span className="kr-runde">{v.art === 'einlauf' ? (strecke ? tx.ziel : tx.runde(v.runde + 1)) : tx.zustand[grundArt(v.erfassung)]}</span>
+            <div className="kr-zeilen">
+              {personen.length === 0 && <p className="kr-leer">{s.rennen.teilnehmer.length === 0 ? tx.keinePersonen : t.rennen.control.nichtsGefunden}</p>}
+              {personen.map(p => {
+                const stand = staende.get(p.id)!;
+                const an = person?.id === p.id;
+                return (
+                  <button key={p.id} type="button" aria-pressed={an} className={'kr-zeile person ' + stand.art + (an ? ' gewaehlt' : '')} onClick={() => waehlePerson(p.id)}>
+                    <b className="kr-nr">{nr(p)}</b>
+                    <b className="kr-name">{p.name}</b>
+                    <span className="kr-stand">{stand.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ) : (
+          <section className="kr-verlauf" aria-label={tx.verlauf.titel}>
+            <div className="kr-verlauf-kopf">
+              <button type="button" className="kr-wechsel" onClick={() => { zeige('personen'); setZeileId(null); }}><span aria-hidden="true">‹</span>{tx.verlauf.zurueck}</button>
+              <span className="kr-verlauf-titel"><b>{tx.verlauf.titel}</b> {tx.verlauf.anzahl(verlauf.length)}</span>
+              {sucheFeld}
+            </div>
+            <div className="kr-zeilen">
+              {sichtbar.length === 0 && <p className="kr-leer">{verlauf.length === 0 ? tx.verlauf.leer : t.rennen.control.nichtsGefunden}</p>}
+              {sichtbar.map(v => (
+                <button key={v.schluessel} type="button" aria-pressed={gewaehlt === v}
+                  className={'kr-zeile' + (gewaehlt === v ? ' gewaehlt' : '') + (v.art === 'erfassung' ? ' ohne' : '')} onClick={() => setZeileId(v.schluessel)}>
+                  <span className="kr-runde">{zeilenName(leit, v, true)}</span>
                   <b className="kr-nr">{nr(v.teilnehmer)}</b>
                   <b className="kr-name">{v.teilnehmer.name}</b>
                   <span className="kr-zeit">{fmtZeit(v.sek)}</span>
-                  <span className="kr-quelle">{tx.quelle[v.quelle ?? 'korrektur']}</span>
+                  <span className="kr-quelle">{zeilenQuelle(v)}</span>
                 </button>
-              );
-            })}
-            {personen.map(p => {
-              const gewaehlt = wahl?.art === 'person' && wahl.teilnehmer === p.id;
-              return (
-                <button key={p.id} type="button" aria-pressed={gewaehlt} className={'kr-zeile person' + (gewaehlt ? ' gewaehlt' : '') + (staende.get(p.id)?.art === 'raus' ? ' raus' : '')}
-                  onClick={() => setWahl({ art: 'person', teilnehmer: p.id })}>
-                  <span className="kr-runde" />
-                  <b className="kr-nr">{nr(p)}</b>
-                  <b className="kr-name">{p.name}</b>
-                  <span className="kr-stand">{staende.get(p.id)?.text}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
-        <aside className={'kr-seite' + (offen ? ' offen' : '')}>
-          {!offen && <p className="kr-nichts">{tx.nichtsGewaehlt}</p>}
-          {offen && erfassung?.art === 'erfassung' && (
-            <NichtGezaehlt key={erfassung.schluessel} leit={leit} v={erfassung} onZu={() => setWahl(null)} tue={tue} />
-          )}
-          {offen && !erfassung && person && (
+        <aside className={'kr-seite' + (offen ? ' offen' : '')} aria-label={tx.ausgewaehlt}>
+          {!offen && <p className="kr-nichts">{ansicht === 'personen' ? tx.nichtsGewaehlt : tx.nichtsGewaehltVerlauf}</p>}
+          {person && (
             <>
               <section className="kr-karte">
-                <Kopf onZu={() => setWahl(null)} />
-                <div className="kr-wer">
-                  <b>{person.name}</b>
-                  <span>{einlauf?.art === 'einlauf'
-                    ? [nr(person), strecke ? tx.ziel : tx.runde(einlauf.runde + 1), tx.per(tx.quelle[einlauf.quelle ?? 'korrektur'])].join(' · ')
-                    : [nr(person), kachelStand(s, person).text].join(' · ')}</span>
-                </div>
-                {einlauf?.art === 'einlauf' && (
-                  <ZeitFeld key={einlauf.schluessel + '/' + einlauf.sek} titel={strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(einlauf.sek)} knopf={tx.zeitSpeichern}
-                    onSpeichern={sekunden => tue({ art: 'zeit', teilnehmer: person.id, runde: einlauf.runde, sek: sekunden }, tx.zeitGespeichert(person.name))} />
-                )}
-                {!einlauf && nachtrag !== null && (
-                  <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf}
-                    onSpeichern={async sekunden => {
-                      const runde = nachtrag!;
-                      // Classic Race: Eingetragen wird die Rennzeit beim Zieleinlauf (die steht auf der Uhr), gespeichert die Rundenzeit.
-                      const davor = klassisch ? sek(z.durchfahrten[person.id]?.[runde - 1] ?? 0) : 0;
-                      if (sekunden <= davor) { melde(tx.fehler['ungueltige-zeit']!, true); return false; }
-                      const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde, sek: sekunden - davor }, tx.nachtragen.getan(person.name));
-                      if (ok) setWahl({ art: 'einlauf', teilnehmer: person.id, runde });
-                      return ok;
-                    }} />
+                <Kopf onZu={schliesse} />
+                <div className="kr-wer"><b>{person.name}</b><span>{nr(person)} · {staende.get(person.id)?.karte}</span></div>
+                <span className="kr-marke leise">{tx.erfassungen(erfassungen.length)}</span>
+                {erfassungen.length === 0 && <p className="kr-klein">{tx.keineErfassung}</p>}
+                {(erfassungen.length > 0 || nachtrag !== null) && (
+                  <div className="kr-erf">
+                    {erfassungen.map(v => {
+                      const an = offeneZeile === v.schluessel;
+                      return (
+                        <div key={v.schluessel} className={'kr-erf-zeile' + (an ? ' offen' : '') + (v.art === 'erfassung' ? ' ohne' : '')}>
+                          <button type="button" aria-expanded={an} onClick={() => setAuf(an ? null : v.schluessel)}>
+                            <b className="kr-erf-was">{zeilenName(leit, v)}</b>
+                            <b className="kr-zeit">{fmtZeit(v.sek)}</b>
+                            <span className="kr-quelle">{zeilenQuelle(v)}</span>
+                            <span className="kr-erf-pfeil" aria-hidden="true">{an ? '▾' : '›'}</span>
+                          </button>
+                          {an && <div className="kr-erf-inhalt">{inhalt(v)}</div>}
+                        </div>
+                      );
+                    })}
+                    {nachtrag !== null && (
+                      <div className={'kr-erf-zeile nachtrag' + (offeneZeile === NACHTRAG ? ' offen' : '')}>
+                        <button type="button" aria-expanded={offeneZeile === NACHTRAG} onClick={() => setAuf(offeneZeile === NACHTRAG ? null : NACHTRAG)}>
+                          <b className="kr-erf-was"><span aria-hidden="true">+ </span>{tx.nachtragen.zeile}</b>
+                          <span className="kr-erf-pfeil" aria-hidden="true">{offeneZeile === NACHTRAG ? '▾' : '›'}</span>
+                        </button>
+                        {offeneZeile === NACHTRAG && (
+                          <div className="kr-erf-inhalt">
+                            <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf}
+                              onSpeichern={async sekunden => {
+                                const runde = nachtrag!;
+                                // Classic Race: Eingetragen wird die Rennzeit beim Zieleinlauf (die steht auf der Uhr), gespeichert die Rundenzeit.
+                                const davor = klassisch ? sek(z.durchfahrten[person.id]?.[runde - 1] ?? 0) : 0;
+                                if (sekunden <= davor) { melde(tx.fehler['ungueltige-zeit']!, true); return false; }
+                                const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde, sek: sekunden - davor }, tx.nachtragen.getan(person.name));
+                                if (ok) setAuf(`${person.id}/${runde}`);
+                                return ok;
+                              }} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 )}
               </section>
               {knoepfe.length > 0 && (
                 <section className="kr-weitere">
-                  <span className="kr-marke">{tx.weitere}</span>
+                  <span className="kr-marke">{tx.status}</span>
                   {knoepfe.map(k => (
                     <button key={k.text.titel} type="button" className={k.rot ? 'rot' : ''} onClick={k.tun}><span>{k.text.titel}</span><span>{k.text.text}</span></button>
                   ))}
@@ -236,12 +300,25 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
               {hatNamen && <button type="button" className="kr-name-weg" onClick={() => setFenster('name')}>{tx.nameEntfernen.knopf}</button>}
             </>
           )}
+          {gewaehlt && (
+            <>
+              <section className="kr-karte">
+                <Kopf onZu={schliesse} />
+                <div className="kr-wer">
+                  <b>{gewaehlt.teilnehmer.name}</b>
+                  <span>{[nr(gewaehlt.teilnehmer), zeilenName(leit, gewaehlt), gewaehlt.art === 'einlauf' ? tx.per(zeilenQuelle(gewaehlt)) : zeilenQuelle(gewaehlt)].join(' · ')}</span>
+                </div>
+                {inhalt(gewaehlt)}
+              </section>
+              <section className="kr-weitere">
+                <span className="kr-marke">{tx.weitere}</span>
+                <button type="button" onClick={() => zurPerson(gewaehlt)}><span>{tx.verlauf.zurPerson.titel(gewaehlt.teilnehmer.name)}</span><span>{tx.verlauf.zurPerson.text}</span></button>
+              </section>
+            </>
+          )}
         </aside>
       </div>
 
-      {fenster === 'person' && (
-        <PersonenWahl leit={leit} titel={tx.personWaehlen} onZu={() => setFenster(null)} onWahl={p => { setFenster(null); setWahl({ art: 'person', teilnehmer: p.id }); }} />
-      )}
       {fenster === 'name' && person && (
         <Dialog titel={tx.nameEntfernen.titel} onSchliessen={() => setFenster(null)} knoepfe={
           <>
@@ -250,9 +327,14 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
           </>
         }><b>{person.name} · {nr(person)}</b><br />{tx.nameEntfernen.text}</Dialog>
       )}
-      {fenster === 'umbuchen' && einlauf?.art === 'einlauf' && (
-        <Umbuchen leit={leit} von={einlauf.teilnehmer} runde={einlauf.runde} onZu={() => setFenster(null)}
-          onFertig={nach => { setFenster(null); setWahl({ art: 'person', teilnehmer: nach.id }); }} />
+      {fenster && fenster !== 'name' && (
+        <Umbuchen leit={leit} von={fenster.von} runde={fenster.runde} onZu={() => setFenster(null)}
+          onFertig={nach => {
+            // weiter bei der Person, die den Zieleinlauf jetzt hat
+            const neu = `${nach.id}/${fenster.runde}`;
+            setFenster(null);
+            if (ansicht === 'personen') waehlePerson(nach.id, neu); else setZeileId(neu);
+          }} />
       )}
     </main>
   );
@@ -290,20 +372,37 @@ function ZeitFeld({ titel, anfang, knopf, hinweis, onSpeichern }: { titel: strin
   );
 }
 
-/** Eine Erfassung, die nicht zählt: nachträglich werten, verwerfen oder – bei fester Zeit – den Zeitpunkt richtigstellen. */
-function NichtGezaehlt({ leit, v, onZu, tue }: { leit: Leitstand; v: VerlaufZeile & { art: 'erfassung' }; onZu: () => void; tue: (k: Eingabe, erfolg: string) => Promise<boolean> }) {
+/**
+ * Was sich an einer Erfassung korrigieren lässt – in der Karte der Person unter der aufgeklappten Zeile, im Verlauf in der Karte.
+ * Gezählter Zieleinlauf: Zeit ändern, umbuchen, löschen. Nicht gezählt: nachträglich werten („Doch zählen“), eine offene
+ * verwerfen oder – nach Ablauf der festen Laufzeit erfasst – den Zeitpunkt richtigstellen.
+ */
+function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: VerlaufZeile; tue: Tue; onUmbuchen: () => void }) {
   const { s } = leit;
-  const e = v.erfassung;
   const p = v.teilnehmer;
+  if (v.art === 'einlauf') {
+    const regeln = s.rennen.regeln;
+    const strecke = regeln.format === 'klassisch' && rundenSoll(regeln) === 1;
+    return (
+      <>
+        <ZeitFeld key={v.sek} titel={strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}
+          onSpeichern={sekunden => tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: sekunden }, tx.zeitGespeichert(p.name))} />
+        <div className="kr-zwei">
+          <button type="button" className="rl-knopf" aria-label={tx.umbuchen.titel} onClick={onUmbuchen}>{tx.umbuchen.kurz}</button>
+          <button type="button" className="rl-knopf" aria-label={tx.loeschen.titel} onClick={() => void tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: null }, tx.loeschen.getan(p.name))}>{tx.loeschen.kurz}</button>
+        </div>
+      </>
+    );
+  }
+  const e = v.erfassung;
   const h = t.rennen.hinweis;
   const start = s.z.start;
   const zuSpaet = e.grund === 'zeit-abgelaufen' && start !== null;
-  const warum = e.zustand === 'offen' ? tx.offenText : e.grund === 'doppelt' ? tx.zustandLang.doppelt : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[grundArt(e)];
+  const warum = e.zustand === 'offen' ? tx.offenText : e.grund === 'doppelt' ? tx.zustandLang.doppelt
+    : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[e.zustand as 'verworfen' | 'zurueckgenommen'];
   return (
-    <section className="kr-karte">
-      <Kopf onZu={onZu} />
-      <div className="kr-wer"><b>{p.name}</b><span>{nr(p)} · {tx.erfasstUm(uhrzeit(e.zeit), tx.quelle[e.quelle])}</span></div>
-      <p className="kr-warum">{warum}</p>
+    <>
+      <p className="kr-warum">{warum}<span className="kr-klein">{tx.erfasstUm(uhrzeit(e.zeit), tx.quelle[e.quelle])}</span></p>
       {zuSpaet ? (
         <ZeitFeld titel={tx.richtigstellen.feld} anfang={fmtZeit(sek(e.zeit - start))} knopf={tx.richtigstellen.knopf} hinweis={<span className="kr-klein">{tx.richtigstellen.hinweis}</span>}
           onSpeichern={sekunden => tue({ art: 'erfassung-zeit', erfassung: e.id, neueZeit: start + sekunden * 1000 }, tx.richtigstellen.getan(p.name))} />
@@ -313,7 +412,7 @@ function NichtGezaehlt({ leit, v, onZu, tue }: { leit: Leitstand; v: VerlaufZeil
           <button type="button" className="kr-speichern" onClick={() => void tue({ art: 'entscheidung', erfassung: e.id, ergebnis: 'bestaetigt' }, h.gezaehlt(p.name))}>{tx.zaehlen}</button>
         </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -345,7 +444,7 @@ export function Umbuchen({ leit, von, runde, onFertig, onZu }: { leit: Leitstand
   );
 }
 
-/** Person aus der Teilnehmerliste wählen (für „Person wählen“ und als Ziel beim Umbuchen). */
+/** Person aus der Teilnehmerliste wählen (Ziel beim Umbuchen). */
 function PersonenWahl({ leit, titel, ohne, onWahl, onZu }: { leit: Leitstand; titel: string; ohne?: string; onWahl: (p: Teilnehmer) => void; onZu: () => void }) {
   const { s } = leit;
   const [suche, setSuche] = useState('');

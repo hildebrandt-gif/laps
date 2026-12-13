@@ -6,13 +6,13 @@
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, zumEvent } from './hilfen';
+import { aktion, bisRennenBereit, kachel, korrektur, legeEventAn, neuLaden, pruefeAnsicht, rundenSetzen, start, starten, zumEvent } from './hilfen';
 
 const reiter = (page: Page, name: 'Leaderboard' | 'Race Control' | 'Einstellungen') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 const tafel = (page: Page) => page.getByRole('region', { name: 'Leaderboard' });
 const zeile = (page: Page, name: string) => tafel(page).getByRole('button', { name: new RegExp(name) });
 const zeilen = (page: Page) => tafel(page).getByRole('button').allInnerTexts().then(l => l.map(x => x.replace(/\s+/g, ' ').trim()));
-const korrekturListe = (page: Page) => page.getByRole('region', { name: /Alle Zieleinläufe/ });
+const korrekturListe = (page: Page) => korrektur.liste(page);
 
 test.describe('Nr. 1 · Alle Teilnehmer entfernen', () => {
   test('vor dem Start, unauffällig am Ende der Liste, mit doppelter Rückfrage', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('Nr. 2 · Korrekturmodus mit Filter', () => {
     const liste = korrekturListe(page);
     const filter = liste.locator('.rc-filterknopf');
     const eintraege = liste.locator('.kr-zeile');
-    // öffnet mit „Alle“: oben der Zieleinlauf von Anna, darunter alle, die noch keinen haben
+    // öffnet mit „Alle“: eine Zeile je Person in Startnummern-Reihenfolge (Teilpaket 2.18), rechts der Stand
     await expect(filter).toHaveText(['Alle 5', 'Unterwegs 3', 'Im Ziel 1', 'Raus 1']);
     await expect(filter.first()).toHaveAttribute('aria-pressed', 'true');
     await expect(eintraege).toHaveCount(5);
@@ -121,9 +121,10 @@ test.describe('Nr. 2 · Korrekturmodus mit Filter', () => {
     await pruefeAnsicht(page);
 
     // eine Person ohne Zieleinlauf direkt aus der Liste wählen: Dana gibt auf
-    await eintraege.filter({ hasText: 'Dana' }).click();
+    await korrektur.waehle(page, 'Dana');
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
     await expect(page.getByText('Aufgabe von Dana eingetragen')).toBeVisible();
+    await korrektur.zu(page);
     await expect(filter).toHaveText(['Alle 5', 'Unterwegs 2', 'Im Ziel 1', 'Raus 2']);
 
     // „Raus“: aufgegeben und nicht angetreten
@@ -324,7 +325,7 @@ test.describe('Nr. 14 · Rennen beenden', () => {
     await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
     const liste = korrekturListe(page);
     await expect(liste.locator('.rc-filterknopf')).toHaveText(['Alle 4', 'Unterwegs 0', 'Im Ziel 2', 'Raus 2']);
-    await liste.locator('.kr-zeile.person').filter({ hasText: 'Cleo' }).click();
+    await korrektur.waehle(page, 'Cleo');
     await page.getByRole('button', { name: /Doch angetreten/ }).click();
     await expect(page.getByText('Cleo ist wieder dabei')).toBeVisible();
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
@@ -345,10 +346,10 @@ test.describe('Nr. 14 · Rennen beenden', () => {
     await page.clock.fastForward(120_000);
     await kachel(page, 'Anna').click(); // eine Runde von zwei: unterwegs, aber mit Erfassung
     await aktion(page, 'Korrekturmodus');
-    await korrekturListe(page).locator('.kr-zeile.person').filter({ hasText: 'Ben' }).click();
+    await korrektur.waehle(page, 'Ben');
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
     await expect(page.getByText('Aufgabe von Ben eingetragen')).toBeVisible();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
 
     await aktion(page, 'Rennen beenden');
     const frage = page.getByRole('alertdialog');

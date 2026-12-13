@@ -294,29 +294,57 @@ export const rennen = {
     bannerRuhe: 'Antippen öffnet die Korrektur. Platzierungen und Strafen werden nach jeder Änderung neu berechnet.',
     beenden: 'Korrekturmodus beenden',
     uhr: { runde: (n: number, zeit: string) => `Runde ${n} · ${zeit}`, laeuft: (zeit: string) => `Rennzeit ${zeit}` },
-    alle: 'Alle Zieleinläufe · neueste zuerst',
+    /* Teilpaket 2.18: links eine Zeile je Person, über den Knopf „Verlauf“ alle Erfassungen der Reihe nach */
+    personen: 'Personen',
+    keinePersonen: 'Noch keine Teilnehmer.',
+    /* Stand in der Personenliste; in der Karte ohne Haken */
+    stand: {
+      unterwegs: 'unterwegs',
+      unterwegsRunde: (n: number) => `unterwegs · Runde ${n}`,
+      offen: 'offene Erfassung',
+      imZiel: (zeit: string) => `✓ im Ziel · ${zeit}`,
+      karteImZiel: (zeit: string) => `im Ziel · ${zeit}`,
+      karteImZielRunden: (n: number, zeit: string) => `im Ziel · ${runden(n)} · ${zeit}`
+    },
+    verlauf: {
+      knopf: 'Verlauf',
+      zurueck: 'Personen',
+      titel: 'Verlauf',
+      anzahl: (n: number) => (n === 1 ? '1 Erfassung' : `${n} Erfassungen`),
+      leer: 'Noch keine Erfassung.',
+      zurPerson: { titel: (name: string) => `Alle Erfassungen von ${name}`, text: 'wechselt zur Person' }
+    },
+    erfassungen: (n: number) => `Erfassungen · ${n}`,
+    keineErfassung: 'Noch keine Erfassung.',
+    rundeZiel: (n: number) => `Runde ${n} · Ziel`,
+    nichtGezaehltKurz: 'nicht gezählt',
+    offenKurz: 'offen',
+    /* kurzer Grund einer nicht gezählten Erfassung; steht dort, wo sonst die Quelle steht */
+    grundKurz: {
+      doppelscan: 'Doppelscan', doppeltGetippt: 'doppelt angetippt', doppelt: 'doppelt erfasst',
+      zuSchnell: 'zu schnell', verworfen: 'verworfen', zurueckgenommen: 'zurückgenommen', zuSpaet: 'zu spät',
+      schonImZiel: 'schon im Ziel', aufgegeben: 'aufgegeben', ausgeschieden: 'ausgeschieden', laeuftNichtMit: 'läuft nicht mit',
+      nichtAngetreten: 'nicht angetreten', nachZielschluss: 'nach Zielschluss', zeitPasstNicht: 'Zeit passt nicht'
+    },
+    status: 'Status ändern',
     /* vierter Filter neben „Alle · Unterwegs · Im Ziel“: nicht angetreten, aufgegeben, ausgeschieden */
     filterRaus: (n: number) => `Raus ${n}`,
-    keine: 'Noch kein Zieleinlauf.',
     runde: (n: number) => `Runde ${n}`,
     ziel: 'Ziel',
     quelle: { tippen: 'Antippen', nummer: 'Nummer', scan: 'Scan', rennleitung: 'Rennleitung', automatik: 'Automatik', korrektur: 'Korrektur' },
     per: (quelle: string) => `per ${quelle}`,
-    /* kurz, für die schmale erste Spalte des Verlaufs */
-    zustand: { offen: 'offen', abgelehnt: 'nicht gezählt', verworfen: 'verworfen', zurueckgenommen: 'zurück­genommen', doppelt: 'doppelt angetippt' },
-    auchNichtGezaehlte: 'Auch nicht gezählte zeigen',
     zustandLang: { offen: 'Offen', abgelehnt: 'Nicht gezählt', verworfen: 'Verworfen – zählt nicht.', zurueckgenommen: 'Zurückgenommen – zählt nicht.', doppelt: 'Doppelt angetippt: innerhalb von 5 Sekunden nach einer Erfassung derselben Person. Zählt nicht.' },
     ausgewaehlt: 'Ausgewählt',
     schliessen: 'Auswahl schließen',
-    nichtsGewaehlt: 'Links einen Zieleinlauf antippen. Für jemanden ohne Zieleinlauf: „Person wählen“.',
-    personWaehlen: 'Person wählen',
+    nichtsGewaehlt: 'Links eine Person antippen: Dort stehen alle ihre Erfassungen, auch die nicht gezählten.',
+    nichtsGewaehltVerlauf: 'Links eine Erfassung antippen.',
     personSuchen: 'Name oder Nummer suchen',
     zeitRunde: 'Zeit dieser Runde',
     zielzeit: 'Zielzeit',
     zeitSpeichern: 'Zeit speichern',
     zeitGespeichert: (name: string) => `Zeit von ${name} gespeichert`,
     zeitUngueltig: 'Bitte eine Zeit wie 8:47 eingeben.',
-    nachtragen: { runde: (runde: number) => `Zeit für Runde ${runde} nachtragen`, ziel: 'Zielzeit nachtragen', rennzeit: (runde: number) => `Runde ${runde} nachtragen · Rennzeit beim Zieleinlauf`, knopf: 'Zeit nachtragen', getan: (name: string) => `Zeit für ${name} nachgetragen` },
+    nachtragen: { runde: (runde: number) => `Zeit für Runde ${runde} nachtragen`, ziel: 'Zielzeit nachtragen', rennzeit: (runde: number) => `Runde ${runde} nachtragen · Rennzeit beim Zieleinlauf`, knopf: 'Zeit nachtragen', zeile: 'Erfassung nachtragen', getan: (name: string) => `Zeit für ${name} nachgetragen` },
     weitere: 'Weitere Korrekturen',
     nameEntfernen: {
       knopf: 'Namen entfernen',
@@ -327,12 +355,12 @@ export const rennen = {
       fehler: 'Der Name ließ sich nicht entfernen. Bitte noch einmal versuchen.'
     },
     umbuchen: {
-      titel: 'Auf andere Person umbuchen', text: 'z. B. Kachel daneben erwischt',
+      titel: 'Auf andere Person umbuchen', text: 'z. B. Kachel daneben erwischt', kurz: 'Umbuchen',
       wahl: (name: string) => `Zieleinlauf von ${name} umbuchen auf …`,
       getan: (von: string, nach: string) => `Zieleinlauf von ${von} auf ${nach} umgebucht`,
       frage: { titel: 'Zeit ersetzen?', text: (nach: string) => `${nach} hat für diese Runde schon eine Erfassung. Soll sie durch diesen Zieleinlauf ersetzt werden?`, nein: 'Abbrechen', ja: 'Ersetzen' }
     },
-    loeschen: { titel: 'Zieleinlauf löschen', text: (name: string) => `${name} gilt dann wieder als unterwegs`, getan: (name: string) => `Zieleinlauf von ${name} gelöscht` },
+    loeschen: { kurz: 'Löschen', titel: 'Zieleinlauf löschen', text: (name: string) => `${name} gilt dann wieder als unterwegs`, getan: (name: string) => `Zieleinlauf von ${name} gelöscht` },
     wiederHolen: { titel: 'Wieder ins Rennen holen', text: 'Aufgabe zurücknehmen', getan: (name: string) => `${name} ist wieder im Rennen` },
     aufgabe: { titel: 'Aufgabe eintragen', text: 'Läufer hört freiwillig auf', getan: (name: string) => `Aufgabe von ${name} eingetragen` },
     /* Pace Up: aufhören, aussetzen, wieder einsteigen */
@@ -345,7 +373,7 @@ export const rennen = {
     erfasstUm: (uhrzeit: string, quelle: string) => `erfasst um ${uhrzeit} · per ${quelle}`,
     nichtGezaehlt: (grund: string) => `Zählt nicht: ${grund}.`,
     offenText: 'Die Erfassung wurde zurückgehalten und zählt noch nicht.',
-    zaehlen: 'Trotzdem zählen',
+    zaehlen: 'Doch zählen',
     verwerfen: 'Verwerfen',
     richtigstellen: { feld: 'Tatsächlich im Ziel bei (Rennzeit)', knopf: 'Zeitpunkt richtigstellen', hinweis: 'Für eine versehentlich zu spät erfasste Runde: Liegt der tatsächliche Zeitpunkt vor dem Ablauf der Laufzeit, zählt sie.', getan: (name: string) => `Runde von ${name} zählt jetzt` },
     fehler: {
@@ -355,7 +383,7 @@ export const rennen = {
       'ungueltige-zeit': 'Diese Zeit passt nicht zu den übrigen Zeiten.',
       reihenfolge: 'Erst die Runden davor eintragen.',
       'im-ziel': 'Diese Person ist schon im Ziel.',
-      aufgegeben: 'Diese Person hat aufgegeben. Erst über „Person wählen“ wieder ins Rennen holen.',
+      aufgegeben: 'Diese Person hat aufgegeben. Erst über „Status ändern“ wieder ins Rennen holen.',
       'offene-erfassungen': 'Es gibt noch eine offene Erfassung. Bitte erst bestätigen oder verwerfen.',
       'keine-runde-uebrig': 'Es ist keine Runde mehr übrig.',
       'zu-spaet': 'Das lässt sich nicht mehr zurücknehmen.',

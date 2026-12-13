@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { aktion, bisRennenBereit, ERSTER_START, kachel, legeEventAn, neuLaden, pruefeAnsicht, start, starten, zuMeineEvents } from './hilfen';
+import { aktion, bisRennenBereit, ERSTER_START, kachel, korrektur, legeEventAn, neuLaden, pruefeAnsicht, start, starten, zuMeineEvents } from './hilfen';
 import { de } from '../app/src/texte/de';
 
 const tx = de.rechtliches;
@@ -188,7 +188,6 @@ test.describe('Die Textseiten funktionieren ohne Internet', () => {
   ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten.“ (design/AENDERUNGEN.md, „Namen entfernen“)
 */
 test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start', () => {
-  const verlauf = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
   const FRAGE = 'Der Name wird gelöscht. Zeiten und Plätze bleiben erhalten. Das lässt sich nicht rückgängig machen.';
   const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 
@@ -201,10 +200,10 @@ test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start'
     await page.clock.fastForward(20_000);
     await kachel(page, 'Ben').click();
     await aktion(page, 'Korrekturmodus');
-    await verlauf(page, /Anna/).click();
-    const zeit = (await verlauf(page, /Anna/).locator('.kr-zeit').innerText()).trim();
+    await korrektur.waehle(page, 'Anna');
+    const zeit = (await korrektur.erfassungen(page).locator('.kr-zeit').innerText()).trim();
     expect(zeit).toMatch(/^10:0\d$/);
-    // unauffällig am Ende der Läufer-Details: unter „Weitere Korrekturen“
+    // unauffällig am Ende der Karte: unter „Status ändern“
     const knopf = page.getByRole('button', { name: 'Namen entfernen', exact: true });
     await expect(knopf).toBeVisible();
     expect(await knopf.evaluate(k => k === k.parentElement!.lastElementChild && getComputedStyle(k).backgroundColor === 'rgba(0, 0, 0, 0)')).toBe(true);
@@ -218,18 +217,21 @@ test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start'
     await expect(frage).toContainText('Anna · 01');
     await pruefeAnsicht(page);
     await frage.getByRole('button', { name: 'Abbrechen' }).click();
-    await expect(verlauf(page, /Anna/)).toBeVisible();
+    await expect(korrektur.karte(page)).toContainText('Anna');
 
     await knopf.click();
     await frage.getByRole('button', { name: 'Namen entfernen', exact: true }).click();
     await expect(page.getByText('Name entfernt. Es steht jetzt überall „Startnummer 01“.')).toBeVisible();
-    await expect(verlauf(page, /Startnummer 01/)).toContainText(zeit);
+    await expect(korrektur.karte(page)).toContainText('Startnummer 01');
+    await expect(korrektur.erfassungen(page)).toContainText(zeit);
     await expect(page.getByText('Anna')).toHaveCount(0);
     // die Zeile gibt es für diese Person nicht mehr, für andere schon
     await expect(knopf).toHaveCount(0);
-    await verlauf(page, /Ben/).click();
+    await korrektur.zu(page);
+    await expect(korrektur.person(page, 'Startnummer 01')).toContainText(`✓ im Ziel · ${zeit}`);
+    await korrektur.waehle(page, 'Ben');
     await expect(knopf).toBeVisible();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
 
     // Race Control und Leaderboard
     // auf der Kachel steht die Nummer schon groß: dort „ohne Namen“ statt „Startnummer 01“
@@ -280,10 +282,10 @@ test.describe('Zusage der Datenschutzerklärung: Namen entfernen nach dem Start'
     // auch im abgeschlossenen Event: über „Korrekturmodus“ bei „Rennen beendet“
     await page.goto(`/#/event/${id}`);
     await page.getByRole('button', { name: 'Korrekturmodus', exact: true }).click();
-    await verlauf(page, /Ben/).click();
+    await korrektur.waehle(page, 'Ben');
     await page.getByRole('button', { name: 'Namen entfernen', exact: true }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Namen entfernen', exact: true }).click();
-    await expect(verlauf(page, /Startnummer 02/)).toBeVisible();
+    await expect(korrektur.karte(page)).toContainText('Startnummer 02');
     await expect(page.getByText('Ben', { exact: true })).toHaveCount(0);
     await zuMeineEvents(page);
     await expect(page.getByText('Startnummer 01').first()).toBeVisible(); // Sieg auf der Karte in „Meine Events“

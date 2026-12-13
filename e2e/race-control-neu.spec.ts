@@ -11,7 +11,7 @@
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { aktion, aktionsKnopf, bisRennenBereit, innerhalbDerRaender, mehr, pruefeAnsicht, rundenSetzen, setzeRaender, starten, uhr } from './hilfen';
+import { aktion, aktionsKnopf, bisRennenBereit, innerhalbDerRaender, korrektur, mehr, pruefeAnsicht, rundenSetzen, setzeRaender, starten, uhr } from './hilfen';
 
 const VORNAMEN = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil', 'Finn', 'Greta', 'Hanna', 'Ida', 'Jon', 'Kira', 'Lars', 'Mia', 'Nils', 'Ole', 'Pia', 'Rob', 'Sara', 'Tom', 'Uma', 'Vera', 'Willi', 'Xaver', 'Yara', 'Zoe', 'Arne', 'Bea', 'Caro', 'Dirk', 'Eva', 'Falk', 'Gesa', 'Hugo', 'Ines', 'Jule', 'Kai', 'Lea', 'Max', 'Nora', 'Otto'];
 /** n erfundene, eindeutige Namen */
@@ -20,7 +20,6 @@ const liste = (page: Page) => page.getByRole('list', { name: 'Läufer' });
 /** die Kachel genau dieser Person (auch wenn es „Anna 2“ gibt) */
 const kachel = (page: Page, name: string) => liste(page).locator('.rc-kachel').filter({ has: page.locator('.name').getByText(name, { exact: true }) });
 const breit = (page: Page) => (page.viewportSize()?.width ?? 0) > 640;
-const zeile = (page: Page, text: RegExp | string) => page.getByRole('region', { name: /Alle Zieleinläufe/ }).getByRole('button', { name: text });
 const kasten = async (page: Page, wo: string) => (await page.locator(wo).first().boundingBox())!;
 const farbe = (page: Page, wert: string) => page.evaluate(w => {
   const probe = document.createElement('i');
@@ -251,15 +250,14 @@ test.describe('Kacheln springen nie während einer Runde', () => {
 
     // Aufgabe („läuft nicht mehr mit“) und eine korrigierte Zeit im Korrekturmodus
     await aktion(page, 'Korrekturmodus');
-    await page.getByRole('button', { name: 'Person wählen' }).click();
-    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Cleo/ }).click();
+    await korrektur.waehle(page, 'Cleo');
     await page.getByRole('button', { name: /Läuft nicht mehr mit/ }).click();
     await expect(page.getByText('Cleo läuft nicht mehr mit')).toBeVisible();
-    await zeile(page, /Ben/).click();
+    await korrektur.waehle(page, 'Ben');
     await page.getByLabel('Zeit dieser Runde').fill('0:35');
     await page.getByRole('button', { name: 'Zeit speichern' }).click();
     await expect(page.getByText('Zeit von Ben gespeichert')).toBeVisible();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await expect(kachel(page, 'Cleo')).toHaveClass(/raus/);
     await expect(kachel(page, 'Ben')).toContainText('00:35');
     await unveraendert('nach Aufgabe und Korrektur');
@@ -317,10 +315,9 @@ test.describe('Kacheln springen nie während einer Runde', () => {
     await kachel(page, 'Finn').click();
     // Aufgabe im Korrekturmodus: Ben ist raus, seine Kachel bleibt bis zum Ende der Runde, wo sie ist
     await aktion(page, 'Korrekturmodus');
-    await page.getByRole('button', { name: 'Person wählen' }).click();
-    await page.getByRole('dialog', { name: 'Person wählen' }).getByRole('button', { name: /Ben/ }).click();
+    await korrektur.waehle(page, 'Ben');
     await page.getByRole('button', { name: /Aufgabe eintragen/ }).click();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await expect(kachel(page, 'Ben')).toContainText('aufgegeben');
     expect(await lagen(page)).toEqual(start);
     await page.clock.fastForward(20_000);
@@ -441,7 +438,7 @@ test.describe('Teil 2 · Smartphone mit einer Hand', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Zora hinzufügen' }).click();
     await expect(kachel(page, 'Zora')).toHaveCount(1);
     await aktion(page, 'Korrekturmodus');
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await aktion(page, 'Rennen beenden');
     await expect(page.getByRole('alertdialog')).toContainText('sind noch unterwegs');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Rennen beenden' }).click();
@@ -589,7 +586,7 @@ test.describe('Teil 3 · Pause in der neuen Form, Sonnenmodus, Schalter', () => 
     // Nachmelden und Korrekturmodus gehen wie bisher
     await aktion(page, 'Korrekturmodus');
     await expect(page.getByText('Antippen öffnet die Korrektur.')).toBeVisible();
-    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await korrektur.beenden(page);
     await aktion(page, 'Teilnehmer nachmelden');
     await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Zora');
     await page.getByRole('dialog').getByRole('button', { name: 'Zora hinzufügen' }).click();

@@ -484,22 +484,26 @@ div.rc-kachel { cursor: default; }
 .kr-verlauf { min-height: 0; max-height: calc(100dvh - 190px); border-radius: 24px; background: var(--flaeche); overflow: hidden; display: flex; flex-direction: column; }
 /* Suche und Filter wie in Race Control: „Alle · Unterwegs · Im Ziel · Raus“ */
 .kr-verlauf-kopf { flex: none; padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--linie); }
-.kr-verlauf-kopf .kr-suche { flex: 1 1 170px; width: auto; }
+.kr-verlauf-kopf .kr-suche { flex: 1 1 130px; width: auto; min-width: 0; }
 .kr-verlauf-kopf .rc-filterknopf { padding: 0 12px; }
-.kr-verlauf-kopf > span { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
+.kr-verlauf-kopf .rc-filterknoepfe { gap: 6px; }
+/* „Verlauf“ und „‹ Personen“: klein, neben Suche und Filtern */
+.kr-wechsel { flex: none; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.kr-wechsel svg { color: var(--text-leise); }
+.kr-wechsel:active { transform: translateY(1px); }
+.kr-verlauf-titel { font-size: 15px; font-weight: 600; color: var(--text-leise); white-space: nowrap; padding: 0 4px; }
+.kr-verlauf-titel b { margin-right: 6px; font-weight: 800; color: var(--text); }
 .kr-suche { display: flex; align-items: center; gap: 8px; width: 270px; max-width: 100%; height: 44px; padding: 0 12px; border-radius: 11px; background: var(--rl-tief); color: var(--text-leise); }
 .kr-suche input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; outline: none; }
 .kr-suche:focus-within { outline: 3px solid var(--akzent); }
-.kr-person-zeile { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 6px 0 16px; border-bottom: 1px solid var(--linie); }
-.kr-alle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--text-weich); cursor: pointer; }
-.kr-alle input { width: 20px; height: 20px; margin: 0; accent-color: var(--akzent); }
-.kr-person { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; white-space: nowrap; }
 .kr-zeilen { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .kr-zeile { flex: none; display: grid; grid-template-columns: 70px 44px minmax(0, 1fr) 96px 90px; gap: 10px; align-items: center; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--linie); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .kr-zeile.gewaehlt { background: var(--kr-gold-flaeche); box-shadow: inset 3px 0 0 var(--gold); }
 /* Person ohne Zieleinlauf: statt Zeit und Quelle steht ihr Stand (unterwegs, aufgegeben, nicht angetreten) */
-.kr-zeile.person { grid-template-columns: 70px 44px minmax(0, 1fr) auto; }
+/* Personenliste: Startnummer, Name, rechts der Stand */
+.kr-zeile.person { grid-template-columns: 44px minmax(0, 1fr) auto; }
 .kr-stand { font-size: 14px; font-weight: 600; color: var(--text-leise); white-space: nowrap; }
+.kr-zeile.person.im-ziel .kr-stand { color: var(--erfolg); }
 .kr-zeile.person.raus .kr-name { color: var(--text-weich); }
 .kr-runde { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--text-leise); text-transform: uppercase; white-space: nowrap; }
 .kr-nr { font-size: 15px; color: var(--text-leise); }
@@ -507,10 +511,9 @@ div.rc-kachel { cursor: default; }
 .kr-zeit { font-size: 16px; font-weight: 700; }
 .kr-quelle { font-size: 13px; color: var(--text-leise); }
 /* Was nicht zählt, steht im selben Verlauf – zurückhaltend, offene Erfassungen in Gold */
-.kr-zeile.ohne .kr-name, .kr-zeile.ohne .kr-zeit { color: var(--text-leise); font-weight: 600; }
-.kr-zeile.ohne .kr-runde { font-size: 10.5px; letter-spacing: 0.02em; line-height: 1.2; white-space: normal; hyphens: manual; }
-.kr-zeile.ohne.offen .kr-runde, .kr-zeile.ohne.offen .kr-zeit { color: var(--gold); }
-.kr-zeile.ohne.offen .kr-name { color: var(--text); font-weight: 700; }
+/* nicht gezählte Erfassung: gelb, mit dem Grund an der Stelle der Quelle */
+.kr-zeile.ohne .kr-runde, .kr-zeile.ohne .kr-zeit { color: var(--gold); }
+.kr-zeile.ohne .kr-runde { font-size: 11px; letter-spacing: 0.04em; line-height: 1.2; white-space: normal; }
 .kr-leer { margin: 0; padding: 18px 16px; font-size: 15px; color: var(--text-leise); }
 .kr-seite { align-self: start; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .kr-nichts { margin: 0; padding: 18px 20px; border-radius: 24px; border: 1px dashed var(--linie-stark); font-size: 15px; line-height: 1.5; color: var(--text-leise); }
@@ -518,12 +521,29 @@ div.rc-kachel { cursor: default; }
 .kr-karte-kopf { display: flex; align-items: center; justify-content: space-between; min-height: 18px; }
 .kr-marke { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; }
 .kr-karte .kr-marke { color: var(--gold); }
+.kr-karte .kr-marke.leise { margin-top: 4px; font-size: 12px; color: var(--text-leise); }
+/* Erfassungen der Person: eine Zeile je Erfassung, angetippt klappt sie an Ort und Stelle auf */
+.kr-erf { border: 1px solid var(--linie-stark); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.kr-erf-zeile + .kr-erf-zeile { border-top: 1px solid var(--linie); }
+.kr-erf-zeile > button { width: 100%; min-height: 50px; padding: 0 12px 0 14px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1.15fr) 62px minmax(0, 1fr) 12px; gap: 8px; align-items: center; }
+.kr-erf-was { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kr-erf-zeile .kr-quelle { display: block; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kr-erf-pfeil { font-size: 13px; color: var(--text-leise); text-align: right; }
+.kr-erf-zeile.ohne .kr-erf-was { color: var(--gold); }
+.kr-erf-zeile.ohne .kr-zeit { color: var(--text-leise); }
+.kr-erf-zeile.offen { background: var(--kr-gold-flaeche); box-shadow: inset 3px 0 0 var(--gold); }
+.kr-erf-zeile.nachtrag > button { grid-template-columns: minmax(0, 1fr) 12px; }
+.kr-erf-zeile.nachtrag .kr-erf-was { font-weight: 700; color: var(--text-weich); }
+.kr-erf-zeile.nachtrag.offen .kr-erf-was { color: var(--text); }
+.kr-erf-inhalt { padding: 2px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.kr-erf-inhalt .kr-zeitfeld input { height: 50px; }
 .kr-zu { display: none; width: 44px; height: 44px; margin: -13px -10px -13px 0; border: 0; border-radius: 50%; background: var(--feld); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
 .kr-zu.immer { display: block; margin: 0; flex: none; }
 .kr-wer { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .kr-wer b { font-size: 26px; font-weight: 900; }
 .kr-wer span { font-size: 14px; color: var(--text-leise); }
 .kr-warum { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
+.kr-warum .kr-klein { display: block; margin-top: 2px; }
 .kr-zeitfeld { display: flex; flex-direction: column; gap: 12px; }
 .kr-zeitfeld label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-weich); }
 .kr-zeitfeld input { height: 54px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--rl-tief); color: var(--text); font: inherit; font-size: 22px; font-weight: 800; min-width: 0; }
@@ -666,9 +686,12 @@ div.rc-kachel { cursor: default; }
   .kr-banner .rl-knopf, .kr-beenden { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 14.5px; }
   .kr-banner .kr-nummer { flex: 0.7 1 0; }
   .kr-zeile { grid-template-columns: 62px 30px minmax(0, 1fr) 54px; gap: 8px; padding: 0 12px; }
-  .kr-zeile.person { grid-template-columns: 62px 30px minmax(0, 1fr) auto; }
+  .kr-zeile.person { grid-template-columns: 30px minmax(0, 1fr) auto; }
+  /* Suche und „Verlauf“ in einer Zeile, die Filter darunter */
+  .kr-verlauf-kopf .kr-suche { flex: 1 1 120px; }
+  .kr-wechsel { padding: 0 12px; }
   /* vier Filter in einer Zeile: so breit wie ihr Text, nicht gleich breit */
-  .kr-verlauf-kopf .rc-filterknoepfe { display: flex; gap: 5px; }
+  .kr-verlauf-kopf .rc-filterknoepfe { order: 3; display: flex; gap: 5px; }
   .kr-verlauf-kopf .rc-filterknopf { flex: 1 1 auto; padding: 0 4px; font-size: 13px; }
   .kr-stand { font-size: 13px; }
   .kr-quelle { display: none; }

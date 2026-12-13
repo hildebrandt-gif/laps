@@ -186,6 +186,43 @@ export const zeileVon = (s: RennenSicht, id: string): Zeile | undefined => s.W.z
 
 /* ---------- Korrekturmodus ---------- */
 
+/** Stand einer Person im Korrekturmodus: für den Filter, die Zeile in der Personenliste und (ohne Haken) für die Karte. */
+export interface KorrekturStand { art: 'unterwegs' | 'im-ziel' | 'raus'; text: string; karte: string }
+
+/**
+ * Wie auf der Kachel in Race Control, nur ausgeschrieben: „unterwegs · Runde 3“, „✓ im Ziel · 06:41“, „nicht angetreten“.
+ * Bei einer einzelnen Strecke ohne Runde; Pace Up und Pace Race nennen die laufende Runde und die Zeit dieser Runde.
+ */
+export function korrekturStand(s: RennenSicht, p: Teilnehmer): KorrekturStand {
+  const ks = tx.korrektur.stand;
+  const { z, st } = s;
+  const regeln = s.rennen.regeln;
+  const stand = kachelStand(s, p);
+  const klassisch = regeln.format === 'klassisch';
+  const zeile = zeileVon(s, p.id);
+  const aw = !klassisch && zeile?.status === 'ausser-wertung' ? ' · ' + tx.control.kachel.ausserWertung : '';
+  const gleich = (art: KorrekturStand['art'], text: string): KorrekturStand => ({ art, text, karte: text });
+
+  if (stand.art === 'unterwegs') {
+    if (stand.text === tx.control.kachel.offen) return gleich('unterwegs', ks.offen);
+    if (st.phase !== 'laeuft') return gleich('unterwegs', stand.text);
+    const runde = klassisch
+      ? (rundenSoll(regeln) > 1 ? (z.durchfahrten[p.id]?.length ?? 0) + 1 : null)
+      : st.runde !== undefined ? st.runde + 1 : null;
+    return gleich('unterwegs', (runde ? ks.unterwegsRunde(runde) : ks.unterwegs) + aw);
+  }
+  if (stand.art === 'im-ziel') {
+    const sp = z.durchfahrten[p.id] ?? [];
+    const ms = klassisch ? sp[sp.length - 1] : undefined;
+    const sekunden = ms !== undefined ? sek(ms) : st.runde !== undefined ? zeile?.abschnitte[st.runde]?.sek : undefined;
+    if (sekunden === undefined) return gleich('im-ziel', stand.text);
+    const zeit = fmtZeit(sekunden);
+    return { art: 'im-ziel', text: ks.imZiel(zeit) + aw, karte: (klassisch && sp.length > 1 ? ks.karteImZielRunden(sp.length, zeit) : ks.karteImZiel(zeit)) + aw };
+  }
+  // Pace Race zwischen den Runden („weiter · 5 Runden“) zählt hier zu „Im Ziel“
+  return gleich(stand.art === 'weiter' ? 'im-ziel' : 'raus', stand.text);
+}
+
 /**
  * Eine Zeile im Erfassungsverlauf des Korrekturmodus: entweder ein gezählter Zieleinlauf, so wie er jetzt gilt
  * (also auch nach Korrekturen), oder eine Erfassung, die nicht zählt (offen, abgelehnt, verworfen, zurückgenommen).
@@ -204,7 +241,7 @@ export type VerlaufZeile = {
 const zaehlt = (e: ErfassungsStand): boolean => e.zustand === 'gueltig' || e.zustand === 'bestaetigt';
 
 /** Erfassungsverlauf, neueste zuerst. Grundlage der Zieleinläufe ist der aktuelle Stand, nicht die Liste der Erfassungen. */
-export function korrekturVerlauf(s: RennenSicht, auchNichtGezaehlte = false): VerlaufZeile[] {
+export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
   const { z } = s;
   const klassisch = s.rennen.regeln.format === 'klassisch';
   const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
@@ -229,16 +266,15 @@ export function korrekturVerlauf(s: RennenSicht, auchNichtGezaehlte = false): Ve
   }
 
   for (const e of z.erfassungen) {
-    // Offene Erfassungen stehen immer da. Was sonst nicht zählt (doppelt angetippt, verworfen, zurückgenommen, abgelehnt),
-    // bleibt im Protokoll und erscheint nur über „Auch nicht gezählte zeigen“ – in der normalen Liste verwirrt es.
-    // Ebenfalls immer sichtbar: eine nach Ablauf der festen Zeit erfasste Runde – sie lässt sich hier richtigstellen.
-    if (zaehlt(e) || (e.zustand !== 'offen' && e.grund !== 'zeit-abgelaufen' && !auchNichtGezaehlte)) continue;
+    // Was nicht zählt (offen, doppelt erfasst, verworfen, zurückgenommen, abgelehnt), steht immer dabei (Teilpaket 2.18).
+    if (zaehlt(e)) continue;
     const p = wer.get(e.teilnehmer);
     if (!p) continue;
     let beginn: number | null = null;
     if (klassisch) {
       const davor = (z.durchfahrten[e.teilnehmer] ?? []).filter(ms => z.start! + ms < e.zeit);
-      beginn = z.start! + (davor.length ? Math.floor(davor[davor.length - 1]! / 1000) * 1000 : 0);
+      // eine einzelne Strecke: die Rennzeit (wie beim Zieleinlauf darüber), sonst die Zeit seit der letzten gezählten Runde
+      beginn = z.start! + (davor.length && rundenSoll(s.rennen.regeln) > 1 ? Math.floor(davor[davor.length - 1]! / 1000) * 1000 : 0);
     } else {
       for (const runde of z.runden) if (runde.start <= e.zeit) beginn = runde.start;
     }

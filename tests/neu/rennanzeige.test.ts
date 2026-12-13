@@ -1,9 +1,9 @@
 /*
   Was Race Control anzeigt, aus dem Stand des Rennens berechnet (app/src/app/rennanzeige.ts):
-  Zeile über der Uhr, Stand der Kacheln, „Zuletzt im Ziel“, Angaben zu offenen Erfassungen, Erfassungsverlauf im Korrekturmodus.
+  Zeile über der Uhr, Stand der Kacheln, „Zuletzt im Ziel“, Angaben zu offenen Erfassungen, Stand je Person und Erfassungsverlauf im Korrekturmodus.
 */
 import { describe, it, expect } from 'vitest';
-import { kachelStand, kopfZeile, korrekturVerlauf, nochUnterwegs, offeneAngaben, zuletztImZiel } from '../../app/src/app/rennanzeige';
+import { kachelStand, kopfZeile, korrekturStand, korrekturVerlauf, nochUnterwegs, offeneAngaben, zuletztImZiel } from '../../app/src/app/rennanzeige';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { standardRegeln, status, wertung, zustand } from '../../app/src/rennlogik';
 import { openApp } from '../treiber/neu';
@@ -141,6 +141,55 @@ describe('Offene Erfassung', () => {
   });
 });
 
+describe('Stand je Person im Korrekturmodus (Teilpaket 2.18)', () => {
+  const ks = (app: App, name: string) => { const s = sicht(app); return korrekturStand(s, s.rennen.teilnehmer.find(p => p.name === name)!); };
+
+  it('eine Strecke: ohne Runde – unterwegs, im Ziel mit Zeit, aufgegeben, nicht angetreten', () => {
+    const app = neu({ mode: 'race', laps: 1, wertungsart: 'strecke', participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    app.dns('Dana', true);
+    app.start(T0);
+    app.finish('Anna', t('24:07'));
+    app.setDnf('Cleo', true);
+    expect(ks(app, 'Anna')).toEqual({ art: 'im-ziel', text: '✓ im Ziel · 24:07', karte: 'im Ziel · 24:07' });
+    expect(ks(app, 'Ben')).toEqual({ art: 'unterwegs', text: 'unterwegs', karte: 'unterwegs' });
+    expect(ks(app, 'Cleo')).toEqual({ art: 'raus', text: 'aufgegeben', karte: 'aufgegeben' });
+    expect(ks(app, 'Dana')).toEqual({ art: 'raus', text: 'nicht angetreten', karte: 'nicht angetreten' });
+  });
+
+  it('mehrere Runden: die laufende Runde; im Ziel nennt die Karte auch die Runden; feste Zeit: ebenfalls die laufende Runde', () => {
+    const app = neu({ mode: 'race', laps: 3, wertungsart: 'runden', participants: ['Anna', 'Ben'] });
+    app.start(T0);
+    expect(ks(app, 'Anna').text).toBe('unterwegs · Runde 1');
+    app.finish('Anna', t('2:05')); app.finish('Anna', t('4:21'));
+    expect(ks(app, 'Anna')).toEqual({ art: 'unterwegs', text: 'unterwegs · Runde 3', karte: 'unterwegs · Runde 3' });
+    app.finish('Anna', t('6:41'));
+    expect(ks(app, 'Anna')).toEqual({ art: 'im-ziel', text: '✓ im Ziel · 06:41', karte: 'im Ziel · 3 Runden · 06:41' });
+
+    const zeit = neu({ mode: 'race', wertungsart: 'zeit', dauerSec: 600, participants: ['Anna'] });
+    zeit.start(T0);
+    zeit.finish('Anna', t('2:00'));
+    expect(ks(zeit, 'Anna')).toMatchObject({ art: 'unterwegs', text: 'unterwegs · Runde 2' });
+  });
+
+  it('eine offene Erfassung steht als „offene Erfassung“ da', () => {
+    const app = openApp().setup({ mode: 'race', laps: 1, distanceKm: 5, participants: ['Anna'] });
+    app.start(T0);
+    app.capture('Anna', 'tippen', t('0:41'));
+    expect(ks(app, 'Anna')).toEqual({ art: 'unterwegs', text: 'offene Erfassung', karte: 'offene Erfassung' });
+  });
+
+  it('Pace Up: die laufende Runde und die Zeit dieser Runde; in der Pause wie auf der Kachel', () => {
+    const app = neu({ mode: 'pizza', laps: 3, participants: ['Anna', 'Ben', 'Cleo'] });
+    app.round(T0, { Anna: '10:00', Ben: '11:00', Cleo: '12:00' });
+    app.start(t('15:00'));
+    app.finish('Anna', t('15:00') + 590_000);
+    app.setDnf('Cleo', true);
+    expect(ks(app, 'Anna')).toEqual({ art: 'im-ziel', text: '✓ im Ziel · 09:50', karte: 'im Ziel · 09:50' });
+    expect(ks(app, 'Ben')).toMatchObject({ art: 'unterwegs', text: 'unterwegs · Runde 2' });
+    expect(ks(app, 'Cleo')).toMatchObject({ art: 'raus', text: 'fertig' });
+  });
+});
+
 describe('Erfassungsverlauf im Korrekturmodus', () => {
   const zeilen = (app: App) => korrekturVerlauf(sicht(app)).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek} ${v.quelle ?? 'korrektur'}`);
 
@@ -162,7 +211,7 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     expect(zeilen(app)).toEqual(['R2 Ben 590 tippen', 'R1 Ben 660 rennleitung', 'R1 Anna 570 korrektur']);
   });
 
-  it('die normale Liste zeigt Zieleinläufe und offene Erfassungen; alles andere nicht Gezählte nur auf Wunsch', () => {
+  it('der Verlauf zeigt Zieleinläufe und alles, was nicht zählt: offen, doppelt, zurückgenommen, abgelehnt, verworfen (Teilpaket 2.18)', () => {
     const app = openApp().setup({ mode: 'race', laps: 3, wertungsart: 'runden', distanceKm: 1, participants: ['Anna', 'Ben', 'Cleo'], scansperre: true, nachfrage: true });
     app.start(T0);
     app.capture('Anna', 'scan', t('0:40'));       // Scansperre: offen
@@ -172,15 +221,11 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     app.undo('Cleo');                             // zurückgenommen
     app.setDnf('Cleo', true);
     app.capture('Cleo', 'tippen', t('7:00'));     // aufgegeben: abgelehnt
-    // „nicht gezählt“ bei einer Person, deren Zeit ganz normal gilt, verwirrt: Bens Doppeltipp steht nicht in der normalen Liste
-    expect(zeilen(app)).toEqual(['R1 Ben 300 tippen', 'offen Anna 40 scan']);
-    // „Auch nicht gezählte zeigen“: alles, was im Protokoll steht, mit seinem Grund
-    const alle = korrekturVerlauf(sicht(app), true).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.grund === 'doppelt' ? 'doppelt' : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek}`);
-    expect(alle).toEqual(['abgelehnt Cleo 420', 'zurueckgenommen Cleo 360', 'doppelt Ben 2', 'R1 Ben 300', 'offen Anna 40']);
+    const alle = () => korrekturVerlauf(sicht(app)).map(v => `${v.art === 'einlauf' ? 'R' + (v.runde + 1) : v.erfassung.grund === 'doppelt' ? 'doppelt' : v.erfassung.zustand} ${v.teilnehmer.name} ${v.sek}`);
+    expect(alle()).toEqual(['abgelehnt Cleo 420', 'zurueckgenommen Cleo 360', 'doppelt Ben 2', 'R1 Ben 300', 'offen Anna 40']);
     const offen = korrekturVerlauf(sicht(app)).find(v => v.art === 'erfassung' && v.erfassung.zustand === 'offen')!;
     app.decide(offen.schluessel, 'verworfen');
-    expect(zeilen(app)).toEqual(['R1 Ben 300 tippen']);
-    expect(korrekturVerlauf(sicht(app), true).some(v => v.art === 'erfassung' && v.erfassung.zustand === 'verworfen' && v.teilnehmer.name === 'Anna')).toBe(true);
+    expect(alle()).toEqual(['abgelehnt Cleo 420', 'zurueckgenommen Cleo 360', 'doppelt Ben 2', 'R1 Ben 300', 'verworfen Anna 40']);
   });
 
   it('der zweite Tipp innerhalb von 5 Sekunden ist „doppelt angetippt“ – auch bei einer Person, die damit schon im Ziel war; später heißt es „schon im Ziel“', () => {

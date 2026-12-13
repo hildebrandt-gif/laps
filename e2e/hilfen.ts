@@ -254,6 +254,28 @@ export async function aktionsKnopf(page: Page, name: 'Teilnehmer nachmelden' | '
 }
 export const aktion = async (page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden') => (await aktionsKnopf(page, name)).click();
 export const kachel = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('button', { name: new RegExp(name) });
+/**
+ * Korrekturmodus (Teilpaket 2.18): links die Personenliste (oder der Verlauf), rechts die Karte der Auswahl – auf dem
+ * Smartphone als Blatt über der Liste. `waehle` schließt deshalb erst die offene Karte und tippt dann die Zeile an.
+ */
+export const korrektur = {
+  liste: (page: Page) => page.getByRole('region', { name: 'Personen' }),
+  verlauf: (page: Page) => page.getByRole('region', { name: 'Verlauf' }),
+  person: (page: Page, name: string | RegExp) => page.getByRole('region', { name: 'Personen' }).locator('.kr-zeile').filter({ hasText: name }),
+  karte: (page: Page) => page.getByRole('complementary', { name: 'Ausgewählt' }),
+  /** die Zeilen unter „Erfassungen · n“ in der Karte der Person */
+  erfassungen: (page: Page) => page.getByRole('complementary', { name: 'Ausgewählt' }).locator('.kr-erf-zeile:not(.nachtrag) > button'),
+  zu: async (page: Page) => { const zu = page.getByRole('button', { name: 'Auswahl schließen' }); if (await zu.isVisible()) await zu.click(); },
+  waehle: async (page: Page, name: string | RegExp) => {
+    await korrektur.zu(page);
+    await korrektur.person(page, name).click();
+  },
+  /** „Korrekturmodus beenden“ – auf dem Smartphone liegt die offene Karte darüber, deshalb erst schließen */
+  beenden: async (page: Page) => {
+    await korrektur.zu(page);
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+  }
+};
 export const uhr = (page: Page) => page.getByRole('timer', { name: 'Rennzeit' });
 export const rundenSetzen = async (page: Page, n: number) => {
   await page.getByRole('textbox', { name: 'Anzahl Runden' }).fill(String(n));
