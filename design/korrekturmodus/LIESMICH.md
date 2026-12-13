@@ -1,6 +1,6 @@
 # Korrekturmodus: neuer Aufbau
 
-Stand: 13.12.2026 · **ENTWURF, von Michi noch nicht freigegeben.** Erst nach seiner Freigabe wandert der Aufbau nach `design/AENDERUNGEN.md`. Bis dahin nichts davon bauen.
+Stand: 13.12.2026 · Von Michi am 13.12. freigegeben; verbindlich steht der Aufbau in `design/AENDERUNGEN.md` (Abschnitt „Korrekturmodus: Personen statt gemischter Liste“, Teilpaket 2.18).
 
 Anlass: Michi findet die Liste im Korrekturmodus missverständlich, weil sie Zieleinläufe und Personen mischt („Ziel 04 Paul“ neben „01 Mia unterwegs“), dazu „Person wählen“ und „Auch nicht gezählte zeigen“. Ein erster Entwurf mit Umschalter „Personen | Erfassungen“ und je eigener Filterzeile war ihm zu viel (zwei Filter übereinander). Deshalb: **eine Ansicht, eine Filterzeile.**
 
