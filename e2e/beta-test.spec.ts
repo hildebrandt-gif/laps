@@ -364,3 +364,41 @@ test.describe('Nr. 14 · Rennen beenden', () => {
     await expect(zeile(page, 'Anna')).not.toContainText('nicht angetreten');
   });
 });
+
+test.describe('Rückmeldung zu 2.18 · Leaderboard mit einer Wertspalte', () => {
+  test('Classic Race über eine Strecke: „Zielzeit“ passt auf dem Smartphone ohne Wischen in die Breite – im Rennen und im Endstand', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sonntagslauf', { teilnehmer: ['Anna', 'Maximilian-Alexander von Hohenstein', 'Cleo'] });
+    await starten(page);
+    await page.clock.fastForward(1_447_000);
+    await kachel(page, 'Anna').click();
+    await page.clock.fastForward(95_000);
+    await kachel(page, 'Maximilian').click();
+    const pruefe = async (wo: string) => {
+      await expect(zeile(page, 'Anna')).toContainText('24:07');
+      const rollen = page.locator('.lb-rollen');
+      expect(await rollen.evaluate(el => el.scrollWidth - el.clientWidth), wo + ': nichts zum Wischen').toBeLessThanOrEqual(1);
+      await expect(page.getByText('Wischen für mehr ›')).toHaveCount(0);
+      // die Zielzeit jeder Zeile steht ganz im Bild, der Spaltenkopf darüber auch
+      const breite = page.viewportSize()!.width;
+      for (const name of ['Anna', 'Maximilian']) {
+        const zelle = (await zeile(page, name).locator('.lb-zelle').last().boundingBox())!;
+        expect(zelle.x + zelle.width, `${wo}: Zielzeit von ${name}`).toBeLessThanOrEqual(breite);
+        expect(zelle.x).toBeGreaterThan(breite / 3);
+      }
+      const kopf = (await tafel(page).locator('.lb-kopfzeile span').last().boundingBox())!;
+      expect(kopf.x + kopf.width, wo + ': Spaltenkopf').toBeLessThanOrEqual(breite);
+      await pruefeAnsicht(page);
+    };
+    await reiter(page, 'Leaderboard');
+    await pruefe('im Rennen');
+
+    await reiter(page, 'Race Control');
+    await aktion(page, 'Rennen beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Rennen beenden' }).click();
+    await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+    await reiter(page, 'Leaderboard');
+    await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+    await pruefe('Endstand');
+  });
+});

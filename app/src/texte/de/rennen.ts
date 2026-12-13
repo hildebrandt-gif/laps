@@ -319,11 +319,13 @@ export const rennen = {
     rundeZiel: (n: number) => `Runde ${n} · Ziel`,
     nichtGezaehltKurz: 'nicht gezählt',
     offenKurz: 'offen',
-    /* kurzer Grund einer nicht gezählten Erfassung; steht dort, wo sonst die Quelle steht */
+    /* Classic Race mit mehreren Runden: neben der Rundenzeit klein die Rennzeit beim Zieleinlauf */
+    bei: (rennzeit: string) => `bei ${rennzeit}`,
+    /* kurzer Grund einer nicht gezählten Erfassung; steht dort, wo sonst die Quelle steht (kurz halten, die Spalte ist schmal) */
     grundKurz: {
-      doppelscan: 'Doppelscan', doppeltGetippt: 'doppelt angetippt', doppelt: 'doppelt erfasst',
-      zuSchnell: 'zu schnell', verworfen: 'verworfen', zurueckgenommen: 'zurückgenommen', zuSpaet: 'zu spät',
-      schonImZiel: 'schon im Ziel', aufgegeben: 'aufgegeben', ausgeschieden: 'ausgeschieden', laeuftNichtMit: 'läuft nicht mit',
+      doppelscan: 'Doppelscan', doppeltGetippt: 'Doppeltipp', doppelt: 'doppelt',
+      zuSchnell: 'zu schnell', verworfen: 'verworfen', zurueckgenommen: 'zurück­genommen', zuSpaet: 'zu spät',
+      schonImZiel: 'schon im Ziel', aufgegeben: 'aufgegeben', ausgeschieden: 'aus­geschieden', laeuftNichtMit: 'läuft nicht mit',
       nichtAngetreten: 'nicht angetreten', nachZielschluss: 'nach Zielschluss', zeitPasstNicht: 'Zeit passt nicht'
     },
     status: 'Status ändern',
@@ -373,7 +375,7 @@ export const rennen = {
     erfasstUm: (uhrzeit: string, quelle: string) => `erfasst um ${uhrzeit} · per ${quelle}`,
     nichtGezaehlt: (grund: string) => `Zählt nicht: ${grund}.`,
     offenText: 'Die Erfassung wurde zurückgehalten und zählt noch nicht.',
-    zaehlen: 'Doch zählen',
+    zaehlen: 'Trotzdem zählen',
     verwerfen: 'Verwerfen',
     richtigstellen: { feld: 'Tatsächlich im Ziel bei (Rennzeit)', knopf: 'Zeitpunkt richtigstellen', hinweis: 'Für eine versehentlich zu spät erfasste Runde: Liegt der tatsächliche Zeitpunkt vor dem Ablauf der Laufzeit, zählt sie.', getan: (name: string) => `Runde von ${name} zählt jetzt` },
     fehler: {

@@ -248,7 +248,8 @@ function PaceRaceKopf({ leit }: { leit: Leitstand }) {
 
 /**
  * Die Tabelle. Beim Querscrollen bleiben Platz, Name und Startnummer stehen; ist sie breiter als der Bildschirm, zeigt
- * rechts ein Verlauf mit „Wischen für mehr ›“, dass es weitergeht. Der Endstand passt auf dem Smartphone ohne Wischen:
+ * rechts ein Verlauf mit „Wischen für mehr ›“, dass es weitergeht. Hat sie nur eine Wertspalte, passt sie auf dem
+ * Smartphone immer ohne Wischen (Rückmeldung zu 2.18 vom 13.12.2026). Der Endstand passt auf dem Smartphone ohne Wischen:
  * Die Hauptzahl (z. B. Wertung) steht rechts, die übrigen Werte klein unter dem Namen (design/AENDERUNGEN.md).
  */
 function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: boolean; kompakt?: boolean; onZeile: (id: string) => void }) {
@@ -258,6 +259,10 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
   const neueste = tab.spalten.map(sp => !!sp.nurBreit).lastIndexOf(true);
   const gezeigt = tab.spalten.map((sp, i) => i).filter(i => !(schmal && !endstand && tab.spalten[i]!.nurBreit && i !== neueste));
   const zelle = (c: Zelle) => (c.unter !== undefined ? <><b>{c.text}</b><span>{c.unter}</span></> : c.text);
+  // Smartphone, Pace Race im Rennen: Platz, Name, die neueste Runde und die Rundenzahl passen ohne Wischen
+  const eng = schmal && !endstand && !!tab.zweizeilig;
+  // Smartphone, nur eine Wertspalte (Classic Race über eine Strecke: „Zielzeit“): passt ohne Wischen in die Breite
+  const eine = schmal && !knapp && !eng && gezeigt.length === 1;
   const rollen = useRef<HTMLDivElement>(null);
   const [mehr, setMehr] = useState(false);
   useEffect(() => {
@@ -270,15 +275,14 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
     beobachter.observe(el);
     if (el.firstElementChild) beobachter.observe(el.firstElementChild);
     return () => { el.removeEventListener('scroll', pruefe); beobachter.disconnect(); };
-  }, [tab, knapp]);
+  }, [tab, knapp, eine]);
 
   // die Hauptspalte: die mit der großen Zahl (Wertung, Gesamt, Runden …), sonst die letzte
   const gross = tab.zeilen.map(z => z.zellen.findIndex(c => c.art?.includes('gross'))).find(i => i >= 0);
   const haupt = gross ?? tab.spalten.length - 1;
-  // Smartphone, Pace Race im Rennen: Platz, Name, die neueste Runde und die Rundenzahl passen ohne Wischen
-  const eng = schmal && !endstand && !!tab.zweizeilig;
   const spalten = knapp
     ? '30px minmax(0, 1fr) auto'
+    : eine ? '40px minmax(0, 1fr) auto'
     : eng ? `36px minmax(96px, 1.6fr) ${gezeigt.map(i => (tab.spalten[i]!.nurBreit ? 'minmax(84px, 1fr)' : '58px')).join(' ')}`
     : `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${gezeigt.map(i => tab.spalten[i]!.breite).join(' ')}`;
   const platz = (z: TabZeile) => (
@@ -288,7 +292,7 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
     </b>
   );
   return (
-    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '')} aria-label={tx.liste}>
+    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '') + (eine ? ' eine' : '')} aria-label={tx.liste}>
       <div className="lb-rollen" ref={rollen}>
         <div className="lb-kopfzeile" style={{ gridTemplateColumns: spalten }}>
           <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tx.spalten.platz}</span>

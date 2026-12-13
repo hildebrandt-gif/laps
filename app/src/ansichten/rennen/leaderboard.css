@@ -307,6 +307,10 @@ button.ld-zeile { cursor: pointer; }
   .lb-tafel.eng .lb-kopfzeile { align-items: start; }
   .lb-tafel.eng .lb-kopf-unter { white-space: normal; letter-spacing: 0.06em; line-height: 1.25; }
   .lb-tafel.eng .lb-zelle.zwei.raus { margin-left: -6px; margin-right: 8px; padding: 0 6px; }
+  /* nur eine Wertspalte (Classic Race, eine Strecke): Name und Zielzeit teilen sich die Breite, nichts ragt hinaus */
+  .lb-tafel.eine .lb-kopfzeile, .lb-tafel.eine .lb-zeile { min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .lb-tafel.eine .lb-fest { position: static; background: none; }
+  .lb-tafel.eine .lb-fest.eins { margin-left: 0; padding-left: 0; }
   /* Endstand: Startnummer und „raus in Runde 4“ unter dem Namen */
   .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile { flex-direction: column; align-items: flex-start; gap: 1px; }
   .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile b, .lb-tafel.zweizeilig.knapp .lb-name .lb-name-zeile span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

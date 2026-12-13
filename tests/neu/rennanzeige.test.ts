@@ -200,6 +200,10 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     app.capture('Ben', 'scan', t('2:10'));
     app.capture('Anna', 'nummer', t('4:05'));
     expect(zeilen(app)).toEqual(['R2 Anna 125 nummer', 'R1 Ben 130 scan', 'R1 Anna 120 tippen']);
+    // mehrere Runden: dazu die Rennzeit beim Zieleinlauf (nur Anzeige; geändert wird die Rundenzeit)
+    expect(korrekturVerlauf(sicht(app)).map(v => v.rennzeit)).toEqual([245, 130, 120]);
+    app.capture('Anna', 'nummer', t('4:08')); // doppelt: nicht gezählt, 3 Sekunden nach Runde 2
+    expect(korrekturVerlauf(sicht(app))[0]).toMatchObject({ art: 'erfassung', sek: 3, rennzeit: 248 });
   });
 
   it('Pace Up: Zieleinläufe aller Runden; eine korrigierte Zeit steht mit ihrem neuen Wert da', () => {
@@ -209,6 +213,7 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     app.capture('Ben', 'tippen', t('15:00') + 590_000);
     app.setLapTime('Anna', 1, '9:30');
     expect(zeilen(app)).toEqual(['R2 Ben 590 tippen', 'R1 Ben 660 rennleitung', 'R1 Anna 570 korrektur']);
+    expect(korrekturVerlauf(sicht(app)).every(v => v.rennzeit === undefined)).toBe(true); // Rundenformate und eine einzelne Strecke: nur die eine Zeit
   });
 
   it('der Verlauf zeigt Zieleinläufe und alles, was nicht zählt: offen, doppelt, zurückgenommen, abgelehnt, verworfen (Teilpaket 2.18)', () => {

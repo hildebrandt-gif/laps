@@ -234,6 +234,8 @@ export type VerlaufZeile = {
   zeitpunkt: number;
   /** Rundenzeit in ganzen Sekunden; bei nicht gezählten Erfassungen die Zeit, die die Runde gehabt hätte */
   sek: number;
+  /** nur Classic Race mit mehreren Runden: Rennzeit in ganzen Sekunden beim Zieleinlauf bzw. bei der Erfassung (nur Anzeige) */
+  rennzeit?: number;
   /** Erfassungsweg; null, wenn die Zeit von Hand eingetragen oder korrigiert wurde */
   quelle: Quelle | null;
 } & ({ art: 'einlauf'; /** 0 = erste Runde bzw. Durchfahrt */ runde: number } | { art: 'erfassung'; erfassung: ErfassungsStand });
@@ -247,8 +249,10 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
   const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
   const quelle = (id: string, zeitpunkt: number) => z.erfassungen.find(e => e.teilnehmer === id && e.zeit === zeitpunkt && zaehlt(e))?.quelle ?? null;
   const liste: VerlaufZeile[] = [];
+  // Classic Race mit mehreren Runden: zur Rundenzeit kommt die Rennzeit dazu – die Uhr, nach der der Verlauf sortiert ist
+  const rennzeit = (zeitpunkt: number) => (klassisch && z.start !== null && rundenSoll(s.rennen.regeln) > 1 ? { rennzeit: sek(zeitpunkt - z.start) } : {});
   const einlauf = (p: Teilnehmer, runde: number, sekunden: number, zeitpunkt: number) =>
-    liste.push({ art: 'einlauf', schluessel: `${p.id}/${runde}`, teilnehmer: p, runde, sek: sekunden, zeitpunkt, quelle: quelle(p.id, zeitpunkt) });
+    liste.push({ art: 'einlauf', schluessel: `${p.id}/${runde}`, teilnehmer: p, runde, sek: sekunden, zeitpunkt, ...rennzeit(zeitpunkt), quelle: quelle(p.id, zeitpunkt) });
 
   if (klassisch) {
     if (z.start === null) return [];
@@ -279,7 +283,7 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
       for (const runde of z.runden) if (runde.start <= e.zeit) beginn = runde.start;
     }
     if (beginn === null || e.zeit < beginn) continue;
-    liste.push({ art: 'erfassung', schluessel: e.id, teilnehmer: p, erfassung: e, sek: sek(e.zeit - beginn), zeitpunkt: e.zeit, quelle: e.quelle });
+    liste.push({ art: 'erfassung', schluessel: e.id, teilnehmer: p, erfassung: e, sek: sek(e.zeit - beginn), zeitpunkt: e.zeit, ...rennzeit(e.zeit), quelle: e.quelle });
   }
   return liste.sort((a, b) => b.zeitpunkt - a.zeitpunkt || a.teilnehmer.name.localeCompare(b.teilnehmer.name, 'de'));
 }

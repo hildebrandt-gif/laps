@@ -5,9 +5,11 @@
   eine einzige Zeile: Suche, die vier Filter „Alle · Unterwegs · Im Ziel · Raus“ (2.17 Nr. 2) und der Knopf „Verlauf“.
   Ein Tipp auf eine Person zeigt rechts (Smartphone: als Blatt) alle ihre Erfassungen in zeitlicher Reihenfolge, auch die
   nicht gezählten. Eine Erfassung antippen öffnet sie an Ort und Stelle: Zeit ändern, umbuchen, löschen; nicht gezählte:
-  „Doch zählen“. Darunter „Erfassung nachtragen“, „Status ändern“ und „Namen entfernen“.
+  „Trotzdem zählen“. Darunter „Erfassung nachtragen“, „Status ändern“ und „Namen entfernen“.
   „Verlauf“ zeigt alle Erfassungen der Reihe nach, das Neueste oben, ohne Filter – für den Fall, dass man nicht weiß, bei
   wem etwas falsch gelandet ist.
+  Classic Race mit mehreren Runden: In der Karte steht die Rundenzeit (sie wird auch geändert), klein daneben die
+  Rennzeit („bei 04:21“); im Verlauf ist die Rennzeit der Hauptwert.
   Nur die Darstellung ist neu: Die Korrekturen selbst sind dieselben wie zuvor. Das Rennen läuft im Hintergrund weiter;
   jede Korrektur ist ein eigener Eintrag im Protokoll, Plätze und Strafen werden danach neu berechnet.
 */
@@ -231,7 +233,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   <span className="kr-runde">{zeilenName(leit, v, true)}</span>
                   <b className="kr-nr">{nr(v.teilnehmer)}</b>
                   <b className="kr-name">{v.teilnehmer.name}</b>
-                  <span className="kr-zeit">{fmtZeit(v.sek)}</span>
+                  {/* Classic Race mit mehreren Runden: Hauptwert ist die Rennzeit – nach ihr ist der Verlauf sortiert */}
+                  <span className="kr-zeit">{fmtZeit(v.rennzeit ?? v.sek)}</span>
                   <span className="kr-quelle">{zeilenQuelle(v)}</span>
                 </button>
               ))}
@@ -256,7 +259,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                         <div key={v.schluessel} className={'kr-erf-zeile' + (an ? ' offen' : '') + (v.art === 'erfassung' ? ' ohne' : '')}>
                           <button type="button" aria-expanded={an} onClick={() => setAuf(an ? null : v.schluessel)}>
                             <b className="kr-erf-was">{zeilenName(leit, v)}</b>
-                            <b className="kr-zeit">{fmtZeit(v.sek)}</b>
+                            <b className="kr-zeit">{fmtZeit(v.sek)}{v.rennzeit !== undefined && <small>{tx.bei(fmtZeit(v.rennzeit))}</small>}</b>
                             <span className="kr-quelle">{zeilenQuelle(v)}</span>
                             <span className="kr-erf-pfeil" aria-hidden="true">{an ? '▾' : '›'}</span>
                           </button>
@@ -306,7 +309,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                 <Kopf onZu={schliesse} />
                 <div className="kr-wer">
                   <b>{gewaehlt.teilnehmer.name}</b>
-                  <span>{[nr(gewaehlt.teilnehmer), zeilenName(leit, gewaehlt), gewaehlt.art === 'einlauf' ? tx.per(zeilenQuelle(gewaehlt)) : zeilenQuelle(gewaehlt)].join(' · ')}</span>
+                  <span>{[nr(gewaehlt.teilnehmer), zeilenName(leit, gewaehlt), ...(gewaehlt.rennzeit !== undefined ? [tx.bei(fmtZeit(gewaehlt.rennzeit))] : []), gewaehlt.art === 'einlauf' ? tx.per(zeilenQuelle(gewaehlt)) : zeilenQuelle(gewaehlt)].join(' · ')}</span>
                 </div>
                 {inhalt(gewaehlt)}
               </section>
@@ -374,7 +377,7 @@ function ZeitFeld({ titel, anfang, knopf, hinweis, onSpeichern }: { titel: strin
 
 /**
  * Was sich an einer Erfassung korrigieren lässt – in der Karte der Person unter der aufgeklappten Zeile, im Verlauf in der Karte.
- * Gezählter Zieleinlauf: Zeit ändern, umbuchen, löschen. Nicht gezählt: nachträglich werten („Doch zählen“), eine offene
+ * Gezählter Zieleinlauf: Zeit ändern, umbuchen, löschen. Nicht gezählt: nachträglich werten („Trotzdem zählen“), eine offene
  * verwerfen oder – nach Ablauf der festen Laufzeit erfasst – den Zeitpunkt richtigstellen.
  */
 function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: VerlaufZeile; tue: Tue; onUmbuchen: () => void }) {

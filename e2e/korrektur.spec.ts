@@ -69,8 +69,10 @@ test.describe('Korrekturmodus · Personen', () => {
     await expect(karte.getByText('04 · im Ziel · 3 Runden · 06:41')).toBeVisible();
     await expect(karte).toContainText('Erfassungen · 4');
     await expect(korrektur.erfassungen(page)).toHaveText([
-      /Runde 1\s*02:05\s*Antippen/, /Runde 2\s*02:16\s*Antippen/, /nicht gezählt\s*00:03\s*doppelt angetippt/, /Runde 3 · Ziel\s*02:20\s*Antippen/
+      /Runde 1\s*02:05\s*bei 02:05\s*Antippen/, /Runde 2\s*02:16\s*bei 04:21\s*Antippen/, /nicht gezählt\s*00:03\s*bei 04:24\s*Doppeltipp/, /Runde 3 · Ziel\s*02:20\s*bei 06:41\s*Antippen/
     ]);
+    // der Grund ist ganz zu lesen, nichts wird abgeschnitten
+    expect(await korrektur.erfassungen(page).locator('.kr-quelle').evaluateAll(l => l.every(e => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
     await expect(korrektur.erfassungen(page).and(page.locator('[aria-expanded="true"]'))).toHaveCount(0);
     await pruefeAnsicht(page);
 
@@ -81,10 +83,10 @@ test.describe('Korrekturmodus · Personen', () => {
     await expect(karte.getByRole('button', { name: 'Zieleinlauf löschen' })).toHaveText('Löschen');
     await pruefeAnsicht(page);
 
-    // „Doch zählen“: Aus dem Doppeltipp wird eine gezählte Runde – Paul hätte damit eine zu viel, also meldet die App den Grund
+    // „Trotzdem zählen“: Aus dem Doppeltipp wird eine gezählte Runde – Paul hätte damit eine zu viel, also meldet die App den Grund
     await korrektur.erfassungen(page).nth(2).click();
     await expect(karte.getByLabel('Zeit dieser Runde')).toHaveCount(0);
-    await expect(karte.getByRole('button', { name: 'Doch zählen' })).toBeVisible();
+    await expect(karte.getByRole('button', { name: 'Trotzdem zählen' })).toBeVisible();
 
     // wer fertig ist, braucht kein Nachtragen und keine Aufgabe; „Namen entfernen“ steht unauffällig am Ende
     await expect(karte.getByRole('button', { name: 'Erfassung nachtragen' })).toHaveCount(0);
@@ -102,7 +104,7 @@ test.describe('Korrekturmodus · Personen', () => {
     await karte.getByRole('button', { name: 'Zeit nachtragen' }).click();
     await expect(page.getByText('Zeit für Mia nachgetragen')).toBeVisible();
     await expect(karte.getByText('01 · im Ziel · 3 Runden · 06:50')).toBeVisible();
-    await expect(korrektur.erfassungen(page).last()).toHaveText(/Runde 3 · Ziel\s*02:20\s*Korrektur/);
+    await expect(korrektur.erfassungen(page).last()).toHaveText(/Runde 3 · Ziel\s*02:20\s*bei 06:50\s*Korrektur/);
     await expect(korrektur.erfassungen(page).last()).toHaveAttribute('aria-expanded', 'true');
 
     // Finn: nicht angetreten, keine Erfassung – „Doch angetreten“ unter „Status ändern“
@@ -122,10 +124,13 @@ test.describe('Korrekturmodus · Verlauf', () => {
     await expect(verlauf.locator('.rc-filterknopf')).toHaveCount(0); // kein Filter
     const zeilen = verlauf.locator('.kr-zeile');
     await expect(zeilen).toHaveCount(10);
-    await expect(zeilen.first()).toHaveText(/Runde 3\s*04\s*Paul\s*02:20/);
-    await expect(zeilen.nth(3)).toHaveText(/nicht gezählt\s*04\s*Paul\s*00:03/i);
+    // Classic Race mit mehreren Runden: Hauptwert ist die Rennzeit – die Liste ist nach der Uhr sortiert
+    await expect(zeilen.first()).toHaveText(/Runde 3\s*04\s*Paul\s*06:41/);
+    await expect(zeilen.nth(3)).toHaveText(/nicht gezählt\s*04\s*Paul\s*04:24/i);
     await expect(zeilen.nth(3)).toHaveClass(/ohne/);
     await expect(zeilen.last()).toHaveText(/Runde 1\s*04\s*Paul\s*02:05/);
+    const zeiten = await zeilen.locator('.kr-zeit').allInnerTexts();
+    expect([...zeiten].sort().reverse()).toEqual(zeiten);
     await pruefeAnsicht(page);
 
     await verlauf.getByLabel('Name oder Nummer suchen').fill('ella');
@@ -135,23 +140,23 @@ test.describe('Korrekturmodus · Verlauf', () => {
     // antippen öffnet die Karte für diese Erfassung
     await zeilen.first().click();
     const karte = korrektur.karte(page);
-    await expect(karte.getByText('04 · Runde 3 · Ziel · per Antippen')).toBeVisible();
+    await expect(karte.getByText('04 · Runde 3 · Ziel · bei 06:41 · per Antippen')).toBeVisible();
     await expect(karte.getByLabel('Zeit dieser Runde')).toHaveValue('02:20');
     await expect(karte.getByRole('button', { name: 'Auf andere Person umbuchen' })).toBeVisible();
     await expect(karte.getByRole('button', { name: 'Zieleinlauf löschen' })).toBeVisible();
     await korrektur.zu(page);
 
-    // nicht gezählt: Hauptknopf „Doch zählen“; „Alle Erfassungen von Paul“ wechselt zur Person
+    // nicht gezählt: Hauptknopf „Trotzdem zählen“; „Alle Erfassungen von Paul“ wechselt zur Person
     await zeilen.nth(3).click();
-    await expect(karte.getByText('04 · nicht gezählt · doppelt angetippt')).toBeVisible();
-    await expect(karte.getByRole('button', { name: 'Doch zählen' })).toBeVisible();
+    await expect(karte.getByText('04 · nicht gezählt · bei 04:24 · Doppeltipp')).toBeVisible();
+    await expect(karte.getByRole('button', { name: 'Trotzdem zählen' })).toBeVisible();
     await pruefeAnsicht(page);
     await karte.getByRole('button', { name: /Alle Erfassungen von Paul/ }).click();
     await expect(korrektur.liste(page)).toBeVisible();
     await expect(karte).toContainText('Erfassungen · 4');
     // dieselbe Erfassung ist bei der Person offen
     await expect(korrektur.erfassungen(page).nth(2)).toHaveAttribute('aria-expanded', 'true');
-    await expect(karte.getByRole('button', { name: 'Doch zählen' })).toBeVisible();
+    await expect(karte.getByRole('button', { name: 'Trotzdem zählen' })).toBeVisible();
     await korrektur.zu(page);
 
     // zurück über „‹ Personen“
