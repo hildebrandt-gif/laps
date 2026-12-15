@@ -3,7 +3,7 @@
   -------------------------------
   Ein Baustein für beide Formate: Wer nicht vor dem Zielschluss zurück ist, scheidet aus.
     Pace Race           Das Limit wird jede Runde kürzer (limitSchritt > 0), die nächste Runde startet von Hand.
-    Last One Standing   Festes Limit, Start im festen Takt (Zielschluss = nächster Start). In der Beta nicht angeboten.
+    Last One Standing   Festes Limit, Start im festen Takt (Zielschluss = nächster Start).
 
   Aus 2.1 übernommen. Bewusste Abweichungen (docs/05):
     – Wertung nur nach der Zahl gültig absolvierter Runden; bei gleicher Rundenzahl derselbe Platz.
@@ -11,6 +11,8 @@
     – Nach Rundenstart + Limit wird kein Zieleinlauf mehr angenommen, auch nicht 0,5 s später. (Entscheidung 14)
     – Pace Race in der Beta: Start der nächsten Runde nur von Hand; Nachmelden nur bis zum ersten Start
       (docs/05, „Entscheidungen vom 05.12.2026“).
+    – Last One Standing: Der Start im Takt lässt sich für die nächste Runde anhalten (z.halt); wann die App von selbst
+      startet, steht in automatik.ts (docs/05, „Entscheidungen vom 15.12.2026“).
 */
 import { finde, limitFuer, nachStartnummer } from '../gemeinsam';
 import { sek } from '../zeit';
@@ -53,13 +55,15 @@ function status(z: Zustand, k: Kontext, V = verlauf(z, k)): Status {
   if (!n) return { phase: 'bereit', naechste: 0, naechstesLimit: limitFuer(k.regeln, 0) };
   const info = V.infos[n - 1]!;
   const gemeinsam = { runde: n - 1, aktive: info.aktive, imZiel: info.imZiel, uebrig: info.uebrig, vollstaendig: info.vollstaendig, limit: info.limit, zielschlussUm: info.zielschlussUm };
-  const takt = k.regeln.autoStart ? info.zielschlussUm : null;
+  // Start im Takt: Die nächste Runde startet zum Zielschluss – außer ihr Start ist angehalten
+  const angehalten = k.regeln.autoStart && z.halt === n;
+  const takt = k.regeln.autoStart && !angehalten ? info.zielschlussUm : null;
   if (z.beendet) return { phase: 'beendet', ...gemeinsam };
-  if (!info.vollstaendig) return { phase: 'laeuft', ...gemeinsam, naechsterStartUm: takt };
+  if (!info.vollstaendig) return { phase: 'laeuft', ...gemeinsam, naechsterStartUm: takt, ...(angehalten ? { startAngehalten: true } : {}) };
   // Weiter geht es nur, solange mindestens zwei übrig sind (wer für die nächste Runde aufgegeben hat, zählt nicht)
   const weiter = info.uebrig.filter(id => !(z.raus[id] !== undefined && z.raus[id]! <= n));
   if (weiter.length <= 1) return { phase: 'beendet', ...gemeinsam };
-  return { phase: 'pause', naechste: n, ...gemeinsam, naechstesLimit: limitFuer(k.regeln, n), naechsterStartUm: takt };
+  return { phase: 'pause', naechste: n, ...gemeinsam, naechstesLimit: limitFuer(k.regeln, n), naechsterStartUm: takt, ...(angehalten ? { startAngehalten: true } : {}) };
 }
 
 function wertung(z: Zustand, k: Kontext): Wertung {
@@ -114,16 +118,20 @@ export const lastOneStanding: Format = {
     const r = z.runden.length;
     const aktive = r === 0 ? k.teilnehmer.map(p => p.id).filter(id => z.raus[id] === undefined) : st.uebrig!.filter(id => !(z.raus[id]! <= r));
     if (!aktive.length) return fehler('keine-aktiven');
+    // Start im Takt: Vor dem geplanten Zeitpunkt startet die Runde nicht von Hand – dafür wird der Start angehalten (wie 2.1)
+    if (st.naechsterStartUm != null && zeit < st.naechsterStartUm) return fehler('noch-nicht');
     const limit = limitAusProtokoll ?? limitFuer(k.regeln, r); // das Limit gilt, wie es beim Start eingestellt war
     z.runden.push({ start: zeit, zeiten: {}, reihenfolge: [], limit });
     return { ok: true, runde: r, limit };
   },
 
-  startZurueck(z) {
+  startZurueck(z, k) {
     const letzte = z.runden[z.runden.length - 1];
     if (!letzte) return fehler('nicht-gestartet');
     if (Object.keys(letzte.zeiten).length) return fehler('schon-erfassungen');
     z.runden.pop();
+    // Start im Takt: Die zurückgenommene Runde startet nicht gleich wieder von selbst, sondern von Hand
+    if (k.regeln.autoStart && z.runden.length) z.halt = z.runden.length;
     return { ok: true };
   },
 

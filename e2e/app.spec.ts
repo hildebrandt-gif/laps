@@ -341,14 +341,16 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(3); // Classic Race, Pace Up, Pace Race
+    await expect(page.getByRole('radio')).toHaveCount(4); // Classic Race, Pace Up, Pace Race, Last One Standing (seit 3.1)
     await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet
     await expect(page.getByText('Aus Vorlage starten')).toHaveCount(0);
     // Die übrigen Formate sind nicht wählbar, aber angekündigt
     await expect(page.getByText('Weitere Wettkampfformate folgen')).toBeVisible();
-    for (const name of ['Last One Standing', 'Schätzlauf', 'Spendenlauf']) await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText('Diese Formate kommen mit der ersten Vollversion dazu:')).toBeVisible();
+    for (const name of ['Schätzlauf', 'Spendenlauf']) await expect(page.locator('.formatwahl-folgen').getByText(name, { exact: true })).toBeVisible();
+    await expect(page.locator('.formatwahl-folgen')).not.toContainText('Last One Standing');
     await pruefeAnsicht(page);
   });
 

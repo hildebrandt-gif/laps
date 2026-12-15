@@ -765,6 +765,18 @@ div.rc-kachel { cursor: default; }
 .pr-kasten-raster li.vorbei .pr-kasten-balken span { background: var(--linie-stark); }
 :root[data-thema='sonne'] .pr-kasten { border: 1px solid var(--linie); }
 
+/* ---------- Last One Standing in Race Control (Teilpaket 3.1): Wartezeit bis zum Start im Takt ---------- */
+/* Ohne den Kasten „Das Limit wird kürzer“ steht der Abschluss der Runde über die ganze Breite. */
+.rc-ruht.allein { grid-template-columns: minmax(0, 1fr); }
+/* Groß die Zeit bis zum Start der nächsten Runde; darunter leise „Start anhalten“ (kein Akzent: Es ist die Ausnahme). */
+.los-wartet { min-width: 230px; gap: 2px; }
+.los-zeit { font-family: var(--schrift-titel); font-size: 64px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.los-wartet.knapp .los-zeit, .los-wartet.knapp .pr-bis { color: var(--rl-gefahr-text); }
+.los-halt { min-height: 52px; margin-top: 8px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.los-halt:active { transform: translateY(1px); }
+/* „Ausgeschiedene einblenden“: ein Schalter neben den Filtern, kein vierter Filter */
+.rc-raus-knopf { border-style: dashed; }
+
 @media (max-width: 1000px) {
   /* iPad hoch: Abschluss der Runde und Limit-Kasten untereinander */
   .rc-ruht { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -787,6 +799,11 @@ div.rc-kachel { cursor: default; }
   .pr-bilanz { font-size: 24px; }
   .pr-ruht p { font-size: 14px; }
   .pr-start { text-align: left; }
+  .los-wartet { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+  .los-wartet .pr-bis { flex: 1 1 100%; }
+  .los-zeit { font-size: 52px; }
+  .rc-daumen .los-halt { height: 62px; margin-top: 0; border-radius: 17px; }
+  .rc-raus-knopf { flex: 1 1 100%; height: 44px; }
   /* „Ausgeschieden 9“ ist länger als die anderen Filter: Die Knöpfe richten sich nach ihrem Text */
   .rc-filter.ruht .rc-filterknoepfe { display: flex; }
   .rc-filter.ruht .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; }

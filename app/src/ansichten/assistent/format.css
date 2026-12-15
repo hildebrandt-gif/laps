@@ -15,6 +15,7 @@
 .formatwahl-klassisch { --kennfarbe: var(--format-klassisch); --kennfarbe-schrift: var(--format-klassisch-schrift); }
 .formatwahl-pace-up { --kennfarbe: var(--format-pace-up); --kennfarbe-schrift: var(--format-pace-up-schrift); }
 .formatwahl-pace-race { --kennfarbe: var(--format-pace-race); --kennfarbe-schrift: var(--format-pace-race-schrift); }
+.formatwahl-last-one-standing { --kennfarbe: var(--format-last-one-standing); --kennfarbe-schrift: var(--format-last-one-standing-schrift); }
 .formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
 
 .formatwahl-karte-kopf {
@@ -60,7 +61,11 @@
 .formatwahl-folgen-liste > span > span { width: 8px; height: 8px; border-radius: 50%; }
 :root[data-thema='sonne'] .formatwahl-folgen-liste > span { border: 1px solid var(--linie); }
 @media (max-width: 1000px) { .formatwahl-folgen { flex-wrap: wrap; } .formatwahl-folgen-liste { flex: 1 1 100%; } }
+/* neben einer Kachel in derselben Reihe: schmaler, die Teile untereinander */
+.formatwahl-folgen.neben { grid-column: span var(--folgen-breite, 6); flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; flex-wrap: nowrap; }
+.formatwahl-folgen.neben .formatwahl-folgen-text, .formatwahl-folgen.neben .formatwahl-folgen-liste { flex: none; }
 @media (max-width: 640px) {
+  .formatwahl-folgen.neben { grid-column: 1 / -1; }
   .formatwahl-feld { grid-column: 1 / -1; }
   .formatwahl-regeln { right: 18px; bottom: 14px; }
 }

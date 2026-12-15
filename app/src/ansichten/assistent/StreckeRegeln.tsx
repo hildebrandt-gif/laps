@@ -73,8 +73,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
-  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, kuerzer: feldKuerzer } = felder;
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
+  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
   const [regelnOffen, setRegelnOffen] = useState(false);
@@ -135,6 +135,12 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
               <>
                 <div className="sr-felder">{feldRunde}{feldAnzahl}</div>
                 <p className="sr-hinweis">{tx.wertung.paceUpHinweis}</p>
+              </>
+            ) : los ? (
+              <>
+                {/* Last One Standing: Rundenlänge und Startabstand (design/screens/AssistentStrecke) */}
+                <div className="sr-felder">{feldRunde}{feldTakt}</div>
+                <p className="sr-hinweis">{tx.wertung.losHinweis}</p>
               </>
             ) : !klassisch ? (
               <>

@@ -39,8 +39,10 @@ export type Stufe = 'gross' | 'kompakt' | 'handy';
  * angezeigten Teilnehmer (`anzahl`); passen nicht alle hinein, wischt die Liste, mit Verlauf und Hinweis am unteren Rand.
  * `fest`: Das Raster bleibt innerhalb der Runde stehen (Filter „Alle“) – so ändert keine Kachel während der Runde Platz oder Größe.
  */
-export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, frei: ohneHoehe = false, label, children }: {
+export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, variante = '', frei: ohneHoehe = false, label, children }: {
   feld: RefObject<HTMLDivElement | null>; groesse: Groesse | null; event: string; runde: string; anzahl: number; fest: boolean;
+  /** Dieselbe Runde in einer anderen Zusammenstellung (Last One Standing: Ausgeschiedene eingeblendet) – mit eigenem festem Raster. */
+  variante?: string;
   /** Die Fläche hat keine feste Höhe, die Seite wischt als Ganzes (Pause auf dem Smartphone). */
   frei?: boolean; label: string;
   children: (stufe: Stufe) => ReactNode;
@@ -52,7 +54,7 @@ export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, frei: oh
   const [mehr, setMehr] = useState(false);
   // vor der ersten Messung: geschätzt aus der Größe des Fensters, damit nichts springt
   const b = groesse?.b ?? Math.max(300, window.innerWidth - 48), h = groesse?.h ?? Math.max(120, window.innerHeight - 330);
-  const raster = fest && groesse ? rasterDerRunde(event, runde, anzahl, b, h, frei) : kachelRaster(anzahl, b, h, frei);
+  const raster = fest && groesse ? rasterDerRunde(event, runde, anzahl, b, h, frei, variante) : kachelRaster(anzahl, b, h, frei);
   const schrift = kachelSchrift(raster);
   const stufe: Stufe = b < KACHEL.handyBis ? 'handy' : raster.art === 'gross' ? 'gross' : 'kompakt';
 
@@ -76,13 +78,18 @@ export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, frei: oh
   );
 }
 
-interface AktionenProps { onNachmelden: () => void; onKorrektur: () => void; onBeenden: () => void }
+interface AktionenProps {
+  onNachmelden: () => void; onKorrektur: () => void; onBeenden: () => void;
+  /** Last One Standing, solange die Runde läuft: den automatischen Start der nächsten Runde anhalten bzw. wieder freigeben */
+  halt?: { text: string; onClick: () => void };
+}
 
 /** Rechts in der unteren Leiste: „+“ zum Nachmelden, „Korrekturmodus“ und – unauffällig als Textlink – „Rennen beenden“. */
-export function Aktionen({ onNachmelden, onKorrektur, onBeenden }: AktionenProps) {
+export function Aktionen({ onNachmelden, onKorrektur, onBeenden, halt }: AktionenProps) {
   return (
     <div className="rc-aktionen">
       <button type="button" className="rc-leise rc-plus" aria-label={tx.nachmelden} onClick={onNachmelden}><span aria-hidden="true">+</span></button>
+      {halt && <button type="button" className="rc-leise" onClick={halt.onClick}>{halt.text}</button>}
       <button type="button" className="rc-leise" onClick={onKorrektur}>{tx.korrekturAus}</button>
       <button type="button" className="rc-beenden" onClick={onBeenden}>{tx.beenden}</button>
     </div>
@@ -90,7 +97,7 @@ export function Aktionen({ onNachmelden, onKorrektur, onBeenden }: AktionenProps
 }
 
 /** Smartphone: „⋯“ fasst Nachmelden, Korrekturmodus und Rennen beenden zusammen – unten liegt, was der Daumen im Zieleinlauf braucht. */
-export function Mehr({ onNachmelden, onKorrektur, onBeenden }: AktionenProps) {
+export function Mehr({ onNachmelden, onKorrektur, onBeenden, halt }: AktionenProps) {
   const [offen, setOffen] = useState(false);
   useEffect(() => {
     if (!offen) return;
@@ -107,6 +114,7 @@ export function Mehr({ onNachmelden, onKorrektur, onBeenden }: AktionenProps) {
           <div className="rc-mehr-grund" onClick={() => setOffen(false)} />
           <div className="rc-mehr-blatt" role="group" aria-label={tx.mehrTitel}>
             <button type="button" onClick={waehle(onNachmelden)}><span aria-hidden="true">+</span>{tx.nachmelden}</button>
+            {halt && <button type="button" onClick={waehle(halt.onClick)}>{halt.text}</button>}
             <button type="button" onClick={waehle(onKorrektur)}>{tx.korrekturAus}</button>
             <button type="button" className="beenden" onClick={waehle(onBeenden)}>{tx.beenden}</button>
           </div>

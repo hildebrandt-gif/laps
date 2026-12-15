@@ -28,9 +28,6 @@ test.describe('Pace Race anlegen', () => {
     const kachel = page.getByRole('radio', { name: /Pace Race/ });
     await expect(kachel).toContainText('Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.');
     await expect(kachel).toContainText('Gegen die Uhr · Ausscheiden · ähnliches Tempo');
-    await expect(page.getByText('In der Beta gibt es drei Formate.')).toBeVisible();
-    // Last One Standing bleibt angekündigt, nicht wählbar
-    await expect(page.getByRole('radio', { name: /Last One Standing/ })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Regeln zu Pace Race' }).click();
     const fenster = page.getByRole('dialog', { name: 'Pace Race' });

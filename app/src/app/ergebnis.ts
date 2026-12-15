@@ -253,6 +253,8 @@ function paceUpEnde(s: RennenSicht): Tabelle {
 const limitVon = (s: RennenSicht, r: number): number => s.z.runden[r]?.limit || limitFuer(s.rennen.regeln, r);
 /** Limit der letzten geschafften Runde einer Person, z. B. „5:00“; ohne geschaffte Runde leer. */
 export const letztesLimit = (s: RennenSicht, z: Zeile): string => (z.runden > 0 ? fmtLimit(limitVon(s, z.runden - 1)) : '');
+/** „Limit in der letzten Runde: 6:30“ – nur, wenn das Limit von Runde zu Runde kürzer wird. Bei festem Takt (Last One Standing) sagt es nichts. */
+const letztesLimitText = (s: RennenSicht, z: Zeile): string => (z.runden > 0 && s.rennen.regeln.limitSchritt > 0 ? tx.paceRace.letztesLimit(letztesLimit(s, z)) : '');
 /** Gewinnt allein, weil sie oder er als Letzte(r) im Rennen geblieben ist? */
 export const alsLetzteImRennen = (s: RennenSicht, z: Zeile): boolean => s.st.phase === 'beendet' && z.platz === 1 && !z.aus && z.status === 'gewertet';
 
@@ -393,7 +395,7 @@ export function karten(s: RennenSicht): Karten {
       text = [kurz(z.gesamt), z.strafen ? tx.ende.strafe(kurz(z.strafen)) : tx.ende.keineStrafe, ...(alleSchneller ? [tx.ende.jedeSchneller] : [])].join(' · ');
     } else if (mitAusscheiden(regeln.format)) {
       // statt einer Gesamtzeit: die geschafften Runden und das Limit der letzten
-      text = [tx.ende.runden(z.runden), z.runden ? tx.paceRace.letztesLimit(letztesLimit(s, z)) : '', alsLetzteImRennen(s, z) ? tx.paceRace.alsLetzte : ''].filter(Boolean).join(' · ');
+      text = [tx.ende.runden(z.runden), letztesLimitText(s, z), alsLetzteImRennen(s, z) ? tx.paceRace.alsLetzte : ''].filter(Boolean).join(' · ');
     } else {
       const art = wertungsart(regeln);
       text = art === 'strecke' ? tx.ehrung.zielzeit(kurz(z.gesamt))
@@ -458,7 +460,7 @@ export function ehrung(s: RennenSicht): Ehrung {
   let zeile: string = tx.ende.keinSiegText;
   if (erster) {
     const n = erster.runden;
-    const teile = ausscheiden ? [tx.ende.runden(n), laengeText(n * regeln.rundenKm), n ? tx.paceRace.letztesLimit(letztesLimit(s, erster)) : '', erster.beste != null ? tx.ehrung.schnellste(kurz(erster.beste)) : '']
+    const teile = ausscheiden ? [tx.ende.runden(n), laengeText(n * regeln.rundenKm), letztesLimitText(s, erster), erster.beste != null ? tx.ehrung.schnellste(kurz(erster.beste)) : '']
       : art === 'strecke' ? [laengeText(regeln.rundenKm), tx.ehrung.zielzeit(kurz(erster.gesamt))]
       : art === 'zeit' ? [tx.ende.runden(n), laengeText(n * regeln.rundenKm), tx.ehrung.letzteBei(kurz(erster.gesamt))]
       : [tx.ende.runden(n), laengeText(n * regeln.rundenKm), tx.ehrung.gesamtzeit(kurz(erster.gesamt)),

@@ -2,6 +2,7 @@
 export * from './typen';
 export * from './zeit';
 export * from './rennen';
+export * from './automatik';
 export * from './schutz';
 export * from './scan';
 export * from './namensliste';

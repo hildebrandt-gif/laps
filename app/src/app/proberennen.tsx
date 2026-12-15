@@ -14,13 +14,17 @@ import { useApp } from './kontext';
 import { zaehlePunkt } from './messung';
 import { geheZu, wegZu } from './weg';
 
-/** Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde 0:30 kürzer. */
+/**
+ * Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde
+ * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1).
+ */
 const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
   'pace-up': { runden: 3, rundenKm: 0.4 },
-  'pace-race': { rundenKm: 0.4, limitSek: 120, limitSchritt: 30 }
+  'pace-race': { rundenKm: 0.4, limitSek: 120, limitSchritt: 30 },
+  'last-one-standing': { rundenKm: 0.4, limitSek: 180 }
 };
-const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race'];
+const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing'];
 
 export function useProberennen(): { oeffnen: () => void; starte: (format: FormatId) => Promise<void>; teile: ReactNode } {
   const { speicher } = useApp();

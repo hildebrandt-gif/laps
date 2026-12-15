@@ -356,7 +356,10 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
       const letztes = z.runden > 0 ? limit(z.runden) : null;
       werte = [
         { titel: w.runden, wert: String(z.runden), unter: laengeText(z.runden * km) },
-        { titel: w.letztesLimit, wert: letztes !== null ? fmtLimit(letztes) : '–', unter: letztes !== null ? w.rundeNr(z.runden) : '' },
+        // festes Limit (Last One Standing): der Startabstand statt des „letzten Limits“
+        regeln.limitSchritt > 0
+          ? { titel: w.letztesLimit, wert: letztes !== null ? fmtLimit(letztes) : '–', unter: letztes !== null ? w.rundeNr(z.runden) : '' }
+          : { titel: w.startabstand, wert: fmtLimit(limitFuer(regeln, 0)), unter: w.proRunde },
         ...rundeWert, ...platzWert
       ];
     }

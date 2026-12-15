@@ -93,6 +93,12 @@ export type Kommando =
   /** Last One Standing: Zielschluss der laufenden Runde. */
   | { art: 'zielschluss'; zeit: number; quelle?: Quelle }
   /**
+   * Last One Standing mit automatischem Start: den Start der nächsten Runde anhalten (an) oder wieder der Uhr
+   * überlassen (aus, nur vor dem geplanten Zeitpunkt). Angehalten startet die Runde von Hand; danach geht es
+   * wieder automatisch weiter (design/AENDERUNGEN.md Nr. 33).
+   */
+  | { art: 'start-halt'; an: boolean; zeit: number; quelle?: Quelle }
+  /**
    * Rennen von Hand beenden (oder mit Ablauf der Laufzeit). nichtAngetreten (design/AENDERUNGEN.md, Teilpaket 2.17 Nr. 14):
    * Wer bis dahin keine einzige Erfassung hat, gilt als „nicht angetreten“. Die App setzt das Kennzeichen bei jedem
    * Beenden; Einträge ohne es (Rennen vor 2.17) werden gewertet wie damals.
@@ -179,6 +185,8 @@ export interface Zustand {
   dns: Record<string, true>;
   /** Nachgemeldete Personen, deren Nachmeldung im Protokoll noch nicht erreicht ist (nur beim Nachrechnen). */
   spaeter: Record<string, true>;
+  /** Last One Standing: Runde (0 = erste), deren automatischer Start angehalten ist – sie startet von Hand. */
+  halt?: number;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -199,8 +207,10 @@ export interface Status {
   limit?: number;
   zielschlussUm?: number;
   naechstesLimit?: number;
-  /** Last One Standing mit automatischem Start: geplanter Start der nächsten Runde. */
+  /** Last One Standing mit automatischem Start: geplanter Start der nächsten Runde (null: startet von Hand). */
   naechsterStartUm?: number | null;
+  /** Last One Standing: Der automatische Start der nächsten Runde ist angehalten. */
+  startAngehalten?: boolean;
   /** Pace Up: langsamste gewertete Zeit der Runde je Gruppe (Sekunden). */
   langsamste?: { erwachsene: number | null; kinder: number | null };
   /** Classic Race mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft. */
@@ -261,7 +271,7 @@ export type Grund =
   | 'unbekannt' | 'keine-runde' | 'aufgegeben' | 'ausgeschieden' | 'fertig' | 'schon-erfasst' | 'ungueltige-zeit'
   | 'limit-ueberschritten' | 'nichts-zurueckzunehmen' | 'nicht-in-runde' | 'runde-nicht-gestartet' | 'nicht-mitgelaufen'
   | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'reihenfolge'
-  | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen'
+  | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen' | 'unveraendert' | 'angehalten'
   /* Schutz vor Fehlerfassungen */
   | 'doppelt' | 'scansperre' | 'nachfrage' | 'schon-offen' | 'offene-erfassungen' | 'schon-entschieden';
 

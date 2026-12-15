@@ -22,7 +22,7 @@ import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, wertungsart } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
@@ -208,6 +208,8 @@ function PaceRaceKopf({ leit }: { leit: Leitstand }) {
   const p = tx.paceRace;
   const pr = t.rennen.paceRace;
   const ruht = paceRacePause(s);
+  // Last One Standing: Solange der Start im Takt geplant ist, steht hier die Zeit bis dahin statt des Startknopfs.
+  const tk = takt(s.rennen, jetzt);
   if (ruht) {
     const naechste = st.naechste ?? ruht.runde + 1;
     const teile = limitTeile(regeln, st.naechstesLimit ?? limitFuer(regeln, naechste), true);
@@ -221,7 +223,12 @@ function PaceRaceKopf({ leit }: { leit: Leitstand }) {
           <span className="lb-pr-marke leise">{p.naechste}</span>
           <span>{teile.vor}<b>{teile.limit}</b>{teile.nach}</span>
         </div>
-        <button type="button" className="lb-pr-starten" onClick={leit.starte}>{pr.pause.starten(naechste + 1)}</button>
+        {tk.art === 'geplant' || tk.art === 'faellig' ? (
+          <div className="lb-pr-neben lb-pr-takt">
+            <span className="lb-pr-marke">{t.rennen.los.startetIn(naechste + 1)}</span>
+            <b role="timer" aria-label={t.rennen.los.startUhr}>{fmtZeit(Math.max(0, Math.ceil((tk.um - jetzt) / 1000)))}</b>
+          </div>
+        ) : <button type="button" className="lb-pr-starten" onClick={leit.starte}>{pr.pause.starten(naechste + 1)}</button>}
       </section>
     );
   }

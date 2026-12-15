@@ -36,7 +36,7 @@ function regelnGueltig(r: unknown): r is Regeln {
     && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend');
 }
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
 const QUELLEN = new Set(['tippen', 'nummer', 'scan', 'rennleitung', 'automatik']);
 
 /** Prüft die Daten eines Events. Leere Liste = alles in Ordnung. */

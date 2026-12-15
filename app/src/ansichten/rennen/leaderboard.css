@@ -344,3 +344,6 @@ button.ld-zeile { cursor: pointer; }
   .ld-werte > div > div:last-child { font-size: 22px; }
   .ld-korrektur form { grid-template-columns: 70px minmax(0, 1fr) auto; }
 }
+
+/* Last One Standing: Zeit bis zum Start der nächsten Runde im Takt (statt des Knopfs „Runde n starten“) */
+.lb-pr-takt b { font-family: var(--schrift-titel); font-size: 34px; line-height: 1; font-weight: 800; }

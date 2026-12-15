@@ -12,7 +12,7 @@ import { useScanner } from '../../app/scanner';
 import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
 import { useEvent } from '../../app/useEvent';
-import { useRennenSicht, useUhr } from '../../app/useRennen';
+import { uhrzeit, useRennenSicht, useUhr } from '../../app/useRennen';
 import { useWachhalten } from '../../app/wachhalten';
 import type { RennenSicht } from '../../app/useRennen';
 import { wegZu } from '../../app/weg';
@@ -23,7 +23,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, rundenSoll, sek, wertung, wertungsart, zustand } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, takt, wertung, wertungsart, zustand } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -40,6 +40,8 @@ import { RennenBereit } from './RennenBereit';
 import { RundenPause } from './RundenPause';
 
 const tx = t.rennen;
+/** Start im Takt: Bis zu dieser Verspätung erklingt noch das Startsignal; später wäre es irreführend (die Runde läuft schon). */
+const START_SIGNAL_BIS_MS = 2000;
 
 export function Rennleitung({ id, reiter = 'race-control' }: { id: string; reiter?: 'race-control' | 'leaderboard' }) {
   const { stand, neuLaden } = useEvent(id);
@@ -184,45 +186,48 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     if (optionen.countdown) setCountdown(true); else void starteJetzt();
   }, [s, optionen.countdown, starteJetzt, melde]);
 
-  // Feste Zeit: Mit Ablauf der Laufzeit endet das Rennen von selbst (solange keine Erfassung offen ist).
-  const beendetBei = useRef<number | null>(null);
-  useEffect(() => {
-    if (!laeuft || st.endeUm === undefined || jetzt < st.endeUm || st.offen.length) return;
-    if (beendetBei.current === st.endeUm) return;
-    beendetBei.current = st.endeUm;
-    void s.eingabe({ art: 'ende', nichtAngetreten: true, zeit: st.endeUm, quelle: 'automatik' }).then(a => { if (!a.ok) beendetBei.current = null; });
-  }, [laeuft, st.endeUm, st.offen.length, jetzt, s]);
-
-  // Pace Race: Mit dem Zielschluss ist die Runde von selbst abgeschlossen – nach der Uhr der App. Der Zeitpunkt im
-  // Protokoll ist der Zielschluss selbst, nicht der Moment, in dem die App es bemerkt: Nach einer Bildschirmsperre oder
-  // einem Neuladen wird er sofort nachgeholt. Solange eine zurückgehaltene Erfassung offen ist, wartet der Zielschluss
+  // Was die App von selbst auslöst (rennlogik/automatik.ts): Rennende bei fester Zeit, Zielschluss (Pace Race, Last One
+  // Standing) und bei Last One Standing der Start der nächsten Runde im Takt – alles nach der Uhr der App. Im Protokoll
+  // steht der geplante Zeitpunkt, nicht der Moment, in dem die App es bemerkt: Nach einer Bildschirmsperre oder einem
+  // Neuladen wird Schritt für Schritt nachgeholt. Solange eine zurückgehaltene Erfassung offen ist, wartet die Automatik
   // auf die Entscheidung (sie kann die Runde noch retten); neue Erfassungen lehnt die Rennlogik nach dem Limit ohnehin ab.
   const paceRace = mitAusscheiden(regeln.format);
-  const zielschluss = paceRace && laeuft ? st.zielschlussUm : undefined;
-  const geschlossenBei = useRef<number | null>(null);
+  const tk = takt(s.rennen, jetzt);
+  const unterwegs = useRef(false);
   useEffect(() => {
-    if (zielschluss === undefined || jetzt < zielschluss || st.offen.length) return;
-    if (geschlossenBei.current === zielschluss) return;
-    geschlossenBei.current = zielschluss;
-    void s.eingabe({ art: 'zielschluss', zeit: zielschluss, quelle: 'automatik' }).then(a => { if (!a.ok) geschlossenBei.current = null; });
-  }, [zielschluss, st.offen.length, jetzt, s]);
-  // In den letzten 3 Sekunden vor dem Zielschluss tickt der Countdown (design/AENDERUNGEN.md, „Pace Race für die Beta“).
+    if (unterwegs.current) return;
+    const k = naechsteAutomatik(s.rennen, jetzt);
+    if (!k) return;
+    unterwegs.current = true;
+    const naechste = (st.naechste ?? 0) + 1;
+    // Schlägt das Speichern fehl, versucht es der nächste Blick auf die Uhr wieder.
+    void s.eingabe(k).then(a => {
+      // Startsignal im Moment des Starts. Wird der Start nachgeholt, gibt es keinen Ton, sondern eine Meldung.
+      // (Nicht gezählt wird er nur, wenn im selben Moment „Start anhalten“ getippt wurde.)
+      if (k.art !== 'start' || !a.ok) return;
+      if (jetzt - k.zeit < START_SIGNAL_BIS_MS) ton('start'); else melde(tx.los.nachgeholt(naechste, uhrzeit(k.zeit)));
+    }).catch(() => undefined).finally(() => { unterwegs.current = false; });
+  }, [s, jetzt, st.naechste, ton, melde]);
+  // In den letzten 3 Sekunden vor dem Zielschluss tickt der Countdown (design/AENDERUNGEN.md, „Pace Race für die Beta“) –
+  // bei Last One Standing genauso vor dem Start im Takt, wenn alle schon zurück sind.
+  const tickZiel = paceRace && laeuft ? st.zielschlussUm : st.phase === 'pause' && tk.art === 'geplant' ? tk.um : undefined;
   const getickt = useRef('');
   useEffect(() => {
-    if (zielschluss === undefined) return;
-    const rest = Math.ceil((zielschluss - jetzt) / 1000);
+    if (tickZiel === undefined) return;
+    const rest = Math.ceil((tickZiel - jetzt) / 1000);
     if (rest < 1 || rest > 3) return;
-    const marke = zielschluss + '/' + rest;
+    const marke = tickZiel + '/' + rest;
     if (getickt.current === marke) return;
     getickt.current = marke;
     ton('countdown');
-  }, [zielschluss, jetzt, ton]);
+  }, [tickZiel, jetzt, ton]);
 
   // Runde abgeschlossen (Pace Up, Pace Race) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
   // Pace Race: Scheidet mit der Runde jemand aus, folgt auf „Runde abgeschlossen“ der Ton „Hinweis“.
   const vorher = useRef(st.phase);
   const istProbe = !!daten.event.probe;
   const ausgeschieden = paceRace && st.phase === 'pause' ? s.W.zeilen.some(zeile => zeile.aus?.grund === 'zeit' && zeile.aus.runde === st.runde) : false;
+  const startetGleich = st.phase === 'pause' && tk.art === 'faellig';
   useEffect(() => {
     const war = vorher.current;
     vorher.current = st.phase;
@@ -232,10 +237,11 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       // Reichweitenmessung: ein beendetes Rennen eines eigenen Events; das Proberennen zählt nur beim Start
       if (!istProbe) zaehlePunkt('rennen-beendet', regeln.format);
     } else if (st.phase === 'pause' && war === 'laeuft') {
-      tonDanach('runde', 450);
+      // Last One Standing: Startet die nächste Runde im selben Moment, erklingt nur das Startsignal (nicht beides zugleich).
+      if (!startetGleich) tonDanach('runde', 450);
       if (ausgeschieden) tonDanach('hinweis', 450, 900);
     }
-  }, [st.phase, ausgeschieden, tonDanach, istProbe, regeln.format]);
+  }, [st.phase, ausgeschieden, startetGleich, tonDanach, istProbe, regeln.format]);
 
   // Bluetooth-Scanner: nur wenn für das Event eingeschaltet und das Rennen läuft
   useScanner(optionen.scanner && laeuft, roh => {

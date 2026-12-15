@@ -9,7 +9,7 @@
   decide(), open(), log(), kids().
 */
 import {
-  ausfuehren, csvText, csvZeilen, ergebnisTabelle, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, ohneErfassung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
+  ausfuehren, naechsteAutomatik, takt as taktVon, csvText, csvZeilen, ergebnisTabelle, erfassungsverlauf, fmtPace, fmtZeit, kannRausZurueck, kidsWertung, ohneErfassung, laufrichtung, leseScan, limitFuer, leseNamensliste, nachmelden, nachmeldenMoeglich,
   nummernStellen, parseZeit, platzwechsel, praezision, pruefeNummer, sek, standardRegeln, status as statusVon, wertung, zustand
 } from '../../app/src/rennlogik';
 import type { Abschnitt, Ausgang, Kommando, Quelle, Regeln, Rennen, Teilnehmer, Wertungsart, Zeile } from '../../app/src/rennlogik';
@@ -275,6 +275,25 @@ export function openApp() {
       return { name: r.teilnehmer?.name ?? null, zaehlbar: r.zaehlbar, ...(r.grund ? { grund: r.grund } : {}) };
     },
     digits: () => nummernStellen(rennen.teilnehmer),
+    /* ---------- Neue Regeln aus Paket 3: was die App von selbst auslöst, Start im Takt anhalten ---------- */
+
+    // Die App schaut zum Zeitpunkt at auf die Uhr und holt alles nach, was fällig ist. Zurück: was sie ausgelöst hat.
+    auto(at: number) {
+      const out: { art: string; zeit: number }[] = [];
+      for (let i = 0; i < 20; i++) {
+        const k = naechsteAutomatik(rennen, at);
+        if (!k || !run(k).ok) break;
+        out.push({ art: k.art, zeit: k.zeit });
+      }
+      return out;
+    },
+    // Start der nächsten Runde im Takt: 'aus' | 'geplant' | 'faellig' | 'angehalten' | 'verpasst' (mit Zeitpunkt)
+    takt: (at: number) => taktVon(rennen, at),
+    // Automatischen Start der nächsten Runde anhalten oder wieder der Uhr überlassen
+    /** der Start, wie ihn die Uhr der App auslöst (Quelle „automatik“) */
+    autoStart(at: number) { const a = run({ art: 'start', zeit: at, quelle: 'automatik' }); return a.ok ? { ok: true } : fail(a); },
+    holdStart(on: boolean, at: number) { const a = run({ art: 'start-halt', an: on, zeit: at }); return a.ok ? { ok: true, round: a.runde! + 1 } : fail(a); },
+
     replay() { rennen = { regeln: rennen.regeln, teilnehmer: rennen.teilnehmer, protokoll: JSON.parse(JSON.stringify(rennen.protokoll)) }; return app; },
 
     close() {}

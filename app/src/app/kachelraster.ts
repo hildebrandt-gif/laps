@@ -122,9 +122,9 @@ export function folgeDerRunde(event: string, runde: string, laeufer: readonly { 
  * Raster für „Alle“: bleibt innerhalb einer Runde stehen, solange sich die Fläche nicht ändert. Kommt jemand dazu
  * (Nachmeldung) und passt nicht mehr hinein, wird gewischt – die übrigen Kacheln bleiben, wo und wie groß sie sind.
  */
-export function rasterDerRunde(event: string, runde: string, anzahl: number, breite: number, hoehe: number, frei = false): Raster {
+export function rasterDerRunde(event: string, runde: string, anzahl: number, breite: number, hoehe: number, frei = false, variante = ''): Raster {
   const alt = gemerkt.get(event);
-  const fuer = `${runde}|${breite}x${hoehe}|${frei}`;
+  const fuer = `${runde}|${breite}x${hoehe}|${frei}|${variante}`;
   if (alt && alt.runde === runde && alt.rasterFuer === fuer && alt.raster) return alt.raster;
   const raster = kachelRaster(anzahl, breite, hoehe, frei);
   if (alt && alt.runde === runde) gemerkt.set(event, { ...alt, rasterFuer: fuer, raster });

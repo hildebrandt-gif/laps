@@ -1,10 +1,12 @@
-// Assistent, Schritt 2: Strecke & Regeln (design/screens/StreckeNormal, StreckePizza, StreckePaceRace)
+// Assistent, Schritt 2: Strecke & Regeln (design/screens/StreckeNormal, StreckePizza, StreckePaceRace, AssistentStrecke)
 
 /** Zahl mit Komma und höchstens drei Nachkommastellen, ohne Nullen am Ende: 5 · 2,5 · 8,76 · 1,234 */
 const zahl = (n: number): string => String(Math.round(n * 1000) / 1000).replace('.', ',');
 /** Länge in Metern als Text: unter 1 km in Metern, darüber in Kilometern. */
 const distanz = (meter: number): string => (meter >= 1000 ? `${zahl(meter / 1000)} km` : `${meter} m`);
 const runden = (n: number): string => (n === 1 ? '1 Runde' : `${n} Runden`);
+/** Startabstand als Text: „8 Minuten“, „1 Minute“, sonst mit Sekunden „7:30 Minuten“. */
+export const startabstand = (sek: number): string => (sek % 60 ? `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')} Minuten` : sek === 60 ? '1 Minute' : `${sek / 60} Minuten`);
 
 export const assistentStrecke = {
   marke: 'Schritt 2 · Strecke & Regeln',
@@ -30,7 +32,8 @@ export const assistentStrecke = {
       zeit: 'Gelaufen wird eine feste Zeit. Wer die meisten Runden schafft, gewinnt.'
     },
     paceUpHinweis: 'Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.',
-    paceRaceHinweis: 'Wer das Limit nicht schafft, scheidet aus. Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.'
+    paceRaceHinweis: 'Wer das Limit nicht schafft, scheidet aus. Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.',
+    losHinweis: 'Wer beim nächsten Start nicht zurück ist, scheidet aus. Das Rennen endet, wenn höchstens eine Person übrig ist.'
   },
   /* Textlink am Ende des Erklärungstexts, öffnet „So funktioniert’s“ */
   regelnAnzeigen: 'Regeln anzeigen',
@@ -42,6 +45,8 @@ export const assistentStrecke = {
     laufzeit: { titel: 'Laufzeit', hinweis: 'danach zählt die letzte vollständige Runde' },
     limit: { titel: 'Zeitlimit in Runde 1', hinweis: 'so lange haben alle für die erste Runde' },
     kuerzer: { titel: 'Jede Runde kürzer um', hinweis: 'in Sekunden' },
+    /** Last One Standing: Der Startabstand ist zugleich das Zeitlimit jeder Runde */
+    takt: { titel: 'Zeit pro Runde (Startabstand)', hinweis: (sek: number) => (sek === 60 ? 'jede Minute startet eine neue Runde' : `alle ${startabstand(sek)} startet eine neue Runde`) },
     einheit: { m: 'm', km: 'km', min: 'min', s: 's', runden: (n: number) => (n === 1 ? 'Runde' : 'Runden') },
     verringern: (feld: string) => `${feld} verringern`,
     erhoehen: (feld: string) => `${feld} erhöhen`,
@@ -98,6 +103,12 @@ export const assistentStrecke = {
         `Jede Runde à ${distanz(rundeM)} muss im Limit geschafft sein. Es beginnt bei ${limit} und wird jede Runde ${kuerzer} s kürzer. Wer zuletzt übrig ist, gewinnt.`,
       /** Wo ein Limit steht, steht das nötige Tempo dabei */
       tempo: (pace: string) => `Nötig in Runde 1: schneller als ${pace} min/km`
+    },
+    los: {
+      kennzahl: (limit: string) => limit,
+      name: 'pro Runde',
+      text: (rundeM: number, sek: number) => `${sek === 60 ? 'Jede Minute' : `Alle ${startabstand(sek)}`} startet eine Runde à ${distanz(rundeM)}. Wer zuletzt übrig ist, gewinnt.`,
+      tempo: (pace: string) => `Nötig: schneller als ${pace} min/km`
     }
   },
 
@@ -109,6 +120,8 @@ export const assistentStrecke = {
     aus: (kurz: string) => `${kurz} aus`,
     weitere: (n: number) => `+${n}`,
     schalter: {
+      // Last One Standing (design/screens/AssistentStrecke)
+      autoStart: { name: 'Nächste Runde automatisch starten', text: 'mit Countdown, sobald der Startabstand um ist', kurz: 'Auto-Start' },
       vorlaeufig: { name: 'Vorläufiger Platz während der Runde', text: 'grau mit „Strafen folgen“, endgültig nach Rundenende', kurz: 'Vorläufiger Platz' },
       glocke: { name: 'Glocke zur letzten Runde', text: 'sobald die führende Person in die letzte Runde geht', kurz: 'Glocke' },
       countdown: { name: 'Start-Countdown', text: 'ab 3 Sekunden (3, 2, 1), dann das Startsignal', kurz: 'Countdown' },
@@ -125,7 +138,8 @@ export const assistentStrecke = {
         ['Nächste Runde', 'startest du von Hand'],
         ['Rennende', 'automatisch, wenn höchstens eine Person übrig ist'],
         ['Kürzestes Limit', '1:00, danach bleibt es gleich']
-      ]
+      ],
+      'last-one-standing': [['Rennende', 'automatisch, wenn höchstens eine Person übrig ist']]
     },
     gleichstand: {
       titel: 'Bei Gleichstand',

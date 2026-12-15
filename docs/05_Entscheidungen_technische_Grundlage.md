@@ -584,6 +584,22 @@ Vorgabe: `design/AENDERUNGEN.md`, „Reichweitenmessung (Teilpaket 2.19)“; Tex
 
 Kommt ein weiterer Zählpunkt, eine weitere Angabe oder ein anderer Dienst dazu, zuerst Michi melden: Die Datenschutzerklärung nennt genau diese drei Zählpunkte „jeweils nur mit dem Wettkampfformat“.
 
+### Last One Standing (Teilpaket 3.1, Paket 3 von Michi am 15.12.2026 freigegeben)
+
+Die Wertungsregeln stehen oben (Abschnitt 6, „Entscheidungen nach Paket 0“ Nr. 5 und 6, Nachmelden vom 01.12.2026) und sind seit Paket 1 getestet; der Baustein ist derselbe wie beim Pace Race, nur mit festem Limit. **Die Formatregeln gehen vor:** Niemand wird beim Beenden nachträglich „nicht angetreten“, und bei gleicher Rundenzahl gilt derselbe Platz, gleich welche Einstellung „Bei Gleichstand“ hat. Neu in 3.1:
+
+- **Vorschlagswerte (von Michi entschieden):** neues Event 1.000 m, alle 8 Minuten; Proberennen 400 m, alle 3 Minuten. Die „Zeit pro Runde (Startabstand)“ ist das Limit jeder Runde, mindestens 1:00.
+- **Start im Takt** (Option „Nächste Runde automatisch starten“, Standard an; aus: Start von Hand wie beim Pace Race). Der Zielschluss einer Runde ist zugleich der Start der nächsten. Beides kommt nach der Uhr der App und wird mit dem **geplanten Zeitpunkt** eingetragen, nicht mit dem Moment, in dem die App es bemerkt (von Michi entschieden: gilt auch bei gesperrtem Gerät, wie beim Zielschluss). Die Regel steht als reine Funktion in `rennlogik/automatik.ts`; die Oberfläche führt nur aus, was sie nennt.
+- **Nachholen (eigene Entscheidung):** War die App beim geplanten Start gesperrt oder geschlossen, wird der Start rückwirkend nachgeholt, solange die geplante Runde noch läuft. Ist schon eine ganze Runde verstrichen, startet nichts von selbst; die Rennleitung startet von Hand und sieht den Hinweis dazu. (App 2.1 holte nur bis zu einer Minute nach.) Eine zurückgehaltene Erfassung hält Zielschluss und Start auf, bis sie entschieden ist.
+- **„Start anhalten“ (eigene Entscheidung):** hält nur den Start der nächsten Runde an und steht als Eintrag `start-halt` im Protokoll (bleibt also nach Neuladen und in der Sicherung erhalten). „Wieder automatisch starten“ geht, solange der geplante Zeitpunkt noch bevorsteht. Danach startet die Rennleitung von Hand; die folgende Runde kommt wieder von selbst. „Start zurücknehmen“ hält den Start ebenfalls an, damit die Runde nicht sofort wieder startet. Ein angehaltener Start bleibt angehalten, auch wenn Halt und Start der Uhr im selben Moment eintreffen.
+- **Kein Start von Hand vor dem Takt** (wie App 2.1): Solange der automatische Start bevorsteht, gibt es statt „Runde n starten“ den Knopf „Start anhalten“.
+- **Signale (eigene Entscheidung):** kein bildschirmfüllender Countdown beim Start im Takt (die Erfassung muss bis zum Zielschluss bedienbar bleiben). Die große Uhr zählt herunter, die letzten 3 Sekunden ticken, dann das Startsignal. Wird der Start mehr als 2 Sekunden später nachgeholt, bleibt der Ton aus und es erscheint „Runde n läuft seit … · Start nachgeholt“.
+- **Ausgeschiedene:** Wer vor der laufenden Runde ausgeschieden ist (oder nicht angetreten), steht in Race Control nicht mehr bei den Kacheln; „Ausgeschiedene einblenden (n)“ zeigt sie wieder. Wer in der eben beendeten Runde ausschied, bleibt bis zum nächsten Start sichtbar.
+- **Ergebnis:** wie beim Pace Race nach Rundenzahl. Weil das Limit gleich bleibt, entfällt „Limit in der letzten Runde“; auf der Urkunde steht stattdessen der Startabstand.
+- **Reichweitenmessung:** Die drei Zählpunkte nennen das Format als `last-one-standing` (von Michi am 15.12.2026 entschieden: jedes neue Format mit seiner Kennung).
+
+**Abgesichert durch:** `tests/neu/last-one-standing.test.ts` (Takt, Nachholen, Anhalten, Formatregeln) · die gemeinsamen Tests aus App 2.1 für beide Apps · `e2e/last-one-standing.spec.ts` (Anlegen, Proberennen, ganzes Rennen, Bildschirmsperre, Neuladen ohne Netz, Option aus).
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

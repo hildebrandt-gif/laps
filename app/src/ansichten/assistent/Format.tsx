@@ -3,6 +3,7 @@
   Ohne Event (#/neu) legt „Weiter“ das Event an; mit Event („Format ändern“ aus Schritt 2) wechselt es das Format.
 */
 import { useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useApp } from '../../app/kontext';
 import { zaehlePunkt } from '../../app/messung';
 import { geheZu, wegZu } from '../../app/weg';
@@ -13,8 +14,8 @@ import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
-/** Formate der Beta, das einfachste zuerst. */
-const FORMATE = ['klassisch', 'pace-up', 'pace-race'] as const;
+/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1). */
+const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing'] as const;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
@@ -26,6 +27,14 @@ function Symbol({ format }: { format: Wahl }) {
           <path d="M16 56V8" />
           <path d="M16 10h40v24H16" />
           <path d="M16 10h10v8H16zM36 10h10v8H36zM26 18h10v8H26zM46 18h10v8H46zM16 26h10v8H16zM36 26h10v8H36z" fill="currentColor" stroke="none" />
+        </>
+      ) : format === 'last-one-standing' ? (
+        <>
+          {/* Stoppuhr: im festen Takt startet die nächste Runde */}
+          <circle cx="40" cy="32" r="22" />
+          <path d="M40 32V18M40 32l9 7" />
+          <path d="M34 6h12M40 6v4" />
+          <path d="M58 14l4-4" />
         </>
       ) : format === 'pace-race' ? (
         <>
@@ -113,8 +122,8 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
             <RegelnKnopf format={f} className="formatwahl-regeln" onClick={() => setRegeln(f)} />
           </div>
         ))}
-        {/* Beta: die übrigen Formate kommen mit der ersten Vollversion */}
-        <div className="formatwahl-folgen">
+        {/* Die übrigen Formate kommen mit der ersten Vollversion. Steht eine Kachel allein in der letzten Reihe, füllt der Hinweis den Rest der Reihe. */}
+        <div className={'formatwahl-folgen' + (FORMATE.length % 3 ? ' neben' : '')} style={{ '--folgen-breite': 6 - (FORMATE.length % 3) * 2 } as CSSProperties}>
           <span className="formatwahl-beta">{t.assistent.format.folgen.marke}</span>
           <span className="formatwahl-folgen-text"><b>{t.assistent.format.folgen.titel}</b><span>{t.assistent.format.folgen.text}</span></span>
           <span className="formatwahl-folgen-liste">

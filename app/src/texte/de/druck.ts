@@ -98,6 +98,8 @@ export const druck = {
       runde1bis: (n: number) => `Runde 1 → ${n}`, praezisionPlatz: (platz: number) => `Präzision: Platz ${platz}`,
       /* Pace Race: Limit der letzten geschafften Runde */
       letztesLimit: 'Letztes Limit',
+      /* Last One Standing: fester Startabstand */
+      startabstand: 'Startabstand',
       ohneStrafe: 'ohne Strafe', mitStrafe: (zeit: string) => `inkl. +${zeit} Strafe`, ausserWertung: 'außer Wertung'
     }
   }

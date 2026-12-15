@@ -9,6 +9,11 @@
   Pace Race: Groß steht die Zeit bis zum Zielschluss, daneben Limit, Tempo und Rundenzeit. Die Pause zwischen zwei
   Runden steht in derselben Ansicht: Abschluss der Runde, „Runde n starten“ mit Limit und Tempo und daneben der Kasten
   „Das Limit wird kürzer“ (in Race Control nur noch hier, nicht mehr neben der laufenden Zeit).
+
+  Last One Standing (Teilpaket 3.1): dieselbe Ansicht ohne den Kasten. Die nächste Runde startet im Takt von selbst:
+  Sind alle früher zurück, zählt die Wartezeit groß bis zum Start herunter; „Start anhalten“ übergibt den nächsten Start
+  an die Rennleitung (design/AENDERUNGEN.md Nr. 33). Wer schon vor der Runde ausgeschieden ist, ist ausgeblendet und
+  lässt sich einblenden.
 */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -19,7 +24,7 @@ import type { ZuletztImZiel } from '../../app/rennanzeige';
 import { uhrzeit } from '../../app/useRennen';
 import { kachelName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, takt, wertungsart } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
@@ -29,6 +34,7 @@ import { Aktionen, Kachelfeld, Mehr, useGroesse } from './rcTeile';
 
 const tx = t.rennen.control;
 const pr = t.rennen.paceRace;
+const lt = t.rennen.los;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'weiter' | 'raus';
 /** So viele Runden zeigt der Kasten „Das Limit wird kürzer“. */
 const KASTEN_RUNDEN = 8;
@@ -150,11 +156,13 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const [beenden, setBeenden] = useState(false);
   const [nachmeldung, setNachmeldung] = useState(false);
   const [startFrage, setStartFrage] = useState(false);
+  const [zeigeRaus, setZeigeRaus] = useState(false);
   const handy = useMedium(SCHMAL);
   const [feld, groesse] = useGroesse();
 
   const klassisch = regeln.format === 'klassisch';
   const paceRace = mitAusscheiden(regeln.format);
+  const los = regeln.format === 'last-one-standing';
   // Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ lassen sich pro Event abschalten; Antippen bleibt immer.
   const mitNummer = s.optionen.nummer, mitKamera = s.optionen.kamera;
   const mitEingabe = mitNummer || mitKamera;
@@ -175,11 +183,17 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   // Reihenfolge nach Startnummer, wer nicht mehr im Rennen ist, am Ende. Innerhalb einer Runde behält jede Kachel
   // ihren Platz; neu einsortiert wird nur zwischen den Runden (der Schlüssel wechselt mit jedem Start und jeder Pause).
   const rundenSchluessel = `${st.phase}|${klassisch ? z.start : `${z.runden.length}:${runde?.start}`}`;
-  const laeufer = useMemo(() => {
-    const nachNummer = [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p) }));
+  const alleLaeufer = useMemo(() => {
+    // Last One Standing: Wer schon vor dieser Runde ausgeschieden ist (oder gar nicht angetreten), braucht keine Kachel mehr.
+    // Wer in dieser Runde ausscheidet oder aufgibt, bleibt bis zum nächsten Start stehen – so springt nichts.
+    const aus = new Map(s.W.zeilen.map(zeile => [zeile.teilnehmer.id, zeile.aus]));
+    const frueher = (id: string) => los && (!!z.dns[id] || (aus.get(id)?.runde ?? Infinity) < (st.runde ?? 0));
+    const nachNummer = [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p), frueher: frueher(p.id) }));
     const wer = new Map(nachNummer.map(l => [l.p.id, l]));
     return folgeDerRunde(s.id, rundenSchluessel, nachNummer.map(l => ({ id: l.p.id, raus: l.stand.art === 'raus' }))).map(id => wer.get(id)!);
-  }, [s, rundenSchluessel]);
+  }, [s, z, st.runde, los, rundenSchluessel]);
+  const versteckbar = alleLaeufer.filter(l => l.frueher).length;
+  const laeufer = versteckbar && !zeigeRaus ? alleLaeufer.filter(l => !l.frueher) : alleLaeufer;
   const zahl = (wie: Filter) => (wie === 'alle' ? laeufer.length : laeufer.filter(l => l.stand.art === wie).length);
   // Pace Race in der Pause: „Alle · Im Rennen · Ausgeschieden“, sonst „Alle · Unterwegs · Im Ziel“
   const filterWahl: [Filter, string][] = ruht
@@ -221,42 +235,67 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     melde(a.ok ? tx.startZurueck.erledigt : tx.startZurueck.zuSpaet, !a.ok);
   }
 
-  const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true) };
   // Zeit-Kasten: eine Zeile, solange der Platz reicht – sonst Kopfzeile, Uhr mit Stand und Balken untereinander
   const breite = groesse?.b ?? window.innerWidth - 48;
   const gestapelt = breite < (paceRace ? GESTAPELT_UNTER_PACE_RACE : GESTAPELT_UNTER);
   const naechste = (st.naechste ?? (ruht?.runde ?? 0) + 1) + 1;
   const starten = ruht && <button type="button" className="pr-starten" onClick={starte}>{pr.pause.starten(naechste)}</button>;
+  // Last One Standing: Start der nächsten Runde im Takt. Solange er geplant ist, gibt es keinen Startknopf – nur „Start anhalten“.
+  const tk = takt(s.rennen, jetzt);
+  const imTakt = tk.art === 'geplant' || tk.art === 'faellig';
+  const bisStart = imTakt ? Math.max(0, Math.ceil((tk.um - jetzt) / 1000)) : 0;
+  async function halte(an: boolean) {
+    const a = await s.eingabe({ art: 'start-halt', an });
+    melde(a.ok ? (an ? lt.angehalten : lt.fortgesetzt) : lt.nichtMehr, !a.ok);
+  }
+  const haltKnopf = imTakt && <button type="button" className="los-halt" onClick={() => void halte(true)}>{lt.anhalten}</button>;
+  // „Wieder automatisch“ geht nur, solange der geplante Start noch bevorsteht.
+  const kannFortsetzen = tk.art === 'angehalten' && st.zielschlussUm !== undefined && jetzt < st.zielschlussUm;
+  const pauseZusatz = tk.art === 'angehalten' ? lt.pause.angehalten(naechste) : tk.art === 'verpasst' ? lt.pause.verpasst(naechste, uhrzeit(tk.um)) : imTakt ? lt.pause.geplant(naechste, uhrzeit(tk.um)) : pr.pause.pauseSeit.nach;
+  // Solange die Runde läuft, liegt „Start anhalten“ bei den seltenen Aktionen.
+  const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true) };
+  const haltAktion = st.phase === 'laeuft' && (tk.art === 'geplant' || kannFortsetzen) ? { text: kannFortsetzen ? lt.fortsetzen : lt.anhalten, onClick: () => void halte(!kannFortsetzen) } : undefined;
 
   return (
     <main className={'rc' + (fenster ? ' mit-fenster' : '')}>
       <div className="rc-mitte">
         <div className="rc-links">
           {ruht ? (
-            <div className="rc-ruht">
+            <div className={'rc-ruht' + (regeln.limitSchritt > 0 ? '' : ' allein')}>
               <section className="rc-uhr pr-ruht">
                 <div className="pr-ruht-text">
                   <div className="rl-zeile">{pr.pause.abgeschlossen(ruht.runde + 1)}</div>
                   <div className="pr-bilanz">{pr.pause.bilanz(ruht.weiter, ruht.raus)}</div>
                   <p>
                     {[ruht.nichtZurueck.length || !ruht.aufgegeben.length ? pr.pause.nichtZurueck(ruht.nichtZurueck) : '', ruht.aufgegeben.length ? pr.pause.aufgegeben(ruht.aufgegeben) : ''].filter(Boolean).join(' ')}
-                    {' '}{pr.pause.pauseSeit.vor}<b role="timer">{fmtZeit(Math.max(0, sek(jetzt - ruht.seit)))}</b>{pr.pause.pauseSeit.nach}
+                    {' '}{pr.pause.pauseSeit.vor}<b role={imTakt ? undefined : 'timer'}>{fmtZeit(Math.max(0, sek(jetzt - ruht.seit)))}</b>{pauseZusatz}
                   </p>
                 </div>
                 {/* Smartphone: Der Knopf für die nächste Runde liegt unten beim Daumen, hier bleiben Limit und Tempo. */}
-                <div className="pr-start">
-                  {!handy && starten}
-                  <LimitAngabe regeln={regeln} limitSek={st.naechstesLimit ?? limit} schneller />
-                </div>
+                {imTakt ? (
+                  <div className={'pr-start los-wartet' + (bisStart <= 10 ? ' knapp' : '')}>
+                    <span className="pr-bis">{lt.startetIn(naechste)}</span>
+                    <b className="los-zeit" role="timer" aria-label={lt.startUhr}>{fmtZeit(bisStart)}</b>
+                    <LimitAngabe regeln={regeln} limitSek={st.naechstesLimit ?? limit} schneller />
+                    {!handy && haltKnopf}
+                  </div>
+                ) : (
+                  <div className="pr-start">
+                    {!handy && starten}
+                    <LimitAngabe regeln={regeln} limitSek={st.naechstesLimit ?? limit} schneller />
+                    {kannFortsetzen && <button type="button" className="los-halt" onClick={() => void halte(false)}>{lt.fortsetzen}</button>}
+                  </div>
+                )}
               </section>
-              <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />
+              {/* „Das Limit wird kürzer“ gibt es nur, wo es kürzer wird (Pace Race). */}
+              {regeln.limitSchritt > 0 && <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />}
             </div>
           ) : (
             <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '')}>
               <div className="rc-zeit" role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>
               {paceRace && (
                 <div className="pr-neben">
-                  <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : pr.bis}</span>
+                  <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : tk.art === 'geplant' ? lt.bis((st.runde ?? 0) + 2) : tk.art === 'angehalten' ? lt.bisAngehalten : pr.bis}</span>
                   <LimitAngabe regeln={regeln} limitSek={limit} />
                   <span>{pr.rundenzeit} <b>{fmtZeit(Math.min(laufzeit, limit))}</b></span>
                 </div>
@@ -293,12 +332,13 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
             <div className="rc-filterknoepfe">
               {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={() => setFilter(f)}>{text}</button>)}
             </div>
+            {versteckbar > 0 && <button type="button" className="rc-filterknopf rc-raus-knopf" aria-pressed={zeigeRaus} onClick={() => setZeigeRaus(v => !v)}>{zeigeRaus ? lt.rausVerbergen : lt.rausZeigen(versteckbar)}</button>}
             {/* iPad und Desktop: Solange das Zieleingabe-Fenster zu ist, stehen hier seine beiden Knöpfe (auf dem Smartphone unten). */}
             {!handy && !ruht && mitEingabe && !fenster && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
           </div>
 
           {/* „Alle“: Raster und Reihenfolge stehen für die Runde fest. Bei „Unterwegs“ und „Im Ziel“ rücken die Kacheln bewusst zusammen. */}
-          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} label={tx.liste}>
+          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} variante={versteckbar && zeigeRaus ? 'mit-raus' : ''} label={tx.liste}>
             {stufe => (
               <>
                 {sichtbar.map(({ p, stand }) => {
@@ -334,10 +374,10 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
         {handy && (ruht || mitEingabe) ? (
           // Smartphone: unten liegt, was der Daumen braucht – die Zieleingabe bzw. der Start der nächsten Runde; „⋯“ für das Seltene
           <div className={'rc-daumen' + (ruht || mitNummer !== mitKamera ? ' eine' : '')}>
-            {ruht ? starten : <>{nummerKnopf}{kameraKnopf}</>}
-            <Mehr {...aktionen} />
+            {ruht ? (imTakt ? haltKnopf : starten) : <>{nummerKnopf}{kameraKnopf}</>}
+            <Mehr {...aktionen} halt={haltAktion} />
           </div>
-        ) : <Aktionen {...aktionen} />}
+        ) : <Aktionen {...aktionen} halt={haltAktion} />}
       </div>
 
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}

@@ -71,6 +71,31 @@ export const rennen = {
     }
   },
 
+  /** Last One Standing in Race Control: Start der nächsten Runde im Takt (Teilpaket 3.1, design/AENDERUNGEN.md Nr. 33) */
+  los: {
+    /** neben der Uhr, solange die Runde läuft: Der Zielschluss ist zugleich der nächste Start */
+    bis: (n: number) => `Bis Zielschluss · dann startet Runde ${n}`,
+    bisAngehalten: 'Bis zum Zielschluss · Start angehalten',
+    /** in der Wartezeit, wenn alle vor dem Zielschluss zurück sind */
+    startetIn: (n: number) => `Runde ${n} startet in`,
+    startUhr: 'Zeit bis zum Start der nächsten Runde',
+    anhalten: 'Start anhalten',
+    fortsetzen: 'Wieder automatisch starten',
+    /** Zusatz hinter „Pause seit 00:42“ */
+    pause: {
+      geplant: (n: number, uhr: string) => `. Runde ${n} startet von selbst um ${uhr}.`,
+      angehalten: (n: number) => `. Der automatische Start ist angehalten: Runde ${n} startest du von Hand.`,
+      verpasst: (n: number, uhr: string) => `. Der geplante Start um ${uhr} ist verstrichen: Runde ${n} startest du von Hand.`
+    },
+    angehalten: 'Automatischer Start angehalten',
+    fortgesetzt: 'Die nächste Runde startet wieder automatisch',
+    nichtMehr: 'Der geplante Start ist schon vorbei. Bitte von Hand starten.',
+    nachgeholt: (n: number, uhr: string) => `Runde ${n} läuft seit ${uhr} · Start nachgeholt`,
+    /** Wer schon vor dieser Runde ausgeschieden ist, steht nicht mehr bei den Kacheln */
+    rausZeigen: (n: number) => `Ausgeschiedene einblenden (${n})`,
+    rausVerbergen: 'Ausgeschiedene ausblenden'
+  },
+
   bereit: {
     titel: 'Startbereit',
     dabei: (n: number) => `${n} dabei`,
@@ -238,6 +263,7 @@ export const rennen = {
     'nicht-angetreten': 'nicht angetreten · wird nicht gezählt',
     unbekannt: 'gehört zu keinem Teilnehmer dieses Events',
     'nicht-gestartet': 'das Rennen läuft noch nicht',
+    'noch-nicht': 'Die Runde startet von selbst zum geplanten Zeitpunkt.',
     'keine-runde': 'gerade läuft keine Runde',
     beendet: 'das Rennen ist beendet',
     'zeit-abgelaufen': 'die Laufzeit ist abgelaufen · Runde zählt nicht',

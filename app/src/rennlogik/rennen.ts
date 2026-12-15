@@ -33,7 +33,8 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     runden: format === 'pace-up' ? 5 : 1,
     rundenKm: 0,
     // Pace Race: 8:00 in Runde 1, jede Runde 30 s kürzer, Start von Hand (design/AENDERUNGEN.md, Teilpaket 2.8)
-    limitSek: format === 'pace-race' ? 480 : 900,
+    // Last One Standing: alle 8 Minuten eine neue Runde, Start automatisch (Teilpaket 3.1)
+    limitSek: mitAusscheiden(format) ? 480 : 900,
     limitSchritt: format === 'pace-race' ? 30 : 0,
     autoStart: format !== 'pace-race',
     scansperre: true,
@@ -128,6 +129,8 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
   const k = sicht(z, voll); // die Formate sehen nur, wer mitläuft
   switch (e.art) {
     case 'start':
+      // Ein angehaltener Start bleibt angehalten: Trifft der Start der Uhr im selben Moment ein wie „Start anhalten“, zählt er nicht.
+      if (e.quelle === 'automatik' && voll.regeln.autoStart && z.runden.length > 0 && z.halt === z.runden.length) return fehler('angehalten');
       return f.starten(z, k, e.zeit, e.limit);
     case 'start-zurueck':
       return f.startZurueck(z, k);
@@ -186,6 +189,19 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
     }
     case 'zielschluss':
       return f.zielschluss(z, k, e.zeit);
+    case 'start-halt': {
+      if (!mitAusscheiden(voll.regeln.format) || !voll.regeln.autoStart) return fehler('falsches-format');
+      const st = f.status(z, k);
+      if (st.phase === 'bereit') return fehler('nicht-gestartet');
+      if (st.phase === 'beendet') return fehler('beendet');
+      const n = z.runden.length; // die Runde, die als Nächstes startet
+      if (e.an === (z.halt === n)) return fehler('unveraendert');
+      if (e.an) { z.halt = n; return { ok: true, runde: n }; }
+      // Wieder automatisch geht nur, solange der geplante Start noch bevorsteht – sonst würde die Runde rückwirkend starten
+      if (e.zeit >= st.zielschlussUm!) return fehler('zu-spaet');
+      delete z.halt;
+      return { ok: true, runde: n };
+    }
     case 'ende': {
       // festgestellt vor dem Beenden: Bei Pace Up entfällt eine laufende Runde, wer darin erfasst wurde, ist angetreten
       const ohne = e.nichtAngetreten ? ohneErfassungIn(z, voll) : [];

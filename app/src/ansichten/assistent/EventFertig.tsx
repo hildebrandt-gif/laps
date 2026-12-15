@@ -35,6 +35,8 @@ function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
   const runde = laenge(regeln.rundenKm);
   if (mitAusscheiden(regeln.format)) {
     const limit = limitFuer(regeln, 0);
+    // Last One Standing: fester Takt statt eines Limits, das kürzer wird
+    if (regeln.format === 'last-one-standing') return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.los(limit, regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '') };
     return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.paceRace(fmtLimit(limit), regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '', regeln.limitSchritt) };
   }
   if (regeln.format !== 'klassisch') return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };

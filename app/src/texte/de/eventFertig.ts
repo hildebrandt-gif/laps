@@ -1,4 +1,6 @@
 // Abschluss des Assistenten (design/screens/EventFertig)
+import { startabstand } from './assistentStrecke';
+
 const runden = (n: number) => (n === 1 ? '1 Runde' : `${n} Runden`);
 const minuten = (n: string) => (n === '1' ? '1 Minute' : `${n} Minuten`);
 const a = (laenge: string) => (laenge ? ` à ${laenge}` : '');
@@ -35,7 +37,9 @@ export const eventFertig = {
     zeit: 'Wer die meisten Runden schafft, gewinnt.',
     paceUp: 'Jede Runde muss schneller sein als die davor.',
     /** tempo: nötiges Tempo in Runde 1 (min/km), leer ohne Rundenlänge */
-    paceRace: (limit: string, tempo: string, kuerzer: number) => `Das Limit beginnt bei ${limit}${tempo ? ` (schneller als ${tempo} min/km)` : ''} und wird jede Runde ${kuerzer} s kürzer.`
+    paceRace: (limit: string, tempo: string, kuerzer: number) => `Das Limit beginnt bei ${limit}${tempo ? ` (schneller als ${tempo} min/km)` : ''} und wird jede Runde ${kuerzer} s kürzer.`,
+    /** Last One Standing: sek = Startabstand in Sekunden */
+    los: (sek: number, tempo: string) => `${sek === 60 ? 'Jede Minute' : `Alle ${startabstand(sek)}`} startet eine neue Runde${tempo ? ` (schneller als ${tempo} min/km)` : ''}. Wer zu spät ist, scheidet aus.`
   },
   meter: (m: number) => `${m} m`,
   kilometer: (km: string) => `${km} km`,
