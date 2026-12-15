@@ -166,7 +166,7 @@ Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.
 **Pace Race**  
 Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.
 
-**Last One Standing** (Nachtrag vom 15.12.2026: seit Teilpaket 3.1 verfügbar, von Michi entschieden; Text von Claude vorgeschlagen)  
+**Last One Standing** (Nachtrag vom 15.12.2026: seit Teilpaket 3.1 verfügbar, von Michi entschieden; Text von Claude vorgeschlagen und von Michi bestätigt)  
 Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.
 
 Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“):

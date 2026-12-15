@@ -121,7 +121,7 @@ Welches Rennen passt zu euch?
 
 **Einleitung**
 
-Bestzeit, Tempogefühl oder ein Limit, das jede Runde kürzer wird: Ihr wählt die Herausforderung. AnyRace übernimmt die Wertung.
+Bestzeit, Tempogefühl oder Durchhalten: Ihr wählt die Herausforderung. AnyRace übernimmt die Wertung.
 
 ### Classic Race
 
@@ -167,7 +167,7 @@ Alle drei Formate erhalten die gleiche Grundstruktur. Pace Up bekommt einen deze
 
 Nachtrag vom 07.12.2026: Michi hat entschieden, dass „Klassisches Rennen“ jetzt „Classic Race“ heißt. Die Nutzenzeile „Auf Zeit. Oder auf Runden.“ erklärt das Format. Pace Up und Pace Race bleiben unverändert.
 
-Nachtrag vom 15.12.2026: Last One Standing ist seit Teilpaket 3.1 verfügbar und steht als viertes Format auf der Seite (von Michi am 15.12.2026 entschieden; Texte der Karte von Claude vorgeschlagen, Michi prüft sie am Prüfpunkt D). Die Karten stehen am Desktop zwei mal zwei. Aus „drei Formate“ wird überall „vier Formate“.
+Nachtrag vom 15.12.2026: Last One Standing ist seit Teilpaket 3.1 verfügbar und steht als viertes Format auf der Seite (von Michi am 15.12.2026 entschieden; Texte der Karte von Claude vorgeschlagen und von Michi am 15.12.2026 bestätigt). Die Einleitung heißt seitdem „Bestzeit, Tempogefühl oder Durchhalten: …“ (von Michi vorgegeben). Die Karten stehen am Desktop zwei mal zwei. Aus „drei Formate“ wird überall „vier Formate“.
 
 Die Seite verspricht weder gleiche Gewinnchancen für alle noch, dass im Pace Race immer genau eine Person gewinnt. Die ausführlichen Regeln bleiben in der App. Geplante Formate stehen nicht zwischen den bereits nutzbaren Angeboten.
 
