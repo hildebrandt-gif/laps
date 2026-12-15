@@ -57,7 +57,7 @@ test.describe('Direktlink ins Proberennen', () => {
   test('„?probe“ öffnet beim allerersten Aufruf die Auswahl des Proberennens; „Abbrechen“ lässt die App, wie sie ist', async ({ page }) => {
     await page.goto('/?probe');
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, 'Abbrechen']);
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible(); // dahinter: der erste Start
     expect(await adresse(page)).toMatchObject({ weg: '/', zusatz: '' });
     await pruefeAnsicht(page);

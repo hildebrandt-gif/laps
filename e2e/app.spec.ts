@@ -51,7 +51,7 @@ test.describe('Erster Start', () => {
     await start(page);
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, 'Abbrechen']);
     await wahl.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(wahl).toHaveCount(0);
     await page.getByRole('link', { name: 'Event anlegen', exact: true }).click();
