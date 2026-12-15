@@ -55,6 +55,7 @@ export const rechtsseite = (titel, text) => `<!doctype html>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="stil.css">
+<script src="messung.js" defer></script>
 </head>
 <body>
 <header class="kopf">

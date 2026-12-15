@@ -1,8 +1,9 @@
 /*
   Impressum und Datenschutzerklärung für die Beta (design/AENDERUNGEN.md, „Impressum und Datenschutz in der App
   (Teilpaket 2.11)“). Die drei Texte stehen wörtlich so in design/rechtstexte/impressum-datenschutz.md, von Michi am
-  07.12.2026 freigegeben; ein Test vergleicht sie Zeichen für Zeichen (tests/neu/rechtliches.test.ts). Nichts kürzen,
-  nichts umformulieren – auch der Name und die Adressen stehen hier bewusst ausgeschrieben. Ändert sich etwas an der
+  07.12.2026 freigegeben (Datenschutzerklärung und Kurzfassung in der Fassung vom 15.12.2026 mit der
+  Reichweitenmessung, Teilpaket 2.19); ein Test vergleicht sie Zeichen für Zeichen
+  (tests/neu/rechtliches.test.ts). Nichts kürzen, nichts umformulieren – auch der Name und die Adressen stehen hier bewusst ausgeschrieben. Ändert sich etwas an der
   App, das die Zusagen berührt (Konto, Sicherung im Internet, Zahlung, Statistik), zuerst die Texte anpassen lassen.
 
   Schreibweise wie in der Vorlage: „## “ Überschrift der Seite · „### “ Abschnitt · ein Absatz nur aus **fett** ist
@@ -42,7 +43,7 @@ Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Be
 
 ### Das Wichtigste in Kürze
 
-AnyRace speichert alle Events, Namen und Zeiten ausschließlich auf deinem Gerät. Wir erhalten diese Daten nicht. Es gibt kein Konto, keine Anmeldung, keine Werbung und keine Auswertung deines Nutzungsverhaltens.
+AnyRace speichert alle Events, Namen und Zeiten ausschließlich auf deinem Gerät. Wir erhalten diese Daten nicht. Es gibt kein Konto, keine Anmeldung und keine Werbung. Wie oft AnyRace genutzt wird, zählen wir ohne Cookies und ohne Namen oder Zeiten (Nr. 5).
 
 ### 1. Verantwortlicher
 
@@ -60,40 +61,47 @@ Du kannst jedes Event in der App löschen. Einzelne Personen entfernst du vor de
 
 ### 3. Speicher auf deinem Gerät
 
-Damit AnyRace ohne Internet funktioniert, speichert der Browser die App selbst und deine Einträge auf dem Gerät (Zwischenspeicher und lokale Datenbank). Das ist technisch unbedingt erforderlich, um die von dir gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Analyse- oder Werbezwecken setzen wir nicht ein.
+Damit AnyRace ohne Internet funktioniert, speichert der Browser die App selbst und deine Einträge auf dem Gerät (Zwischenspeicher und lokale Datenbank). Das ist technisch unbedingt erforderlich, um die von dir gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Analyse- oder Werbezwecken setzen wir nicht ein. Auch die Reichweitenmessung (Nr. 5) speichert nichts auf deinem Gerät.
 
 ### 4. Aufruf von Webseite und App, Hosting
 
-Webseite und App werden über Server der Vercel Inc., USA, ausgeliefert. Beim Aufruf verarbeitet Vercel technisch notwendige Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, Browsertyp und Betriebssystem. Das ist nötig, um Webseite und App auszuliefern und den Betrieb zu sichern. Die Webseite setzt keine Cookies, bindet keine Inhalte fremder Anbieter ein und wertet Besuche nicht aus.
+Webseite und App werden über Server der Vercel Inc., USA, ausgeliefert. Beim Aufruf verarbeitet Vercel technisch notwendige Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, Browsertyp und Betriebssystem. Das ist nötig, um Webseite und App auszuliefern und den Betrieb zu sichern. Die Webseite setzt keine Cookies und bindet keine Inhalte fremder Anbieter ein.
 
 Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung. Vercel ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert; darauf stützt sich die Übermittlung in die USA (Art. 45 DSGVO).
 
 Nach dem ersten Laden arbeitet die App auch ohne Internetverbindung. Dann findet keine Verbindung zu einem Server statt.
 
-### 5. Kamera
+### 5. Reichweitenmessung
+
+Um zu erfahren, ob und wie oft Webseite und App genutzt werden, verwenden wir Vercel Web Analytics. Je Aufruf werden erfasst: aufgerufene Seite, Zeitpunkt, verweisende Seite, ungefährer Standort (Land, Region, Stadt), Gerätetyp, Betriebssystem und Browser. In der App zählen wir zusätzlich, wenn ein Proberennen gestartet, ein Event angelegt oder ein Rennen beendet wird, jeweils nur mit dem Wettkampfformat. Namen, Zeiten, Ergebnisse und andere Inhalte deiner Events werden nicht übertragen.
+
+Es werden keine Cookies gesetzt und nichts auf deinem Gerät gespeichert. Um Aufrufe desselben Tages zusammenzufassen, bildet Vercel aus der Anfrage einen Prüfwert, der nach 24 Stunden verworfen wird. Wir sehen nur zusammengefasste Zahlen, die nicht mit deiner IP-Adresse verknüpft sind. Ohne Internetverbindung wird nichts erfasst.
+
+Rechtsgrundlage ist unser berechtigtes Interesse, zu verstehen, ob AnyRace genutzt wird, und es zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Für Vercel gilt, was unter Nr. 4 steht. Du kannst der Messung widersprechen (Nr. 9).
+
+### 6. Kamera
 
 Wenn du QR-Codes mit der Kamera scannst, fragt dein Gerät nach der Erlaubnis. Das Kamerabild wird nur auf dem Gerät ausgewertet, um den Code zu lesen. Es werden keine Bilder gespeichert oder übertragen. Du kannst die Erlaubnis jederzeit in den Einstellungen deines Geräts widerrufen.
 
-### 6. Dateien, die du selbst weitergibst
+### 7. Dateien, die du selbst weitergibst
 
 Sicherungen, Ergebnislisten, Urkunden und Ergebnisbilder erzeugt die App auf deinem Gerät. Ob und an wen du sie weitergibst, etwa über das Teilen-Menü, entscheidest du. Für die Weitergabe gelten die Datenschutzhinweise des Dienstes, den du dafür nutzt.
 
-### 7. Feedback per E-Mail
+### 8. Feedback per E-Mail
 
 „Feedback senden“ öffnet dein E-Mail-Programm. Schreibst du uns, verarbeiten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht, um sie zu beantworten und AnyRace zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Der Betreff enthält die Version der App, sonst werden keine Daten aus der App angehängt. Unser Postfach wird von Microsoft im Rahmen von Microsoft 365 betrieben (Microsoft Ireland Operations Limited, Irland); mit Microsoft besteht ein Vertrag zur Auftragsverarbeitung. Soweit dabei Daten in die USA übermittelt werden, stützt sich das auf die Zertifizierung von Microsoft unter dem EU-US Data Privacy Framework (Art. 45 DSGVO). Wir löschen die Nachricht, sobald das Anliegen erledigt ist, spätestens nach zwölf Monaten.
 
-### 8. Deine Rechte
+### 9. Deine Rechte
 
 Soweit wir Daten über dich verarbeiten, hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen (Art. 21 DSGVO). Schreib uns dazu an team@thisdaylab.com.
 
 Du kannst dich außerdem bei einer Aufsichtsbehörde beschweren. Für uns zuständig ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.
 
-### 9. Änderungen
+### 10. Änderungen
 
 Kommen neue Funktionen hinzu, etwa ein Konto, eine Sicherung im Internet oder Bezahlfunktionen, passen wir diese Erklärung vorher an. Es gilt die Fassung, die in der App angezeigt wird.`;
 
-/** Kurzfassung über den beiden Zeilen in den App-Einstellungen */
-const kurzfassung = `**Deine Daten bleiben bei dir.** AnyRace speichert alle Events, Namen und Zeiten nur auf diesem Gerät. Wir sehen sie nicht. Es gibt kein Konto, keine Werbung und keine Auswertung. Internet braucht die App nur beim ersten Laden und für Updates.`;
+const kurzfassung = `**Deine Daten bleiben bei dir.** AnyRace speichert alle Events, Namen und Zeiten nur auf diesem Gerät. Wir sehen sie nicht. Es gibt kein Konto und keine Werbung. Wie oft AnyRace genutzt wird, zählen wir ohne Cookies und ohne Namen oder Zeiten. Internet braucht die App nur beim ersten Laden und für Updates.`;
 
 export const rechtliches = {
   abschnitt: 'Rechtliches',

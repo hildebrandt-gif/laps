@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { starteMessung } from './app/messung';
 import { merkeTonUhr, weckeTon } from './app/ton';
 
 // iPad und iPhone spielen Ton erst nach einer Berührung: bei jedem Tipp aufwecken bzw. wach halten,
@@ -15,3 +16,6 @@ createRoot(document.getElementById('app')!).render(
     <App />
   </StrictMode>
 );
+
+// Reichweitenmessung: nur in der veröffentlichten Fassung, nach dem Aufbau der App und ohne auf etwas zu warten
+starteMessung();

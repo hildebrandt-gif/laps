@@ -11,6 +11,7 @@ import type { FormatId, Regeln } from '../rennlogik';
 import { t } from '../texte/de';
 import { nimmDirektlink } from './direktlink';
 import { useApp } from './kontext';
+import { zaehlePunkt } from './messung';
 import { geheZu, wegZu } from './weg';
 
 /** Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde 0:30 kürzer. */
@@ -31,6 +32,7 @@ export function useProberennen(): { oeffnen: () => void; starte: (format: Format
     setOffen(false);
     try {
       const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer] });
+      zaehlePunkt('proberennen-gestartet', format);
       geheZu(wegZu.event(d.event.id));
     } catch { melde(tx.fehler, true); }
   }, [speicher, melde, tx]);

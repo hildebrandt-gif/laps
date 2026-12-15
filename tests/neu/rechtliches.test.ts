@@ -2,7 +2,8 @@
   Impressum und Datenschutz in der App (design/AENDERUNGEN.md, „Impressum und Datenschutz in der App (Teilpaket 2.11)“):
   Die Texte der App sind wörtlich die freigegebenen aus design/rechtstexte/impressum-datenschutz.md. Und: Was die
   Datenschutzerklärung zusagt, wird hier festgehalten. Schlägt einer dieser Tests an, weil etwas Neues dazukommt
-  (Konto, Sicherung im Internet, Zahlung, Statistik), müssen zuerst die Texte angepasst und freigegeben werden.
+  (Konto, Sicherung im Internet, Zahlung, weitere Statistik), müssen zuerst die Texte angepasst und freigegeben werden.
+  Seit Teilpaket 2.19 beschreibt die Erklärung die Reichweitenmessung mit Vercel Web Analytics (tests/neu/messung.test.ts).
   Zur Laufzeit prüft dasselbe jeder Browser-Test (e2e/hilfen.ts, „fremdeAdressen“) und e2e/rechtliches.spec.ts.
 */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -41,8 +42,13 @@ describe('Die Texte stehen wörtlich so in der App, wie Michi sie freigegeben ha
     expect(tx.datenschutz.text).toContain('Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app');
     expect(tx.datenschutz.text.match(/^### .+$/gm)).toEqual([
       '### Das Wichtigste in Kürze', '### 1. Verantwortlicher', '### 2. Daten, die du in der App einträgst', '### 3. Speicher auf deinem Gerät',
-      '### 4. Aufruf von Webseite und App, Hosting', '### 5. Kamera', '### 6. Dateien, die du selbst weitergibst', '### 7. Feedback per E-Mail', '### 8. Deine Rechte', '### 9. Änderungen'
+      '### 4. Aufruf von Webseite und App, Hosting', '### 5. Reichweitenmessung', '### 6. Kamera', '### 7. Dateien, die du selbst weitergibst', '### 8. Feedback per E-Mail',
+      '### 9. Deine Rechte', '### 10. Änderungen'
     ]);
+    // Fassung vom 15.12.2026 (Teilpaket 2.19): Die Reichweitenmessung ist beschrieben; „keine Auswertung“ wird nicht mehr zugesagt
+    expect(tx.datenschutz.text).toContain('In der App zählen wir zusätzlich, wenn ein Proberennen gestartet, ein Event angelegt oder ein Rennen beendet wird, jeweils nur mit dem Wettkampfformat.');
+    expect(tx.datenschutz.text).toContain('Es werden keine Cookies gesetzt und nichts auf deinem Gerät gespeichert.');
+    expect(tx.datenschutz.text + tx.kurzfassung).not.toMatch(/keine Auswertung|wertet Besuche nicht aus/);
   });
 
   it('Kurzfassung für die App-Einstellungen: wörtlich die zitierte Zeile der Vorlage', () => {
@@ -50,6 +56,7 @@ describe('Die Texte stehen wörtlich so in der App, wie Michi sie freigegeben ha
     expect(zitat).toHaveLength(1);
     expect(tx.kurzfassung).toBe(zitat[0]!.slice(2));
     expect(tx.kurzfassung).toMatch(/^\*\*Deine Daten bleiben bei dir\.\*\* /);
+    expect(tx.kurzfassung).toContain('Wie oft AnyRace genutzt wird, zählen wir ohne Cookies und ohne Namen oder Zeiten.');
   });
 
   it('die Texte liegen zentral in src/texte – sonst nirgends in der App', () => {
@@ -61,13 +68,16 @@ describe('Die Texte stehen wörtlich so in der App, wie Michi sie freigegeben ha
 describe('Was die Datenschutzerklärung zusagt, stimmt für den Code der App', () => {
   const quellen = [...dateien('app/src', /\.(ts|tsx|css)$/), 'app/index.html', 'app/vercel.json', 'vite.config.ts'];
 
-  it('kein Paket für Analyse, Statistik, Werbung oder Fehlermeldungen an Dritte (auch nicht Vercel Web Analytics oder Speed Insights)', () => {
+  it('gemessen wird nur mit Vercel Web Analytics (Datenschutzerklärung, Nr. 5); sonst kein Paket für Analyse, Statistik, Werbung oder Fehlermeldungen an Dritte', () => {
     const paket = JSON.parse(lies('package.json')) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
     const namen = [...Object.keys(paket.dependencies), ...Object.keys(paket.devDependencies)];
-    expect(namen.filter(n => /^@vercel\/|analytics|insights|gtag|google|sentry|bugsnag|plausible|matomo|posthog|mixpanel|segment|hotjar|facebook|pixel|ads\b/i.test(n))).toEqual([]);
-    // was im Browser läuft, ist überschaubar: Speicher, QR-Leser und die Oberfläche
-    expect(Object.keys(paket.dependencies).sort()).toEqual(['idb', 'jsqr', 'react', 'react-dom']);
-    expect(quellen.filter(d => /_vercel\/|va\.vercel-scripts|vitals\.vercel|googletagmanager|google-analytics/i.test(lies(d)))).toEqual([]);
+    // die eine Ausnahme, in fester Version: Eine neue Fassung des Pakets kommt nur bewusst in die App. Kein Speed Insights.
+    expect(namen.filter(n => /^@vercel\/|analytics|insights|gtag|google|sentry|bugsnag|plausible|matomo|posthog|mixpanel|segment|hotjar|facebook|pixel|ads\b/i.test(n))).toEqual(['@vercel/analytics']);
+    expect(paket.dependencies['@vercel/analytics']).toMatch(/^\d+\.\d+\.\d+$/);
+    // was im Browser läuft, ist überschaubar: Speicher, QR-Leser, die Oberfläche und die Reichweitenmessung
+    expect(Object.keys(paket.dependencies).sort()).toEqual(['@vercel/analytics', 'idb', 'jsqr', 'react', 'react-dom']);
+    // sie steht an genau einer Stelle (app/src/app/messung.ts; Regeln und Zählpunkte: tests/neu/messung.test.ts)
+    expect(quellen.filter(d => /@vercel\/|_vercel\/|va\.vercel-scripts|vitals\.vercel|speed-insights|googletagmanager|google-analytics/i.test(lies(d)))).toEqual([join('app/src', 'app', 'messung.ts')]);
   });
 
   it('im Code der App steht keine Adresse eines fremden Servers', () => {

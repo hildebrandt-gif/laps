@@ -8,17 +8,20 @@ import type { Page } from '@playwright/test';
   fehl. Alle Tests nehmen „test“ deshalb von hier, nicht direkt von Playwright.
 */
 export const test = basis.extend<{ fremdeAdressen: string[] }>({
-  fremdeAdressen: [async ({ context, baseURL }, use) => {
+  fremdeAdressen: [async ({ context, baseURL }, use, info) => {
     const eigen = new URL(baseURL!).origin;
     const fremd: string[] = [];
+    // Reichweitenmessung (Teilpaket 2.19): In der Test-Fassung der App wird nichts gemessen – auch nicht an die eigene
+    // Adresse. Nur das Projekt „Messung“ baut die App wie die veröffentlichte Fassung (e2e/messung/).
+    const misst = info.project.name === 'Messung';
     const pruefe = (adresse: string) => {
       const u = new URL(adresse);
-      if (['http:', 'https:', 'ws:', 'wss:'].includes(u.protocol) && u.origin.replace(/^ws/, 'http') !== eigen) fremd.push(adresse);
+      if (['http:', 'https:', 'ws:', 'wss:'].includes(u.protocol) && (u.origin.replace(/^ws/, 'http') !== eigen || (!misst && u.pathname.startsWith('/_vercel/')))) fremd.push(adresse);
     };
     context.on('request', anfrage => pruefe(anfrage.url()));
     context.on('page', seite => seite.on('websocket', ws => pruefe(ws.url())));
     await use(fremd);
-    expect(fremd, 'Die App hat eine fremde Adresse aufgerufen – das widerspricht der Datenschutzerklärung').toEqual([]);
+    expect(fremd, 'Die App hat eine fremde Adresse aufgerufen oder in der Test-Fassung gemessen – das widerspricht der Datenschutzerklärung').toEqual([]);
   }, { auto: true }]
 });
 export { expect };

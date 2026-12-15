@@ -35,7 +35,9 @@ const stand = kennung ? `${heute} · ${kennung}` : heute;
 
 export default defineConfig({
   root: 'app',
-  define: { __APP_STAND__: JSON.stringify(stand) },
+  // Reichweitenmessung (app/src/app/messung.ts): nur in der veröffentlichten Fassung. Vercel setzt VERCEL_ENV beim
+  // Bauen auf „production“, „preview“ oder „development“; beim Bauen für die Tests fehlt die Angabe.
+  define: { __APP_STAND__: JSON.stringify(stand), __APP_MESSUNG__: JSON.stringify(process.env.VERCEL_ENV === 'production') },
   plugins: [
     nameImSeitentitel(),
     neueFassungImTest(),

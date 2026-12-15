@@ -23,6 +23,12 @@ export function leseDirektlink(zusatz: string): Direktlink | null {
   return format ? { art: 'format', format } : null;
 }
 
+/** Der Zusatz, wie ihn die Webseite schreibt: „?probe“ für die Auswahl, „?probe=pace-up“ für ein Format. */
+export function schreibeDirektlink(link: Direktlink): string {
+  if (link.art === 'wahl') return '?probe';
+  return '?probe=' + Object.keys(FORMATE).find(name => FORMATE[name] === link.format);
+}
+
 /** Die Adresse ohne den Zusatz „probe“; alles andere bleibt, wie es ist. */
 export function ohneDirektlink(adresse: string): string {
   const u = new URL(adresse);
@@ -32,12 +38,19 @@ export function ohneDirektlink(adresse: string): string {
 
 // Beim Laden der App: lesen, merken und die Adresse bereinigen (auch bei unbekanntem Wert).
 let offen: Direktlink | null = null;
+let zusatz = '';
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('probe')) {
   offen = leseDirektlink(window.location.search);
   window.history.replaceState(window.history.state, '', ohneDirektlink(window.location.href));
   // Der Link ist eine ausdrückliche Wahl: Die App springt dann nicht von selbst in ein laufendes eigenes Rennen.
-  if (offen) keinNeustart();
+  if (offen) { keinNeustart(); zusatz = schreibeDirektlink(offen); }
 }
+
+/**
+ * Mit welchem Direktlink die App geladen wurde („?probe=pace-up“), sonst ''. Nur für die Reichweitenmessung
+ * (app/messung.ts): Der Aufruf der App wird mit diesem Zusatz gezählt, obwohl er sofort aus der Adresse genommen wird.
+ */
+export const direktlinkZusatz = (): string => zusatz;
 
 /** Der Auftrag aus der Adresse – genau einmal; danach ist er erledigt. */
 export function nimmDirektlink(): Direktlink | null {

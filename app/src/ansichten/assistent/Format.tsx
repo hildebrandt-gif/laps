@@ -4,6 +4,7 @@
 */
 import { useRef, useState } from 'react';
 import { useApp } from '../../app/kontext';
+import { zaehlePunkt } from '../../app/messung';
 import { geheZu, wegZu } from '../../app/weg';
 import type { EventDaten } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
@@ -69,6 +70,7 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
       let id = daten?.event.id;
       if (!id) {
         id = (await speicher.eventAnlegen({ name: t.assistent.ohneName, format: wahl, datum: heute(), vorbereitung: 2 })).event.id;
+        zaehlePunkt('event-angelegt', wahl);
       } else if (wahl !== bisher) {
         await speicher.formatWechseln(id, wahl);
         await neuLaden?.();

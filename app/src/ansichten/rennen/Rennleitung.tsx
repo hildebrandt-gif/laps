@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/kontext';
+import { zaehlePunkt } from '../../app/messung';
 import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
 import { spieleTon } from '../../app/ton';
@@ -220,17 +221,21 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   // Runde abgeschlossen (Pace Up, Pace Race) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
   // Pace Race: Scheidet mit der Runde jemand aus, folgt auf „Runde abgeschlossen“ der Ton „Hinweis“.
   const vorher = useRef(st.phase);
+  const istProbe = !!daten.event.probe;
   const ausgeschieden = paceRace && st.phase === 'pause' ? s.W.zeilen.some(zeile => zeile.aus?.grund === 'zeit' && zeile.aus.runde === st.runde) : false;
   useEffect(() => {
     const war = vorher.current;
     vorher.current = st.phase;
     if (war === st.phase || war === 'bereit') return;
-    if (st.phase === 'beendet') tonDanach('ende', 450);
-    else if (st.phase === 'pause' && war === 'laeuft') {
+    if (st.phase === 'beendet') {
+      tonDanach('ende', 450);
+      // Reichweitenmessung: ein beendetes Rennen eines eigenen Events; das Proberennen zählt nur beim Start
+      if (!istProbe) zaehlePunkt('rennen-beendet', regeln.format);
+    } else if (st.phase === 'pause' && war === 'laeuft') {
       tonDanach('runde', 450);
       if (ausgeschieden) tonDanach('hinweis', 450, 900);
     }
-  }, [st.phase, ausgeschieden, tonDanach]);
+  }, [st.phase, ausgeschieden, tonDanach, istProbe, regeln.format]);
 
   // Bluetooth-Scanner: nur wenn für das Event eingeschaltet und das Rennen läuft
   useScanner(optionen.scanner && laeuft, roh => {

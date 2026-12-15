@@ -15,7 +15,7 @@ import { aktion, bisRennenBereit, ERSTER_START, kachel, korrektur, legeEventAn, 
 import { de } from '../app/src/texte/de';
 
 const tx = de.rechtliches;
-const KURZ = 'Deine Daten bleiben bei dir. AnyRace speichert alle Events, Namen und Zeiten nur auf diesem Gerät. Wir sehen sie nicht. Es gibt kein Konto, keine Werbung und keine Auswertung. Internet braucht die App nur beim ersten Laden und für Updates.';
+const KURZ = 'Deine Daten bleiben bei dir. AnyRace speichert alle Events, Namen und Zeiten nur auf diesem Gerät. Wir sehen sie nicht. Es gibt kein Konto und keine Werbung. Wie oft AnyRace genutzt wird, zählen wir ohne Cookies und ohne Namen oder Zeiten. Internet braucht die App nur beim ersten Laden und für Updates.';
 /** der Text, wie er auf der Seite zu lesen ist: ohne die Zeichen der Schreibweise, Leerraum zusammengezogen */
 const lesbar = (text: string) => text.replace(/^#{2,3} /gm, '').replaceAll('**', '').replace(/\s+/g, ' ').trim();
 const seitenText = async (page: Page) => ((await page.getByRole('main').innerText()).replace(/\s+/g, ' ').trim());
@@ -78,7 +78,7 @@ test.describe('App-Einstellungen: Abschnitt „Rechtliches“', () => {
     await expect(page.getByText('Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Das Wichtigste in Kürze', '1. Verantwortlicher', '2. Daten, die du in der App einträgst', '3. Speicher auf deinem Gerät', '4. Aufruf von Webseite und App, Hosting',
-      '5. Kamera', '6. Dateien, die du selbst weitergibst', '7. Feedback per E-Mail', '8. Deine Rechte', '9. Änderungen'
+      '5. Reichweitenmessung', '6. Kamera', '7. Dateien, die du selbst weitergibst', '8. Feedback per E-Mail', '9. Deine Rechte', '10. Änderungen'
     ]);
     expect(await seitenText(page)).toBe(lesbar(tx.datenschutz.text));
     await expect(page.locator('.rt-text').getByRole('link', { name: 'team@thisdaylab.com' }).first()).toHaveAttribute('href', 'mailto:team@thisdaylab.com');
@@ -318,6 +318,10 @@ test.describe('Zusage der Datenschutzerklärung: nichts geht an fremde Server', 
     // eigene Adressen zählen nicht
     await page.evaluate(() => fetch('/manifest.webmanifest').then(a => a.ok));
     expect(fremdeAdressen).toEqual([]);
+    // außer der Reichweitenmessung: In der Test-Fassung (wie in jeder Vorschau) darf die App auch sie nicht aufrufen
+    await page.evaluate(() => fetch('/_vercel/insights/view', { method: 'POST', body: '{}' }).catch(() => null));
+    await expect.poll(() => fremdeAdressen.map(a => new URL(a).pathname)).toEqual(['/_vercel/insights/view']);
+    fremdeAdressen.length = 0;
   });
 
   test('die fertig gebaute App enthält keine Adresse eines fremden Servers', async () => {
@@ -329,11 +333,17 @@ test.describe('Zusage der Datenschutzerklärung: nichts geht an fremde Server', 
     /*
       Erlaubt sind nur Kennungen und Hinweise, die nie aufgerufen werden: Namensräume in SVG- und Excel-Dateien
       (www.w3.org, schemas.openxmlformats.org) und Verweise in Fehlertexten der Oberflächen-Bibliothek (react.dev)
-      und des Offline-Bausteins (bit.ly). Kommt hier ein Name dazu, ist zuerst die Datenschutzerklärung zu prüfen.
+      und des Offline-Bausteins (bit.ly). Seit Teilpaket 2.19 dazu zwei Namen aus dem Paket der Reichweitenmessung:
+      ein Verweis auf die Anleitung in einem Fehlertext (vercel.com) und die Adresse des Entwickler-Skripts
+      (va.vercel-scripts.com) – die App stellt das Paket fest auf „senden“, dann kommt das Mess-Skript von der eigenen
+      Adresse (tests/neu/messung.test.ts); der Wächter oben schlüge an, würde eine der Adressen je aufgerufen.
+      Kommt hier ein Name dazu, ist zuerst die Datenschutzerklärung zu prüfen.
     */
-    const erlaubt = ['www.w3.org', 'schemas.openxmlformats.org', 'react.dev', 'bit.ly'];
+    const erlaubt = ['www.w3.org', 'schemas.openxmlformats.org', 'react.dev', 'bit.ly', 'vercel.com', 'va.vercel-scripts.com'];
     expect([...adressen].filter(([host]) => !erlaubt.includes(host)).map(([host, datei]) => `${host} (${datei})`)).toEqual([]);
-    // und nichts von Vercel Web Analytics oder Speed Insights
-    for (const d of dateien) expect(readFileSync(join(ordner, d), 'utf8'), d).not.toMatch(/_vercel\/(insights|speed-insights)|va\.vercel-scripts|vitals\.vercel/);
+    // Reichweitenmessung: nur Vercel Web Analytics über die eigene Adresse – kein Speed Insights, kein anderer Dienst
+    const alles = dateien.map(d => readFileSync(join(ordner, d), 'utf8')).join('\n');
+    expect(alles).toContain('/_vercel/insights/script.js');
+    expect(alles).not.toMatch(/_vercel\/speed-insights|vitals\.vercel|googletagmanager|google-analytics|plausible|matomo|posthog|sentry/i);
   });
 });

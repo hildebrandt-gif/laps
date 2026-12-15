@@ -114,6 +114,12 @@ test.describe('Startseite', () => {
     expect(await page.evaluate(() => [document.fonts.check('900 40px "Barlow Condensed"'), document.fonts.check('400 16px Inter')])).toEqual([true, true]);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('h1')!).fontFamily)).toContain('Barlow Condensed');
 
+    // Reichweitenmessung (Teilpaket 2.19): Die eigene Datei messung.js ist geladen, misst aber nur unter der
+    // veröffentlichten Adresse – hier (wie in jeder Vorschau) lädt und sendet sie nichts (e2e/webseite/messung.spec.ts)
+    expect(geladen).toContain('/messung.js');
+    expect(geladen.filter(p => p.startsWith('/_vercel/'))).toEqual([]);
+    expect(await page.evaluate(() => typeof (window as { va?: unknown }).va)).toBe('undefined');
+
     expect(await context.cookies()).toEqual([]);
     expect(await page.evaluate(async () => [document.cookie, localStorage.length, sessionStorage.length, (await indexedDB.databases()).length, (await navigator.serviceWorker.getRegistrations()).length])).toEqual(['', 0, 0, 0, 0]);
     expect(meldungen).toEqual([]);

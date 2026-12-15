@@ -261,7 +261,7 @@ describe('Der Ordner webseite/ ist vollständig und lädt nichts von fremden Adr
   it('im Ordner liegt genau das, was die Seite braucht', () => {
     expect(alle).toEqual([
       'ablauf.js', 'apple-touch-icon.png', ...BILDER, 'bilder/medaille-400.webp', 'bilder/medaille-800.webp',
-      'datenschutz.html', 'favicon.svg', 'impressum.html', 'index.html', 'logo.svg', 'robots.txt',
+      'datenschutz.html', 'favicon.svg', 'impressum.html', 'index.html', 'logo.svg', 'messung.js', 'robots.txt',
       ...SCHRIFTEN.map(([familie, gewicht]) => `schriften/${familie}-latin-${gewicht}-normal.woff2`),
       'stil.css', 'vercel.json', 'vorschau.png'
     ].sort());
@@ -295,22 +295,64 @@ describe('Der Ordner webseite/ ist vollständig und lädt nichts von fremden Adr
     expect(lies('webseite/stil.css')).not.toContain('@import');
   });
 
-  it('keine Cookies, keine Statistik, kein Speicher im Browser; die Seite erlaubt nur Inhalte der eigenen Adresse', () => {
-    const skript = lies('webseite/ablauf.js');
-    expect(skript).not.toMatch(/cookie|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/);
+  it('keine Cookies, kein Speicher im Browser; die Seite erlaubt nur Inhalte der eigenen Adresse', () => {
+    for (const skript of ['ablauf.js', 'messung.js']) expect(lies('webseite', skript), skript).not.toMatch(/cookie|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/);
     for (const datei of ['index.html', 'impressum.html', 'datenschutz.html']) {
       const html = lies('webseite', datei);
       const d = dokument(html);
       // Skripte und Stil nur als eigene Dateien (die Vorgabe der Seite verbietet alles andere)
-      expect([...d.querySelectorAll('script')].map(s => s.getAttribute('src'))).toEqual(datei === 'index.html' ? ['ablauf.js'] : []);
+      expect([...d.querySelectorAll('script')].map(s => s.getAttribute('src'))).toEqual(datei === 'index.html' ? ['ablauf.js', 'messung.js'] : ['messung.js']);
+      expect([...d.querySelectorAll('script')].every(s => s.defer), datei).toBe(true); // hält das Laden der Seite nicht auf
       expect(d.querySelectorAll('style, [style], [onclick], [onload]').length, datei).toBe(0);
-      expect(html).not.toMatch(/analytics|insights|gtag|googletagmanager|_vercel/i);
+      // gemessen wird nur über die eigene Datei messung.js – kein anderer Dienst, nichts direkt in der Seite
+      // (der Text der Datenschutzerklärung nennt „Vercel Web Analytics“; geprüft wird alles außerhalb des Textes)
+      expect(html.replace(/<main[\s\S]*<\/main>/, ''), datei).not.toMatch(/analytics|insights|gtag|googletagmanager|_vercel/i);
     }
     const vercel = JSON.parse(lies('webseite/vercel.json')) as { cleanUrls: boolean; headers: { source: string; headers: { key: string; value: string }[] }[] };
     expect(vercel.cleanUrls).toBe(true); // /impressum und /datenschutz ohne „.html“
     const vorgabe = vercel.headers.find(h => h.source === '/(.*)')!.headers.find(k => k.key === 'Content-Security-Policy')!.value;
-    expect(vorgabe).toBe("default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    // „connect-src 'self'“ seit Teilpaket 2.19: Das Mess-Skript sendet an die eigene Adresse, sonst nirgendwohin
+    expect(vorgabe).toBe("default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     expect(Object.keys(vercel)).not.toContain('analytics');
+  });
+
+  describe('Reichweitenmessung (Teilpaket 2.19): Vercel Web Analytics, nur auf der veröffentlichten Webseite', () => {
+    /** Führt webseite/messung.js aus, als wäre die Seite unter dieser Adresse geöffnet. */
+    function oeffne(adresse: string) {
+      const ort = new URL(adresse);
+      const eingehaengt: { src: string; defer: boolean }[] = [];
+      const fenster: { location: URL; va?: (...a: unknown[]) => void; vaq?: ArrayLike<unknown>[] } = { location: ort };
+      const seite = { createElement: () => ({ src: '', defer: false }), head: { appendChild: (s: { src: string; defer: boolean }) => { eingehaengt.push(s); } } };
+      new Function('window', 'document', lies('webseite/messung.js'))(fenster, seite);
+      return { fenster, eingehaengt, schlange: () => (fenster.vaq ?? []).map(e => [...Array.from(e)]) };
+    }
+    type VorDemSenden = (a: { type: string; url: string }) => { type: string; url: string } | null;
+
+    it.each(['https://anyrace.app/', 'https://www.anyrace.app/datenschutz'])('%s: das Mess-Skript kommt von der eigenen Adresse', adresse => {
+      const { eingehaengt, schlange } = oeffne(adresse);
+      expect(eingehaengt).toEqual([{ src: '/_vercel/insights/script.js', defer: true }]);
+      expect(schlange().map(([art]) => art)).toEqual(['beforeSend']);
+    });
+
+    it.each(['https://anyrace-web-git-vorschau-beispiel.vercel.app/', 'https://anyrace-web.vercel.app/', 'http://localhost:4174/', 'https://anyrace.app.beispiel.test/'])('%s (Vorschau, Test, fremde Adresse): nichts wird geladen, nichts gesendet', adresse => {
+      const { fenster, eingehaengt } = oeffne(adresse);
+      expect(eingehaengt).toEqual([]);
+      expect(fenster.va).toBeUndefined();
+      expect(fenster.vaq).toBeUndefined();
+    });
+
+    it('übertragen wird nur die Seite selbst: keine Zusätze hinter „?“ oder „#“', () => {
+      const { schlange } = oeffne('https://anyrace.app/datenschutz?fbclid=abc123&name=Lena#ablauf');
+      const bereinige = schlange()[0]![1] as VorDemSenden;
+      expect(bereinige({ type: 'pageview', url: 'https://anyrace.app/datenschutz?fbclid=abc123&name=Lena#ablauf' })).toEqual({ type: 'pageview', url: 'https://anyrace.app/datenschutz' });
+    });
+
+    it('die Webseite zählt nur Seitenaufrufe: keine eigenen Zählpunkte, niemand wird zugeordnet', () => {
+      const skript = lies('webseite/messung.js');
+      expect(skript).not.toMatch(/'event'|'identify'|'group'|enableCookie/);
+      expect(skript.match(/window\.va\(/g)).toHaveLength(1);
+      expect(lies('webseite/ablauf.js')).not.toMatch(/\bva\b|vaq|_vercel/);
+    });
   });
 
   it('Bilder sind sparsam: Bildschirmfotos als WebP, zusammen unter 400 kB, das Vorschaubild unter 200 kB', () => {
