@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 13.12.2026 (zuletzt: Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 15.12.2026 (zuletzt: Reichweitenmessung als Teilpaket 2.19, Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,20 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Reichweitenmessung (Teilpaket 2.19, von Michi am 15.12.2026 entschieden)
+
+Michi will sehen, ob die Beta angenommen wird. Bisher misst AnyRace nichts, und die Datenschutzerklärung sagt das ausdrücklich. **Vor Paket 3 einschieben.** Alles **Beta**.
+
+| Thema | Vorgabe |
+| --- | --- |
+| Werkzeug | **Vercel Web Analytics** (`@vercel/analytics`), ohne Cookies, ohne Speicher auf dem Gerät. Kein anderer Dienst, kein Speed Insights. In der App (`laps-app`) und auf der Webseite (`anyrace-web`, statisch, Skript ohne Build). |
+| Seitenaufrufe | Automatisch. **Keine Namen, Event-Titel oder Kennungen in Adressen oder Parametern übertragen**; wo eine Adresse so etwas enthalten kann, vor dem Senden entfernen (`beforeSend`). Die Proberennen-Adressen (`?probe=…`) dürfen bleiben. |
+| Zählpunkte in der App | Genau drei: **„Proberennen gestartet“**, **„Event angelegt“**, **„Rennen beendet“**, jeweils nur mit dem Wettkampfformat als einziger Angabe (z. B. `classic-race`). Keine Teilnehmerzahl, keine Zeiten, keine Namen, keine Titel. |
+| Offline | Ohne Netz wird nichts gesendet und nichts gesammelt oder nachgereicht. Die Messung darf Start, Messung und Speichern nie verzögern oder blockieren; schlägt sie fehl, passiert nichts. Kein Fehlerhinweis. |
+| Entwicklung und Tests | In Vorschau-Versionen und Tests nichts senden, nur in der veröffentlichten Fassung (`go.anyrace.app`, `anyrace.app`). |
+| Rechtstexte | Neue Fassung in `design/rechtstexte/impressum-datenschutz.md` (von Michi am 15.12. freigegeben): neue Nr. 5 „Reichweitenmessung“, „Das Wichtigste in Kürze“, Nr. 3 und 4 angepasst, Nummern danach um eins verschoben, neue Kurzfassung für die App-Einstellungen. In App und Webseite übernehmen (`npm run webseite`). Auch andere Stellen, die „keine Auswertung“ versprechen (Webseite, Erster Start, Häufige Fragen), angleichen oder melden. |
+| Einschalten | Michi schaltet Web Analytics in Vercel für beide Projekte selbst ein. Nicht über den Knopf „Implement“ von Vercel. |
 
 ## Korrekturmodus: Personen statt gemischter Liste (Teilpaket 2.18, von Michi am 13.12.2026 entschieden)
 
