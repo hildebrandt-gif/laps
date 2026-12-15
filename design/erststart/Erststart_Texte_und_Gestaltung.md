@@ -166,9 +166,12 @@ Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.
 **Pace Race**  
 Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.
 
-Abschlusszeile:
+**Last One Standing** (Nachtrag vom 15.12.2026: seit Teilpaket 3.1 verfügbar, von Michi entschieden; Text von Claude vorgeschlagen)  
+Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.
 
-**Alle drei Formate kannst du im Proberennen ausprobieren.**
+Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“):
+
+**Alle vier Formate kannst du im Proberennen ausprobieren.**
 
 Keine zusätzlichen Formatwahl-Buttons in dieser Vorschau. Die Auswahl erfolgt im bestehenden Proberennen beziehungsweise im Event-Assistenten.
 

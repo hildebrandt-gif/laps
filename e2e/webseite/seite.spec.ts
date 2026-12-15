@@ -143,7 +143,7 @@ test.describe('Startseite', () => {
     }
   });
 
-  test('„Proberennen starten“ und die Links der drei Formatkarten führen ins Proberennen der App; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
+  test('„Proberennen starten“ und die Links der vier Formatkarten führen ins Proberennen der App; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
     await page.goto('/');
     // der zweite Knopf im Einstieg (statt „Formate entdecken“): öffnet in der App die Auswahl des Proberennens
     const einstieg = page.locator('.einstieg .knoepfe').getByRole('link');
@@ -151,9 +151,9 @@ test.describe('Startseite', () => {
     await expect(einstieg.nth(1)).toHaveAttribute('href', 'https://go.anyrace.app/?probe');
     await expect(page.getByRole('link', { name: 'Formate entdecken' })).toHaveCount(0);
     // jede Formatkarte: unten der Link in ihr Proberennen, in der Farbe des Formats
-    await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Auf Zeit|Jede Runde|Wie lange)/ })).toHaveCount(3);
+    await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Auf Zeit|Jede Runde|Wie lange|Wer steht)/ })).toHaveCount(4);
     const karten = page.locator('#formate .format');
-    for (const [i, format] of ['classic-race', 'pace-up', 'pace-race'].entries()) {
+    for (const [i, format] of ['classic-race', 'pace-up', 'pace-race', 'last-one-standing'].entries()) {
       const link = karten.nth(i).getByRole('link', { name: 'Im Proberennen ausprobieren' });
       await expect(link).toHaveAttribute('href', `https://go.anyrace.app/?probe=${format}`);
       expect(await link.evaluate(a => getComputedStyle(a).color === getComputedStyle(a.closest('.format')!.querySelector('.format-name')!).color)).toBe(true);
@@ -274,7 +274,7 @@ test.describe('Startseite', () => {
     const kosten = fragen.filter({ hasText: 'Was kostet AnyRace?' });
     await kosten.locator('summary').focus();
     await page.keyboard.press('Enter');
-    await expect(kosten.locator('p')).toHaveText('Die aktuelle Beta ist kostenlos. Du kannst alle drei verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.');
+    await expect(kosten.locator('p')).toHaveText('Die aktuelle Beta ist kostenlos. Du kannst alle vier verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.');
   });
 
   test('mit der Tastatur: Jeder Verweis und Knopf ist per Tab erreichbar, der Fokus ist sichtbar', async ({ page }) => {
@@ -290,7 +290,7 @@ test.describe('Startseite', () => {
         return { text: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 40), rahmen: mitRahmen };
       }));
     }
-    expect(new Set(erreicht.map(e => e.text)).size).toBe(erwartet - 4); // „Kostenlos ausprobieren“ und „Im Proberennen ausprobieren“ stehen je dreimal da
+    expect(new Set(erreicht.map(e => e.text)).size).toBe(erwartet - 5); // „Kostenlos ausprobieren“ steht dreimal da, „Im Proberennen ausprobieren“ viermal
     expect(erreicht.filter(e => !e.rahmen)).toEqual([]);
     expect(erreicht.at(-1)!.text).toBe('Kontakt');
     expect(erreicht.map(e => e.text)).toEqual(expect.arrayContaining(['App öffnen', 'Kostenlos ausprobieren', 'Proberennen starten', 'Im Proberennen ausprobieren →', 'Was brauche ich für ein Rennen?', 'Impressum', 'Datenschutz']));

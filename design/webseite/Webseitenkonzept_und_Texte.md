@@ -147,9 +147,17 @@ Alle starten gemeinsam in die Runde. Das Zeitlimit wird von Runde zu Runde kürz
 
 Für einen Laufabend, bei dem die Herausforderung mit jeder Runde wächst.
 
+### Last One Standing
+
+**Wer steht zuletzt noch am Start?**
+
+Jede Runde startet im festen Takt, zum Beispiel alle 8 Minuten. Wer rechtzeitig zurück ist, startet wieder mit. Wer es nicht schafft, scheidet aus. Es gewinnt, wer am längsten durchhält.
+
+Für einen Abend, an dem nicht das Tempo zählt, sondern das Durchhalten.
+
 **Hinweis unter den Formaten**
 
-Alle drei Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
+Alle vier Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
 
 **Button:** Kostenlos ausprobieren
 
@@ -158,6 +166,8 @@ Alle drei Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
 Alle drei Formate erhalten die gleiche Grundstruktur. Pace Up bekommt einen dezenten visuellen Schwerpunkt, beispielsweise mehr Bildfläche oder die Kennzeichnung „Jede Runde schneller“. Classic Race bleibt gleichwertig als konkreter Einstieg für Vereine sichtbar.
 
 Nachtrag vom 07.12.2026: Michi hat entschieden, dass „Klassisches Rennen“ jetzt „Classic Race“ heißt. Die Nutzenzeile „Auf Zeit. Oder auf Runden.“ erklärt das Format. Pace Up und Pace Race bleiben unverändert.
+
+Nachtrag vom 15.12.2026: Last One Standing ist seit Teilpaket 3.1 verfügbar und steht als viertes Format auf der Seite (von Michi am 15.12.2026 entschieden; Texte der Karte von Claude vorgeschlagen, Michi prüft sie am Prüfpunkt D). Die Karten stehen am Desktop zwei mal zwei. Aus „drei Formate“ wird überall „vier Formate“.
 
 Die Seite verspricht weder gleiche Gewinnchancen für alle noch, dass im Pace Race immer genau eine Person gewinnt. Die ausführlichen Regeln bleiben in der App. Geplante Formate stehen nicht zwischen den bereits nutzbaren Angeboten.
 
@@ -221,7 +231,7 @@ Die erste Version entstand für den PACE & PIZZA RUN in Bad Wörishofen und wurd
 
 Jetzt gemeinsam weiterentwickeln.
 
-Die aktuelle Beta ist kostenlos und ohne Konto nutzbar. Probiere die drei verfügbaren Formate aus und sag uns, was bei eurem Rennen gut funktioniert hat und was dir noch fehlt.
+Die aktuelle Beta ist kostenlos und ohne Konto nutzbar. Probiere die vier verfügbaren Formate aus und sag uns, was bei eurem Rennen gut funktioniert hat und was dir noch fehlt.
 
 **Kontaktzeile**
 
@@ -289,7 +299,7 @@ In der aktuellen Beta bleiben die Renndaten im Browser auf deinem Gerät. Mit �
 
 ### Was kostet AnyRace?
 
-Die aktuelle Beta ist kostenlos. Du kannst alle drei verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.
+Die aktuelle Beta ist kostenlos. Du kannst alle vier verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.
 
 ### Muss ich die App installieren?
 

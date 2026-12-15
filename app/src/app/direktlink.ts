@@ -1,7 +1,7 @@
 /*
   Direktlink ins Proberennen (design/AENDERUNGEN.md, „Direktlink ins Proberennen (App)“): Die Webseite verweist mit
-  „?probe“ auf die Auswahl des Proberennens und mit „?probe=classic-race“, „?probe=pace-up“ und „?probe=pace-race“
-  direkt auf ein Format. Der Zusatz wird beim Laden der App einmal gelesen und sofort aus der Adresse genommen:
+  „?probe“ auf die Auswahl des Proberennens und mit „?probe=classic-race“, „?probe=pace-up“, „?probe=pace-race“ und
+  „?probe=last-one-standing“ direkt auf ein Format. Der Zusatz wird beim Laden der App einmal gelesen und sofort aus der Adresse genommen:
   Ein Neuladen startet nicht erneut, und das Icon auf dem Home-Bildschirm behält die normale Adresse.
 */
 import type { FormatId } from '../rennlogik';
@@ -11,7 +11,7 @@ import { keinNeustart } from './neustart';
 export type Direktlink = { art: 'wahl' } | { art: 'format'; format: FormatId };
 
 /** Namen der Formate in der Adresse (wie auf der Webseite), nicht die internen Kennungen */
-const FORMATE: Record<string, FormatId> = { 'classic-race': 'klassisch', 'pace-up': 'pace-up', 'pace-race': 'pace-race' };
+const FORMATE: Record<string, FormatId> = { 'classic-race': 'klassisch', 'pace-up': 'pace-up', 'pace-race': 'pace-race', 'last-one-standing': 'last-one-standing' };
 
 /** Liest den Zusatz der Adresse („?probe“, „?probe=pace-up“). Ohne „probe“ oder mit unbekanntem Wert: nichts. */
 export function leseDirektlink(zusatz: string): Direktlink | null {

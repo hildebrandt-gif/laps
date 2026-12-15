@@ -131,7 +131,7 @@ describe('Keine Namen, Titel oder Kennungen in der Adresse', () => {
   });
 
   it.each([
-    ['/?probe=pace-up', '/?probe=pace-up'], ['/?probe=classic-race', '/?probe=classic-race'], ['/?probe=pace-race', '/?probe=pace-race'], ['/?probe', '/?probe'],
+    ['/?probe=pace-up', '/?probe=pace-up'], ['/?probe=classic-race', '/?probe=classic-race'], ['/?probe=pace-race', '/?probe=pace-race'], ['/?probe=last-one-standing', '/?probe=last-one-standing'], ['/?probe', '/?probe'],
     ['/?probe=PACE-UP&name=Max', '/?probe=pace-up'], ['/?probe=Max%20Muster', '/'], ['/?probe=pace-up#/event/abc', '/?probe=pace-up']
   ])('der Direktlink der Webseite darf bleiben: %s wird als %s gezählt', async (adresse, erwartet) => {
     const m = await oeffne(adresse);
@@ -146,7 +146,7 @@ describe('Keine Namen, Titel oder Kennungen in der Adresse', () => {
   it('der Zusatz wird so geschrieben, wie die Webseite ihn schreibt', async () => {
     await oeffne();
     const { leseDirektlink, schreibeDirektlink } = await import('../../app/src/app/direktlink');
-    for (const zusatz of ['?probe', '?probe=classic-race', '?probe=pace-up', '?probe=pace-race']) expect(schreibeDirektlink(leseDirektlink(zusatz)!)).toBe(zusatz);
+    for (const zusatz of ['?probe', '?probe=classic-race', '?probe=pace-up', '?probe=pace-race', '?probe=last-one-standing']) expect(schreibeDirektlink(leseDirektlink(zusatz)!)).toBe(zusatz);
   });
 });
 

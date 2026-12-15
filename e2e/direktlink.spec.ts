@@ -1,6 +1,6 @@
 /*
   Direktlink ins Proberennen (design/AENDERUNGEN.md, „Direktlink ins Proberennen (App)“): Die Webseite öffnet die App
-  mit „?probe“ (Auswahl des Proberennens); „?probe=classic-race“, „?probe=pace-up“ und „?probe=pace-race“ starten sofort
+  mit „?probe“ (Auswahl des Proberennens); „?probe=classic-race“, „?probe=pace-up“, „?probe=pace-race“ und „?probe=last-one-standing“ starten sofort
   das Format. Geprüft wird auch der allererste Aufruf auf einem Gerät, das die App noch nie geladen hat (jeder Test
   beginnt so), die bereinigte Adresse, die Rückfrage bei einem laufenden Proberennen und dass eigene Events bleiben.
   Was die Adresse bedeutet, prüft tests/neu/direktlink.test.ts.
@@ -45,7 +45,7 @@ test.describe('Direktlink ins Proberennen', () => {
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
   });
 
-  for (const [wert, name] of [['classic-race', 'Classic Race'], ['pace-race', 'Pace Race'], ['PACE-UP', 'Pace Up']] as const) {
+  for (const [wert, name] of [['classic-race', 'Classic Race'], ['pace-race', 'Pace Race'], ['PACE-UP', 'Pace Up'], ['last-one-standing', 'Last One Standing']] as const) {
     test(`„?probe=${wert}“ startet sofort ein Proberennen im Format ${name}`, async ({ page }) => {
       await page.goto(`/?probe=${wert}`);
       await expect(leiste(page)).toContainText(`Proberennen · ${name}`);

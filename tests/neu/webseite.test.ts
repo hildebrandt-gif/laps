@@ -145,6 +145,7 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
       'Platz 1', '21:48', 'Platz 2', '23:05', 'Platz 3', '24:31', 'Im Proberennen ausprobieren', '→',
       'Runde 1', '04:26', 'Runde 2', '04:13', 'Runde 3', '04:12', 'Im Proberennen ausprobieren', '→',
       'Limit 1', '08:00', 'Limit 2', '07:30', 'Limit 3', '07:00', 'Im Proberennen ausprobieren', '→',
+      'Runde 1', '08:00', 'Runde 2', '08:00', 'Runde 3', '08:00', 'Im Proberennen ausprobieren', '→',
       '1', '2', '3', '4',
       '→',
       'Häufige Fragen'
@@ -159,8 +160,8 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     const stellen = marken.map(m => aufDerSeite.indexOf(m));
     expect(stellen.every(s => s >= 0)).toBe(true);
     expect(stellen).toEqual([...stellen].sort((a, b) => a - b));
-    // die drei Formate in der Reihenfolge des Konzepts; der Name „Klassisches Rennen“ kommt nicht mehr vor
-    expect([...dom.querySelectorAll('.format-name')].map(e => glatt(e.textContent ?? ''))).toEqual(['Classic Race', 'Pace Up', 'Pace Race']);
+    // die vier Formate in der Reihenfolge des Konzepts; der Name „Klassisches Rennen“ kommt nicht mehr vor
+    expect([...dom.querySelectorAll('.format-name')].map(e => glatt(e.textContent ?? ''))).toEqual(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing']);
     expect(seite).not.toMatch(/Klassisch|Normales Rennen|Pace & Pizza(?! RUN)/);
   });
 
@@ -186,8 +187,8 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(ziele('App öffnen')).toEqual(['https://go.anyrace.app/']);
     expect(ziele('Formate entdecken')).toEqual([]);
     expect(ziele('Proberennen starten')).toEqual(['https://go.anyrace.app/?probe']);
-    // an den Formatkarten, in der Reihenfolge Classic Race, Pace Up, Pace Race
-    expect(ziele('Im Proberennen ausprobieren')).toEqual(['classic-race', 'pace-up', 'pace-race'].map(f => `https://go.anyrace.app/?probe=${f}`));
+    // an den Formatkarten, in der Reihenfolge Classic Race, Pace Up, Pace Race, Last One Standing
+    expect(ziele('Im Proberennen ausprobieren')).toEqual(['classic-race', 'pace-up', 'pace-race', 'last-one-standing'].map(f => `https://go.anyrace.app/?probe=${f}`));
     expect([...dom.querySelectorAll('.format')].map(karte => karte.querySelector('a')!.getAttribute('href'))).toEqual(ziele('Im Proberennen ausprobieren'));
     expect(ziele('Kontakt aufnehmen')).toEqual(['mailto:team@thisdaylab.com?subject=AnyRace%20Beta']);
     expect(ziele('Kontakt')).toEqual(['mailto:team@thisdaylab.com?subject=AnyRace']);
@@ -198,7 +199,7 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(ziele('Fragen')).toEqual(['#fragen']);
     // jedes Sprungziel gibt es; nach außen führt die Seite nur zur App
     for (const a of dom.querySelectorAll('a[href^="#"]')) expect(dom.querySelector(a.getAttribute('href')!), a.getAttribute('href')!).not.toBeNull();
-    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http')).sort()).toEqual([...Array(4).fill('https://go.anyrace.app/'), 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=pace-race', 'https://go.anyrace.app/?probe=pace-up']);
+    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http')).sort()).toEqual([...Array(4).fill('https://go.anyrace.app/'), 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=last-one-standing', 'https://go.anyrace.app/?probe=pace-race', 'https://go.anyrace.app/?probe=pace-up']);
   });
 
   it('keine Anmeldung, kein Formular, keine Preise, kein eingebetteter fremder Inhalt', () => {
@@ -284,7 +285,7 @@ describe('Der Ordner webseite/ ist vollständig und lädt nichts von fremden Adr
 
   it('in keiner Datei steht eine fremde Adresse', () => {
     const ERLAUBT = ['https://go.anyrace.app/', 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=pace-up', 'https://go.anyrace.app/?probe=pace-race',
-      'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
+      'https://go.anyrace.app/?probe=last-one-standing', 'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
     const fremd: string[] = [];
     for (const datei of alle.filter(d => /\.(html|css|js|json|txt)$/.test(d))) {
       for (const [adresse] of lies('webseite', datei).matchAll(/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) if (!ERLAUBT.includes(adresse)) fremd.push(`${datei}: ${adresse}`);
