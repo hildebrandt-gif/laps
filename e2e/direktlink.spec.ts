@@ -75,7 +75,7 @@ test.describe('Direktlink ins Proberennen', () => {
   });
 
   test('ein unbekannter Wert öffnet einfach die App', async ({ page }) => {
-    for (const wert of ['marathon', 'klassisch', 'last-one-standing']) {
+    for (const wert of ['marathon', 'klassisch', 'schaetzlauf']) {
       await page.goto(`/?probe=${wert}`);
       await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
       await expect(page.getByRole('alertdialog')).toHaveCount(0);
