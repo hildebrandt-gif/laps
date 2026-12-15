@@ -18,8 +18,8 @@ Die Bilder ersetzen die alten Prototyp-Screens `SchaetzlaufLive`, `Schaetzlauf`,
 | `ipad_endstand`, `phone_endstand` | Ganzer Endstand mit Prognose, gelaufener Zeit und Abweichung. Auf dem Smartphone stehen Prognose und Zeit in einer Spalte („29:00 → 28:56“), damit nichts seitlich verschwindet. | Leaderboard Endstand (`lb`) |
 | `ipad_anlegen_eigene`, `phone_anlegen_eigene`, `ipad_anlegen_gemeinsam` | **Nachtrag 15.12.** Assistent, Schritt 2: Frage „Was wird geschätzt?“ mit „Eigene Prognose“ (Voreinstellung) und „Gleiche Zielzeit für alle“; bei der zweiten erscheint das Feld „Zielzeit für alle“ (min:sek). | Strecke & Regeln (`sr`) |
 | `ipad_prognosen`, `phone_prognosen` | **Nachtrag 15.12.** Assistent, Schritt 3: Spalte „Prognose“ (min:sek) je Person, fehlende gelb gestrichelt; Zähler „5 von 6 Prognosen“; Karte „Prognosen“ an der Seite. Bei „Gleiche Zielzeit für alle“ entfällt die Spalte. Dieselbe Liste öffnet der Knopf „Prognosen“ in „Rennen bereit“. | Teilnehmer (`tn`) |
-| `ergebnisbild` | **Vorschlag 15.12., von Michi noch nicht bestätigt.** Eigener Aufbau statt der gemeinsamen Zeilenliste (die war Michi zu schlicht, Abweichung und Zeit sahen gleich aus): Karte „Beste Schätzung“ mit Name, großer Abweichung in Lila und „Geschätzt → Gelaufen“; darunter Tabelle mit Geschätzt (grau), Gelaufen (weiß), Abweichung (lila im Feld); ohne Prognose „–“ und „ohne Prognose“; unten rechts „Schnellste Zeit“. | Ergebnisbild |
-| `ipad_startfrage`, `phone_startfrage` | **Vorschlag 15.12., noch nicht bestätigt.** Tipp auf „Rennen starten“, wenn Prognosen fehlen: Fenster „Eine Prognose fehlt“ mit jeder betroffenen Person (Feld min:sek, Knopf „Nicht angetreten“), „Zurück“ und „Ohne Prognose starten“. Sind alle eingetragen oder abgewählt, heißt der Hauptknopf „Rennen starten“. Der Start wird nie hart gesperrt. Bei „Gleiche Zielzeit für alle“ entfällt das Fenster. | Fenster (`ld`) |
+| `ergebnisbild` | **Von Michi am 15.12. entschieden.** Tabelle mit Geschätzt (grau), Gelaufen (weiß), Abweichung (lila im Feld); Platz 1 mit goldener Zeile, keine eigene Siegerkarte; unten rechts „Schnellste Zeit“. | Ergebnisbild |
+| `ipad_startfrage`, `phone_startfrage` | **Von Michi am 15.12. entschieden.** Tipp auf „Rennen starten“, wenn Prognosen fehlen: Fenster „Eine Prognose fehlt“ mit jeder betroffenen Person (Feld min:sek, Knopf „Nicht angetreten“), „Zurück“ und „Ohne Prognose starten“. Sind alle eingetragen oder abgewählt, heißt der Hauptknopf „Rennen starten“. Der Start wird nie hart gesperrt. Bei „Gleiche Zielzeit für alle“ entfällt das Fenster. | Fenster (`ld`) |
 | `ipad_hell_verdeckt`, `ipad_hell_laeuft`, `ipad_hell_aufloesung` | **Nachtrag 15.12.** Heller Modus. Die sichtbare Uhr steht in `--format-schaetzlauf-schrift` (dunkleres Lila), nicht im hellen Lila. | wie dunkel |
 | `urkunden` | Drei Urkunden: Podest, ohne Podest mit Auszeichnung „Schnellste Zeit“, ohne Prognose. Aufbau wie die Urkunden aus 2.16. | Urkunde |
 
@@ -27,6 +27,6 @@ Die Bilder ersetzen die alten Prototyp-Screens `SchaetzlaufLive`, `Schaetzlauf`,
 
 Stehen verbindlich in `design/AENDERUNGEN.md`, Abschnitt „Schätzlauf: Regeln und Screens“.
 
-Siegerehrung (15.12., Vorschlag): Überschrift „Lina gewinnt!“ statt „Lina trifft am besten!“, darunter „beste Schätzung: nur 4 Sekunden neben der eigenen Prognose“; beim Aufdecken „Wer hat am besten geschätzt?“.
+Siegerehrung (15.12., von Michi entschieden): Überschrift „Lina gewinnt!“ statt „Lina trifft am besten!“, darunter „beste Schätzung: nur 4 Sekunden neben der eigenen Prognose“; beim Aufdecken „Wer hat am besten geschätzt?“.
 
-Damit ist der Schätzlauf vollständig gezeichnet. Die Nachträge vom 15.12. hat Michi noch nicht angesehen.
+Damit ist der Schätzlauf vollständig gezeichnet. Ergebnisbild, Startfenster und Überschrift hat Michi am 15.12. entschieden; verbindlich in `design/AENDERUNGEN.md`.
