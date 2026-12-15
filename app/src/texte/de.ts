@@ -20,6 +20,7 @@ import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
 import { rechtliches } from './de/rechtliches';
 import { rennen } from './de/rennen';
+import { wertungsgruppen } from './de/wertungsgruppen';
 
 export const de = {
   app: {
@@ -56,6 +57,7 @@ export const de = {
   rechtliches,
   rennen,
   ergebnis,
+  wertungsgruppen,
   druck,
   formatRegeln,
   eventEinstellungen,

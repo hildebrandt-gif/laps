@@ -2,7 +2,7 @@
   Assistent, Schritt 3: Teilnehmer (design/screens/AssistentTeilnehmer, design/AENDERUNGEN.md Nr. 4).
   Ein Feld „Name“ (steht vollständig im Vornamen, docs/05 vom 01.12.2026), Enter trägt ein und leert das Feld.
   Die Reihenfolge ändert man am Griff: ziehen mit Finger oder Maus, oder Pfeiltasten. Jede Eingabe wird sofort gespeichert.
-  Beta: „Wertungsgruppen“ blendet nur die Spalte „Kind“ ein; „Mehrere hinzufügen“ öffnet direkt die Namensliste.
+  „Wertungsgruppen“ blendet Geschlecht, Wertungsgruppe und „Kind“ ein (Teilpaket 3.2); „Mehrere hinzufügen“ öffnet direkt die Namensliste.
   „Alle Teilnehmer entfernen“ steht unauffällig unter der Eingabezeile, mit derselben doppelten Rückfrage wie in den Einstellungen (2.17 Nr. 1).
 */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -14,6 +14,7 @@ import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { leseNamensliste } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
+import { useWertungsangaben } from '../Wertungsangaben';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
 import { useZiehen } from './ziehen';
@@ -79,6 +80,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     window.addEventListener('resize', miss);
     return () => window.removeEventListener('resize', miss);
   }, [mitSuche, leer, gruppen, alleWegMoeglich]);
+  const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: neuLaden });
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
   const speichere = async (tun: () => Promise<unknown>) => {
@@ -174,7 +176,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
             )}
             <div className="tn-spalten" aria-hidden="true">
               <span /><span>{tx.spalten.nr}</span><span>{tx.spalten.name}</span>
-              {gruppen && <span>{tx.spalten.kids}</span>}
+              {gruppen && <><span>{t.wertungsgruppen.spalten.geschlecht}</span><span>{t.wertungsgruppen.spalten.gruppe}</span><span>{tx.spalten.kids}</span></>}
               <span />
             </div>
             <div className="tn-zeilen" role="list" aria-label={tx.liste} ref={tabelle} style={hoehe ? { maxHeight: hoehe } : undefined}>
@@ -190,8 +192,12 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                     <span className="tn-nr">{zweistellig(p.startnummer)}</span>
                     <NameAendern name={wer} klasse="tn-name" onAendern={neu => speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }))} />
                     {gruppen && (
-                      <button type="button" className="tn-kind" aria-pressed={p.kind} aria-label={tx.kindFuer(wer)}
-                        onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tx.kind}</button>
+                      <span className="tn-angaben">
+                        {wa.geschlecht(p, wer)}
+                        {wa.gruppe(p, wer)}
+                        <button type="button" className="tn-kind" aria-pressed={p.kind} aria-label={tx.kindFuer(wer)}
+                          onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tx.kind}</button>
+                      </span>
                     )}
                     <button type="button" className="tn-weg" aria-label={tx.entfernen(wer)}
                       onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tx.entfernt(wer)); })}>✕</button>
@@ -224,7 +230,8 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               <button type="button" className="tn-schalter" role="switch" aria-checked={gruppen} aria-label={tx.gruppen.titel} disabled={gruppenGesperrt}
                 onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
             </div>
-            <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : gruppen ? tx.gruppen.an : tx.gruppen.aus}</span>
+            {gruppen && wa.kasten}
+            {(gruppenGesperrt || !gruppen) && <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : tx.gruppen.aus}</span>}
           </section>
           <section className="tn-karte tn-nummern">
             <span className="tn-karte-titel"><b>{tx.nummern.titel}</b><span>{tx.nummern.text}</span></span>
@@ -249,6 +256,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
           </>}
         >{ta.sicher.text}</Dialog>
       )}
+      {wa.fenster}
       {fenster && <NamenslisteFenster onSchliessen={schliesseFenster} onHinzufuegen={namen => void mehrereHinzufuegen(namen)} />}
     </AssistentRahmen>
   );

@@ -1,7 +1,7 @@
 /*
   Teilnehmer nachmelden (design/screens/Nachmeldung, design/AENDERUNGEN.md, docs/05 „Teilnehmer nachmelden“).
   Das Fenster zeigt nur, was im Event eingeschaltet ist: „Name“ und die Startnummer; mit „Wertungsgruppen“ zusätzlich
-  die Kids-Wertung. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus; angehakt öffnet sich nach dem
+  Geschlecht, Wertungsgruppe und Kids-Wertung. „Startnummer mit QR-Code gleich drucken“ ist standardmäßig aus; angehakt öffnet sich nach dem
   Hinzufügen das Druckfenster mit der Startnummer dieser Person (A5 quer). Zweiter Knopf „Hinzufügen & nächste Person“. Ob und wie jemand im laufenden Rennen einsteigt,
   regelt die Rennlogik (Klassisch: Zeit ab gemeinsamem Start · Pace Up: außer Wertung ab der nächsten Runde).
 */
@@ -11,8 +11,9 @@ import { useApp } from '../../app/kontext';
 import { SpeicherProblem } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { mitAusscheiden, nachmeldenMoeglich } from '../../rennlogik';
-import type { Grund } from '../../rennlogik';
+import type { Geschlecht, Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { GeschlechtWahl, GruppenWahl } from '../Wertungsangaben';
 import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.nachmeldung;
@@ -26,6 +27,8 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const regeln = s.rennen.regeln;
   const [name, setName] = useState('');
   const [kind, setKind] = useState(false);
+  const [geschlecht, setGeschlecht] = useState<Geschlecht | null>(null);
+  const [gruppe, setGruppe] = useState<string | null>(null);
   const [nummer, setNummer] = useState<string | null>(null); // null = automatisch die nächste freie
   const [drucken, setDrucken] = useState(false);
   const [suche, setSuche] = useState('');
@@ -58,12 +61,12 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     if (!name.trim()) { melde(tx.fehler['name-fehlt'], true); nameFeld.current?.focus(); return; }
     setLaeuft(true);
     try {
-      const a = await speicher.nachmelden(event.id, { name, kind, ...(nummer !== null ? { startnummer: nummer } : {}) });
+      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}) });
       if (!a.ok) { melde(gesperrt(a.grund), true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
       if (drucken) leit.druckeStartnummer(a.teilnahme!);
-      if (weiter) { setName(''); setKind(false); setNummer(null); nameFeld.current?.focus(); } else onSchliessen();
+      if (weiter) { setName(''); setKind(false); setGeschlecht(null); setGruppe(null); setNummer(null); nameFeld.current?.focus(); } else onSchliessen();
     } catch (fehler) {
       const grund = fehler instanceof SpeicherProblem ? fehler.grund : '';
       melde(grund in tx.fehler ? tx.fehler[grund as keyof typeof tx.fehler] : tx.fehler.sonst, true);
@@ -103,6 +106,19 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
             </span>
             {nummer === null && <button type="button" onClick={() => setNummer(naechste)}>{tx.aendern}</button>}
           </div>
+          {/* mit „Wertungsgruppen“: Geschlecht, Wertungsgruppe (wenn es welche gibt) und Kids-Wertung */}
+          {event.wertungsgruppen && (
+            <div className="nm-angaben">
+              <label className="nm-feld">{t.wertungsgruppen.spalten.geschlecht}
+                <GeschlechtWahl wert={geschlecht ?? undefined} label={t.wertungsgruppen.spalten.geschlecht} onWahl={setGeschlecht} />
+              </label>
+              {!!event.gruppen?.length && (
+                <label className="nm-feld">{t.wertungsgruppen.spalten.gruppe}
+                  <GruppenWahl gruppen={event.gruppen} wert={gruppe ?? undefined} label={t.wertungsgruppen.spalten.gruppe} onWahl={setGruppe} />
+                </label>
+              )}
+            </div>
+          )}
           {event.wertungsgruppen && (
             <div className="nm-wahl" role="group" aria-label={tx.kids}>
               <span>{tx.kids}</span>

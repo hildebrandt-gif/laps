@@ -35,7 +35,8 @@ export async function start(page: Page) {
   await expect(page.getByRole('heading', { name: ERSTER_START }).or(page.getByRole('heading', { name: 'Alle Events' }))).toBeVisible();
 }
 
-export type Person = string | { name: string; kind: true };
+/** Eine Person: nur der Name oder mit Angaben zur Wertung (dann wird „Wertungsgruppen“ eingeschaltet). Eine noch unbekannte Gruppe wird dabei angelegt. */
+export type Person = string | { name: string; kind?: true; geschlecht?: 'weiblich' | 'männlich' | 'divers'; gruppe?: string };
 export interface Angaben { format?: 'Classic Race' | 'Pace Up' | 'Pace Race' | 'Last One Standing'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
 
 export const nameFeld = (page: Page) => page.getByLabel('Person hinzufügen');
@@ -47,6 +48,28 @@ export async function trageEin(page: Page, name: string) {
   await nameFeld(page).press('Enter');
   await expect(nameFeld(page)).toHaveValue('');
   await expect(zeilen(page).filter({ hasText: name })).toHaveCount(1); // gespeichert und in der Liste
+}
+
+/** Schaltet im Schritt „Teilnehmer“ die Wertungsgruppen ein und trägt Kind, Geschlecht und Wertungsgruppe ein, wo sie angegeben sind. */
+export async function trageAngabenEin(page: Page, teilnehmer: Person[]) {
+  const mit = teilnehmer.filter((p): p is Exclude<Person, string> => typeof p !== 'string');
+  if (!mit.length) return;
+  await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
+  const gruppen = new Set<string>();
+  for (const p of mit) {
+    if (p.kind) await page.getByRole('button', { name: `${p.name}: Kind` }).click();
+    if (p.geschlecht) await page.getByLabel(`Geschlecht von ${p.name}`, { exact: true }).selectOption({ label: p.geschlecht });
+    if (!p.gruppe) continue;
+    const wahl = page.getByLabel(`Wertungsgruppe von ${p.name}`, { exact: true });
+    if (gruppen.has(p.gruppe)) await wahl.selectOption({ label: p.gruppe });
+    else {
+      await wahl.selectOption({ label: '+ Neue Gruppe …' });
+      await page.getByLabel('Name der Gruppe', { exact: true }).fill(p.gruppe);
+      await page.getByRole('button', { name: 'Anlegen' }).click();
+      gruppen.add(p.gruppe);
+    }
+    await expect(wahl.locator('option:checked')).toHaveText(p.gruppe);
+  }
 }
 
 /** Geht durch den Assistenten: Format → Strecke & Regeln → Teilnehmer → Testlauf → „Dein Rennen steht!“ (oder nur bis zum Schritt „bis“). */
@@ -61,11 +84,7 @@ export async function legeEventAn(page: Page, name?: string, { format, teilnehme
   await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
   await expect(page.getByRole('heading', { name: 'Wer läuft mit?' })).toBeVisible();
   for (const p of teilnehmer) await trageEin(page, typeof p === 'string' ? p : p.name);
-  const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
-  if (kinder.length) {
-    await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
-    for (const k of kinder) await page.getByRole('button', { name: `${k.name}: Kind` }).click();
-  }
+  await trageAngabenEin(page, teilnehmer);
   if (bis === 3) return;
   await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
   await expect(page.getByRole('heading', { name: 'Alles bereit? Kurzer Test vor dem Start.' })).toBeVisible();
@@ -218,11 +237,7 @@ export async function bisRennenBereit(page: Page, name: string, { format, teilne
     await page.getByRole('dialog').getByRole('button', { name: `${liste.length} Teilnehmer hinzufügen` }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
-  const kinder = teilnehmer.filter((p): p is { name: string; kind: true } => typeof p !== 'string');
-  if (kinder.length) {
-    await page.getByRole('switch', { name: 'Wertungsgruppen' }).click();
-    for (const k of kinder) await page.getByRole('button', { name: `${k.name}: Kind` }).click();
-  }
+  await trageAngabenEin(page, teilnehmer);
   await page.getByRole('button', { name: 'Weiter: Testlauf' }).click();
   await page.getByRole('button', { name: 'Event speichern' }).click();
   await page.getByRole('link', { name: /Zum Start/ }).click();

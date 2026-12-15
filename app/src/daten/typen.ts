@@ -11,11 +11,33 @@
   Datenschutz: keine E-Mail-Adressen, Telefonnummern, Geburtsdaten, Adressen oder freien Notizen.
   Geschlecht und Wertungsgruppe kommen mit dem Paket „Wertungsgruppen“ als weitere Felder der Teilnahme dazu.
 */
-import type { Eintrag, Regeln } from '../rennlogik';
+import type { Eintrag, Geschlecht, Regeln } from '../rennlogik';
 import { t } from '../texte/de';
 
 /** Version des Datenformats. Ältere Stände werden beim Öffnen umgestellt. */
 export const DATEN_VERSION = 1;
+
+/** Eine frei benannte Wertungsgruppe, z. B. „Jugend“ oder „Team Nord“. Jede bekommt ihre eigene Wertung. */
+export interface Wertungsgruppe {
+  id: string;
+  name: string;
+}
+/** Längster Name einer Wertungsgruppe. */
+export const GRUPPENNAME_MAX = 24;
+
+/**
+ * Darf eine Wertungsgruppe so heißen? Nicht leer, nicht zu lang, und kein Name, den es als Wertung schon gibt
+ * (eine andere Gruppe oder „Gesamt“, „Kids“, „Damen“, „Herren“, „Divers“) – sonst stünde er doppelt in der Auswahl.
+ * `ausser`: die Gruppe, die gerade umbenannt wird.
+ */
+export function gruppenNameFehler(name: string, vorhandene: Wertungsgruppe[], ausser?: string): 'name-fehlt' | 'name-zu-lang' | 'gruppe-vorhanden' | null {
+  const neu = name.trim().toLocaleLowerCase('de');
+  if (!neu) return 'name-fehlt';
+  if (name.trim().length > GRUPPENNAME_MAX) return 'name-zu-lang';
+  const w = t.ergebnis.wertung;
+  const vergeben = [w.gesamt, w.kids, w.damen, w.herren, w.divers, ...vorhandene.filter(g => g.id !== ausser).map(g => g.name)];
+  return vergeben.some(v => v.trim().toLocaleLowerCase('de') === neu) ? 'gruppe-vorhanden' : null;
+}
 
 export interface Event {
   id: string;
@@ -27,8 +49,10 @@ export interface Event {
   startzeit?: string;
   /** Solange das Event im Assistenten angelegt wird: der Schritt, bei dem es weitergeht (2–4). Fehlt nach dem Speichern. */
   vorbereitung?: number;
-  /** Schalter „Wertungsgruppen“ in der Teilnehmerliste (in der Beta blendet er nur „Kind“ ein). Standard: aus. */
+  /** Schalter „Wertungsgruppen“ in der Teilnehmerliste: blendet Geschlecht, Wertungsgruppe und „Kind“ ein. Standard: aus. */
   wertungsgruppen?: boolean;
+  /** Die frei benannten Wertungsgruppen dieses Events, in der Reihenfolge, in der sie angelegt wurden (Teilpaket 3.2). */
+  gruppen?: Wertungsgruppe[];
   /** Schalter „Startnummern beim Verschieben anpassen“. Standard: an. */
   nummernAnpassen?: boolean;
   /**
@@ -110,6 +134,13 @@ export interface Teilnahme {
   vorname: string;
   nachname: string;
   kind: boolean;
+  /** Optional; ohne Angabe steht die Person in keiner Geschlechterwertung. Unabhängig von „Kind“ und Wertungsgruppe. */
+  geschlecht?: Geschlecht;
+  /**
+   * Kennungen der Wertungsgruppen (Event.gruppen). Als Liste gespeichert, damit mehrere Gruppen pro Person später
+   * ohne Datenumbau möglich sind; die Bedienung erlaubt vorerst höchstens eine (design/AENDERUNGEN.md Nr. 4).
+   */
+  gruppen?: string[];
 }
 
 export type ProtokollEintrag = Eintrag & { laufId: string; nr: number };

@@ -24,7 +24,7 @@ export const eventEinstellungen = {
   teilnehmer: {
     titel: 'Teilnehmer',
     hinweis: 'Namen und Startnummern auch während des Rennens änderbar',
-    gruppen: { titel: 'Wertungsgruppen', aus: 'zeigt die Spalte „Kind“ · eigene Kids-Wertung', an: 'Kinder bekommen eine eigene Kids-Wertung', gesperrt: 'bei Pace Up nach dem Start nicht mehr änderbar' },
+    gruppen: { titel: 'Wertungsgruppen', aus: 'zeigt Geschlecht, Wertungsgruppe und „Kind“ · eigene Wertungen', an: 'Kids, Damen, Herren, Divers und jede Gruppe bekommen eine eigene Wertung', gesperrt: 'bei Pace Up nach dem Start nicht mehr änderbar' },
     nummern: {
       titel: 'Startnummern beim Verschieben anpassen',
       an: 'Nummern laufen nach dem Verschieben wieder von oben nach unten durch',
@@ -109,7 +109,7 @@ export const eventEinstellungen = {
   druck: {
     hinweis: `Vorlage „${APP_NAME}“ in der Farbe des Formats`,
     startnummern: { titel: 'Startnummern ›', text: 'A5 oder A4, mit QR-Code · vor dem Start', bild: 'Vorschau der Startnummer' },
-    urkunden: { titel: 'Urkunden ›', text: 'Gesamt und Kids · nach dem Rennen', marke: 'Urkunde', platz: (event: string) => `Platz 1 · ${event}`, beispiel: 'Lena' }
+    urkunden: { titel: 'Urkunden ›', text: 'Für jede Wertung · nach dem Rennen', marke: 'Urkunde', platz: (event: string) => `Platz 1 · ${event}`, beispiel: 'Lena' }
   },
 
   daten: {

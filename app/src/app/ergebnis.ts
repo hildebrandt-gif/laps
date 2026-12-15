@@ -4,7 +4,7 @@
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
 import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, teilwertung, wertungsart } from '../rennlogik';
-import type { Abschnitt, Teilnehmer, Zeile } from '../rennlogik';
+import type { Abschnitt, ExportZusatz, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
 import { streckeText } from './uebersicht';
@@ -353,7 +353,41 @@ export const GESAMT: WertungsEintrag = { id: 'gesamt', name: tx.wertung.gesamt }
 
 /** Die Wertungen dieses Events; mit nur einem Eintrag gibt es keine Auswahl. */
 export function wertungen(s: RennenSicht): WertungsEintrag[] {
-  return [GESAMT, ...(s.daten.event.wertungsgruppen ? [{ id: 'kids', name: tx.wertung.kids, auswahl: (p: Teilnehmer) => p.kind }] : [])];
+  return s.daten.event.wertungsgruppen ? [GESAMT, ...teilWertungen(s)] : [GESAMT];
+}
+/** Die Wertungen neben „Gesamt“: Kids, Damen, Herren, Divers und jede Wertungsgruppe – nur, was Angaben hat. */
+export function teilWertungen(s: RennenSicht): Required<WertungsEintrag>[] {
+  const w = tx.wertung;
+  // Reihenfolge: Gesamt, Kids, Damen, Herren, Divers, dann jede Wertungsgruppe, wie sie angelegt wurde (Teilpaket 3.2)
+  const moegliche: Required<WertungsEintrag>[] = [
+    { id: 'kids', name: w.kids, auswahl: p => p.kind },
+    { id: 'damen', name: w.damen, auswahl: p => p.geschlecht === 'w' },
+    { id: 'herren', name: w.herren, auswahl: p => p.geschlecht === 'm' },
+    { id: 'divers', name: w.divers, auswahl: p => p.geschlecht === 'd' },
+    ...(s.daten.event.gruppen ?? []).map(g => ({ id: GRUPPE_VOR + g.id, name: g.name, auswahl: (p: Teilnehmer) => !!p.gruppen?.includes(g.id) }))
+  ];
+  // Nur, was Angaben hat: Eine Wertung ohne eine einzige Person steht nicht in der Auswahl (docs/05, Abschnitt 4).
+  return moegliche.filter(m => s.rennen.teilnehmer.some(m.auswahl));
+}
+/** So beginnt die Kennung der Wertung einer frei benannten Wertungsgruppe. */
+export const GRUPPE_VOR = 'gruppe-';
+
+/**
+ * Excel-Datei bei Events mit Wertungsgruppen: hinter dem Namen „Geschlecht“ und „Wertungsgruppe“ (nur, wo es Angaben
+ * gibt), am Ende je Wertung der Platz darin.
+ */
+export function exportZusatz(s: RennenSicht): ExportZusatz {
+  const liste = s.daten.event.wertungsgruppen ? teilWertungen(s) : [];
+  const alle = s.rennen.teilnehmer;
+  const gruppen = new Map((s.daten.event.gruppen ?? []).map(g => [g.id, g.name]));
+  const a = t.wertungsgruppen;
+  return {
+    spalten: [
+      ...(alle.some(p => p.geschlecht) ? [{ titel: a.spalten.geschlecht, wert: (p: Teilnehmer) => (p.geschlecht ? a.geschlecht[p.geschlecht] : '') }] : []),
+      ...(alle.some(p => p.gruppen?.length) ? [{ titel: a.spalten.gruppe, wert: (p: Teilnehmer) => (p.gruppen ?? []).map(g => gruppen.get(g) ?? '').filter(Boolean).join(', ') }] : [])
+    ],
+    wertungen: liste
+  };
 }
 export const wertungMit = (s: RennenSicht, id: string | undefined): WertungsEintrag => wertungen(s).find(w => w.id === id) ?? GESAMT;
 

@@ -72,6 +72,9 @@ export const druck = {
     gesamtwertung: 'Gesamtwertung',
     kidsWertung: 'Kids-Wertung',
     auchKids: (n: number) => `Kids-Wertung: ${n}. Platz`,
+    /* Urkunde: Name einer Wertung im großen Platz-Block und in der Zeile „Damen-Wertung: 2. Platz“ (Teilpaket 3.2) */
+    wertungen: { damen: 'Damen-Wertung', herren: 'Herren-Wertung', divers: 'Wertung Divers', gruppe: (name: string) => `Wertung ${name}` },
+    auch: (wertung: string, n: number) => `${wertung}: ${n}. Platz`,
     /** statt des großen Platzes: für alle ab Platz 4 und, ohne Platzierung, für alle */
     finisher: 'Finisher',
     /** ohne Platz in der Wertung (aufgegeben, außer Wertung) */

@@ -556,7 +556,7 @@ Von Michi nach seinem Beta-Test entschieden (`design/AENDERUNGEN.md`, „Rückme
 
 ### Auswahl der Wertung (Nr. 10, Vorbereitung für die Wertungsgruppen aus 3.2)
 
-Leaderboard und Siegerehrung zeigen immer genau eine Wertung, voreingestellt „Gesamt“. Welche es gibt, liefert eine Liste (`wertungen` in `app/src/app/ergebnis.ts`); heute „Gesamt“ und, mit Kids-Wertung, „Kids“. Jede weitere Wertungsgruppe ist dort ein weiterer Eintrag mit ihrer Auswahl der Teilnehmer; Tabelle, Podest, Ergebnisbild und die Urkunden-Auswahl folgen ohne weitere Änderung. Gerechnet wird wie bisher (docs/05, Entscheidung 4): dieselben Kriterien und dieselbe Reihenfolge wie die Gesamtwertung, Plätze neu gezählt unter den Ausgewählten. Bis drei Einträge als Knopfreihe, darüber als Auswahlliste.
+Leaderboard und Siegerehrung zeigen immer genau eine Wertung, voreingestellt „Gesamt“. Welche es gibt, liefert eine Liste (`wertungen` in `app/src/app/ergebnis.ts`); bis 3.2 „Gesamt“ und, mit Kids-Wertung, „Kids“; seit 3.2 auch Damen, Herren, Divers und jede Gruppe (siehe „Wertungsgruppen und Geschlecht“). Jede weitere Wertungsgruppe ist dort ein weiterer Eintrag mit ihrer Auswahl der Teilnehmer; Tabelle, Podest, Ergebnisbild und die Urkunden-Auswahl folgen ohne weitere Änderung. Gerechnet wird wie bisher (docs/05, Entscheidung 4): dieselben Kriterien und dieselbe Reihenfolge wie die Gesamtwertung, Plätze neu gezählt unter den Ausgewählten. Bis drei Einträge als Knopfreihe, darüber als Auswahlliste.
 
 ## Entscheidungen vom 15.12.2026
 
@@ -599,6 +599,21 @@ Die Wertungsregeln stehen oben (Abschnitt 6, „Entscheidungen nach Paket 0“ N
 - **Reichweitenmessung:** Die drei Zählpunkte nennen das Format als `last-one-standing` (von Michi am 15.12.2026 entschieden: jedes neue Format mit seiner Kennung).
 
 **Abgesichert durch:** `tests/neu/last-one-standing.test.ts` (Takt, Nachholen, Anhalten, Formatregeln) · die gemeinsamen Tests aus App 2.1 für beide Apps · `e2e/last-one-standing.spec.ts` (Anlegen, Proberennen, ganzes Rennen, Bildschirmsperre, Neuladen ohne Netz, Option aus).
+
+### Wertungsgruppen und Geschlecht (Teilpaket 3.2, Paket 3 von Michi am 15.12.2026 freigegeben)
+
+Grundlage: Abschnitt 4 oben (höchstens eine Gruppe pro Person, als Liste gespeichert), `design/AENDERUNGEN.md` Nr. 3 und 4, „Auswahl der Wertung“ vom 11.12.2026. Alles hängt am Schalter „Wertungsgruppen“: Ist er aus, wirken Geschlecht, Gruppe und „Kind“ nicht und stehen nirgends, bleiben aber gespeichert.
+
+- **Daten:** Die Gruppen stehen am Event (`gruppen`: Kennung und Name), in der Reihenfolge, in der sie angelegt wurden. An der Teilnahme stehen `geschlecht` (`w`, `m`, `d` oder keine Angabe) und `gruppen` (Liste von Kennungen; die Bedienung vergibt höchstens eine). Umbenennen ändert deshalb keine Teilnahme. Beides ist optional und unabhängig von „Kind“; Strafen bei Pace Up richten sich weiter nur nach „Kind“.
+- **Eintragen:** im Assistenten (Spalten „Geschlecht“, „Wertungsgruppe“, „Kids“), in den Event-Einstellungen (zweite Zeile je Person) und bei der Nachmeldung. Auch während und nach dem Rennen änderbar; die Wertungen rechnen sofort neu (eigene Entscheidung, wie beim Namen).
+- **Kasten „Wertungsgruppen“** (von Michi entschieden: umbenennen und löschen dort): „+ Neue Gruppe“, Name antippen zum Umbenennen, „✕“ löscht nach Rückfrage und setzt die Personen auf „keine“. In der Zeile einer Person legt „+ Neue Gruppe …“ eine Gruppe an und trägt die Person gleich ein.
+- **Gruppenname (eigene Entscheidung):** höchstens 24 Zeichen; nicht leer und nicht gleich einer vorhandenen Wertung des Events (andere Gruppe, „Gesamt“, „Kids“, „Damen“, „Herren“, „Divers“; Groß- und Kleinschreibung egal), damit in der Auswahl nie zwei Wertungen gleich heißen.
+- **Auswahl der Wertung:** Gesamt, Kids, Damen, Herren, Divers, dann die Gruppen in ihrer Reihenfolge; nur, wozu es mindestens eine Person gibt. Die Kids-Wertung steht deshalb erst da, wenn ein Kind markiert ist (vorher: sobald der Schalter an war). Jede Wertung zählt ihre Plätze neu, mit denselben Kriterien und derselben Gleichstands-Regel wie die Gesamtwertung, und hat darüber ihr eigenes Podest in der Siegerehrung; Ergebnisbild und Urkunden-Auswahl gelten für die gewählte Wertung.
+- **Urkunde (von Michi entschieden):** Gesamtplatz wie bisher; darunter je eine Zeile für Platz 1 bis 3 in Kids-, Geschlechter- und Gruppenwertung („Damen-Wertung: 2. Platz“, „Wertung Jugend: 1. Platz“). Wer in der Gesamtwertung nicht auf dem Podest steht, bekommt den ersten Podestplatz einer eigenen Wertung groß, die übrigen als Zeile (wie bisher bei der Kids-Wertung). Mit „Platzierung: Keine“ entfallen die Zeilen.
+- **Excel-Datei:** hinter „Name“ die Spalten „Geschlecht“ und „Wertungsgruppe“, am Ende je Wertung „Platz <Wertung>“; jeweils nur, wenn es Angaben gibt. Ohne Angaben bleibt die Datei, wie sie war.
+- **Sicherung und Löschen:** Die Sicherung enthält Gruppen und Angaben; unbekannte Werte werden beim Einlesen abgelehnt. „Namen entfernen“ lässt Geschlecht und Gruppe stehen, wenn das Event Wertungsgruppen hat (wie bei „Kind“), weil sonst Plätze und Wertungen alter Ergebnisse kippen würden; „Person löschen“ entfernt alles.
+
+**Abgesichert durch:** `tests/neu/wertungsgruppen.test.ts` (Gruppen, Angaben, Schalter, Sicherung, Auswahl, Podest, Urkunde, Excel) · `e2e/wertungsgruppen.spec.ts` (Assistent, Kasten, Event-Einstellungen, Nachmeldung, Siegerehrung je Wertung, Urkunde, Excel-Datei).
 
 ## Weiteres Vorgehen
 

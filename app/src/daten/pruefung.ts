@@ -37,6 +37,13 @@ function regelnGueltig(r: unknown): r is Regeln {
 }
 
 const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
+const GESCHLECHTER = new Set(['w', 'm', 'd']);
+/** Wertungsgruppen eines Events: Liste aus Kennung und Name, jede Kennung nur einmal. Fehlt bei Events ohne Gruppen. */
+function gruppenGueltig(v: unknown): boolean {
+  if (v === undefined) return true;
+  if (!Array.isArray(v) || !v.every(g => istObjekt(g) && istKennung(g.id) && istText(g.name) && g.name.trim().length > 0)) return false;
+  return new Set(v.map(g => (g as { id: string }).id)).size === v.length;
+}
 const QUELLEN = new Set(['tippen', 'nummer', 'scan', 'rennleitung', 'automatik']);
 
 /** Prüft die Daten eines Events. Leere Liste = alles in Ordnung. */
@@ -49,13 +56,15 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     || !istZeit(event.erstelltAm) || !istZeit(event.geaendertAm) || !/^(\d{4}-\d{2}-\d{2})?$/.test(event.datum as string)
     || !(event.startzeit === undefined || (istText(event.startzeit) && /^(\d{2}:\d{2})?$/.test(event.startzeit)))
     || !(event.vorbereitung === undefined || (Number.isInteger(event.vorbereitung) && (event.vorbereitung as number) >= 1 && (event.vorbereitung as number) <= 4))
-    || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen) || !istOptional(event.probe) || !istOptional(event.startnummernGedruckt)) befunde.add('event');
+    || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen) || !istOptional(event.probe) || !istOptional(event.startnummernGedruckt)
+    || !gruppenGueltig(event.gruppen)) befunde.add('event');
   if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
   else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
   else if (!(lauf.optionen === undefined || (istObjekt(lauf.optionen) && Object.values(lauf.optionen).every(v => typeof v === 'boolean')))) befunde.add('lauf');
   if (!Array.isArray(personen) || !personen.every(p => istObjekt(p) && istKennung(p.id) && istText(p.vorname) && istText(p.nachname))) befunde.add('personen');
   if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
-    && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest))) befunde.add('teilnahmen');
+    && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest)
+    && (t.geschlecht === undefined || GESCHLECHTER.has(t.geschlecht as string)) && (t.gruppen === undefined || (Array.isArray(t.gruppen) && t.gruppen.every(istKennung))))) befunde.add('teilnahmen');
   if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
     && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
   if (befunde.size) return [...befunde];
@@ -124,13 +133,17 @@ export function leseSicherungen(text: string): { ok: true; sicherungen: Sicherun
 
 /** Die Daten eines Events in der Form, die die Rennlogik braucht. */
 export function alsRennen(d: EventDaten) {
+  const gruppenIds = new Set((d.event.gruppen ?? []).map(g => g.id));
   return {
     regeln: d.lauf.regeln,
     teilnehmer: [...d.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge).map(t => ({
       // Ohne „Wertungsgruppen“ hat die Markierung „Kind“ keine Wirkung – auch nicht auf die Strafen bei Pace Up.
       // Die Markierung bleibt gespeichert (docs/05, Entscheidung vom 02.12.2026).
       // Wurde der Name entfernt, steht überall „Startnummer 07“ (design/AENDERUNGEN.md, „Namen entfernen“).
-      id: t.id, name: nameOderNummer(t), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind
+      id: t.id, name: nameOderNummer(t), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind,
+      // Geschlecht und Wertungsgruppe wirken wie „Kind“ nur mit dem Schalter; eine gelöschte Gruppe zählt nicht.
+      ...(d.event.wertungsgruppen && t.geschlecht ? { geschlecht: t.geschlecht } : {}),
+      ...(d.event.wertungsgruppen && t.gruppen?.some(g => gruppenIds.has(g)) ? { gruppen: t.gruppen.filter(g => gruppenIds.has(g)) } : {})
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)
   };

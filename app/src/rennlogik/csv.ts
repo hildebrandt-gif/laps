@@ -12,8 +12,9 @@
   (Entscheidung vom 05.12.2026). Die CSV-Fassung behält sie, damit sie wie in 2.1 aufgebaut bleibt.
 */
 import { praezision } from './formate/paceUp';
-import { wertung, zustand } from './rennen';
+import { teilwertung, wertung, zustand } from './rennen';
 import type { Rennen } from './rennen';
+import type { Teilnehmer } from './typen';
 import { fmtPace, fmtZeit } from './zeit';
 
 export type ErgebnisZelle = string | number;
@@ -22,11 +23,36 @@ export type ErgebnisZelle = string | number;
 const nummer = (startnummer: string): ErgebnisZelle => (/^[1-9]\d{0,8}$/.test(startnummer) ? Number(startnummer) : startnummer);
 
 /**
+ * Zusätzliche Spalten der Excel-Datei für Events mit Wertungsgruppen (Teilpaket 3.2): Angaben zur Person direkt
+ * hinter dem Namen (z. B. Geschlecht, Wertungsgruppe) und am Ende je Wertung der Platz darin („Platz Damen“).
+ */
+export interface ExportZusatz {
+  spalten: { titel: string; wert: (p: Teilnehmer) => string }[];
+  wertungen: { name: string; auswahl: (p: Teilnehmer) => boolean }[];
+}
+
+/**
  * Die Ergebnisliste als Zeilen × Zellen (ohne Dateiformat): Zahlen bleiben Zahlen, alles andere ist Text.
  * formatName: Name des Formats in der ersten Zeile, z. B. „Classic Race“.
  * wie21: Aufbau genau wie in App 2.1 – bei Pace Race und Last One Standing mit der Spalte „Gesamtzeit“.
  */
-export function ergebnisTabelle(rennen: Rennen, formatName: string, wie21 = false): ErgebnisZelle[][] {
+export function ergebnisTabelle(rennen: Rennen, formatName: string, wie21 = false, zusatz?: ExportZusatz): ErgebnisZelle[][] {
+  const zeilen = grundTabelle(rennen, formatName, wie21);
+  if (!zusatz || (!zusatz.spalten.length && !zusatz.wertungen.length)) return zeilen;
+  // Die Zeilen stehen in der Reihenfolge der Wertung; die Kopfzeile ist die mit „Platz“ vorn.
+  const W = wertung(rennen);
+  const kopf = zeilen.findIndex(z => z[0] === 'Platz');
+  const plaetze = zusatz.wertungen.map(w => new Map(teilwertung(W, w.auswahl).map(z => [z.teilnehmer.id, z.platz])));
+  return zeilen.map((zeile, i) => {
+    if (i < kopf) return zeile;
+    const person = W.zeilen[i - kopf - 1]?.teilnehmer;
+    const mitte = i === kopf ? zusatz.spalten.map(x => x.titel) : zusatz.spalten.map(x => (person ? x.wert(person) : ''));
+    const ende = i === kopf ? zusatz.wertungen.map(w => `Platz ${w.name}`) : plaetze.map(m => (person ? m.get(person.id) ?? '' : ''));
+    return [...zeile.slice(0, 2), ...mitte, ...zeile.slice(2), ...ende];
+  });
+}
+
+function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): ErgebnisZelle[][] {
   const { regeln } = rennen;
   const km = regeln.rundenKm;
   const W = wertung(rennen);

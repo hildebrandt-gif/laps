@@ -113,7 +113,8 @@ export const ergebnis = {
   },
   /* Läufer-Details */
   /* Auswahl der Wertung in Leaderboard und Siegerehrung; es wird immer nur eine gezeigt */
-  wertung: { titel: 'Wertung', gesamt: 'Gesamt', kids: 'Kids' },
+  /* Auswahl der Wertung: Geschlechterwertungen gibt es nur, wo jemand die Angabe hat; dazu jede Wertungsgruppe mit ihrem Namen */
+  wertung: { titel: 'Wertung', gesamt: 'Gesamt', kids: 'Kids', damen: 'Damen', herren: 'Herren', divers: 'Divers' },
   detail: {
     schliessen: 'Schließen',
     startnr: (nr: string) => `Startnr. ${nr}`,

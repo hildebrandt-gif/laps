@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { dateiName, eventDateiName, speichereBlob, speichereDatei } from '../../app/datei';
+import { exportZusatz } from '../../app/ergebnis';
 import { XLSX_TYP, xlsxDatei } from '../../app/xlsx';
 import { useApp } from '../../app/kontext';
 import { kachelStand } from '../../app/rennanzeige';
@@ -28,6 +29,7 @@ import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
 import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
+import { useWertungsangaben } from '../Wertungsangaben';
 import { useZiehen } from '../assistent/ziehen';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { EventRahmen } from '../rennen/EventRahmen';
@@ -156,7 +158,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
     melde(t.event.sicherungGespeichert);
   }
   async function exportiere() {
-    const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name);
+    const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name, false, exportZusatz(s));
     const datei = xlsxDatei(zeilen, { blatt: tx.daten.export.blatt, kopfzeile: Math.max(0, zeilen.findIndex(z => z[0] === 'Platz')) });
     await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', tx.daten.export.blatt), new Blob([datei], { type: XLSX_TYP }));
     melde(tx.daten.export.gespeichert);
@@ -422,6 +424,8 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
     if (!anpassen && liste.length && gedruckt) setAendernFrage({ tun }); else tun();
   };
 
+  const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: () => speichere(async () => undefined) });
+
   const hinzufuegen = (e: FormEvent) => {
     e.preventDefault();
     const neu = name.trim();
@@ -445,6 +449,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
             <button type="button" className="sr-schalter" role="switch" aria-checked={anpassen} aria-label={tt.nummern.titel} onClick={schalteAnpassen}><span /></button>
           </div>
         )}
+        {gruppen && <div className="ee-gruppenkarte">{wa.kasten}</div>}
         {mitSuche && (
           <label className="ee-suche">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -454,7 +459,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
       </div>
 
       <div className={'ee-tabelle' + (gruppen ? ' mit-kind' : '') + (gestartet ? '' : ' mit-griff') + (zieht ? ' zieht' : '')}>
-        <div className="ee-spalten" aria-hidden="true">{!gestartet && <span />}<span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span>{gruppen && <span>{tt.spalten.kind}</span>}<span>{tt.spalten.status}</span><span /></div>
+        <div className="ee-spalten" aria-hidden="true">{!gestartet && <span />}<span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span><span>{tt.spalten.status}</span><span /></div>
         <div role="list" aria-label={tt.liste} ref={tabelle}>
           {sichtbar.map((p, stelle) => {
             const wer = nameOderNummer(p); // ohne Namen: „Startnummer 07“
@@ -467,10 +472,17 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
                 )}
                 <Zelle klasse="ee-nr" wert={p.startnummer.padStart(3, '0')} label={tt.nummerVon(wer)} zahl onFertig={v => nummerEingabe(p, v)} />
                 <Zelle klasse="ee-name" wert={anzeigeName(p)} leer={wer} label={tt.nameVon(wer)} onFertig={v => nameEingabe(p, v)} />
-                {gruppen && <button type="button" className="ee-kind" aria-pressed={p.kind} aria-label={tt.kindFuer(wer)} onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tt.kind}</button>}
                 <span className="ee-status">{person ? statusText(s, person) : ''}</span>
                 <button type="button" className="ee-weg" aria-label={tt.entfernen(wer)} disabled={gestartet}
                   onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tt.entfernt(wer)); })}>✕</button>
+                {/* mit „Wertungsgruppen“: zweite Zeile mit Geschlecht, Wertungsgruppe und „Kind“ */}
+                {gruppen && (
+                  <span className="ee-angaben">
+                    {wa.geschlecht(p, wer)}
+                    {wa.gruppe(p, wer)}
+                    <button type="button" className="ee-kind" aria-pressed={p.kind} aria-label={tt.kindFuer(wer)} onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tt.kind}</button>
+                  </span>
+                )}
               </div>
             );
           })}
@@ -512,6 +524,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
           </>
         }>{tt.alleEntfernen.sicher.text}</Dialog>
       )}
+      {wa.fenster}
       {fenster && <NamenslisteFenster onSchliessen={() => setFenster(false)} onHinzufuegen={namen => { setFenster(false); void speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n })))).then(() => melde(tt.hinzugefuegt(namen.length))); }} />}
       <span id={hilfeId} hidden>{tt.griffHilfe}</span>
       <span className="nur-vorlesen" role="status">{ansage}</span>

@@ -7,11 +7,11 @@
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
 import { ausfuehren, GLEICHSTAND_NEU, nachmelden, standardRegeln, status, wertung, zustand } from '../rennlogik';
-import type { Ausgang, FormatId, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
+import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
-import { DATEN_VERSION, STANDARD_OPTIONEN } from './typen';
-import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, SicherungAlle, Teilnahme } from './typen';
+import { DATEN_VERSION, gruppenNameFehler, STANDARD_OPTIONEN } from './typen';
+import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, SicherungAlle, Teilnahme, Wertungsgruppe } from './typen';
 
 interface Schema extends DBSchema {
   events: { key: string; value: Event };
@@ -22,7 +22,17 @@ interface Schema extends DBSchema {
   einstellungen: { key: string; value: unknown };
 }
 
-export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig';
+export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig' | 'name-zu-lang' | 'gruppe-vorhanden';
+/** Geschlecht und Wertungsgruppe einer Person; `null` nimmt die Angabe zurück. Vorerst höchstens eine Gruppe. */
+export interface WertungsAngaben { geschlecht?: Geschlecht | null; gruppe?: string | null }
+/** Die Angaben in der Form, in der sie an der Teilnahme stehen. Eine Gruppe, die es im Event nicht gibt, wird nicht gespeichert. */
+function wertungsAngaben(event: Event, a: WertungsAngaben): Pick<Teilnahme, 'geschlecht' | 'gruppen'> {
+  return {
+    ...(a.geschlecht ? { geschlecht: a.geschlecht } : {}),
+    ...(a.gruppe && event.gruppen?.some(g => g.id === a.gruppe) ? { gruppen: [a.gruppe] } : {})
+  };
+}
+
 export class SpeicherProblem extends Error {
   constructor(public grund: SpeicherFehler, public befunde: Befund[] = []) { super(grund); }
 }
@@ -328,10 +338,56 @@ export async function oeffneSpeicher(name = 'laps') {
       });
     },
 
+    /* ---------- Wertungsgruppen (Teilpaket 3.2) ---------- */
+
+    /** Legt eine Wertungsgruppe an. Der Name ist frei, darf aber nicht schon als Wertung vorkommen. */
+    async gruppeAnlegen(eventId: string, name: string, jetzt = Date.now()): Promise<Wertungsgruppe> {
+      return nacheinander(async () => {
+        const e = await db.get('events', eventId);
+        if (!e) throw new SpeicherProblem('nicht-gefunden');
+        const fehler = gruppenNameFehler(name, e.gruppen ?? []);
+        if (fehler) throw new SpeicherProblem(fehler);
+        const gruppe: Wertungsgruppe = { id: neueId(), name: name.trim() };
+        await db.put('events', { ...e, gruppen: [...(e.gruppen ?? []), gruppe], geaendertAm: jetzt });
+        return gruppe;
+      });
+    },
+
+    /** Benennt eine Wertungsgruppe um. Wer in der Gruppe ist, bleibt darin (gespeichert ist die Kennung, nicht der Name). */
+    async gruppeUmbenennen(eventId: string, gruppeId: string, name: string, jetzt = Date.now()): Promise<void> {
+      return nacheinander(async () => {
+        const e = await db.get('events', eventId);
+        if (!e?.gruppen?.some(g => g.id === gruppeId)) throw new SpeicherProblem('nicht-gefunden');
+        const fehler = gruppenNameFehler(name, e.gruppen, gruppeId);
+        if (fehler) throw new SpeicherProblem(fehler);
+        await db.put('events', { ...e, gruppen: e.gruppen.map(g => (g.id === gruppeId ? { ...g, name: name.trim() } : g)), geaendertAm: jetzt });
+      });
+    },
+
+    /** Löscht eine Wertungsgruppe; ihre Personen stehen danach auf „keine“. Gibt zurück, wie viele das waren. */
+    async gruppeLoeschen(eventId: string, gruppeId: string, jetzt = Date.now()): Promise<number> {
+      return nacheinander(async () => {
+        const e = await db.get('events', eventId);
+        if (!e?.gruppen?.some(g => g.id === gruppeId)) throw new SpeicherProblem('nicht-gefunden');
+        const tx = db.transaction(['events', 'teilnahmen'], 'readwrite');
+        const betroffen = (await tx.objectStore('teilnahmen').index('eventId').getAll(eventId)).filter(t => t.gruppen?.includes(gruppeId));
+        for (const t of betroffen) {
+          const { gruppen, ...rest } = t;
+          const uebrig = gruppen!.filter(g => g !== gruppeId);
+          await tx.objectStore('teilnahmen').put(uebrig.length ? { ...rest, gruppen: uebrig } : rest);
+        }
+        const uebrige = e.gruppen.filter(g => g.id !== gruppeId);
+        const { gruppen: _alt, ...ohne } = e;
+        await tx.objectStore('events').put(uebrige.length ? { ...e, gruppen: uebrige, geaendertAm: jetzt } : { ...ohne, geaendertAm: jetzt });
+        await tx.done;
+        return betroffen.length;
+      });
+    },
+
     /* ---------- Teilnehmer ---------- */
 
     /** Trägt eine Person direkt im Event ein. Die Startnummer wird fortlaufend vergeben, wenn keine angegeben ist. */
-    async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string }, jetzt = Date.now()): Promise<Teilnahme> {
+    async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string } & WertungsAngaben, jetzt = Date.now()): Promise<Teilnahme> {
       return nacheinander(async () => {
         const vorname = angaben.vorname.trim();
         if (!vorname) throw new SpeicherProblem('name-fehlt');
@@ -342,7 +398,7 @@ export async function oeffneSpeicher(name = 'laps') {
           id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
           reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
           startnummer: angaben.startnummer ?? String(nummern.length ? Math.max(...nummern) + 1 : 1),
-          vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind
+          vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben)
         };
         const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
         await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
@@ -379,7 +435,7 @@ export async function oeffneSpeicher(name = 'laps') {
      * (docs/05, Entscheidungen vom 01.12.2026). Eine von Hand gesetzte Startnummer gilt als fest; sie muss im Event frei sein.
      * Namen und Nummern lassen sich auch während des Rennens ändern (die Oberfläche fragt bei Nummern nach).
      */
-    async teilnehmerAendern(teilnahmeId: string, aenderung: { name?: string; kind?: boolean; startnummer?: string }, jetzt = Date.now()): Promise<Teilnahme> {
+    async teilnehmerAendern(teilnahmeId: string, aenderung: { name?: string; kind?: boolean; startnummer?: string } & WertungsAngaben, jetzt = Date.now()): Promise<Teilnahme> {
       return nacheinander(async () => {
         const t = await db.get('teilnahmen', teilnahmeId);
         if (!t) throw new SpeicherProblem('nicht-gefunden');
@@ -390,6 +446,16 @@ export async function oeffneSpeicher(name = 'laps') {
           neu.vorname = name; neu.nachname = '';
         }
         if (aenderung.kind !== undefined) neu.kind = aenderung.kind;
+        // Geschlecht und Wertungsgruppe: null nimmt die Angabe zurück („keine Angabe“, „keine“)
+        if (aenderung.geschlecht !== undefined) { if (aenderung.geschlecht) neu.geschlecht = aenderung.geschlecht; else delete neu.geschlecht; }
+        if (aenderung.gruppe !== undefined) {
+          if (aenderung.gruppe === null) delete neu.gruppen;
+          else {
+            const e = await db.get('events', t.eventId);
+            if (!e?.gruppen?.some(g => g.id === aenderung.gruppe)) throw new SpeicherProblem('nicht-gefunden');
+            neu.gruppen = [aenderung.gruppe];
+          }
+        }
         if (aenderung.startnummer !== undefined && aenderung.startnummer.trim() !== t.startnummer) {
           const nr = aenderung.startnummer.trim();
           if (!/^\d{1,4}$/.test(nr) || parseInt(nr, 10) < 1) throw new SpeicherProblem('nummer-ungueltig');
@@ -527,7 +593,7 @@ export async function oeffneSpeicher(name = 'laps') {
      * Nachmeldung zugleich im Protokoll festgehalten (Regeln: docs/05, „Nachmelden im laufenden Rennen“).
      * Person, Teilnahme und Protokoll-Eintrag werden gemeinsam gespeichert – oder gar nicht, wenn die Regeln es nicht zulassen.
      */
-    async nachmelden(eventId: string, angaben: { name: string; kind?: boolean; startnummer?: string }, zeit = Date.now()): Promise<Ausgang & { teilnahme?: Teilnahme }> {
+    async nachmelden(eventId: string, angaben: { name: string; kind?: boolean; startnummer?: string } & WertungsAngaben, zeit = Date.now()): Promise<Ausgang & { teilnahme?: Teilnahme }> {
       return nacheinander(async () => {
         const vorname = angaben.name.trim();
         if (!vorname) throw new SpeicherProblem('name-fehlt');
@@ -542,7 +608,7 @@ export async function oeffneSpeicher(name = 'laps') {
           id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
           reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
           startnummer: wunsch !== undefined ? String(parseInt(wunsch, 10)) : String(nummern.length ? Math.max(...nummern) + 1 : 1),
-          ...(wunsch !== undefined ? { nummerFest: true } : {}), vorname, nachname: '', kind: !!angaben.kind
+          ...(wunsch !== undefined ? { nummerFest: true } : {}), vorname, nachname: '', kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben)
         };
         const a = nachmelden(alsRennen(d), { id: teilnahme.id, name: vorname, startnummer: teilnahme.startnummer, kind: teilnahme.kind }, zeit, neueId);
         if (!a.ok) return a;

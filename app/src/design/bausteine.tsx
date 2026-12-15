@@ -119,7 +119,8 @@ export function Dialog({ titel, children, knoepfe, onSchliessen }: { titel: stri
   useEffect(() => {
     const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onSchliessen(); };
     document.addEventListener('keydown', taste);
-    ref.current?.focus();
+    // Ein Eingabefeld im Fenster, das den Fokus schon hat (autoFocus), behält ihn.
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen]);
   return (

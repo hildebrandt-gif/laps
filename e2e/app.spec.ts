@@ -612,7 +612,8 @@ test.describe('Teilnehmer im Assistenten', () => {
     await expect(page.getByRole('button', { name: 'Kim: Kind' })).toHaveCount(0);
     await schalter.click();
     await expect(page.getByRole('button', { name: 'Kim: Kind' })).toHaveAttribute('aria-pressed', 'true');
-    for (const name of ['Geschlecht', 'Wertungsgruppe']) await expect(page.getByText(name, { exact: true })).toHaveCount(0); // kommt später
+    // seit Teilpaket 3.2 gehören Geschlecht und Wertungsgruppe dazu (eigene Tests in wertungsgruppen.spec.ts)
+    for (const name of ['Geschlecht von Kim', 'Wertungsgruppe von Kim']) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
   });
 
   test('verschieben: Die Startnummern passen sich an – oder bleiben, wenn der Schalter aus ist', async ({ page }) => {

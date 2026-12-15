@@ -55,11 +55,18 @@ export type Gleichstand = 'ueberspringen' | 'fortlaufend';
 
 export type Wertungsart = 'strecke' | 'runden' | 'zeit';
 
+/** Geschlecht für die Wertungen „Damen“, „Herren“, „Divers“. Fehlt die Angabe, steht die Person nur in der Gesamtwertung. */
+export type Geschlecht = 'w' | 'm' | 'd';
+
 export interface Teilnehmer {
   id: string;
   name: string;
   startnummer: string;
   kind: boolean;
+  /** Nur für die Auswahl der Wertung; die Regeln der Formate kennen beides nicht. */
+  geschlecht?: Geschlecht;
+  /** Kennungen der Wertungsgruppen dieser Person. */
+  gruppen?: string[];
 }
 
 export interface Kontext {

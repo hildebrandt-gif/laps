@@ -5,11 +5,12 @@
 */
 import { anzeigeName, istOhneNamen } from '../daten';
 import type { EventDaten, Teilnahme, UrkundenPlaetze } from '../daten';
-import { fmtLimit, fmtPace, kidsWertung, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, teilwertung, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { leseDatum } from './datum';
-import { alsLetzteImRennen, kurz } from './ergebnis';
+import { alsLetzteImRennen, kurz, teilWertungen } from './ergebnis';
+import type { WertungsEintrag } from './ergebnis';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
 import { laengeText } from './zahl';
@@ -258,6 +259,12 @@ const tausendstel = (x: number): number => Math.round(x * 1000) / 1000;
 /** „−0:12“, „+0:05“, „±0:00“ */
 const veraenderung = (sek: number): string => (sek < 0 ? '−' : sek > 0 ? '+' : '±') + kurz(Math.abs(sek));
 
+/** Name einer Wertung auf der Urkunde: „Kids-Wertung“, „Damen-Wertung“, „Wertung Jugend“. */
+function wertungAufUrkunde(w: WertungsEintrag): string {
+  const u = tx.urkunden;
+  return w.id === 'kids' ? u.kidsWertung : w.id === 'damen' ? u.wertungen.damen : w.id === 'herren' ? u.wertungen.herren : w.id === 'divers' ? u.wertungen.divers : u.wertungen.gruppe(w.name);
+}
+
 /**
  * Urkunden für alle, die mitgelaufen sind (mindestens eine Zeit), in der Reihenfolge der Wertung.
  * Die Plätze 1 bis 3 stehen groß auf der Urkunde (Gleichstände eingeschlossen), alle anderen bekommen „FINISHER“.
@@ -274,7 +281,10 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
   // Auswahl „Platzierung“: alle Plätze, nur Platz 1 bis 3 (alle anderen „Finisher“ ohne Platz) oder keine
   const mitPlatz = zeige.plaetze !== 'keine';
   const zeigePlatz = (platz: number | null): platz is number => platz !== null && (zeige.plaetze === 'alle' || (zeige.plaetze === 'podest' && platz <= 3));
-  const kids = mitKids && mitPlatz ? new Map(kidsWertung(s.W).map(z => [z.teilnehmer.id, z.platz])) : new Map<string, number | null>();
+  // Kids, Damen, Herren, Divers und jede Wertungsgruppe: der Platz jeder Person in ihrer Wertung (nur, was Angaben hat)
+  const teilwertungen = mitKids && mitPlatz
+    ? teilWertungen(s).map(x => ({ name: wertungAufUrkunde(x), plaetze: new Map(teilwertung(s.W, x.auswahl).map(z => [z.teilnehmer.id, z.platz])) }))
+    : [];
   const genau = paceUp ? praezision(s.z, { regeln, teilnehmer: s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]) }, s.W) : null;
   const praezisionVon = new Map((genau?.liste ?? []).filter(e => e.dabei).map(e => [e.zeile.teilnehmer.id, e]));
   const platzierte = s.W.zeilen.filter(z => z.platz !== null).length;
@@ -292,13 +302,14 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     const limit = (nr: number): number | null => s.z.runden[nr - 1]?.limit || limitFuer(regeln, nr - 1) || null;
 
     // unten links: großer Platz oder „FINISHER“
-    const kidsPlatz = kids.get(p.id) ?? null;
+    // Platz 1 bis 3 in einer eigenen Wertung: groß, wenn es in der Gesamtwertung kein Podestplatz ist, sonst als Zeile darunter
+    const podeste = teilwertungen.map(x => ({ zahl: x.plaetze.get(p.id) ?? null, wertung: x.name })).filter((x): x is { zahl: number; wertung: string } => x.zahl !== null && x.zahl <= 3);
     const gross = !mitPlatz ? null
       : z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: u.gesamtwertung }
-      : kidsPlatz !== null && kidsPlatz <= 3 ? { zahl: kidsPlatz, wertung: u.kidsWertung } : null;
+      : podeste[0] ?? null;
     const block: UrkundeDaten['block'] = gross ? { art: 'platz', ...gross }
       : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? u.platzVon(z.platz, platzierte) : '' };
-    const zusatz = kidsPlatz !== null && kidsPlatz <= 3 && gross?.wertung !== u.kidsWertung ? [u.auchKids(kidsPlatz)] : [];
+    const zusatz = podeste.filter(x => x !== gross).map(x => u.auch(x.wertung, x.zahl));
 
     // Werte der unteren Zeile
     const platzWert = zeigePlatz(z.platz) ? [{ titel: w.platz, wert: String(z.platz), unter: w.von(platzierte) }] : [];

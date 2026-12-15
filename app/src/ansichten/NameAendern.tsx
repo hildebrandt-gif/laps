@@ -6,11 +6,12 @@
 import { useState } from 'react';
 import { t } from '../texte/de';
 
-export function NameAendern({ name, klasse, onAendern }: { name: string; klasse: string; onAendern: (neu: string) => void | Promise<void> }) {
+/** `ansage`: eigene Bezeichnungen für Knopf und Feld (z. B. bei Wertungsgruppen); sonst die der Personen. */
+export function NameAendern({ name, klasse, onAendern, ansage, maxLaenge = 80 }: { name: string; klasse: string; onAendern: (neu: string) => void | Promise<void>; ansage?: { knopf: string; feld: string }; maxLaenge?: number }) {
   const [wert, setWert] = useState<string | null>(null);
 
   if (wert === null) {
-    return <button type="button" className={klasse + ' name-aendern'} aria-label={t.app.nameAendern(name)} onClick={() => setWert(name)}>{name}</button>;
+    return <button type="button" className={klasse + ' name-aendern'} aria-label={ansage?.knopf ?? t.app.nameAendern(name)} onClick={() => setWert(name)}>{name}</button>;
   }
   const fertig = () => {
     const neu = wert.trim();
@@ -19,13 +20,13 @@ export function NameAendern({ name, klasse, onAendern }: { name: string; klasse:
   };
   return (
     <input
-      className={klasse + ' name-aendern'} value={wert} onChange={e => setWert(e.target.value)} aria-label={t.app.nameFeld(name)} autoFocus
+      className={klasse + ' name-aendern'} value={wert} onChange={e => setWert(e.target.value)} aria-label={ansage?.feld ?? t.app.nameFeld(name)} autoFocus
       onFocus={e => e.currentTarget.select()} onBlur={fertig}
       onKeyDown={e => {
         if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
         else if (e.key === 'Escape') { e.stopPropagation(); setWert(null); }
       }}
-      autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done" maxLength={80}
+      autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done" maxLength={maxLaenge}
     />
   );
 }
