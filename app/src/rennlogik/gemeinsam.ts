@@ -25,6 +25,20 @@ export function limitFuer(regeln: { limitSek: number; limitSchritt: number }, r:
   return Math.max(KUERZESTES_LIMIT, basis - r * schritt);
 }
 
+/**
+ * Formate mit einem gemeinsamen Start und Durchfahrten statt einzeln gestarteter Runden: Classic Race und der Schätzlauf,
+ * der seine Zeiten über denselben Baustein misst.
+ */
+export const mitDurchfahrten = (format: FormatId): boolean => format === 'klassisch' || format === 'schaetzlauf';
+
+/** Schätzlauf: die geltende Prognose einer Person in Sekunden – die gemeinsame Zielzeit, sonst die eigene; null = keine. */
+export function prognoseVon(z: Zustand, regeln: Regeln, p: Teilnehmer): number | null {
+  if (regeln.schaetzung === 'gemeinsam') return (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : null;
+  const korrigiert = z.prognosen?.[p.id];
+  if (korrigiert !== undefined) return korrigiert;
+  return (p.prognoseSek ?? 0) > 0 ? p.prognoseSek! : null;
+}
+
 /** Classic Race: Wertungsart. Ohne Angabe (Events aus Paket 1) entscheidet die Rundenzahl. */
 export function wertungsart(regeln: Regeln): 'strecke' | 'runden' | 'zeit' {
   return regeln.wertungsart ?? (regeln.runden > 1 ? 'runden' : 'strecke');

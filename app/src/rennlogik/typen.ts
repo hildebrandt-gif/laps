@@ -14,7 +14,7 @@
  * 'pace-race' und 'last-one-standing' teilen sich einen Baustein (formate/lastOneStanding.ts): Wer das Zeitlimit nicht
  * schafft, scheidet aus. Pace Race: Das Limit wird jede Runde kürzer, die nächste Runde startet von Hand.
  */
-export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race';
+export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race' | 'schaetzlauf';
 
 export interface Regeln {
   format: FormatId;
@@ -49,7 +49,16 @@ export interface Regeln {
    * neu angelegte Events (GLEICHSTAND_NEU in rennen.ts; design/AENDERUNGEN.md, 2.17 Nr. 3).
    */
   gleichstand?: Gleichstand;
+  /**
+   * Schätzlauf: Was wird geschätzt? 'eigene' (gilt auch ohne Angabe): jede Person ihre eigene Zeit (Teilnehmer.prognoseSek) ·
+   * 'gemeinsam': dieselbe Zielzeit für alle (zielzeitSek).
+   */
+  schaetzung?: Schaetzung;
+  /** Schätzlauf mit „Gleiche Zielzeit für alle“: die Zielzeit in Sekunden. */
+  zielzeitSek?: number;
 }
+
+export type Schaetzung = 'eigene' | 'gemeinsam';
 
 export type Gleichstand = 'ueberspringen' | 'fortlaufend';
 
@@ -67,6 +76,8 @@ export interface Teilnehmer {
   geschlecht?: Geschlecht;
   /** Kennungen der Wertungsgruppen dieser Person. */
   gruppen?: string[];
+  /** Schätzlauf: die eigene Prognose in Sekunden, wie sie beim Start feststand. Fehlt sie, läuft die Person außer Wertung. */
+  prognoseSek?: number;
 }
 
 export interface Kontext {
@@ -124,7 +135,13 @@ export type Kommando =
    * Korrektur: Ein gezählter Zieleinlauf gehört zu einer anderen Person (z. B. Kachel daneben erwischt).
    * runde ist 0 für die erste Runde bzw. Durchfahrt. Hat die Zielperson dort schon eine Zeit, braucht es ersetzen.
    */
-  | { art: 'umbuchen'; von: string; nach: string; runde: number; ersetzen?: boolean; zeit: number; quelle?: Quelle };
+  | { art: 'umbuchen'; von: string; nach: string; runde: number; ersetzen?: boolean; zeit: number; quelle?: Quelle }
+  /**
+   * Schätzlauf, Korrektur nach dem Start: die Prognose einer Person richtigstellen, nachtragen oder entfernen (null).
+   * Vor dem Start steht die Prognose an der Teilnahme und braucht keinen Eintrag; ab dem Start ist sie gesperrt und
+   * jede Änderung steht hier im Protokoll (design/AENDERUNGEN.md, „Schätzlauf: Regeln und Screens“).
+   */
+  | { art: 'prognose'; teilnehmer: string; sek: number | null; zeit: number; quelle?: Quelle };
 
 /** Ein gespeicherter Protokoll-Eintrag: das Kommando mit Kennung, Quelle und dem, was bei der Eingabe feststand. */
 export type Eintrag = Kommando & {
@@ -194,6 +211,8 @@ export interface Zustand {
   spaeter: Record<string, true>;
   /** Last One Standing: Runde (0 = erste), deren automatischer Start angehalten ist – sie startet von Hand. */
   halt?: number;
+  /** Schätzlauf: nach dem Start korrigierte Prognosen in Sekunden (null = entfernt). Sie gehen der Angabe an der Person vor. */
+  prognosen?: Record<string, number | null>;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -259,6 +278,10 @@ export interface Zeile {
   beste?: number | null;
   /** Last One Standing: ausgeschieden in Runde … (0 = erste), wegen Zeitlimit oder Aufgabe. */
   aus?: { runde: number; grund: 'zeit' | 'aufgabe' } | null;
+  /** Schätzlauf: die geltende Prognose bzw. die gemeinsame Zielzeit in Sekunden; null = ohne Prognose. */
+  prognose?: number | null;
+  /** Schätzlauf: gelaufene Zeit minus Prognose in Sekunden (Minus = schneller); null, solange nicht im Ziel oder ohne Prognose. */
+  abweichung?: number | null;
 }
 
 export interface Wertung {

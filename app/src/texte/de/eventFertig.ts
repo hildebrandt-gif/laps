@@ -21,7 +21,7 @@ export const eventFertig = {
     return kinder ? `${n} Leute, davon ${kinder === 1 ? '1 Kind' : kinder + ' Kinder'}, laufen` : `${n} Leute laufen`;
   },
   /** Wort vor dem Formatnamen, wenn Teilnehmer davorstehen („laufen ein Classic Race“) */
-  artikel: { klassisch: 'ein', 'pace-up': '', 'last-one-standing': '', 'pace-race': 'ein' },
+  artikel: { klassisch: 'ein', 'pace-up': '', 'last-one-standing': '', 'pace-race': 'ein', schaetzlauf: 'ein' },
   /** Strecke und Regeln – stehen direkt hinter dem Formatnamen. Ohne eingetragene Länge (leer) entfällt sie. */
   strecke: {
     strecke: (laenge: string) => (laenge ? `über ${laenge}` : ''),

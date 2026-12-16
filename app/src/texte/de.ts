@@ -47,7 +47,8 @@ export const de = {
     'pace-up': { name: 'Pace Up', regel: 'Jede Runde schneller als deine eigene letzte – sonst gibt’s Strafzeit.' },
     klassisch: { name: 'Classic Race', regel: 'Startschuss, laufen – wer zuerst im Ziel ist, gewinnt.' },
     'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' },
-    'pace-race': { name: 'Pace Race', regel: 'Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.' }
+    'pace-race': { name: 'Pace Race', regel: 'Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.' },
+    schaetzlauf: { name: 'Schätzlauf', regel: 'Zielzeit schätzen, ohne Uhr laufen. Tempo ist egal.' }
   } satisfies Record<FormatId, { name: string; regel: string }>,
 
   /* Bereiche mit vielen Texten liegen als eigene Dateien im Ordner de/ */

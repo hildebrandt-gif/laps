@@ -7,7 +7,7 @@ export * from './schutz';
 export * from './scan';
 export * from './namensliste';
 export * from './csv';
-export { limitFuer, mitAusscheiden, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
+export { limitFuer, mitAusscheiden, mitDurchfahrten, prognoseVon, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
 export { FORMATE } from './formate';
 export { praezision, platzwechsel, laufrichtung, ersatzstrafe } from './formate/paceUp';
 export type { PraezisionsZeile } from './formate/paceUp';

@@ -80,7 +80,7 @@ export function openApp() {
     if (row.aus !== undefined) r.out = row.aus ? { round: row.aus.runde + 1, reason: row.aus.grund === 'zeit' ? 'time' : 'quit' } : null;
     return r;
   }
-  const modusName = () => ({ klassisch: 'Classic Race', 'pace-up': 'Pace Up', 'pace-race': 'Pace Race', 'last-one-standing': 'Last One Standing' })[rennen.regeln.format];
+  const modusName = () => ({ klassisch: 'Classic Race', 'pace-up': 'Pace Up', 'pace-race': 'Pace Race', 'last-one-standing': 'Last One Standing', schaetzlauf: 'Schätzlauf' })[rennen.regeln.format];
   const listView = (rows: Record<string, any>[]) => ({ rows, order: rows.map(r => r.name as string), by: Object.fromEntries(rows.map(r => [r.name as string, r])) as Record<string, any> });
 
   const app = {

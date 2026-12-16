@@ -28,6 +28,7 @@ export function nachfrageTempo(rundenKm: number): number {
 
 /** Gibt es in diesem Format die Scansperre? (Formate mit wiederholter Rundenerfassung) */
 export function hatScansperre(regeln: Regeln): boolean {
+  if (regeln.format === 'schaetzlauf') return false; // einmaliger Zieleinlauf
   if (regeln.format === 'klassisch') return regeln.wertungsart === 'zeit' || regeln.runden > 1; // einmaliger Zieleinlauf: nein
   return true;
 }

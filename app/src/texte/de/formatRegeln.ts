@@ -54,6 +54,17 @@ export const formatRegeln = {
         { titel: 'Gut für', text: 'Gruppen mit ähnlichem Tempo: Das Limit gilt für alle, deshalb sollten die Tempos nicht zu weit auseinanderliegen. Gemütlicher Beginn, spannendes Ende.' },
         { titel: 'Nicht verwechseln mit', text: 'Pace Up. Dort läuft jeder gegen die eigene Vorrunde, eine langsame Runde kostet nur Strafzeit, und alle bleiben bis zum Schluss dabei.' }
       ]
+    },
+    // design/screens/Assistent, RULES.schaetz; Regeln: design/AENDERUNGEN.md („Schätzlauf: Regeln und Screens“)
+    schaetzlauf: {
+      kurz: 'Alle schätzen vorher ihre Zeit und laufen ohne Uhr. Wer seiner Schätzung am nächsten kommt, gewinnt.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Jede Person gibt vor dem Start ihre Prognose ab. Während des Laufs ist die Zeit verdeckt.' },
+        { titel: 'Wertung', text: 'Es zählt der Abstand zur eigenen Prognose, egal ob zu schnell oder zu langsam. Wer ohne Prognose läuft, bekommt eine Zeit, aber keinen Platz.' },
+        { titel: 'Auflösung', text: 'Nach dem Lauf deckst du die Plätze einzeln auf, von hinten nach vorn. Die schnellste Zeit bekommt eine eigene Auszeichnung.' },
+        { titel: 'Variante', text: 'Statt eigener Prognosen eine gemeinsame Zielzeit für alle („Punktlandung“).' },
+        { titel: 'Gut für', text: 'Familien, Schulklassen und alle Tempos: Gefühl schlägt Geschwindigkeit.' }
+      ]
     }
   } satisfies Record<FormatId, Anleitung>
 } as const;

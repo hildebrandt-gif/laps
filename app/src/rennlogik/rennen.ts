@@ -9,7 +9,7 @@
   Zeitpunkt im Protokoll und lassen sich nachträglich bestätigen.
 */
 import { FORMATE } from './formate';
-import { finde, leererZustand, mitAusscheiden, nachStartnummer, rundenSoll } from './gemeinsam';
+import { finde, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, rundenSoll } from './gemeinsam';
 import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Gleichstand, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
@@ -40,7 +40,9 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     scansperre: true,
     nachfrage: true,
     laufrichtung: false,
-    ...(format === 'klassisch' ? { wertungsart: 'strecke' as const, dauerSek: 1800 } : {})
+    ...(format === 'klassisch' ? { wertungsart: 'strecke' as const, dauerSek: 1800 } : {}),
+    // Schätzlauf: eine Strecke mit einem Zieleinlauf; jede Person schätzt ihre eigene Zeit
+    ...(format === 'schaetzlauf' ? { wertungsart: 'strecke' as const, schaetzung: 'eigene' as const } : {})
   };
 }
 
@@ -236,7 +238,7 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       const { von, nach, runde: r } = e;
       if (von === nach || !finde(k.teilnehmer, von) || !finde(k.teilnehmer, nach)) return fehler('unbekannt');
       let zeitpunkt: number;
-      if (voll.regeln.format === 'klassisch') {
+      if (mitDurchfahrten(voll.regeln.format)) {
         if (z.start === null) return fehler('nicht-gestartet');
         const a = z.durchfahrten[von] ?? [];
         const ms = a[r];
@@ -290,6 +292,15 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       z.letzte[stand.teilnehmer] = Math.max(z.letzte[stand.teilnehmer] ?? 0, e.neueZeit);
       raeumeAuf(z, voll, stand.teilnehmer);
       return r;
+    }
+    case 'prognose': {
+      if (voll.regeln.format !== 'schaetzlauf' || voll.regeln.schaetzung === 'gemeinsam') return fehler('falsches-format');
+      if (!finde(voll.teilnehmer, e.teilnehmer)) return fehler('unbekannt');
+      // Vor dem Start steht die Prognose an der Person und lässt sich dort frei ändern.
+      if (z.start === null) return fehler('nicht-gestartet');
+      if (e.sek !== null && !(e.sek > 0 && Number.isInteger(e.sek))) return fehler('ungueltige-zeit');
+      (z.prognosen ??= {})[e.teilnehmer] = e.sek;
+      return { ok: true };
     }
   }
 }
@@ -430,7 +441,7 @@ export const START_ZURUECK_MS = 30_000;
 export function kannStartZurueck(rennen: Rennen, jetzt: number): boolean {
   const z = zustand(rennen);
   if (z.beendet) return false;
-  const klassisch = rennen.regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(rennen.regeln.format);
   const runde = z.runden[z.runden.length - 1];
   const beginn = klassisch ? z.start : runde?.start ?? null;
   if (beginn === null || jetzt - beginn >= START_ZURUECK_MS) return false;
