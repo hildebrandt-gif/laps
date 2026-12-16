@@ -237,8 +237,10 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       // Reichweitenmessung: ein beendetes Rennen eines eigenen Events; das Proberennen zählt nur beim Start
       if (!istProbe) zaehlePunkt('rennen-beendet', regeln.format);
     } else if (st.phase === 'pause' && war === 'laeuft') {
-      // Last One Standing: Startet die nächste Runde im selben Moment, erklingt nur das Startsignal (nicht beides zugleich).
-      if (!startetGleich) tonDanach('runde', 450);
+      // Last One Standing: Startet die nächste Runde im selben Moment, erklingt nur das Startsignal – weder „Runde abgeschlossen“
+      // noch der Hinweis „ausgeschieden“ (sonst hinge es vom Tempo des Geräts ab, ob er noch zu hören ist).
+      if (startetGleich) return;
+      tonDanach('runde', 450);
       if (ausgeschieden) tonDanach('hinweis', 450, 900);
     }
   }, [st.phase, ausgeschieden, startetGleich, tonDanach, istProbe, regeln.format]);
