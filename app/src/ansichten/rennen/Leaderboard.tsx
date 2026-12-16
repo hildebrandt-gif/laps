@@ -70,6 +70,13 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const stufe = aufloesung(s);
   const aufgeloest = stufe.stand === 'fertig';
   const setzeAufloesung = useAufloesungSetzen(leit);
+  // Mit dem letzten „Platz aufdecken“ und mit „Alle zeigen“ springt die Seite nach oben, damit „… gewinnt!“ zu sehen ist
+  // (auf dem Smartphone blieb sie sonst unten stehen)
+  const warAufgeloest = useRef(aufgeloest);
+  useEffect(() => {
+    if (aufgeloest && !warAufgeloest.current) window.scrollTo(0, 0);
+    warAufgeloest.current = aufgeloest;
+  }, [aufgeloest]);
   const wertung = wertungMit(s, aufgeloest ? wertungId : 'gesamt');
   const sw = fuerWertung(s, wertung);
   const mehrereWertungen = aufgeloest && wertungen(s).length > 1;

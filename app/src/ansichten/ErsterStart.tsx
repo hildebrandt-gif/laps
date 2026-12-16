@@ -237,7 +237,8 @@ const FORMATE = [
   { farbe: 'klassisch', name: t.formate.klassisch.name, regel: tt.formate.regeln.klassisch },
   { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
   { farbe: 'pace-race', name: t.formate['pace-race'].name, regel: tt.formate.regeln.paceRace },
-  { farbe: 'last-one-standing', name: t.formate['last-one-standing'].name, regel: tt.formate.regeln.lastOneStanding }
+  { farbe: 'last-one-standing', name: t.formate['last-one-standing'].name, regel: tt.formate.regeln.lastOneStanding },
+  { farbe: 'schaetzlauf', name: t.formate.schaetzlauf.name, regel: tt.formate.regeln.schaetzlauf }
 ];
 
 function FormateBild() {

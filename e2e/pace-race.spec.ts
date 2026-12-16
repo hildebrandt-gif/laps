@@ -211,7 +211,7 @@ test.describe('Pace Race ausprobieren', () => {
   test('Erster Start: Die Vorschau der Formate nennt Pace Race mit seiner Regel', async ({ page }) => {
     await start(page);
     await page.getByRole('tab', { name: 'Formate' }).click();
-    const zeile = page.getByRole('img', { name: 'Beispielansicht: die vier Rennformate' }).locator('.es-format').filter({ hasText: 'Pace Race' });
+    const zeile = page.getByRole('img', { name: 'Beispielansicht: die fünf Rennformate' }).locator('.es-format').filter({ hasText: 'Pace Race' });
     await expect(zeile).toContainText('Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.');
   });
 });

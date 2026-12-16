@@ -110,9 +110,9 @@ test.describe('Sonnenmodus in Papierweiß (2.15)', () => {
     const punkteDunkel = await page.locator('.es-format-punkt').evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor));
     await sonne(page);
     expect((await stil(page, '.es-format')).grund).toBe(rgb('#F0F0EC'));
-    // Classic Race blau, Pace Up orange, Pace Race pink, Last One Standing gelb – dieselben kräftigen Töne wie im dunklen Modus
+    // Classic Race blau, Pace Up orange, Pace Race pink, Last One Standing gelb, Schätzlauf lila – dieselben kräftigen Töne wie im dunklen Modus
     const punkte = await page.locator('.es-format-punkt').evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor));
-    expect(punkte).toEqual([rgb('#6EA8FE'), rgb('#FF5A2C'), rgb('#FF7EB6'), rgb('#F1C54E')]);
+    expect(punkte).toEqual([rgb('#6EA8FE'), rgb('#FF5A2C'), rgb('#FF7EB6'), rgb('#F1C54E'), rgb('#C49BFF')]);
     expect(punkte).toEqual(punkteDunkel);
     await nichtsSandfarbenes(page, 'Formate');
     for (const reiter of ['Zeiten', 'Wertung', 'Startnummern', 'Urkunden']) {

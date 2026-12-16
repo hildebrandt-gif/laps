@@ -69,20 +69,22 @@ describe('Erster Start: die Texte der Vorlage', () => {
     expect([...stellen].sort((a, b) => a - b)).toEqual(stellen);
   });
 
-  it('Formate: nur die vier, die es gibt – mit den Texten der Vorlage; nichts Geplantes wird als verfügbar gezeigt', () => {
+  it('Formate: nur die fünf, die es gibt – mit den Texten der Vorlage; nichts Geplantes wird als verfügbar gezeigt', () => {
     expect(tt.formate.regeln).toEqual({
       klassisch: 'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
       paceUp: 'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
       paceRace: 'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.',
-      lastOneStanding: 'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.' // seit Teilpaket 3.1
+      lastOneStanding: 'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.', // seit Teilpaket 3.1
+      schaetzlauf: 'Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.' // seit Teilpaket 3.3
     });
-    expect(tt.formate.abschluss).toBe('Alle vier Formate kannst du im Proberennen ausprobieren.');
+    expect(tt.formate.abschluss).toBe('Alle fünf Formate kannst du im Proberennen ausprobieren.');
+    expect(tt.formate.bild).toBe('Beispielansicht: die fünf Rennformate');
     for (const text of [...Object.values(tt.formate.regeln), `**${tt.formate.abschluss}**`]) expect(vorlage).toContain(text);
     // die geplanten Formate stehen nur in der einen Zeile „Bald dabei“ (AENDERUNGEN, „Nachtrag 08.12. (geplante Formate)“),
     // nirgends sonst – und die Freie Zeitmessung wird nicht genannt (Name offen)
-    expect(tt.formate.bald).toBe('Bald dabei: Schätzlauf, Spendenlauf.');
+    expect(tt.formate.bald).toBe('Bald dabei: Spendenlauf.');
     const ohneZeile = quelle.replace(/^.*bald: '.*$/m, '').replace(/^\s*\/\/.*$/gm, '');
-    expect(ohneZeile).not.toMatch(/Schätzlauf|schaetzlauf|Spendenlauf|spendenlauf/);
+    expect(ohneZeile).not.toMatch(/Spendenlauf|spendenlauf/);
     expect(quelle).not.toMatch(/Freie Zeitmessung/);
     expect(quelle).not.toMatch(/Klassische[sn]? Rennen/);
   });

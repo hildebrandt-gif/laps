@@ -169,9 +169,14 @@ Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.
 **Last One Standing** (Nachtrag vom 15.12.2026: seit Teilpaket 3.1 verfügbar, von Michi entschieden; Text von Claude vorgeschlagen und von Michi bestätigt)  
 Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.
 
-Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“):
+**Schätzlauf** (Nachtrag vom 16.12.2026: seit Teilpaket 3.3 verfügbar; Text von Michi)  
+Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.
 
-**Alle vier Formate kannst du im Proberennen ausprobieren.**
+Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“, seit 16.12.2026 „fünf“):
+
+**Alle fünf Formate kannst du im Proberennen ausprobieren.**
+
+Zeile darunter (seit 16.12.2026): „Bald dabei: Spendenlauf.“ · Bildbeschreibung: „Beispielansicht: die fünf Rennformate“
 
 Keine zusätzlichen Formatwahl-Buttons in dieser Vorschau. Die Auswahl erfolgt im bestehenden Proberennen beziehungsweise im Event-Assistenten.
 

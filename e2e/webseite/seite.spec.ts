@@ -143,7 +143,7 @@ test.describe('Startseite', () => {
     }
   });
 
-  test('„Proberennen starten“ und die Links der vier Formatkarten führen ins Proberennen der App; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
+  test('„Proberennen starten“ und die Links der fünf Formatkarten führen ins Proberennen der App; „Kostenlos ausprobieren“ und „Kontakt“ sind echte Verweise', async ({ page }) => {
     await page.goto('/');
     // der zweite Knopf im Einstieg (statt „Formate entdecken“): öffnet in der App die Auswahl des Proberennens
     const einstieg = page.locator('.einstieg .knoepfe').getByRole('link');
@@ -151,9 +151,9 @@ test.describe('Startseite', () => {
     await expect(einstieg.nth(1)).toHaveAttribute('href', 'https://go.anyrace.app/?probe');
     await expect(page.getByRole('link', { name: 'Formate entdecken' })).toHaveCount(0);
     // jede Formatkarte: unten der Link in ihr Proberennen, in der Farbe des Formats
-    await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Auf Zeit|Jede Runde|Wie lange|Wer steht)/ })).toHaveCount(4);
+    await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Auf Zeit|Jede Runde|Wie lange|Wer steht|Wer kennt)/ })).toHaveCount(5);
     const karten = page.locator('#formate .format');
-    for (const [i, format] of ['classic-race', 'pace-up', 'pace-race', 'last-one-standing'].entries()) {
+    for (const [i, format] of ['classic-race', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf'].entries()) {
       const link = karten.nth(i).getByRole('link', { name: 'Im Proberennen ausprobieren' });
       await expect(link).toHaveAttribute('href', `https://go.anyrace.app/?probe=${format}`);
       expect(await link.evaluate(a => getComputedStyle(a).color === getComputedStyle(a.closest('.format')!.querySelector('.format-name')!).color)).toBe(true);
@@ -165,6 +165,36 @@ test.describe('Startseite', () => {
     await expect(page.getByRole('link', { name: 'Kostenlos ausprobieren' })).toHaveCount(3);
     await expect(page.getByRole('link', { name: 'Kontakt aufnehmen' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com/);
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Kontakt' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com/);
+  });
+
+  test('fünf Formatkarten ohne Lücke: am Desktop Classic Race über die ganze Breite und darunter zwei mal zwei, auf dem Smartphone untereinander', async ({ page }) => {
+    await page.goto('/');
+    const raster = page.locator('#formate .formate');
+    await expect(raster.locator('.format-name')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf']);
+    const breit = (page.viewportSize()?.width ?? 0) >= 944;
+    const { rahmen, karten } = await raster.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { rahmen: { x: r.left, b: r.width }, karten: [...el.querySelectorAll('.format')].map(k => { const q = k.getBoundingClientRect(); return { x: q.left, y: Math.round(q.top), b: q.width, h: q.height }; }) };
+    });
+    // jede Zeile ist gefüllt: Die Karten einer Zeile reichen zusammen (mit ihrem Abstand) von Rand zu Rand
+    const zeilen = [...new Set(karten.map(k => k.y))].map(y => karten.filter(k => k.y === y));
+    expect(zeilen.map(z => z.length)).toEqual(breit ? [1, 2, 2] : [1, 1, 1, 1, 1]);
+    for (const z of zeilen) {
+      expect(Math.abs(z[0]!.x - rahmen.x)).toBeLessThan(1);
+      expect(Math.abs(z.at(-1)!.x + z.at(-1)!.b - rahmen.x - rahmen.b)).toBeLessThan(1);
+      expect(new Set(z.map(k => Math.round(k.h))).size).toBe(1);
+    }
+    // die Karte „Schätzlauf“ in Lila, mit ihrem Beispiel
+    const schaetz = raster.locator('.format-schaetzlauf');
+    await expect(schaetz.getByRole('heading', { level: 3 })).toHaveText('Wer kennt sein Tempo am besten?');
+    expect(await schaetz.locator('.format-name').evaluate(e => getComputedStyle(e).color)).toBe('rgb(196, 155, 255)');
+    await expect(schaetz.locator('.zeile')).toHaveText([/Prognose\s*29:00/, /Gelaufen\s*28:56/, /Abweichung\s*−0:04/]);
+    // in der breiten Karte steht das Beispiel rechts neben dem Text
+    if (breit) {
+      const [text, balken] = [(await raster.locator('.format').first().locator('h3').boundingBox())!, (await raster.locator('.format').first().locator('.balken').boundingBox())!];
+      expect(balken.x).toBeGreaterThan(text.x + text.width - 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test('Einstieg: Produktbild neben dem Text (Desktop) oder direkt nach den Knöpfen, vor den drei Vorteilen (Smartphone)', async ({ page }) => {
@@ -274,7 +304,7 @@ test.describe('Startseite', () => {
     const kosten = fragen.filter({ hasText: 'Was kostet AnyRace?' });
     await kosten.locator('summary').focus();
     await page.keyboard.press('Enter');
-    await expect(kosten.locator('p')).toHaveText('Die aktuelle Beta ist kostenlos. Du kannst alle vier verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.');
+    await expect(kosten.locator('p')).toHaveText('Die aktuelle Beta ist kostenlos. Du kannst alle fünf verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.');
   });
 
   test('mit der Tastatur: Jeder Verweis und Knopf ist per Tab erreichbar, der Fokus ist sichtbar', async ({ page }) => {
@@ -290,7 +320,7 @@ test.describe('Startseite', () => {
         return { text: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 40), rahmen: mitRahmen };
       }));
     }
-    expect(new Set(erreicht.map(e => e.text)).size).toBe(erwartet - 5); // „Kostenlos ausprobieren“ steht dreimal da, „Im Proberennen ausprobieren“ viermal
+    expect(new Set(erreicht.map(e => e.text)).size).toBe(erwartet - 6); // „Kostenlos ausprobieren“ steht dreimal da, „Im Proberennen ausprobieren“ fünfmal
     expect(erreicht.filter(e => !e.rahmen)).toEqual([]);
     expect(erreicht.at(-1)!.text).toBe('Kontakt');
     expect(erreicht.map(e => e.text)).toEqual(expect.arrayContaining(['App öffnen', 'Kostenlos ausprobieren', 'Proberennen starten', 'Im Proberennen ausprobieren →', 'Was brauche ich für ein Rennen?', 'Impressum', 'Datenschutz']));

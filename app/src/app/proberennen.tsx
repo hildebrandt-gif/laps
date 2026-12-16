@@ -16,15 +16,17 @@ import { geheZu, wegZu } from './weg';
 
 /**
  * Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde
- * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1).
+ * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1), Schätzlauf 200 m (Teilpaket 3.3).
  */
 const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
   'pace-up': { runden: 3, rundenKm: 0.4 },
   'pace-race': { rundenKm: 0.4, limitSek: 120, limitSchritt: 30 },
   'last-one-standing': { rundenKm: 0.4, limitSek: 180 },
-  // Schätzlauf: das Beispiel der Vorlage (design/paket3/schaetzlauf) – 5 km, jede Person mit eigener Prognose
-  schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 5, schaetzung: 'eigene' }
+  // Schätzlauf: 200 m mit kurzen Prognosen (0:20 bis 0:45), damit man beim Ausprobieren wirklich schätzen kann – wer die
+  // Beispiel-Läufer nach ein paar Sekunden antippt, bekäme bei 5 km sonst Abweichungen wie „−23:58“ (Michi, 16.12.2026).
+  // Das Ergebnis der Vorlage (Lina −0:04 …) bleibt in den Tests, mit vorgegebenen Zeiten.
+  schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 0.2, schaetzung: 'eigene' }
 };
 const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf'];
 

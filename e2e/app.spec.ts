@@ -66,7 +66,7 @@ test.describe('Erster Start', () => {
     await expect(reiter(page, 'Formate')).toHaveAttribute('aria-selected', 'true');
     await expect(tafel(page)).toContainText('RENNFORMATE');
     await expect(tafel(page).getByRole('heading', { name: 'Welches Rennen passt zu euch?' })).toBeVisible();
-    await expect(tafel(page)).toContainText('Alle vier Formate kannst du im Proberennen ausprobieren.');
+    await expect(tafel(page)).toContainText('Alle fünf Formate kannst du im Proberennen ausprobieren.');
     // die alte Navigation (Punkte, Zähler, „Weiter“) gibt es nicht doppelt daneben
     await expect(page.getByRole('button', { name: /Weiter|Von vorn|Ansicht \d von/ })).toHaveCount(0);
     await expect(page.getByText('1 / 5')).toHaveCount(0);
@@ -166,25 +166,26 @@ test.describe('Erster Start', () => {
     }
   });
 
-  test('Formate: Classic Race, Pace Up, Pace Race und Last One Standing, darunter eine leise Zeile „Bald dabei“ – nichts ist abgeschnitten', async ({ page }) => {
+  test('Formate: Classic Race, Pace Up, Pace Race, Last One Standing und Schätzlauf, darunter eine leise Zeile „Bald dabei“ – nichts ist abgeschnitten', async ({ page }) => {
     await start(page);
     await reiter(page, 'Formate').click();
-    const formate = page.getByRole('img', { name: 'Beispielansicht: die vier Rennformate' });
-    await expect(formate.locator('.es-format b')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing']);
+    const formate = page.getByRole('img', { name: 'Beispielansicht: die fünf Rennformate' });
+    await expect(formate.locator('.es-format b')).toHaveText(['Classic Race', 'Pace Up', 'Pace Race', 'Last One Standing', 'Schätzlauf']);
     await expect(formate.locator('.es-format-text span')).toHaveText([
       'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
       'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
       'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.',
-      'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.'
+      'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.',
+      'Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.'
     ]);
-    await expect(formate).toContainText('Alle vier Formate kannst du im Proberennen ausprobieren.');
+    await expect(formate).toContainText('Alle fünf Formate kannst du im Proberennen ausprobieren.');
     await expect(page.locator('body')).not.toContainText(/Sechs Formate|Freie Zeitmessung/);
     // die geplanten Formate: eine einzige gedämpfte Zeile unter der Zeile zum Proberennen – keine Karten, keine Punkte, nichts zum Antippen
     const bald = formate.locator('.es-formate-bald');
-    await expect(bald).toHaveText('Bald dabei: Schätzlauf, Spendenlauf.');
-    await expect(page.getByText(/Schätzlauf|Spendenlauf/)).toHaveCount(1);
-    await expect(formate.locator('.es-format')).toHaveCount(4);
-    await expect(formate.locator('.es-format-punkt')).toHaveCount(4);
+    await expect(bald).toHaveText('Bald dabei: Spendenlauf.');
+    await expect(page.getByText(/Spendenlauf/)).toHaveCount(1);
+    await expect(formate.locator('.es-format')).toHaveCount(5);
+    await expect(formate.locator('.es-format-punkt')).toHaveCount(5);
     await expect(bald.locator('*')).toHaveCount(0);
     const farbe = (l: typeof bald) => l.evaluate(el => { const s = getComputedStyle(el); return { farbe: s.color, groesse: parseFloat(s.fontSize), zeiger: s.cursor }; });
     const b = await farbe(bald), s = await farbe(formate.locator('.es-formate-schluss'));
@@ -200,7 +201,7 @@ test.describe('Erster Start', () => {
       return t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5 && t.right <= r.right + 0.5;
     }));
     expect(passt).toBe(true);
-    const bild = (await formate.boundingBox())!, schluss = (await formate.getByText('Alle vier Formate').boundingBox())!;
+    const bild = (await formate.boundingBox())!, schluss = (await formate.getByText('Alle fünf Formate').boundingBox())!;
     expect(schluss.y + schluss.height).toBeLessThanOrEqual(bild.y + bild.height + 0.5);
   });
 

@@ -47,14 +47,15 @@ describe('Die Webseite verweist nur auf Adressen, die die App versteht', () => {
   const seite = dokument(readFileSync(join(import.meta.dirname, '..', '..', 'webseite', 'index.html'), 'utf8'));
   const ziele = [...seite.querySelectorAll('a')].map(a => a.getAttribute('href')!).filter(h => h.startsWith('https://go.anyrace.app/'));
 
-  it('„Proberennen starten“ öffnet die Auswahl, die vier Formatkarten starten ihr Format; alle anderen Verweise öffnen die App ohne Zusatz', () => {
+  it('„Proberennen starten“ öffnet die Auswahl, die fünf Formatkarten starten ihr Format; alle anderen Verweise öffnen die App ohne Zusatz', () => {
     const mitZusatz = ziele.filter(z => z !== 'https://go.anyrace.app/');
     expect(mitZusatz.map(ziel => [ziel, leseDirektlink(new URL(ziel).search)])).toEqual([
       ['https://go.anyrace.app/?probe', { art: 'wahl' }],
       ['https://go.anyrace.app/?probe=classic-race', { art: 'format', format: 'klassisch' }],
       ['https://go.anyrace.app/?probe=pace-up', { art: 'format', format: 'pace-up' }],
       ['https://go.anyrace.app/?probe=pace-race', { art: 'format', format: 'pace-race' }],
-      ['https://go.anyrace.app/?probe=last-one-standing', { art: 'format', format: 'last-one-standing' }]
+      ['https://go.anyrace.app/?probe=last-one-standing', { art: 'format', format: 'last-one-standing' }],
+      ['https://go.anyrace.app/?probe=schaetzlauf', { art: 'format', format: 'schaetzlauf' }]
     ]);
     expect(ziele.filter(z => z === 'https://go.anyrace.app/')).toHaveLength(4); // „App öffnen“ und dreimal „Kostenlos ausprobieren“
   });

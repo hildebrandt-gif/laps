@@ -88,6 +88,6 @@ export const proberennen = {
   },
   /** sechs erfundene Beispiel-Läufer */
   laeufer: ['Mia', 'Noah', 'Lina', 'Paul', 'Ella', 'Finn'],
-  /** Schätzlauf: ihre Prognosen in Sekunden (27:30, 24:00, 29:00, 26:00, 25:30); Finn läuft ohne Prognose */
-  prognosen: [1650, 1440, 1740, 1560, 1530, null]
+  /** Schätzlauf über 200 m: ihre Prognosen in Sekunden (0:30, 0:20, 0:45, 0:35, 0:25); Finn läuft ohne Prognose */
+  prognosen: [30, 20, 45, 35, 25, null]
 } as const;

@@ -112,17 +112,18 @@ export const ersterStart = {
       marke: 'RENNFORMATE',
       titel: 'Welches Rennen passt zu euch?',
       text: '',
-      bild: 'Beispielansicht: die vier Rennformate',
+      bild: 'Beispielansicht: die fünf Rennformate',
       regeln: {
         klassisch: 'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
         paceUp: 'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
         paceRace: 'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.',
-        lastOneStanding: 'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.'
+        lastOneStanding: 'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.',
+        schaetzlauf: 'Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.'
       },
-      abschluss: 'Alle vier Formate kannst du im Proberennen ausprobieren.',
+      abschluss: 'Alle fünf Formate kannst du im Proberennen ausprobieren.',
       // geplante Formate, nur als eine zurückhaltende Zeile (design/AENDERUNGEN.md, „Nachtrag 08.12. (geplante Formate)“);
       // sobald eines nutzbar ist, wandert es aus dieser Zeile nach oben zu den Formaten
-      bald: 'Bald dabei: Schätzlauf, Spendenlauf.'
+      bald: 'Bald dabei: Spendenlauf.'
     }
   },
 

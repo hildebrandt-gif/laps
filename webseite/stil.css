@@ -15,7 +15,7 @@
   --linie: #222226; --linie-hell: #34343A;
   --text: #F4F2ED; --text-weich: #C9C7CF; --text-leise: #A9A7AF; --text-still: #8D8C93;
   --orange: #FF5A2C; --orange-hell: #FF7A52; --auf-orange: #160803;
-  --blau: #6EA8FE; --pink: #FF7EB6; --gelb: #F1C54E;
+  --blau: #6EA8FE; --pink: #FF7EB6; --gelb: #F1C54E; --lila: #C49BFF;
   --titel: 'Barlow Condensed', Inter, sans-serif;
   color-scheme: dark;
 }
@@ -84,11 +84,21 @@ h1 { font-family: var(--titel); font-size: clamp(3.7rem, 6.5vw, 6rem); line-heig
 .vorteil p { font-size: 16px; line-height: 1.55; color: var(--text-leise); }
 
 /* Formate */
-.formate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 16px; align-items: stretch; }
+.formate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* Fünf Formate ohne Lücke: ab zwei Spalten steht Classic Race über die ganze Breite (Text links, Beispiel rechts), darunter die vier besonderen Formate zwei mal zwei */
+@media (min-width: 944px) {
+  .formate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .formate > .format:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; row-gap: 14px; align-content: start; }
+  .formate > .format:first-child > * { grid-column: 1; }
+  .formate > .format:first-child > .balken { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin-top: 0; }
+}
 .format { --farbe: var(--blau); --f1: #6EA8FE; --f2: #3D5C8C; --f3: #3D5C8C; padding: 28px; border-radius: 22px; background: var(--flaeche); border: 1px solid var(--linie); display: flex; flex-direction: column; gap: 14px; }
 .format-paceup { --farbe: var(--orange-hell); --f1: #8A3A22; --f2: #C24A26; --f3: #FF5A2C; background: rgba(255, 90, 44, 0.07); border-color: rgba(255, 90, 44, 0.55); }
 .format-pacerace { --farbe: var(--pink); --f1: #8A4463; --f2: #C0608A; --f3: #FF7EB6; }
 .format-los { --farbe: var(--gelb); --f1: #8A7230; --f2: #BE9C3F; --f3: #F1C54E; }
+.format-schaetzlauf { --farbe: var(--lila); --f1: #5F4A85; --f2: #8E6FC4; --f3: #C49BFF; }
+/* „Abweichung“ ist länger als „Runde 1“ */
+.format-schaetzlauf .zeile { grid-template-columns: 82px minmax(0, 1fr) 46px; }
 .format > .format-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--farbe); }
 .punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--farbe); }
 .format h3 { font-family: var(--titel); font-size: 36px; line-height: 1.02; font-weight: 800; }
@@ -102,7 +112,7 @@ h1 { font-family: var(--titel); font-size: clamp(3.7rem, 6.5vw, 6rem); line-heig
 .spur span { display: block; height: 8px; border-radius: 4px; }
 .wert { text-align: right; color: var(--text); }
 .f1 { background: var(--f1); } .f2 { background: var(--f2); } .f3 { background: var(--f3); }
-.b74 { width: 74%; } .b79 { width: 79%; } .b84 { width: 84%; } .b88 { width: 88%; } .b94 { width: 94%; } .b95 { width: 95%; } .b100 { width: 100%; }
+.b3 { width: 3%; } .b74 { width: 74%; } .b79 { width: 79%; } .b84 { width: 84%; } .b88 { width: 88%; } .b94 { width: 94%; } .b95 { width: 95%; } .b99 { width: 99%; } .b100 { width: 100%; }
 .formate-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .formate-fuss p { font-size: 15.5px; line-height: 1.5; color: var(--text-leise); }
 

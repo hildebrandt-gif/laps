@@ -291,7 +291,11 @@ test.describe('Schätzlauf durchführen', () => {
     await pruefeAnsicht(page);
     await aufdecken(page, 2).click();
     await expect(stufe(page, 2)).toContainText('Mia');
+    // mit dem letzten Platz springt die Seite nach oben, damit „… gewinnt!“ zu sehen ist (auf dem Smartphone blieb sie unten stehen)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await aufdecken(page, 1).click();
+    await expect(page.getByRole('heading', { name: 'Lina gewinnt!' })).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
     // aufgelöst: Siegerehrung
     await expect(page.getByRole('heading', { name: 'Lina gewinnt!' })).toBeVisible();
@@ -353,6 +357,47 @@ test.describe('Schätzlauf durchführen', () => {
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(blatt).toContainText('ohne Prognose gelaufen');
     await expect(blatt).toContainText('29:35');
+  });
+
+  test('„Alle zeigen“ mitten in der Auflösung: Die Seite springt nach oben, „… gewinnt!“ ist zu sehen', async ({ page }) => {
+    test.setTimeout(60_000);
+    await gelaufen(page);
+    await page.getByRole('button', { name: /Auflösung\s*Starten/ }).click();
+    await aufdecken(page, 5).click();
+    await expect(schon(page)).toContainText('Paul');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.getByRole('button', { name: 'Alle zeigen' }).click();
+    await expect(page.getByRole('heading', { name: 'Lina gewinnt!' })).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('Proberennen: 200 m mit kurzen Prognosen – wer die Beispiel-Läufer nach ein paar Sekunden antippt, bekommt Abweichungen von Sekunden, nicht von Minuten', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-04T18:00:00') });
+    await page.goto('/?probe=schaetzlauf');
+    await expect(page.getByRole('region', { name: 'Proberennen' })).toContainText('Proberennen · Schätzlauf');
+    await expect(page.getByText(/Schätzlauf · 200 m/i).first()).toBeVisible();
+    // fünf kurze Prognosen zwischen 0:20 und 0:45, Finn ohne
+    await page.getByRole('button', { name: 'Prognosen · 5 von 6' }).click();
+    for (const [wer, zeit] of [['Mia', '0:30'], ['Noah', '0:20'], ['Lina', '0:45'], ['Paul', '0:35'], ['Ella', '0:25'], ['Finn', '']] as const) await expect(prognose(page, wer)).toHaveValue(zeit);
+    await page.getByRole('dialog', { name: 'Prognosen' }).getByRole('button', { name: 'Fertig' }).click();
+    await starten(page);
+    await page.getByRole('dialog').getByRole('button', { name: 'Ohne Prognose starten' }).click();
+    await page.clock.runFor(5000); // ein Start-Countdown, falls eingeschaltet
+    await expect(uhrVerdeckt(page)).toBeVisible();
+    // alle paar Sekunden kommt jemand ins Ziel
+    for (const wer of ['Noah', 'Ella', 'Mia', 'Paul', 'Lina', 'Finn']) {
+      await page.clock.runFor(6000);
+      await kachel(page, wer).click();
+    }
+    await page.getByRole('button', { name: 'Alle auf einmal zeigen' }).click();
+    await expect(page.getByRole('heading', { name: /gewinnt!|gewinnen!/ })).toBeVisible();
+    await page.getByRole('button', { name: /Ganzen Endstand ansehen/ }).click();
+    const stand = await zeilen(page);
+    expect(stand).toHaveLength(6);
+    // jede Abweichung liegt unter einer Minute, jede Zeit auch
+    for (const z of stand.slice(0, 5)) expect(z).toMatch(/ [+−±]0:\d\d$/);
+    expect(stand.join(' ')).not.toMatch(/\d\d:\d\d|[1-9]:\d\d/);
+    expect(stand[5]).toMatch(/Finn .*a\. W\.$/);
   });
 
   test('Gleichstand: −0:04 und +0:04 teilen sich den Platz und werden zusammen aufgedeckt (1, 1, 3)', async ({ page }) => {
