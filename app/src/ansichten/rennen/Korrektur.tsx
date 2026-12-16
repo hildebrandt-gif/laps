@@ -17,17 +17,19 @@ import { useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { kachelStand, korrekturStand, korrekturVerlauf } from '../../app/rennanzeige';
 import type { VerlaufZeile } from '../../app/rennanzeige';
+import { eigenePrognosen, zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { uhrzeit } from '../../app/useRennen';
 import type { Eingabe } from '../../app/useRennen';
 import { useApp } from '../../app/kontext';
 import { anzeigeName } from '../../daten';
 import { Dialog, Knopf as Schalter, useMeldung } from '../../design/bausteine';
-import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek } from '../../rennlogik';
+import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
 const tx = t.rennen.korrektur;
+const sk = t.schaetzlauf.korrektur;
 
 type Knopf = { text: { titel: string; text: string }; rot?: boolean; tun: () => void };
 /** Filter wie in Race Control, dazu „Raus“: nicht angetreten, aufgegeben, ausgeschieden */
@@ -60,7 +62,7 @@ function grundKurz(e: ErfassungsStand): string {
 function zeilenName(leit: Leitstand, v: VerlaufZeile, kurz = false): string {
   if (v.art === 'erfassung') return v.erfassung.zustand === 'offen' ? tx.offenKurz : tx.nichtGezaehltKurz;
   const regeln = leit.s.rennen.regeln;
-  const soll = regeln.format === 'klassisch' ? rundenSoll(regeln) : Infinity;
+  const soll = mitDurchfahrten(regeln.format) ? rundenSoll(regeln) : Infinity;
   return soll === 1 ? tx.ziel : v.runde + 1 === soll && !kurz ? tx.rundeZiel(v.runde + 1) : tx.runde(v.runde + 1);
 }
 const zeilenQuelle = (v: VerlaufZeile): string => (v.art === 'erfassung' ? grundKurz(v.erfassung) : tx.quelle[v.quelle ?? 'korrektur']);
@@ -70,10 +72,14 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const melde = useMeldung();
   const { z, st } = s;
   const regeln = s.rennen.regeln;
-  const klassisch = regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(regeln.format);
   const paceUp = regeln.format === 'pace-up';
   const strecke = klassisch && rundenSoll(regeln) === 1;
   const { speicher } = useApp();
+  // Schätzlauf: Prognosen und die gemeinsame Zielzeit sind seit dem Start gesperrt – hier lassen sich Tippfehler korrigieren
+  // und fehlende Prognosen nachtragen (jeweils ein Eintrag im Protokoll, die Plätze werden neu gerechnet).
+  const mitPrognose = eigenePrognosen(regeln) && z.start !== null;
+  const zielzeit = z.start !== null ? zielzeitFuerAlle(s) : null;
 
   const [ansicht, setAnsicht] = useState<'personen' | 'verlauf'>('personen');
   /** Personen: die gewählte Person */
@@ -82,7 +88,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const [auf, setAuf] = useState<string | null | undefined>(undefined);
   /** Verlauf: die gewählte Erfassung */
   const [zeileId, setZeileId] = useState<string | null>(null);
-  const [fenster, setFenster] = useState<null | 'name' | { von: Teilnehmer; runde: number }>(null);
+  const [fenster, setFenster] = useState<null | 'name' | 'zielzeit' | { von: Teilnehmer; runde: number }>(null);
   const [suche, setSuche] = useState('');
   const [filter, setFilter] = useState<Filter>('alle');
 
@@ -186,6 +192,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
     <main className="kr">
       <div className="kr-banner">
         <span>{laeuft ? <>{tx.banner.vor}<b>{tx.banner.fett}</b>{tx.banner.nach}</> : tx.bannerRuhe}</span>
+        {zielzeit !== null && <button type="button" className="rl-knopf" onClick={() => setFenster('zielzeit')}>{sk.zielzeit.knopf(zeitText(zielzeit))}</button>}
         {laeuft && s.optionen.nummer && <button type="button" className="rl-knopf kr-nummer" onClick={oeffneNummer}><b>123</b>{t.rennen.control.startnummer}</button>}
         <button type="button" className="kr-beenden" onClick={onEnde}>{tx.beenden}</button>
       </div>
@@ -292,6 +299,15 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   </div>
                 )}
               </section>
+              {mitPrognose && !z.dns[person.id] && (
+                <section className="kr-weitere kr-prognose">
+                  <span className="kr-marke">{sk.prognose}</span>
+                  <ZeitFeld key={person.id + '/' + (s.W.zeilen.find(zeile => zeile.teilnehmer.id === person.id)?.prognose ?? '')} titel={t.schaetzlauf.feld.fuer(person.name)}
+                    anfang={(() => { const p = s.W.zeilen.find(zeile => zeile.teilnehmer.id === person.id)?.prognose; return p != null ? zeitText(p) : ''; })()} knopf={sk.speichern}
+                    hinweis={<span className="kr-klein">{sk.prognoseText}</span>}
+                    onSpeichern={sekunden => tue({ art: 'prognose', teilnehmer: person.id, sek: sekunden }, sk.gespeichert(person.name))} />
+                </section>
+              )}
               {knoepfe.length > 0 && (
                 <section className="kr-weitere">
                   <span className="kr-marke">{tx.status}</span>
@@ -330,7 +346,24 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
           </>
         }><b>{person.name} · {nr(person)}</b><br />{tx.nameEntfernen.text}</Dialog>
       )}
-      {fenster && fenster !== 'name' && (
+      {fenster === 'zielzeit' && zielzeit !== null && (
+        <div className="rl-schleier oben" onClick={e => { if (e.target === e.currentTarget) setFenster(null); }}>
+          <section className="kr-wahl kr-zielzeit" role="dialog" aria-modal="true" aria-labelledby="kr-zielzeit-titel">
+            <div className="kr-wahl-kopf">
+              <h2 id="kr-zielzeit-titel">{sk.zielzeit.titel}</h2>
+              <button type="button" className="kr-zu immer" aria-label={t.rennen.nummer.schliessen} onClick={() => setFenster(null)}>✕</button>
+            </div>
+            <p className="kr-klein">{sk.zielzeit.text}</p>
+            <ZeitFeld titel={sk.zielzeit.feld} anfang={zeitText(zielzeit)} knopf={sk.zielzeit.speichern}
+              onSpeichern={async sekunden => {
+                const ok = await tue({ art: 'zielzeit', sek: sekunden }, sk.zielzeit.gespeichert(zeitText(sekunden)));
+                if (ok) setFenster(null);
+                return ok;
+              }} />
+          </section>
+        </div>
+      )}
+      {fenster && fenster !== 'name' && fenster !== 'zielzeit' && (
         <Umbuchen leit={leit} von={fenster.von} runde={fenster.runde} onZu={() => setFenster(null)}
           onFertig={nach => {
             // weiter bei der Person, die den Zieleinlauf jetzt hat
@@ -385,7 +418,7 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
   const p = v.teilnehmer;
   if (v.art === 'einlauf') {
     const regeln = s.rennen.regeln;
-    const strecke = regeln.format === 'klassisch' && rundenSoll(regeln) === 1;
+    const strecke = mitDurchfahrten(regeln.format) && rundenSoll(regeln) === 1;
     return (
       <>
         <ZeitFeld key={v.sek} titel={strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}

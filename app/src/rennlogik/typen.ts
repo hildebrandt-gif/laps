@@ -141,7 +141,9 @@ export type Kommando =
    * Vor dem Start steht die Prognose an der Teilnahme und braucht keinen Eintrag; ab dem Start ist sie gesperrt und
    * jede Änderung steht hier im Protokoll (design/AENDERUNGEN.md, „Schätzlauf: Regeln und Screens“).
    */
-  | { art: 'prognose'; teilnehmer: string; sek: number | null; zeit: number; quelle?: Quelle };
+  | { art: 'prognose'; teilnehmer: string; sek: number | null; zeit: number; quelle?: Quelle }
+  /** Schätzlauf mit „Gleiche Zielzeit für alle“, Korrektur nach dem Start: die gemeinsame Zielzeit richtigstellen (ab dem Start ist sie gesperrt). */
+  | { art: 'zielzeit'; sek: number; zeit: number; quelle?: Quelle };
 
 /** Ein gespeicherter Protokoll-Eintrag: das Kommando mit Kennung, Quelle und dem, was bei der Eingabe feststand. */
 export type Eintrag = Kommando & {
@@ -213,6 +215,8 @@ export interface Zustand {
   halt?: number;
   /** Schätzlauf: nach dem Start korrigierte Prognosen in Sekunden (null = entfernt). Sie gehen der Angabe an der Person vor. */
   prognosen?: Record<string, number | null>;
+  /** Schätzlauf: nach dem Start korrigierte gemeinsame Zielzeit in Sekunden. Sie geht der Angabe in den Regeln vor. */
+  zielzeit?: number;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';

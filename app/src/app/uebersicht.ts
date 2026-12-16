@@ -3,7 +3,7 @@
   Angabe von Strecke und Regeln in einer Zeile. Reine Funktionen, mit Tests abgesichert.
 */
 import type { EventUebersicht } from '../daten';
-import { wertungsart } from '../rennlogik';
+import { wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { Regeln } from '../rennlogik';
 import { t } from '../texte/de';
 import { tageBis } from './datum';
@@ -12,7 +12,7 @@ import { laengeText } from './zahl';
 /** Strecke und Regeln in einer Zeile, z. B. „5 km“, „12 × 400 m“, „30 min · 400 m“, „Runden à 1 km“. */
 export function streckeText(r: Regeln): string {
   const laenge = laengeText(r.rundenKm);
-  if (r.format === 'klassisch') {
+  if (mitDurchfahrten(r.format)) {
     const art = wertungsart(r);
     if (art === 'zeit') return t.meineEvents.minuten(Math.round((r.dauerSek ?? 0) / 60), laenge);
     return art === 'runden' && laenge ? t.meineEvents.mal(r.runden, laenge) : laenge;

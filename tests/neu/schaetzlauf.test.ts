@@ -193,6 +193,27 @@ describe('Schätzlauf: Gleiche Zielzeit für alle', () => {
     a.alle({ Anna: '26:00', Ben: '29:00', Cleo: '27:05' });
     expect(a.stand()).toEqual({ Cleo: [1, 5, 'gewertet'], Anna: [2, -60, 'gewertet'], Ben: [3, 120, 'gewertet'] });
   });
+
+  it('die Zielzeit lässt sich nach dem Start nur über eine Korrektur ändern: Sie steht im Protokoll, alle Plätze werden nachgerechnet', () => {
+    const a = lauf(FELD, regeln);
+    expect(a.run({ art: 'zielzeit', sek: 26 * 60, zeit: T0 - 1000 })).toMatchObject({ ok: false, grund: 'nicht-gestartet' });
+    a.start();
+    a.alle();
+    expect(a.run({ art: 'zielzeit', sek: 0, zeit: t('40:00') })).toMatchObject({ ok: false, grund: 'ungueltige-zeit' });
+    expect(a.run({ art: 'zielzeit', sek: 25 * 60, zeit: t('40:00') }).ok).toBe(true);
+    expect(a.rennen.protokoll.at(-1)).toMatchObject({ art: 'zielzeit', sek: 1500 });
+    expect(a.rennen.regeln.zielzeitSek).toBe(1620); // die Einstellung bleibt, die Korrektur geht ihr vor
+    // Zielzeit 25:00: Ella +0:09, Noah −0:19, Paul +2:12, Mia +2:18, Lina +3:56, Finn +5:05
+    expect(a.stand()).toEqual({
+      Ella: [1, 9, 'gewertet'], Noah: [2, -19, 'gewertet'], Paul: [3, 132, 'gewertet'], Mia: [4, 138, 'gewertet'], Lina: [5, 236, 'gewertet'], Finn: [6, 305, 'gewertet']
+    });
+  });
+
+  it('bei „Eigene Prognose“ gibt es keine gemeinsame Zielzeit zu korrigieren', () => {
+    const a = lauf();
+    a.start();
+    expect(a.run({ art: 'zielzeit', sek: 1500, zeit: t('5:00') })).toMatchObject({ ok: false, grund: 'falsches-format' });
+  });
 });
 
 describe('Schätzlauf: Nachmeldung bei „Eigene Prognose“', () => {

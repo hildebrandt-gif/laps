@@ -21,20 +21,23 @@ import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { folgeDerRunde } from '../../app/kachelraster';
 import { kachelStand, kopfZeile, limitTeile, paceRacePause, zuletztImZiel } from '../../app/rennanzeige';
 import type { ZuletztImZiel } from '../../app/rennanzeige';
+import { zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { uhrzeit } from '../../app/useRennen';
 import { kachelName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, takt, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
 import { Aktionen, Kachelfeld, Mehr, useGroesse } from './rcTeile';
+import { ZeitenKnopf } from './Schaetzlauf';
 
 const tx = t.rennen.control;
 const pr = t.rennen.paceRace;
 const lt = t.rennen.los;
+const sl = t.schaetzlauf.control;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'weiter' | 'raus';
 /** So viele Runden zeigt der Kasten „Das Limit wird kürzer“. */
 const KASTEN_RUNDEN = 8;
@@ -160,9 +163,13 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const handy = useMedium(SCHMAL);
   const [feld, groesse] = useGroesse();
 
-  const klassisch = regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(regeln.format);
   const paceRace = mitAusscheiden(regeln.format);
   const los = regeln.format === 'last-one-standing';
+  // Schätzlauf: Uhr, Zeiten und Prognosen bleiben verdeckt, bis „Zeiten zeigen“ eingeschaltet ist.
+  const schaetzlauf = regeln.format === 'schaetzlauf';
+  const zeiten = leit.zeiten;
+  const zielzeit = zielzeitFuerAlle(s);
   // Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ lassen sich pro Event abschalten; Antippen bleibt immer.
   const mitNummer = s.optionen.nummer, mitKamera = s.optionen.kamera;
   const mitEingabe = mitNummer || mitKamera;
@@ -188,10 +195,10 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     // Wer in dieser Runde ausscheidet oder aufgibt, bleibt bis zum nächsten Start stehen – so springt nichts.
     const aus = new Map(s.W.zeilen.map(zeile => [zeile.teilnehmer.id, zeile.aus]));
     const frueher = (id: string) => los && (!!z.dns[id] || (aus.get(id)?.runde ?? Infinity) < (st.runde ?? 0));
-    const nachNummer = [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p), frueher: frueher(p.id) }));
+    const nachNummer = [...s.rennen.teilnehmer].sort(nachStartnummer).map(p => ({ p, stand: kachelStand(s, p, zeiten), frueher: frueher(p.id) }));
     const wer = new Map(nachNummer.map(l => [l.p.id, l]));
     return folgeDerRunde(s.id, rundenSchluessel, nachNummer.map(l => ({ id: l.p.id, raus: l.stand.art === 'raus' }))).map(id => wer.get(id)!);
-  }, [s, z, st.runde, los, rundenSchluessel]);
+  }, [s, z, st.runde, los, rundenSchluessel, zeiten]);
   const versteckbar = alleLaeufer.filter(l => l.frueher).length;
   const laeufer = versteckbar && !zeigeRaus ? alleLaeufer.filter(l => !l.frueher) : alleLaeufer;
   const zahl = (wie: Filter) => (wie === 'alle' ? laeufer.length : laeufer.filter(l => l.stand.art === wie).length);
@@ -203,7 +210,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const gewaehlt: Filter = filterWahl.some(([f]) => f === filter) ? filter : 'alle';
   const q = suche.trim().toLowerCase();
   const sichtbar = laeufer.filter(l => (gewaehlt === 'alle' || l.stand.art === gewaehlt) && (!q || l.p.name.toLowerCase().includes(q) || l.p.startnummer.padStart(2, '0').includes(q)));
-  const zuletzt = zuletztImZiel(s, ZULETZT_ANZAHL);
+  const zuletzt = zuletztImZiel(s, ZULETZT_ANZAHL).map(c => (zeiten ? c : { ...c, zeit: sl.imZielOhneZeit }));
   const letzte = zuletzt[0]?.teilnehmer;
 
   // Fortschritt: bei fester Zeit die abgelaufene Laufzeit, sonst der Anteil derer, die im Ziel sind
@@ -291,8 +298,10 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               {regeln.limitSchritt > 0 && <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />}
             </div>
           ) : (
-            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '')}>
-              <div className="rc-zeit" role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>
+            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (schaetzlauf ? ' sl-uhr' : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '')}>
+              {schaetzlauf && !zeiten
+                ? <div className="rc-zeit verdeckt" role="img" aria-label={sl.uhrVerdecktLang}>{sl.uhrVerdeckt}</div>
+                : <div className={'rc-zeit' + (schaetzlauf ? ' sichtbar' : '')} role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>}
               {paceRace && (
                 <div className="pr-neben">
                   <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : tk.art === 'geplant' ? lt.bis((st.runde ?? 0) + 2) : tk.art === 'angehalten' ? lt.bisAngehalten : pr.bis}</span>
@@ -301,7 +310,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                 </div>
               )}
               <div className="rc-kopf">
-                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}</div>
+                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}{schaetzlauf && [zielzeit !== null ? sl.zielzeit(zeitText(zielzeit)) : '', zeiten ? sl.kopfSichtbar : sl.kopfVerdeckt].filter(Boolean).map(teil => ' · ' + teil).join('')}</div>
                 <div className="rc-stand">
                   {imZielText && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
                   {/* feste Zeit: die Restzeit steht hier, wo sonst „x von y im Ziel“ steht */}
@@ -314,6 +323,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               <div className="rc-balken" aria-hidden="true">
                 <div style={{ width: paceRace ? `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` : `${Math.round(anteil * 100)}%` }} />
               </div>
+              {schaetzlauf && <ZeitenKnopf eventId={s.id} an={zeiten} nurSymbol={gestapelt} />}
               {startZurueck && (
                 <button type="button" className="rc-start-zurueck" aria-label={tx.startZurueck.knopf} title={tx.startZurueck.knopf} onClick={() => setStartFrage(true)}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>

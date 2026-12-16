@@ -117,6 +117,7 @@ export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten 
             <div className={'dr-ur-held ' + u.held.art} style={{ ...ab(r.held.y + URKUNDE.titel + (u.held.art === 'gross' ? 14 : 10)), fontSize: r.held.groesse, lineHeight: r.held.hoehe + 'px', height: r.held.hoehe }}>
               {u.held.art === 'zahlwort' ? <><b>{u.held.wert}</b><span>{u.held.wort}{u.held.unter && <i>{u.held.unter}</i>}</span></> : u.held.wert}
             </div>
+            {u.held.art !== 'zahlwort' && u.held.unter && <div className="dr-ur-held-unter" style={ab(r.held.y + URKUNDE.titel + 14 + r.held.hoehe + 5)}>{u.held.unter}</div>}
           </>
         )}
         {u.leiste && r.leiste && (
@@ -134,8 +135,8 @@ export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten 
           <>
             {titel(u.runden.titel, r.runden.y)}
             {u.runden.zeilen.map((z, i) => (
-              <div key={z.nr} className={'dr-ur-runde ' + u.runden!.extra} style={{ ...ab(r.runden!.y + URKUNDE.titel + 4 + i * abstand), height: abstand }}>
-                <b style={{ fontSize: Math.min(15, abstand * 0.72) }}>R{z.nr}</b>
+              <div key={z.nr} className={'dr-ur-runde ' + u.runden!.extra + (u.runden!.namen ? ' namen' : '')} style={{ ...ab(r.runden!.y + URKUNDE.titel + 4 + i * abstand), height: abstand }}>
+                {z.name ? <strong>{z.name}</strong> : <b style={{ fontSize: Math.min(15, abstand * 0.72) }}>R{z.nr}</b>}
                 <span style={{ height: Math.min(9, abstand * 0.4), width: Math.max(4, z.bahn * 100) + '%' }}><span><i className={z.schnellste ? 'schnellste' : ''} style={{ width: Math.max(4, Math.round(z.anteil * 100)) + '%' }} /></span></span>
                 <em style={{ fontSize: Math.min(12, abstand * 0.62) }}>{z.zeit}</em>
                 {z.extra && <u className={z.extra.farbig ? 'farbig' : ''} style={{ fontSize: Math.min(10.5, abstand * 0.56) }}>{z.extra.text}</u>}

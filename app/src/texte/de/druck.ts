@@ -1,6 +1,7 @@
 // Startnummern und Urkunden drucken (design/screens: DruckStartnummern, Druck; design/AENDERUNGEN.md Nr. 9, 14)
 
 import { APP_NAME, DATEI_NAME } from '../name';
+import { abweichungWort } from './schaetzlauf';
 export const druck = {
   zurueck: (wohin: string) => `‹ ${wohin}`,
   zurueckAllgemein: 'Zurück',
@@ -70,6 +71,28 @@ export const druck = {
     nurFormat: (format: string) => format,
     platz: 'Platz',
     gesamtwertung: 'Gesamtwertung',
+    /* Schätzlauf (Teilpaket 3.3, Vorlage design/paket3/schaetzlauf/urkunden) */
+    schaetzlauf: {
+      wertung: 'Schätzwertung',
+      platzVon: (platz: number, von: number) => `Platz ${platz} von ${von} in der Schätzwertung`,
+      ohnePrognose: 'ohne Prognose gelaufen',
+      neben: 'Neben der eigenen Prognose',
+      nebenZielzeit: 'Neben der Zielzeit',
+      /** unter der großen Abweichung: „4 Sekunden schneller als geschätzt“ */
+      satz: (sek: number, gemeinsam: boolean) => {
+        if (sek === 0) return gemeinsam ? 'Punktlandung: genau die Zielzeit' : 'Punktlandung: genau die eigene Prognose';
+        const n = Math.abs(sek), wie = sek < 0 ? 'schneller' : 'langsamer';
+        return `${abweichungWort(n)} ${wie} als ${gemeinsam ? 'die Zielzeit' : 'geschätzt'}`;
+      },
+      balken: 'Geschätzt und gelaufen',
+      balkenZielzeit: 'Zielzeit und gelaufen',
+      prognose: 'Prognose',
+      zielzeit: 'Zielzeit',
+      gelaufen: 'Gelaufen',
+      schnellste: 'Schnellste Zeit',
+      schnellsteNeben: 'von allen im Feld',
+      ohneUhr: 'ohne Uhr'
+    },
     kidsWertung: 'Kids-Wertung',
     auchKids: (n: number) => `Kids-Wertung: ${n}. Platz`,
     /* Urkunde: Name einer Wertung im großen Platz-Block und in der Zeile „Damen-Wertung: 2. Platz“ (Teilpaket 3.2) */

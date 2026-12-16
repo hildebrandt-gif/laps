@@ -13,8 +13,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
-import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, tabelle, wertungen, wertungMit, zielLeiste } from '../../app/ergebnis';
-import type { TabZeile, Tabelle, WertungsEintrag, Zelle } from '../../app/ergebnis';
+import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, schaetzEhrung, tabelle, wertungen, wertungMit, zielLeiste } from '../../app/ergebnis';
+import type { Ehrung, TabZeile, Tabelle, WertungsEintrag, Zelle } from '../../app/ergebnis';
+import { aufloesung, zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import type { RennenSicht } from '../../app/useRennen';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
@@ -22,13 +23,15 @@ import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
+import { ZeitenKnopf, useAufloesungSetzen } from './Schaetzlauf';
 import './leaderboard.css';
 
 const tx = t.ergebnis;
+const ts = t.schaetzlauf;
 
 /**
  * Auswahl der Wertung: bis drei Einträge als Knopfreihe, darüber als Auswahlliste. Gibt es nur eine Wertung, steht
@@ -61,15 +64,22 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const paceRace = mitAusscheiden(s.rennen.regeln.format);
   // Welche Wertung gezeigt wird: voreingestellt „Gesamt“; alles darunter rechnet mit `sw`, dem Rennen aus Sicht dieser Wertung.
   const [wertungId, setWertungId] = useState('gesamt');
-  const wertung = wertungMit(s, wertungId);
+  // Schätzlauf: Bis zur Auflösung gibt es keine Plätze – also auch keine Auswahl der Wertung. Aufgelöst wird die Gesamtwertung,
+  // die übrigen Wertungen stehen danach über die Auswahl bereit.
+  const schaetzlauf = s.rennen.regeln.format === 'schaetzlauf';
+  const stufe = aufloesung(s);
+  const aufgeloest = stufe.stand === 'fertig';
+  const setzeAufloesung = useAufloesungSetzen(leit);
+  const wertung = wertungMit(s, aufgeloest ? wertungId : 'gesamt');
   const sw = fuerWertung(s, wertung);
-  const wahl = <WertungWahl liste={wertungen(s)} wert={wertung.id} onWahl={setWertungId} />;
+  const mehrereWertungen = aufgeloest && wertungen(s).length > 1;
+  const wahl = aufgeloest ? <WertungWahl liste={wertungen(s)} wert={wertung.id} onWahl={setWertungId} /> : null;
   // Nach dem Ende zuerst die Siegerehrung; mit einem Tipp zum ganzen Endstand und zurück.
   const [ehrungAn, setEhrung] = useState(true);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   // Ergebnisseite: „Endstand“ oder „Alle Runden“ (alle Rundenzeiten aller Personen)
   const [alleRunden, setAlleRunden] = useState(false);
-  const tab = tabelle(sw, beendet && alleRunden);
+  const tab = tabelle(sw, beendet && alleRunden, leit.zeiten);
 
   async function teile() {
     try {
@@ -86,13 +96,18 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
     } catch { melde(tx.ende.teilenFehler, true); }
   }
 
-  const fenster = gewaehlt && <LaeuferDetail leit={leit} sicht={sw} id={gewaehlt} onSchliessen={() => setGewaehlt(null)} />;
+  const fenster = gewaehlt && <LaeuferDetail leit={leit} sicht={sw} id={gewaehlt} aufgeloest={aufgeloest} onSchliessen={() => setGewaehlt(null)} />;
   // „Urkunden drucken“ öffnet die Urkunden der gewählten Wertung
   const urkunden = wegZu.eventUrkunden(s.id, undefined, wertung.auswahl ? wertung.id : undefined);
 
-  if (beendet && ehrungAn) return <><Siegerehrung sicht={sw} wahl={wahl} urkunden={urkunden} onEndstand={() => setEhrung(false)} onTeilen={() => void teile()} />{fenster}</>;
+  // Schätzlauf, die Auflösung läuft: Platz für Platz von hinten nach vorn, das Podest zum Schluss
+  if (stufe.stand === 'laeuft') {
+    return <Aufdecken e={schaetzEhrung(s, stufe)} naechster={stufe.naechster} onAufdecken={() => void setzeAufloesung(stufe.naechster ?? 1)} onAlle={() => void setzeAufloesung(1)} onZurueck={stufe.zurueck === null ? undefined : () => void setzeAufloesung(stufe.zurueck)} />;
+  }
 
-  if (beendet) {
+  if (beendet && aufgeloest && ehrungAn) return <><Siegerehrung sicht={sw} wahl={wahl} urkunden={urkunden} onEndstand={() => setEhrung(false)} onTeilen={() => void teile()} />{fenster}</>;
+
+  if (beendet && aufgeloest) {
     const k = karten(sw);
     const breit = alleRunden && hatAlleRunden(s);
     return (
@@ -136,6 +151,14 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
                 <div className="lb-karte-text">{k.praezision.text}</div>
               </section>
             )}
+            {/* Schätzlauf: die schnellste gelaufene Zeit – eine Auszeichnung, kein Platz */}
+            {k.schnellste && (
+              <section className="lb-karte" aria-label={ts.aufloesung.schnellste}>
+                <div className="lb-marke">{ts.aufloesung.schnellste}</div>
+                <div className="lb-karte-name">{k.schnellste.namen.join(' · ')}</div>
+                <div className="lb-karte-text">{k.schnellste.text}</div>
+              </section>
+            )}
           </aside>
         </div>
         {fenster}
@@ -150,9 +173,26 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const uhr = laeuft && !paceUp && !paceRace && s.z.start !== null;
   const art = wertungsart(s.rennen.regeln);
   const imZiel = art === 'zeit' ? tab.infoFett : tx.info.imZiel(s.st.imZiel?.length ?? 0, s.st.aktive?.length ?? 0);
+  const zielzeit = zielzeitFuerAlle(s);
   return (
     <main className="lb">
-      {uhr ? (
+      {schaetzlauf && phase !== 'bereit' ? (
+        // Schätzlauf bis zur Auflösung: die Uhr verdeckt („••:••“) oder in Lila, daneben der Knopf „Zeiten zeigen“;
+        // nach dem Ende statt der Uhr „Auflösung starten“
+        <section className="lb-pr lb-uhr sl-uhr">
+          {laeuft && (leit.zeiten
+            ? <div className="lb-pr-zeit sichtbar" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - (s.z.start ?? leit.jetzt))))}</div>
+            : <div className="lb-pr-zeit verdeckt" role="img" aria-label={ts.control.uhrVerdecktLang}>{ts.control.uhrVerdeckt}</div>)}
+          <div className="lb-pr-text">
+            <span>{tab.info}{zielzeit !== null ? ' · ' + ts.control.zielzeit(zeitText(zielzeit)) : ''}</span>
+            <b>{imZiel}</b>
+          </div>
+          <div className="sl-knoepfe">
+            <ZeitenKnopf eventId={s.id} an={leit.zeiten} />
+            {beendet && <button type="button" className="sl-starten" onClick={() => void setzeAufloesung(stufe.anfang)}>{ts.ende.starten}</button>}
+          </div>
+        </section>
+      ) : uhr ? (
         <section className="lb-pr lb-uhr">
           <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - (s.z.start ?? leit.jetzt))))}</div>
           <div className="lb-pr-text">
@@ -177,7 +217,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         <div className="lb-info"><span>{tab.info} · <b>{tab.infoFett}</b></span></div>
       )}
       {/* außerhalb des großen Kopfs steht die Auswahl der Wertung in einer eigenen Zeile über der Tabelle */}
-      {!uhr && wertungen(s).length > 1 && <div className="lb-wertung-zeile">{wahl}</div>}
+      {!uhr && mehrereWertungen && <div className="lb-wertung-zeile">{wahl}</div>}
       <Tafel tab={tab} onZeile={setGewaehlt} />
       {!paceUp && laeuft && s.optionen.zielLeiste && (
         <div className="lb-leiste">
@@ -259,9 +299,12 @@ function PaceRaceKopf({ leit }: { leit: Leitstand }) {
  * Smartphone immer ohne Wischen (Rückmeldung zu 2.18 vom 13.12.2026). Der Endstand passt auf dem Smartphone ohne Wischen:
  * Die Hauptzahl (z. B. Wertung) steht rechts, die übrigen Werte klein unter dem Namen (design/AENDERUNGEN.md).
  */
-function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: boolean; kompakt?: boolean; onZeile: (id: string) => void }) {
+function Tafel({ tab: roh, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: boolean; kompakt?: boolean; onZeile: (id: string) => void }) {
   const schmal = useMedium(SCHMAL);
-  const knapp = !!kompakt && schmal && tab.spalten.length > 1;
+  // Smartphone, Tabelle mit eigenen Spalten (Schätzlauf: „29:00 → 28:56“ und die Abweichung): nichts verschwindet seitlich
+  const eigene = schmal && !!roh.schmal;
+  const tab: Tabelle = eigene ? { ...roh, spalten: roh.schmal!.spalten, zeilen: roh.zeilen.map(z => ({ ...z, zellen: roh.schmal!.zellen[z.id] ?? z.zellen })) } : roh;
+  const knapp = !!kompakt && schmal && !eigene && tab.spalten.length > 1;
   // Smartphone während des Rennens (Pace Race): von den Rundenspalten nur die neueste – sie passt ohne Wischen neben Platz, Name und Runden
   const neueste = tab.spalten.map(sp => !!sp.nurBreit).lastIndexOf(true);
   const gezeigt = tab.spalten.map((sp, i) => i).filter(i => !(schmal && !endstand && tab.spalten[i]!.nurBreit && i !== neueste));
@@ -269,7 +312,7 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
   // Smartphone, Pace Race im Rennen: Platz, Name, die neueste Runde und die Rundenzahl passen ohne Wischen
   const eng = schmal && !endstand && !!tab.zweizeilig;
   // Smartphone, nur eine Wertspalte (Classic Race über eine Strecke: „Zielzeit“): passt ohne Wischen in die Breite
-  const eine = schmal && !knapp && !eng && gezeigt.length === 1;
+  const eine = schmal && !knapp && !eng && !eigene && gezeigt.length === 1;
   const rollen = useRef<HTMLDivElement>(null);
   const [mehr, setMehr] = useState(false);
   useEffect(() => {
@@ -290,6 +333,7 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
   const spalten = knapp
     ? '30px minmax(0, 1fr) auto'
     : eine ? '40px minmax(0, 1fr) auto'
+    : eigene ? `30px minmax(0, 1fr) ${tab.spalten.map(sp => sp.breite).join(' ')}`
     : eng ? `36px minmax(96px, 1.6fr) ${gezeigt.map(i => (tab.spalten[i]!.nurBreit ? 'minmax(84px, 1fr)' : '58px')).join(' ')}`
     : `${endstand ? '48px' : '60px'} minmax(150px, 1fr) ${gezeigt.map(i => tab.spalten[i]!.breite).join(' ')}`;
   const platz = (z: TabZeile) => (
@@ -299,10 +343,10 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
     </b>
   );
   return (
-    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '') + (eine ? ' eine' : '')} aria-label={tx.liste}>
+    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '') + (eine ? ' eine' : '') + (eigene ? ' eigene' : '')} aria-label={tx.liste}>
       <div className="lb-rollen" ref={rollen}>
         <div className="lb-kopfzeile" style={{ gridTemplateColumns: spalten }}>
-          <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tx.spalten.platz}</span>
+          <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tab.platzTitel ?? tx.spalten.platz}</span>
           <span className="lb-fest zwei">{tx.spalten.name}</span>
           {knapp
             ? <span className="rechts">{tab.spalten[haupt]?.titel}</span>
@@ -335,7 +379,7 @@ function Tafel({ tab, endstand, kompakt, onZeile }: { tab: Tabelle; endstand?: b
         })}
       </div>
       {mehr && <span className="lb-wischen" aria-hidden="true">{tx.wischen}</span>}
-      {endstand && tab.fuss && <div className="lb-fuss">{tab.fuss}</div>}
+      {(endstand || tab.fussImmer) && tab.fuss && <div className="lb-fuss">{tab.fuss}</div>}
     </section>
   );
 }
@@ -358,27 +402,21 @@ function Siegerehrung({ sicht, wahl, urkunden, onEndstand, onTeilen }: { /** das
           <h1>{e.titel}</h1>
           <p>{e.zeile}</p>
         </div>
-        <div className="se-podest" role="list" aria-label={h.podest} style={{ gridTemplateColumns: e.stufen.map(st => `minmax(0, ${1 + 0.35 * (st.personen.length - 1)}fr)`).join(' ') }}>
-          {e.stufen.map(st => (
-            <div key={st.platz} role="listitem" aria-label={h.platz(st.platz)} className={'se-stufe platz-' + Math.min(3, st.platz)}>
-              <span className={'se-kreis ' + stufenFarbe(st.platz)}>{st.platz}</span>
-              <div className="se-personen">
-                {st.personen.map(p => <span key={p.name}><b>{p.name}</b>{p.text && <span>{p.text}</span>}</span>)}
-              </div>
-              <div className={'se-block ' + stufenFarbe(st.platz)}>
-                <span className="se-gross">{st.gross}{st.einheit && <span> {st.einheit}</span>}</span>
-                {st.hinweis && <span className="se-hinweis">{st.hinweis}</span>}
-              </div>
-            </div>
-          ))}
-        </div>
+        <Podest e={e} />
       </section>
       <aside className="se-seite">
         <section className="lb-karte se-weitere">
           {e.weitere.length > 0 && <h2 className="lb-marke">{h.weitere}</h2>}
-          {e.weitere.map(w => <div key={w.name + w.platz}><b>{w.platz}</b><span className="name">{w.name}</span><span className="wert">{w.text}</span></div>)}
+          <Weitere e={e} />
           <button type="button" className="se-endstand" onClick={onEndstand}>{h.endstand}</button>
         </section>
+        {/* Schätzlauf: die schnellste gelaufene Zeit – eine Auszeichnung, kein Platz */}
+        {e.schnellste && (
+          <section className="lb-karte se-schnellste" aria-label={ts.aufloesung.schnellste}>
+            <div className="lb-marke">{ts.aufloesung.schnellste}</div>
+            <div><span className="name">{e.schnellste.namen.join(' · ')}</span><b>{e.schnellste.zeit}</b></div>
+          </section>
+        )}
         <a className="se-haupt" href={urkunden}>{tx.ende.urkunden}</a>
         <div className="se-knoepfe">
           <button type="button" className="rl-knopf" onClick={onTeilen}>{tx.ende.teilen}</button>
@@ -389,11 +427,65 @@ function Siegerehrung({ sicht, wahl, urkunden, onEndstand, onTeilen }: { /** das
   );
 }
 
+/** Podest der Siegerehrung. Schätzlauf während der Auflösung: Was noch nicht aufgedeckt ist, zeigt „?“ und „••:••“. */
+function Podest({ e }: { e: Ehrung }) {
+  const h = tx.ehrung;
+  return (
+    <div className="se-podest" role="list" aria-label={h.podest} style={{ gridTemplateColumns: e.stufen.map(st => `minmax(0, ${1 + 0.35 * (Math.max(1, st.personen.length) - 1)}fr)`).join(' ') }}>
+      {e.stufen.map(st => (
+        <div key={st.platz} role="listitem" aria-label={st.verdeckt ? ts.aufloesung.verdecktLang(st.platz) : h.platz(st.platz)} className={'se-stufe platz-' + Math.min(3, st.platz) + (st.verdeckt ? ' verdeckt' : '')}>
+          <span className={'se-kreis ' + stufenFarbe(st.platz)}>{st.platz}</span>
+          <div className="se-personen">
+            {st.verdeckt ? <span><b aria-hidden="true">{ts.aufloesung.verdeckt}</b></span> : st.personen.map(p => <span key={p.name}><b>{p.name}</b>{p.text && <span>{p.text}</span>}</span>)}
+          </div>
+          <div className={'se-block ' + stufenFarbe(st.platz)}>
+            <span className="se-gross" aria-hidden={st.verdeckt || undefined}>{st.verdeckt ? ts.control.uhrVerdeckt : st.gross}{st.einheit && <span> {st.einheit}</span>}</span>
+            {st.hinweis && <span className="se-hinweis">{st.hinweis}</span>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const Weitere = ({ e }: { e: Ehrung }) => <>{e.weitere.map(w => <div key={w.name + w.platz}><b>{w.platz ?? tx.zelle.keine}</b><span className="name">{w.name}</span><span className="wert">{w.text}</span></div>)}</>;
+
+/**
+ * Schätzlauf, Auflösung (Vorlage „aufdecken“): ein Tipp pro Platz, von hinten nach vorn; daneben „Alle zeigen“ und
+ * „Einen Platz zurück“. Der Stand ist gespeichert – nach dem Neuladen geht es beim selben Platz weiter.
+ */
+function Aufdecken({ e, naechster, onAufdecken, onAlle, onZurueck }: { e: Ehrung; naechster: number | null; onAufdecken: () => void; onAlle: () => void; onZurueck?: () => void }) {
+  const x = ts.aufloesung;
+  return (
+    <main className="se sl-aufdecken">
+      <section className="se-links">
+        <div className="se-kopf">
+          <div className="se-marke">{e.kopf}</div>
+          <h1>{e.titel}</h1>
+          <p>{e.zeile}</p>
+        </div>
+        <Podest e={e} />
+      </section>
+      <aside className="se-seite">
+        <section className="lb-karte se-weitere" aria-label={x.schon}>
+          <h2 className="lb-marke">{x.schon}</h2>
+          {e.weitere.length ? <Weitere e={e} /> : <p>{x.nochNichts}</p>}
+        </section>
+        <button type="button" className="se-haupt" onClick={onAufdecken}>{x.aufdecken(naechster ?? 1)}</button>
+        <div className="se-knoepfe">
+          <button type="button" className="rl-knopf" onClick={onAlle}>{x.alleZeigen}</button>
+          <button type="button" className="rl-knopf" disabled={!onZurueck} onClick={onZurueck}>{x.zurueck}</button>
+        </div>
+      </aside>
+    </main>
+  );
+}
+
 /**
  * Läufer-Details: alle Runden einer Person, bestätigte und die vorläufige klar unterschieden. Jede Runde lässt sich
  * antippen und korrigieren (Zeit ändern, löschen, umbuchen); alles Abhängige wird danach neu berechnet.
  */
-function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /** das Rennen aus Sicht der gewählten Wertung: Der Platz im Fenster ist der aus der Tabelle */ sicht: RennenSicht; id: string; onSchliessen: () => void }) {
+function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Leitstand; /** das Rennen aus Sicht der gewählten Wertung: Der Platz im Fenster ist der aus der Tabelle */ sicht: RennenSicht; id: string; /** Schätzlauf: Ist die Auflösung gezeigt? (sonst immer) */ aufgeloest: boolean; onSchliessen: () => void }) {
   const { s } = leit;
   const melde = useMeldung();
   const titelId = useId();
@@ -405,7 +497,7 @@ function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /**
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen, umbuchen]);
   useEffect(() => { ref.current?.focus(); }, []);
-  const d = detail(sicht, id);
+  const d = detail(sicht, id, leit.zeiten);
   const x = tx.detail;
   const k = t.rennen.korrektur;
   // Welche Runde korrigiert wird (0 = erste); ohne Auswahl die zuletzt erfasste
@@ -415,7 +507,7 @@ function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /**
   const p = d.teilnehmer;
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
-  const klassisch = regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(regeln.format);
   const strecke = klassisch && rundenSoll(regeln) === 1;
   const raus = s.z.raus[p.id] !== undefined;
   const imZiel = klassisch && (s.z.durchfahrten[p.id]?.length ?? 0) >= rundenSoll(regeln);
@@ -472,9 +564,10 @@ function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /**
               : <button key={r.runde} type="button" className={'ld-zeile' + (gewaehlt === r ? ' gewaehlt' : '')} aria-pressed={gewaehlt === r} aria-label={x.rundeWaehlen(r.runde, r.zeit)} onClick={() => waehle(r.runde - 1)}>{inhalt}</button>;
           })}
         </div>}
-        <div className="ld-werte">
-          {d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}
-        </div>
+        {/* Schätzlauf: Solange die Zeiten verdeckt sind, steht hier nichts, was sie verrät. */}
+        {d.werte.length > 0
+          ? <div className="ld-werte">{d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}</div>
+          : regeln.format === 'schaetzlauf' && <p className="ld-klein">{ts.control.detailVerdeckt}</p>}
         {(gewaehlt || kannAufgeben || (raus && kannRausZurueck(s.rennen, p.id))) && (
           <div className="ld-korrektur">
             <span className="rl-marke">{gewaehlt && !strecke ? x.korrekturVon(gewaehlt.runde) : x.korrektur}</span>
@@ -498,7 +591,7 @@ function LaeuferDetail({ leit, sicht, id, onSchliessen }: { leit: Leitstand; /**
           </div>
         )}
         {/* „Urkunde“ erst nach Rennende */}
-        {s.st.phase === 'beendet' && mitZeit.length > 0 && <a className="rl-knopf ld-urkunde" href={wegZu.eventUrkunden(s.id, p.id)}>{x.urkunde}</a>}
+        {s.st.phase === 'beendet' && aufgeloest && mitZeit.length > 0 && <a className="rl-knopf ld-urkunde" href={wegZu.eventUrkunden(s.id, p.id)}>{x.urkunde}</a>}
       </section>
       {umbuchen && gewaehlt && (
         <Umbuchen leit={leit} von={p} runde={gewaehlt.runde - 1} onZu={() => setUmbuchen(false)} onFertig={() => { setUmbuchen(false); setWahl(null); setZeit(null); }} />

@@ -9,6 +9,7 @@ import { useApp } from '../../app/kontext';
 import { zaehlePunkt } from '../../app/messung';
 import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
+import { aufloesung, setzeZeitenSichtbar, useZeitenSichtbar } from '../../app/schaetzlauf';
 import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
 import { useEvent } from '../../app/useEvent';
@@ -23,7 +24,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, takt, wertung, wertungsart, zustand } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, takt, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -38,6 +39,7 @@ import { RaceControl } from './RaceControl';
 import { RennenBeendet } from './RennenBeendet';
 import { RennenBereit } from './RennenBereit';
 import { RundenPause } from './RundenPause';
+import { AlleImZiel } from './Schaetzlauf';
 
 const tx = t.rennen;
 /** Start im Takt: Bis zu dieser Verspätung erklingt noch das Startsignal; später wäre es irreführend (die Runde läuft schon). */
@@ -81,6 +83,8 @@ export interface Leitstand {
   wechsleSeite: () => void;
   /** Druckt die Startnummer einer Person (A5 quer auf A4 hoch) – für „gleich drucken“ in der Nachmeldung. */
   druckeStartnummer: (person: Teilnahme) => void;
+  /** Dürfen Uhr und gelaufene Zeiten gezeigt werden? Nur beim Schätzlauf je nach Knopf „Zeiten zeigen“, sonst immer. */
+  zeiten: boolean;
 }
 
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
@@ -95,6 +99,15 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
   const nummer = eingabe !== null && optionen[eingabe];
   const [korrekturAn, setKorrektur] = useState(false);
+  // Schätzlauf: Uhr und Zeiten sind verdeckt, bis „Zeiten zeigen“ eingeschaltet wird (gilt für Race Control und Leaderboard).
+  const schaetzlauf = regeln.format === 'schaetzlauf';
+  const zeitenAn = useZeitenSichtbar(daten.event.id);
+  const zeiten = !schaetzlauf || zeitenAn;
+  // Läuft das Rennen nach einer Korrektur wieder, ist die Auflösung hinfällig: Sie beginnt nach dem Ende von vorn.
+  const aufgeloest = daten.lauf.aufloesung !== undefined;
+  useEffect(() => {
+    if (aufgeloest && st.phase !== 'beendet') void speicher.aufloesungSetzen(daten.event.id, null).then(neuLaden).catch(() => undefined);
+  }, [aufgeloest, st.phase, speicher, daten.event.id, neuLaden]);
   // Solange das Rennen läuft (auch in der Pause zwischen zwei Runden und im Countdown), bleibt der Bildschirm an.
   useWachhalten(laeuft || st.phase === 'pause' || countdown);
   // Je nach iPad und Haltung sitzt die Kamera links oder rechts: Die Seite der Zieleingabe ist umschaltbar (Standard rechts).
@@ -155,8 +168,11 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     const name = p?.name ?? '';
     if (a.ok) {
       const c = tx.control;
-      if (regeln.format !== 'klassisch') {
+      if (!mitDurchfahrten(regeln.format)) {
         melde(c.erfasst(name, c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek))));
+      } else if (!zeiten) {
+        // Schätzlauf mit verdeckten Zeiten: Die Meldung nennt keine Zeit.
+        melde(c.erfasst(name, t.schaetzlauf.control.imZielOhneZeit));
       } else {
         const soll = rundenSoll(regeln);
         // Glocke, wenn die führende Person in die letzte Runde geht (wie in App 2.1)
@@ -171,13 +187,15 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
     }
     return a;
-  }, [s, regeln, optionen.glocke, ton, tonDanach, melde]);
+  }, [s, regeln, optionen.glocke, ton, tonDanach, melde, zeiten]);
 
   // Start: Der Zeitpunkt ist der Moment, in dem der Countdown bei 0 ankommt (bzw. der Tipp ohne Countdown).
   // Das Startsignal erklingt in diesem Moment, gespeichert wird gleich danach.
   const starteJetzt = useCallback(async () => {
     const zeit = Date.now();
     ton('start');
+    // Schätzlauf: Jedes Rennen startet mit verdeckten Zeiten.
+    setzeZeitenSichtbar(s.id, false);
     const a = await s.eingabe({ art: 'start', zeit });
     if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
   }, [s, ton, melde]);
@@ -255,24 +273,28 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
 
   // Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht.
   const fensterOffen = laeuft && eingabe !== null && optionen[eingabe];
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer, zeiten };
   const zieleingabe = fensterOffen && eingabe ? <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} /> : null;
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
-  const beginn = regeln.format === 'klassisch' ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  const beginn = mitDurchfahrten(regeln.format) ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laufzeit = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   const u = tx.korrektur.uhr;
-  const uhrOben = laeuft && (korrektur || (stand && regeln.format !== 'klassisch'));
+  const uhrOben = laeuft && (korrektur || (stand && !mitDurchfahrten(regeln.format)));
+  // Schätzlauf nach dem Ende: „Alle im Ziel“, solange noch alles verdeckt ist, dann „Auflösung“
+  const stufe = schaetzlauf ? aufloesung(s).stand : 'fertig';
+  const alleImZiel = (st.aktive?.length ?? 0) > 0 && (st.aktive ?? []).every(wer => (st.imZiel ?? []).includes(wer));
+  const endeMarke = stufe === 'laeuft' ? t.schaetzlauf.ende.marke.aufloesung : stufe === 'vor' && alleImZiel ? t.schaetzlauf.ende.marke.alle : m.beendet;
   const rechts = (
     <>
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
       {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && !uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined}><span />{regeln.format !== 'klassisch' ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {laeuft && !uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined}><span />{!mitDurchfahrten(regeln.format) ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
       {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit – außer im Leaderboard des Classic Race: Dort steht sie groß über der Tabelle. */}
-      {uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{regeln.format !== 'klassisch' ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
+      {uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{!mitDurchfahrten(regeln.format) ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
-      {st.phase === 'beendet' && <span className="el-marke">{m.beendet}</span>}
+      {st.phase === 'beendet' && <span className="el-marke">{endeMarke}</span>}
       {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}
       {korrektur && st.offen.length === 0 && <span className="el-marke kr-marke-oben">{tx.korrektur.marke}</span>}
     </>
@@ -292,7 +314,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       {/* Pace Race: Die Pause zwischen zwei Runden steht in derselben Ansicht (design/screens/LivePaceRace). */}
       {(laeuft || (paceRace && st.phase === 'pause')) && !korrektur && !stand && <RaceControl leit={leit} fenster={zieleingabe} />}
       {st.phase === 'pause' && !paceRace && !korrektur && !stand && <RundenPause leit={leit} />}
-      {st.phase === 'beendet' && !korrektur && !stand && <RennenBeendet leit={leit} />}
+      {st.phase === 'beendet' && !korrektur && !stand && (stufe === 'fertig' ? <RennenBeendet leit={leit} /> : <AlleImZiel leit={leit} />)}
       {/* Im Korrekturmodus stehen offene Erfassungen im Verlauf (und oben als Zahl); die Karte würde die Korrektur verdecken. */}
       {laeuft && !korrektur && st.offen.length > 0 && <Hinweiskarte leit={leit} links={nummer} />}
       {/* In Race Control dockt das Fenster in der Ansicht selbst an (neben Zeit-Kasten und Kacheln, über der unteren Leiste). */}

@@ -8,7 +8,7 @@
 */
 import { useEffect, useState } from 'react';
 import { useKamera } from '../../app/kamera';
-import { ausfuehren, findeNummer, fmtZeit, leseScan } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitDurchfahrten } from '../../rennlogik';
 import type { Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
@@ -40,7 +40,7 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, we
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer: p.id, quelle: 'scan', zeit: Date.now() }, () => 'vorab');
     if (!vorab.ok && !vorab.offen && SCHON_ERFASST.includes(vorab.grund)) { setMeldung({ art: 'hinweis', wer, text: grundText(vorab.grund) }); return; }
     void erfasse(p.id, 'scan').then(a => {
-      if (a.ok) setMeldung({ art: 'erfasst', wer: '✓ ' + wer, text: tx.erfasst(fmtZeit(s.rennen.regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)), person: { id: p.id, name: p.name } });
+      if (a.ok) setMeldung({ art: 'erfasst', wer: '✓ ' + wer, text: leit.zeiten ? tx.erfasst(fmtZeit(mitDurchfahrten(s.rennen.regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek)) : t.schaetzlauf.control.imZielOhneZeit, person: { id: p.id, name: p.name } });
       else {
         const offen = a.offen || a.grund === 'schon-offen'; // noch einmal zu früh gescannt: gehört zum offenen Hinweis der Person
         setMeldung({ art: offen ? 'offen' : 'hinweis', wer, text: offen ? tx.offen : grundText(a.grund) });

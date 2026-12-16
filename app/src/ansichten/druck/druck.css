@@ -13,6 +13,8 @@
 .dr-kopf > span { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; text-align: right; }
 .dr-vorschau { width: 100%; max-width: 997px; }
 .dr-skaliert { overflow: hidden; border-radius: 10px; }
+.dr-verdeckt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.dr-verdeckt b { font-size: 20px; color: var(--text); }
 .dr-leer { margin: 0; padding: 26px; border-radius: 18px; border: 1px dashed var(--linie-stark); font-size: 16px; line-height: 1.5; color: var(--text-weich); }
 .dr-wahl { display: flex; align-items: center; gap: 10px; }
 .dr-wahl button { width: 48px; height: 48px; flex: none; border-radius: 12px; border: 0; background: var(--feld); color: var(--text); font: inherit; font-size: 20px; cursor: pointer; }
@@ -154,3 +156,8 @@
   .dr-kopf { padding-left: 12px; padding-right: 12px; }
   .dr-kopf > span { font-size: 11.5px; letter-spacing: 0.1em; }
 }
+
+/* Schätzlauf: Satz unter der großen Abweichung, Balken mit Namen („Prognose“, „Gelaufen“) */
+.dr-ur-held-unter { position: absolute; left: 0; right: 0; font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 12px; line-height: 15px; color: #3A3336; white-space: nowrap; }
+.dr-ur-runde.namen { grid-template-columns: 58px minmax(0, 1fr) 34px; }
+.dr-ur-runde strong { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 11.5px; line-height: 1; white-space: nowrap; }

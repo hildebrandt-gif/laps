@@ -10,6 +10,7 @@ import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { leseDatum } from './datum';
 import { alsLetzteImRennen, kurz, teilWertungen } from './ergebnis';
+import { abweichungText, schnellsteZeit } from './schaetzlauf';
 import type { WertungsEintrag } from './ergebnis';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
@@ -113,6 +114,8 @@ export interface UrkundeRunde {
   schnellste: boolean;
   /** hinter der Zeit: Pace Up die Veränderung zur eigenen Runde davor, Pace Race das Limit */
   extra?: { text: string; farbig: boolean };
+  /** Schätzlauf: Beschriftung statt „R1“ („Prognose“, „Gelaufen“) */
+  name?: string;
 }
 
 /**
@@ -131,10 +134,10 @@ export interface UrkundeDaten {
   /** weitere Auszeichnungen unter dem Namen, z. B. „Kids-Wertung: 1. Platz“ */
   zusatz: string[];
   /** rechts oben groß: „DEINE ZEIT“ mit der Zeit oder „IN 30 MINUTEN“ mit der Rundenzahl */
-  held: { titel: string; art: 'gross' | 'mittel'; wert: string } | { titel: string; art: 'zahlwort'; wert: string; wort: string; unter: string } | null;
+  held: { titel: string; art: 'gross' | 'mittel'; wert: string; /** Schätzlauf: ein Satz unter der großen Abweichung */ unter?: string } | { titel: string; art: 'zahlwort'; wert: string; wort: string; unter: string } | null;
   /** Classic Race über eine feste Strecke: alle Zieleinläufe auf einer Linie (Lage 0 bis 1), der eigene hervorgehoben */
   leiste: { titel: string; striche: number[]; eigen: number; erste: string; letzte: string; du: string } | null;
-  runden: { titel: string; extra: 'keins' | 'schmal' | 'breit'; zeilen: UrkundeRunde[] } | null;
+  runden: { titel: string; extra: 'keins' | 'schmal' | 'breit'; zeilen: UrkundeRunde[]; /** Schätzlauf: Die Zeilen tragen Namen statt Rundennummern. */ namen?: boolean } | null;
   /** Marken im Rahmen, höchstens zwei: „JEDE RUNDE SCHNELLER · keine Strafzeit“, „PRÄZISIONSPREIS“, „BIS ZUM SCHLUSS IM RENNEN“ */
   marken: { text: string; neben: string }[];
   werte: { titel: string; wert: string; unter: string }[];
@@ -173,8 +176,8 @@ export const URKUNDE = {
   breite: 712, hoehe: (712 * 210) / 297, band: 44,
   /** Inhalt: von oben bis unten, linke Spalte, rechte Spalte */
   oben: 78, unten: 443, links: 40, linksBreite: 300, rechts: 376, rechtsBreite: 296,
-  /** Höhe einer Überzeile, der Wertezeile, einer Marke */
-  titel: 11, werte: 66.5, marke: 35,
+  /** Höhe einer Überzeile, der Wertezeile, einer Marke, des Satzes unter der großen Angabe (Schätzlauf) */
+  titel: 11, werte: 66.5, marke: 35, heldUnter: 22,
   /** größter und kleinster Abstand der Rundenbalken; darunter passen die Runden nicht mehr und entfallen */
   rundeWeit: 27, rundeEng: 8
 } as const;
@@ -204,7 +207,7 @@ export function urkundeRaster(u: UrkundeDaten): UrkundeRaster {
     // lange Zeiten (mit Stunden) werden so weit kleiner, dass sie in die Spalte passen
     const passt = u.held ? Math.min(groesse, Math.floor(M.rechtsBreite / (u.held.art === 'zahlwort' ? breiteTitel(u.held.wert) + 0.12 + breiteTitel(u.held.wort) * 0.3 : breiteTitel(u.held.wert)))) : 0;
     const held = u.held ? { y, groesse: passt, hoehe: Math.round(passt * 0.84 * 10) / 10 } : null;
-    if (held) y += M.titel + (u.held!.art === 'gross' ? 14 : 10) + held.hoehe;
+    if (held) y += M.titel + (u.held!.art === 'gross' ? 14 : 10) + held.hoehe + (u.held!.art !== 'zahlwort' && u.held!.unter ? M.heldUnter : 0);
     const leiste = u.leiste ? { y: y + 20 } : null;
     if (leiste) y = leiste.y + M.titel + 10 + 54;
     const rundenY = y + (held ? 14 : 0);
@@ -270,12 +273,16 @@ function wertungAufUrkunde(w: WertungsEintrag): string {
  * Die Plätze 1 bis 3 stehen groß auf der Urkunde (Gleichstände eingeschlossen), alle anderen bekommen „FINISHER“.
  * Wertung und Daten bleiben, wie sie sind: Hier wird nur gesetzt, was Leaderboard und Ergebnis schon zeigen.
  */
-export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' } {
+export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' | 'schaetzlauf' } {
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
   // Pace Race: statt einer Gesamtzeit die geschafften Runden und ihre Limits (design/AENDERUNGEN.md)
   const ausscheiden = mitAusscheiden(regeln.format);
-  const art = paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
+  // Schätzlauf: groß die Abweichung, darunter Prognose und gelaufene Zeit als zwei Balken (design/paket3/schaetzlauf/urkunden)
+  const schaetzlauf = regeln.format === 'schaetzlauf';
+  const eigene = regeln.schaetzung !== 'gemeinsam';
+  const schnell = schaetzlauf ? schnellsteZeit(s) : null;
+  const art = schaetzlauf ? 'schaetzlauf' : paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
   const km = regeln.rundenKm;
   const u = tx.urkunden, w = u.werte;
   // Auswahl „Platzierung“: alle Plätze, nur Platz 1 bis 3 (alle anderen „Finisher“ ohne Platz) oder keine
@@ -305,10 +312,12 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     // Platz 1 bis 3 in einer eigenen Wertung: groß, wenn es in der Gesamtwertung kein Podestplatz ist, sonst als Zeile darunter
     const podeste = teilwertungen.map(x => ({ zahl: x.plaetze.get(p.id) ?? null, wertung: x.name })).filter((x): x is { zahl: number; wertung: string } => x.zahl !== null && x.zahl <= 3);
     const gross = !mitPlatz ? null
-      : z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: u.gesamtwertung }
+      : z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: schaetzlauf ? u.schaetzlauf.wertung : u.gesamtwertung }
       : podeste[0] ?? null;
     const block: UrkundeDaten['block'] = gross ? { art: 'platz', ...gross }
-      : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? u.platzVon(z.platz, platzierte) : '' };
+      // Schätzlauf ohne Prognose: im Ziel, aber ohne Platz – „FINISHER · ohne Prognose gelaufen“
+      : schaetzlauf && z.platz === null && z.imZiel ? { art: 'wort', wort: u.finisher, zeile: u.schaetzlauf.ohnePrognose }
+      : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? (schaetzlauf ? u.schaetzlauf.platzVon : u.platzVon)(z.platz, platzierte) : '' };
     const zusatz = podeste.filter(x => x !== gross).map(x => u.auch(x.wertung, x.zahl));
 
     // Werte der unteren Zeile
@@ -323,7 +332,24 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
 
     let held: UrkundeDaten['held'] = null, leiste: UrkundeDaten['leiste'] = null, runden: UrkundeDaten['runden'] = null;
     let marken: UrkundeDaten['marken'] = [], werte: UrkundeDaten['werte'];
-    if (art === 'strecke') {
+    if (art === 'schaetzlauf') {
+      const su = u.schaetzlauf;
+      const prognose = z.prognose ?? null, abweichung = z.abweichung ?? null;
+      if (prognose !== null && abweichung !== null && z.platz !== null) {
+        held = { titel: eigene ? su.neben : su.nebenZielzeit, art: 'gross', wert: abweichungText(abweichung), unter: su.satz(abweichung, !eigene) };
+        const laenger = Math.max(prognose, laufzeit, 1);
+        runden = {
+          titel: eigene ? su.balken : su.balkenZielzeit, extra: 'keins', namen: true,
+          zeilen: [
+            { nr: 1, name: eigene ? su.prognose : su.zielzeit, zeit: kurz(prognose), bahn: 1, anteil: tausendstel(prognose / laenger), schnellste: false },
+            { nr: 2, name: su.gelaufen, zeit: kurz(laufzeit), bahn: 1, anteil: tausendstel(laufzeit / laenger), schnellste: true }
+          ]
+        };
+      } else held = { titel: u.deineZeit, art: 'gross', wert: kurz(laufzeit) };
+      // die schnellste gelaufene Zeit: eine Auszeichnung, kein Platz – auch ohne Prognose
+      marken = schnell?.ids.includes(p.id) ? [{ text: su.schnellste, neben: su.schnellsteNeben }] : [];
+      werte = [...kmWert(1), ...(km > 0 ? [{ titel: w.pace, wert: fmtPace(laufzeit, km), unter: w.minKm }] : []), ...platzWert];
+    } else if (art === 'strecke') {
       held = { titel: u.deineZeit, art: 'gross', wert: kurz(laufzeit) };
       if (zeige.zieleinlauf && zielzeiten.length >= 3 && z.platz !== null && z.gesamt !== null) {
         const spanne = spaeteste - fruehste;
@@ -381,7 +407,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     };
   });
   return {
-    kopf: { event: s.daten.event.name, format: regeln.format, fuss: [s.daten.event.ort.trim(), datumLang(s.daten.event.datum), streckeText(regeln)].filter(Boolean).join(' · ') },
+    kopf: { event: s.daten.event.name, format: regeln.format, fuss: [s.daten.event.ort.trim(), datumLang(s.daten.event.datum), streckeText(regeln), schaetzlauf ? u.schaetzlauf.ohneUhr : ''].filter(Boolean).join(' · ') },
     liste,
     kinder: mitKids ? s.rennen.teilnehmer.filter(p => p.kind).length : 0,
     art

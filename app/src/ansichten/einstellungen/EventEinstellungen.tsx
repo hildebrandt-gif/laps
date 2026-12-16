@@ -12,6 +12,7 @@ import { exportZusatz } from '../../app/ergebnis';
 import { XLSX_TYP, xlsxDatei } from '../../app/xlsx';
 import { useApp } from '../../app/kontext';
 import { kachelStand } from '../../app/rennanzeige';
+import { aufloesung, eigenePrognosen } from '../../app/schaetzlauf';
 import { useScanner } from '../../app/scanner';
 import { useSicherungLaden } from '../../app/sicherungLaden';
 import { spieleTonGeprueft } from '../../app/ton';
@@ -29,6 +30,7 @@ import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
 import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
+import { PrognoseFeld } from '../Prognose';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { useZiehen } from '../assistent/ziehen';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
@@ -38,7 +40,7 @@ import './event-einstellungen.css';
 
 const tx = t.eventEinstellungen;
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
-const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing'];
+const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf'];
 const ABSCHNITTE = ['event', 'format', 'teilnehmer', 'zieleingabe', 'optionen', 'druck', 'daten', 'reset'] as const;
 type AbschnittId = typeof ABSCHNITTE[number];
 const TOENE: Ton[] = ['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende'];
@@ -157,7 +159,10 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
     await speichereDatei(dateiName(t.app.datei.sicherung, event.name), JSON.stringify(await speicher.sicherung(id), null, 1));
     melde(t.event.sicherungGespeichert);
   }
+  // Schätzlauf: Die Excel-Datei würde Zeiten und Plätze verraten – es gibt sie erst nach der Auflösung.
+  const verdeckt = aufloesung(s).stand !== 'fertig';
   async function exportiere() {
+    if (verdeckt) { melde(t.schaetzlauf.aufloesung.erstNachAufloesung.text, true); return; }
     const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name, false, exportZusatz(s));
     const datei = xlsxDatei(zeilen, { blatt: tx.daten.export.blatt, kopfzeile: Math.max(0, zeilen.findIndex(z => z[0] === 'Platz')) });
     await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', tx.daten.export.blatt), new Blob([datei], { type: XLSX_TYP }));
@@ -184,7 +189,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   );
   const formate = [...new Set([...BETA_FORMATE, format])];
   const e = r.eingaben;
-  const felder = r.paceUp ? [e.runde, e.anzahl] : r.los ? [e.runde, e.takt] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
+  const felder = r.schaetzlauf ? [e.strecke, ...(r.stand.schaetzung === 'gemeinsam' ? [e.zielzeit] : [])] : r.paceUp ? [e.runde, e.anzahl] : r.los ? [e.runde, e.takt] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
   const sonne = thema === 'sonne';
   const scannerAn = r.schalter.find(x => x.name === 'scanner');
   const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
@@ -230,6 +235,18 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
                   ))}
                 </div>
                 <span className="ee-klein">{t.assistent.strecke.wertung.erklaerung[r.stand.art]}</span>
+              </div>
+            )}
+            {/* Schätzlauf: „Was wird geschätzt?“ – wie alles hier ab dem Start gesperrt (Korrekturen im Korrekturmodus) */}
+            {r.schaetzlauf && (
+              <div className="ee-regelzeile">
+                <span className="ee-regel-titel">{t.assistent.strecke.wertung.schaetzung.frage}</span>
+                <div className="ee-wahl" role="radiogroup" aria-label={t.assistent.strecke.wertung.schaetzung.frage}>
+                  {(['eigene', 'gemeinsam'] as const).map(a => (
+                    <button key={a} type="button" role="radio" aria-checked={a === r.stand.schaetzung} disabled={gestartet && a !== r.stand.schaetzung} onClick={() => { if (a !== r.aktuell.current.schaetzung) r.setze({ schaetzung: a }); }}>{t.assistent.strecke.wertung.schaetzung.art[a]}</button>
+                  ))}
+                </div>
+                <span className="ee-klein">{r.stand.schaetzung === 'eigene' ? t.assistent.strecke.wertung.schaetzung.erklaerung.eigene : t.assistent.strecke.wertung.schaetzung.erklaerung.gemeinsam(e.zielzeit.text)}</span>
               </div>
             )}
             <div className="ee-felder">
@@ -343,6 +360,8 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   const { event, teilnahmen } = daten;
   const gruppen = !!event.wertungsgruppen;
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && gestartet;
+  // Schätzlauf mit eigener Prognose: je Person ein Feld, ab dem Start gesperrt (dann gilt, was im Korrekturmodus korrigiert wurde)
+  const prognosen = eigenePrognosen(daten.lauf.regeln);
   const [suche, setSuche] = useState('');
   const [name, setName] = useState('');
   const [fenster, setFenster] = useState(false);
@@ -475,6 +494,13 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
                 <span className="ee-status">{person ? statusText(s, person) : ''}</span>
                 <button type="button" className="ee-weg" aria-label={tt.entfernen(wer)} disabled={gestartet}
                   onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tt.entfernt(wer)); })}>✕</button>
+                {prognosen && (
+                  <label className="ee-prognose">
+                    <span>{t.schaetzlauf.feld.spalte}</span>
+                    <PrognoseFeld wert={gestartet ? s.W.zeilen.find(zeile => zeile.teilnehmer.id === p.id)?.prognose : p.prognoseSek} wer={wer} gesperrt={gestartet}
+                      onSpeichern={sek => speichere(() => speicher.prognoseSetzen(p.id, sek))} />
+                  </label>
+                )}
                 {/* mit „Wertungsgruppen“: zweite Zeile mit Geschlecht, Wertungsgruppe und „Kind“ */}
                 {gruppen && (
                   <span className="ee-angaben">

@@ -41,7 +41,7 @@ function regelnGueltig(r: unknown): r is Regeln {
 /** Schätzlauf: eine Prognose in ganzen Sekunden, unter 24 Stunden. */
 export const istPrognose = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 86400;
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen', 'prognose']);
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'zielzeit', 'umbuchen', 'prognose']);
 const GESCHLECHTER = new Set(['w', 'm', 'd']);
 /** Wertungsgruppen eines Events: Liste aus Kennung und Name, jede Kennung nur einmal. Fehlt bei Events ohne Gruppen. */
 function gruppenGueltig(v: unknown): boolean {
@@ -95,6 +95,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     if (e.art === 'umbuchen' && !(Number.isInteger(e.runde) && e.runde >= 0)) befunde.add('protokoll');
     if (e.art === 'erfassung-zeit' && !istZahl(e.neueZeit)) befunde.add('protokoll');
     if (e.art === 'prognose' && !(e.sek === null || istPrognose(e.sek))) befunde.add('protokoll');
+    if (e.art === 'zielzeit' && !istPrognose(e.sek)) befunde.add('protokoll');
     if (e.art === 'erfassung' && e.zustand !== undefined && !['gueltig', 'offen', 'abgelehnt'].includes(e.zustand)) befunde.add('protokoll');
   }
   if (befunde.size) return [...befunde];

@@ -5,6 +5,7 @@
   Maßgeblich ist der von der App festgehaltene Startzeitpunkt, nicht der Ton.
 */
 import { useEffect, useRef, useState } from 'react';
+import { mitDurchfahrten } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
@@ -40,7 +41,7 @@ export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart:
   }, [ton]);
 
   const regeln = s.rennen.regeln;
-  const titel = regeln.format !== 'klassisch' ? tx.runde((s.st.naechste ?? 0) + 1) : tx.rennen;
+  const titel = !mitDurchfahrten(regeln.format) ? tx.runde((s.st.naechste ?? 0) + 1) : tx.rennen;
   const los = rest === 0;
   return (
     <div className="cd" role="dialog" aria-modal="true" aria-label={titel}>

@@ -616,6 +616,27 @@ Grundlage: Abschnitt 4 oben (höchstens eine Gruppe pro Person, als Liste gespei
 
 **Abgesichert durch:** `tests/neu/wertungsgruppen.test.ts` (Gruppen, Angaben, Schalter, Sicherung, Auswahl, Podest, Urkunde, Excel) · `e2e/wertungsgruppen.spec.ts` (Assistent, Kasten, Event-Einstellungen, Nachmeldung, Siegerehrung je Wertung, Urkunde, Excel-Datei).
 
+## Entscheidungen vom 16.12.2026
+
+### Schätzlauf (Teilpaket 3.3, Plan von Michi am 16.12.2026 freigegeben)
+
+Grundlage: `design/AENDERUNGEN.md` („Schätzlauf: Regeln und Screens“ mit den Nachträgen vom 15.12.), Vorlagen in `design/paket3/schaetzlauf/`, Abschnitt 6 oben. Kein Format aus App 2.1; gemessen wird über den Baustein des Classic Race (eine Strecke, ein gemeinsamer Start, ein Zieleinlauf), gewertet wird die Abweichung.
+
+- **Regeln:** Abweichung = gelaufene Zeit minus Prognose, in der Wertungsauflösung (ganze Sekunden). Für den Platz zählt der Betrag: −0:04 und +0:04 sind gleich gut und teilen sich den Platz; wie danach weitergezählt wird, bestimmt die Gleichstands-Einstellung des Events (neue Events 1, 1, 2; mit „Platz überspringen“ 1, 1, 3). Wer keine Prognose hat, läuft außer Wertung („a. W.“): mit Zeit, ohne Platz. Die „Schnellste Zeit“ ist eine Auszeichnung unter allen im Ziel, auch ohne Prognose; teilen sich mehrere die Zeit, stehen alle Namen da.
+- **Zwei Arten** (`regeln.schaetzung`): „Eigene Prognose“ (Voreinstellung) oder „Gleiche Zielzeit für alle“ (`regeln.zielzeitSek`); dann gibt es keine Prognosen je Person.
+- **Daten:** Die Prognose steht an der Teilnahme (`prognoseSek`) und ist bis zum Start frei änderbar (Assistent, Event-Einstellungen, Fenster „Prognosen“, Nachmeldung). Ab dem Start ist sie gesperrt; eine Korrektur ist dann ein Protokoll-Eintrag (`prognose`, für die gemeinsame Zielzeit `zielzeit`), damit nachvollziehbar bleibt, was wann geändert wurde. Eingabe als Minuten und Sekunden („27:30“), ab einer Stunde als „75:00“, gezeigt als „1:15:00“.
+- **Start mit fehlender Prognose:** Fenster „Eine Prognose fehlt“: nachtragen, „nicht angetreten“ setzen oder ohne Prognose (außer Wertung) starten.
+- **Verdeckt:** Im Rennen zeigen Race Control und Leaderboard keine Uhr und keine Zeit, auch nicht in „Zuletzt“, in Meldungen und in den Läufer-Details; das Leaderboard ist eine Liste nach Startnummer mit „unterwegs“ / „✓ im Ziel“. Der Knopf „Zeiten zeigen“ blendet Uhr, Prognose und gelaufene Zeit ein, Abweichung und Plätze nie. Er ist ein reiner Anzeige-Zustand und wird nicht gespeichert: Nach dem Neuladen und bei jedem neuen Rennen ist wieder alles verdeckt. **Ausnahme Korrekturmodus:** Dort stehen die Zeiten immer, sonst ließe sich nichts korrigieren.
+- **Nachmeldung nach dem Start (von Michi entschieden):** bei „Gleiche Zielzeit für alle“ normal gewertet, die Zeit zählt ab dem gemeinsamen Start; bei „Eigene Prognose“ außer Wertung, bis eine Prognose im Korrekturmodus nachgetragen ist.
+- **Rennende:** wie beim Classic Race beendet, sobald alle im Ziel sind oder „Rennen beenden“ bestätigt wurde (Zählpunkt, „nicht angetreten“ wie in 2.17). Die Auflösung ist ein eigener Schritt danach. (Der Plan nannte „Auflösung starten“ als Rennende; so bleibt das Beenden in allen Formaten gleich, und vor der Auflösung sind Korrekturen möglich.)
+- **Auflösung:** Der Stand steht am Lauf (`aufloesung.bisPlatz`: aufgedeckt sind alle Plätze ab diesem; 1 = aufgelöst) und übersteht das Neuladen: Es geht beim selben Platz weiter. Aufgedeckt wird von hinten nach vorn, Platz für Platz, geteilte Plätze zusammen; „Einen Platz zurück“ und „Alle zeigen“ gibt es jederzeit, „Alle auf einmal zeigen“ überspringt das Aufdecken. Wer keinen Platz hat, steht von Beginn an da. Platz für Platz gilt für die Gesamtwertung; die übrigen Wertungen stehen danach über die Auswahl „Wertung“ bereit.
+- **Erst nach der Auflösung:** Sieg in „Meine Events“, Urkunden, Ergebnisbild und Excel-Datei; vorher würden sie Zeiten und Plätze verraten. „Rennen zurücksetzen“ löscht auch den Stand der Auflösung.
+- **Ergebnis:** Überschrift „… gewinnt!“, Podest mit Abweichung, Karte „Schnellste Zeit“; Endstand mit Prognose, Gelaufen, Abweichung (Smartphone: „29:00 → 28:56“ in einer Spalte). Abweichung null: „±0:00“, Urkunde „Punktlandung“. Drei Urkunden-Arten (mit Platz, ohne Prognose, bei gemeinsamer Zielzeit), eigenes Ergebnisbild, Excel-Datei mit Prognose bzw. Zielzeit, Gelaufen und Abweichung.
+- **Smartphone und iPad hoch (eigene Entscheidung):** Der Knopf „Platz n aufdecken“ steht fest am unteren Rand, damit er ohne Scrollen mit einer Hand erreichbar ist (in der Vorlage rutscht er unter den sichtbaren Bereich).
+- **Sicherung:** enthält Prognosen, Art, Zielzeit und den Stand der Auflösung; unsinnige Werte werden beim Einlesen abgelehnt.
+
+**Abgesichert durch:** `tests/neu/schaetzlauf.test.ts` (Regeln, Gleichstand, Korrekturen im Protokoll) · `tests/neu/schaetzlauf-ansichten.test.ts` (verdeckt und gezeigt, Auflösung Platz für Platz, Gleichstand −0:04 / +0:04, Endstand, Urkunden, Excel) · `tests/neu/schaetzlauf-speicher.test.ts` (Prognosen, Nachmeldung, Neuladen während der Auflösung, Sicherung) · `e2e/schaetzlauf.spec.ts` (ganzes Rennen auf allen vier Geräten).
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

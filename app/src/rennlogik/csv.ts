@@ -12,10 +12,11 @@
   (Entscheidung vom 05.12.2026). Die CSV-Fassung behält sie, damit sie wie in 2.1 aufgebaut bleibt.
 */
 import { praezision } from './formate/paceUp';
+import { mitDurchfahrten } from './gemeinsam';
 import { teilwertung, wertung, zustand } from './rennen';
 import type { Rennen } from './rennen';
 import type { Teilnehmer } from './typen';
-import { fmtPace, fmtZeit } from './zeit';
+import { fmtLimit, fmtPace, fmtZeit } from './zeit';
 
 export type ErgebnisZelle = string | number;
 
@@ -59,7 +60,7 @@ function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): Ergeb
   const paceUp = regeln.format === 'pace-up';
   const gezeigt = Math.max(0, ...W.zeilen.map(z => z.abschnitte.length));
   // feste Rundenzahl: alle Runden als Spalten; feste Zeit und Formate ohne feste Rundenzahl: so viele, wie es gab
-  const festeRunden = paceUp || (regeln.format === 'klassisch' && regeln.wertungsart !== 'zeit');
+  const festeRunden = paceUp || (mitDurchfahrten(regeln.format) && regeln.wertungsart !== 'zeit');
   const L = festeRunden ? Math.max(regeln.runden, 0) : gezeigt;
   const rundenKopf = Array.from({ length: L }, (_, i) => [`Runde ${i + 1} Zeit`, `Runde ${i + 1} Pace`]).flat();
 
@@ -83,7 +84,21 @@ function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): Ergeb
     return zeilen;
   }
 
-  const klassisch = regeln.format === 'klassisch';
+  // Schätzlauf (Teilpaket 3.3): Prognose bzw. Zielzeit, gelaufene Zeit und Abweichung statt der Rundenspalten.
+  // Minus = schneller als geschätzt, Plus = langsamer; ohne Prognose „a. W.“ (außer Wertung).
+  if (regeln.format === 'schaetzlauf') {
+    const gemeinsam = regeln.schaetzung === 'gemeinsam';
+    const zeilen: ErgebnisZelle[][] = [[formatName], ['Platz', 'Name', 'Startnummer', gemeinsam ? 'Zielzeit' : 'Prognose', 'Gelaufen', 'Abweichung', ...(km > 0 ? ['Pace'] : [])]];
+    for (const z of W.zeilen) {
+      const platz = z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : z.status === 'ausser-wertung' ? 'a. W.' : '');
+      const abweichung = z.abweichung != null && z.platz !== null ? (z.abweichung > 0 ? '+' : z.abweichung < 0 ? '−' : '±') + fmtLimit(Math.abs(z.abweichung)) : '';
+      zeilen.push([platz, z.teilnehmer.name, nummer(z.teilnehmer.startnummer), z.prognose != null && z.status !== 'nicht-angetreten' ? fmtLimit(z.prognose) : '',
+        z.imZiel ? fmtZeit(z.gesamt) : '', abweichung, ...(km > 0 ? [z.imZiel && z.gesamt ? fmtPace(z.gesamt, km) : ''] : [])]);
+    }
+    return zeilen;
+  }
+
+  const klassisch = mitDurchfahrten(regeln.format);
   const mitGesamt = klassisch || wie21;
   const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', ...(mitGesamt ? ['Gesamtzeit'] : [])];
   const zeilen: ErgebnisZelle[][] = [[formatName], kopf];

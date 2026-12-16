@@ -13,7 +13,7 @@ import { anzeigeName, optionenVon } from '../../daten/typen';
 import type { EventDaten } from '../../daten';
 import { ZurueckOben } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
-import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { PfeilRechts } from './Rahmen';
@@ -39,8 +39,12 @@ function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
     if (regeln.format === 'last-one-standing') return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.los(limit, regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '') };
     return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.paceRace(fmtLimit(limit), regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '', regeln.limitSchritt) };
   }
-  if (regeln.format !== 'klassisch') return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
+  if (!mitDurchfahrten(regeln.format)) return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
   const art = wertungsart(regeln);
+  if (regeln.format === 'schaetzlauf') {
+    const sl = t.assistent.strecke.regel.schaetzlauf;
+    return { strecke: tx.strecke.strecke(runde), regel: regeln.schaetzung === 'gemeinsam' ? sl.gemeinsam.text(Math.round(regeln.rundenKm * 1000), fmtLimit(regeln.zielzeitSek ?? 0)) : sl.eigene.text };
+  }
   if (art === 'strecke') return { strecke: tx.strecke.strecke(runde), regel: tx.regel.strecke };
   if (art === 'runden') return { strecke: tx.strecke.runden(regeln.runden, runde), regel: tx.regel.runden };
   return { strecke: tx.strecke.zeit(zahl((regeln.dauerSek ?? 0) / 60), runde), regel: tx.regel.zeit };

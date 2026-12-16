@@ -9,7 +9,7 @@
 */
 import { useCallback, useEffect, useState } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
-import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek } from '../../rennlogik';
+import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, mitDurchfahrten } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { Hinweiskarte } from './Hinweiskarte';
 import { KameraScan } from './KameraScan';
@@ -68,8 +68,9 @@ function Nummer({ leit }: { leit: Leitstand }) {
     const name = person.name;
     setNummer('');
     const a = await erfasse(person.id, 'nummer'); // der Zeitpunkt ist dieser Moment, nicht der erste Ziffern-Tipp
-    setZuletzt(a.ok ? tx.erfasst(name, fmtZeit(regeln.format === 'klassisch' && a.gesamt !== undefined ? a.gesamt : a.sek)) : null);
-  }, [zaehlbar, person, erfasse, regeln.format]);
+    // Schätzlauf mit verdeckten Zeiten: ohne Zeit
+    setZuletzt(a.ok ? tx.erfasst(name, leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek) : t.schaetzlauf.control.imZielOhneZeit) : null);
+  }, [zaehlbar, person, erfasse, regeln.format, leit.zeiten]);
 
   // Bedienung auch mit einer Tastatur
   useEffect(() => {
@@ -92,11 +93,11 @@ function Nummer({ leit }: { leit: Leitstand }) {
   else if (!person) { wer = tx.unbekannt; sub = tx.unbekanntText; art = 'unbekannt'; }
   else if (zaehlbar) {
     wer = person.name; art = 'bereit';
-    const runde = regeln.format === 'klassisch' ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
+    const runde = mitDurchfahrten(regeln.format) ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
     sub = runde ? tx.unterwegsRunde(runde) : tx.unterwegs;
   } else { wer = person.name; sub = t.rennen.grund[pruefung!.grund!] ?? t.rennen.grundSonst; art = 'hinweis'; }
 
-  const klassisch = regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(regeln.format);
   const beginn = klassisch ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
 

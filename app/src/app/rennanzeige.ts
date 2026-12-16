@@ -3,7 +3,7 @@
   Kachel, „Zuletzt im Ziel“ und die Angaben zu offenen Erfassungen. Reine Funktionen, mit Tests abgesichert.
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
-import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
@@ -54,8 +54,11 @@ export interface KachelStand {
   frisch?: boolean;
 }
 
-/** Stand einer Person für ihre Kachel in Race Control. */
-export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
+/**
+ * Stand einer Person für ihre Kachel in Race Control. Schätzlauf: Sind die Zeiten verdeckt (`zeiten` = false), steht
+ * nur „unterwegs“ oder „✓ im Ziel“ da; eingeblendet die Prognose bzw. Zeit und Prognose.
+ */
+export function kachelStand(s: RennenSicht, p: Teilnehmer, zeiten = true): KachelStand {
   const k = tx.control.kachel;
   const { z, st } = s;
   const regeln = s.rennen.regeln;
@@ -64,10 +67,21 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer): KachelStand {
   if (z.dns[p.id]) return { art: 'raus', text: k.nichtAngetreten, offen: false };
   const mitOffen = (stand: KachelStand): KachelStand => (offen && stand.art === 'unterwegs' ? { ...stand, text: k.offen } : stand);
 
-  if (regeln.format === 'klassisch') {
+  if (mitDurchfahrten(regeln.format)) {
     if (z.raus[p.id] !== undefined) return { art: 'raus', text: k.aufgegeben, offen };
     const sp = z.durchfahrten[p.id] ?? [];
     const soll = rundenSoll(regeln);
+    if (regeln.format === 'schaetzlauf') {
+      const c = t.schaetzlauf.control;
+      const eigene = regeln.schaetzung !== 'gemeinsam';
+      const prognose = zeile?.prognose != null ? fmtLimit(zeile.prognose) : null;
+      if (sp.length >= soll) {
+        if (!zeiten) return { art: 'im-ziel', text: c.imZiel, offen };
+        const zeit = fmtZeit(sek(sp[sp.length - 1]!));
+        return { art: 'im-ziel', text: !eigene ? k.imZiel(zeit) : prognose ? c.imZielMit(zeit, prognose) : c.imZielOhne(zeit), kurz: k.imZiel(zeit), knapp: k.imZiel(zeit), offen };
+      }
+      return mitOffen({ art: 'unterwegs', text: zeiten && eigene ? (prognose ? c.prognose(prognose) : c.ohnePrognose) : k.unterwegs, offen });
+    }
     if (sp.length >= soll) return { art: 'im-ziel', text: k.imZiel(fmtZeit(sek(sp[sp.length - 1]!))), offen };
     if (wertungsart(regeln) === 'zeit') return mitOffen({ art: 'unterwegs', text: k.runden(sp.length), offen });
     return mitOffen({ art: 'unterwegs', text: soll > 1 ? k.runde(sp.length + 1, soll) : k.unterwegs, offen });
@@ -142,7 +156,7 @@ export interface ZuletztImZiel { erfassung: string; teilnehmer: string; name: st
  */
 export function zuletztImZiel(s: RennenSicht, anzahl = 4): ZuletztImZiel[] {
   const { z } = s;
-  const klassisch = s.rennen.regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(s.rennen.regeln.format);
   const runde = klassisch ? undefined : z.runden[z.runden.length - 1];
   const start = klassisch ? z.start : runde?.start;
   if (start === null || start === undefined || s.st.phase !== 'laeuft') return [];
@@ -166,7 +180,7 @@ export function zuletztImZiel(s: RennenSicht, anzahl = 4): ZuletztImZiel[] {
 /** Offene Erfassung: wie lange die Runde der Person im Moment der Erfassung lief (Sekunden) und in welcher Runde. */
 export function offeneAngaben(s: RennenSicht, e: ErfassungsStand): { seitSek: number; runde: number | null } {
   const { z } = s;
-  if (s.rennen.regeln.format === 'klassisch') {
+  if (mitDurchfahrten(s.rennen.regeln.format)) {
     const sp = z.durchfahrten[e.teilnehmer] ?? [];
     const beginn = (z.start ?? e.zeit) + (sp.length ? sp[sp.length - 1]! : 0);
     return { seitSek: Math.max(0, sek(e.zeit - beginn)), runde: rundenSoll(s.rennen.regeln) > 1 ? sp.length + 1 : null };
@@ -198,7 +212,7 @@ export function korrekturStand(s: RennenSicht, p: Teilnehmer): KorrekturStand {
   const { z, st } = s;
   const regeln = s.rennen.regeln;
   const stand = kachelStand(s, p);
-  const klassisch = regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(regeln.format);
   const zeile = zeileVon(s, p.id);
   const aw = !klassisch && zeile?.status === 'ausser-wertung' ? ' · ' + tx.control.kachel.ausserWertung : '';
   const gleich = (art: KorrekturStand['art'], text: string): KorrekturStand => ({ art, text, karte: text });
@@ -245,7 +259,7 @@ const zaehlt = (e: ErfassungsStand): boolean => e.zustand === 'gueltig' || e.zus
 /** Erfassungsverlauf, neueste zuerst. Grundlage der Zieleinläufe ist der aktuelle Stand, nicht die Liste der Erfassungen. */
 export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
   const { z } = s;
-  const klassisch = s.rennen.regeln.format === 'klassisch';
+  const klassisch = mitDurchfahrten(s.rennen.regeln.format);
   const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
   const quelle = (id: string, zeitpunkt: number) => z.erfassungen.find(e => e.teilnehmer === id && e.zeit === zeitpunkt && zaehlt(e))?.quelle ?? null;
   const liste: VerlaufZeile[] = [];

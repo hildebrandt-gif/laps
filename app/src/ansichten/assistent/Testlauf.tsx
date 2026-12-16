@@ -14,7 +14,7 @@ import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { AssistentRahmen } from './Rahmen';
@@ -36,8 +36,10 @@ interface Pruefung {
 
 function streckenZeilen(regeln: Regeln): [string, string][] {
   const laenge = tt.laenge(regeln.rundenKm);
-  if (regeln.format === 'klassisch') {
+  if (mitDurchfahrten(regeln.format)) {
     const art = wertungsart(regeln);
+    // Schätzlauf: dazu, was geschätzt wird
+    if (regeln.format === 'schaetzlauf') return [[tt.zeile.strecke, laenge], [t.schaetzlauf.testlauf.zeile, regeln.schaetzung === 'gemeinsam' ? t.schaetzlauf.bereit.zielzeit(fmtLimit(regeln.zielzeitSek ?? 0)) : t.schaetzlauf.testlauf.eigene]];
     if (art === 'strecke') return [[tt.zeile.strecke, laenge]];
     if (art === 'zeit') return [[tt.zeile.laufzeit, tt.dauer(regeln.dauerSek ?? 0)], [tt.zeile.runde, laenge]];
   }

@@ -8,11 +8,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useApp } from '../../app/kontext';
+import { eigenePrognosen } from '../../app/schaetzlauf';
 import { SpeicherProblem } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { mitAusscheiden, nachmeldenMoeglich } from '../../rennlogik';
 import type { Geschlecht, Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { lesePrognose } from '../Prognose';
 import { GeschlechtWahl, GruppenWahl } from '../Wertungsangaben';
 import type { Leitstand } from './Rennleitung';
 
@@ -31,6 +33,9 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const [gruppe, setGruppe] = useState<string | null>(null);
   const [nummer, setNummer] = useState<string | null>(null); // null = automatisch die nächste freie
   const [drucken, setDrucken] = useState(false);
+  // Schätzlauf mit eigener Prognose: bis zum Start gleich mit eintragen; danach läuft die Person außer Wertung mit,
+  // bis die Prognose im Korrekturmodus nachgetragen ist.
+  const [prognose, setPrognose] = useState('');
   const [suche, setSuche] = useState('');
   const [alleZeigen, setAlleZeigen] = useState(false);
   const [bearbeite, setBearbeite] = useState<{ id: string; name: string } | null>(null);
@@ -53,20 +58,25 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const hinweis = !moeglich.ok ? gesperrt(moeglich.grund)
     : mitAusscheiden(regeln.format) ? tx.hinweis.ausscheiden(formatName)
     : !gestartet ? null
-    : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1) : tx.hinweis.klassisch;
+    : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1)
+    : regeln.format === 'schaetzlauf' ? (eigenePrognosen(regeln) ? t.schaetzlauf.nachmeldung.hinweisEigene : t.schaetzlauf.nachmeldung.hinweisGemeinsam)
+    : tx.hinweis.klassisch;
+  const mitPrognose = eigenePrognosen(regeln) && !gestartet;
 
   async function hinzufuegen(e: FormEvent | null, weiter: boolean) {
     e?.preventDefault();
     if (laeuft || !moeglich.ok) return;
     if (!name.trim()) { melde(tx.fehler['name-fehlt'], true); nameFeld.current?.focus(); return; }
+    const prognoseSek = mitPrognose ? lesePrognose(prognose) : null;
+    if (prognoseSek === undefined) { melde(t.schaetzlauf.feld.ungueltig, true); return; }
     setLaeuft(true);
     try {
-      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}) });
+      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}), ...(prognoseSek ? { prognoseSek } : {}) });
       if (!a.ok) { melde(gesperrt(a.grund), true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
       if (drucken) leit.druckeStartnummer(a.teilnahme!);
-      if (weiter) { setName(''); setKind(false); setGeschlecht(null); setGruppe(null); setNummer(null); nameFeld.current?.focus(); } else onSchliessen();
+      if (weiter) { setName(''); setKind(false); setGeschlecht(null); setGruppe(null); setNummer(null); setPrognose(''); nameFeld.current?.focus(); } else onSchliessen();
     } catch (fehler) {
       const grund = fehler instanceof SpeicherProblem ? fehler.grund : '';
       melde(grund in tx.fehler ? tx.fehler[grund as keyof typeof tx.fehler] : tx.fehler.sonst, true);
@@ -97,6 +107,11 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
           <label className="nm-feld">{tx.name}
             <input ref={nameFeld} value={name} onChange={e => setName(e.target.value)} autoComplete="off" autoCorrect="off" enterKeyHint="done" disabled={!moeglich.ok} />
           </label>
+          {mitPrognose && (
+            <label className="nm-feld nm-prognose">{t.schaetzlauf.nachmeldung.feld}
+              <input value={prognose} onChange={e => setPrognose(e.target.value)} placeholder={t.schaetzlauf.feld.platzhalter} inputMode="decimal" autoComplete="off" autoCorrect="off" enterKeyHint="done" maxLength={8} disabled={!moeglich.ok} />
+            </label>
+          )}
           <div className="nm-nummer">
             <span>
               <span className="nm-nummer-titel">{tx.startnummer}</span>

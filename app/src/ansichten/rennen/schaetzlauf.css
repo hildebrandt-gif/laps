@@ -1,0 +1,88 @@
+/* Schätzlauf (Teilpaket 3.3, design/paket3/schaetzlauf) */
+
+/* „Rennen bereit“: Kachel ohne Prognose gelb */
+.rb-kachel.ohne-prognose { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.rb-kachel.ohne-prognose .stand { color: var(--gold); }
+.sl-ende .rb-kachel { cursor: default; }
+.sl-ende .rb-kachel.fehlt .name { text-decoration: none; }
+
+/* Fenster „Prognosen“ und „Eine Prognose fehlt“ */
+.sl-fenster { width: min(620px, 100%); gap: 18px; }
+.sl-fenster .rl-marke { margin-bottom: 6px; }
+.sl-fenster-text { margin: 10px 0 0; max-width: 62ch; font-size: 15px; line-height: 1.5; color: var(--text-weich); }
+.sl-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sl-liste li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 16px; border-radius: 14px; background: var(--feld); }
+.sl-liste .nr { flex: none; width: 30px; font-size: 15px; font-weight: 800; color: var(--text-leise); }
+.sl-liste b { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-liste li.fehlt b { color: var(--text-leise); text-decoration: line-through; }
+.sl-liste .sl-feld { flex: none; width: 104px; height: 44px; font-size: 18px; }
+.sl-liste .rl-knopf { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 14.5px; }
+.sl-liste .rl-knopf[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+.sl-fenster.frage .rl-marke { color: var(--gold); }
+.sl-fenster.frage .sl-liste li:not(.fehlt) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent); }
+.sl-fenster.frage .sl-fenster-knoepfe { justify-content: space-between; }
+.sl-leise { font-size: 14px; color: var(--text-leise); }
+.sl-fenster-knoepfe { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.sl-fenster-knoepfe .rl-knopf { height: 58px; padding: 0 22px; border-radius: 16px; font-weight: 700; }
+
+/* Knopf „Zeiten zeigen“ (Auge) */
+.sl-auge { flex: none; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text-weich); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.sl-auge.an { border-color: var(--format-schaetzlauf); color: var(--format-schaetzlauf-schrift); }
+.sl-auge.symbol { width: 48px; padding: 0; justify-content: center; }
+.sl-auge:active { filter: brightness(0.9); }
+
+/* Race Control: Uhr verdeckt bzw. sichtbar (lila) */
+.rc-uhr.sl-uhr .rc-zeit.verdeckt { color: var(--text-leise); letter-spacing: 0.04em; }
+.rc-uhr.sl-uhr .rc-zeit.sichtbar, .lb-uhr.sl-uhr .lb-pr-zeit.sichtbar { color: var(--format-schaetzlauf-schrift); }
+.lb-uhr.sl-uhr .lb-pr-zeit.verdeckt { color: var(--text-leise); letter-spacing: 0.04em; }
+.rc-uhr.gestapelt.sl-uhr .sl-auge { position: absolute; top: 4px; right: 6px; min-height: 44px; width: 44px; border: 0; }
+.rc-uhr.gestapelt.sl-uhr .sl-auge.an { border: 1px solid var(--format-schaetzlauf); }
+.rc-uhr.gestapelt.sl-uhr .rl-zeile { padding-right: 48px; }
+.rc-uhr.gestapelt.sl-uhr:has(.rc-start-zurueck) .rl-zeile { padding-right: 92px; }
+.rc-uhr.gestapelt.sl-uhr .rc-start-zurueck { right: 52px; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .rc-uhr.gestapelt.sl-uhr .rc-seite { right: 52px; }
+  .rc-uhr.gestapelt.sl-uhr .rc-start-zurueck { right: 96px; }
+}
+
+/* Leaderboard vor der Auflösung */
+.lb-uhr.sl-uhr { flex-wrap: wrap; }
+.lb-uhr.sl-uhr .sl-knoepfe { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sl-starten { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+/* Aufdecken: verdeckte Stufe des Podests */
+.se-stufe.verdeckt .se-personen b { font-size: 44px; line-height: 1; color: var(--text-leise); }
+.se-stufe.verdeckt .se-gross { color: var(--text-leise); letter-spacing: 0.04em; }
+.sl-aufdecken .se-weitere { max-height: 46vh; overflow-y: auto; }
+.sl-aufdecken .se-weitere p { margin: 0; font-size: 15px; color: var(--text-leise); }
+.sl-aufdecken .se-haupt { border: 0; font-family: inherit; cursor: pointer; }
+.sl-aufdecken .se-knoepfe .rl-knopf[disabled] { opacity: 0.4; cursor: default; }
+
+/* Smartphone und iPad hoch: Der Knopf „Platz n aufdecken“ bleibt unten erreichbar, ohne zu scrollen */
+@media (max-width: 1000px) {
+  .sl-aufdecken { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .sl-aufdecken .se-haupt { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 0 0 10px var(--grund), 0 -18px 24px var(--grund); }
+}
+@media (max-width: 640px) {
+  .sl-liste li { flex-wrap: wrap; padding: 10px 12px; }
+  .sl-liste b { flex: 1 1 60%; }
+  .sl-liste .sl-feld { flex: none; width: 104px; }
+  .sl-liste .rl-knopf { flex: 1 1 100%; justify-content: center; text-align: center; }
+  /* untereinander, der Hauptknopf oben (design/paket3/schaetzlauf/phone_startfrage) */
+  .sl-fenster-knoepfe { flex-direction: column-reverse; flex-wrap: nowrap; }
+  .sl-fenster-knoepfe > * { width: 100%; }
+  .lb-uhr.sl-uhr .sl-knoepfe { margin-left: 0; width: 100%; }
+  .lb-uhr.sl-uhr .sl-starten { flex: 1; }
+}
+
+/* Siegerehrung: Karte „Schnellste Zeit“ */
+.se-schnellste { padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+.se-schnellste > div:last-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 17px; }
+.se-schnellste .name { min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-schnellste b { font-weight: 500; color: var(--text-weich); font-variant-numeric: tabular-nums; }
+
+/* Korrekturmodus: Prognose einer Person, Zielzeit für alle */
+.kr-prognose .kr-speichern { min-height: 50px; border: 0; background: var(--text); color: var(--grund); font-weight: 800; text-align: center; justify-content: center; }
+.kr-zielzeit { gap: 14px; }
+/* Nachmeldung: Prognose schmaler als der Name, ohne Akzentrand */
+.nm-feld.nm-prognose input { border: 1.5px dashed var(--gold); width: 180px; font-variant-numeric: tabular-nums; }

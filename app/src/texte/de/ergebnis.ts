@@ -14,7 +14,7 @@ export const ergebnis = {
     lang: (d: number) => (d > 0 ? `${d} ${d === 1 ? 'Platz' : 'Plätze'} gewonnen` : `${-d} ${d === -1 ? 'Platz' : 'Plätze'} verloren`)
   },
   spalten: {
-    platz: 'Pl.', platzEnde: '#', name: 'Name', zielzeit: 'Zielzeit', runde: (n: number) => `R${n}`, rundeLang: (n: number) => `Runde ${n}`, rundeLaeuft: (n: number) => `Runde ${n} · läuft`,
+    platz: 'Pl.', platzEnde: '#', nummer: 'Nr.', abweichungKurz: 'Abw.', name: 'Name', zielzeit: 'Zielzeit', runde: (n: number) => `R${n}`, rundeLang: (n: number) => `Runde ${n}`, rundeLaeuft: (n: number) => `Runde ${n} · läuft`,
     runden: 'Runden', gesamt: 'Gesamt', distanz: 'Distanz', letzte: 'Letzte gültige Runde bei', strafenBisher: 'Strafen bisher', strafen: 'Strafen',
     zeit: 'Zeit', strafe: 'Strafe', praezision: 'Präzision', wertung: 'Wertung'
   },

@@ -302,6 +302,14 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       (z.prognosen ??= {})[e.teilnehmer] = e.sek;
       return { ok: true };
     }
+    case 'zielzeit': {
+      if (voll.regeln.format !== 'schaetzlauf' || voll.regeln.schaetzung !== 'gemeinsam') return fehler('falsches-format');
+      // Vor dem Start steht die Zielzeit in den Regeln und lässt sich dort frei ändern.
+      if (z.start === null) return fehler('nicht-gestartet');
+      if (!(e.sek > 0 && Number.isInteger(e.sek))) return fehler('ungueltige-zeit');
+      z.zielzeit = e.sek;
+      return { ok: true };
+    }
   }
 }
 

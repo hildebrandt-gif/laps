@@ -13,10 +13,11 @@ import { useApp } from '../app/kontext';
 import { useOfflineStand } from '../app/offline';
 import { useProberennen } from '../app/proberennen';
 import { useSicherungLaden } from '../app/sicherungLaden';
+import { abweichungText } from '../app/schaetzlauf';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
 import { aktiveRennen, sortiere, streckeText, waehleHeld } from '../app/uebersicht';
-import { fmtZeit, sek, wertungsart } from '../rennlogik';
+import { fmtZeit, sek, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { feedbackLink } from './einstellungen/AppEinstellungen';
@@ -140,7 +141,9 @@ function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number 
           <>
             {live.pause
               ? <div><div className="me-angabe-titel">{h.naechste}</div><div className="me-angabe-wert">{h.vonHand((live.runde ?? 0) + 1)}</div></div>
-              : <div><div className="me-angabe-titel">{live.runde === undefined ? h.rennzeit : h.rundenzeit}</div><div className="me-angabe-wert" role="timer">{fmtZeit(Math.max(0, sek(uhr - (live.beginn ?? uhr))))}</div></div>}
+              : <div><div className="me-angabe-titel">{live.runde === undefined ? h.rennzeit : h.rundenzeit}</div>{u.format === 'schaetzlauf'
+                  ? <div className="me-angabe-wert" role="img" aria-label={t.schaetzlauf.control.uhrVerdecktLang}>{t.schaetzlauf.control.uhrVerdeckt}</div>
+                  : <div className="me-angabe-wert" role="timer">{fmtZeit(Math.max(0, sek(uhr - (live.beginn ?? uhr))))}</div>}</div>}
             {live.endeUm !== undefined
               ? <div><div className="me-angabe-titel">{h.noch}</div><div className="me-angabe-wert">{fmtZeit(Math.max(0, Math.ceil((live.endeUm - uhr) / 1000)))}</div></div>
               : <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>}
@@ -186,8 +189,8 @@ function Karte({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
   else if (u.stand === 'startbereit') { titel = k.startbereit; wert = wann(u, jetzt); knopf = k.zumStart; }
   else {
     titel = u.sieg ? k.sieg : k.abgeschlossen;
-    const leistung = u.sieg ? (u.regeln && wertungsart(u.regeln) === 'zeit' && u.format === 'klassisch' ? k.runden(u.sieg.runden) : u.sieg.gesamt !== null ? fmtZeit(u.sieg.gesamt) : '') : '';
-    wert = u.sieg ? [u.sieg.namen.join(' & '), leistung].filter(Boolean).join(' · ') : k.ohneWertung;
+    const leistung = u.sieg?.abweichung !== undefined ? abweichungText(u.sieg.abweichung) : u.sieg ? (u.regeln && wertungsart(u.regeln) === 'zeit' && mitDurchfahrten(u.format) ? k.runden(u.sieg.runden) : u.sieg.gesamt !== null ? fmtZeit(u.sieg.gesamt) : '') : '';
+    wert = u.verdeckt ? t.schaetzlauf.ende.verdeckt : u.sieg ? [u.sieg.namen.join(' & '), leistung].filter(Boolean).join(' · ') : k.ohneWertung;
     knopf = k.ergebnis;
   }
 

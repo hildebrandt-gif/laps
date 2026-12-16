@@ -23,6 +23,7 @@ import { KnopfLink, useMeldung, ZurueckOben } from '../../design/bausteine';
 import { t } from '../../texte/de';
 import { ProbeLeiste } from '../rennen/EventRahmen';
 import { wertungMit } from '../../app/ergebnis';
+import { aufloesung, istSchaetzlauf } from '../../app/schaetzlauf';
 import { startnummernBoegen, useDruck } from './drucker';
 import { ENTWURF, mm, Skaliert, StartnummerBlatt, UrkundeBlatt, Vorschau } from './Vorlagen';
 import '../assistent/strecke.css'; // Schalter
@@ -175,7 +176,9 @@ export function UrkundenDrucken({ id, wer, wertung }: { id: string; wer?: string
 function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLaden: () => Promise<void>; wer?: string; /** aus Leaderboard oder Siegerehrung: nur die Urkunden der dort gewählten Wertung */ wertung?: string }) {
   const u = tx.urkunden;
   const sicht = useRennenSicht(daten, neuLaden);
-  const beendet = sicht.st.phase === 'beendet';
+  // Schätzlauf: Urkunden erst nach der Auflösung – vorher würden sie Zeiten und Plätze verraten (design/AENDERUNGEN.md, Schätzlauf)
+  const verdeckt = istSchaetzlauf(sicht) && sicht.st.phase === 'beendet' && aufloesung(sicht).stand !== 'fertig';
+  const beendet = sicht.st.phase === 'beendet' && !verdeckt;
   // Druckoptionen, je Event gemerkt: Platzierung und (Classic Race über eine feste Strecke) der Zieleinlauf
   const { speicher } = useApp();
   const optionen = optionenVon(daten.lauf);
@@ -221,7 +224,13 @@ function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLad
     <Druckrahmen daten={daten} neuLaden={neuLaden} was={u.vorschau}>
     <main className="dr">
       <section className="dr-links">
-        {!beendet ? <p className="dr-leer">{u.nochNicht}</p> : !p ? <p className="dr-leer">{u.keine}</p> : (
+        {verdeckt ? (
+          <div className="dr-leer dr-verdeckt">
+            <b>{t.schaetzlauf.aufloesung.erstNachAufloesung.titel}</b>
+            <span>{t.schaetzlauf.aufloesung.erstNachAufloesung.text}</span>
+            <KnopfLink href={wegZu.eventStand(daten.event.id)}>{t.schaetzlauf.aufloesung.erstNachAufloesung.knopf}</KnopfLink>
+          </div>
+        ) : !beendet ? <p className="dr-leer">{u.nochNicht}</p> : !p ? <p className="dr-leer">{u.keine}</p> : (
           <>
             <Vorschau hoehe={ENTWURF.urkunde} titel={u.titel}><UrkundeBlatt kopf={kopf} u={p} /></Vorschau>
             <Blaettern text={p.name} neben={[tx.vonAnzahl(Math.min(nr, liste.length - 1) + 1, liste.length), p.gesamtPlatz !== null ? u.platzInfo(p.gesamtPlatz) : ''].filter(Boolean).join(' · ')} nr={nr} anzahl={liste.length} setNr={setNr} />

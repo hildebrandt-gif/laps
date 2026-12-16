@@ -1,6 +1,6 @@
 /* Schätzlauf: Eingabefeld für eine Prognose (design/paket3/schaetzlauf) */
 .prognose-feld {
-  min-width: 0; width: 100%; height: 40px; box-sizing: border-box; padding: 0 8px; border-radius: 10px; border: 1px solid var(--linie-3);
+  min-width: 0; width: 100%; height: 44px; box-sizing: border-box; padding: 0 8px; border-radius: 10px; border: 1px solid var(--linie-3);
   background: var(--grund); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
 }
 .prognose-feld::placeholder { color: var(--text-leise); font-weight: 600; opacity: 1; }

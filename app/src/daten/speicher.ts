@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, GLEICHSTAND_NEU, nachmelden, standardRegeln, status, wertung, zustand } from '../rennlogik';
+import { ausfuehren, GLEICHSTAND_NEU, nachmelden, standardRegeln, status, wertung, zustand, mitDurchfahrten } from '../rennlogik';
 import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -58,7 +58,9 @@ export interface EventUebersicht {
   /** Regeln des Laufs (für die Angaben auf der Karte). */
   regeln?: Regeln;
   /** Abgeschlossen: wer gewonnen hat (bei geteiltem ersten Platz alle), mit Gesamtzeit in Sekunden und Rundenzahl. */
-  sieg?: { namen: string[]; gesamt: number | null; runden: number };
+  sieg?: { namen: string[]; gesamt: number | null; runden: number; /** Schätzlauf: Abweichung von der Prognose in Sekunden */ abweichung?: number };
+  /** Schätzlauf: beendet, aber die Auflösung ist noch nicht gezeigt – Zeiten und Plätze bleiben verdeckt. */
+  verdeckt?: boolean;
   /** Läuft: Angaben für „Läuft gerade“ – Beginn des Rennens bzw. der laufenden Runde, Runde (1 = erste), Pause zwischen zwei Runden, wer noch unterwegs ist. */
   live?: { beginn: number | null; runde?: number; pause: boolean; unterwegs: number; von: number; endeUm?: number };
 }
@@ -72,7 +74,7 @@ export type Geladen = { ok: true; daten: EventDaten } | { ok: false; befunde: Be
 /** Angaben zum laufenden Rennen für „Meine Events“. Aus dem Protokoll berechnet, nie gespeichert. */
 function liveVon(rennen: Rennen, st: Status): NonNullable<EventUebersicht['live']> {
   const z = zustand(rennen);
-  const paceUp = rennen.regeln.format !== 'klassisch';
+  const paceUp = !mitDurchfahrten(rennen.regeln.format);
   const runde = z.runden[z.runden.length - 1];
   const aktive = st.aktive?.length ?? 0;
   return {
@@ -93,9 +95,13 @@ const melde = (n: number) => melder?.(n);
 export function beiSchreiben(fn: ((wartend: number) => void) | null): void { melder = fn; }
 
 /** Wer hat gewonnen? Aus der Wertung berechnet, nie gespeichert. */
-function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg'> {
+function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg' | 'verdeckt'> {
+  // Schätzlauf: Wer gewonnen hat, zeigt erst die Auflösung – auch in der Übersicht.
+  const schaetzlauf = d.lauf.regeln.format === 'schaetzlauf';
+  if (schaetzlauf && d.lauf.aufloesung?.bisPlatz !== 1) return { verdeckt: true };
   const erste = wertung(alsRennen(d)).zeilen.filter(z => z.platz === 1);
-  return erste.length ? { sieg: { namen: erste.map(z => z.teilnehmer.name), gesamt: erste[0]!.gesamt, runden: erste[0]!.runden } } : {};
+  const abweichung = schaetzlauf ? erste[0]?.abweichung : undefined;
+  return erste.length ? { sieg: { namen: erste.map(z => z.teilnehmer.name), gesamt: erste[0]!.gesamt, runden: erste[0]!.runden, ...(abweichung != null ? { abweichung } : {}) } } : {};
 }
 
 const neueId = (): string => crypto.randomUUID();

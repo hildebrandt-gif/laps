@@ -141,7 +141,11 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
       ctx.fillStyle = TINTE;
       ctx.font = `800 ${klein}px ${TITEL}`;
       text(u.held.wort.toUpperCase(), x, grundTitel(unten - klein, klein, klein));
-    } else sperre(ctx, u.held.wert, x0 - 4, grundTitel(oben, r.held.hoehe, g), -0.01, g);
+    } else {
+      sperre(ctx, u.held.wert, x0 - 4, grundTitel(oben, r.held.hoehe, g), -0.01, g);
+      // Schätzlauf: ein Satz unter der großen Abweichung
+      if (u.held.unter) { ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`; text(u.held.unter, x0, grundText(oben + r.held.hoehe + 5, 15, 12)); }
+    }
   }
   if (u.leiste && r.leiste) {
     titel(u.leiste.titel, x0, r.leiste.y, rechts);
@@ -166,13 +170,13 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
     titel(u.runden.titel, x0, r.runden.y, rechts);
     const a = r.runden.abstand;
     const extra = u.runden.extra === 'schmal' ? 40 : u.runden.extra === 'breit' ? 58 : 0;
-    const zeitRechts = rechts - (extra ? extra + 10 : 0), bahnLinks = x0 + 22 + 10, bahnBreite = zeitRechts - 34 - 10 - bahnLinks;
+    const zeitRechts = rechts - (extra ? extra + 10 : 0), bahnLinks = x0 + (u.runden.namen ? 58 : 22) + 10, bahnBreite = zeitRechts - 34 - 10 - bahnLinks;
     const hoehe = Math.min(9, a * 0.4), rGroesse = Math.min(15, a * 0.72), zGroesse = Math.min(12, a * 0.62), eGroesse = Math.min(10.5, a * 0.56);
     u.runden.zeilen.forEach((z, i) => {
       const mitte = r.runden!.y + M.titel + 4 + i * a + a / 2;
       ctx.fillStyle = TINTE;
-      ctx.font = `800 ${rGroesse}px ${TITEL}`;
-      text(`R${z.nr}`, x0, mitte + 0.4 * rGroesse);
+      if (z.name) { ctx.font = `600 11.5px ${TEXT}`; text(z.name, x0, mitte + 0.364 * 11.5); }
+      else { ctx.font = `800 ${rGroesse}px ${TITEL}`; text(`R${z.nr}`, x0, mitte + 0.4 * rGroesse); }
       const breite = bahnBreite * Math.max(0.04, z.bahn);
       ctx.fillStyle = BALKEN;
       rund(ctx, bahnLinks, mitte - hoehe / 2, breite, hoehe, 5);

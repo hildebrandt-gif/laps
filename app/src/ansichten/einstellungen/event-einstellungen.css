@@ -203,3 +203,9 @@ button.ee-eingabe { cursor: pointer; }
   .ee-drei, .ee-zwei { grid-template-columns: minmax(0, 1fr); }
   .ee-knoepfe > * { flex: 1 1 100%; }
 }
+
+/* Schätzlauf: Prognose je Person in einer zweiten Zeile */
+.ee-prognose { grid-column: 2 / -1; display: flex; align-items: center; gap: 10px; padding-bottom: 8px; font-size: 12.5px; font-weight: 700; color: var(--text-leise); }
+.ee-tabelle.mit-griff .ee-prognose { grid-column: 3 / -1; }
+.ee-zeile .ee-prognose input.prognose-feld { width: 116px; height: 40px; text-align: center; }
+.ee-zeile .ee-prognose input.prognose-feld.fehlt { border: 1.5px dashed var(--gold); }

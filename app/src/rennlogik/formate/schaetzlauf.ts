@@ -41,12 +41,12 @@ export const schaetzlauf: Format = {
   // Ein neuer Start beginnt ohne Korrekturen: Vor dem Start gilt wieder, was an den Personen eingetragen ist.
   starten(z, k, zeit) {
     const r = klassisch.starten(z, k, zeit);
-    if (r.ok) delete z.prognosen;
+    if (r.ok) { delete z.prognosen; delete z.zielzeit; }
     return r;
   },
   startZurueck(z, k) {
     const r = klassisch.startZurueck(z, k);
-    if (r.ok) delete z.prognosen;
+    if (r.ok) { delete z.prognosen; delete z.zielzeit; }
     return r;
   }
 };

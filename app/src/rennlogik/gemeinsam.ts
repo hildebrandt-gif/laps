@@ -31,9 +31,15 @@ export function limitFuer(regeln: { limitSek: number; limitSchritt: number }, r:
  */
 export const mitDurchfahrten = (format: FormatId): boolean => format === 'klassisch' || format === 'schaetzlauf';
 
+/** Schätzlauf mit „Gleiche Zielzeit für alle“: die geltende Zielzeit in Sekunden (nach dem Start korrigiert, sonst aus den Regeln); null = keine. */
+export function zielzeitVon(z: Zustand, regeln: Regeln): number | null {
+  const sek = z.zielzeit ?? regeln.zielzeitSek ?? 0;
+  return sek > 0 ? sek : null;
+}
+
 /** Schätzlauf: die geltende Prognose einer Person in Sekunden – die gemeinsame Zielzeit, sonst die eigene; null = keine. */
 export function prognoseVon(z: Zustand, regeln: Regeln, p: Teilnehmer): number | null {
-  if (regeln.schaetzung === 'gemeinsam') return (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : null;
+  if (regeln.schaetzung === 'gemeinsam') return zielzeitVon(z, regeln);
   const korrigiert = z.prognosen?.[p.id];
   if (korrigiert !== undefined) return korrigiert;
   return (p.prognoseSek ?? 0) > 0 ? p.prognoseSek! : null;
