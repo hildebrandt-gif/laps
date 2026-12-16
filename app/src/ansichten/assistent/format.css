@@ -16,6 +16,7 @@
 .formatwahl-pace-up { --kennfarbe: var(--format-pace-up); --kennfarbe-schrift: var(--format-pace-up-schrift); }
 .formatwahl-pace-race { --kennfarbe: var(--format-pace-race); --kennfarbe-schrift: var(--format-pace-race-schrift); }
 .formatwahl-last-one-standing { --kennfarbe: var(--format-last-one-standing); --kennfarbe-schrift: var(--format-last-one-standing-schrift); }
+.formatwahl-schaetzlauf { --kennfarbe: var(--format-schaetzlauf); --kennfarbe-schrift: var(--format-schaetzlauf-schrift); }
 .formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
 
 .formatwahl-karte-kopf {

@@ -16,13 +16,13 @@ const tippe = async (page: Page, name: string, wert: string) => { await feld(pag
 const TAKT = 'Zeit pro Runde (Startabstand)';
 
 test.describe('Last One Standing anlegen', () => {
-  test('Schritt 1: vierte Kachel; daneben nur noch Schätzlauf und Spendenlauf als „folgen“; „So funktioniert’s“ erklärt Takt und Ausscheiden', async ({ page }) => {
+  test('Schritt 1: vierte Kachel; als „folgen“ steht nur noch der Spendenlauf; „So funktioniert’s“ erklärt Takt und Ausscheiden', async ({ page }) => {
     await start(page);
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     const wahl = page.getByRole('radio', { name: /Last One Standing/ });
     await expect(wahl).toContainText('Startabstand · Ausscheiden · für Fitte');
-    await expect(page.getByRole('radio')).toHaveCount(4);
-    await expect(page.locator('.formatwahl-folgen')).toContainText('Schätzlauf');
+    await expect(page.getByRole('radio')).toHaveCount(5);
+    await expect(page.locator('.formatwahl-folgen')).toContainText('Spendenlauf');
     await expect(page.locator('.formatwahl-folgen')).not.toContainText('Last One Standing');
     await pruefeAnsicht(page);
 

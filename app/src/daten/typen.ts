@@ -102,6 +102,12 @@ export interface Lauf {
   regeln: Regeln;
   /** Fehlt bei Events aus Paket 1: dann gelten die Standards. */
   optionen?: Optionen;
+  /**
+   * Schätzlauf: Stand der Auflösung (design/AENDERUNGEN.md, „Schätzlauf“). Fehlt, solange die Auflösung nicht begonnen hat.
+   * Aufgedeckt sind alle Plätze ab bisPlatz (Platz für Platz von hinten nach vorn); bei 1 ist alles aufgelöst.
+   * Gespeichert, damit es nach dem Neuladen beim selben Platz weitergeht.
+   */
+  aufloesung?: { bisPlatz: number };
 }
 
 export const optionenVon = (lauf: Lauf): Optionen => ({ ...STANDARD_OPTIONEN, ...lauf.optionen });
@@ -141,6 +147,11 @@ export interface Teilnahme {
    * ohne Datenumbau möglich sind; die Bedienung erlaubt vorerst höchstens eine (design/AENDERUNGEN.md Nr. 4).
    */
   gruppen?: string[];
+  /**
+   * Schätzlauf: die eigene Prognose in ganzen Sekunden, wie sie vor dem Start eingetragen wurde (docs/05: Die Prognose
+   * gehört zur Teilnahme). Ab dem Start gesperrt; Korrekturen stehen dann im Protokoll (Kommando „prognose“).
+   */
+  prognoseSek?: number;
 }
 
 export type ProtokollEintrag = Eintrag & { laufId: string; nr: number };

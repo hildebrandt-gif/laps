@@ -33,10 +33,15 @@ function regelnGueltig(r: unknown): r is Regeln {
     && typeof r.autoStart === 'boolean' && typeof r.scansperre === 'boolean' && typeof r.nachfrage === 'boolean' && typeof r.laufrichtung === 'boolean'
     && (r.wertungsart === undefined || r.wertungsart === 'strecke' || r.wertungsart === 'runden' || r.wertungsart === 'zeit')
     && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400))
-    && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend');
+    && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend')
+    && (r.schaetzung === undefined || r.schaetzung === 'eigene' || r.schaetzung === 'gemeinsam')
+    && (r.zielzeitSek === undefined || (Number.isInteger(r.zielzeitSek) && (r.zielzeitSek as number) > 0 && (r.zielzeitSek as number) < 86400));
 }
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen']);
+/** Schätzlauf: eine Prognose in ganzen Sekunden, unter 24 Stunden. */
+export const istPrognose = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 86400;
+
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'umbuchen', 'prognose']);
 const GESCHLECHTER = new Set(['w', 'm', 'd']);
 /** Wertungsgruppen eines Events: Liste aus Kennung und Name, jede Kennung nur einmal. Fehlt bei Events ohne Gruppen. */
 function gruppenGueltig(v: unknown): boolean {
@@ -61,10 +66,12 @@ export function pruefeEventDaten(d: unknown): Befund[] {
   if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
   else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
   else if (!(lauf.optionen === undefined || (istObjekt(lauf.optionen) && Object.values(lauf.optionen).every(v => typeof v === 'boolean')))) befunde.add('lauf');
+  else if (!(lauf.aufloesung === undefined || (istObjekt(lauf.aufloesung) && Number.isInteger(lauf.aufloesung.bisPlatz) && (lauf.aufloesung.bisPlatz as number) >= 1))) befunde.add('lauf');
   if (!Array.isArray(personen) || !personen.every(p => istObjekt(p) && istKennung(p.id) && istText(p.vorname) && istText(p.nachname))) befunde.add('personen');
   if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
     && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest)
-    && (t.geschlecht === undefined || GESCHLECHTER.has(t.geschlecht as string)) && (t.gruppen === undefined || (Array.isArray(t.gruppen) && t.gruppen.every(istKennung))))) befunde.add('teilnahmen');
+    && (t.geschlecht === undefined || GESCHLECHTER.has(t.geschlecht as string)) && (t.gruppen === undefined || (Array.isArray(t.gruppen) && t.gruppen.every(istKennung)))
+    && (t.prognoseSek === undefined || istPrognose(t.prognoseSek)))) befunde.add('teilnahmen');
   if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
     && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
   if (befunde.size) return [...befunde];
@@ -87,6 +94,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     if (e.art === 'umbuchen' && (!teilnahmeIds.has(e.von) || !teilnahmeIds.has(e.nach))) befunde.add('verweis');
     if (e.art === 'umbuchen' && !(Number.isInteger(e.runde) && e.runde >= 0)) befunde.add('protokoll');
     if (e.art === 'erfassung-zeit' && !istZahl(e.neueZeit)) befunde.add('protokoll');
+    if (e.art === 'prognose' && !(e.sek === null || istPrognose(e.sek))) befunde.add('protokoll');
     if (e.art === 'erfassung' && e.zustand !== undefined && !['gueltig', 'offen', 'abgelehnt'].includes(e.zustand)) befunde.add('protokoll');
   }
   if (befunde.size) return [...befunde];
@@ -143,6 +151,8 @@ export function alsRennen(d: EventDaten) {
       id: t.id, name: nameOderNummer(t), startnummer: t.startnummer, kind: !!d.event.wertungsgruppen && t.kind,
       // Geschlecht und Wertungsgruppe wirken wie „Kind“ nur mit dem Schalter; eine gelöschte Gruppe zählt nicht.
       ...(d.event.wertungsgruppen && t.geschlecht ? { geschlecht: t.geschlecht } : {}),
+      // Schätzlauf: die eigene Prognose; in anderen Formaten bleibt sie gespeichert, zählt aber nicht
+      ...(d.lauf.regeln.format === 'schaetzlauf' && t.prognoseSek ? { prognoseSek: t.prognoseSek } : {}),
       ...(d.event.wertungsgruppen && t.gruppen?.some(g => gruppenIds.has(g)) ? { gruppen: t.gruppen.filter(g => gruppenIds.has(g)) } : {})
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)

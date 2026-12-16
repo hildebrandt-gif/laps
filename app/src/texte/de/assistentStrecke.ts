@@ -33,13 +33,23 @@ export const assistentStrecke = {
     },
     paceUpHinweis: 'Alle starten jede Runde gemeinsam. Die nächste Runde startest du von Hand, wenn alle im Ziel sind.',
     paceRaceHinweis: 'Wer das Limit nicht schafft, scheidet aus. Die nächste Runde startest du von Hand, sobald alle zurück sind oder das Limit abgelaufen ist.',
-    losHinweis: 'Wer beim nächsten Start nicht zurück ist, scheidet aus. Das Rennen endet, wenn höchstens eine Person übrig ist.'
+    losHinweis: 'Wer beim nächsten Start nicht zurück ist, scheidet aus. Das Rennen endet, wenn höchstens eine Person übrig ist.',
+    /* Schätzlauf (design/paket3/schaetzlauf, Vorlagen „anlegen_eigene“ und „anlegen_gemeinsam“) */
+    schaetzung: {
+      frage: 'Was wird geschätzt?',
+      art: { eigene: 'Eigene Prognose', gemeinsam: 'Gleiche Zielzeit für alle' },
+      erklaerung: {
+        eigene: 'Jede Person schätzt vor dem Start ihre eigene Zeit. Fair für alle Tempos.',
+        gemeinsam: (zielzeit: string) => `Alle laufen auf dieselbe Zielzeit, zum Beispiel ${zielzeit}. Gut für Schulklassen und Gruppen.`
+      }
+    }
   },
   /* Textlink am Ende des Erklärungstexts, öffnet „So funktioniert’s“ */
   regelnAnzeigen: 'Regeln anzeigen',
 
   feld: {
-    strecke: { titel: 'Länge der Strecke', hinweis: 'Unter 1 km in Metern, z. B. 100 m für einen Sprint.' },
+    strecke: { titel: 'Länge der Strecke', hinweis: 'Unter 1 km in Metern, z. B. 100 m für einen Sprint.', hinweisSchaetzlauf: 'Unter 1 km in Metern, z. B. 400 m.' },
+    zielzeit: { titel: 'Zielzeit für alle', hinweis: 'Diese Zeit sollen alle möglichst genau treffen.' },
     runde: { titel: 'Länge einer Runde' },
     anzahl: { titel: 'Anzahl Runden', hinweisPaceUp: 'Runde 1 ist die Ausgangsrunde ohne Strafe' },
     laufzeit: { titel: 'Laufzeit', hinweis: 'danach zählt die letzte vollständige Runde' },
@@ -47,7 +57,7 @@ export const assistentStrecke = {
     kuerzer: { titel: 'Jede Runde kürzer um', hinweis: 'in Sekunden' },
     /** Last One Standing: Der Startabstand ist zugleich das Zeitlimit jeder Runde */
     takt: { titel: 'Zeit pro Runde (Startabstand)', hinweis: (sek: number) => (sek === 60 ? 'jede Minute startet eine neue Runde' : `alle ${startabstand(sek)} startet eine neue Runde`) },
-    einheit: { m: 'm', km: 'km', min: 'min', s: 's', runden: (n: number) => (n === 1 ? 'Runde' : 'Runden') },
+    einheit: { m: 'm', km: 'km', min: 'min', minSek: 'min:sek', s: 's', runden: (n: number) => (n === 1 ? 'Runde' : 'Runden') },
     verringern: (feld: string) => `${feld} verringern`,
     erhoehen: (feld: string) => `${feld} erhöhen`,
     /** Wert im Eingabefeld der Streckenlänge, wenn sie in Kilometern steht */
@@ -109,6 +119,18 @@ export const assistentStrecke = {
       name: 'pro Runde',
       text: (rundeM: number, sek: number) => `${sek === 60 ? 'Jede Minute' : `Alle ${startabstand(sek)}`} startet eine Runde à ${distanz(rundeM)}. Wer zuletzt übrig ist, gewinnt.`,
       tempo: (pace: string) => `Nötig: schneller als ${pace} min/km`
+    },
+    schaetzlauf: {
+      eigene: {
+        kennzahl: (meter: number) => distanz(meter),
+        name: 'ohne Uhr',
+        text: 'Gelaufen wird ohne Uhr. Wer am nächsten an der eigenen Prognose ankommt, gewinnt. Die Zeiten bleiben bis zur Auflösung verdeckt.'
+      },
+      gemeinsam: {
+        kennzahl: (zielzeit: string) => zielzeit,
+        name: 'Zielzeit für alle',
+        text: (meter: number, zielzeit: string) => `Gelaufen wird ohne Uhr über ${distanz(meter)}. Wer am nächsten an ${zielzeit} ankommt, gewinnt. Die Zeiten bleiben bis zur Auflösung verdeckt.`
+      }
     }
   },
 

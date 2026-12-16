@@ -45,7 +45,7 @@ test.describe('Direktlink ins Proberennen', () => {
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
   });
 
-  for (const [wert, name] of [['classic-race', 'Classic Race'], ['pace-race', 'Pace Race'], ['PACE-UP', 'Pace Up'], ['last-one-standing', 'Last One Standing']] as const) {
+  for (const [wert, name] of [['classic-race', 'Classic Race'], ['pace-race', 'Pace Race'], ['PACE-UP', 'Pace Up'], ['last-one-standing', 'Last One Standing'], ['schaetzlauf', 'Schätzlauf']] as const) {
     test(`„?probe=${wert}“ startet sofort ein Proberennen im Format ${name}`, async ({ page }) => {
       await page.goto(`/?probe=${wert}`);
       await expect(leiste(page)).toContainText(`Proberennen · ${name}`);
@@ -57,7 +57,7 @@ test.describe('Direktlink ins Proberennen', () => {
   test('„?probe“ öffnet beim allerersten Aufruf die Auswahl des Proberennens; „Abbrechen“ lässt die App, wie sie ist', async ({ page }) => {
     await page.goto('/?probe');
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, /Schätzlauf/, 'Abbrechen']);
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible(); // dahinter: der erste Start
     expect(await adresse(page)).toMatchObject({ weg: '/', zusatz: '' });
     await pruefeAnsicht(page);
@@ -75,7 +75,7 @@ test.describe('Direktlink ins Proberennen', () => {
   });
 
   test('ein unbekannter Wert öffnet einfach die App', async ({ page }) => {
-    for (const wert of ['marathon', 'klassisch', 'schaetzlauf']) {
+    for (const wert of ['marathon', 'klassisch', 'spendenlauf']) {
       await page.goto(`/?probe=${wert}`);
       await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
       await expect(page.getByRole('alertdialog')).toHaveCount(0);

@@ -22,9 +22,11 @@ const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
   'pace-up': { runden: 3, rundenKm: 0.4 },
   'pace-race': { rundenKm: 0.4, limitSek: 120, limitSchritt: 30 },
-  'last-one-standing': { rundenKm: 0.4, limitSek: 180 }
+  'last-one-standing': { rundenKm: 0.4, limitSek: 180 },
+  // Schätzlauf: das Beispiel der Vorlage (design/paket3/schaetzlauf) – 5 km, jede Person mit eigener Prognose
+  schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 5, schaetzung: 'eigene' }
 };
-const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing'];
+const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf'];
 
 export function useProberennen(): { oeffnen: () => void; starte: (format: FormatId) => Promise<void>; teile: ReactNode } {
   const { speicher } = useApp();
@@ -35,7 +37,7 @@ export function useProberennen(): { oeffnen: () => void; starte: (format: Format
   const starte = useCallback(async (format: FormatId) => {
     setOffen(false);
     try {
-      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer] });
+      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer], ...(format === 'schaetzlauf' ? { prognosen: [...tx.prognosen] } : {}) });
       zaehlePunkt('proberennen-gestartet', format);
       geheZu(wegZu.event(d.event.id));
     } catch { melde(tx.fehler, true); }

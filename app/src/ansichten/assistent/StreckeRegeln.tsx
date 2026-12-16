@@ -13,7 +13,7 @@ import { StartnummerKarte } from '../../design/StartnummerKarte';
 import type { Gleichstand } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
-import { EventFeld, GleichstandZeile, Umschalter, useRegelnBearbeiten } from './regelTeile';
+import { EventFeld, GleichstandZeile, SchaetzungWahl, Umschalter, useRegelnBearbeiten } from './regelTeile';
 import type { Schalter } from './regelTeile';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
@@ -73,8 +73,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
-  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer } = felder;
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
+  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
   const [regelnOffen, setRegelnOffen] = useState(false);
@@ -142,6 +142,12 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 <div className="sr-felder">{feldRunde}{feldTakt}</div>
                 <p className="sr-hinweis">{tx.wertung.losHinweis}</p>
               </>
+            ) : schaetzlauf ? (
+              <>
+                {/* Schätzlauf: eine Strecke; bei „Gleiche Zielzeit für alle“ dazu die Zielzeit (design/paket3/schaetzlauf) */}
+                <SchaetzungWahl wert={stand.schaetzung} zielzeitSek={stand.zielzeitSek} onWahl={schaetzung => { if (schaetzung !== aktuell.current.schaetzung) setze({ schaetzung }); }} />
+                <div className="sr-felder">{feldStrecke}{stand.schaetzung === 'gemeinsam' && feldZielzeit}</div>
+              </>
             ) : !klassisch ? (
               <>
                 {/* Pace Race: Rundenlänge und Limit, darunter die Verkürzung und die Vorschau der Limits mit dem nötigen Tempo */}
@@ -166,7 +172,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <StartnummerKarte
               titel={tx.vorschau.startnummer} event={eventName} farbe={`var(--format-${format})`}
               nummer={erste?.startnummer ?? tx.vorschau.beispielNummer} name={(erste && anzeigeName(erste)) || tx.vorschau.beispielName}
-              zeile={tx.vorschau.zeile(t.formate[format].name, regel.kennzahl)}
+              zeile={tx.vorschau.zeile(t.formate[format].name, schaetzlauf ? tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM) : regel.kennzahl)}
             />
           </div>
           <div className="sr-regel">

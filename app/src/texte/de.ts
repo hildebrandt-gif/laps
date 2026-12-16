@@ -20,6 +20,7 @@ import { formatRegeln } from './de/formatRegeln';
 import { meineEvents } from './de/meineEvents';
 import { rechtliches } from './de/rechtliches';
 import { rennen } from './de/rennen';
+import { schaetzlauf } from './de/schaetzlauf';
 import { wertungsgruppen } from './de/wertungsgruppen';
 
 export const de = {
@@ -59,6 +60,7 @@ export const de = {
   rennen,
   ergebnis,
   wertungsgruppen,
+  schaetzlauf,
   druck,
   formatRegeln,
   eventEinstellungen,

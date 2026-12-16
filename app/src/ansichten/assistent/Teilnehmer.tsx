@@ -14,6 +14,7 @@ import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { leseNamensliste } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
+import { PrognoseFeld } from '../Prognose';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
@@ -33,6 +34,12 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   // Pace Up: Der Schalter entscheidet, ob Kinder und Erwachsene bei den Strafen getrennt verglichen werden – nach dem Start bleibt er, wie er ist.
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && daten.protokoll.length > 0;
   const anpassen = event.nummernAnpassen !== false;
+  // Schätzlauf mit eigener Prognose: Spalte „Prognose“ und Karte „Prognosen“ (design/paket3/schaetzlauf, ipad_prognosen)
+  const regeln = daten.lauf.regeln;
+  const prognosen = regeln.format === 'schaetzlauf' && regeln.schaetzung !== 'gemeinsam';
+  const prognosenGesperrt = daten.protokoll.length > 0;
+  const mitPrognose = teilnahmen.filter(p => p.prognoseSek).length;
+  const ts = t.schaetzlauf;
 
   const [suche, setSuche] = useState('');
   const [fenster, setFenster] = useState(false);
@@ -79,7 +86,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     miss();
     window.addEventListener('resize', miss);
     return () => window.removeEventListener('resize', miss);
-  }, [mitSuche, leer, gruppen, alleWegMoeglich]);
+  }, [mitSuche, leer, gruppen, prognosen, alleWegMoeglich]);
   const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: neuLaden });
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
@@ -161,13 +168,15 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
         <section className="tn-haupt">
           <div className="tn-kopf">
             <span className="schritt-marke">{tx.marke}</span>
-            <h1 className="schritt-titel">{tx.titel}</h1>
+            <h1 className="schritt-titel">{prognosen ? ts.teilnehmer.titel : tx.titel}</h1>
             {liste.length === 0
               ? <p className="tn-einleitung">{tx.leer}</p>
+              : prognosen
+              ? <p className="tn-einleitung"><b>{ts.teilnehmer.zaehler(tx.anzahl(liste.length), mitPrognose, liste.length)}</b>{ts.teilnehmer.einleitung(regeln.rundenKm > 0 ? t.assistent.strecke.regel.schaetzlauf.eigene.kennzahl(Math.round(regeln.rundenKm * 1000)) : '')}</p>
               : <p className="tn-einleitung"><b>{tx.anzahl(liste.length)}</b>{tx.einleitung.vorGriff} <span className="tn-griff-zeichen" aria-hidden="true">⋮⋮</span> {tx.einleitung.nachGriff}</p>}
           </div>
 
-          <div className={'tn-liste' + (gruppen ? ' mit-kind' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
+          <div className={'tn-liste' + (gruppen ? ' mit-kind' : '') + (prognosen ? ' mit-prognose' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
             {mitSuche && (
               <label className="tn-suche">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -176,7 +185,8 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
             )}
             <div className="tn-spalten" aria-hidden="true">
               <span /><span>{tx.spalten.nr}</span><span>{tx.spalten.name}</span>
-              {gruppen && <><span>{t.wertungsgruppen.spalten.geschlecht}</span><span>{t.wertungsgruppen.spalten.gruppe}</span><span>{tx.spalten.kids}</span></>}
+              {gruppen && <><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.geschlecht}</span><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.gruppe}</span><span className="tn-sp-angabe">{tx.spalten.kids}</span></>}
+              {prognosen && <span className="tn-sp-prognose">{ts.feld.spalte}</span>}
               <span />
             </div>
             <div className="tn-zeilen" role="list" aria-label={tx.liste} ref={tabelle} style={hoehe ? { maxHeight: hoehe } : undefined}>
@@ -198,6 +208,10 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                         <button type="button" className="tn-kind" aria-pressed={p.kind} aria-label={tx.kindFuer(wer)}
                           onClick={() => void speichere(() => speicher.teilnehmerAendern(p.id, { kind: !p.kind }))}>{tx.kind}</button>
                       </span>
+                    )}
+                    {prognosen && (
+                      <PrognoseFeld wert={p.prognoseSek} wer={wer} gesperrt={prognosenGesperrt} klasse="tn-prognose"
+                        onSpeichern={sek => speichere(() => speicher.prognoseSetzen(p.id, sek))} />
                     )}
                     <button type="button" className="tn-weg" aria-label={tx.entfernen(wer)}
                       onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tx.entfernt(wer)); })}>✕</button>
@@ -224,6 +238,12 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
           <button type="button" className="tn-mehrere" ref={mehrKnopf} aria-haspopup="dialog" onClick={() => setFenster(true)}>
             <span aria-hidden="true">+</span> {tx.mehrere.knopf}
           </button>
+          {prognosen && (
+            <section className="tn-karte tn-prognosen" aria-label={ts.teilnehmer.karte.titel}>
+              <span className="tn-karte-titel"><b>{ts.teilnehmer.karte.titel}</b><span>{ts.teilnehmer.karte.stand(mitPrognose, liste.length)}</span></span>
+              <span className="tn-karte-text">{prognosenGesperrt ? ts.teilnehmer.karte.gesperrt : ts.teilnehmer.karte.text}</span>
+            </section>
+          )}
           <section className="tn-karte tn-gruppen">
             <div className="tn-karte-kopf">
               <span className="tn-karte-titel"><b>{tx.gruppen.titel}</b><span>{tx.gruppen.unter}</span></span>

@@ -11,6 +11,7 @@ import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, St
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
 import { DATEN_VERSION, gruppenNameFehler, STANDARD_OPTIONEN } from './typen';
+import { istPrognose } from './pruefung';
 import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, SicherungAlle, Teilnahme, Wertungsgruppe } from './typen';
 
 interface Schema extends DBSchema {
@@ -22,9 +23,15 @@ interface Schema extends DBSchema {
   einstellungen: { key: string; value: unknown };
 }
 
-export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig' | 'name-zu-lang' | 'gruppe-vorhanden';
+export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig' | 'name-zu-lang' | 'gruppe-vorhanden' | 'prognose-ungueltig';
 /** Geschlecht und Wertungsgruppe einer Person; `null` nimmt die Angabe zurück. Vorerst höchstens eine Gruppe. */
 export interface WertungsAngaben { geschlecht?: Geschlecht | null; gruppe?: string | null }
+/** Schätzlauf: die Prognose in der Form, in der sie an der Teilnahme steht (ohne Angabe: nichts). */
+function prognose(sek: number | null | undefined): Pick<Teilnahme, 'prognoseSek'> {
+  if (sek == null) return {};
+  if (!istPrognose(sek)) throw new SpeicherProblem('prognose-ungueltig');
+  return { prognoseSek: sek };
+}
 /** Die Angaben in der Form, in der sie an der Teilnahme stehen. Eine Gruppe, die es im Event nicht gibt, wird nicht gespeichert. */
 function wertungsAngaben(event: Event, a: WertungsAngaben): Pick<Teilnahme, 'geschlecht' | 'gruppen'> {
   return {
@@ -274,7 +281,8 @@ export async function oeffneSpeicher(name = 'laps') {
         if (format === d.lauf.regeln.format) return d.lauf;
         if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
         const { nachfrage, scansperre, gleichstand } = d.lauf.regeln;
-        const lauf: Lauf = { ...d.lauf, regeln: { ...standardRegeln(format), nachfrage, scansperre, ...(gleichstand ? { gleichstand } : {}) } };
+        const { aufloesung: _alt, ...ohne } = d.lauf;
+        const lauf: Lauf = { ...ohne, regeln: { ...standardRegeln(format), nachfrage, scansperre, ...(gleichstand ? { gleichstand } : {}) } };
         await db.put('laeufe', lauf);
         await beruehrt(eventId, jetzt);
         return lauf;
@@ -306,6 +314,8 @@ export async function oeffneSpeicher(name = 'laps') {
         const tx = db.transaction('protokoll', 'readwrite');
         for (const e of d.protokoll) await tx.store.delete(e.id);
         await tx.done;
+        // Schätzlauf: Auch die Auflösung beginnt wieder von vorn.
+        if (d.lauf.aufloesung) { const { aufloesung: _alt, ...ohne } = d.lauf; await db.put('laeufe', ohne); }
         await beruehrt(eventId, jetzt);
       });
     },
@@ -315,7 +325,7 @@ export async function oeffneSpeicher(name = 'laps') {
      * Beispiel-Teilnehmern, sofort startbereit. Es gibt immer nur eines: Ein neues ersetzt das vorige.
      * Hinweise bei zu schnellen Zeiten sind aus (kurze Übungsrunden), der Doppelscanschutz bleibt.
      */
-    async proberennenAnlegen(angaben: { name: string; format: FormatId; regeln: Partial<Regeln>; namen: string[] }, jetzt = Date.now()): Promise<EventDaten> {
+    async proberennenAnlegen(angaben: { name: string; format: FormatId; regeln: Partial<Regeln>; namen: string[]; /** Schätzlauf: Prognosen in Sekunden, in der Reihenfolge der Namen (null: ohne) */ prognosen?: (number | null)[] }, jetzt = Date.now()): Promise<EventDaten> {
       return nacheinander(async () => {
         for (const alt of await db.getAll('events')) if (alt.probe) await eventLoeschen(alt.id);
         const st = { ...STANDARDS, ...((await db.get('einstellungen', 'standards')) as Partial<Standards> | undefined) };
@@ -326,7 +336,7 @@ export async function oeffneSpeicher(name = 'laps') {
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const personen: Person[] = angaben.namen.map(vorname => ({ id: neueId(), vorname, nachname: '' }));
-        const teilnahmen: Teilnahme[] = personen.map((p, i) => ({ id: neueId(), eventId: event.id, laufId: lauf.id, personId: p.id, reihenfolge: i, startnummer: String(i + 1), vorname: p.vorname, nachname: '', kind: false }));
+        const teilnahmen: Teilnahme[] = personen.map((p, i) => ({ id: neueId(), eventId: event.id, laufId: lauf.id, personId: p.id, reihenfolge: i, startnummer: String(i + 1), vorname: p.vorname, nachname: '', kind: false, ...prognose(angaben.prognosen?.[i]) }));
         if (pruefeEventDaten({ event, lauf, personen, teilnahmen, protokoll: [] }).length) throw new SpeicherProblem('ungueltig');
         const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen'], 'readwrite');
         await tx.objectStore('events').put(event);
@@ -387,7 +397,7 @@ export async function oeffneSpeicher(name = 'laps') {
     /* ---------- Teilnehmer ---------- */
 
     /** Trägt eine Person direkt im Event ein. Die Startnummer wird fortlaufend vergeben, wenn keine angegeben ist. */
-    async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string } & WertungsAngaben, jetzt = Date.now()): Promise<Teilnahme> {
+    async teilnehmerHinzufuegen(eventId: string, angaben: { vorname: string; nachname?: string; kind?: boolean; startnummer?: string; prognoseSek?: number } & WertungsAngaben, jetzt = Date.now()): Promise<Teilnahme> {
       return nacheinander(async () => {
         const vorname = angaben.vorname.trim();
         if (!vorname) throw new SpeicherProblem('name-fehlt');
@@ -398,7 +408,7 @@ export async function oeffneSpeicher(name = 'laps') {
           id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
           reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
           startnummer: angaben.startnummer ?? String(nummern.length ? Math.max(...nummern) + 1 : 1),
-          vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben)
+          vorname: person.vorname, nachname: person.nachname, kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben), ...prognose(angaben.prognoseSek)
         };
         const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
         await Promise.all([tx.objectStore('personen').put(person), tx.objectStore('teilnahmen').put(teilnahme), tx.done]);
@@ -435,6 +445,36 @@ export async function oeffneSpeicher(name = 'laps') {
      * (docs/05, Entscheidungen vom 01.12.2026). Eine von Hand gesetzte Startnummer gilt als fest; sie muss im Event frei sein.
      * Namen und Nummern lassen sich auch während des Rennens ändern (die Oberfläche fragt bei Nummern nach).
      */
+    /**
+     * Schätzlauf: die Prognose einer Person eintragen, ändern oder entfernen (null) – nur bis zum Start. Danach ist sie
+     * gesperrt; Korrekturen laufen über das Protokoll (eingabe mit dem Kommando „prognose“).
+     */
+    async prognoseSetzen(teilnahmeId: string, sek: number | null, jetzt = Date.now()): Promise<Teilnahme> {
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const d = await geprueft(t.eventId);
+        if (status(alsRennen(d)).phase !== 'bereit') throw new SpeicherProblem('schon-gestartet');
+        const { prognoseSek: _alt, ...ohne } = t;
+        const neu: Teilnahme = { ...ohne, ...prognose(sek) };
+        await db.put('teilnahmen', neu);
+        await beruehrt(t.eventId, jetzt);
+        return neu;
+      });
+    },
+
+    /** Schätzlauf: Stand der Auflösung speichern (aufgedeckt sind alle Plätze ab bisPlatz); null: noch nicht begonnen. */
+    async aufloesungSetzen(eventId: string, bisPlatz: number | null, jetzt = Date.now()): Promise<Lauf> {
+      return nacheinander(async () => {
+        const d = await geprueft(eventId);
+        const { aufloesung: _alt, ...ohne } = d.lauf;
+        const lauf: Lauf = bisPlatz === null ? ohne : { ...ohne, aufloesung: { bisPlatz: Math.max(1, Math.round(bisPlatz)) } };
+        await db.put('laeufe', lauf);
+        await beruehrt(eventId, jetzt);
+        return lauf;
+      });
+    },
+
     async teilnehmerAendern(teilnahmeId: string, aenderung: { name?: string; kind?: boolean; startnummer?: string } & WertungsAngaben, jetzt = Date.now()): Promise<Teilnahme> {
       return nacheinander(async () => {
         const t = await db.get('teilnahmen', teilnahmeId);
@@ -593,7 +633,7 @@ export async function oeffneSpeicher(name = 'laps') {
      * Nachmeldung zugleich im Protokoll festgehalten (Regeln: docs/05, „Nachmelden im laufenden Rennen“).
      * Person, Teilnahme und Protokoll-Eintrag werden gemeinsam gespeichert – oder gar nicht, wenn die Regeln es nicht zulassen.
      */
-    async nachmelden(eventId: string, angaben: { name: string; kind?: boolean; startnummer?: string } & WertungsAngaben, zeit = Date.now()): Promise<Ausgang & { teilnahme?: Teilnahme }> {
+    async nachmelden(eventId: string, angaben: { name: string; kind?: boolean; startnummer?: string; prognoseSek?: number } & WertungsAngaben, zeit = Date.now()): Promise<Ausgang & { teilnahme?: Teilnahme }> {
       return nacheinander(async () => {
         const vorname = angaben.name.trim();
         if (!vorname) throw new SpeicherProblem('name-fehlt');
@@ -608,9 +648,12 @@ export async function oeffneSpeicher(name = 'laps') {
           id: neueId(), eventId, laufId: d.lauf.id, personId: person.id,
           reihenfolge: d.teilnahmen.length ? Math.max(...d.teilnahmen.map(t => t.reihenfolge)) + 1 : 0,
           startnummer: wunsch !== undefined ? String(parseInt(wunsch, 10)) : String(nummern.length ? Math.max(...nummern) + 1 : 1),
-          ...(wunsch !== undefined ? { nummerFest: true } : {}), vorname, nachname: '', kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben)
+          ...(wunsch !== undefined ? { nummerFest: true } : {}), vorname, nachname: '', kind: !!angaben.kind, ...wertungsAngaben(d.event, angaben),
+          // Schätzlauf: Eine Prognose gibt es bei der Nachmeldung nur vor dem Start; danach läuft die Person außer Wertung,
+          // bis sie im Korrekturmodus nachgetragen wird.
+          ...(status(alsRennen(d)).phase === 'bereit' ? prognose(angaben.prognoseSek) : {})
         };
-        const a = nachmelden(alsRennen(d), { id: teilnahme.id, name: vorname, startnummer: teilnahme.startnummer, kind: teilnahme.kind }, zeit, neueId);
+        const a = nachmelden(alsRennen(d), { id: teilnahme.id, name: vorname, startnummer: teilnahme.startnummer, kind: teilnahme.kind, ...(teilnahme.prognoseSek ? { prognoseSek: teilnahme.prognoseSek } : {}) }, zeit, neueId);
         if (!a.ok) return a;
         const tx = db.transaction(['personen', 'teilnahmen', 'protokoll'], 'readwrite');
         await tx.objectStore('personen').put(person);

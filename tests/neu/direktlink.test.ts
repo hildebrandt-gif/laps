@@ -15,17 +15,18 @@ describe('Direktlink ins Proberennen: was die Adresse verlangt', () => {
     expect(leseDirektlink('?probe=')).toEqual({ art: 'wahl' });
   });
 
-  it('die vier Formate tragen in der Adresse ihren Namen, nicht die interne Kennung', () => {
+  it('die fünf Formate tragen in der Adresse ihren Namen, nicht die interne Kennung', () => {
     expect(leseDirektlink('?probe=classic-race')).toEqual({ art: 'format', format: 'klassisch' });
     expect(leseDirektlink('?probe=pace-up')).toEqual({ art: 'format', format: 'pace-up' });
     expect(leseDirektlink('?probe=pace-race')).toEqual({ art: 'format', format: 'pace-race' });
     expect(leseDirektlink('?probe=last-one-standing')).toEqual({ art: 'format', format: 'last-one-standing' });
+    expect(leseDirektlink('?probe=schaetzlauf')).toEqual({ art: 'format', format: 'schaetzlauf' });
     expect(leseDirektlink('?probe=Pace-Up')).toEqual({ art: 'format', format: 'pace-up' }); // Schreibweise egal
     expect(leseDirektlink('?utm_source=x&probe=pace-race')).toEqual({ art: 'format', format: 'pace-race' });
   });
 
   it('ohne „probe“ oder mit unbekanntem Wert: nichts – die App öffnet sich wie immer', () => {
-    for (const zusatz of ['', '?', '?x=1', '?probe=marathon', '?probe=klassisch', '?probe=schaetzlauf', '?probe=__proto__', '?probe=constructor', '?proberennen', '?Probe=pace-up']) {
+    for (const zusatz of ['', '?', '?x=1', '?probe=marathon', '?probe=klassisch', '?probe=spendenlauf', '?probe=__proto__', '?probe=constructor', '?proberennen', '?Probe=pace-up']) {
       expect(leseDirektlink(zusatz), zusatz).toBeNull();
     }
   });

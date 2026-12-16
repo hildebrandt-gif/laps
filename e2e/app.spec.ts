@@ -51,7 +51,7 @@ test.describe('Erster Start', () => {
     await start(page);
     await page.getByRole('button', { name: 'Proberennen starten' }).click();
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, /Schätzlauf/, 'Abbrechen']);
     await wahl.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(wahl).toHaveCount(0);
     await page.getByRole('link', { name: 'Event anlegen', exact: true }).click();
@@ -342,7 +342,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(4); // Classic Race, Pace Up, Pace Race, Last One Standing (seit 3.1)
+    await expect(page.getByRole('radio')).toHaveCount(5); // Classic Race, Pace Up, Pace Race, Last One Standing (seit 3.1), Schätzlauf (seit 3.3)
     await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet
@@ -350,8 +350,8 @@ test.describe('Event anlegen im Assistenten', () => {
     // Die übrigen Formate sind nicht wählbar, aber angekündigt
     await expect(page.getByText('Weitere Wettkampfformate folgen')).toBeVisible();
     await expect(page.getByText('Diese Formate kommen mit der ersten Vollversion dazu:')).toBeVisible();
-    for (const name of ['Schätzlauf', 'Spendenlauf']) await expect(page.locator('.formatwahl-folgen').getByText(name, { exact: true })).toBeVisible();
-    await expect(page.locator('.formatwahl-folgen')).not.toContainText('Last One Standing');
+    await expect(page.locator('.formatwahl-folgen').getByText('Spendenlauf', { exact: true })).toBeVisible();
+    await expect(page.locator('.formatwahl-folgen')).not.toContainText(/Last One Standing|Schätzlauf/);
     await pruefeAnsicht(page);
   });
 

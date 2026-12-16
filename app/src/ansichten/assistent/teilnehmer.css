@@ -20,6 +20,13 @@
 /* Liste */
 .tn-liste { border-radius: 18px; background: var(--flaeche); overflow: hidden; --tn-spalten: 28px 52px minmax(0, 1fr) 40px; }
 .tn-liste.mit-kind { --tn-spalten: 28px 52px minmax(0, 1fr) 104px 150px 84px 40px; }
+/* Schätzlauf: Spalte „Prognose“. Mit Wertungsgruppen dazu stehen deren Angaben in einer zweiten Zeile unter dem Namen. */
+.tn-liste.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px 40px; }
+.tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px 40px; }
+.tn-liste.mit-kind.mit-prognose .tn-sp-angabe { display: none; }
+.tn-liste.mit-kind.mit-prognose .tn-zeile { height: auto; padding-top: 5px; padding-bottom: 8px; row-gap: 6px; }
+.tn-liste.mit-kind.mit-prognose .tn-angaben { grid-row: 2; grid-column: 3 / -1; display: grid; grid-template-columns: 104px minmax(0, 150px) 84px; gap: 8px; }
+.tn-sp-prognose { text-align: center; }
 /* Geschlecht, Wertungsgruppe und „Kind“ (Teilpaket 3.2): auf iPad und Desktop je eine Spalte, am Smartphone eine zweite Zeile */
 .tn-angaben { display: contents; }
 .tn-spalten, .tn-zeile { display: grid; grid-template-columns: var(--tn-spalten); gap: 12px; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--linie); }
@@ -87,7 +94,7 @@ input.tn-name { width: calc(100% + 20px); }
 .tn-mehrere:active { transform: translateY(1px); }
 
 .tn-karte { border-radius: 22px; background: var(--flaeche); }
-.tn-gruppen { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.tn-gruppen, .tn-prognosen { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
 .tn-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tn-nummern { padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
 .tn-karte-titel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -148,7 +155,9 @@ input.tn-name { width: calc(100% + 20px); }
   .tn-einleitung { font-size: 15px; }
   .tn-liste { --tn-spalten: 28px 34px minmax(0, 1fr) 40px; }
   .tn-liste.mit-kind { --tn-spalten: 28px 34px minmax(0, 1fr) 40px; }
-  .tn-liste.mit-kind .tn-spalten span:nth-child(n+4):not(:last-child) { display: none; }
+  .tn-liste.mit-kind .tn-sp-angabe { display: none; }
+  .tn-liste.mit-prognose, .tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 34px minmax(0, 1fr) 92px 40px; }
+  .tn-liste.mit-kind.mit-prognose .tn-angaben { grid-column: 2 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 64px; }
   .tn-liste.mit-kind .tn-zeile { height: auto; padding-bottom: 8px; }
   .tn-angaben { grid-row: 2; grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 64px; gap: 8px; }
   .tn-angaben .tn-kind { height: 44px; }

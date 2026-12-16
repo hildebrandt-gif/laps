@@ -14,8 +14,8 @@ import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
-/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1). */
-const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing'] as const;
+/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1, Schätzlauf seit 3.3). */
+const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf'] as const;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
@@ -35,6 +35,14 @@ function Symbol({ format }: { format: Wahl }) {
           <path d="M40 32V18M40 32l9 7" />
           <path d="M34 6h12M40 6v4" />
           <path d="M58 14l4-4" />
+        </>
+      ) : format === 'schaetzlauf' ? (
+        <>
+          {/* Stoppuhr mit Fragezeichen: Die Zeit ist verdeckt */}
+          <circle cx="40" cy="32" r="22" />
+          <path d="M34 6h12M40 6v4" />
+          <path d="M33 27a7 7 0 1 1 9 6.7c-1.3.5-2 1.6-2 3V39" />
+          <circle cx="40" cy="45" r="1.8" fill="currentColor" stroke="none" />
         </>
       ) : format === 'pace-race' ? (
         <>

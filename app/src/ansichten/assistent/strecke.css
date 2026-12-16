@@ -39,7 +39,7 @@
 /* Umschalter mit einem Satz Erklärung */
 .sr-wahl { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 8px; }
 .sr-wahl-frage { font-size: 15px; font-weight: 700; }
-.sr-wahl-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--feld); }
+.sr-wahl-knoepfe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--feld); }
 .sr-wahl-knoepfe button { position: relative; min-height: 42px; padding: 2px 6px; border: 0; border-radius: 12px; background: transparent; color: var(--text-leise); font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
 .sr-wahl-knoepfe button::after { content: ''; position: absolute; inset: -4px 0; }  /* Touchfläche über die ganze Höhe des Umschalters */
 .sr-wahl-knoepfe button[aria-checked='true'] { background: var(--linie-2); color: var(--text); }
