@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 15.12.2026 (zuletzt: Wellenstart und Einzelstart für Version 1, Entwürfe für Spendenlauf und Freie Zeitmessung in `design/paket3/` (noch nicht entschieden), Schätzlauf vollständig gezeichnet, Reichweitenmessung als Teilpaket 2.19, Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 17.12.2026 (zuletzt: Rückmeldungen nach Prüfpunkt D bis F (Filter „Ausgeschieden“, Rundenzahl auf der Urkunde statt „Finisher“), Wellenstart und Einzelstart für Version 1, Entwürfe für Spendenlauf und Freie Zeitmessung in `design/paket3/` (noch nicht entschieden), Schätzlauf vollständig gezeichnet, Reichweitenmessung als Teilpaket 2.19, Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,15 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Rückmeldungen nach Prüfpunkt D bis F (von Michi am 17.12.2026 entschieden, seit 17.12. live)
+
+Michi hat Last One Standing (3.1), Wertungsgruppen (3.2) und den Schätzlauf (3.3) auf dem Gerät geprüft. Bis auf zwei Punkte passte alles; beide sind gebaut und mit 3.1 bis 3.3 in `main`.
+
+| Wo | Änderung |
+| --- | --- |
+| Race Control, Last One Standing und Pace Race | Eigener Filter **„Ausgeschieden n“** neben „Im Ziel“ („Alle · Unterwegs · Im Ziel · Ausgeschieden“), sobald jemand ausgeschieden ist. Passt die Filterleiste nicht in die Breite (Smartphone, iPad hoch), lässt sie sich seitlich wischen; Suche, Startnummer und Kamera bleiben stehen. |
+| Urkunde, Last One Standing und Pace Race | Statt „FINISHER“ groß die geschafften Runden, unten der Wert „Strecke“, Platz nicht doppelt. Einzelheiten im Abschnitt „Urkunden je Format“, Zeile „Nachtrag 17.12.“. |
 
 ## Wellenstart und Einzelstart (Version 1, von Michi am 15.12.2026 entschieden)
 
