@@ -397,14 +397,16 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
       } : null;
       marken = alsLetzteImRennen(s, z) ? [{ text: u.bisZumSchluss, neben: '' }] : [];
       const letztes = z.runden > 0 ? limit(z.runden) : null;
+      // Der Platz steht schon im großen Block („1. PLATZ“ der Gesamtwertung oder „Platz 4 von 6“ unter der Rundenzahl): unten nicht noch einmal.
+      const platzImBlock = (block.art === 'platz' && z.platz !== null && block.zahl === z.platz && block.wertung === u.gesamtwertung) || (block.art === 'runden' && block.zeile !== '');
       werte = [
-        // steht die Rundenzahl schon groß im Block, entfällt der kleine Wert
-        ...(block.art === 'runden' ? [] : [{ titel: w.runden, wert: String(z.runden), unter: laengeText(z.runden * km) }]),
+        // die geschaffte Strecke; darunter klein die Rundenzahl, wenn sie nicht groß im Block steht
+        ...(km > 0 && z.runden > 0 ? [{ titel: w.strecke, wert: laengeText(z.runden * km), unter: block.art === 'runden' ? '' : w.rundenZahl(z.runden) }] : []),
         // festes Limit (Last One Standing): der Startabstand statt des „letzten Limits“
         regeln.limitSchritt > 0
           ? { titel: w.letztesLimit, wert: letztes !== null ? fmtLimit(letztes) : '–', unter: letztes !== null ? w.rundeNr(z.runden) : '' }
           : { titel: w.startabstand, wert: fmtLimit(limitFuer(regeln, 0)), unter: w.proRunde },
-        ...rundeWert, ...platzWert
+        ...rundeWert, ...(platzImBlock ? [] : platzWert)
       ];
     }
     return {

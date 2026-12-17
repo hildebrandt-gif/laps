@@ -214,11 +214,12 @@ describe('Pace Race · Urkunde', () => {
     expect(anna.marken).toEqual([{ text: 'Bis zum Schluss im Rennen', neben: '' }]);
     expect(anna.zusatz).toEqual([]); // die Marke ersetzt die frühere Zusatzzeile
     expect(anna.held).toBeNull();
+    // unten: die geschaffte Strecke mit der Rundenzahl darunter; der Platz steht schon groß im Block und nicht noch einmal
+    expect(anna.block).toMatchObject({ art: 'platz', zahl: 1 });
     expect(anna.werte).toEqual([
-      { titel: 'Runden', wert: '4', unter: '4,8 km' },
+      { titel: 'Strecke', wert: '4,8 km', unter: '4 Runden' },
       { titel: 'Letztes Limit', wert: '6:30', unter: 'Runde 4' },
-      { titel: 'Schnellste Runde', wert: '4:00', unter: 'Runde 4' },
-      { titel: 'Platz', wert: '1', unter: 'von 4' }
+      { titel: 'Schnellste Runde', wert: '4:00', unter: 'Runde 4' }
     ]);
     expect(anna.runden!.titel).toBe('4 Runden im Limit');
     expect(anna.runden!.zeilen.map(r => `R${r.nr} ${r.zeit} ${r.extra!.text}`)).toEqual(['R1 5:12 Limit 8:00', 'R2 4:58 Limit 7:30', 'R3 4:10 Limit 7:00', 'R4 4:00 Limit 6:30']);
@@ -233,10 +234,10 @@ describe('Pace Race · Urkunde', () => {
     expect(cleo.marken).toEqual([]);
     expect(cleo.runden!.titel).toBe('1 Runde im Limit');
     expect(cleo.runden!.zeilen.map(r => `R${r.nr} ${r.zeit}`)).toEqual(['R1 6:48']);
-    expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '1', unter: '1,2 km' }, { titel: 'Letztes Limit', wert: '8:00', unter: 'Runde 1' }]);
+    expect(cleo.werte).toEqual([{ titel: 'Strecke', wert: '1,2 km', unter: '1 Runde' }, { titel: 'Letztes Limit', wert: '8:00', unter: 'Runde 1' }]);
   });
 
-  it('wer keine Runde im Limit geschafft hat, bekommt trotzdem eine Urkunde – mit 0 Runden', () => {
+  it('wer keine Runde im Limit geschafft hat, bekommt trotzdem eine Urkunde – ohne Balken und ohne den Wert „Strecke“', () => {
     const app = openApp().setup({ mode: 'pace', limitSec: 480, limitStep: 30, distanceKm: 1, scansperre: false, nachfrage: false, participants: ['Anna', 'Ben', 'Cleo'] });
     app.round(T0, { Anna: '7:00', Ben: '7:10', Cleo: '7:50' });
     app.setLapTime('Cleo', 1, '8:20');   // korrigiert: über dem Limit
@@ -244,7 +245,7 @@ describe('Pace Race · Urkunde', () => {
     app.closeRound(t('17:30'));
     const cleo = urkunden(sicht(app), false).liste.find(u => u.name === 'Cleo')!;
     expect(cleo.runden).toBeNull();
-    expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '0', unter: '' }, { titel: 'Letztes Limit', wert: '–', unter: '' }]);
+    expect(cleo.werte).toEqual([{ titel: 'Letztes Limit', wert: '–', unter: '' }]);
     expect(cleo.block.art === 'wort' || cleo.block.art === 'platz').toBe(true); // niemand hat eine leere Fläche
   });
 });
@@ -279,17 +280,38 @@ describe('Pace Race und Last One Standing · Urkunde: groß die geschafften Rund
       expect(JSON.stringify(liste(app, 'alle'))).not.toMatch(/Finisher|Durchgehalten/);
     });
 
-    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: steht die Rundenzahl groß im Block, entfällt unten der kleine Wert „Runden“; beim großen Platz bleibt er`, () => {
-      const titel = (plaetze: 'alle' | 'keine') => Object.fromEntries(liste(rennen(mode), plaetze).map(u => [u.name, u.werte.map(w => w.titel)]));
-      const zweiter = 'Startabstand'; // festes Limit in beiden Rennen
-      expect(titel('alle').Anna).toEqual(['Runden', zweiter, 'Schnellste Runde', 'Platz']);
-      expect(titel('alle').Dana).toEqual([zweiter, 'Schnellste Runde', 'Platz']);
-      expect(titel('alle').Emil).toEqual([zweiter, 'Platz']);
-      expect(titel('keine').Anna).toEqual([zweiter, 'Schnellste Runde']);
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: unten „Strecke“ mit der geschafften Distanz – die Rundenzahl klein darunter nur, wenn sie nicht groß im Block steht`, () => {
+      const strecke = (plaetze: 'alle' | 'podest' | 'keine') => Object.fromEntries(liste(rennen(mode), plaetze).map(u => [u.name, u.werte.find(w => w.titel === 'Strecke')]));
+      expect(strecke('alle')).toEqual({
+        Anna: { titel: 'Strecke', wert: '5 km', unter: '5 Runden' }, Ben: { titel: 'Strecke', wert: '4 km', unter: '4 Runden' }, Cleo: { titel: 'Strecke', wert: '3 km', unter: '3 Runden' },
+        Dana: { titel: 'Strecke', wert: '2 km', unter: '' }, Emil: { titel: 'Strecke', wert: '1 km', unter: '' }
+      });
+      // „Keine“: alle haben ihre Rundenzahl groß im Block, also bleibt die Zeile darunter bei allen leer
+      expect(Object.values(strecke('keine')).map(w => w!.unter)).toEqual(['', '', '', '', '']);
+      // nirgends mehr der kleine Wert „Runden“
+      for (const plaetze of ['alle', 'podest', 'keine'] as const) expect(liste(rennen(mode), plaetze).flatMap(u => u.werte.map(w => w.titel))).not.toContain('Runden');
+    });
+
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: steht der Platz schon im großen Block, entfällt unten der Wert „Platz“`, () => {
+      const titel = (plaetze: 'alle' | 'podest' | 'keine') => Object.fromEntries(liste(rennen(mode), plaetze).map(u => [u.name, u.werte.map(w => w.titel)]));
+      // „Alle Plätze“: „1. PLATZ“ bzw. „Platz 4 von 5“ unter der Rundenzahl – unten bei niemandem ein Platz
+      expect(titel('alle')).toEqual({
+        Anna: ['Strecke', 'Startabstand', 'Schnellste Runde'], Ben: ['Strecke', 'Startabstand', 'Schnellste Runde'], Cleo: ['Strecke', 'Startabstand', 'Schnellste Runde'],
+        Dana: ['Strecke', 'Startabstand', 'Schnellste Runde'], Emil: ['Strecke', 'Startabstand']
+      });
+      // „Nur Platz 1 bis 3“ und „Keine“: ab Platz 4 bzw. für alle steht nirgends ein Platz
+      expect(titel('podest')).toEqual(titel('alle'));
+      expect(titel('keine')).toEqual(titel('alle'));
+    });
+
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: ohne Streckenlänge entfällt der Wert „Strecke“`, () => {
+      const app = rennen(mode);
+      const ohne = { ...sicht(app), rennen: { ...app.rennen, regeln: { ...app.rennen.regeln, rundenKm: 0 } } } as RennenSicht;
+      expect(urkunden(ohne, false).liste.map(u => u.werte.map(w => w.titel))).toEqual([['Startabstand', 'Schnellste Runde'], ['Startabstand', 'Schnellste Runde'], ['Startabstand', 'Schnellste Runde'], ['Startabstand', 'Schnellste Runde'], ['Startabstand']]);
     });
   }
 
-  it('wer keine Runde geschafft hat, bekommt „DABEI“ statt „0 Runden“ – ohne Platzzeile; der Wert „Runden“ bleibt', () => {
+  it('wer keine Runde geschafft hat, bekommt „DABEI“ statt „0 Runden“ – ohne Platzzeile und ohne „Strecke“; der Platz steht dann unten', () => {
     const app = openApp().setup({ mode: 'pace', limitSec: 480, limitStep: 30, distanceKm: 1, scansperre: false, nachfrage: false, participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
     app.round(T0, { Anna: '7:00', Ben: '7:10', Cleo: '7:20', Dana: '7:50' });
     app.setLapTime('Dana', 1, '8:20');   // korrigiert: über dem Limit
@@ -300,7 +322,8 @@ describe('Pace Race und Last One Standing · Urkunde: groß die geschafften Rund
     const dana = (plaetze: 'alle' | 'podest' | 'keine') => liste(app, plaetze).find(u => u.name === 'Dana')!;
     expect(dana('alle').gesamtPlatz).toBe(4);
     for (const plaetze of ['alle', 'podest', 'keine'] as const) expect(dana(plaetze).block, plaetze).toEqual({ art: 'wort', wort: 'Dabei', zeile: '' });
-    expect(dana('alle').werte[0]).toEqual({ titel: 'Runden', wert: '0', unter: '' });
+    expect(dana('alle').werte).toEqual([{ titel: 'Letztes Limit', wert: '–', unter: '' }, { titel: 'Platz', wert: '4', unter: 'von 4' }]);
+    expect(dana('podest').werte.map(w => w.titel)).toEqual(['Letztes Limit']);
     // Cleo mit einer Runde: „1 Runde“
     expect(liste(app, 'keine').find(u => u.name === 'Cleo')!.block).toEqual({ art: 'runden', zahl: 1, wort: 'Runde', zeile: '' });
   });

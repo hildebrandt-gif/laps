@@ -132,6 +132,8 @@ export const druck = {
       letztesLimit: 'Letztes Limit',
       /* Last One Standing: fester Startabstand */
       startabstand: 'Startabstand',
+      /* Pace Race und Last One Standing: klein unter der geschafften Strecke, wenn die Rundenzahl nicht groß im Block steht */
+      rundenZahl: (n: number) => (n === 1 ? '1 Runde' : `${n} Runden`),
       ohneStrafe: 'ohne Strafe', mitStrafe: (zeit: string) => `inkl. +${zeit} Strafe`, ausserWertung: 'außer Wertung'
     }
   }

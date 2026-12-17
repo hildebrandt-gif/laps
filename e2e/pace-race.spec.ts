@@ -687,14 +687,16 @@ test.describe('Pace Race · Ergebnisse', () => {
     await expect(vorschau).toContainText('Andi');
     await expect(vorschau.locator('.dr-ur-marke')).toHaveText('Bis zum Schluss im Rennen');
     await expect(vorschau).toContainText('Gesamtwertung');
-    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 5 5 km LETZTES LIMIT 6:00 Runde 5 SCHNELLSTE RUNDE 3:55 Runde 5 PLATZ 1 von 7/);
+    // unten: die geschaffte Strecke, klein darunter die Rundenzahl; der Platz steht schon groß im Block und unten nicht noch einmal
+    expect(glatt(await vorschau.innerText())).toMatch(/STRECKE 5 km 5 Runden LETZTES LIMIT 6:00 Runde 5 SCHNELLSTE RUNDE 3:55 Runde 5/);
+    expect(glatt(await vorschau.innerText())).not.toMatch(/PLATZ 1 von 7/);
     // die geschafften Runden einzeln mit ihrer Zeit und ihrem Limit
     expect(glatt(await vorschau.innerText())).toMatch(/5 RUNDEN IM LIMIT R1 5:12 Limit 8:00 R2 4:58 Limit 7:30 R3 4:10 Limit 7:00 R4 4:00 Limit 6:30 R5 3:55 Limit 6:00/i);
     await expect(vorschau).not.toContainText('Zielzeit');
     await expect(vorschau).not.toContainText('Gesamtzeit');
     // die Werte stehen nebeneinander, ohne sich zu überdecken
     const kanten = await vorschau.evaluate(el => {
-      const marken = [...el.querySelectorAll('*')].filter(k => k.children.length === 0 && ['Runden', 'Letztes Limit', 'Schnellste Runde'].includes(k.textContent!.trim()));
+      const marken = [...el.querySelectorAll('*')].filter(k => k.children.length === 0 && ['Strecke', 'Letztes Limit', 'Schnellste Runde'].includes(k.textContent!.trim()));
       return marken.map(k => { const r = k.getBoundingClientRect(); return [r.left, r.right]; });
     });
     expect(kanten).toHaveLength(3);
@@ -703,7 +705,7 @@ test.describe('Pace Race · Ergebnisse', () => {
     await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(vorschau).toContainText('Michi');
     await expect(vorschau.locator('.dr-ur-marke')).toHaveCount(0);
-    expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 SCHNELLSTE RUNDE 4:21/);
+    expect(glatt(await vorschau.innerText())).toMatch(/STRECKE 4 km 4 Runden LETZTES LIMIT 6:30 Runde 4 SCHNELLSTE RUNDE 4:21/);
     await pruefeAnsicht(page);
     // ohne Podestplatz: groß die Zahl der geschafften Runden statt „FINISHER“ (hier ist niemand „im Ziel“), darunter je nach Auswahl der Platz
     for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Nächste Person' }).click();
@@ -713,9 +715,9 @@ test.describe('Pace Race · Ergebnisse', () => {
     await expect(vorschau.locator('.dr-ur-wort')).toHaveCount(0);
     await expect(vorschau).not.toContainText(/Finisher|Durchgehalten/i);
     await expect(page.getByText('Platz 1 bis 3 groß, alle anderen mit ihrer Rundenzahl und ihrem Platz.')).toBeVisible();
-    // die Zahl steht schon groß da: unten kein kleiner Wert „Runden“ mehr
-    expect(glatt(await vorschau.innerText())).toMatch(/LETZTES LIMIT 7:30 Runde 2 SCHNELLSTE RUNDE \d:\d\d Runde \d PLATZ 6 von 7/);
-    expect(glatt(await vorschau.innerText())).not.toMatch(/RUNDEN 2 2 km/);
+    // Zahl und Platz stehen schon im Block: unten die geschaffte Strecke ohne Rundenzahl darunter, kein Wert „Runden“ und kein Wert „Platz“
+    expect(glatt(await vorschau.innerText())).toMatch(/STRECKE 2 km LETZTES LIMIT 7:30 Runde 2 SCHNELLSTE RUNDE \d:\d\d Runde \d/);
+    expect(glatt(await vorschau.innerText())).not.toMatch(/RUNDEN 2 2 km|PLATZ 6 von 7/);
     // Zahl und Wort stehen auf einer Grundlinie, so groß wie ein Platz, und bleiben in der linken Hälfte
     const mass = await vorschau.evaluate(el => {
       const kasten = (k: Element) => { const r = k.getBoundingClientRect(); return { unten: r.bottom, rechts: r.right, hoehe: parseFloat(getComputedStyle(k).fontSize) }; };
