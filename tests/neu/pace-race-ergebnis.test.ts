@@ -4,7 +4,7 @@
   Gewertet wird nur nach der Rundenzahl – nirgends steht eine Gesamtzeit. Wo ein Limit steht, steht das Tempo dabei.
 */
 import { describe, it, expect } from 'vitest';
-import { urkunden, urkundenWortGroesse } from '../../app/src/app/druck';
+import { urkunden } from '../../app/src/app/druck';
 import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/src/app/ergebnis';
 import type { Tabelle } from '../../app/src/app/ergebnis';
 import type { RennenSicht } from '../../app/src/app/useRennen';
@@ -249,7 +249,7 @@ describe('Pace Race · Urkunde', () => {
   });
 });
 
-describe('Pace Race und Last One Standing · Urkunde: „DURCHGEHALTEN“ statt „FINISHER“', () => {
+describe('Pace Race und Last One Standing · Urkunde: groß die geschafften Runden statt „FINISHER“', () => {
   /** Fünf am Start, in jeder Runde bleibt eine Person weniger im Rennen: Emil schafft 1 Runde, Dana 2, Cleo 3, Ben 4, Anna 5. */
   const rennen = (mode: 'pace' | 'los') => {
     const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'];
@@ -263,30 +263,53 @@ describe('Pace Race und Last One Standing · Urkunde: „DURCHGEHALTEN“ statt 
     }
     return app;
   };
-  const bloecke = (app: App, plaetze: 'alle' | 'podest' | 'keine') => urkunden(sicht(app), false, { plaetze, zieleinlauf: true }).liste
-    .map(u => `${u.name}: ${u.block.art === 'platz' ? `${u.block.zahl}.` : [u.block.wort, u.block.zeile].filter(Boolean).join(' · ')}`);
+  const liste = (app: App, plaetze: 'alle' | 'podest' | 'keine') => urkunden(sicht(app), false, { plaetze, zieleinlauf: true }).liste;
+  const bloecke = (app: App, plaetze: 'alle' | 'podest' | 'keine') => liste(app, plaetze).map(u => {
+    const b = u.block;
+    return `${u.name}: ${b.art === 'platz' ? `${b.zahl}.` : [b.art === 'runden' ? `${b.zahl} ${b.wort}` : b.wort, b.zeile].filter(Boolean).join(' · ')}`;
+  });
 
   for (const mode of ['pace', 'los'] as const) {
-    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: Plätze 1 bis 3 groß, ab Platz 4 „Durchgehalten“ – je nach Auswahl mit „Platz 4 von 5“ oder ohne`, () => {
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: Plätze 1 bis 3 groß, ab Platz 4 die Rundenzahl („2 Runden“, „1 Runde“) – je nach Auswahl mit „Platz 4 von 5“ oder ohne`, () => {
       const app = rennen(mode);
       expect(app.status().phase).toBe('finished');
-      expect(bloecke(app, 'alle')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: Durchgehalten · Platz 4 von 5', 'Emil: Durchgehalten · Platz 5 von 5']);
-      expect(bloecke(app, 'podest')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: Durchgehalten', 'Emil: Durchgehalten']);
-      expect(bloecke(app, 'keine')).toEqual(['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'].map(n => `${n}: Durchgehalten`));
+      expect(bloecke(app, 'alle')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: 2 Runden · Platz 4 von 5', 'Emil: 1 Runde · Platz 5 von 5']);
+      expect(bloecke(app, 'podest')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: 2 Runden', 'Emil: 1 Runde']);
+      expect(bloecke(app, 'keine')).toEqual(['Anna: 5 Runden', 'Ben: 4 Runden', 'Cleo: 3 Runden', 'Dana: 2 Runden', 'Emil: 1 Runde']);
+      expect(JSON.stringify(liste(app, 'alle'))).not.toMatch(/Finisher|Durchgehalten/);
+    });
+
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: steht die Rundenzahl groß im Block, entfällt unten der kleine Wert „Runden“; beim großen Platz bleibt er`, () => {
+      const titel = (plaetze: 'alle' | 'keine') => Object.fromEntries(liste(rennen(mode), plaetze).map(u => [u.name, u.werte.map(w => w.titel)]));
+      const zweiter = 'Startabstand'; // festes Limit in beiden Rennen
+      expect(titel('alle').Anna).toEqual(['Runden', zweiter, 'Schnellste Runde', 'Platz']);
+      expect(titel('alle').Dana).toEqual([zweiter, 'Schnellste Runde', 'Platz']);
+      expect(titel('alle').Emil).toEqual([zweiter, 'Platz']);
+      expect(titel('keine').Anna).toEqual([zweiter, 'Schnellste Runde']);
     });
   }
 
-  it('das längere Wort wird kleiner gesetzt, damit es in die linke Hälfte passt; „FINISHER“ und „DABEI“ bleiben, wie sie sind', () => {
-    const u = texte.druck.urkunden;
-    expect(urkundenWortGroesse(u.finisher)).toBe(62);
-    expect(urkundenWortGroesse(u.dabei)).toBe(62);
-    expect(urkundenWortGroesse(u.durchgehalten)).toBeLessThan(50);
+  it('wer keine Runde geschafft hat, bekommt „DABEI“ statt „0 Runden“ – ohne Platzzeile; der Wert „Runden“ bleibt', () => {
+    const app = openApp().setup({ mode: 'pace', limitSec: 480, limitStep: 30, distanceKm: 1, scansperre: false, nachfrage: false, participants: ['Anna', 'Ben', 'Cleo', 'Dana'] });
+    app.round(T0, { Anna: '7:00', Ben: '7:10', Cleo: '7:20', Dana: '7:50' });
+    app.setLapTime('Dana', 1, '8:20');   // korrigiert: über dem Limit
+    app.round(t('10:00'), { Anna: '7:00', Ben: '7:05' });
+    app.closeRound(t('17:30'));
+    app.round(t('20:00'), { Anna: '6:30' });
+    app.closeRound(t('27:00'));
+    const dana = (plaetze: 'alle' | 'podest' | 'keine') => liste(app, plaetze).find(u => u.name === 'Dana')!;
+    expect(dana('alle').gesamtPlatz).toBe(4);
+    for (const plaetze of ['alle', 'podest', 'keine'] as const) expect(dana(plaetze).block, plaetze).toEqual({ art: 'wort', wort: 'Dabei', zeile: '' });
+    expect(dana('alle').werte[0]).toEqual({ titel: 'Runden', wert: '0', unter: '' });
+    // Cleo mit einer Runde: „1 Runde“
+    expect(liste(app, 'keine').find(u => u.name === 'Cleo')!.block).toEqual({ art: 'runden', zahl: 1, wort: 'Runde', zeile: '' });
   });
 
-  it('die Erklärung der Auswahl „Platzierung“ nennt das Wort des Formats', () => {
-    const text = texte.druck.urkunden.platzierung.text;
-    expect(text.alle('Durchgehalten')).toBe('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ mit ihrem Platz.');
-    expect(text.podest('Finisher')).toBe('Platz 1 bis 3 groß, alle anderen „Finisher“ ohne Platz.');
-    expect(text.keine('Finisher')).toBe('Alle bekommen „Finisher“, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.');
+  it('die Erklärung der Auswahl „Platzierung“ nennt bei diesen Formaten die Rundenzahl statt „Finisher“', () => {
+    const p = texte.druck.urkunden.platzierung;
+    expect(p.textRunden.alle).toBe('Platz 1 bis 3 groß, alle anderen mit ihrer Rundenzahl und ihrem Platz.');
+    expect(p.textRunden.podest).toBe('Platz 1 bis 3 groß, alle anderen mit ihrer Rundenzahl, ohne Platz.');
+    expect(p.textRunden.keine).toBe('Alle bekommen groß ihre Rundenzahl, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.');
+    expect(p.text.alle).toBe('Platz 1 bis 3 groß, alle anderen „Finisher“ mit ihrem Platz.');
   });
 });

@@ -102,6 +102,11 @@
 .dr-ur-platz > span i { margin-top: 5px; font-style: normal; font-size: 8.5px; line-height: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .dr-ur-wort b { display: block; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-size: 62px; line-height: 0.9; text-transform: uppercase; }
 .dr-ur-wort i { display: block; margin-top: 6px; font-style: normal; font-size: 12px; line-height: 15px; font-weight: 600; color: #3A3336; }
+/* Pace Race und Last One Standing: „7 RUNDEN“ – die Zahl so groß wie ein Platz, das Wort daneben auf derselben Grundlinie */
+.dr-ur-rundenzahl > div { display: flex; align-items: flex-end; gap: 12px; font-family: 'Barlow Condensed', Inter, sans-serif; line-height: 0.8; text-transform: uppercase; white-space: nowrap; }
+.dr-ur-rundenzahl > div > b { font-weight: 900; font-size: 112px; }
+.dr-ur-rundenzahl > div > span { font-weight: 800; font-size: 34px; }
+.dr-ur-rundenzahl > i { display: block; margin-top: 6px; font-style: normal; font-size: 12px; line-height: 15px; font-weight: 600; color: #3A3336; }
 .dr-ur-strich { margin-top: 8px; width: 76px; height: 7px; background: var(--dr-farbe, #F1C54E); }
 .dr-ur-rechts { position: absolute; left: 376px; top: 78px; width: 296px; height: 365px; }
 .dr-ur-rechts > * { position: absolute; left: 0; right: 0; }

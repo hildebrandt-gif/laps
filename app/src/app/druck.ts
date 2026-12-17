@@ -127,8 +127,11 @@ export interface UrkundeDaten {
   name: string;
   /** „Startnummer 05 · Pace Up“ */
   unter: string;
-  /** unten links: der große Platz (Plätze 1 bis 3, Gesamtwertung, sonst Kids-Wertung) oder „FINISHER“ (Pace Race und Last One Standing: „DURCHGEHALTEN“) mit „Platz 4 von 6“ */
-  block: { art: 'platz'; zahl: number; wertung: string } | { art: 'wort'; wort: string; zeile: string };
+  /**
+   * unten links: der große Platz (Plätze 1 bis 3, Gesamtwertung, sonst Kids-Wertung) oder „FINISHER“ mit „Platz 4 von 6“.
+   * Pace Race und Last One Standing: statt „FINISHER“ groß die Zahl der geschafften Runden („7 RUNDEN“).
+   */
+  block: { art: 'platz'; zahl: number; wertung: string } | { art: 'wort'; wort: string; zeile: string } | { art: 'runden'; zahl: number; wort: string; zeile: string };
   /** Platz in der Gesamtwertung (für die Übersicht unter der Vorschau) */
   gesamtPlatz: number | null;
   /** weitere Auszeichnungen unter dem Namen, z. B. „Kids-Wertung: 1. Platz“ */
@@ -268,20 +271,10 @@ function wertungAufUrkunde(w: WertungsEintrag): string {
   return w.id === 'kids' ? u.kidsWertung : w.id === 'damen' ? u.wertungen.damen : w.id === 'herren' ? u.wertungen.herren : w.id === 'divers' ? u.wertungen.divers : u.wertungen.gruppe(w.name);
 }
 
-/** Das große Wort für alle ohne Podestplatz: „Finisher“, bei Pace Race und Last One Standing „Durchgehalten“. */
-export function urkundenWort(format: FormatId): string {
-  return mitAusscheiden(format) ? tx.urkunden.durchgehalten : tx.urkunden.finisher;
-}
-
-/** Schriftgröße des großen Worts in Pixeln des Entwurfs: „DURCHGEHALTEN“ ist länger als die linke Hälfte breit und wird kleiner gesetzt. */
-export function urkundenWortGroesse(wort: string): number {
-  return wort.length > 9 ? 47 : 62;
-}
-
 /**
  * Urkunden für alle, die mitgelaufen sind (mindestens eine Zeit), in der Reihenfolge der Wertung.
  * Die Plätze 1 bis 3 stehen groß auf der Urkunde (Gleichstände eingeschlossen), alle anderen bekommen „FINISHER“ –
- * bei Pace Race und Last One Standing „DURCHGEHALTEN“.
+ * bei Pace Race und Last One Standing groß die Zahl der geschafften Runden (dort ist niemand „im Ziel“).
  * Wertung und Daten bleiben, wie sie sind: Hier wird nur gesetzt, was Leaderboard und Ergebnis schon zeigen.
  */
 export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' | 'schaetzlauf' } {
@@ -319,7 +312,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     const laufzeit = zeiten.reduce((summe, r) => summe + r.sek, 0);
     const limit = (nr: number): number | null => s.z.runden[nr - 1]?.limit || limitFuer(regeln, nr - 1) || null;
 
-    // unten links: großer Platz oder „FINISHER“ (Pace Race und Last One Standing: „DURCHGEHALTEN“)
+    // unten links: großer Platz oder „FINISHER“ (Pace Race und Last One Standing: die Rundenzahl)
     // Platz 1 bis 3 in einer eigenen Wertung: groß, wenn es in der Gesamtwertung kein Podestplatz ist, sonst als Zeile darunter
     const podeste = teilwertungen.map(x => ({ zahl: x.plaetze.get(p.id) ?? null, wertung: x.name })).filter((x): x is { zahl: number; wertung: string } => x.zahl !== null && x.zahl <= 3);
     const gross = !mitPlatz ? null
@@ -328,7 +321,9 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     const block: UrkundeDaten['block'] = gross ? { art: 'platz', ...gross }
       // Schätzlauf ohne Prognose: im Ziel, aber ohne Platz – „FINISHER · ohne Prognose gelaufen“
       : schaetzlauf && z.platz === null && z.imZiel ? { art: 'wort', wort: u.finisher, zeile: u.schaetzlauf.ohnePrognose }
-      : { art: 'wort', wort: z.platz !== null ? urkundenWort(regeln.format) : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? (schaetzlauf ? u.schaetzlauf.platzVon : u.platzVon)(z.platz, platzierte) : '' };
+      // Pace Race und Last One Standing: groß die geschafften Runden; wer keine geschafft hat, bekommt „DABEI“ statt „0 Runden“
+      : ausscheiden && z.platz !== null ? (z.runden > 0 ? { art: 'runden', zahl: z.runden, wort: u.rundenWort(z.runden), zeile: zeige.plaetze === 'alle' ? u.platzVon(z.platz, platzierte) : '' } : { art: 'wort', wort: u.dabei, zeile: '' })
+      : { art: 'wort', wort: z.platz !== null ? u.finisher : u.dabei, zeile: zeige.plaetze === 'alle' && z.platz !== null ? (schaetzlauf ? u.schaetzlauf.platzVon : u.platzVon)(z.platz, platzierte) : '' };
     const zusatz = podeste.filter(x => x !== gross).map(x => u.auch(x.wertung, x.zahl));
 
     // Werte der unteren Zeile
@@ -403,7 +398,8 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
       marken = alsLetzteImRennen(s, z) ? [{ text: u.bisZumSchluss, neben: '' }] : [];
       const letztes = z.runden > 0 ? limit(z.runden) : null;
       werte = [
-        { titel: w.runden, wert: String(z.runden), unter: laengeText(z.runden * km) },
+        // steht die Rundenzahl schon groß im Block, entfällt der kleine Wert
+        ...(block.art === 'runden' ? [] : [{ titel: w.runden, wert: String(z.runden), unter: laengeText(z.runden * km) }]),
         // festes Limit (Last One Standing): der Startabstand statt des „letzten Limits“
         regeln.limitSchritt > 0
           ? { titel: w.letztesLimit, wert: letztes !== null ? fmtLimit(letztes) : '–', unter: letztes !== null ? w.rundeNr(z.runden) : '' }

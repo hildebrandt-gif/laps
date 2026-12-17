@@ -4,7 +4,7 @@
   gezeichnet in den Maßen des Entwurfs (712 px breit) und dreifach vergrößert. „Alle teilen“ legt die Bilder als
   Seiten in eine PDF (A4 quer, zum Ansehen und Weiterschicken).
 */
-import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundenWortGroesse, urkundeRaster, werteMass } from './druck';
+import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundeRaster, werteMass } from './druck';
 import type { UrkundeDaten, UrkundenKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
@@ -119,11 +119,20 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
     text(tx.platz.toUpperCase(), x, grundTitel(fuss - 6 - 11 - 5 - 34, 34, 34));
     ctx.font = `700 8.5px ${TEXT}`;
     sperre(ctx, u.block.wertung.toUpperCase(), x, grundText(fuss - 6 - 11, 11, 8.5), 0.2, 8.5);
+  } else if (u.block.art === 'runden') {
+    // „7 RUNDEN“: die Zahl so groß wie ein Platz, das Wort daneben auf derselben Grundlinie; darunter „Platz 4 von 6“
+    const grund = fuss - (u.block.zeile ? 6 + 15 : 0);
+    ctx.font = `900 112px ${TITEL}`;
+    const zahl = String(u.block.zahl);
+    text(zahl, links, grund);
+    const x = links + ctx.measureText(zahl).width + 12;
+    ctx.font = `800 34px ${TITEL}`;
+    text(u.block.wort.toUpperCase(), x, grund);
+    if (u.block.zeile) { ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`; text(u.block.zeile, links, grundText(fuss - 15, 15, 12)); }
   } else {
     const zeile = u.block.zeile ? 6 + 15 : 0;
-    const g = urkundenWortGroesse(u.block.wort), hoehe = g * 0.9;
-    ctx.font = `900 ${g}px ${TITEL}`;
-    text(u.block.wort.toUpperCase(), links, grundTitel(fuss - zeile - hoehe, hoehe, g));
+    ctx.font = `900 62px ${TITEL}`;
+    text(u.block.wort.toUpperCase(), links, grundTitel(fuss - zeile - 55.8, 55.8, 62));
     if (u.block.zeile) { ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`; text(u.block.zeile, links, grundText(fuss - 15, 15, 12)); }
   }
 

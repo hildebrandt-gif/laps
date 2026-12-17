@@ -705,25 +705,36 @@ test.describe('Pace Race · Ergebnisse', () => {
     await expect(vorschau.locator('.dr-ur-marke')).toHaveCount(0);
     expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 SCHNELLSTE RUNDE 4:21/);
     await pruefeAnsicht(page);
-    // ohne Podestplatz: groß „DURCHGEHALTEN“ statt „FINISHER“ (hier gibt es kein Ziel), darunter je nach Auswahl der Platz
+    // ohne Podestplatz: groß die Zahl der geschafften Runden statt „FINISHER“ (hier ist niemand „im Ziel“), darunter je nach Auswahl der Platz
     for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Nächste Person' }).click();
     await expect(vorschau).toContainText('Sebastian');
-    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('DurchgehaltenPlatz 6 von 7');
-    await expect(vorschau).not.toContainText('Finisher');
-    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ mit ihrem Platz.')).toBeVisible();
-    // das längere Wort bleibt in der linken Hälfte und berührt die Werte rechts nicht
-    const kante = await vorschau.evaluate(el => {
-      const wort = document.createRange();
-      wort.selectNodeContents(el.querySelector('.dr-ur-wort b')!);
-      return { wort: wort.getBoundingClientRect().right, rechts: el.querySelector('.dr-ur-rechts')!.getBoundingClientRect().left };
+    const block = vorschau.locator('.dr-ur-rundenzahl');
+    await expect(block).toHaveText(/^2\s*Runden\s*Platz 6 von 7$/i);
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveCount(0);
+    await expect(vorschau).not.toContainText(/Finisher|Durchgehalten/i);
+    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen mit ihrer Rundenzahl und ihrem Platz.')).toBeVisible();
+    // die Zahl steht schon groß da: unten kein kleiner Wert „Runden“ mehr
+    expect(glatt(await vorschau.innerText())).toMatch(/LETZTES LIMIT 7:30 Runde 2 SCHNELLSTE RUNDE \d:\d\d Runde \d PLATZ 6 von 7/);
+    expect(glatt(await vorschau.innerText())).not.toMatch(/RUNDEN 2 2 km/);
+    // Zahl und Wort stehen auf einer Grundlinie, so groß wie ein Platz, und bleiben in der linken Hälfte
+    const mass = await vorschau.evaluate(el => {
+      const kasten = (k: Element) => { const r = k.getBoundingClientRect(); return { unten: r.bottom, rechts: r.right, hoehe: parseFloat(getComputedStyle(k).fontSize) }; };
+      return { zahl: kasten(el.querySelector('.dr-ur-rundenzahl b')!), wort: kasten(el.querySelector('.dr-ur-rundenzahl span')!), rechts: el.querySelector('.dr-ur-rechts')!.getBoundingClientRect().left };
     });
-    expect(kante.wort).toBeLessThan(kante.rechts);
+    expect(Math.abs(mass.zahl.unten - mass.wort.unten)).toBeLessThan(1);
+    expect(mass.zahl.hoehe).toBe(112);
+    expect(mass.wort.rechts).toBeLessThan(mass.rechts);
     await pruefeAnsicht(page);
     await page.getByRole('radio', { name: 'Nur Platz 1 bis 3' }).click();
-    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('Durchgehalten');
-    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ ohne Platz.')).toBeVisible();
+    await expect(block).toHaveText(/^2\s*Runden$/i);
+    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen mit ihrer Rundenzahl, ohne Platz.')).toBeVisible();
+    // „Keine“: auch die Siegerin bekommt ihre Rundenzahl statt des Platzes
+    await page.getByRole('radio', { name: 'Keine' }).click();
+    for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Vorherige Person' }).click();
+    await expect(vorschau).toContainText('Andi');
+    await expect(block).toHaveText(/^5\s*Runden$/i);
     await page.getByRole('radio', { name: 'Alle Plätze' }).click();
-    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('DurchgehaltenPlatz 6 von 7');
+    await expect(vorschau.locator('.dr-ur-platz')).toContainText('1.');
 
     // Excel: Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace, schnellste Runde – keine „Gesamtzeit“
     await page.getByRole('link', { name: '‹ Leaderboard' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück

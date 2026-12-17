@@ -6,7 +6,7 @@
 */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, SN_ABSTAND, startnummerMass, URKUNDE, urkundenName, urkundenWortGroesse, urkundeRaster, werteMass } from '../../app/druck';
+import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, SN_ABSTAND, startnummerMass, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
@@ -106,7 +106,9 @@ export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten 
         <div className="dr-ur-block">
           {u.block.art === 'platz'
             ? <div className="dr-ur-platz"><b>{u.block.zahl}.</b><span><b>{tx.platz}</b><i>{u.block.wertung}</i></span></div>
-            : <div className="dr-ur-wort"><b style={{ fontSize: urkundenWortGroesse(u.block.wort) }}>{u.block.wort}</b>{u.block.zeile && <i>{u.block.zeile}</i>}</div>}
+            : u.block.art === 'runden'
+            ? <div className="dr-ur-rundenzahl"><div><b>{u.block.zahl}</b><span>{u.block.wort}</span></div>{u.block.zeile && <i>{u.block.zeile}</i>}</div>
+            : <div className="dr-ur-wort"><b>{u.block.wort}</b>{u.block.zeile && <i>{u.block.zeile}</i>}</div>}
           <i className="dr-ur-strich" />
         </div>
       </div>
