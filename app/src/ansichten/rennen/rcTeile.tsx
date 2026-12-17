@@ -39,10 +39,8 @@ export type Stufe = 'gross' | 'kompakt' | 'handy';
  * angezeigten Teilnehmer (`anzahl`); passen nicht alle hinein, wischt die Liste, mit Verlauf und Hinweis am unteren Rand.
  * `fest`: Das Raster bleibt innerhalb der Runde stehen (Filter „Alle“) – so ändert keine Kachel während der Runde Platz oder Größe.
  */
-export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, variante = '', frei: ohneHoehe = false, label, children }: {
+export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, frei: ohneHoehe = false, label, children }: {
   feld: RefObject<HTMLDivElement | null>; groesse: Groesse | null; event: string; runde: string; anzahl: number; fest: boolean;
-  /** Dieselbe Runde in einer anderen Zusammenstellung (Last One Standing: Ausgeschiedene eingeblendet) – mit eigenem festem Raster. */
-  variante?: string;
   /** Die Fläche hat keine feste Höhe, die Seite wischt als Ganzes (Pause auf dem Smartphone). */
   frei?: boolean; label: string;
   children: (stufe: Stufe) => ReactNode;
@@ -54,7 +52,7 @@ export function Kachelfeld({ feld, groesse, event, runde, anzahl, fest, variante
   const [mehr, setMehr] = useState(false);
   // vor der ersten Messung: geschätzt aus der Größe des Fensters, damit nichts springt
   const b = groesse?.b ?? Math.max(300, window.innerWidth - 48), h = groesse?.h ?? Math.max(120, window.innerHeight - 330);
-  const raster = fest && groesse ? rasterDerRunde(event, runde, anzahl, b, h, frei, variante) : kachelRaster(anzahl, b, h, frei);
+  const raster = fest && groesse ? rasterDerRunde(event, runde, anzahl, b, h, frei) : kachelRaster(anzahl, b, h, frei);
   const schrift = kachelSchrift(raster);
   const stufe: Stufe = b < KACHEL.handyBis ? 'handy' : raster.art === 'gross' ? 'gross' : 'kompakt';
 

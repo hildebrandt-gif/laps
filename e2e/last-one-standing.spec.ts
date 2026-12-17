@@ -5,7 +5,7 @@
   (400 m alle 3 Minuten).
   Teil 2 · Durchführen: Zielschluss und Start der nächsten Runde nach der Uhr der App – auch nach Bildschirmsperre,
   Neuladen und ohne Netz –, Wartezeit mit der Zeit bis zum Start, Töne, „Start anhalten“ und „Wieder automatisch
-  starten“, Ausgeschiedene ein- und ausblenden, Rennende von selbst, Ergebnis nach Rundenzahl.
+  starten“, Filter „Ausgeschieden“ in einer Leiste, die sich seitlich wischen lässt, Rennende von selbst, Ergebnis nach Rundenzahl.
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
@@ -103,9 +103,22 @@ const startUhr = (page: Page) => page.getByRole('timer', { name: 'Zeit bis zum S
 /** Hält die Uhr der Seite an: Ab jetzt vergeht Zeit nur noch über fastForward und runFor. */
 const halteUhrAn = async (page: Page) => page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
 const FUENF = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'];
+const person = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('listitem').filter({ hasText: name });
+/** Wo Suche, Filterreihe und die Knöpfe der Zieleingabe stehen (in ganzen Pixeln). */
+const filterzeile = (page: Page, handy: boolean) => page.evaluate(handy => {
+  const kasten = (el: Element | null) => { const r = el!.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), breite: Math.round(r.width), links: Math.round(r.left), rechts: Math.round(r.right) }; };
+  const reihe = document.querySelector('.rc-filter > .rc-filterknoepfe')!;
+  const knoepfe = [...reihe.querySelectorAll('.rc-filterknopf')];
+  // „Startnummer“ und „Kamera“: auf dem Smartphone unten beim Daumen, sonst rechts neben den Filtern
+  const eingabe = [...document.querySelectorAll(handy ? '.rc-daumen > button' : '.rc-filter-eingabe > button')].map(kasten);
+  return {
+    suche: kasten(document.querySelector('.rc-filter .rl-suche')), reihe: kasten(reihe), eingabe, fenster: window.innerWidth,
+    zeilen: new Set(knoepfe.map(k => Math.round(k.getBoundingClientRect().top))).size, letzter: kasten(knoepfe[knoepfe.length - 1]!)
+  };
+}, handy);
 
 test.describe('Last One Standing durchführen', () => {
-  test('ein ganzes Rennen: Zielschluss und nächster Start von selbst, Wartezeit mit Countdown, Töne, Start anhalten, Ausgeschiedene ausgeblendet, Rennende und Ergebnis', async ({ page }, info) => {
+  test('ein ganzes Rennen: Zielschluss und nächster Start von selbst, Wartezeit mit Countdown, Töne, Start anhalten, Filter „Ausgeschieden“, Rennende und Ergebnis', async ({ page }, info) => {
     test.setTimeout(120_000);
     const handy = info.project.name === 'Smartphone';
     await merkeToene(page);
@@ -121,6 +134,10 @@ test.describe('Last One Standing durchführen', () => {
     await expect(kasten).toContainText('Bis Zielschluss · dann startet Runde 2');
     await expect(kasten).toContainText('Limit 8:00 · 8:00 min/km');
     await expect(page.getByRole('region', { name: 'Das Limit wird kürzer' })).toHaveCount(0);
+    // solange niemand ausgeschieden ist, gibt es drei Filter
+    const filter = page.locator('.rc-filter .rc-filterknopf');
+    await expect(filter).toHaveText(['Alle 5', 'Unterwegs 5', 'Im Ziel 0']);
+    const vorher = await filterzeile(page, handy);
     await pruefeAnsicht(page);
 
     // Vier sind rechtzeitig zurück, Emil nicht: Um 8:00 schließt die Runde und Runde 2 startet im selben Moment.
@@ -134,14 +151,30 @@ test.describe('Last One Standing durchführen', () => {
     await expect(zielschluss(page)).toHaveText(/07:5\d/);
     // drei Ticks, dann das Startsignal – kein Ton „Runde abgeschlossen“ dazwischen
     expect(await toene(page)).toEqual(['countdown', 'countdown', 'countdown', 'start']);
-    // Emil ist in Runde 1 ausgeschieden: In Runde 2 steht er nicht mehr bei den Kacheln, lässt sich aber einblenden
-    await expect(page.getByRole('button', { name: /Ausgeschiedene/ })).toContainText('Ausgeschiedene einblenden (1)');
+    // Emil ist in Runde 1 ausgeschieden: In Runde 2 steht er nicht mehr bei den Kacheln. Dafür gibt es jetzt den
+    // vierten Filter „Ausgeschieden 1“ neben „Im Ziel“ – kein eigener Knopf zum Einblenden mehr.
+    await expect(filter).toHaveText(['Alle 4', 'Unterwegs 4', 'Im Ziel 0', 'Ausgeschieden 1']);
+    await expect(page.getByRole('button', { name: /Ausgeschiedene/ })).toHaveCount(0);
     await expect(kachel(page, 'Emil')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ausgeschiedene einblenden (1)' }).click();
-    await expect(kachel(page, 'Emil')).toBeVisible();
+    // Die Leiste bleibt eine Zeile und lässt sich seitlich wischen; Suche, „Startnummer“ und „Kamera“ stehen, wo sie standen.
+    const nachher = await filterzeile(page, handy);
+    expect(nachher.suche.y).toBe(vorher.suche.y);
+    expect(nachher.suche.x).toBe(vorher.suche.x);
+    expect(nachher.suche.breite).toBeGreaterThanOrEqual(140);
+    expect(nachher.eingabe).toEqual(vorher.eingabe);
+    expect(nachher.zeilen).toBe(1);
+    expect(nachher.reihe.rechts).toBeLessThanOrEqual(nachher.fenster + 1);
+    await page.getByRole('button', { name: 'Ausgeschieden 1' }).click();
+    await expect(page.getByRole('button', { name: 'Ausgeschieden 1' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(1);
+    await expect(person(page, 'Emil')).toContainText('raus in Runde 1');
+    // der angetippte Filter steht ganz im Bild, auch wenn er vorher angeschnitten war
+    const gewaehlt = await filterzeile(page, handy);
+    expect(gewaehlt.letzter.links).toBeGreaterThanOrEqual(gewaehlt.reihe.links - 1);
+    expect(gewaehlt.letzter.rechts).toBeLessThanOrEqual(gewaehlt.reihe.rechts + 1);
     await pruefeAnsicht(page);
-    await page.getByRole('button', { name: 'Ausgeschiedene ausblenden' }).click();
-    await expect(kachel(page, 'Emil')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Alle 4' }).click();
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(4);
 
     // Runde 2: Alle vier sind nach 5:00 zurück. Wartezeit: groß die Zeit bis zum Start von Runde 3.
     await page.clock.fastForward(295_000);
@@ -202,7 +235,7 @@ test.describe('Last One Standing durchführen', () => {
     await expect(kasten).toContainText('Last One Standing · Runde 4 · 1 km');
     await expect(kasten).toContainText('2 von 5 noch im Rennen');
     expect(await toene(page)).toEqual(['countdown', 'countdown', 'countdown', 'start']);
-    await expect(page.getByRole('button', { name: 'Ausgeschiedene einblenden (3)' })).toBeVisible(); // Emil, Cleo und Dana
+    await expect(filter).toHaveText(['Alle 2', 'Unterwegs 2', 'Im Ziel 0', 'Ausgeschieden 3']); // Emil, Cleo und Dana – auch aus früheren Runden
 
     // Runde 4: nur Anna schafft es. Beim Zielschluss ist höchstens eine Person übrig – das Rennen endet von selbst.
     await page.clock.fastForward(240_000);

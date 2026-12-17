@@ -4,12 +4,13 @@
   Gewertet wird nur nach der Rundenzahl – nirgends steht eine Gesamtzeit. Wo ein Limit steht, steht das Tempo dabei.
 */
 import { describe, it, expect } from 'vitest';
-import { urkunden } from '../../app/src/app/druck';
+import { urkunden, urkundenWortGroesse } from '../../app/src/app/druck';
 import { bildSeiten, detail, ehrung, hatAlleRunden, karten, tabelle, zielLeiste } from '../../app/src/app/ergebnis';
 import type { Tabelle } from '../../app/src/app/ergebnis';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { STANDARD_OPTIONEN } from '../../app/src/daten';
 import { status, wertung, zustand } from '../../app/src/rennlogik';
+import { t as texte } from '../../app/src/texte/de';
 import { openApp } from '../treiber/neu';
 import { T0, t } from '../hilfen/zeit.js';
 
@@ -245,5 +246,47 @@ describe('Pace Race · Urkunde', () => {
     expect(cleo.runden).toBeNull();
     expect(cleo.werte.slice(0, 2)).toEqual([{ titel: 'Runden', wert: '0', unter: '' }, { titel: 'Letztes Limit', wert: '–', unter: '' }]);
     expect(cleo.block.art === 'wort' || cleo.block.art === 'platz').toBe(true); // niemand hat eine leere Fläche
+  });
+});
+
+describe('Pace Race und Last One Standing · Urkunde: „DURCHGEHALTEN“ statt „FINISHER“', () => {
+  /** Fünf am Start, in jeder Runde bleibt eine Person weniger im Rennen: Emil schafft 1 Runde, Dana 2, Cleo 3, Ben 4, Anna 5. */
+  const rennen = (mode: 'pace' | 'los') => {
+    const namen = ['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'];
+    const app = openApp().setup({ mode, limitSec: 480, limitStep: 0, distanceKm: 1, scansperre: false, nachfrage: false, participants: namen });
+    app.start(T0);
+    for (let runde = 1; runde <= 5; runde++) {
+      const start = T0 + (runde - 1) * 480_000, schluss = start + 480_000;
+      if (runde > 1 && mode === 'pace') app.start(start);
+      for (const name of namen.slice(0, 6 - runde)) app.finish(name, start + 300_000);
+      if (mode === 'pace') app.closeRound(schluss); else app.auto(schluss);
+    }
+    return app;
+  };
+  const bloecke = (app: App, plaetze: 'alle' | 'podest' | 'keine') => urkunden(sicht(app), false, { plaetze, zieleinlauf: true }).liste
+    .map(u => `${u.name}: ${u.block.art === 'platz' ? `${u.block.zahl}.` : [u.block.wort, u.block.zeile].filter(Boolean).join(' · ')}`);
+
+  for (const mode of ['pace', 'los'] as const) {
+    it(`${mode === 'pace' ? 'Pace Race' : 'Last One Standing'}: Plätze 1 bis 3 groß, ab Platz 4 „Durchgehalten“ – je nach Auswahl mit „Platz 4 von 5“ oder ohne`, () => {
+      const app = rennen(mode);
+      expect(app.status().phase).toBe('finished');
+      expect(bloecke(app, 'alle')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: Durchgehalten · Platz 4 von 5', 'Emil: Durchgehalten · Platz 5 von 5']);
+      expect(bloecke(app, 'podest')).toEqual(['Anna: 1.', 'Ben: 2.', 'Cleo: 3.', 'Dana: Durchgehalten', 'Emil: Durchgehalten']);
+      expect(bloecke(app, 'keine')).toEqual(['Anna', 'Ben', 'Cleo', 'Dana', 'Emil'].map(n => `${n}: Durchgehalten`));
+    });
+  }
+
+  it('das längere Wort wird kleiner gesetzt, damit es in die linke Hälfte passt; „FINISHER“ und „DABEI“ bleiben, wie sie sind', () => {
+    const u = texte.druck.urkunden;
+    expect(urkundenWortGroesse(u.finisher)).toBe(62);
+    expect(urkundenWortGroesse(u.dabei)).toBe(62);
+    expect(urkundenWortGroesse(u.durchgehalten)).toBeLessThan(50);
+  });
+
+  it('die Erklärung der Auswahl „Platzierung“ nennt das Wort des Formats', () => {
+    const text = texte.druck.urkunden.platzierung.text;
+    expect(text.alle('Durchgehalten')).toBe('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ mit ihrem Platz.');
+    expect(text.podest('Finisher')).toBe('Platz 1 bis 3 groß, alle anderen „Finisher“ ohne Platz.');
+    expect(text.keine('Finisher')).toBe('Alle bekommen „Finisher“, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.');
   });
 });

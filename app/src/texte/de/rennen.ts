@@ -90,10 +90,7 @@ export const rennen = {
     angehalten: 'Automatischer Start angehalten',
     fortgesetzt: 'Die nächste Runde startet wieder automatisch',
     nichtMehr: 'Der geplante Start ist schon vorbei. Bitte von Hand starten.',
-    nachgeholt: (n: number, uhr: string) => `Runde ${n} läuft seit ${uhr} · Start nachgeholt`,
-    /** Wer schon vor dieser Runde ausgeschieden ist, steht nicht mehr bei den Kacheln */
-    rausZeigen: (n: number) => `Ausgeschiedene einblenden (${n})`,
-    rausVerbergen: 'Ausgeschiedene ausblenden'
+    nachgeholt: (n: number, uhr: string) => `Runde ${n} läuft seit ${uhr} · Start nachgeholt`
   },
 
   bereit: {

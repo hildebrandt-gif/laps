@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { dateiName, speichereBlob } from '../../app/datei';
-import { BLATT, blattAnzahl, startnummern, urkunden } from '../../app/druck';
+import { BLATT, blattAnzahl, startnummern, urkunden, urkundenWort } from '../../app/druck';
 import type { BlattFormat } from '../../app/druck';
 import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt, urkundeBild, urkundenPdf } from '../../app/urkundeBild';
@@ -252,7 +252,7 @@ function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLad
             <div role="radiogroup" aria-label={u.platzierung.name}>
               {(['alle', 'podest', 'keine'] as const).map(w => <button key={w} type="button" role="radio" aria-checked={plaetze === w} onClick={() => plaetze !== w && schalte(mitUrkundenPlaetzen(w))}><b>{u.platzierung.wahl[w]}</b></button>)}
             </div>
-            <span className="dr-text">{u.platzierung.text[plaetze]}</span>
+            <span className="dr-text">{u.platzierung.text[plaetze](urkundenWort(kopf.format))}</span>
           </div>
           {art === 'strecke' && <Schalter text={u.zieleinlaufZeigen} an={optionen.urkundeZieleinlauf} onSchalte={() => schalte({ urkundeZieleinlauf: !optionen.urkundeZieleinlauf })} />}
         </section>

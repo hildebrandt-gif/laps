@@ -159,7 +159,6 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const [beenden, setBeenden] = useState(false);
   const [nachmeldung, setNachmeldung] = useState(false);
   const [startFrage, setStartFrage] = useState(false);
-  const [zeigeRaus, setZeigeRaus] = useState(false);
   const handy = useMedium(SCHMAL);
   const [feld, groesse] = useGroesse();
 
@@ -199,17 +198,25 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     const wer = new Map(nachNummer.map(l => [l.p.id, l]));
     return folgeDerRunde(s.id, rundenSchluessel, nachNummer.map(l => ({ id: l.p.id, raus: l.stand.art === 'raus' }))).map(id => wer.get(id)!);
   }, [s, z, st.runde, los, rundenSchluessel, zeiten]);
-  const versteckbar = alleLaeufer.filter(l => l.frueher).length;
-  const laeufer = versteckbar && !zeigeRaus ? alleLaeufer.filter(l => !l.frueher) : alleLaeufer;
-  const zahl = (wie: Filter) => (wie === 'alle' ? laeufer.length : laeufer.filter(l => l.stand.art === wie).length);
-  // Pace Race in der Pause: „Alle · Im Rennen · Ausgeschieden“, sonst „Alle · Unterwegs · Im Ziel“
+  // „Alle“ sind die Kacheln der Runde. „Ausgeschieden“ zeigt jeden, der nicht mehr im Rennen ist – auch aus früheren Runden.
+  const laeufer = alleLaeufer.filter(l => !l.frueher);
+  const rausAlle = alleLaeufer.filter(l => l.stand.art === 'raus');
+  const fuer = (wie: Filter) => (wie === 'alle' ? laeufer : wie === 'raus' ? rausAlle : laeufer.filter(l => l.stand.art === wie));
+  const zahl = (wie: Filter) => fuer(wie).length;
+  // Pace Race in der Pause: „Alle · Im Rennen · Ausgeschieden“, sonst „Alle · Unterwegs · Im Ziel“.
+  // Pace Race und Last One Standing: In der Runde kommt „Ausgeschieden“ als vierter Filter dazu, sobald jemand raus ist.
   const filterWahl: [Filter, string][] = ruht
     ? [['alle', tx.filter.alle(zahl('alle'))], ['weiter', pr.filter.imRennen(zahl('weiter'))], ['raus', pr.filter.ausgeschieden(zahl('raus'))]]
-    : [['alle', tx.filter.alle(zahl('alle'))], ['unterwegs', tx.filter.unterwegs(zahl('unterwegs'))], ...(art !== 'zeit' ? [['im-ziel', tx.filter.imZiel(zahl('im-ziel'))] as [Filter, string]] : [])];
+    : [
+        ['alle', tx.filter.alle(zahl('alle'))],
+        ['unterwegs', tx.filter.unterwegs(zahl('unterwegs'))],
+        ...(art !== 'zeit' ? [['im-ziel', tx.filter.imZiel(zahl('im-ziel'))] as [Filter, string]] : []),
+        ...(paceRace && rausAlle.length ? [['raus', pr.filter.ausgeschieden(rausAlle.length)] as [Filter, string]] : [])
+      ];
   // Wechselt die Ansicht zwischen Runde und Pause, gilt wieder „Alle“.
   const gewaehlt: Filter = filterWahl.some(([f]) => f === filter) ? filter : 'alle';
   const q = suche.trim().toLowerCase();
-  const sichtbar = laeufer.filter(l => (gewaehlt === 'alle' || l.stand.art === gewaehlt) && (!q || l.p.name.toLowerCase().includes(q) || l.p.startnummer.padStart(2, '0').includes(q)));
+  const sichtbar = fuer(gewaehlt).filter(l => (!q || l.p.name.toLowerCase().includes(q) || l.p.startnummer.padStart(2, '0').includes(q)));
   const zuletzt = zuletztImZiel(s, ZULETZT_ANZAHL).map(c => (zeiten ? c : { ...c, zeit: sl.imZielOhneZeit }));
   const letzte = zuletzt[0]?.teilnehmer;
 
@@ -339,16 +346,18 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
               <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
             </label>
-            <div className="rc-filterknoepfe">
-              {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={() => setFilter(f)}>{text}</button>)}
+            {/* passt die Reihe nicht in die Breite, lässt sie sich seitlich wischen; Suche und Zieleingabe bleiben stehen */}
+            <div className={'rc-filterknoepfe' + (filterWahl.length > 3 ? ' viele' : '')}>
+              {filterWahl.map(([f, text]) => (
+                <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={ev => { setFilter(f); ev.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>{text}</button>
+              ))}
             </div>
-            {versteckbar > 0 && <button type="button" className="rc-filterknopf rc-raus-knopf" aria-pressed={zeigeRaus} onClick={() => setZeigeRaus(v => !v)}>{zeigeRaus ? lt.rausVerbergen : lt.rausZeigen(versteckbar)}</button>}
             {/* iPad und Desktop: Solange das Zieleingabe-Fenster zu ist, stehen hier seine beiden Knöpfe (auf dem Smartphone unten). */}
             {!handy && !ruht && mitEingabe && !fenster && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
           </div>
 
           {/* „Alle“: Raster und Reihenfolge stehen für die Runde fest. Bei „Unterwegs“ und „Im Ziel“ rücken die Kacheln bewusst zusammen. */}
-          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} variante={versteckbar && zeigeRaus ? 'mit-raus' : ''} label={tx.liste}>
+          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} label={tx.liste}>
             {stufe => (
               <>
                 {sichtbar.map(({ p, stand }) => {

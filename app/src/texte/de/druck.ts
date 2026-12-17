@@ -45,10 +45,11 @@ export const druck = {
     platzierung: {
       name: 'Platzierung',
       wahl: { alle: 'Alle Plätze', podest: 'Nur Platz 1 bis 3', keine: 'Keine' },
+      /** `wort`: „Finisher“, bei Pace Race und Last One Standing „Durchgehalten“ */
       text: {
-        alle: 'Platz 1 bis 3 groß, alle anderen „Finisher“ mit ihrem Platz.',
-        podest: 'Platz 1 bis 3 groß, alle anderen „Finisher“ ohne Platz.',
-        keine: 'Alle bekommen „Finisher“, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.'
+        alle: (wort: string) => `Platz 1 bis 3 groß, alle anderen „${wort}“ mit ihrem Platz.`,
+        podest: (wort: string) => `Platz 1 bis 3 groß, alle anderen „${wort}“ ohne Platz.`,
+        keine: (wort: string) => `Alle bekommen „${wort}“, nirgends ein Platz. Zum Beispiel für Schulen und Kinderläufe.`
       }
     },
     zieleinlaufZeigen: { name: 'Zieleinlauf zeigen', text: 'Eine Linie mit allen Zieleinläufen, der eigene hervorgehoben. Ohne fremde Namen.' },
@@ -100,6 +101,8 @@ export const druck = {
     auch: (wertung: string, n: number) => `${wertung}: ${n}. Platz`,
     /** statt des großen Platzes: für alle ab Platz 4 und, ohne Platzierung, für alle */
     finisher: 'Finisher',
+    /** dasselbe bei Pace Race und Last One Standing: Dort gibt es kein Ziel, gewertet wird, wie lange jemand im Rennen bleibt */
+    durchgehalten: 'Durchgehalten',
     /** ohne Platz in der Wertung (aufgegeben, außer Wertung) */
     dabei: 'Dabei',
     platzVon: (platz: number, von: number) => `Platz ${platz} von ${von}`,

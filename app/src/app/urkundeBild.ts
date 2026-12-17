@@ -4,7 +4,7 @@
   gezeichnet in den Maßen des Entwurfs (712 px breit) und dreifach vergrößert. „Alle teilen“ legt die Bilder als
   Seiten in eine PDF (A4 quer, zum Ansehen und Weiterschicken).
 */
-import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundeRaster, werteMass } from './druck';
+import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundenWortGroesse, urkundeRaster, werteMass } from './druck';
 import type { UrkundeDaten, UrkundenKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
@@ -121,8 +121,9 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
     sperre(ctx, u.block.wertung.toUpperCase(), x, grundText(fuss - 6 - 11, 11, 8.5), 0.2, 8.5);
   } else {
     const zeile = u.block.zeile ? 6 + 15 : 0;
-    ctx.font = `900 62px ${TITEL}`;
-    text(u.block.wort.toUpperCase(), links, grundTitel(fuss - zeile - 55.8, 55.8, 62));
+    const g = urkundenWortGroesse(u.block.wort), hoehe = g * 0.9;
+    ctx.font = `900 ${g}px ${TITEL}`;
+    text(u.block.wort.toUpperCase(), links, grundTitel(fuss - zeile - hoehe, hoehe, g));
     if (u.block.zeile) { ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`; text(u.block.zeile, links, grundText(fuss - 15, 15, 12)); }
   }
 

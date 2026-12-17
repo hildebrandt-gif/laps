@@ -195,12 +195,17 @@
 .rc-uhr.gestapelt :is(.rc-seite, .rc-start-zurueck) { position: absolute; top: 0; right: 6px; margin: 0; }
 .rc-uhr.gestapelt:has(.rc-start-zurueck) .rl-zeile { padding-right: 36px; }
 /* Suche und Filter in einer Zeile; bei geschlossenem Fenster rechts daneben „Startnummer“ und „Kamera“ */
-/* reicht die Breite nicht (schmales Fenster, Smartphone quer), rücken die beiden Knöpfe in eine zweite Zeile */
-.rc-filter { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.rc-filter .rl-suche { flex: 1 1 160px; min-width: 120px; max-width: none; padding: 0 13px; gap: 9px; }
+/* reicht die Breite nicht (iPad hoch, schmales Fenster, vierter Filter „Ausgeschieden“), lässt sich die Reihe der Filter seitlich
+   wischen – Suche, „Startnummer“ und „Kamera“ bleiben stehen */
+.rc-filter { flex: none; display: flex; align-items: center; gap: 8px; }
+.rc-filter .rl-suche { flex: 1 0 140px; min-width: 0; max-width: none; padding: 0 13px; gap: 9px; }
 .rc-filter-eingabe { margin-left: auto; }
 .rc-filter .rl-suche input { font-size: 14.5px; text-overflow: ellipsis; }
 .rc-filterknoepfe, .rc-filter-eingabe { flex: none; display: flex; gap: 8px; }
+/* der Rand von 3 px lässt Platz für den Fokusrahmen, der sonst abgeschnitten würde */
+.rc-filter > .rc-filterknoepfe { flex: 0 1 auto; min-width: 0; margin: -3px; padding: 3px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.rc-filter > .rc-filterknoepfe::-webkit-scrollbar { display: none; }
+.rc-filter > .rc-filterknoepfe > .rc-filterknopf { flex: none; }
 .rc-filterknopf { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie); background: transparent; color: var(--rl-name-matt); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .rc-filterknopf[aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-weich); color: var(--text); }
 .rc-nummer, .rc-kamera {
@@ -639,8 +644,12 @@ div.rc-kachel { cursor: default; }
   .rc-filter { flex-wrap: wrap; gap: 8px 6px; }
   .rc-filter .rl-suche { flex: 1 1 100%; padding: 0 14px; gap: 10px; }
   .rc-filter .rl-suche input { font-size: 16px; }
-  .rc-filterknoepfe { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .rc-filter > .rc-filterknoepfe { flex-basis: calc(100% + 6px); }
+  .rc-filterknoepfe, .rc-filter > .rc-filterknoepfe { flex-grow: 1; flex-shrink: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .rc-filterknopf { padding: 0 4px; border-radius: 11px; font-size: 13.5px; }
+  /* vier Filter („Ausgeschieden“ dazu): Die Knöpfe richten sich nach ihrem Text, die Reihe wischt seitlich */
+  .rc-filter > .rc-filterknoepfe.viele { display: flex; }
+  .rc-filter > .rc-filterknoepfe.viele > .rc-filterknopf { flex: 1 0 auto; padding: 0 11px; }
   .rc-weitere { height: 44px; padding-bottom: 0; font-size: 12px; background: linear-gradient(transparent, var(--grund) 80%); }
   .rc-unten { flex-wrap: wrap; gap: 8px; padding-top: 8px; }
   .rc-zuletzt { flex: 1 1 100%; gap: 7px; }
@@ -776,8 +785,6 @@ div.rc-kachel { cursor: default; }
 .los-wartet.knapp .los-zeit, .los-wartet.knapp .pr-bis { color: var(--rl-gefahr-text); }
 .los-halt { min-height: 52px; margin-top: 8px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--linie-stark); background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .los-halt:active { transform: translateY(1px); }
-/* „Ausgeschiedene einblenden“: ein Schalter neben den Filtern, kein vierter Filter */
-.rc-raus-knopf { border-style: dashed; }
 
 @media (max-width: 1000px) {
   /* iPad hoch: Abschluss der Runde und Limit-Kasten untereinander */
@@ -805,8 +812,7 @@ div.rc-kachel { cursor: default; }
   .los-wartet .pr-bis { flex: 1 1 100%; }
   .los-zeit { font-size: 52px; }
   .rc-daumen .los-halt { height: 62px; margin-top: 0; border-radius: 17px; }
-  .rc-raus-knopf { flex: 1 1 100%; height: 44px; }
   /* „Ausgeschieden 9“ ist länger als die anderen Filter: Die Knöpfe richten sich nach ihrem Text */
-  .rc-filter.ruht .rc-filterknoepfe { display: flex; }
-  .rc-filter.ruht .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; }
+  .rc-filter.ruht > .rc-filterknoepfe { display: flex; }
+  .rc-filter.ruht > .rc-filterknoepfe > .rc-filterknopf { flex: 1 1 auto; padding: 0 6px; }
 }

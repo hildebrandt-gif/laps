@@ -346,6 +346,15 @@ test.describe('Pace Race durchführen', () => {
     await expect(kasten).toContainText('0 von 3 im Ziel');
     await expect(kasten).toContainText('3 von 4 noch im Rennen');
     await expect(page.getByRole('button', { name: 'Alle 4' })).toHaveAttribute('aria-pressed', 'true');
+    // sobald jemand ausgeschieden ist, steht „Ausgeschieden“ als vierter Filter neben „Im Ziel“ – in einer Zeile
+    const filter = page.locator('.rc-filter .rc-filterknopf');
+    await expect(filter).toHaveText(['Alle 4', 'Unterwegs 3', 'Im Ziel 0', 'Ausgeschieden 1']);
+    expect(new Set(await filter.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
+    await page.getByRole('button', { name: 'Ausgeschieden 1' }).click();
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('listitem')).toContainText('Dana');
+    await pruefeAnsicht(page);
+    await page.getByRole('button', { name: 'Alle 4' }).click();
     await expect(kachel(page, 'Dana')).toContainText('raus in Runde 1');
     await expect(kachel(page, 'Dana')).not.toHaveClass(/frisch/);
     expect(await toene(page)).toEqual(['start']);
@@ -696,6 +705,25 @@ test.describe('Pace Race · Ergebnisse', () => {
     await expect(vorschau.locator('.dr-ur-marke')).toHaveCount(0);
     expect(glatt(await vorschau.innerText())).toMatch(/RUNDEN 4 4 km LETZTES LIMIT 6:30 Runde 4 SCHNELLSTE RUNDE 4:21/);
     await pruefeAnsicht(page);
+    // ohne Podestplatz: groß „DURCHGEHALTEN“ statt „FINISHER“ (hier gibt es kein Ziel), darunter je nach Auswahl der Platz
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Nächste Person' }).click();
+    await expect(vorschau).toContainText('Sebastian');
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('DurchgehaltenPlatz 6 von 7');
+    await expect(vorschau).not.toContainText('Finisher');
+    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ mit ihrem Platz.')).toBeVisible();
+    // das längere Wort bleibt in der linken Hälfte und berührt die Werte rechts nicht
+    const kante = await vorschau.evaluate(el => {
+      const wort = document.createRange();
+      wort.selectNodeContents(el.querySelector('.dr-ur-wort b')!);
+      return { wort: wort.getBoundingClientRect().right, rechts: el.querySelector('.dr-ur-rechts')!.getBoundingClientRect().left };
+    });
+    expect(kante.wort).toBeLessThan(kante.rechts);
+    await pruefeAnsicht(page);
+    await page.getByRole('radio', { name: 'Nur Platz 1 bis 3' }).click();
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('Durchgehalten');
+    await expect(page.getByText('Platz 1 bis 3 groß, alle anderen „Durchgehalten“ ohne Platz.')).toBeVisible();
+    await page.getByRole('radio', { name: 'Alle Plätze' }).click();
+    await expect(vorschau.locator('.dr-ur-wort')).toHaveText('DurchgehaltenPlatz 6 von 7');
 
     // Excel: Rundenzahl, „Ausgeschieden in Runde“, Grund, je Runde Zeit und Pace, schnellste Runde – keine „Gesamtzeit“
     await page.getByRole('link', { name: '‹ Leaderboard' }).click(); // die Druckseite hat keine Reiter, nur den Weg zurück
