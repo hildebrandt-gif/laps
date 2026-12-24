@@ -13,7 +13,7 @@ import { anzeigeName, optionenVon } from '../../daten/typen';
 import type { EventDaten } from '../../daten';
 import { ZurueckOben } from '../../design/bausteine';
 import { StartnummerKarte } from '../../design/StartnummerKarte';
-import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { bisIchBeende, fmtLimit, fmtPace, limitFuer, mitAusscheiden, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { PfeilRechts } from './Rahmen';
@@ -40,6 +40,9 @@ function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
     return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.paceRace(fmtLimit(limit), regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '', regeln.limitSchritt) };
   }
   if (!mitDurchfahrten(regeln.format)) return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
+  if (regeln.format === 'spendenlauf') {
+    return { strecke: bisIchBeende(regeln) ? tx.strecke.offen(runde) : tx.strecke.zeit(zahl((regeln.dauerSek ?? 0) / 60), runde), regel: tx.regel.spendenlauf };
+  }
   const art = wertungsart(regeln);
   if (regeln.format === 'schaetzlauf') {
     const sl = t.assistent.strecke.regel.schaetzlauf;

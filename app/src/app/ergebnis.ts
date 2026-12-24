@@ -9,6 +9,7 @@ import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
 import { abweichungText, aufgedeckt, aufloesung, eigenePrognosen, schnellsteZeit, zeitText, zielzeitFuerAlle } from './schaetzlauf';
 import type { Aufloesung } from './schaetzlauf';
+import { gruppeVon, laufMinuten, spendeSicht } from './spendenlauf';
 import { streckeText } from './uebersicht';
 import type { RennenSicht } from './useRennen';
 import { laengeText } from './zahl';
@@ -52,6 +53,8 @@ export interface Tabelle {
   platzTitel?: string;
   /** Smartphone: andere Spalten für den Endstand, damit nichts seitlich verschwindet (Schätzlauf: „29:00 → 28:56“ und die Abweichung) */
   schmal?: { spalten: Spalte[]; zellen: Record<string, Zelle[]> };
+  /** Spendenlauf: Es gibt keine Plätze – vorn steht die Startnummer, hinter dem Namen (nur auf dem Smartphone) die Gruppe */
+  ohnePlaetze?: boolean;
 }
 
 /* Gold, Silber und Bronze zeigen sich nur an der Platznummer; die Zeile von Platz 1 wird nicht eingefärbt (design/AENDERUNGEN.md). */
@@ -142,6 +145,43 @@ function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
       };
     }),
     fuss: tx.ende.regelRunden
+  };
+}
+
+/* ---------- Spendenlauf ---------- */
+
+/**
+ * Spendenlauf (design/paket3/spendenlauf, „ipad_stand“): keine Plätze, sortiert nach Startnummer; Spalten Gruppe (mit
+ * Wertungsgruppen), Runden und Distanz. Beträge einzelner Personen stehen hier nie – nur Runden und die gemeinsame Summe.
+ */
+function spendenTabelle(s: RennenSicht): Tabelle {
+  const regeln = s.rennen.regeln;
+  const km = regeln.rundenKm;
+  const x = t.spendenlauf.stand;
+  const min = laufMinuten(regeln);
+  const mitGruppe = !!s.daten.event.wertungsgruppen && s.W.zeilen.some(z => gruppeVon(s, z.teilnehmer.gruppen));
+  const sicht = spendeSicht(s);
+  const wertSpalten: Spalte[] = [{ titel: x.spalten.runden, breite: km > 0 ? '110px' : '170px', rechts: true }, ...(km > 0 ? [{ titel: x.spalten.distanz, breite: '150px', rechts: true }] : [])];
+  const zellen = (z: Zeile): Zelle[] => {
+    if (z.status === 'nicht-angetreten') return km > 0 ? [{ text: '' }, { text: x.nichtAngetreten, art: 'rechts matt' }] : [{ text: x.nichtAngetreten, art: 'rechts matt' }];
+    return [{ text: String(z.runden), art: 'gross rechts' }, ...(km > 0 ? [{ text: z.runden ? laengeText(z.runden * km) : '', art: 'rechts' }] : [])];
+  };
+  return {
+    info: min === null ? x.info.offen : x.info.fest(min),
+    infoFett: s.st.phase === 'bereit' ? x.nichtGestartet : x.runden(sicht.stand.runden) + sicht.betrag + x.erlaufen,
+    platzTitel: x.spalten.nr, ohnePlaetze: true,
+    spalten: [...(mitGruppe ? [{ titel: x.spalten.gruppe, breite: '150px', rechts: true }] : []), ...wertSpalten],
+    zeilen: s.W.zeilen.map(z => ({
+      id: z.teilnehmer.id, platz: nr(z.teilnehmer), rang: 'ohne' as const, name: z.teilnehmer.name, nr: gruppeVon(s, z.teilnehmer.gruppen), matt: z.status !== 'gewertet',
+      ...(z.status === 'raus' ? { zusatz: x.detail.aufgegeben } : {}),
+      zellen: [...(mitGruppe ? [{ text: gruppeVon(s, z.teilnehmer.gruppen), art: 'rechts' }] : []), ...zellen(z)]
+    })),
+    // Smartphone: Die Gruppe steht klein hinter dem Namen, rechts Runden und Distanz – nichts verschwindet seitlich
+    schmal: {
+      spalten: wertSpalten.map((sp, i) => ({ ...sp, breite: i === 0 ? '64px' : '82px' })),
+      zellen: Object.fromEntries(s.W.zeilen.map(z => [z.teilnehmer.id, zellen(z)]))
+    },
+    fuss: x.fuss
   };
 }
 
@@ -410,6 +450,7 @@ function paceRaceTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
 /** Die Tabelle des Leaderboards: live während des Rennens, danach der Endstand. */
 export function tabelle(s: RennenSicht, alleRunden = false, /** Schätzlauf: Ist „Zeiten zeigen“ eingeschaltet? */ zeigen = false): Tabelle {
   if (s.rennen.regeln.format === 'schaetzlauf') return schaetzTabelle(s, zeigen);
+  if (s.rennen.regeln.format === 'spendenlauf') return spendenTabelle(s);
   if (mitDurchfahrten(s.rennen.regeln.format)) return klassischTabelle(s, alleRunden);
   if (mitAusscheiden(s.rennen.regeln.format)) return paceRaceTabelle(s, alleRunden && s.st.phase === 'beendet');
   if (s.st.phase !== 'beendet') return paceUpLive(s, s.optionen.vorlaeufig);
@@ -420,6 +461,8 @@ export function tabelle(s: RennenSicht, alleRunden = false, /** Schätzlauf: Ist
 /** Gibt es auf der Ergebnisseite den Umschalter „Endstand / Alle Runden“? (bei mehreren Runden) */
 export function hatAlleRunden(s: RennenSicht): boolean {
   const regeln = s.rennen.regeln;
+  // Spendenlauf: Es zählt die Rundenzahl; die einzelnen Rundenzeiten stehen in den Läufer-Details
+  if (regeln.format === 'spendenlauf') return false;
   // Pace Race: Der Endstand zeigt die letzten drei Runden – „Alle Runden“ erst, wenn es mehr gab
   if (mitAusscheiden(regeln.format)) return s.z.runden.length > 3;
   return regeln.format === 'pace-up' ? s.z.runden.length > 0 : rundenSoll(regeln) > 1;
@@ -442,6 +485,11 @@ export const GESAMT: WertungsEintrag = { id: 'gesamt', name: tx.wertung.gesamt }
 
 /** Die Wertungen dieses Events; mit nur einem Eintrag gibt es keine Auswahl. */
 export function wertungen(s: RennenSicht): WertungsEintrag[] {
+  // Spendenlauf: keine Wertung, nur eine Auswahl – „Alle“ und die Wertungsgruppen (design/paket3/spendenlauf, „ipad_stand“)
+  if (s.rennen.regeln.format === 'spendenlauf') {
+    const gruppen = s.daten.event.wertungsgruppen ? teilWertungen(s).filter(w => w.id.startsWith(GRUPPE_VOR)) : [];
+    return [{ ...GESAMT, name: t.spendenlauf.stand.alle }, ...gruppen];
+  }
   return s.daten.event.wertungsgruppen ? [GESAMT, ...teilWertungen(s)] : [GESAMT];
 }
 /** Die Wertungen neben „Gesamt“: Kids, Damen, Herren, Divers und jede Wertungsgruppe – nur, was Angaben hat. */
@@ -689,7 +737,8 @@ export function detail(s: RennenSicht, id: string, /** Schätzlauf: Ist „Zeite
     : z.status === 'raus' ? (paceUp ? d.stand.fertig : d.stand.aufgegeben)
     : z.status === 'ausser-wertung' ? d.stand.ausserWertung
     : beendet ? d.stand.beendet : z.imZiel ? d.stand.imZiel : s.st.phase === 'bereit' ? '' : paceUp || ausscheiden ? d.stand.imRennen : d.stand.unterwegs;
-  const stand = [platzZahl !== null ? d.platz(platzZahl, geteilt, vorlaeufig) : s.st.phase === 'bereit' || !aufgeloest ? '' : d.ohnePlatz, zustand].filter(Boolean).join(' · ');
+  // Spendenlauf: Es gibt keine Plätze, also auch kein „ohne Platz“
+  const stand = [platzZahl !== null ? d.platz(platzZahl, geteilt, vorlaeufig) : s.st.phase === 'bereit' || !aufgeloest || regeln.format === 'spendenlauf' ? '' : d.ohnePlatz, zustand].filter(Boolean).join(' · ');
 
   const runden: DetailRunde[] = [];
   z.abschnitte.forEach((a, i) => {

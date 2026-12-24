@@ -82,7 +82,7 @@ describe('Genau drei Zählpunkte, jeweils nur mit dem Format', () => {
 
   it('das Format heißt wie in den Adressen der Webseite, nicht wie die interne Kennung', async () => {
     const { formatName } = await oeffne();
-    expect((['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf'] as const).map(formatName)).toEqual(['classic-race', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf']);
+    expect((['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'] as const).map(formatName)).toEqual(['classic-race', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf']);
   });
 
   it('im Code der App wird an genau drei Stellen gezählt, und nur dort, wo es hingehört', () => {
@@ -146,7 +146,7 @@ describe('Keine Namen, Titel oder Kennungen in der Adresse', () => {
   it('der Zusatz wird so geschrieben, wie die Webseite ihn schreibt', async () => {
     await oeffne();
     const { leseDirektlink, schreibeDirektlink } = await import('../../app/src/app/direktlink');
-    for (const zusatz of ['?probe', '?probe=classic-race', '?probe=pace-up', '?probe=pace-race', '?probe=last-one-standing', '?probe=schaetzlauf']) expect(schreibeDirektlink(leseDirektlink(zusatz)!)).toBe(zusatz);
+    for (const zusatz of ['?probe', '?probe=classic-race', '?probe=pace-up', '?probe=pace-race', '?probe=last-one-standing', '?probe=schaetzlauf', '?probe=spendenlauf']) expect(schreibeDirektlink(leseDirektlink(zusatz)!)).toBe(zusatz);
   });
 });
 

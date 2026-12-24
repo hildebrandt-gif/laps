@@ -25,7 +25,7 @@ import { zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { uhrzeit } from '../../app/useRennen';
 import { kachelName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { bisIchBeende, fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { BeendenFrage } from './Beenden';
@@ -33,6 +33,7 @@ import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
 import { Aktionen, Kachelfeld, Mehr, useGroesse } from './rcTeile';
 import { ZeitenKnopf } from './Schaetzlauf';
+import { SpendenKacheln } from './Spendenlauf';
 
 const tx = t.rennen.control;
 const pr = t.rennen.paceRace;
@@ -167,6 +168,9 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const los = regeln.format === 'last-one-standing';
   // Schätzlauf: Uhr, Zeiten und Prognosen bleiben verdeckt, bis „Zeiten zeigen“ eingeschaltet ist.
   const schaetzlauf = regeln.format === 'schaetzlauf';
+  const spendenlauf = regeln.format === 'spendenlauf';
+  // Spendenlauf „Bis ich beende“: Die Uhr zählt hoch, es gibt keine Restzeit und keinen Balken.
+  const offen = bisIchBeende(regeln);
   const zeiten = leit.zeiten;
   const zielzeit = zielzeitFuerAlle(s);
   // Zieleingabe: „Startnummer eintippen“ und „Kamera-Scan“ lassen sich pro Event abschalten; Antippen bleibt immer.
@@ -324,10 +328,11 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                   {rest !== null && <span className="rc-rest"><span className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</span><b className="rc-rest-zeit">{fmtZeit(rest)}</b><span className="klein">{tx.bis(uhrzeit(st.endeUm!))}</span></span>}
                   {fuehrung !== null && <span className="klein">{tx.fuehrung(fuehrung, soll)}</span>}
                   {paceRace && <span className="klein">{pr.nochImRennen(aktive, imRennen)}</span>}
+                  {offen && <span className="klein">{t.spendenlauf.live.offen}</span>}
                   {handy && imZielText && !paceRace && fuehrung === null && <span className="klein">{tx.nochUnterwegs(Math.max(0, aktive - imZiel))}</span>}
                 </div>
               </div>
-              <div className="rc-balken" aria-hidden="true">
+              <div className={'rc-balken' + (offen ? ' leer' : '')} aria-hidden="true">
                 <div style={{ width: paceRace ? `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` : `${Math.round(anteil * 100)}%` }} />
               </div>
               {schaetzlauf && <ZeitenKnopf eventId={s.id} an={zeiten} nurSymbol={gestapelt} />}
@@ -340,6 +345,8 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               <button type="button" className="rc-seite" aria-label={tx.seiteWechseln} onClick={leit.wechsleSeite}><span aria-hidden="true">⇄</span></button>
             </section>
           )}
+
+          {spendenlauf && <SpendenKacheln s={s} />}
 
           <div className={'rc-filter' + (ruht ? ' ruht' : '')}>
             <label className="rl-suche">

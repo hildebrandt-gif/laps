@@ -4,7 +4,7 @@
   gezeichnet in den Maßen des Entwurfs (712 px breit) und dreifach vergrößert. „Alle teilen“ legt die Bilder als
   Seiten in eine PDF (A4 quer, zum Ansehen und Weiterschicken).
 */
-import { LEISTE, leisteTexte, passend, URKUNDE, urkundenName, urkundeRaster, werteMass } from './druck';
+import { LEISTE, leisteTexte, passend, URKUNDE, URKUNDE_SUMME, urkundenName, urkundeRaster, werteMass } from './druck';
 import type { UrkundeDaten, UrkundenKopf } from './druck';
 import { bilderPdf } from './pdf';
 import type { PdfBild } from './pdf';
@@ -156,6 +156,16 @@ export async function zeichneUrkunde(kopf: UrkundenKopf, u: UrkundeDaten, farbe:
       // Schätzlauf: ein Satz unter der großen Abweichung
       if (u.held.unter) { ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`; text(u.held.unter, x0, grundText(oben + r.held.hoehe + 5, 15, 12)); }
     }
+  }
+  if (u.summe && r.summe) {
+    // Spendenlauf: die gemeinsame Summe in Grün, darunter „von 6 Teilnehmenden der Gruppen 3a und 3b“
+    titel(u.summe.titel, x0, r.summe.y, rechts);
+    const oben = r.summe.y + M.titel + 9;
+    ctx.fillStyle = URKUNDE_SUMME.farbe;
+    ctx.font = `900 ${URKUNDE_SUMME.groesse}px ${TITEL}`;
+    text(u.summe.wert, x0 - 2, grundTitel(oben, URKUNDE_SUMME.hoehe, URKUNDE_SUMME.groesse));
+    ctx.fillStyle = MITTEL; ctx.font = `600 12px ${TEXT}`;
+    text(gekuerzt(ctx, u.summe.unter, M.rechtsBreite), x0, grundText(oben + URKUNDE_SUMME.hoehe + 5, 15, 12));
   }
   if (u.leiste && r.leiste) {
     titel(u.leiste.titel, x0, r.leiste.y, rechts);

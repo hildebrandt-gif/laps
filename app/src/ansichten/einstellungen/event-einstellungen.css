@@ -40,7 +40,7 @@
 .ee-event .ee-feld:first-child input { font-weight: 700; }
 
 /* Format & Regeln */
-.ee-formate { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ee-formate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ee-formate button { min-height: 58px; padding: 6px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--feld); color: var(--text); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
 .ee-formate button > span { width: 11px; height: 11px; flex: none; border-radius: 50%; background: var(--ee-farbe); }
 .ee-formate button b { font-size: 14.5px; line-height: 1.2; }
@@ -207,5 +207,18 @@ button.ee-eingabe { cursor: pointer; }
 /* Schätzlauf: Prognose je Person in einer zweiten Zeile */
 .ee-prognose { grid-column: 2 / -1; display: flex; align-items: center; gap: 10px; padding-bottom: 8px; font-size: 12.5px; font-weight: 700; color: var(--text-leise); }
 .ee-tabelle.mit-griff .ee-prognose { grid-column: 3 / -1; }
+/* Spendenlauf: Gruppe, Sponsoren und – nach dem Start – Runden und Betrag je Person in einer Zeile */
+.ee-angaben.ee-sponsoren { grid-template-columns: minmax(0, 150px) minmax(0, 190px) minmax(0, 1fr); align-items: center; }
+.ee-angaben.ee-sponsoren.ohne-gruppe { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
+.ee-sponsoren .sp-knopf { height: 44px; }
+.ee-sponsoren .sp-kurz { display: none; }
+.ee-sponsoren .sp-lang { display: inline; }
+.ee-spende { justify-self: end; font-size: 13.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) {
+  .ee-angaben.ee-sponsoren, .ee-tabelle.mit-griff .ee-angaben.ee-sponsoren { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .ee-angaben.ee-sponsoren.ohne-gruppe, .ee-tabelle.mit-griff .ee-angaben.ee-sponsoren.ohne-gruppe { grid-template-columns: minmax(0, 1fr); }
+  .ee-spende { grid-column: 1 / -1; }
+}
+.ee-inhalt .spl-link { margin-top: 12px; }
 .ee-zeile .ee-prognose input.prognose-feld { width: 116px; height: 40px; text-align: center; }
 .ee-zeile .ee-prognose input.prognose-feld.fehlt { border: 1.5px dashed var(--gold); }

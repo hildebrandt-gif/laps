@@ -14,7 +14,7 @@ import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { bisIchBeende, fmtEuro, fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { AssistentRahmen } from './Rahmen';
@@ -40,6 +40,11 @@ function streckenZeilen(regeln: Regeln): [string, string][] {
     const art = wertungsart(regeln);
     // Schätzlauf: dazu, was geschätzt wird
     if (regeln.format === 'schaetzlauf') return [[tt.zeile.strecke, laenge], [t.schaetzlauf.testlauf.zeile, regeln.schaetzung === 'gemeinsam' ? t.schaetzlauf.bereit.zielzeit(fmtLimit(regeln.zielzeitSek ?? 0)) : t.schaetzlauf.testlauf.eigene]];
+    // Spendenlauf: Laufzeit (oder „Bis ich beende“), Rundenlänge und – wenn gesetzt – das Spendenziel
+    if (regeln.format === 'spendenlauf') return [
+      [tt.zeile.laufzeit, bisIchBeende(regeln) ? t.spendenlauf.anlegen.art.offen : tt.dauer(regeln.dauerSek ?? 0)], [tt.zeile.runde, laenge],
+      ...(regeln.spendenzielCent ? [[t.spendenlauf.testlauf.ziel, fmtEuro(regeln.spendenzielCent, true)] as [string, string]] : [])
+    ];
     if (art === 'strecke') return [[tt.zeile.strecke, laenge]];
     if (art === 'zeit') return [[tt.zeile.laufzeit, tt.dauer(regeln.dauerSek ?? 0)], [tt.zeile.runde, laenge]];
   }

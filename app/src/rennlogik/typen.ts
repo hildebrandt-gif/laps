@@ -14,7 +14,7 @@
  * 'pace-race' und 'last-one-standing' teilen sich einen Baustein (formate/lastOneStanding.ts): Wer das Zeitlimit nicht
  * schafft, scheidet aus. Pace Race: Das Limit wird jede Runde kürzer, die nächste Runde startet von Hand.
  */
-export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race' | 'schaetzlauf';
+export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race' | 'schaetzlauf' | 'spendenlauf';
 
 export interface Regeln {
   format: FormatId;
@@ -56,7 +56,25 @@ export interface Regeln {
   schaetzung?: Schaetzung;
   /** Schätzlauf mit „Gleiche Zielzeit für alle“: die Zielzeit in Sekunden. */
   zielzeitSek?: number;
+  /** Spendenlauf: freiwilliges Spendenziel in Cent. Fehlt es (oder ist es 0), gibt es keinen Balken und kein „Ziel erreicht“. */
+  spendenzielCent?: number;
 }
+
+/**
+ * Spendenlauf: ein Sponsor einer Person (design/AENDERUNGEN.md, „Spendenlauf: Regeln und Screens“). Der Name ist
+ * freiwillig; Adressen und Kontaktdaten werden nicht gespeichert. Beträge in ganzen Cent.
+ *   'runde'  Betrag je gelaufener Runde, auf Wunsch mit Höchstbetrag
+ *   'fest'   fester Betrag, unabhängig von der Rundenzahl (zählt ab der ersten Runde)
+ */
+export interface Sponsor {
+  id: string;
+  name: string;
+  art: SponsorArt;
+  cent: number;
+  /** Nur bei 'runde': mehr zahlt dieser Sponsor nicht. */
+  hoechstCent?: number;
+}
+export type SponsorArt = 'runde' | 'fest';
 
 export type Schaetzung = 'eigene' | 'gemeinsam';
 
@@ -78,6 +96,8 @@ export interface Teilnehmer {
   gruppen?: string[];
   /** Schätzlauf: die eigene Prognose in Sekunden, wie sie beim Start feststand. Fehlt sie, läuft die Person außer Wertung. */
   prognoseSek?: number;
+  /** Spendenlauf: die Sponsoren dieser Person. Eintragbar vor, während und nach dem Lauf. */
+  sponsoren?: Sponsor[];
 }
 
 export interface Kontext {

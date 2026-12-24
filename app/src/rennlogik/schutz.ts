@@ -30,6 +30,7 @@ export function nachfrageTempo(rundenKm: number): number {
 export function hatScansperre(regeln: Regeln): boolean {
   if (regeln.format === 'schaetzlauf') return false; // einmaliger Zieleinlauf
   if (regeln.format === 'klassisch') return regeln.wertungsart === 'zeit' || regeln.runden > 1; // einmaliger Zieleinlauf: nein
+  // Spendenlauf: jede Erfassung eine Runde, also immer
   return true;
 }
 

@@ -8,7 +8,8 @@ import type { Leitstand } from './Rennleitung';
 
 export function RennenBeendet({ leit }: { leit: Leitstand }) {
   const { s } = leit;
-  const tx = t.rennen.beendet;
+  // Spendenlauf: Es gibt keine Siegerehrung – der Abschluss zeigt die gemeinsame Summe.
+  const tx = s.rennen.regeln.format === 'spendenlauf' ? { ...t.rennen.beendet, ...t.spendenlauf.beendet } : t.rennen.beendet;
   return (
     <main className="rb">
       <section className="rb-stand">

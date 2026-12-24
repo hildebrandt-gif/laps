@@ -16,9 +16,11 @@ import { leseDatum } from '../../app/datum';
 import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, schaetzEhrung, tabelle, wertungen, wertungMit, zielLeiste } from '../../app/ergebnis';
 import type { Ehrung, TabZeile, Tabelle, WertungsEintrag, Zelle } from '../../app/ergebnis';
 import { aufloesung, zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
+import { spendeSicht } from '../../app/spendenlauf';
 import type { RennenSicht } from '../../app/useRennen';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { erzeugeErgebnisBild } from '../../app/ergebnisBild';
+import { erzeugeSpendenBild, spendenBild } from '../../app/spendenBild';
 import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
@@ -28,6 +30,7 @@ import { t } from '../../texte/de';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
 import { ZeitenKnopf, useAufloesungSetzen } from './Schaetzlauf';
+import { SpendenAbschluss, ZielBalken } from './Spendenlauf';
 import './leaderboard.css';
 
 const tx = t.ergebnis;
@@ -67,6 +70,8 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   // Schätzlauf: Bis zur Auflösung gibt es keine Plätze – also auch keine Auswahl der Wertung. Aufgelöst wird die Gesamtwertung,
   // die übrigen Wertungen stehen danach über die Auswahl bereit.
   const schaetzlauf = s.rennen.regeln.format === 'schaetzlauf';
+  // Spendenlauf: keine Plätze, kein Podest – nach dem Ende der Abschluss „Gemeinsam erlaufen“ statt der Siegerehrung
+  const spendenlauf = s.rennen.regeln.format === 'spendenlauf';
   const stufe = aufloesung(s);
   const aufgeloest = stufe.stand === 'fertig';
   const setzeAufloesung = useAufloesungSetzen(leit);
@@ -80,6 +85,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const wertung = wertungMit(s, aufgeloest ? wertungId : 'gesamt');
   const sw = fuerWertung(s, wertung);
   const mehrereWertungen = aufgeloest && wertungen(s).length > 1;
+  // Spendenlauf: Die Auswahl „Alle · 3a · 3b“ steht während des Laufs im Kopf neben der Uhr, sonst über der Liste
   const wahl = aufgeloest ? <WertungWahl liste={wertungen(s)} wert={wertung.id} onWahl={setWertungId} /> : null;
   // Nach dem Ende zuerst die Siegerehrung; mit einem Tipp zum ganzen Endstand und zurück.
   const [ehrungAn, setEhrung] = useState(true);
@@ -87,6 +93,9 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   // Ergebnisseite: „Endstand“ oder „Alle Runden“ (alle Rundenzeiten aller Personen)
   const [alleRunden, setAlleRunden] = useState(false);
   const tab = tabelle(sw, beendet && alleRunden, leit.zeiten);
+  // Spendenlauf: Runden und gemeinsame Summe der gezeigten Auswahl („Alle“ oder eine Gruppe); das Ziel gilt nur für alle
+  const spende = spendenlauf ? spendeSicht(sw, sw.W.zeilen, !wertung.auswahl) : null;
+  const spendeText = spende && <>{t.spendenlauf.stand.runden(spende.stand.runden)}<span className="spl-betrag">{spende.betrag}</span>{t.spendenlauf.stand.erlaufen}</>;
 
   async function teile() {
     try {
@@ -94,9 +103,18 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
       const wann = tag ? tag.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
       // alle Teilnehmer: bei mehr als zehn Personen mehrere Bilder, die zusammen ins Teilen-Menü gehen
       // das Ergebnisbild zeigt die gewählte Wertung und nennt sie, wenn es nicht „Gesamt“ ist
-      const seiten = bildSeiten(sw, [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · '), wertung.auswahl ? wertung.name : '');
+      const unter = [wann, s.daten.event.ort.trim()].filter(Boolean).join(' · ');
       const name = dateiName(tx.bild.datei, s.daten.event.name, new Date(), 'png');
       const dateien: { name: string; blob: Blob }[] = [];
+      if (spendenlauf) {
+        // Spendenlauf: ein Bild mit der gemeinsamen Summe, ohne Namen; der Spendenlink geht zusätzlich als antippbarer Text mit
+        const link = s.daten.event.spendenlink?.trim() ?? '';
+        dateien.push({ name, blob: await erzeugeSpendenBild(spendenBild(s, unter)) });
+        await speichereDateien(dateien, link ? { text: t.spendenlauf.qr.teilenText(link) } : undefined);
+        melde(tx.ende.geteilt(1));
+        return;
+      }
+      const seiten = bildSeiten(sw, unter, wertung.auswahl ? wertung.name : '');
       for (const seite of seiten) dateien.push({ name: seiten.length > 1 ? name.replace(/\.png$/, `-${seite.seite}.png`) : name, blob: await erzeugeErgebnisBild(seite) });
       await speichereDateien(dateien);
       melde(tx.ende.geteilt(dateien.length));
@@ -112,6 +130,8 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
     return <Aufdecken e={schaetzEhrung(s, stufe)} naechster={stufe.naechster} onAufdecken={() => void setzeAufloesung(stufe.naechster ?? 1)} onAlle={() => void setzeAufloesung(1)} onZurueck={stufe.zurueck === null ? undefined : () => void setzeAufloesung(stufe.zurueck)} />;
   }
 
+  if (beendet && spendenlauf && ehrungAn) return <SpendenAbschluss s={s} onRunden={() => setEhrung(false)} onTeilen={() => void teile()} />;
+
   if (beendet && aufgeloest && ehrungAn) return <><Siegerehrung sicht={sw} wahl={wahl} urkunden={urkunden} onEndstand={() => setEhrung(false)} onTeilen={() => void teile()} />{fenster}</>;
 
   if (beendet && aufgeloest) {
@@ -123,7 +143,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         <div className="lb-kopf-ende">
           <div className="lb-kopf-links">
             {/* oben links eine Ebene zurück: zur Siegerehrung, aus der man hierher kam („Zurück-Wege“) */}
-            <button type="button" className="lb-zurueck" onClick={() => setEhrung(true)}>‹ {tx.ende.siegerehrung}</button>
+            <button type="button" className="lb-zurueck" onClick={() => setEhrung(true)}>‹ {spendenlauf ? t.spendenlauf.abschluss.zurueck : tx.ende.siegerehrung}</button>
             {hatAlleRunden(s) && (
               <div className="lb-umschalter" role="radiogroup" aria-label={tx.ende.ansicht.titel}>
                 <button type="button" role="radio" aria-checked={!alleRunden} onClick={() => setAlleRunden(false)}>{tx.ende.ansicht.endstand}</button>
@@ -133,7 +153,9 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
             {wahl}
           </div>
           <div className="lb-aktionen">
-            <a className="lb-haupt" href={urkunden}>{tx.ende.urkundenAlle}</a>
+            {spendenlauf
+              ? <a className="lb-haupt" href={wegZu.eventAbrechnung(s.id)}>{t.spendenlauf.abschluss.abrechnung}</a>
+              : <a className="lb-haupt" href={urkunden}>{tx.ende.urkundenAlle}</a>}
             <button type="button" className="rl-knopf" onClick={() => void teile()}>{tx.ende.teilen}</button>
           </div>
         </div>
@@ -143,7 +165,15 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
           </div>
           <aside className="lb-seite">
             {/* Die hervorgehobene Sieger-Karte gehört zum Endstand, nicht zu „Alle Runden“. */}
-            {!breit && (
+            {/* Spendenlauf: statt einer Sieger-Karte die gemeinsame Summe der gezeigten Auswahl */}
+            {spende && (
+              <section className="lb-karte spl-seite">
+                <div className="lb-marke">{wertung.auswahl ? wertung.name : t.spendenlauf.abschluss.karte.marke}</div>
+                <div className="lb-karte-name spl-betrag">{spende.betrag}</div>
+                <div className="lb-karte-text">{t.spendenlauf.abschluss.karte.text(spende.stand.runden, spende.distanz)}</div>
+              </section>
+            )}
+            {!breit && !spendenlauf && (
               <section className={'lb-sieg' + (k.sieg ? '' : ' ohne')}>
                 <div className="lb-marke">{k.sieg ? tx.ende.sieg : tx.ende.keinSieg}</div>
                 <div className="lb-sieg-name">{k.sieg ? k.sieg.namen.join(' · ') : ''}</div>
@@ -205,8 +235,9 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
           <div className="lb-pr-text">
             <span>{tab.info}</span>
             {/* feste Rundenzahl: der Hinweis auf die vorläufigen Plätze bleibt stehen */}
-            {art === 'runden' ? <span><b>{imZiel}</b> · {tab.infoFett}</span> : <b>{imZiel}</b>}
+            {spendeText ? <b>{spendeText}</b> : art === 'runden' ? <span><b>{imZiel}</b> · {tab.infoFett}</span> : <b>{imZiel}</b>}
           </div>
+          {spende?.ziel && <div className="spl-kopf-ziel"><ZielBalken ziel={spende.ziel} /><span>{spende.ziel.erreicht ? t.spendenlauf.live.zielErreicht(spende.ziel.text) : t.spendenlauf.live.ziel(spende.ziel.text)}</span></div>}
           {wahl}
         </section>
       ) : paceUp && phase !== 'bereit' ? (
@@ -221,7 +252,7 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
       ) : paceRace && phase !== 'bereit' ? (
         <PaceRaceKopf leit={leit} />
       ) : (
-        <div className="lb-info"><span>{tab.info} · <b>{tab.infoFett}</b></span></div>
+        <div className="lb-info"><span>{tab.info} · <b>{phase !== 'bereit' && spendeText ? spendeText : tab.infoFett}</b></span></div>
       )}
       {/* außerhalb des großen Kopfs steht die Auswahl der Wertung in einer eigenen Zeile über der Tabelle */}
       {!uhr && mehrereWertungen && <div className="lb-wertung-zeile">{wahl}</div>}
@@ -350,10 +381,10 @@ function Tafel({ tab: roh, endstand, kompakt, onZeile }: { tab: Tabelle; endstan
     </b>
   );
   return (
-    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '') + (eine ? ' eine' : '') + (eigene ? ' eigene' : '')} aria-label={tx.liste}>
+    <section className={'lb-tafel' + (endstand ? ' endstand' : '') + (knapp ? ' knapp' : '') + (mehr ? ' mehr' : '') + (tab.zweizeilig ? ' zweizeilig' : '') + (eng ? ' eng' : '') + (eine ? ' eine' : '') + (eigene ? ' eigene' : '') + (tab.ohnePlaetze ? ' ohne-plaetze' : '')} aria-label={tx.liste}>
       <div className="lb-rollen" ref={rollen}>
         <div className="lb-kopfzeile" style={{ gridTemplateColumns: spalten }}>
-          <span className="lb-fest eins">{endstand ? tx.spalten.platzEnde : tab.platzTitel ?? tx.spalten.platz}</span>
+          <span className="lb-fest eins">{tab.ohnePlaetze ? tab.platzTitel : endstand ? tx.spalten.platzEnde : tab.platzTitel ?? tx.spalten.platz}</span>
           <span className="lb-fest zwei">{tx.spalten.name}</span>
           {knapp
             ? <span className="rechts">{tab.spalten[haupt]?.titel}</span>
@@ -361,7 +392,8 @@ function Tafel({ tab: roh, endstand, kompakt, onZeile }: { tab: Tabelle; endstan
         </div>
         {tab.zeilen.map(z => {
           const klasse = 'lb-zeile ' + z.rang + (z.matt ? ' matt' : '');
-          const nummer = z.zusatz ? `${z.nr} · ${z.zusatz}` : z.nr;
+          // ohne Plätze (Spendenlauf): vorn steht schon die Startnummer – neben dem Namen auf dem Smartphone klein die Gruppe
+          const nummer = tab.ohnePlaetze ? [schmal ? z.nr : '', z.zusatz ?? ''].filter(Boolean).join(' · ') : z.zusatz ? `${z.nr} · ${z.zusatz}` : z.nr;
           if (knapp) {
             const hauptZelle = z.zellen[haupt];
             const neben = z.zellen.map((c, i) => ({ c, sp: tab.spalten[i] })).filter(({ c, sp }, i) => i !== haupt && c.text && !sp?.nurBreit);

@@ -7,13 +7,16 @@ export async function speichereDatei(name: string, text: string, typ = 'applicat
 /** Datei (z. B. ein Bild) teilen oder speichern. */
 export const speichereBlob = (name: string, blob: Blob): Promise<void> => speichereDateien([{ name, blob }]);
 
-/** Mehrere Dateien zusammen ins Teilen-Menü geben – oder, wo es das nicht gibt, einzeln speichern. */
-export async function speichereDateien(dateien: { name: string; blob: Blob }[]): Promise<void> {
+/**
+ * Mehrere Dateien zusammen ins Teilen-Menü geben – oder, wo es das nicht gibt, einzeln speichern.
+ * @param dazu ein Text, der mit ins Teilen-Menü geht (z. B. der Spendenlink, in der Nachricht antippbar)
+ */
+export async function speichereDateien(dateien: { name: string; blob: Blob }[], dazu?: { text: string }): Promise<void> {
   if (!dateien.length) return;
   try {
     const files = dateien.map(d => new File([d.blob], d.name, { type: d.blob.type }));
     if (navigator.canShare?.({ files })) {
-      await navigator.share({ files, title: dateien[0]!.name });
+      await navigator.share({ files, title: dateien[0]!.name, ...(dazu ? { text: dazu.text } : {}) });
       return;
     }
   } catch (e) {

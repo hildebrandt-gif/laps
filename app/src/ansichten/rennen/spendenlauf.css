@@ -1,0 +1,83 @@
+/*
+  Spendenlauf (design/paket3/spendenlauf): Kacheln „Runden“ und „Erlaufen“ in Race Control, Kopf des Leaderboards und
+  der Abschluss „Gemeinsam erlaufen“. Formatfarbe Grün (--format-spendenlauf).
+*/
+.spl-balken { height: 10px; border-radius: 999px; background: var(--feld); overflow: hidden; min-width: 40px; }
+.spl-balken > div { height: 100%; border-radius: 999px; background: var(--format-spendenlauf); transition: width 0.3s; }
+
+/* ---------- Race Control: zwei Kacheln unter der Uhr ---------- */
+.spl-kacheln { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; }
+.spl-kachel { min-width: 0; padding: 10px 20px 12px; border-radius: 20px; background: var(--flaeche); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.spl-kachel .rl-zeile { font-size: 11.5px; }
+.spl-wert { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.spl-wert b { font-family: var(--schrift-titel); font-size: 36px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.spl-wert span { font-size: 15px; color: var(--text-leise); white-space: nowrap; }
+.spl-kachel.geld { flex-direction: row; align-items: center; justify-content: flex-start; gap: 18px; }
+.spl-geld { flex: none; display: flex; flex-direction: column; gap: 2px; }
+.spl-summe { font-family: var(--schrift-titel); font-size: 36px; line-height: 1; font-weight: 800; color: var(--format-spendenlauf-schrift); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spl-ziel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; color: var(--text-leise); }
+:root[data-thema='sonne'] .spl-kachel { border: 1px solid var(--linie); }
+
+/* ---------- Leaderboard: Kopf mit der gemeinsamen Summe ---------- */
+.lb .spl-betrag, .lb-pr .spl-betrag { color: var(--format-spendenlauf-schrift); }
+.spl-kopf-ziel { flex: 0 1 260px; min-width: 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-leise); text-align: right; }
+/* ohne Plätze: vorn die Startnummer, ruhig wie in der Vorlage */
+.lb-tafel.ohne-plaetze .lb-platz { font-family: var(--schrift-titel); font-size: 22px; color: var(--text); }
+.lb-tafel.ohne-plaetze .lb-zeile.matt .lb-platz { color: var(--text-matt); }
+
+/* ---------- Abschluss statt Siegerehrung ---------- */
+.spl-abschluss .se-marke { color: var(--format-spendenlauf-schrift); }
+.spl-karte { border-radius: 28px; background: var(--flaeche); box-shadow: inset 0 4px 0 var(--format-spendenlauf); padding: 30px 28px 24px; }
+.spl-karte-oben { display: flex; align-items: center; gap: 24px; }
+.spl-karte-summe { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.spl-gross { font-family: var(--schrift-titel); font-size: clamp(64px, 11vw, 128px); line-height: 0.95; font-weight: 800; color: var(--format-spendenlauf-schrift); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spl-zielzeile { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700; color: var(--text-leise); }
+.spl-zielzeile .erreicht { color: var(--format-spendenlauf-schrift); }
+.spl-qr { flex: none; width: 164px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.spl-qr svg { border-radius: 10px; }
+.spl-qr div { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.35; color: var(--text-leise); }
+.spl-qr b { font-size: 14.5px; color: var(--text); }
+.spl-drei { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 14px; }
+.spl-drei > div { min-width: 0; padding: 16px 20px; border-radius: 22px; background: var(--flaeche); display: flex; flex-direction: column; gap: 4px; }
+.spl-drei b { font-family: var(--schrift-titel); font-size: 34px; line-height: 1; font-weight: 800; white-space: nowrap; }
+.spl-drei > div > span:last-child { font-size: 14px; color: var(--text-leise); }
+.spl-gruppen { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.spl-gruppen .lb-marke { font-size: 13px; margin-bottom: 2px; }
+.spl-gruppen > div { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; }
+.spl-gruppen > div b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spl-gruppen > div span { flex: none; color: var(--text-leise); font-variant-numeric: tabular-nums; }
+.spl-abschluss .se-knoepfe .rl-knopf { text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; }
+.spl-seite .spl-betrag { font-family: var(--schrift-titel); font-size: 34px; }
+.spl-uebersicht { align-self: center; min-height: 44px; display: flex; align-items: center; color: var(--text-leise); font-size: 14.5px; font-weight: 600; }
+:root[data-thema='sonne'] :is(.spl-karte, .spl-drei > div) { border: 1px solid var(--linie); }
+:root[data-thema='sonne'] .spl-karte { box-shadow: inset 0 4px 0 var(--format-spendenlauf-schrift); }
+:root[data-thema='sonne'] .spl-balken > div { background: var(--format-spendenlauf-schrift); }
+
+@media (max-width: 1000px) {
+  .spl-gross { font-size: clamp(56px, 15vw, 110px); }
+}
+@media (max-width: 640px) {
+  .spl-kacheln { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 8px; }
+  .spl-kachel { padding: 9px 12px 10px; border-radius: 18px; }
+  .spl-kachel .rl-zeile { font-size: 10.5px; letter-spacing: 0.12em; }
+  .spl-wert { gap: 8px; }
+  .spl-wert b, .spl-summe { font-size: 26px; }
+  .spl-wert span { font-size: 12.5px; }
+  /* Smartphone: „Ziel 100 €“ oben rechts, der Balken unter dem Betrag */
+  .spl-kachel.geld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-items: stretch; }
+  .spl-kacheln.mit-ziel .spl-kachel.geld { position: relative; }
+  .spl-ziel { flex-direction: column; gap: 0; font-size: 12px; }
+  .spl-ziel span { position: absolute; top: 9px; right: 12px; }
+  .spl-balken { height: 6px; }
+  .spl-karte { padding: 24px 18px 18px; border-radius: 24px; }
+  .spl-karte-oben { flex-direction: column; align-items: stretch; }
+  .spl-qr { width: auto; flex-direction: row; text-align: left; gap: 14px; }
+  .spl-gross { font-size: clamp(48px, 17vw, 72px); }
+  .spl-zielzeile { font-size: 14px; }
+  .spl-drei { gap: 8px; }
+  .spl-drei > div { padding: 12px 10px; border-radius: 18px; }
+  .spl-drei .lb-marke { font-size: 9.5px; letter-spacing: 0.05em; }
+  .spl-drei b { font-size: 22px; }
+  .spl-drei > div > span:last-child { font-size: 12.5px; }
+  .spl-kopf-ziel { display: none; }
+}

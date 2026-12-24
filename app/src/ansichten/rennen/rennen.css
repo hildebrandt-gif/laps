@@ -177,6 +177,8 @@
 .rc-stand .rc-rest-zeit { color: var(--akzent-schrift); font-family: var(--schrift-titel); font-size: 28px; line-height: 1; font-weight: 900; }
 .rc-balken { flex: 1; min-width: 48px; height: 8px; border-radius: 999px; background: var(--feld); overflow: hidden; }
 .rc-balken > div { height: 100%; background: var(--erfolg); transition: width 0.3s; }
+/* Spendenlauf „Bis ich beende“: kein Balken, der Platz bleibt frei */
+.rc-balken.leer { visibility: hidden; }
 /* Seitenwechsel der angedockten Zieleingabe (nur im Querformat) und „Start zurücknehmen“ (nur in den ersten 30 Sekunden): kleine Zeichen, Tippfläche 44 × 44 px */
 .rc-seite, .rc-start-zurueck { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .rc-seite { display: none; margin-right: -10px; color: var(--rl-still); font: inherit; font-size: 20px; line-height: 1; }

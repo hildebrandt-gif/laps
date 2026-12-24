@@ -54,7 +54,7 @@ const fehlerText = (e: unknown): string => {
  * Die Teile für eine Teilnehmerliste: die beiden Auswahlen je Zeile, der Kasten „Wertungsgruppen“ und die Fenster dazu.
  * `nachAenderung` lädt die Liste neu.
  */
-export function useWertungsangaben({ event, teilnahmen, nachAenderung }: { event: Event; teilnahmen: Teilnahme[]; nachAenderung: () => Promise<void> }): {
+export function useWertungsangaben({ event, teilnahmen, nachAenderung, hinweis }: { event: Event; teilnahmen: Teilnahme[]; nachAenderung: () => Promise<void>; /** eigener Satz unter dem Kasten (Spendenlauf: ohne „Kind“ und Geschlecht) */ hinweis?: string }): {
   geschlecht: (p: Teilnahme, wer: string) => ReactNode; gruppe: (p: Teilnahme, wer: string) => ReactNode; kasten: ReactNode; fenster: ReactNode;
 } {
   const { speicher } = useApp();
@@ -106,7 +106,7 @@ export function useWertungsangaben({ event, teilnahmen, nachAenderung }: { event
           </ul>
         )}
         <button type="button" className="wa-neu" onClick={() => { setName(''); setNeu({}); }}>{tx.kasten.neu}</button>
-        <span className="wa-hinweis">{tx.kasten.hinweis}</span>
+        <span className="wa-hinweis">{hinweis ?? tx.kasten.hinweis}</span>
       </div>
     ),
     fenster: (

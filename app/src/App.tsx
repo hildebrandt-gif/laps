@@ -6,6 +6,7 @@ import { Assistent, Fertig } from './ansichten/assistent/Assistent';
 import { AssistentFormat } from './ansichten/assistent/Format';
 import { BausteineSeite } from './ansichten/BausteineSeite';
 import { StartnummernDrucken, UrkundenDrucken } from './ansichten/druck/Druckseiten';
+import { AbrechnungDrucken, AushangDrucken } from './ansichten/druck/Spendendruck';
 import { AppEinstellungen } from './ansichten/einstellungen/AppEinstellungen';
 import { EventEinstellungen } from './ansichten/einstellungen/EventEinstellungen';
 import { MeineEvents } from './ansichten/MeineEvents';
@@ -31,6 +32,8 @@ export function App() {
         {(weg.seite === 'event' || weg.seite === 'event-stand') && <Rennleitung key={weg.id} id={weg.id} reiter={weg.seite === 'event' ? 'race-control' : 'leaderboard'} />}
         {weg.seite === 'event-einstellungen' && <EventEinstellungen key={weg.id} id={weg.id} />}
         {weg.seite === 'event-startnummern' && <StartnummernDrucken key={weg.id} id={weg.id} />}
+        {weg.seite === 'event-abrechnung' && <AbrechnungDrucken key={weg.id} id={weg.id} />}
+        {weg.seite === 'event-aushang' && <AushangDrucken key={weg.id} id={weg.id} />}
         {weg.seite === 'event-urkunden' && <UrkundenDrucken key={weg.id} id={weg.id} wer={weg.wer} wertung={weg.wertung} />}
         {weg.seite === 'einstellungen' && <AppEinstellungen />}
         {(weg.seite === 'impressum' || weg.seite === 'datenschutz') && <Rechtstext key={weg.seite} welche={weg.seite} />}

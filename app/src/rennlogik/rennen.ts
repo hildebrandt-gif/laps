@@ -42,7 +42,9 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     laufrichtung: false,
     ...(format === 'klassisch' ? { wertungsart: 'strecke' as const, dauerSek: 1800 } : {}),
     // Schätzlauf: eine Strecke mit einem Zieleinlauf; jede Person schätzt ihre eigene Zeit
-    ...(format === 'schaetzlauf' ? { wertungsart: 'strecke' as const, schaetzung: 'eigene' as const } : {})
+    ...(format === 'schaetzlauf' ? { wertungsart: 'strecke' as const, schaetzung: 'eigene' as const } : {}),
+    // Spendenlauf: Runden zählen über eine feste Zeit (30 Minuten); dauerSek 0 heißt „Bis ich beende“
+    ...(format === 'spendenlauf' ? { wertungsart: 'zeit' as const, dauerSek: 1800 } : {})
   };
 }
 

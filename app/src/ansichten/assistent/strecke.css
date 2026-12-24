@@ -47,6 +47,9 @@
 
 /* Zahl mit − / + und Einheit */
 .sr-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+/* Spendenlauf: Länge einer Runde, Laufzeit und Spendenziel nebeneinander (design/paket3/spendenlauf/ipad_anlegen) */
+.sr-felder.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .sr-felder.drei { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sr-zahl { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .sr-zahl-titel { font-size: 13px; font-weight: 600; color: var(--text-leise); }
 .sr-zahl-feld { display: flex; align-items: center; height: 54px; border-radius: 14px; background: var(--feld); overflow: hidden; }
@@ -148,7 +151,7 @@
   .sr-wahl { grid-template-columns: minmax(0, 1fr); }
   .sr-wahl-text { grid-column: 1; }
   .sr-wahl-knoepfe button { min-height: 44px; font-size: 14px; }
-  .sr-felder { grid-template-columns: minmax(0, 1fr); }
+  .sr-felder, .sr-felder.drei { grid-template-columns: minmax(0, 1fr); }
   .sr-rechts { display: flex; }
   .sr-startnummer { align-self: center; width: min(100%, 356px); padding: 4px 4px 6px; }
   .sr-fenster { padding-left: 20px; padding-right: calc(20px + var(--sicher-rechts)); }

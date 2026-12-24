@@ -1,0 +1,78 @@
+/* Spendenlauf: Sponsoren einer Person (design/paket3/spendenlauf, „ipad_sponsoren“ und „phone_sponsoren“). Rahmen wie Läufer-Details (.ld). */
+
+/* Knopf in der Teilnehmerliste: „2 Sponsoren ›“, ohne Sponsor gelb gestrichelt „+ Sponsor“ */
+.sp-knopf {
+  position: relative; width: 100%; min-width: 0; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linie-3); background: var(--feld); color: var(--text);
+  font: inherit; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; cursor: pointer;
+}
+.sp-knopf::after { content: ''; position: absolute; inset: -6px -2px; }
+.sp-knopf > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sp-knopf > span:last-child { color: var(--text-leise); font-size: 16px; }
+.sp-knopf.ohne { justify-content: center; border: 1px dashed var(--gold); background: transparent; color: var(--text-weich); }
+.sp-knopf:active { transform: translateY(1px); }
+.sp-kurz { display: none; }
+
+.sp-fenster { width: min(760px, 100%); gap: 16px; }
+.sp-zeilen { display: flex; flex-direction: column; gap: 8px; --sp-spalten: minmax(0, 1fr) 176px 104px 104px 44px; }
+.sp-spalten, .sp-zeile { display: grid; grid-template-columns: var(--sp-spalten); gap: 8px; align-items: center; }
+.sp-spalten, .sp-spalten-kurz { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); }
+.sp-spalten span:nth-child(3), .sp-spalten span:nth-child(4) { text-align: right; padding-right: 12px; }
+.sp-spalten-kurz { display: none; }
+.sp-zeile input {
+  width: 100%; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-3); background: var(--grund); color: var(--text);
+  font: inherit; font-size: 16.5px; font-weight: 600;
+}
+.sp-zeile input::placeholder { color: var(--text-leise); opacity: 1; font-weight: 500; }
+.sp-zeile input:focus-visible { outline: 2px solid var(--akzent); outline-offset: -1px; }
+.sp-art { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; height: 46px; padding: 1px; box-sizing: border-box; border-radius: 12px; background: var(--feld); }
+.sp-art button { border: 0; border-radius: 9px; background: transparent; color: var(--text-leise); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.sp-art button[aria-checked='true'] { background: var(--feld-aktiv); color: var(--text); }
+/* Betrag: rechtsbündig, das Eurozeichen steht im Feld dahinter */
+.sp-betrag { position: relative; display: block; min-width: 0; }
+.sp-betrag input { padding: 0 28px 0 8px; text-align: right; font-weight: 700; }
+.sp-betrag > span { position: absolute; right: 12px; top: 0; height: 46px; display: flex; align-items: center; font-size: 16.5px; font-weight: 700; color: var(--text); pointer-events: none; }
+.sp-betrag input:placeholder-shown { padding-right: 28px; }
+.sp-hoechst input:placeholder-shown { padding-right: 14px; }
+.sp-betrag.fehler input { border-color: var(--gefahr); }
+.sp-hoechst-leer { text-align: center; color: var(--text-matt); }
+.sp-weg { width: 44px; height: 46px; padding: 0; border-radius: 12px; border: 1px solid var(--linie-2); background: transparent; color: var(--text-leise); font-size: 15px; cursor: pointer; }
+
+.sp-summe { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; background: var(--feld); }
+.sp-summe > span:first-child { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); }
+.sp-summe b { font-size: 16.5px; font-weight: 800; white-space: nowrap; }
+.sp-summe-werte { display: flex; gap: 4px 18px; flex-wrap: wrap; }
+.sp-hinweis { margin: -6px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--text-leise); }
+.sp-knoepfe { display: flex; justify-content: space-between; gap: 10px; }
+.sp-knoepfe button { height: 54px; padding: 0 22px; border-radius: 14px; font: inherit; font-size: 16.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.sp-mehr { border: 1px solid var(--linie-3); background: var(--feld); color: var(--text); }
+.sp-fertig { border: 0; background: var(--akzent); color: var(--auf-akzent); min-width: 110px; }
+.sp-knoepfe button:active, .sp-weg:active { transform: translateY(1px); }
+
+/* Smartphone: Name und ✕ in der ersten Zeile, darunter Art, Betrag und Höchstbetrag */
+@media (max-width: 640px) {
+  .sp-kurz { display: inline; }
+  .sp-lang { display: none; }
+  .sp-knopf { padding: 0 9px; }
+  .sp-spalten { display: none; }
+  .sp-spalten-kurz { display: block; padding-bottom: 8px; border-bottom: 1px solid var(--linie); }
+  .sp-zeilen { gap: 0; }
+  .sp-zeile { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--linie); }
+  .sp-zeile .sp-name { grid-column: 1 / 3; grid-row: 1; }
+  .sp-zeile .sp-weg { grid-column: 3; grid-row: 1; justify-self: end; }
+  .sp-zeile .sp-art { grid-row: 2; }
+  .sp-art button { font-size: 13px; }
+  .sp-summe { flex-direction: column; align-items: flex-start; }
+  .sp-summe-werte { flex-direction: column; }
+  .sp-knoepfe button { padding: 0 14px; font-size: 15.5px; }
+  .sp-mehr { flex: 1; }
+}
+
+/* ---------- Feld „Spendenlink“ (Schritt 2 und Event-Einstellungen) ---------- */
+.spl-link { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.spl-link label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-leise); }
+.spl-link input { width: 100%; min-width: 0; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; }
+.spl-link input.falsch { border: 2px solid var(--gefahr); }
+.spl-link-hinweis { font-size: 13px; line-height: 1.45; color: var(--text-leise); }
+.spl-link-fehler { font-size: 13.5px; line-height: 1.45; font-weight: 700; color: var(--rl-gefahr-text, var(--gefahr)); }
+.spl-link-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.spl-link-knoepfe a { min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linie-stark); background: var(--feld); color: var(--text); font-size: 14.5px; font-weight: 700; text-decoration: none; display: flex; align-items: center; }

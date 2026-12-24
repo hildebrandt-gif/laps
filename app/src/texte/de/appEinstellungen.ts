@@ -89,5 +89,22 @@ export const proberennen = {
   /** sechs erfundene Beispiel-Läufer */
   laeufer: ['Mia', 'Noah', 'Lina', 'Paul', 'Ella', 'Finn'],
   /** Schätzlauf über 200 m: ihre Prognosen in Sekunden (0:30, 0:20, 0:45, 0:35, 0:25); Finn läuft ohne Prognose */
-  prognosen: [30, 20, 45, 35, 25, null]
+  prognosen: [30, 20, 45, 35, 25, null],
+  /**
+   * Spendenlauf: das Beispiel der Vorlage (design/paket3/spendenlauf) – zwei Gruppen und neun erfundene Sponsoren bei fünf
+   * von sechs Personen, Beträge in Cent. Mit 12, 15, 10, 13, 14 und 9 Runden ergibt es 73 Runden und 113,50 €.
+   */
+  spendenlauf: {
+    gruppen: ['3a', '3b'],
+    /** zu jedem Namen die Stelle seiner Gruppe */
+    zuordnung: [0, 0, 1, 1, 0, 1],
+    sponsoren: [
+      [{ name: 'Eltern', art: 'runde', cent: 100 }, { name: 'Tante Eva', art: 'fest', cent: 1000 }],
+      [{ name: 'Eltern', art: 'runde', cent: 50 }, { name: 'Opa', art: 'runde', cent: 100, hoechstCent: 1000 }],
+      [{ name: 'Oma', art: 'runde', cent: 200, hoechstCent: 1500 }],
+      [{ name: 'Eltern', art: 'runde', cent: 100 }, { name: 'Nachbarin', art: 'fest', cent: 500 }],
+      [{ name: 'Oma und Opa', art: 'runde', cent: 150 }, { name: 'Bäckerei Huber', art: 'fest', cent: 2000 }],
+      []
+    ]
+  }
 } as const;

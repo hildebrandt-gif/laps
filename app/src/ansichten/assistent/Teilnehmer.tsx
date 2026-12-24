@@ -15,6 +15,7 @@ import { leseNamensliste } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
 import { PrognoseFeld } from '../Prognose';
+import { useSponsoren } from '../Sponsoren';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
@@ -40,6 +41,9 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const prognosenGesperrt = daten.protokoll.length > 0;
   const mitPrognose = teilnahmen.filter(p => p.prognoseSek).length;
   const ts = t.schaetzlauf;
+  // Spendenlauf: Spalte „Sponsoren“; mit Wertungsgruppen nur die Gruppe (kein Geschlecht, kein „Kind“ – design/paket3/spendenlauf, ipad_teilnehmer)
+  const spendenlauf = regeln.format === 'spendenlauf';
+  const tsp = t.spendenlauf.sponsorenListe;
 
   const [suche, setSuche] = useState('');
   const [fenster, setFenster] = useState(false);
@@ -86,8 +90,9 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     miss();
     window.addEventListener('resize', miss);
     return () => window.removeEventListener('resize', miss);
-  }, [mitSuche, leer, gruppen, prognosen, alleWegMoeglich]);
+  }, [mitSuche, leer, gruppen, prognosen, spendenlauf, alleWegMoeglich]);
   const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: neuLaden });
+  const sp = useSponsoren({ event, teilnahmen, nachAenderung: neuLaden });
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
 
   const speichere = async (tun: () => Promise<unknown>) => {
@@ -171,12 +176,14 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
             <h1 className="schritt-titel">{prognosen ? ts.teilnehmer.titel : tx.titel}</h1>
             {liste.length === 0
               ? <p className="tn-einleitung">{tx.leer}</p>
+              : spendenlauf
+              ? <p className="tn-einleitung"><b>{tsp.zaehler(liste.length, sp.anzahl)}</b>{tsp.einleitung}</p>
               : prognosen
               ? <p className="tn-einleitung"><b>{ts.teilnehmer.zaehler(tx.anzahl(liste.length), mitPrognose, liste.length)}</b>{ts.teilnehmer.einleitung(regeln.rundenKm > 0 ? t.assistent.strecke.regel.schaetzlauf.eigene.kennzahl(Math.round(regeln.rundenKm * 1000)) : '')}</p>
               : <p className="tn-einleitung"><b>{tx.anzahl(liste.length)}</b>{tx.einleitung.vorGriff} <span className="tn-griff-zeichen" aria-hidden="true">⋮⋮</span> {tx.einleitung.nachGriff}</p>}
           </div>
 
-          <div className={'tn-liste' + (gruppen ? ' mit-kind' : '') + (prognosen ? ' mit-prognose' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
+          <div className={'tn-liste' + (spendenlauf ? ' mit-sponsoren' + (gruppen ? ' mit-gruppe' : '') : gruppen ? ' mit-kind' : '') + (prognosen ? ' mit-prognose' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
             {mitSuche && (
               <label className="tn-suche">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -185,7 +192,8 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
             )}
             <div className="tn-spalten" aria-hidden="true">
               <span /><span>{tx.spalten.nr}</span><span>{tx.spalten.name}</span>
-              {gruppen && <><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.geschlecht}</span><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.gruppe}</span><span className="tn-sp-angabe">{tx.spalten.kids}</span></>}
+              {gruppen && !spendenlauf && <><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.geschlecht}</span><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.gruppe}</span><span className="tn-sp-angabe">{tx.spalten.kids}</span></>}
+              {spendenlauf && <>{gruppen && <span className="tn-sp-gruppe">{tsp.gruppe}</span>}<span>{tsp.spalte}</span></>}
               {prognosen && <span className="tn-sp-prognose">{ts.feld.spalte}</span>}
               <span />
             </div>
@@ -201,7 +209,8 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                     ><span aria-hidden="true">⋮⋮</span></button>
                     <span className="tn-nr">{zweistellig(p.startnummer)}</span>
                     <NameAendern name={wer} klasse="tn-name" onAendern={neu => speichere(() => speicher.teilnehmerAendern(p.id, { name: neu }))} />
-                    {gruppen && (
+                    {spendenlauf && <>{gruppen && <span className="tn-gruppe">{wa.gruppe(p, wer)}</span>}{sp.knopf(p, wer)}</>}
+                    {gruppen && !spendenlauf && (
                       <span className="tn-angaben">
                         {wa.geschlecht(p, wer)}
                         {wa.gruppe(p, wer)}
@@ -244,14 +253,20 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               <span className="tn-karte-text">{prognosenGesperrt ? ts.teilnehmer.karte.gesperrt : ts.teilnehmer.karte.text}</span>
             </section>
           )}
+          {spendenlauf && (
+            <section className="tn-karte tn-prognosen" aria-label={tsp.karte.titel}>
+              <span className="tn-karte-titel"><b>{tsp.karte.titel}</b><span>{tsp.karte.stand(sp.anzahl, sp.mitSponsor, liste.length)}</span></span>
+              <span className="tn-karte-text">{tsp.karte.text}</span>
+            </section>
+          )}
           <section className="tn-karte tn-gruppen">
             <div className="tn-karte-kopf">
-              <span className="tn-karte-titel"><b>{tx.gruppen.titel}</b><span>{tx.gruppen.unter}</span></span>
+              <span className="tn-karte-titel"><b>{tx.gruppen.titel}</b><span>{spendenlauf ? tsp.gruppenUnter : tx.gruppen.unter}</span></span>
               <button type="button" className="tn-schalter" role="switch" aria-checked={gruppen} aria-label={tx.gruppen.titel} disabled={gruppenGesperrt}
                 onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
             </div>
             {gruppen && wa.kasten}
-            {(gruppenGesperrt || !gruppen) && <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : tx.gruppen.aus}</span>}
+            {spendenlauf ? <span className="tn-karte-text">{tsp.gruppenText}</span> : (gruppenGesperrt || !gruppen) && <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : tx.gruppen.aus}</span>}
           </section>
           <section className="tn-karte tn-nummern">
             <span className="tn-karte-titel"><b>{tx.nummern.titel}</b><span>{tx.nummern.text}</span></span>
@@ -277,6 +292,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
         >{ta.sicher.text}</Dialog>
       )}
       {wa.fenster}
+      {sp.fenster}
       {fenster && <NamenslisteFenster onSchliessen={schliesseFenster} onHinzufuegen={namen => void mehrereHinzufuegen(namen)} />}
     </AssistentRahmen>
   );

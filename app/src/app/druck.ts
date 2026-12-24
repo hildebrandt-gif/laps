@@ -11,6 +11,7 @@ import { t } from '../texte/de';
 import { leseDatum } from './datum';
 import { alsLetzteImRennen, kurz, teilWertungen } from './ergebnis';
 import { abweichungText, schnellsteZeit } from './schaetzlauf';
+import { gruppeVon, gruppenSummen, laufMinuten, spendeSicht } from './spendenlauf';
 import type { WertungsEintrag } from './ergebnis';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
@@ -144,7 +145,11 @@ export interface UrkundeDaten {
   /** Marken im Rahmen, höchstens zwei: „JEDE RUNDE SCHNELLER · keine Strafzeit“, „PRÄZISIONSPREIS“, „BIS ZUM SCHLUSS IM RENNEN“ */
   marken: { text: string; neben: string }[];
   werte: { titel: string; wert: string; unter: string }[];
+  /** Spendenlauf: unter der großen Angabe die gemeinsam erlaufene Summe in Grün – nie der Betrag der einzelnen Person */
+  summe?: { titel: string; wert: string; unter: string };
 }
+/** Die gemeinsame Summe auf der Dankes-Urkunde: Grün, das auf Papier gut lesbar ist (design/paket3/spendenlauf, „urkunde“). */
+export const URKUNDE_SUMME = { farbe: '#1E8C57', groesse: 46, hoehe: 38 } as const;
 export interface UrkundenKopf { event: string; fuss: string; format: FormatId }
 /** Druckoptionen der Urkunden (je Event gemerkt) */
 export interface UrkundenZeige { plaetze: UrkundenPlaetze; zieleinlauf: boolean }
@@ -189,6 +194,8 @@ export interface UrkundeRaster {
   /** große Angabe: Oberkante der Überzeile, Schriftgröße, Zeilenhöhe */
   held: { y: number; groesse: number; hoehe: number } | null;
   leiste: { y: number } | null;
+  /** Spendenlauf: Oberkante der Überzeile „Gemeinsam erlaufen“ */
+  summe?: { y: number };
   /** Rundenbalken: Oberkante der Überzeile und Abstand der Zeilen; null, wenn zu viele Runden */
   runden: { y: number; abstand: number } | null;
   /** Oberkanten der Marken */
@@ -213,13 +220,15 @@ export function urkundeRaster(u: UrkundeDaten): UrkundeRaster {
     if (held) y += M.titel + (u.held!.art === 'gross' ? 14 : 10) + held.hoehe + (u.held!.art !== 'zahlwort' && u.held!.unter ? M.heldUnter : 0);
     const leiste = u.leiste ? { y: y + 20 } : null;
     if (leiste) y = leiste.y + M.titel + 10 + 54;
+    const summe = u.summe ? { y: y + 18 } : undefined;
+    if (summe) y = summe.y + M.titel + 9 + URKUNDE_SUMME.hoehe + 5 + 15;
     const rundenY = y + (held ? 14 : 0);
     const frei = werte - 10 - markenHoehe - (rundenY + M.titel + 4);
     const abstand = n ? Math.min(M.rundeWeit, frei / n) : 0;
     const runden = n && abstand >= M.rundeEng ? { y: rundenY, abstand } : null;
     if (runden) y = rundenY + M.titel + 4 + n * abstand;
     const marken = u.marken.map((_, i) => y + 14 + i * (M.marke + 8));
-    const stufe = { held, leiste, runden, marken, werte };
+    const stufe = { held, leiste, runden, marken, werte, ...(summe ? { summe } : {}) };
     // Passen die Runden in keiner Größe, bleibt die große Angabe groß und die Balken entfallen.
     if (runden || groesse === stufen[0]) raster = stufe;
     if (!n || abstand >= 12) break; // passt bequem
@@ -277,7 +286,7 @@ function wertungAufUrkunde(w: WertungsEintrag): string {
  * bei Pace Race und Last One Standing groß die Zahl der geschafften Runden (dort ist niemand „im Ziel“).
  * Wertung und Daten bleiben, wie sie sind: Hier wird nur gesetzt, was Leaderboard und Ergebnis schon zeigen.
  */
-export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' | 'schaetzlauf' } {
+export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' | 'schaetzlauf' | 'spendenlauf' } {
   const regeln = s.rennen.regeln;
   const paceUp = regeln.format === 'pace-up';
   // Pace Race: statt einer Gesamtzeit die geschafften Runden und ihre Limits (design/AENDERUNGEN.md)
@@ -286,11 +295,14 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
   const schaetzlauf = regeln.format === 'schaetzlauf';
   const eigene = regeln.schaetzung !== 'gemeinsam';
   const schnell = schaetzlauf ? schnellsteZeit(s) : null;
-  const art = schaetzlauf ? 'schaetzlauf' : paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
+  // Spendenlauf: Dankes-Urkunde – für alle gleich aufgebaut, mit der gemeinsamen Summe und ohne eigenen Betrag
+  const spendenlauf = regeln.format === 'spendenlauf';
+  const spende = spendenlauf ? spendeSicht(s) : null;
+  const art = spendenlauf ? 'spendenlauf' : schaetzlauf ? 'schaetzlauf' : paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
   const km = regeln.rundenKm;
   const u = tx.urkunden, w = u.werte;
   // Auswahl „Platzierung“: alle Plätze, nur Platz 1 bis 3 (alle anderen „Finisher“ ohne Platz) oder keine
-  const mitPlatz = zeige.plaetze !== 'keine';
+  const mitPlatz = zeige.plaetze !== 'keine' && !spendenlauf;
   const zeigePlatz = (platz: number | null): platz is number => platz !== null && (zeige.plaetze === 'alle' || (zeige.plaetze === 'podest' && platz <= 3));
   // Kids, Damen, Herren, Divers und jede Wertungsgruppe: der Platz jeder Person in ihrer Wertung (nur, was Angaben hat)
   const teilwertungen = mitKids && mitPlatz
@@ -318,7 +330,8 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     const gross = !mitPlatz ? null
       : z.platz !== null && z.platz <= 3 ? { zahl: z.platz, wertung: schaetzlauf ? u.schaetzlauf.wertung : u.gesamtwertung }
       : podeste[0] ?? null;
-    const block: UrkundeDaten['block'] = gross ? { art: 'platz', ...gross }
+    const block: UrkundeDaten['block'] = spendenlauf ? { art: 'wort', wort: t.spendenlauf.urkunde.danke, zeile: t.spendenlauf.urkunde.dankeZeile }
+      : gross ? { art: 'platz', ...gross }
       // Schätzlauf ohne Prognose: im Ziel, aber ohne Platz – „FINISHER · ohne Prognose gelaufen“
       : schaetzlauf && z.platz === null && z.imZiel ? { art: 'wort', wort: u.finisher, zeile: u.schaetzlauf.ohnePrognose }
       // Pace Race und Last One Standing: groß die geschafften Runden; wer keine geschafft hat, bekommt „DABEI“ statt „0 Runden“
@@ -338,7 +351,20 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
 
     let held: UrkundeDaten['held'] = null, leiste: UrkundeDaten['leiste'] = null, runden: UrkundeDaten['runden'] = null;
     let marken: UrkundeDaten['marken'] = [], werte: UrkundeDaten['werte'];
-    if (art === 'schaetzlauf') {
+    let summe: UrkundeDaten['summe'];
+    if (art === 'spendenlauf') {
+      const x = t.spendenlauf.urkunde;
+      const anzahl = zeiten.length, min = laufMinuten(regeln), distanz = laengeText(anzahl * km);
+      held = { titel: x.gelaufen, art: 'zahlwort', wert: String(anzahl), wort: u.rundenWort(anzahl), unter: min !== null ? x.inMinuten(distanz, min) : distanz };
+      summe = { titel: x.gemeinsam, wert: spende!.betrag, unter: x.von(spende!.amStart, gruppenSummen(s).map(g => g.name)) };
+      const gruppe = gruppeVon(s, p.gruppen);
+      werte = [
+        ...(km > 0 ? [{ titel: x.distanz, wert: distanz, unter: '' }] : []),
+        // feste Zeit: die Laufzeit für alle; „Bis ich beende“: die eigene Zeit bis zur letzten Runde
+        min !== null ? { titel: x.laufzeit, wert: String(min), unter: x.min } : { titel: x.laufzeit, wert: kurz(laufzeit), unter: '' },
+        ...(gruppe ? [{ titel: x.gruppe, wert: gruppe, unter: '' }] : [])
+      ];
+    } else if (art === 'schaetzlauf') {
       const su = u.schaetzlauf;
       const prognose = z.prognose ?? null, abweichung = z.abweichung ?? null;
       if (prognose !== null && abweichung !== null && z.platz !== null) {
@@ -412,9 +438,10 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     return {
       id: p.id, name: p.name,
       unter: istOhneNamen(p) ? u.nurFormat(t.formate[regeln.format].name) : u.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name),
-      block, gesamtPlatz: z.platz, zusatz, held, leiste, runden, marken, werte
+      block, gesamtPlatz: z.platz, zusatz, held, leiste, runden, marken, werte, ...(summe ? { summe } : {})
     };
   });
+  // Spendenlauf: Es gibt keine Plätze – die Urkunden stehen wie die Liste nach Startnummer
   return {
     kopf: { event: s.daten.event.name, format: regeln.format, fuss: [s.daten.event.ort.trim(), datumLang(s.daten.event.datum), streckeText(regeln), schaetzlauf ? u.schaetzlauf.ohneUhr : ''].filter(Boolean).join(' · ') },
     liste,

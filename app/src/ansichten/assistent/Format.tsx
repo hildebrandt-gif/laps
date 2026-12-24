@@ -3,7 +3,6 @@
   Ohne Event (#/neu) legt „Weiter“ das Event an; mit Event („Format ändern“ aus Schritt 2) wechselt es das Format.
 */
 import { useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { useApp } from '../../app/kontext';
 import { zaehlePunkt } from '../../app/messung';
 import { geheZu, wegZu } from '../../app/weg';
@@ -14,8 +13,8 @@ import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
-/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1, Schätzlauf seit 3.3). */
-const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf'] as const;
+/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1, Schätzlauf seit 3.3, Spendenlauf seit 3.4). */
+const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'] as const;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
@@ -43,6 +42,12 @@ function Symbol({ format }: { format: Wahl }) {
           <path d="M34 6h12M40 6v4" />
           <path d="M33 27a7 7 0 1 1 9 6.7c-1.3.5-2 1.6-2 3V39" />
           <circle cx="40" cy="45" r="1.8" fill="currentColor" stroke="none" />
+        </>
+      ) : format === 'spendenlauf' ? (
+        <>
+          {/* Herz mit Haken: Runden für den guten Zweck (design/screens/Assistent) */}
+          <path d="M40 54S14 38 14 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 16-26 32-26 32z" strokeLinejoin="round" />
+          <path d="M33 30l5 5 10-11" />
         </>
       ) : format === 'pace-race' ? (
         <>
@@ -130,14 +135,6 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
             <RegelnKnopf format={f} className="formatwahl-regeln" onClick={() => setRegeln(f)} />
           </div>
         ))}
-        {/* Die übrigen Formate kommen mit der ersten Vollversion. Steht eine Kachel allein in der letzten Reihe, füllt der Hinweis den Rest der Reihe. */}
-        <div className={'formatwahl-folgen' + (FORMATE.length % 3 ? ' neben' : '')} style={{ '--folgen-breite': 6 - (FORMATE.length % 3) * 2 } as CSSProperties}>
-          <span className="formatwahl-beta">{t.assistent.format.folgen.marke}</span>
-          <span className="formatwahl-folgen-text"><b>{t.assistent.format.folgen.titel}</b><span>{t.assistent.format.folgen.text}</span></span>
-          <span className="formatwahl-folgen-liste">
-            {t.assistent.format.folgen.formate.map(([name, kennung]) => <span key={kennung}><span style={{ background: `var(--format-${kennung})` }} aria-hidden="true" />{name}</span>)}
-          </span>
-        </div>
       </div>
       {regeln && <FormatRegeln format={regeln} onSchliessen={() => setRegeln(null)} onWaehlen={() => { setWahl(regeln); setRegeln(null); }} />}
     </AssistentRahmen>

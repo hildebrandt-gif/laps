@@ -263,6 +263,17 @@ Michi hat den Entwurf vom 15.12. ohne Änderung freigegeben („das passt so“)
 | Noch nicht gezeichnet | Heller Modus, Karte in „Meine Events“, Sponsorenliste nach dem Lauf in den Event-Einstellungen (dieselbe Liste wie in Schritt 3, mit Betrag je Person). Aus den vorhandenen Ansichten ableiten und am Prüfpunkt als Bild zeigen. |
 | Spenden-QR-Code für Zuschauer | **Von Michi am 24.12. angeregt, Ausgestaltung ist ein Vorschlag des Planungs-Chats. Gebaut wird er nur, wenn Michis Auftrag zu 3.4 ihn ausdrücklich nennt.** Freiwilliges Feld „Spendenlink“ in Schritt 2 und in den Event-Einstellungen (Link zur eigenen Spendenseite des Veranstalters, muss mit `https://` beginnen, Knopf „Link testen“). Leer: nichts davon erscheint. Mit Link erzeugt die App offline einen QR-Code und zeigt ihn an drei Stellen: als Aushang A4 „Jetzt mitspenden“ (drucken oder als Bild teilen; Eventname, QR-Code, Link in Klartext), im Abschluss neben der Summe und klein im Ergebnisbild. AnyRace nimmt kein Geld an und sieht keine Zahlungen; Spenden über den Link zählen **nicht** in die Summe der App. Hinweis am Feld: „Spenden über diesen Link laufen direkt an euch und erscheinen nicht in der Summe.“ |
 
+### Nachträge vom 24.12.2026 (mit dem Plan zu 3.4 von Michi bestätigt)
+
+- **Wortwahl neutral:** „Teilnehmende“ und „Gruppe“ statt „Kinder“ und „Klasse“, auch in Abschluss, Urkunde und Abrechnung. Die Fußzeile der Spendenliste heißt „Nur für den Veranstalter. Nicht aushängen.“
+- **Festbetrag ab der ersten Runde:** Wer keine Runde gelaufen ist, gilt beim Beenden als „nicht angetreten“ und bringt 0 €; in der Spendenliste steht „nicht angetreten“.
+- **„Bis ich beende“:** Die Uhr zählt hoch, kein Schlusssignal, Ende über „Rennen beenden“.
+- **Excel:** die Spendenliste mit Beträgen je Person und Sponsor, als Datei neben „Abrechnung drucken“ und unter „Daten“ in den Event-Einstellungen. „Ergebnis teilen“ bleibt ohne Beträge einzelner.
+- **Spenden-QR-Code:** Der Aushang ist ein Blatt, das gedruckt und als Bild geteilt wird. Beim Teilen des Ergebnisbilds geht der Link zusätzlich als Text mit. Auf Aushang und Abschluss steht klein „Die Spende geht direkt an den Veranstalter.“
+- **Assistent:** Die Kachel „Weitere Wettkampfformate folgen“ entfällt mit dem sechsten Format.
+- **Abgeleitet, weil nicht gezeichnet (am Prüfpunkt G als Bild gezeigt):** heller Modus, Karte in „Meine Events“ (Marke „Gemeinsam erlaufen“, darunter Summe und Runden), Sponsorenliste nach dem Lauf in den Event-Einstellungen (je Person Gruppe, Knopf „n Sponsoren“, Runden und Betrag).
+- **„Erster Start“ und Webseite:** Die sechste Formatkarte folgt nach Prüfpunkt G mit Michis Texten.
+
 ## Rückmeldungen nach Prüfpunkt D bis F (von Michi am 17.12.2026 entschieden, seit 17.12. live)
 
 Michi hat Last One Standing (3.1), Wertungsgruppen (3.2) und den Schätzlauf (3.3) auf dem Gerät geprüft. Bis auf zwei Punkte passte alles; beide sind gebaut und mit 3.1 bis 3.3 in `main`.

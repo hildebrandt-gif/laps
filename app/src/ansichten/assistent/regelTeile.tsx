@@ -8,7 +8,7 @@ import { useApp } from '../../app/kontext';
 import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, KUERZESTES_LIMIT, limitFuer, parseZeit, wertungsart } from '../../rennlogik';
+import { fmtLimit, fmtPace, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, wertungsart } from '../../rennlogik';
 import type { FormatId, Gleichstand, Regeln, Schaetzung, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 
@@ -31,7 +31,12 @@ interface Stand {
   /** Schätzlauf: eigene Prognose oder gleiche Zielzeit für alle, und diese Zielzeit in Sekunden */
   schaetzung: Schaetzung;
   zielzeitSek: number;
+  /** Spendenlauf: feste Laufzeit oder „Bis ich beende“, und das Spendenziel in ganzen Euro (0 = keines) */
+  dauer: Dauer;
+  zielEuro: number;
 }
+/** Spendenlauf, „Wie lange wird gelaufen?“ */
+export type Dauer = 'fest' | 'offen';
 
 /** Startwerte, solange noch nichts eingestellt ist (design/AENDERUNGEN.md: „Die Startwerte in den Screens sind ein Entwurf“). */
 const START = { streckeM: 5000, rundeM: 400, anzahl: 12, minuten: 30, paceUpRundeM: 1000, paceRaceRundeM: 1000, limitSek: 480, kuerzerSek: 30, zielzeitSek: 27 * 60 };
@@ -48,12 +53,17 @@ const GRENZEN = {
   takt: { weite: 60, ab: 120, min: KUERZESTES_LIMIT, max: 4 * 3600 },
   kuerzer: { weite: 5, ab: 5, min: 5, max: 600 },
   // Schätzlauf: gemeinsame Zielzeit in Schritten von 0:30; eintippen lässt sich jede Zeit ab 0:10
-  zielzeit: { weite: 30, ab: 60, min: 10, max: 24 * 3600 - 1 }
+  zielzeit: { weite: 30, ab: 60, min: 10, max: 24 * 3600 - 1 },
+  // Spendenlauf: Spendenziel in Schritten von 50 €; 0 heißt „kein Ziel“
+  ziel: { weite: 50, max: SPENDENZIEL_EURO_MAX }
 };
 
 function standAus(regeln: Regeln): Stand {
   const meter = Math.round(regeln.rundenKm * 1000);
-  const limit = { limitSek: START.limitSek, kuerzerSek: START.kuerzerSek, schaetzung: regeln.schaetzung ?? ('eigene' as const), zielzeitSek: (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : START.zielzeitSek };
+  const limit = {
+    limitSek: START.limitSek, kuerzerSek: START.kuerzerSek, schaetzung: regeln.schaetzung ?? ('eigene' as const), zielzeitSek: (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : START.zielzeitSek,
+    dauer: (regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0) ? 'offen' : 'fest') as Dauer, zielEuro: Math.round((regeln.spendenzielCent ?? 0) / 100)
+  };
   if (regeln.format === 'pace-up') {
     return { art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceUpRundeM, anzahl: Math.max(2, regeln.runden), minuten: START.minuten, ...limit };
   }
@@ -61,10 +71,10 @@ function standAus(regeln: Regeln): Stand {
     return {
       art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceRaceRundeM, anzahl: START.anzahl, minuten: START.minuten,
       limitSek: Math.max(KUERZESTES_LIMIT, regeln.limitSek), kuerzerSek: regeln.format === 'pace-race' ? Math.max(GRENZEN.kuerzer.min, regeln.limitSchritt) : regeln.limitSchritt,
-      schaetzung: limit.schaetzung, zielzeitSek: limit.zielzeitSek
+      schaetzung: limit.schaetzung, zielzeitSek: limit.zielzeitSek, dauer: limit.dauer, zielEuro: limit.zielEuro
     };
   }
-  const art = regeln.format === 'schaetzlauf' ? 'strecke' : wertungsart(regeln);
+  const art = regeln.format === 'schaetzlauf' ? 'strecke' : regeln.format === 'spendenlauf' ? 'zeit' : wertungsart(regeln);
   return {
     ...limit,
     art,
@@ -80,6 +90,8 @@ function regelnAus(s: Stand, format: FormatId): Partial<Regeln> {
   if (format === 'pace-race' || format === 'last-one-standing') return { rundenKm: s.rundeM / 1000, limitSek: s.limitSek, limitSchritt: s.kuerzerSek };
   // Schätzlauf: immer eine Strecke mit einem Zieleinlauf; die Zielzeit steht nur bei „Gleiche Zielzeit für alle“ in den Regeln
   if (format === 'schaetzlauf') return { wertungsart: 'strecke', runden: 1, rundenKm: s.streckeM / 1000, schaetzung: s.schaetzung, ...(s.schaetzung === 'gemeinsam' ? { zielzeitSek: s.zielzeitSek } : {}) };
+  // Spendenlauf: Runden zählen über eine feste Zeit oder, mit Laufzeit 0, bis die Rennleitung beendet
+  if (format === 'spendenlauf') return { wertungsart: 'zeit', runden: 1, rundenKm: s.rundeM / 1000, dauerSek: s.dauer === 'fest' ? s.minuten * 60 : 0, spendenzielCent: s.zielEuro * 100 };
   if (s.art === 'strecke') return { wertungsart: 'strecke', runden: 1, rundenKm: s.streckeM / 1000 };
   if (s.art === 'runden') return { wertungsart: 'runden', rundenKm: s.rundeM / 1000, runden: s.anzahl };
   return { wertungsart: 'zeit', rundenKm: s.rundeM / 1000, dauerSek: s.minuten * 60 };
@@ -196,6 +208,7 @@ export function ZahlFeld({ titel, text, einheit, hinweis, dezimal, weniger, mehr
 
 const ARTEN: Wertungsart[] = ['strecke', 'runden', 'zeit'];
 const SCHAETZUNGEN: Schaetzung[] = ['eigene', 'gemeinsam'];
+const DAUERN: Dauer[] = ['fest', 'offen'];
 
 /** Auswahl aus wenigen Möglichkeiten mit einer Frage davor und einem Satz Erklärung darunter. Pfeiltasten wechseln wie bei Auswahlknöpfen. */
 function Auswahl<T extends string>({ frage, werte, namen, erklaerung, wert, onWahl }: { frage: string; werte: readonly T[]; namen: Record<T, string>; erklaerung: string; wert: T; onWahl: (wert: T) => void }) {
@@ -231,6 +244,12 @@ export function Umschalter({ wert, onWahl }: { wert: Wertungsart; onWahl: (art: 
 export function SchaetzungWahl({ wert, zielzeitSek, onWahl }: { wert: Schaetzung; zielzeitSek: number; onWahl: (wert: Schaetzung) => void }) {
   const s = tx.wertung.schaetzung;
   return <Auswahl frage={s.frage} werte={SCHAETZUNGEN} namen={s.art} erklaerung={wert === 'eigene' ? s.erklaerung.eigene : s.erklaerung.gemeinsam(fmtLimit(zielzeitSek))} wert={wert} onWahl={onWahl} />;
+}
+
+/** Spendenlauf: „Wie lange wird gelaufen?“ – eine feste Zeit oder bis die Rennleitung beendet. */
+export function DauerWahl({ wert, onWahl }: { wert: Dauer; onWahl: (wert: Dauer) => void }) {
+  const a = t.spendenlauf.anlegen;
+  return <Auswahl frage={a.frage} werte={DAUERN} namen={a.art} erklaerung={a.erklaerung[wert]} wert={wert} onWahl={onWahl} />;
 }
 
 export type SchalterName = keyof typeof tx.optionen.schalter;
@@ -367,9 +386,12 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       onEingabe={text => { const n = leseGanz(text); if (n !== null) setze({ anzahl: zwischen(n, anzahlMin, g.anzahl.max) }); }}
     />
   );
+  const spendenlauf = format === 'spendenlauf';
+  // Spendenlauf: Die Erklärung zur Laufzeit steht schon unter der Auswahl „Wie lange wird gelaufen?“
+  const laufzeitHinweis = spendenlauf ? undefined : tx.feld.laufzeit.hinweis;
   const feldMinuten = (
     <ZahlFeld
-      titel={tx.feld.laufzeit.titel} text={String(stand.minuten)} einheit={tx.feld.einheit.min} hinweis={tx.feld.laufzeit.hinweis}
+      titel={tx.feld.laufzeit.titel} text={String(stand.minuten)} einheit={tx.feld.einheit.min} hinweis={laufzeitHinweis}
       weniger={anders(stufe(stand.minuten, g.minuten.weite, -1, g.minuten.ab, g.minuten.max), stand.minuten, () => setze({ minuten: stufe(aktuell.current.minuten, g.minuten.weite, -1, g.minuten.ab, g.minuten.max) }))}
       mehr={anders(stufe(stand.minuten, g.minuten.weite, 1, g.minuten.ab, g.minuten.max), stand.minuten, () => setze({ minuten: stufe(aktuell.current.minuten, g.minuten.weite, 1, g.minuten.ab, g.minuten.max) }))}
       onEingabe={text => { const n = leseGanz(text); if (n !== null) setze({ minuten: zwischen(n, g.minuten.min, g.minuten.max) }); }}
@@ -413,6 +435,19 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     />
   );
 
+  // Spendenlauf: freiwilliges Spendenziel in ganzen Euro; leer oder 0 heißt „kein Ziel“
+  const tz = t.spendenlauf.anlegen.ziel;
+  const leseZiel = (text: string): number | null => { const s = text.trim().replace(/\s*€$/, '').replace(/\./g, ''); return s === '' || s === tz.ohne ? 0 : leseGanz(s); };
+  const zielText = stand.zielEuro > 0 ? String(stand.zielEuro) : tz.ohne;
+  const feldZiel = (
+    <ZahlFeld
+      titel={tz.titel} text={zielText} einheit={tz.einheit} hinweis={tz.hinweis}
+      weniger={stand.zielEuro > 0 ? () => setze({ zielEuro: Math.max(0, stufe(aktuell.current.zielEuro, g.ziel.weite, -1, 0, g.ziel.max)) }) : undefined}
+      mehr={stand.zielEuro < g.ziel.max ? () => setze({ zielEuro: stufe(aktuell.current.zielEuro, g.ziel.weite, 1, 0, g.ziel.max) }) : undefined}
+      onEingabe={text => { const n = leseZiel(text); if (n !== null) setze({ zielEuro: zwischen(n, 0, g.ziel.max) }); }}
+    />
+  );
+
   /* Dieselben Angaben als schlichte Felder mit Einheit (Event-Einstellungen: ohne − und +) */
   const eingaben = {
     zielzeit: {
@@ -432,8 +467,12 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       titel: tx.feld.anzahl.titel, hinweis: (paceUp ? tx.feld.anzahl.hinweisPaceUp : undefined) as string | undefined, text: String(stand.anzahl), einheit: tx.feld.einheit.runden(stand.anzahl),
       onEingabe: (text: string) => { const n = leseGanz(text); if (n !== null) setze({ anzahl: zwischen(n, anzahlMin, g.anzahl.max) }); }
     },
+    ziel: {
+      titel: tz.titel, hinweis: tz.hinweis as string | undefined, text: stand.zielEuro > 0 ? String(stand.zielEuro) : '', einheit: tz.einheit,
+      onEingabe: (text: string) => { const n = leseZiel(text); if (n !== null) setze({ zielEuro: zwischen(n, 0, g.ziel.max) }); }
+    },
     minuten: {
-      titel: tx.feld.laufzeit.titel, hinweis: tx.feld.laufzeit.hinweis as string | undefined, text: String(stand.minuten), einheit: tx.feld.einheit.min,
+      titel: tx.feld.laufzeit.titel, hinweis: laufzeitHinweis as string | undefined, text: String(stand.minuten), einheit: tx.feld.einheit.min,
       onEingabe: (text: string) => { const n = leseGanz(text); if (n !== null) setze({ minuten: zwischen(n, g.minuten.min, g.minuten.max) }); }
     },
     limit: {
@@ -455,7 +494,12 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const klassisch = format === 'klassisch';
   const los = format === 'last-one-standing';
   const schaetzlauf = format === 'schaetzlauf';
-  const regel: { kennzahl: string; name: string; text: string; zusatz?: string } = schaetzlauf
+  const sp = t.spendenlauf.anlegen.regel;
+  const regel: { kennzahl: string; name: string; text: string; zusatz?: string } = spendenlauf
+    ? (stand.dauer === 'fest'
+        ? { kennzahl: sp.fest.kennzahl(stand.minuten), name: sp.fest.name, text: sp.text(stand.rundeM) }
+        : { kennzahl: sp.offen.kennzahl, name: sp.offen.name, text: sp.text(stand.rundeM) })
+    : schaetzlauf
     ? (stand.schaetzung === 'gemeinsam'
         ? { kennzahl: tx.regel.schaetzlauf.gemeinsam.kennzahl(fmtLimit(stand.zielzeitSek)), name: tx.regel.schaetzlauf.gemeinsam.name, text: tx.regel.schaetzlauf.gemeinsam.text(stand.streckeM, fmtLimit(stand.zielzeitSek)) }
         : { kennzahl: tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM), name: tx.regel.schaetzlauf.eigene.name, text: tx.regel.schaetzlauf.eigene.text })
@@ -494,12 +538,12 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   ];
 
   return {
-    stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, format, regel, schalter, gleichstand,
+    stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, spendenlauf, format, regel, schalter, gleichstand,
     /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
     fest: (paceRace ? tx.optionen.fest['pace-race'] : paceUp ? tx.optionen.fest['pace-up'] : los ? tx.optionen.fest['last-one-standing'] : []) as readonly (readonly [string, string])[],
     /** Pace Race: Limit und nötiges Tempo der ersten acht Runden */
     verlauf: paceRace ? <LimitVerlauf rundeM={stand.rundeM} limitSek={stand.limitSek} kuerzerSek={stand.kuerzerSek} /> : null,
     setzeGleichstand: (g: Gleichstand) => void speichere(() => speicher.regelnAendern(id, { gleichstand: g })),
-    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit }, eingaben
+    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel }, eingaben
   };
 }

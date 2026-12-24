@@ -3,7 +3,7 @@
   Angabe von Strecke und Regeln in einer Zeile. Reine Funktionen, mit Tests abgesichert.
 */
 import type { EventUebersicht } from '../daten';
-import { wertungsart, mitDurchfahrten } from '../rennlogik';
+import { bisIchBeende, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { Regeln } from '../rennlogik';
 import { t } from '../texte/de';
 import { tageBis } from './datum';
@@ -13,6 +13,8 @@ import { laengeText } from './zahl';
 export function streckeText(r: Regeln): string {
   const laenge = laengeText(r.rundenKm);
   if (mitDurchfahrten(r.format)) {
+    // Spendenlauf ohne feste Zeit: nur die Rundenlänge
+    if (bisIchBeende(r)) return laenge ? t.meineEvents.rundenA(laenge) : '';
     const art = wertungsart(r);
     if (art === 'zeit') return t.meineEvents.minuten(Math.round((r.dauerSek ?? 0) / 60), laenge);
     return art === 'runden' && laenge ? t.meineEvents.mal(r.runden, laenge) : laenge;

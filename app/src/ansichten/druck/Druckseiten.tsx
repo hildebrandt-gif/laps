@@ -32,7 +32,7 @@ import './druck.css';
 const tx = t.druck;
 
 /** Lädt das Event. Die Druckseiten haben einen Weg zurück und zeigen deshalb kein Logo und keine Reiter (design/AENDERUNGEN.md, „Logo nur auf Hauptansichten“). */
-function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, neuLaden: () => Promise<void>) => ReactNode }) {
+export function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, neuLaden: () => Promise<void>) => ReactNode }) {
   const { stand, neuLaden } = useEvent(id);
   if (stand.art === 'laedt') return null;
   if (stand.art !== 'da') {
@@ -48,7 +48,7 @@ function MitEvent({ id, children }: { id: string; children: (daten: EventDaten, 
 }
 
 /** Rahmen einer Druckseite: oben links bündig „‹ Ziel“, rechts, was die Vorschau zeigt; bei einem Proberennen darunter dessen Leiste. */
-function Druckrahmen({ daten, neuLaden, was, children }: { daten: EventDaten; neuLaden: () => Promise<void>; was: string; children: ReactNode }) {
+export function Druckrahmen({ daten, neuLaden, was, children }: { daten: EventDaten; neuLaden: () => Promise<void>; was: string; children: ReactNode }) {
   return (
     <div className="el">
       <header className="dr-kopf"><Zurueck id={daten.event.id} /><span>{was}</span></header>
@@ -79,7 +79,7 @@ function Zurueck({ id }: { id: string }) {
 }
 
 /** Vor und zurück durch die Liste. */
-function Blaettern({ text, neben, nr, anzahl, setNr }: { text: string; neben: string; nr: number; anzahl: number; setNr: (n: number) => void }) {
+export function Blaettern({ text, neben, nr, anzahl, setNr }: { text: string; neben: string; nr: number; anzahl: number; setNr: (n: number) => void }) {
   return (
     <div className="dr-wahl">
       <button type="button" aria-label={tx.vorherige} disabled={nr <= 0} onClick={() => setNr(nr - 1)}>‹</button>
@@ -221,7 +221,7 @@ function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLad
   });
 
   return (
-    <Druckrahmen daten={daten} neuLaden={neuLaden} was={u.vorschau}>
+    <Druckrahmen daten={daten} neuLaden={neuLaden} was={art === 'spendenlauf' ? t.spendenlauf.urkunde.vorschau : u.vorschau}>
     <main className="dr">
       <section className="dr-links">
         {verdeckt ? (
@@ -245,6 +245,13 @@ function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLad
             ? <div className="dr-hinweis"><b>{u.nurWertung(gewaehlt.name)}</b></div>
             : kinder > 0 && plaetze !== 'keine' && <div className="dr-hinweis"><b>{u.kinder(kinder)}</b></div>}
         </section>
+        {/* Spendenlauf: Dankes-Urkunden ohne Plätze – es gibt nichts auszuwählen */}
+        {art === 'spendenlauf' ? (
+          <section className="dr-karte">
+            <h2 className="dr-marke-titel">{t.spendenlauf.urkunde.titel}</h2>
+            <span className="dr-text">{t.spendenlauf.urkunde.hinweis}</span>
+          </section>
+        ) : (
         <section className="dr-karte">
           <h2 className="dr-marke-titel">{u.optionen}</h2>
           <div className="dr-gruppe dr-drei">
@@ -256,8 +263,9 @@ function Urkunden({ daten, neuLaden, wer, wertung }: { daten: EventDaten; neuLad
           </div>
           {art === 'strecke' && <Schalter text={u.zieleinlaufZeigen} an={optionen.urkundeZieleinlauf} onSchalte={() => schalte({ urkundeZieleinlauf: !optionen.urkundeZieleinlauf })} />}
         </section>
+        )}
         <div className="dr-knoepfe">
-          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length || beschaeftigt} onClick={() => drucke(boegen(liste), alsPdf(liste, false))}>{u.alle(liste.length)}</button>
+          <button type="button" className="dr-haupt" disabled={!beendet || !liste.length || beschaeftigt} onClick={() => drucke(boegen(liste), alsPdf(liste, false))}>{art === 'spendenlauf' ? t.spendenlauf.urkunde.alle(liste.length) : u.alle(liste.length)}</button>
           <div className="dr-zwei">
             <button type="button" className="rl-knopf" disabled={!beendet || !p || beschaeftigt} onClick={() => p && drucke(boegen([p]), alsPdf([p], true))}>{u.diese}</button>
             <button type="button" className="rl-knopf" disabled={!beendet || !p || teilt} onClick={() => void teile(false)}>{u.teilen}</button>

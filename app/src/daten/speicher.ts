@@ -6,11 +6,11 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, GLEICHSTAND_NEU, nachmelden, standardRegeln, status, wertung, zustand, mitDurchfahrten } from '../rennlogik';
-import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Status } from '../rennlogik';
+import { ausfuehren, GLEICHSTAND_NEU, nachmelden, spendenstand, sponsorenBereinigt, standardRegeln, status, wertung, zustand, mitDurchfahrten } from '../rennlogik';
+import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Sponsor, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
-import { DATEN_VERSION, gruppenNameFehler, STANDARD_OPTIONEN } from './typen';
+import { DATEN_VERSION, gruppenNameFehler, spendenlinkFehler, STANDARD_OPTIONEN } from './typen';
 import { istPrognose } from './pruefung';
 import type { Event, EventDaten, Lauf, Optionen, Person, ProtokollEintrag, Sicherung, SicherungAlle, Teilnahme, Wertungsgruppe } from './typen';
 
@@ -23,7 +23,7 @@ interface Schema extends DBSchema {
   einstellungen: { key: string; value: unknown };
 }
 
-export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig' | 'name-zu-lang' | 'gruppe-vorhanden' | 'prognose-ungueltig';
+export type SpeicherFehler = 'nicht-gefunden' | 'schon-gestartet' | 'existiert-schon' | 'ungueltig' | 'name-fehlt' | 'nummer-vergeben' | 'nummer-ungueltig' | 'name-zu-lang' | 'gruppe-vorhanden' | 'prognose-ungueltig' | 'link-ungueltig';
 /** Geschlecht und Wertungsgruppe einer Person; `null` nimmt die Angabe zurück. Vorerst höchstens eine Gruppe. */
 export interface WertungsAngaben { geschlecht?: Geschlecht | null; gruppe?: string | null }
 /** Schätzlauf: die Prognose in der Form, in der sie an der Teilnahme steht (ohne Angabe: nichts). */
@@ -39,6 +39,12 @@ function wertungsAngaben(event: Event, a: WertungsAngaben): Pick<Teilnahme, 'ges
     ...(a.gruppe && event.gruppen?.some(g => g.id === a.gruppe) ? { gruppen: [a.gruppe] } : {})
   };
 }
+
+/**
+ * Spendenlauf: Wird der Name einer Person entfernt, gehen die Namen ihrer Sponsoren mit (sie verraten oft die Familie).
+ * Die Beträge bleiben, damit die gemeinsame Summe stimmt.
+ */
+const ohneSponsorennamen = (t: Teilnahme): Teilnahme => (t.sponsoren?.length ? { ...t, sponsoren: t.sponsoren.map(s => ({ ...s, name: '' })) } : t);
 
 export class SpeicherProblem extends Error {
   constructor(public grund: SpeicherFehler, public befunde: Befund[] = []) { super(grund); }
@@ -61,6 +67,8 @@ export interface EventUebersicht {
   sieg?: { namen: string[]; gesamt: number | null; runden: number; /** Schätzlauf: Abweichung von der Prognose in Sekunden */ abweichung?: number };
   /** Schätzlauf: beendet, aber die Auflösung ist noch nicht gezeigt – Zeiten und Plätze bleiben verdeckt. */
   verdeckt?: boolean;
+  /** Spendenlauf, läuft oder abgeschlossen: Runden aller zusammen und die gemeinsame Summe in Cent (nie der Betrag einer Person). */
+  spende?: { runden: number; cent: number };
   /** Läuft: Angaben für „Läuft gerade“ – Beginn des Rennens bzw. der laufenden Runde, Runde (1 = erste), Pause zwischen zwei Runden, wer noch unterwegs ist. */
   live?: { beginn: number | null; runde?: number; pause: boolean; unterwegs: number; von: number; endeUm?: number };
 }
@@ -94,8 +102,17 @@ const melde = (n: number) => melder?.(n);
 /** Meldet, wie viele Schreibvorgänge gerade noch laufen (0 = alles gespeichert). */
 export function beiSchreiben(fn: ((wartend: number) => void) | null): void { melder = fn; }
 
+/** Spendenlauf: Runden und Summe für die Karte in „Meine Events“. Aus der Wertung berechnet, nie gespeichert. */
+function spendeVon(d: EventDaten): Pick<EventUebersicht, 'spende'> {
+  if (d.lauf.regeln.format !== 'spendenlauf') return {};
+  const { runden, cent } = spendenstand(wertung(alsRennen(d)).zeilen);
+  return { spende: { runden, cent } };
+}
+
 /** Wer hat gewonnen? Aus der Wertung berechnet, nie gespeichert. */
 function siegVon(d: EventDaten): Pick<EventUebersicht, 'sieg' | 'verdeckt'> {
+  // Spendenlauf: keine Plätze, also auch niemand, der gewonnen hat.
+  if (d.lauf.regeln.format === 'spendenlauf') return {};
   // Schätzlauf: Wer gewonnen hat, zeigt erst die Auflösung – auch in der Übersicht.
   const schaetzlauf = d.lauf.regeln.format === 'schaetzlauf';
   if (schaetzlauf && d.lauf.aufloesung?.bisPlatz !== 1) return { verdeckt: true };
@@ -211,7 +228,8 @@ export async function oeffneSpeicher(name = 'laps') {
         const offen = event.vorbereitung !== undefined || !d.teilnahmen.length; // ohne Teilnehmer geht es bei Schritt 3 weiter
         const stand = phase === 'beendet' ? 'abgeschlossen' : phase !== 'bereit' ? 'laeuft' : offen ? 'in-vorbereitung' : 'startbereit';
         liste.push({ event, format: d.lauf.regeln.format, teilnehmer: d.teilnahmen.length, kinder: d.teilnahmen.filter(t => t.kind).length, stand, phase, regeln: d.lauf.regeln,
-          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}), ...(stand === 'abgeschlossen' ? siegVon(d) : {}), ...(stand === 'laeuft' ? { live: liveVon(rennen, st) } : {}) });
+          ...(stand === 'in-vorbereitung' ? { schritt: event.vorbereitung ?? 3 } : {}), ...(stand === 'abgeschlossen' ? siegVon(d) : {}), ...(stand === 'laeuft' ? { live: liveVon(rennen, st) } : {}),
+          ...(stand === 'abgeschlossen' || stand === 'laeuft' ? spendeVon(d) : {}) });
       }
       return liste;
     },
@@ -243,7 +261,7 @@ export async function oeffneSpeicher(name = 'laps') {
     laden,
 
     /** Angaben des Events ändern. vorbereitung: null = der Assistent ist abgeschlossen. */
-    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort' | 'startzeit' | 'wertungsgruppen' | 'nummernAnpassen' | 'startnummernGedruckt'>> & { vorbereitung?: number | null }, jetzt = Date.now()): Promise<Event> {
+    async eventAendern(eventId: string, aenderung: Partial<Pick<Event, 'name' | 'datum' | 'ort' | 'startzeit' | 'wertungsgruppen' | 'nummernAnpassen' | 'startnummernGedruckt' | 'spendenlink'>> & { vorbereitung?: number | null }, jetzt = Date.now()): Promise<Event> {
       return nacheinander(async () => {
         const e = await db.get('events', eventId);
         if (!e) throw new SpeicherProblem('nicht-gefunden');
@@ -255,6 +273,12 @@ export async function oeffneSpeicher(name = 'laps') {
           if (d.lauf.regeln.format === 'pace-up' && d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
         }
         const neu: Event = { ...e, ...rest, geaendertAm: jetzt };
+        // Spendenlink: leer heißt „kein Link“; sonst muss er mit https:// beginnen (design/AENDERUNGEN.md, „Spendenlauf“).
+        if (rest.spendenlink !== undefined) {
+          const link = rest.spendenlink.trim();
+          if (spendenlinkFehler(link)) throw new SpeicherProblem('link-ungueltig');
+          if (link) neu.spendenlink = link; else delete neu.spendenlink;
+        }
         if (vorbereitung === null) delete neu.vorbereitung;
         else if (vorbereitung !== undefined) neu.vorbereitung = vorbereitung;
         if (!neu.name.trim()) throw new SpeicherProblem('name-fehlt');
@@ -331,18 +355,23 @@ export async function oeffneSpeicher(name = 'laps') {
      * Beispiel-Teilnehmern, sofort startbereit. Es gibt immer nur eines: Ein neues ersetzt das vorige.
      * Hinweise bei zu schnellen Zeiten sind aus (kurze Übungsrunden), der Doppelscanschutz bleibt.
      */
-    async proberennenAnlegen(angaben: { name: string; format: FormatId; regeln: Partial<Regeln>; namen: string[]; /** Schätzlauf: Prognosen in Sekunden, in der Reihenfolge der Namen (null: ohne) */ prognosen?: (number | null)[] }, jetzt = Date.now()): Promise<EventDaten> {
+    async proberennenAnlegen(angaben: { name: string; format: FormatId; regeln: Partial<Regeln>; namen: string[]; /** Schätzlauf: Prognosen in Sekunden, in der Reihenfolge der Namen (null: ohne) */ prognosen?: (number | null)[];
+      /** Spendenlauf: Wertungsgruppen (Klassen) und zu jedem Namen die Stelle seiner Gruppe */ gruppen?: { namen: string[]; zuordnung: number[] };
+      /** Spendenlauf: Sponsoren in der Reihenfolge der Namen */ sponsoren?: Omit<Sponsor, 'id'>[][] }, jetzt = Date.now()): Promise<EventDaten> {
       return nacheinander(async () => {
         for (const alt of await db.getAll('events')) if (alt.probe) await eventLoeschen(alt.id);
         const st = { ...STANDARDS, ...((await db.get('einstellungen', 'standards')) as Partial<Standards> | undefined) };
-        const event: Event = { id: neueId(), name: angaben.name, datum: '', ort: '', probe: true, erstelltAm: jetzt, geaendertAm: jetzt };
+        const gruppen: Wertungsgruppe[] = (angaben.gruppen?.namen ?? []).map(name => ({ id: neueId(), name }));
+        const event: Event = { id: neueId(), name: angaben.name, datum: '', ort: '', probe: true, erstelltAm: jetzt, geaendertAm: jetzt, ...(gruppen.length ? { wertungsgruppen: true, gruppen } : {}) };
         const lauf: Lauf = {
           id: neueId(), eventId: event.id,
           regeln: { ...standardRegeln(angaben.format), gleichstand: GLEICHSTAND_NEU, ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const personen: Person[] = angaben.namen.map(vorname => ({ id: neueId(), vorname, nachname: '' }));
-        const teilnahmen: Teilnahme[] = personen.map((p, i) => ({ id: neueId(), eventId: event.id, laufId: lauf.id, personId: p.id, reihenfolge: i, startnummer: String(i + 1), vorname: p.vorname, nachname: '', kind: false, ...prognose(angaben.prognosen?.[i]) }));
+        const teilnahmen: Teilnahme[] = personen.map((p, i) => ({ id: neueId(), eventId: event.id, laufId: lauf.id, personId: p.id, reihenfolge: i, startnummer: String(i + 1), vorname: p.vorname, nachname: '', kind: false, ...prognose(angaben.prognosen?.[i]),
+          ...(gruppen[angaben.gruppen?.zuordnung[i] ?? -1] ? { gruppen: [gruppen[angaben.gruppen!.zuordnung[i]!]!.id] } : {}),
+          ...(angaben.sponsoren?.[i]?.length ? { sponsoren: sponsorenBereinigt(angaben.sponsoren[i]!.map(x => ({ ...x, id: neueId() }))) } : {}) }));
         if (pruefeEventDaten({ event, lauf, personen, teilnahmen, protokoll: [] }).length) throw new SpeicherProblem('ungueltig');
         const tx = db.transaction(['events', 'laeufe', 'personen', 'teilnahmen'], 'readwrite');
         await tx.objectStore('events').put(event);
@@ -463,6 +492,26 @@ export async function oeffneSpeicher(name = 'laps') {
         if (status(alsRennen(d)).phase !== 'bereit') throw new SpeicherProblem('schon-gestartet');
         const { prognoseSek: _alt, ...ohne } = t;
         const neu: Teilnahme = { ...ohne, ...prognose(sek) };
+        await db.put('teilnahmen', neu);
+        await beruehrt(t.eventId, jetzt);
+        return neu;
+      });
+    },
+
+    /**
+     * Spendenlauf: die Sponsoren einer Person speichern – vor, während und nach dem Lauf, sie sind nie gesperrt
+     * (design/AENDERUNGEN.md, „Spendenlauf: Regeln und Screens“). Leere Zeilen (ohne Betrag) fallen weg; ein Sponsor
+     * ohne Kennung bekommt eine. Die Summen werden immer aus den Sponsoren und den Runden berechnet, nie gespeichert.
+     */
+    async sponsorenSetzen(teilnahmeId: string, liste: (Omit<Sponsor, 'id'> & { id?: string })[], jetzt = Date.now()): Promise<Teilnahme> {
+      return nacheinander(async () => {
+        const t = await db.get('teilnahmen', teilnahmeId);
+        if (!t) throw new SpeicherProblem('nicht-gefunden');
+        const d = await geprueft(t.eventId);
+        const sponsoren = sponsorenBereinigt(liste.map(s => ({ ...s, id: s.id || neueId() })));
+        const { sponsoren: _alt, ...ohne } = t;
+        const neu: Teilnahme = sponsoren.length ? { ...ohne, sponsoren } : ohne;
+        if (pruefeEventDaten({ ...d, teilnahmen: d.teilnahmen.map(x => (x.id === neu.id ? neu : x)) }).length) throw new SpeicherProblem('ungueltig');
         await db.put('teilnahmen', neu);
         await beruehrt(t.eventId, jetzt);
         return neu;
@@ -593,7 +642,7 @@ export async function oeffneSpeicher(name = 'laps') {
         const platzhalter: Person = { id: neueId(), vorname: '', nachname: '', anonymisiert: true };
         const tx = db.transaction(['personen', 'teilnahmen'], 'readwrite');
         await tx.objectStore('personen').put(platzhalter);
-        await tx.objectStore('teilnahmen').put({ ...t, personId: platzhalter.id, vorname: '', nachname: '', kind: !!d.event.wertungsgruppen && t.kind });
+        await tx.objectStore('teilnahmen').put({ ...ohneSponsorennamen(t), personId: platzhalter.id, vorname: '', nachname: '', kind: !!d.event.wertungsgruppen && t.kind });
         if (!(await tx.objectStore('teilnahmen').index('personId').count(t.personId))) await tx.objectStore('personen').delete(t.personId);
         await tx.done;
         await beruehrt(t.eventId, jetzt);
@@ -610,7 +659,7 @@ export async function oeffneSpeicher(name = 'laps') {
         const p = await tx.objectStore('personen').get(personId);
         if (!p) throw new SpeicherProblem('nicht-gefunden');
         await tx.objectStore('personen').put({ id: p.id, vorname: '', nachname: '', anonymisiert: true });
-        for (const t of await tx.objectStore('teilnahmen').index('personId').getAll(personId)) await tx.objectStore('teilnahmen').put({ ...t, vorname: '', nachname: '' });
+        for (const t of await tx.objectStore('teilnahmen').index('personId').getAll(personId)) await tx.objectStore('teilnahmen').put({ ...ohneSponsorennamen(t), vorname: '', nachname: '' });
         await tx.done;
       });
     },

@@ -5,8 +5,9 @@
   gespeichert. Später: Einladung, Logo & Farbe, Check-in, Vorlagen, QR-Karten, getrennte Namen.
   Die App-Einstellungen (Standards für neue Events) stehen getrennt hinter dem Zahnrad in „Meine Events“.
 */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react';
+import { spendenTabelle } from '../../app/abrechnung';
 import { dateiName, eventDateiName, speichereBlob, speichereDatei } from '../../app/datei';
 import { exportZusatz } from '../../app/ergebnis';
 import { XLSX_TYP, xlsxDatei } from '../../app/xlsx';
@@ -25,12 +26,14 @@ import { anzeigeName, nameOderNummer, nummeriere, optionenVon, SpeicherProblem }
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { ergebnisTabelle, leseScan, scanCodeFuer, TESTCODE } from '../../rennlogik';
+import { ergebnisTabelle, fmtEuro, leseScan, scanCodeFuer, spendenstand, TESTCODE } from '../../rennlogik';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
-import { GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
+import { DauerWahl, GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
 import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
 import { PrognoseFeld } from '../Prognose';
+import { SpendenlinkFeld } from '../Spendenlink';
+import { useSponsoren } from '../Sponsoren';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { useZiehen } from '../assistent/ziehen';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
@@ -40,7 +43,7 @@ import './event-einstellungen.css';
 
 const tx = t.eventEinstellungen;
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
-const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf'];
+const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'];
 const ABSCHNITTE = ['event', 'format', 'teilnehmer', 'zieleingabe', 'optionen', 'druck', 'daten', 'reset'] as const;
 type AbschnittId = typeof ABSCHNITTE[number];
 const TOENE: Ton[] = ['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende'];
@@ -128,6 +131,8 @@ function statusText(s: RennenSicht, p: { id: string; name: string; startnummer: 
   const aw = s.W.zeilen.find(z => z.teilnehmer.id === p.id)?.status === 'ausser-wertung' ? ' · ' + st.ausserWertung : '';
   if (stand.art === 'im-ziel') return st.imZiel + aw;
   if (stand.art === 'raus') return (stand.text === k.fertig ? st.fertig : stand.text === k.setztAus ? st.setztAus : st.aufgegeben) + aw;
+  // Spendenlauf: Nach dem Ende ist niemand mehr „unterwegs“ – wer Runden hat, ist fertig
+  if (s.st.phase === 'beendet' && s.rennen.regeln.format === 'spendenlauf') return st.fertig;
   return st.unterwegs + aw;
 }
 
@@ -163,6 +168,13 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   const verdeckt = aufloesung(s).stand !== 'fertig';
   async function exportiere() {
     if (verdeckt) { melde(t.schaetzlauf.aufloesung.erstNachAufloesung.text, true); return; }
+    if (format === 'spendenlauf') {
+      // Spendenlauf: die Spendenliste mit Beträgen je Person und Sponsor (dieselbe Datei wie bei „Abrechnung drucken“)
+      const a = t.spendenlauf.abrechnung.tabelle, tabelle = spendenTabelle(s);
+      await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', a.blatt), new Blob([xlsxDatei(tabelle.zeilen, { blatt: a.blatt, kopfzeile: tabelle.kopfzeile })], { type: XLSX_TYP }));
+      melde(tx.daten.export.gespeichert);
+      return;
+    }
     const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name, false, exportZusatz(s));
     const datei = xlsxDatei(zeilen, { blatt: tx.daten.export.blatt, kopfzeile: Math.max(0, zeilen.findIndex(z => z[0] === 'Platz')) });
     await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', tx.daten.export.blatt), new Blob([datei], { type: XLSX_TYP }));
@@ -189,7 +201,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   );
   const formate = [...new Set([...BETA_FORMATE, format])];
   const e = r.eingaben;
-  const felder = r.schaetzlauf ? [e.strecke, ...(r.stand.schaetzung === 'gemeinsam' ? [e.zielzeit] : [])] : r.paceUp ? [e.runde, e.anzahl] : r.los ? [e.runde, e.takt] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
+  const felder = r.spendenlauf ? [e.runde, ...(r.stand.dauer === 'fest' ? [e.minuten] : []), e.ziel]
+    : r.schaetzlauf ? [e.strecke, ...(r.stand.schaetzung === 'gemeinsam' ? [e.zielzeit] : [])] : r.paceUp ? [e.runde, e.anzahl] : r.los ? [e.runde, e.takt] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
   const sonne = thema === 'sonne';
   const scannerAn = r.schalter.find(x => x.name === 'scanner');
   const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
@@ -214,6 +227,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               <Feld titel={tx.event.ort} wert={event.ort} onSpeichern={v => void speichere(() => speicher.eventAendern(id, { ort: v.trim() }))} />
               <Feld titel={tx.event.start} wert={event.startzeit ?? ''} art="time" onSpeichern={startzeit => void speichere(() => speicher.eventAendern(id, { startzeit }))} />
             </div>
+            {/* Spendenlauf: der freiwillige Spendenlink – lässt sich jederzeit eintragen und ändern */}
+            {r.spendenlauf && <SpendenlinkFeld event={event} nachAenderung={neuLaden} />}
           </Abschnitt>
 
           <Abschnitt id="format" titel={tx.nav.format} neben={gestartet ? tx.format.gesperrt : tx.format.hinweis}>
@@ -237,6 +252,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
                 <span className="ee-klein">{t.assistent.strecke.wertung.erklaerung[r.stand.art]}</span>
               </div>
             )}
+            {/* Spendenlauf: feste Zeit oder „Bis ich beende“ – ab dem Start gesperrt wie die übrigen Regeln */}
+            {r.spendenlauf && !gestartet && <DauerWahl wert={r.stand.dauer} onWahl={dauer => { if (dauer !== r.aktuell.current.dauer) r.setze({ dauer }); }} />}
             {/* Schätzlauf: „Was wird geschätzt?“ – wie alles hier ab dem Start gesperrt (Korrekturen im Korrekturmodus) */}
             {r.schaetzlauf && (
               <div className="ee-regelzeile">
@@ -294,7 +311,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               {/* Die Ziel-Leiste gibt es nur, wo im Leaderboard erfasst wird (nicht im Pace Up). */}
               {format !== 'pace-up' && <Schalterzeile name={tx.optionen.zielLeiste.name} text={tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
               {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
-              <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />
+              {/* Spendenlauf: Es gibt keine Plätze, also auch keine Regel für Gleichstände */}
+              {!r.spendenlauf && <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />}
             </div>
             <ToeneTesten />
           </Abschnitt>
@@ -307,13 +325,20 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               </a>
               <a href={wegZu.eventUrkunden(id)}>
                 <span className="ee-bild"><span className="ee-mini-ur" aria-hidden="true"><span>{tx.druck.urkunden.marke}</span><b>{tx.druck.urkunden.beispiel}</b><span>{tx.druck.urkunden.platz(event.name)}</span><i>★</i></span></span>
-                <span className="ee-druck-text"><b>{tx.druck.urkunden.titel}</b><span>{tx.druck.urkunden.text}</span></span>
+                <span className="ee-druck-text"><b>{r.spendenlauf ? t.spendenlauf.urkunde.titel : tx.druck.urkunden.titel}</b><span>{r.spendenlauf ? t.spendenlauf.druck.urkunden : tx.druck.urkunden.text}</span></span>
               </a>
             </div>
+            {/* Spendenlauf: Abrechnung (nach dem Lauf) und der Aushang mit dem Spenden-QR-Code (mit Spendenlink, schon vor dem Lauf) */}
+            {r.spendenlauf && (
+              <div className="ee-zwei">
+                <a className="ee-knopf" href={wegZu.eventAbrechnung(id)}>{t.spendenlauf.abschluss.abrechnung}</a>
+                {event.spendenlink && <a className="ee-knopf" href={wegZu.eventAushang(id)}>{t.spendenlauf.qr.aushang.knopf}</a>}
+              </div>
+            )}
           </Abschnitt>
 
           <Abschnitt id="daten" titel={tx.nav.daten} neben={tx.daten.hinweis}>
-            <button type="button" className="ee-export" onClick={() => void exportiere()}><b>{tx.daten.export.titel}</b><span>{tx.daten.export.text}</span></button>
+            <button type="button" className="ee-export" onClick={() => void exportiere()}><b>{tx.daten.export.titel}</b><span>{r.spendenlauf ? t.spendenlauf.druck.excel : tx.daten.export.text}</span></button>
             <div className="ee-zwei">
               <button type="button" className="ee-knopf" onClick={() => void sichere()}>{tx.daten.sichern}</button>
               <button type="button" className="ee-knopf" onClick={sicherung.oeffnen}>{tx.daten.laden}</button>
@@ -443,7 +468,12 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
     if (!anpassen && liste.length && gedruckt) setAendernFrage({ tun }); else tun();
   };
 
-  const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: () => speichere(async () => undefined) });
+  const spendenlauf = daten.lauf.regeln.format === 'spendenlauf';
+  const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: () => speichere(async () => undefined), hinweis: spendenlauf ? t.spendenlauf.sponsorenListe.gruppenText : undefined });
+  // Spendenlauf: je Person die Sponsoren – vor, während und nach dem Lauf; nach dem Start mit Runden und Betrag der Person.
+  // Statt „Kind“ und Geschlecht gibt es nur die Gruppen (design/AENDERUNGEN.md, „Spendenlauf: Regeln und Screens“).
+  const spenden = useMemo(() => new Map(spendenlauf ? spendenstand(s.W.zeilen).personen.map(x => [x.teilnehmer.id, x]) : []), [spendenlauf, s.W.zeilen]);
+  const sp = useSponsoren({ event, teilnahmen, nachAenderung: () => speichere(async () => undefined), runden: pid => (gestartet ? spenden.get(pid)?.runden : undefined), beendet: s.st.phase === 'beendet' });
 
   const hinzufuegen = (e: FormEvent) => {
     e.preventDefault();
@@ -458,7 +488,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
     <Abschnitt id="teilnehmer" titel={<>{tt.titel} <span>{liste.length}</span></>} neben={tt.hinweis}>
       <div className="ee-karten">
         <div className="ee-schalterkarte">
-          <span><b>{tt.gruppen.titel}</b><span>{gruppenGesperrt ? tt.gruppen.gesperrt : gruppen ? tt.gruppen.an : tt.gruppen.aus}</span></span>
+          <span><b>{tt.gruppen.titel}</b><span>{spendenlauf ? t.spendenlauf.sponsorenListe.gruppenUnter : gruppenGesperrt ? tt.gruppen.gesperrt : gruppen ? tt.gruppen.an : tt.gruppen.aus}</span></span>
           <button type="button" className="sr-schalter" role="switch" aria-checked={gruppen} aria-label={tt.gruppen.titel} disabled={gruppenGesperrt}
             onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
         </div>
@@ -477,7 +507,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         )}
       </div>
 
-      <div className={'ee-tabelle' + (gruppen ? ' mit-kind' : '') + (gestartet ? '' : ' mit-griff') + (zieht ? ' zieht' : '')}>
+      <div className={'ee-tabelle' + (gruppen || spendenlauf ? ' mit-kind' : '') + (gestartet ? '' : ' mit-griff') + (zieht ? ' zieht' : '')}>
         <div className="ee-spalten" aria-hidden="true">{!gestartet && <span />}<span>{tt.spalten.nr}</span><span>{tt.spalten.name}</span><span>{tt.spalten.status}</span><span /></div>
         <div role="list" aria-label={tt.liste} ref={tabelle}>
           {sichtbar.map((p, stelle) => {
@@ -501,8 +531,15 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
                       onSpeichern={sek => speichere(() => speicher.prognoseSetzen(p.id, sek))} />
                   </label>
                 )}
-                {/* mit „Wertungsgruppen“: zweite Zeile mit Geschlecht, Wertungsgruppe und „Kind“ */}
-                {gruppen && (
+                {/* Spendenlauf: zweite Zeile mit der Gruppe (wenn eingeschaltet), den Sponsoren und – nach dem Start – Runden und Betrag */}
+                {spendenlauf ? (
+                  <span className={'ee-angaben ee-sponsoren' + (gruppen ? '' : ' ohne-gruppe')}>
+                    {gruppen && wa.gruppe(p, wer)}
+                    {sp.knopf(p, wer)}
+                    {gestartet && spenden.get(p.id) && <span className="ee-spende">{t.spendenlauf.sponsorenListe.stand(spenden.get(p.id)!.runden, fmtEuro(spenden.get(p.id)!.cent))}</span>}
+                  </span>
+                ) : gruppen && (
+                  /* mit „Wertungsgruppen“: zweite Zeile mit Geschlecht, Wertungsgruppe und „Kind“ */
                   <span className="ee-angaben">
                     {wa.geschlecht(p, wer)}
                     {wa.gruppe(p, wer)}
@@ -551,6 +588,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
         }>{tt.alleEntfernen.sicher.text}</Dialog>
       )}
       {wa.fenster}
+      {sp.fenster}
       {fenster && <NamenslisteFenster onSchliessen={() => setFenster(false)} onHinzufuegen={namen => { setFenster(false); void speichere(() => speicher.teilnehmerMehrere(event.id, namen.map(n => ({ name: n })))).then(() => melde(tt.hinzugefuegt(namen.length))); }} />}
       <span id={hilfeId} hidden>{tt.griffHilfe}</span>
       <span className="nur-vorlesen" role="status">{ansage}</span>

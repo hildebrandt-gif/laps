@@ -65,6 +65,17 @@ export const formatRegeln = {
         { titel: 'Variante', text: 'Statt eigener Prognosen eine gemeinsame Zielzeit für alle („Punktlandung“).' },
         { titel: 'Gut für', text: 'Familien, Schulklassen und alle Tempos: Gefühl schlägt Geschwindigkeit.' }
       ]
+    },
+    // design/screens/Assistent, RULES.spende; Regeln: design/AENDERUNGEN.md („Spendenlauf: Regeln und Screens“)
+    spendenlauf: {
+      kurz: 'Alle sammeln Runden für einen guten Zweck. Sponsoren zahlen pro Runde oder einen festen Betrag.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Start, dann laufen bis zum Schlusssignal oder bis du beendest. Jede Erfassung zählt eine Runde, Pausen sind jederzeit möglich.' },
+        { titel: 'Sponsoren', text: 'Pro Person beliebig viele, je mit Betrag pro Runde oder Festbetrag und auf Wunsch einem Höchstbetrag. Eintragen kannst du sie vor, während oder nach dem Lauf.' },
+        { titel: 'Ergebnis', text: 'Es gibt keine Plätze. Am Ende steht die gemeinsame Summe, dazu die Abrechnung je Person und eine Dankes-Urkunde.' },
+        { titel: 'Beträge', text: 'Was eine einzelne Person erlaufen hat, steht nur in der Sponsorenliste und auf der Abrechnung, nicht im Leaderboard.' },
+        { titel: 'Gut für', text: 'Schulen, Vereine und Firmen, die für einen guten Zweck laufen.' }
+      ]
     }
   } satisfies Record<FormatId, Anleitung>
 } as const;

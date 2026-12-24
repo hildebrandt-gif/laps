@@ -16,7 +16,7 @@ import { geheZu, wegZu } from './weg';
 
 /**
  * Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde
- * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1), Schätzlauf 200 m (Teilpaket 3.3).
+ * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1), Schätzlauf 200 m (Teilpaket 3.3), Spendenlauf 3 Minuten (3.4).
  */
 const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
@@ -26,9 +26,11 @@ const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   // Schätzlauf: 200 m mit kurzen Prognosen (0:20 bis 0:45), damit man beim Ausprobieren wirklich schätzen kann – wer die
   // Beispiel-Läufer nach ein paar Sekunden antippt, bekäme bei 5 km sonst Abweichungen wie „−23:58“ (Michi, 16.12.2026).
   // Das Ergebnis der Vorlage (Lina −0:04 …) bleibt in den Tests, mit vorgegebenen Zeiten.
-  schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 0.2, schaetzung: 'eigene' }
+  schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 0.2, schaetzung: 'eigene' },
+  // Spendenlauf: das Beispiel der Vorlage (400 m, Spendenziel 100 €), aber nur 3 Minuten statt 30 (Teilpaket 3.4)
+  spendenlauf: { wertungsart: 'zeit', runden: 1, rundenKm: 0.4, dauerSek: 180, spendenzielCent: 10_000 }
 };
-const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf'];
+const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'];
 
 export function useProberennen(): { oeffnen: () => void; starte: (format: FormatId) => Promise<void>; teile: ReactNode } {
   const { speicher } = useApp();
@@ -39,7 +41,9 @@ export function useProberennen(): { oeffnen: () => void; starte: (format: Format
   const starte = useCallback(async (format: FormatId) => {
     setOffen(false);
     try {
-      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer], ...(format === 'schaetzlauf' ? { prognosen: [...tx.prognosen] } : {}) });
+      // Spendenlauf: das Beispiel der Vorlage mit zwei Gruppen und neun Sponsoren
+      const spende = format === 'spendenlauf' ? { gruppen: { namen: [...tx.spendenlauf.gruppen], zuordnung: [...tx.spendenlauf.zuordnung] }, sponsoren: tx.spendenlauf.sponsoren.map(liste => liste.map(x => ({ ...x }))) } : {};
+      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer], ...(format === 'schaetzlauf' ? { prognosen: [...tx.prognosen] } : {}), ...spende });
       zaehlePunkt('proberennen-gestartet', format);
       geheZu(wegZu.event(d.event.id));
     } catch { melde(tx.fehler, true); }

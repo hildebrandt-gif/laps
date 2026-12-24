@@ -11,7 +11,7 @@
   Datenschutz: keine E-Mail-Adressen, Telefonnummern, Geburtsdaten, Adressen oder freien Notizen.
   Geschlecht und Wertungsgruppe kommen mit dem Paket „Wertungsgruppen“ als weitere Felder der Teilnahme dazu.
 */
-import type { Eintrag, Geschlecht, Regeln } from '../rennlogik';
+import type { Eintrag, Geschlecht, Regeln, Sponsor } from '../rennlogik';
 import { t } from '../texte/de';
 
 /** Version des Datenformats. Ältere Stände werden beim Öffnen umgestellt. */
@@ -62,6 +62,11 @@ export interface Event {
   startnummernGedruckt?: boolean;
   /** Proberennen: ein normales Event mit Beispiel-Teilnehmern, das nie als Event zählt und nicht in „Meine Events“ steht. */
   probe?: boolean;
+  /**
+   * Spendenlauf: freiwilliger Link zur eigenen Spendenseite des Veranstalters (beginnt mit https://). Daraus entsteht
+   * der Spenden-QR-Code für Zuschauer. AnyRace nimmt kein Geld an; Spenden über den Link zählen nicht in die Summe.
+   */
+  spendenlink?: string;
   erstelltAm: number;
   geaendertAm: number;
 }
@@ -152,6 +157,24 @@ export interface Teilnahme {
    * gehört zur Teilnahme). Ab dem Start gesperrt; Korrekturen stehen dann im Protokoll (Kommando „prognose“).
    */
   prognoseSek?: number;
+  /**
+   * Spendenlauf: die Sponsoren dieser Person (Name freiwillig, Betrag pro Runde oder fest, Höchstbetrag). Keine Adressen
+   * und Kontaktdaten. Nie gesperrt: eintragbar vor, während und nach dem Lauf (design/AENDERUNGEN.md, „Spendenlauf“).
+   */
+  sponsoren?: Sponsor[];
+}
+
+/** Längster Spendenlink. Längere Links ergäben einen QR-Code, der sich auf einem Aushang schlecht scannen lässt. */
+export const SPENDENLINK_MAX = 300;
+
+/** Darf der Spendenlink so lauten? Leer ist erlaubt (kein Link). Sonst: eine Adresse, die mit https:// beginnt. */
+export function spendenlinkFehler(text: string): 'kein-https' | 'ungueltig' | 'zu-lang' | null {
+  const link = text.trim();
+  if (!link) return null;
+  if (!/^https:\/\//i.test(link)) return 'kein-https';
+  if (link.length > SPENDENLINK_MAX) return 'zu-lang';
+  if (/\s/.test(link)) return 'ungueltig';
+  try { const u = new URL(link); return u.protocol === 'https:' && u.hostname.includes('.') ? null : 'ungueltig'; } catch { return 'ungueltig'; }
 }
 
 export type ProtokollEintrag = Eintrag & { laufId: string; nr: number };

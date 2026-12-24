@@ -59,6 +59,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     : mitAusscheiden(regeln.format) ? tx.hinweis.ausscheiden(formatName)
     : !gestartet ? null
     : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1)
+    : regeln.format === 'spendenlauf' ? t.spendenlauf.nachmeldung
     : regeln.format === 'schaetzlauf' ? (eigenePrognosen(regeln) ? t.schaetzlauf.nachmeldung.hinweisEigene : t.schaetzlauf.nachmeldung.hinweisGemeinsam)
     : tx.hinweis.klassisch;
   const mitPrognose = eigenePrognosen(regeln) && !gestartet;

@@ -13,16 +13,17 @@ import { StartnummerKarte } from '../../design/StartnummerKarte';
 import type { Gleichstand } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
-import { EventFeld, GleichstandZeile, SchaetzungWahl, Umschalter, useRegelnBearbeiten } from './regelTeile';
+import { DauerWahl, EventFeld, GleichstandZeile, SchaetzungWahl, Umschalter, useRegelnBearbeiten } from './regelTeile';
 import type { Schalter } from './regelTeile';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
+import { SpendenlinkFeld } from '../Spendenlink';
 import './strecke.css';
 
 const tx = t.assistent.strecke;
 
 /** Seitenfenster mit allen Optionen dieses Events. Schließt über ✕, Tippen daneben und Escape. */
-function OptionenFenster({ schalter, fest, gleichstand, onGleichstand, onSchliessen }: { schalter: Schalter[]; /** feste Regeln des Formats (Name, Wert) */ fest: readonly (readonly [string, string])[]; gleichstand: Gleichstand; onGleichstand: (g: Gleichstand) => void; onSchliessen: () => void }) {
+function OptionenFenster({ schalter, fest, gleichstand, onGleichstand, onSchliessen }: { schalter: Schalter[]; /** feste Regeln des Formats (Name, Wert) */ fest: readonly (readonly [string, string])[]; /** null: Das Format kennt keine Plätze (Spendenlauf) */ gleichstand: Gleichstand | null; onGleichstand: (g: Gleichstand) => void; onSchliessen: () => void }) {
   const id = useId();
   const zu = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -57,7 +58,7 @@ function OptionenFenster({ schalter, fest, gleichstand, onGleichstand, onSchlies
           </div>
         ))}
         {fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
-        <GleichstandZeile gleichstand={gleichstand} onGleichstand={onGleichstand} />
+        {gleichstand && <GleichstandZeile gleichstand={gleichstand} onGleichstand={onGleichstand} />}
       </section>
     </div>
   );
@@ -73,8 +74,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
-  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit } = felder;
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, spendenlauf, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
+  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
   const [regelnOffen, setRegelnOffen] = useState(false);
@@ -85,7 +86,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const eventName = nameLive?.trim() || event.name;
 
   const kurz = (s: Schalter) => (s.an ? tx.optionen.an : tx.optionen.aus)(tx.optionen.schalter[s.name].kurz);
-  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + fest.length + 1)] : [])].join(' · ');
+  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + fest.length + (spendenlauf ? 0 : 1))] : [])].join(' · ');
 
   const weiter = async () => {
     // Ein Feld, in dem noch getippt wird, speichert beim Verlassen – auch wenn das Tippen auf „Weiter“ es nicht verlässt (iPad).
@@ -148,6 +149,14 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 <SchaetzungWahl wert={stand.schaetzung} zielzeitSek={stand.zielzeitSek} onWahl={schaetzung => { if (schaetzung !== aktuell.current.schaetzung) setze({ schaetzung }); }} />
                 <div className="sr-felder">{feldStrecke}{stand.schaetzung === 'gemeinsam' && feldZielzeit}</div>
               </>
+            ) : spendenlauf ? (
+              <>
+                {/* Spendenlauf: feste Zeit oder „Bis ich beende“; Länge einer Runde, Laufzeit, Spendenziel (design/paket3/spendenlauf/ipad_anlegen) */}
+                <DauerWahl wert={stand.dauer} onWahl={dauer => { if (dauer !== aktuell.current.dauer) setze({ dauer }); }} />
+                <div className="sr-felder drei">{feldRunde}{stand.dauer === 'fest' && feldMinuten}{feldZiel}</div>
+                {/* freiwillig: der Spendenlink für den QR-Code auf Aushang, Abschluss und Ergebnisbild */}
+                <SpendenlinkFeld event={event} nachAenderung={neuLaden} />
+              </>
             ) : !klassisch ? (
               <>
                 {/* Pace Race: Rundenlänge und Limit, darunter die Verkürzung und die Vorschau der Limits mit dem nötigen Tempo */}
@@ -172,7 +181,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <StartnummerKarte
               titel={tx.vorschau.startnummer} event={eventName} farbe={`var(--format-${format})`}
               nummer={erste?.startnummer ?? tx.vorschau.beispielNummer} name={(erste && anzeigeName(erste)) || tx.vorschau.beispielName}
-              zeile={tx.vorschau.zeile(t.formate[format].name, schaetzlauf ? tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM) : regel.kennzahl)}
+              zeile={spendenlauf && stand.dauer === 'offen' ? t.formate[format].name : tx.vorschau.zeile(t.formate[format].name, schaetzlauf ? tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM) : regel.kennzahl)}
             />
           </div>
           <div className="sr-regel">
@@ -187,7 +196,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
           </button>
         </aside>
       </div>
-      {optionenOffen && <OptionenFenster schalter={schalter} fest={fest} gleichstand={gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
+      {optionenOffen && <OptionenFenster schalter={schalter} fest={fest} gleichstand={spendenlauf ? null : gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
       {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
     </AssistentRahmen>
   );

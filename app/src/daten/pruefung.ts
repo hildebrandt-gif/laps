@@ -6,9 +6,9 @@
   zusammenpassen. Widersprüchliche Daten werden mit einer Liste von Befunden abgelehnt, nie stillschweigend
   „repariert“.
 */
-import { FORMATE, zustand } from '../rennlogik';
+import { FORMATE, SPONSOR_CENT_MAX, SPONSOR_NAME_MAX, SPENDENZIEL_EURO_MAX, zustand } from '../rennlogik';
 import type { Regeln } from '../rennlogik';
-import { DATEN_VERSION, nameOderNummer } from './typen';
+import { DATEN_VERSION, nameOderNummer, spendenlinkFehler } from './typen';
 import type { EventDaten, Sicherung } from './typen';
 
 export type Befund =
@@ -35,7 +35,20 @@ function regelnGueltig(r: unknown): r is Regeln {
     && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400))
     && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend')
     && (r.schaetzung === undefined || r.schaetzung === 'eigene' || r.schaetzung === 'gemeinsam')
-    && (r.zielzeitSek === undefined || (Number.isInteger(r.zielzeitSek) && (r.zielzeitSek as number) > 0 && (r.zielzeitSek as number) < 86400));
+    && (r.zielzeitSek === undefined || (Number.isInteger(r.zielzeitSek) && (r.zielzeitSek as number) > 0 && (r.zielzeitSek as number) < 86400))
+    && (r.spendenzielCent === undefined || (Number.isInteger(r.spendenzielCent) && (r.spendenzielCent as number) >= 0 && (r.spendenzielCent as number) <= SPENDENZIEL_EURO_MAX * 100));
+}
+
+/** Spendenlauf: ein Betrag in ganzen Cent, von 0,01 € bis 9.999,99 €. */
+const istBetrag = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) <= SPONSOR_CENT_MAX;
+const SPONSOR_FELDER = new Set(['id', 'name', 'art', 'cent', 'hoechstCent']);
+/** Spendenlauf: die Sponsoren einer Person. Fehlt bei Personen ohne Sponsor. */
+function sponsorenGueltig(v: unknown): boolean {
+  if (v === undefined) return true;
+  // Ein Sponsor hat genau diese Felder – keine Kontaktdaten, auch nicht über eine geladene Sicherung (Datenschutz, CLAUDE.md)
+  if (!Array.isArray(v) || !v.every(s => istObjekt(s) && Object.keys(s).every(k => SPONSOR_FELDER.has(k)) && istKennung(s.id) && istText(s.name) && (s.name as string).length <= SPONSOR_NAME_MAX
+    && (s.art === 'runde' || s.art === 'fest') && istBetrag(s.cent) && (s.hoechstCent === undefined || istBetrag(s.hoechstCent)))) return false;
+  return new Set(v.map(s => (s as { id: string }).id)).size === v.length;
 }
 
 /** Schätzlauf: eine Prognose in ganzen Sekunden, unter 24 Stunden. */
@@ -62,7 +75,8 @@ export function pruefeEventDaten(d: unknown): Befund[] {
     || !(event.startzeit === undefined || (istText(event.startzeit) && /^(\d{2}:\d{2})?$/.test(event.startzeit)))
     || !(event.vorbereitung === undefined || (Number.isInteger(event.vorbereitung) && (event.vorbereitung as number) >= 1 && (event.vorbereitung as number) <= 4))
     || !istOptional(event.wertungsgruppen) || !istOptional(event.nummernAnpassen) || !istOptional(event.probe) || !istOptional(event.startnummernGedruckt)
-    || !gruppenGueltig(event.gruppen)) befunde.add('event');
+    || !gruppenGueltig(event.gruppen)
+    || !(event.spendenlink === undefined || (istText(event.spendenlink) && event.spendenlink.length > 0 && spendenlinkFehler(event.spendenlink) === null))) befunde.add('event');
   if (!istObjekt(lauf) || !istKennung(lauf.id) || !istKennung(lauf.eventId)) befunde.add('lauf');
   else if (!regelnGueltig(lauf.regeln)) befunde.add('regeln');
   else if (!(lauf.optionen === undefined || (istObjekt(lauf.optionen) && Object.values(lauf.optionen).every(v => typeof v === 'boolean')))) befunde.add('lauf');
@@ -71,7 +85,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
   if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
     && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest)
     && (t.geschlecht === undefined || GESCHLECHTER.has(t.geschlecht as string)) && (t.gruppen === undefined || (Array.isArray(t.gruppen) && t.gruppen.every(istKennung)))
-    && (t.prognoseSek === undefined || istPrognose(t.prognoseSek)))) befunde.add('teilnahmen');
+    && (t.prognoseSek === undefined || istPrognose(t.prognoseSek)) && sponsorenGueltig(t.sponsoren))) befunde.add('teilnahmen');
   if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
     && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
   if (befunde.size) return [...befunde];
@@ -154,6 +168,8 @@ export function alsRennen(d: EventDaten) {
       ...(d.event.wertungsgruppen && t.geschlecht ? { geschlecht: t.geschlecht } : {}),
       // Schätzlauf: die eigene Prognose; in anderen Formaten bleibt sie gespeichert, zählt aber nicht
       ...(d.lauf.regeln.format === 'schaetzlauf' && t.prognoseSek ? { prognoseSek: t.prognoseSek } : {}),
+      // Spendenlauf: die Sponsoren; in anderen Formaten bleiben sie gespeichert, zählen aber nicht
+      ...(d.lauf.regeln.format === 'spendenlauf' && t.sponsoren?.length ? { sponsoren: t.sponsoren } : {}),
       ...(d.event.wertungsgruppen && t.gruppen?.some(g => gruppenIds.has(g)) ? { gruppen: t.gruppen.filter(g => gruppenIds.has(g)) } : {})
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)

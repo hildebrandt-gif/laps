@@ -58,8 +58,8 @@ describe('Dateien und QR-Inhalt', () => {
 
 describe('Zentrale Texte', () => {
   it('jedes Format hat Namen und Kurzregel; die Eigennamen stimmen', () => {
-    expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-race', 'pace-up', 'schaetzlauf']);
-    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name, de.formate.schaetzlauf.name]).toEqual(['Pace Up', 'Classic Race', 'Pace Race', 'Last One Standing', 'Schätzlauf']);
+    expect(Object.keys(de.formate).sort()).toEqual(['klassisch', 'last-one-standing', 'pace-race', 'pace-up', 'schaetzlauf', 'spendenlauf']);
+    expect([de.formate['pace-up'].name, de.formate.klassisch.name, de.formate['pace-race'].name, de.formate['last-one-standing'].name, de.formate.schaetzlauf.name, de.formate.spendenlauf.name]).toEqual(['Pace Up', 'Classic Race', 'Pace Race', 'Last One Standing', 'Schätzlauf', 'Spendenlauf']);
   });
 
   it('kein „iPad“ in nutzerseitigen Texten: Die App läuft auch auf Smartphone und Laptop, dort heißt es „Gerät“', () => {

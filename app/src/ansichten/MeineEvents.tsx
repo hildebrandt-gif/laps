@@ -17,7 +17,7 @@ import { abweichungText } from '../app/schaetzlauf';
 import { wegZu } from '../app/weg';
 import type { EventUebersicht } from '../daten';
 import { aktiveRennen, sortiere, streckeText, waehleHeld } from '../app/uebersicht';
-import { fmtZeit, sek, wertungsart, mitDurchfahrten } from '../rennlogik';
+import { fmtEuro, fmtZeit, sek, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { feedbackLink } from './einstellungen/AppEinstellungen';
@@ -191,6 +191,8 @@ function Karte({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
     titel = u.sieg ? k.sieg : k.abgeschlossen;
     const leistung = u.sieg?.abweichung !== undefined ? abweichungText(u.sieg.abweichung) : u.sieg ? (u.regeln && wertungsart(u.regeln) === 'zeit' && mitDurchfahrten(u.format) ? k.runden(u.sieg.runden) : u.sieg.gesamt !== null ? fmtZeit(u.sieg.gesamt) : '') : '';
     wert = u.verdeckt ? t.schaetzlauf.ende.verdeckt : u.sieg ? [u.sieg.namen.join(' & '), leistung].filter(Boolean).join(' · ') : k.ohneWertung;
+    // Spendenlauf: statt eines Siegers die gemeinsame Spendensumme (design/AENDERUNGEN.md, „Meine Events“)
+    if (u.spende) { titel = t.spendenlauf.abschluss.karte.marke; wert = [fmtEuro(u.spende.cent), k.runden(u.spende.runden)].join(' · '); }
     knopf = k.ergebnis;
   }
 

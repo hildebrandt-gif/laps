@@ -13,6 +13,9 @@
 .dr-kopf > span { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-leise); text-transform: uppercase; text-align: right; }
 .dr-vorschau { width: 100%; max-width: 997px; }
 .dr-skaliert { overflow: hidden; border-radius: 10px; }
+/* A4 hoch (Abrechnung, Aushang): so breit, dass ein Blatt auf den Bildschirm passt */
+.dr-vorschau.dr-hoch { max-width: min(100%, calc((100vh - 190px) * 0.707)); min-width: min(100%, 320px); }
+.dr-vorschau.dr-hoch .dr-skaliert { box-shadow: 0 0 0 1px var(--linie); }
 .dr-verdeckt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .dr-verdeckt b { font-size: 20px; color: var(--text); }
 .dr-leer { margin: 0; padding: 26px; border-radius: 18px; border: 1px dashed var(--linie-stark); font-size: 16px; line-height: 1.5; color: var(--text-weich); }
@@ -163,6 +166,8 @@
 }
 
 /* Schätzlauf: Satz unter der großen Abweichung, Balken mit Namen („Prognose“, „Gelaufen“) */
+/* Spendenlauf: die gemeinsame Summe in Grün */
+.dr-ur-summe { position: absolute; left: 0; right: 0; margin-left: -2px; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; white-space: nowrap; }
 .dr-ur-held-unter { position: absolute; left: 0; right: 0; font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 12px; line-height: 15px; color: #3A3336; white-space: nowrap; }
 .dr-ur-runde.namen { grid-template-columns: 58px minmax(0, 1fr) 34px; }
 .dr-ur-runde strong { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 11.5px; line-height: 1; white-space: nowrap; }

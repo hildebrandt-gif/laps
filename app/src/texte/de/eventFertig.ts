@@ -21,14 +21,16 @@ export const eventFertig = {
     return kinder ? `${n} Leute, davon ${kinder === 1 ? '1 Kind' : kinder + ' Kinder'}, laufen` : `${n} Leute laufen`;
   },
   /** Wort vor dem Formatnamen, wenn Teilnehmer davorstehen („laufen ein Classic Race“) */
-  artikel: { klassisch: 'ein', 'pace-up': '', 'last-one-standing': '', 'pace-race': 'ein', schaetzlauf: 'ein' },
+  artikel: { klassisch: 'ein', 'pace-up': '', 'last-one-standing': '', 'pace-race': 'ein', schaetzlauf: 'ein', spendenlauf: 'einen' },
   /** Strecke und Regeln – stehen direkt hinter dem Formatnamen. Ohne eingetragene Länge (leer) entfällt sie. */
   strecke: {
     strecke: (laenge: string) => (laenge ? `über ${laenge}` : ''),
     runden: (n: number, laenge: string) => `über ${runden(n)}${a(laenge)}`,
     zeit: (min: string, laenge: string) => `über ${minuten(min)}${laenge ? ` mit Runden à ${laenge}` : ''}`,
     paceUp: (n: number, laenge: string) => `mit ${runden(n)}${a(laenge)}`,
-    paceRace: (laenge: string) => (laenge ? `mit Runden à ${laenge}` : '')
+    paceRace: (laenge: string) => (laenge ? `mit Runden à ${laenge}` : ''),
+    /** Spendenlauf ohne feste Zeit („Bis ich beende“) */
+    offen: (laenge: string) => (laenge ? `mit Runden à ${laenge}` : '')
   },
   /** Die Regel in einem Satz, passend zur Wertungsart */
   regel: {
@@ -36,6 +38,7 @@ export const eventFertig = {
     runden: 'Wer zuerst im Ziel ist, gewinnt.',
     zeit: 'Wer die meisten Runden schafft, gewinnt.',
     paceUp: 'Jede Runde muss schneller sein als die davor.',
+    spendenlauf: 'Jede Runde zählt für den guten Zweck.',
     /** tempo: nötiges Tempo in Runde 1 (min/km), leer ohne Rundenlänge */
     paceRace: (limit: string, tempo: string, kuerzer: number) => `Das Limit beginnt bei ${limit}${tempo ? ` (schneller als ${tempo} min/km)` : ''} und wird jede Runde ${kuerzer} s kürzer.`,
     /** Last One Standing: sek = Startabstand in Sekunden */

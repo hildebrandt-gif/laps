@@ -6,7 +6,7 @@
 */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, SN_ABSTAND, startnummerMass, URKUNDE, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
+import { LEISTE, leisteTexte, passend, QR_MITTE, QR_RAND, SN_ABSTAND, startnummerMass, URKUNDE, URKUNDE_SUMME, urkundenName, urkundeRaster, werteMass } from '../../app/druck';
 import type { StartnummerDaten, StartnummernKopf, UrkundeDaten, UrkundenKopf } from '../../app/druck';
 import { QrCode, qrMatrix } from '../../design/QrCode';
 import { t } from '../../texte/de';
@@ -120,6 +120,13 @@ export function UrkundeBlatt({ kopf, u }: { kopf: UrkundenKopf; u: UrkundeDaten 
               {u.held.art === 'zahlwort' ? <><b>{u.held.wert}</b><span>{u.held.wort}{u.held.unter && <i>{u.held.unter}</i>}</span></> : u.held.wert}
             </div>
             {u.held.art !== 'zahlwort' && u.held.unter && <div className="dr-ur-held-unter" style={ab(r.held.y + URKUNDE.titel + 14 + r.held.hoehe + 5)}>{u.held.unter}</div>}
+          </>
+        )}
+        {u.summe && r.summe && (
+          <>
+            {titel(u.summe.titel, r.summe.y)}
+            <div className="dr-ur-summe" style={{ ...ab(r.summe.y + URKUNDE.titel + 9), color: URKUNDE_SUMME.farbe, fontSize: URKUNDE_SUMME.groesse, lineHeight: URKUNDE_SUMME.hoehe + 'px', height: URKUNDE_SUMME.hoehe }}>{u.summe.wert}</div>
+            <div className="dr-ur-held-unter" style={ab(r.summe.y + URKUNDE.titel + 9 + URKUNDE_SUMME.hoehe + 5)}>{u.summe.unter}</div>
           </>
         )}
         {u.leiste && r.leiste && (
