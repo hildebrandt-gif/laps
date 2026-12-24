@@ -1,6 +1,6 @@
 # Spendenlauf: Screens für Teilpaket 3.4
 
-Stand: 15.12.2026 · **ENTWURF, von Michi noch nicht entschieden.** Erst nach seiner Freigabe wandern die Regeln nach `design/AENDERUNGEN.md`. Bis dahin nichts davon bauen.
+Stand: 24.12.2026 · **Von Michi am 24.12.2026 ohne Änderung freigegeben.** Die Regeln stehen verbindlich in `design/AENDERUNGEN.md` (Abschnitt „Spendenlauf: Regeln und Screens“). Dort steht auch der Vorschlag für einen Spenden-QR-Code für Zuschauer; er ist nicht gezeichnet und wird nur gebaut, wenn Michis Auftrag ihn nennt.
 
 Die Bilder ersetzen die alten Prototyp-Screens `StreckeSpende`, `Spendenlauf` und `Sponsoren` in `design/screens/`. Sie sind aus den Ansichten der App (Stand `main`, 15.12.) abgeleitet: Classic Race mit fester Zeit als Grundlage. Formatfarbe Grün `--format-spendenlauf`.
 
@@ -18,7 +18,7 @@ Beispiel: „Sponsorenlauf Grundschule“, 400 m pro Runde, 30 Minuten, Spendenz
 | `urkunde` | Dankes-Urkunde: eigene Runden und Distanz, dazu die gemeinsame Summe. Nicht der Betrag des einzelnen Kindes. | Urkunde |
 | `ergebnisbild` | Ergebnisbild zum Teilen: gemeinsame Summe, Ziel, Runden, Distanz, Sponsoren. Keine Namen. | Ergebnisbild |
 
-## Vorgeschlagene Regeln (zur Entscheidung)
+## Regeln (entschieden am 24.12.2026)
 
 1. Jede Erfassung zählt eine Runde. Nach dem Schlusssignal zählen keine Runden mehr; genau zum Signal zählt noch (wie „Feste Zeit“). Alternativ „Bis ich beende“ ohne feste Laufzeit.
 2. Sponsoren: beliebig viele je Kind; je Sponsor Betrag pro Runde oder Festbetrag, optional Höchstbetrag, Name freiwillig, keine Kontaktdaten. Der Festbetrag gilt unabhängig von der Rundenzahl. Rechnung auf Cent. Eintragbar vor, während und nach dem Lauf.
