@@ -13,7 +13,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { dateiName, speichereDateien } from '../../app/datei';
 import { leseDatum } from '../../app/datum';
-import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, schaetzEhrung, tabelle, wertungen, wertungMit, zielLeiste } from '../../app/ergebnis';
+import { bildSeiten, detail, ehrung, fuerWertung, hatAlleRunden, karten, schaetzEhrung, tabelle, wertungen, wertungMit, zielLeiste, WELLE_VOR } from '../../app/ergebnis';
 import type { Ehrung, TabZeile, Tabelle, WertungsEintrag, Zelle } from '../../app/ergebnis';
 import { aufloesung, zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { spendeSicht } from '../../app/spendenlauf';
@@ -44,7 +44,9 @@ const ts = t.schaetzlauf;
  */
 function WertungWahl({ liste, wert, onWahl }: { liste: WertungsEintrag[]; wert: string; onWahl: (id: string) => void }) {
   if (liste.length < 2) return null;
-  if (liste.length > 3) {
+  // bis drei Einträge als Umschalter – vier, wenn es „Gesamt“ und drei Wellen sind (design/startarten, Vorlagen „endstand“)
+  const wenige = liste.length <= 3 || (liste.length === 4 && liste.slice(1).every(w => w.id.startsWith(WELLE_VOR)));
+  if (!wenige) {
     return (
       <label className="lb-wertung-liste">
         <span>{tx.wertung.titel}</span>

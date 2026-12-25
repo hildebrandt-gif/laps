@@ -329,7 +329,8 @@ button.ld-zeile { cursor: pointer; }
   .lb-uhr .lb-pr-text { flex: 1 1 0; font-size: 14px; }
   .lb-uhr .lb-pr-text b { font-size: 15.5px; }
   .lb-uhr .lb-wertung { flex: 1 1 100%; }
-  .lb-wertung button { flex: 1; }
+  .lb-wertung { max-width: 100%; min-width: 0; }
+  .lb-wertung button { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
   .lb-wertung-zeile .lb-wertung { flex: 1; }
   .lb-name b { font-size: 16px; }
   .lb-fest.zwei { left: 40px; }

@@ -3,7 +3,7 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, teilwertung, wertungsart, mitDurchfahrten, nachStartnummer } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, startartVon, startzeitVon, teilwertung, welleDer, wertungsart, mitDurchfahrten, nachStartnummer } from '../rennlogik';
 import type { Abschnitt, ExportZusatz, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
@@ -12,6 +12,7 @@ import { abweichungText, aufgedeckt, aufloesung, eigenePrognosen, schnellsteZeit
 import type { Aufloesung } from './schaetzlauf';
 import { gruppeVon, laufMinuten, spendeSicht } from './spendenlauf';
 import { streckeText } from './uebersicht';
+import { uhrzeit } from './useRennen';
 import type { RennenSicht } from './useRennen';
 import { laengeText } from './zahl';
 
@@ -459,13 +460,38 @@ function paceRaceTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
 
 /** Die Tabelle des Leaderboards: live während des Rennens, danach der Endstand. */
 export function tabelle(s: RennenSicht, alleRunden = false, /** Schätzlauf: Ist „Zeiten zeigen“ eingeschaltet? */ zeigen = false): Tabelle {
-  if (s.rennen.regeln.format === 'schaetzlauf') return schaetzTabelle(s, zeigen);
-  if (s.rennen.regeln.format === 'spendenlauf') return spendenTabelle(s);
-  if (mitDurchfahrten(s.rennen.regeln.format)) return klassischTabelle(s, alleRunden);
+  if (s.rennen.regeln.format === 'schaetzlauf') return mitWelle(s, schaetzTabelle(s, zeigen));
+  if (s.rennen.regeln.format === 'spendenlauf') return mitWelle(s, spendenTabelle(s));
+  if (mitDurchfahrten(s.rennen.regeln.format)) return mitWelle(s, klassischTabelle(s, alleRunden));
   if (mitAusscheiden(s.rennen.regeln.format)) return paceRaceTabelle(s, alleRunden && s.st.phase === 'beendet');
   if (s.st.phase !== 'beendet') return paceUpLive(s, s.optionen.vorlaeufig);
   // „Alle Runden“: dieselbe Tabelle wie im laufenden Rennen, mit den endgültigen Plätzen
   return alleRunden ? { ...paceUpLive(s, false), info: formatZeile(s), infoFett: tx.info.endstandRunden(s.W.abgeschlossen), fuss: tx.ende.regelPaceUp } : paceUpEnde(s);
+}
+
+/**
+ * Wellenstart und Einzelstart im Endstand (design/startarten, Vorlagen „endstand“): Gewertet ist die Netto-Zeit – das sagt
+ * der Fuß. Bei Wellen kommt vor den Werten die Spalte „Welle“ dazu; auf dem Smartphone nur, wo sonst eine einzige Spalte
+ * steht (#, Name, Welle, Zeit), damit nichts seitlich verschwindet.
+ */
+function mitWelle(s: RennenSicht, tab: Tabelle): Tabelle {
+  const startart = startartVon(s.rennen.regeln);
+  if (startart === 'gemeinsam' || s.st.phase !== 'beendet') return tab;
+  const te = t.startarten.ergebnis;
+  const strecke = s.rennen.regeln.format === 'klassisch' && wertungsart(s.rennen.regeln) === 'strecke';
+  const netto = startart === 'wellen' ? te.fussWellen : te.fussEinzeln;
+  const fuss = strecke || !tab.fuss ? netto : `${netto} ${tab.fuss}`;
+  const spalten = strecke ? tab.spalten.map(sp => ({ ...sp, titel: te.zeitNetto })) : tab.spalten;
+  if (startart !== 'wellen') return { ...tab, spalten, fuss };
+  const zelle = (id: string): Zelle => ({ text: String(welleDer(s.rennen, id)), art: 'rechts weich' });
+  return {
+    ...tab, fuss,
+    spalten: [{ titel: te.spalte, breite: '110px', rechts: true }, ...spalten],
+    zeilen: tab.zeilen.map(z => ({ ...z, zellen: [zelle(z.id), ...z.zellen] })),
+    ...(tab.schmal ? { schmal: tab.schmal } : spalten.length === 1 ? {
+      schmal: { spalten: [{ titel: te.spalte, breite: '56px', rechts: true }, { ...spalten[0]!, breite: 'auto' }], zellen: Object.fromEntries(tab.zeilen.map(z => [z.id, [zelle(z.id), ...z.zellen]])) }
+    } : {})
+  };
 }
 
 /** Gibt es auf der Ergebnisseite den Umschalter „Endstand / Alle Runden“? (bei mehreren Runden) */
@@ -498,10 +524,21 @@ export function wertungen(s: RennenSicht): WertungsEintrag[] {
   // Spendenlauf: keine Wertung, nur eine Auswahl – „Alle“ und die Wertungsgruppen (design/paket3/spendenlauf, „ipad_stand“)
   if (s.rennen.regeln.format === 'spendenlauf') {
     const gruppen = s.daten.event.wertungsgruppen ? teilWertungen(s).filter(w => w.id.startsWith(GRUPPE_VOR)) : [];
-    return [{ ...GESAMT, name: t.spendenlauf.stand.alle }, ...gruppen];
+    return [{ ...GESAMT, name: t.spendenlauf.stand.alle }, ...gruppen, ...wellenWertungen(s)];
   }
-  return s.daten.event.wertungsgruppen ? [GESAMT, ...teilWertungen(s)] : [GESAMT];
+  return [GESAMT, ...(s.daten.event.wertungsgruppen ? teilWertungen(s) : []), ...wellenWertungen(s)];
 }
+/**
+ * Wellenstart: jede Welle einzeln („Gesamt · Welle 1 · Welle 2 …“) – dieselbe Reihenfolge, Plätze neu gezählt.
+ * Nur in der Auswahl der Ansicht: Auf der Urkunde und in der Excel-Datei gibt es keinen „Platz in der Welle“.
+ */
+export function wellenWertungen(s: RennenSicht): Required<WertungsEintrag>[] {
+  if (startartVon(s.rennen.regeln) !== 'wellen') return [];
+  const welle = new Map(s.rennen.teilnehmer.map(p => [p.id, welleDer(s.rennen, p.id)]));
+  const nummern = [...new Set(s.rennen.teilnehmer.filter(p => !s.z.dns[p.id]).map(p => welle.get(p.id)!))].sort((a, b) => a - b);
+  return nummern.length < 2 ? [] : nummern.map(nr => ({ id: WELLE_VOR + nr, name: t.startarten.welle(nr), auswahl: (p: Teilnehmer) => welle.get(p.id) === nr }));
+}
+export const WELLE_VOR = 'welle-';
 /** Die Wertungen neben „Gesamt“: Kids, Damen, Herren, Divers und jede Wertungsgruppe – nur, was Angaben hat. */
 export function teilWertungen(s: RennenSicht): Required<WertungsEintrag>[] {
   const w = tx.wertung;
@@ -528,8 +565,13 @@ export function exportZusatz(s: RennenSicht): ExportZusatz {
   const alle = s.rennen.teilnehmer;
   const gruppen = new Map((s.daten.event.gruppen ?? []).map(g => [g.id, g.name]));
   const a = t.wertungsgruppen;
+  // Wellenstart und Einzelstart: die Welle und der eigene Start als Uhrzeit – die Zeiten der Liste sind Netto-Zeiten
+  const startart = startartVon(s.rennen.regeln), te = t.startarten.ergebnis;
+  const start = (p: Teilnehmer): string => { const um = s.z.dns[p.id] ? null : startzeitVon(s.rennen, p.id); return um !== null ? uhrzeit(um) : ''; };
   return {
     spalten: [
+      ...(startart === 'wellen' ? [{ titel: te.spalte, wert: (p: Teilnehmer) => String(welleDer(s.rennen, p.id)) }] : []),
+      ...(startart !== 'gemeinsam' && s.z.start !== null ? [{ titel: te.startzeit, wert: start }] : []),
       ...(alle.some(p => p.geschlecht) ? [{ titel: a.spalten.geschlecht, wert: (p: Teilnehmer) => (p.geschlecht ? a.geschlecht[p.geschlecht] : '') }] : []),
       ...(alle.some(p => p.gruppen?.length) ? [{ titel: a.spalten.gruppe, wert: (p: Teilnehmer) => (p.gruppen ?? []).map(g => gruppen.get(g) ?? '').filter(Boolean).join(', ') }] : [])
     ],
@@ -588,6 +630,8 @@ export function karten(s: RennenSicht): Karten {
         : art === 'zeit' ? [tx.ende.runden(z.runden), laengeText(z.runden * regeln.rundenKm)].filter(Boolean).join(' · ')
         : [tx.ehrung.gesamtzeit(kurz(z.gesamt)), z.beste != null ? tx.ehrung.schnellste(kurz(z.beste)) : ''].filter(Boolean).join(' · ');
     }
+    // Wellenstart: hinter der Leistung die Welle („24:41 · Welle 2“)
+    if (startartVon(regeln) === 'wellen' && erste.length === 1) text = `${text} · ${t.startarten.welle(welleDer(s.rennen, z.teilnehmer.id))}`;
     sieg = { namen: erste.map(x => x.teilnehmer.name), text };
   }
   let preis: Karten['praezision'] = null;
@@ -870,7 +914,7 @@ export function bildSeiten(s: RennenSicht, datumOrt: string, /** Name der gezeig
   for (let i = BILD_ZEILEN.erstes; i < alle.length; i += BILD_ZEILEN.weitere) teile.push(alle.slice(i, i + BILD_ZEILEN.weitere));
   const kopf = {
     event: s.daten.event.name, unter: datumOrt, format: mitDurchfahrten(regeln.format) ? tabelle(s).info : formatZeile(s),
-    stand: [mitDurchfahrten(regeln.format) ? tx.info.endstand : tx.info.endstandRunden(s.W.abgeschlossen), wertung].filter(Boolean).join(' · ')
+    stand: [mitDurchfahrten(regeln.format) ? tx.info.endstand : tx.info.endstandRunden(s.W.abgeschlossen), wertung, startartVon(regeln) !== 'gemeinsam' && regeln.format !== 'spendenlauf' ? t.startarten.ergebnis.netto : ''].filter(Boolean).join(' · ')
   };
   const schaetzlauf: BildDaten['schaetzlauf'] = schaetz ? {
     kopf: [t.formate.schaetzlauf.name, [streckeText(regeln), ts.bild.ohneUhr].filter(Boolean).join(' '), zielzeit !== null ? ts.control.zielzeit(zeitText(zielzeit)) : '', wertung].filter(Boolean).join(' · '),

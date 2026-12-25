@@ -7,7 +7,7 @@
 */
 import { test, expect } from './hilfen';
 import type { Page } from '@playwright/test';
-import { aktion, bisRennenBereit, kachel, neuLaden, pruefeAnsicht, starten } from './hilfen';
+import { aktion, bisRennenBereit, kachel, neuLaden, pruefeAnsicht, start, starten } from './hilfen';
 import type { Aufbau } from './hilfen';
 
 /** Das Feld der Vorlagen: je zwei Personen in den Wellen 1, 2 und 3. */
@@ -431,4 +431,100 @@ test('Korrekturmodus: die Startzeit einer Welle richtigstellen – gilt für all
   await page.getByRole('button', { name: 'Startzeit speichern' }).click();
   await expect(page.getByText('Startzeit von Welle 1 geändert')).toBeVisible();
   await expect(zeile('Mia')).toContainText('24:40');
+});
+
+/* ---------- Teil 4: Endstand, Urkunde ---------- */
+
+/** Drei Wellen im Abstand von 5 Minuten, alle sechs kommen ins Ziel: bis „Rennen beendet“. */
+async function laufBisZumEnde(page: Page) {
+  await starten(page);
+  await expect(uhr(page)).toHaveText('00:00');
+  await vor(page, 300);
+  await starteWelle(page, 2).click();
+  await expect(kachel(page, 'Lina')).toContainText('unterwegs · W2');
+  await vor(page, 300);
+  await starteWelle(page, 3).click();
+  await expect(kachel(page, 'Ella')).toContainText('unterwegs · W3');
+  // Netto-Zeiten wie in der Vorlage: Lina 24:41 (Welle 2), Ella 25:09 (3), Paul 27:12 (2), Mia 27:18 (1), Noah 28:56 (1), Finn 29:35 (3)
+  for (const [wer, nach, zeit] of [['Mia', 1038, '27:18'], ['Noah', 98, '28:56'], ['Lina', 45, '24:41'], ['Paul', 151, '27:12'], ['Ella', 177, '25:09']] as const) {
+    await vor(page, nach);
+    await kachel(page, wer).click();
+    await expect(kachel(page, wer)).toContainText(zeit);
+  }
+  await vor(page, 266);
+  await kachel(page, 'Finn').click();
+  await expect(page.getByText('Rennen beendet').first()).toBeVisible();
+  await reiter(page, 'Leaderboard').click();
+}
+
+test('Endstand mit Wellen: Spalte „Welle“, Netto-Zeit über alle Wellen, jede Welle einzeln, Urkunde mit der Welle', async ({ page }) => {
+  await bereit(page);
+  await laufBisZumEnde(page);
+
+  // Siegerehrung nach Netto-Zeit; Auswahl „Gesamt · Welle 1 · Welle 2 · Welle 3“
+  await expect(page.getByRole('heading', { name: 'Lina gewinnt!' })).toBeVisible();
+  const wahl = page.getByRole('radiogroup', { name: 'Wertung' });
+  await expect(wahl.getByRole('radio')).toHaveText(['Gesamt', 'Welle 1', 'Welle 2', 'Welle 3']);
+  await pruefeAnsicht(page);
+
+  // Endstand: #, Name, Welle, Zeit (Netto)
+  await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+  const tafel = page.getByRole('region', { name: 'Leaderboard' });
+  await expect(tafel.getByText('Welle', { exact: true })).toBeVisible();
+  await expect(tafel.getByText('Zeit (Netto)', { exact: true })).toBeVisible();
+  const zeilen = tafel.getByRole('button');
+  await expect(zeilen).toHaveCount(6);
+  for (const [i, wer, welle, zeit] of [[0, 'Lina', '2', '24:41'], [1, 'Ella', '3', '25:09'], [2, 'Paul', '2', '27:12'], [3, 'Mia', '1', '27:18'], [4, 'Noah', '1', '28:56'], [5, 'Finn', '3', '29:35']] as const) {
+    await expect(zeilen.nth(i)).toContainText(wer);
+    await expect(zeilen.nth(i)).toContainText(zeit);
+    await expect(zeilen.nth(i).getByText(welle, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByText('Gewertet wird die Zeit ab dem Start der eigenen Welle. Jede Welle einzeln: Auswahl oben.')).toBeVisible();
+  await expect(page.getByText('24:41 · Welle 2')).toBeVisible();
+  await pruefeAnsicht(page);
+
+  // Welle 1 einzeln: dieselbe Reihenfolge, Plätze neu gezählt
+  await page.getByRole('radiogroup', { name: 'Wertung' }).getByRole('radio', { name: 'Welle 1' }).click();
+  await expect(zeilen).toHaveCount(2);
+  await expect(tafel.getByRole('button', { name: /Mia/ }).locator('.lb-platz')).toHaveText('1');
+  await expect(tafel.getByRole('button', { name: /Noah/ }).locator('.lb-platz')).toHaveText('2');
+
+  // Urkunden der Welle: Netto-Zeit, kleine Zeile „Welle 1“, Platz der Gesamtwertung
+  await expect(page.getByRole('link', { name: 'Urkunden drucken' })).toHaveAttribute('href', /urkunden\/wertung\/welle-1/);
+  await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+  const vorschau = page.getByRole('img', { name: 'Urkunden drucken' });
+  await expect(page.getByText('Nur die Urkunden der Wertung „Welle 1“')).toBeVisible();
+  await expect(vorschau).toContainText('Mia');
+  await expect(vorschau).toContainText('Classic Race · Welle 1');
+  await expect(vorschau).toContainText('27:18');
+  await expect(vorschau).toContainText('Platz 4 von 6');
+});
+
+/* ---------- ohne Netz ---------- */
+
+test('ohne Netz: Wellenstart von „Rennen bereit“ bis zur Urkunde, danach ein Einzelstart im Takt', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await start(page);
+  await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+  await context.setOffline(true);
+
+  await bereit(page);
+  await laufBisZumEnde(page);
+  await page.getByRole('button', { name: 'Ganzen Endstand ansehen ›' }).click();
+  await expect(page.getByRole('region', { name: 'Leaderboard' }).getByRole('button').first()).toContainText('24:41');
+  await page.getByRole('link', { name: 'Urkunden drucken' }).click();
+  await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('Classic Race · Welle 2');
+  // übersteht das Neuladen ohne Netz
+  await page.reload();
+  await expect(page.getByRole('img', { name: 'Urkunden drucken' })).toContainText('24:41');
+
+  await einzelBereit(page, { auto: true });
+  await starten(page);
+  await expect(gestartet(page, 1)).toBeVisible();
+  await vor(page, 31);
+  await expect(gestartet(page, 2)).toBeVisible();
+  await vor(page, 1500);
+  await kachel(page, 'Mia').click();
+  await expect(kachel(page, 'Mia')).toContainText('25:31');
+  await context.setOffline(false);
 });

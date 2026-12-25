@@ -6,12 +6,14 @@
   Einzelstart bleiben verdeckt („••:••“), bis „Zeiten zeigen“ an ist. Der Countdown bis zum nächsten Start bleibt sichtbar.
 */
 import { describe, it, expect } from 'vitest';
-import { tabelle, wartetText, zielLeiste } from '../../app/src/app/ergebnis';
+import { urkunden } from '../../app/src/app/druck';
+import { bildSeiten, exportZusatz, karten, fuerWertung, tabelle, wartetText, wertungen, wertungMit, zielLeiste } from '../../app/src/app/ergebnis';
 import { kachelStand, zuletztImZiel } from '../../app/src/app/rennanzeige';
 import { bisSek, eigeneLaufzeit, startsZuletzt, uhrText, wartet, wellenAnzeige } from '../../app/src/app/startanzeige';
+import { uhrzeit } from '../../app/src/app/useRennen';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { STANDARD_OPTIONEN } from '../../app/src/daten';
-import { ausfuehren, standardRegeln, status, wertung, zustand } from '../../app/src/rennlogik';
+import { ausfuehren, ergebnisTabelle, standardRegeln, status, wertung, zustand } from '../../app/src/rennlogik';
 import type { FormatId, Kommando, Regeln, Rennen, Teilnehmer } from '../../app/src/rennlogik';
 import { restzeit } from '../../app/src/texte/de/startarten';
 import { t } from '../hilfen/zeit.js';
@@ -31,7 +33,7 @@ function lauf(regeln: Partial<Regeln>, format: FormatId = 'klassisch', feld: Per
     welle: (welle: number, zeit: string) => run({ art: 'start', welle, zeit: t(zeit) }),
     person: (wer: string, zeit: string) => run({ art: 'start', teilnehmer: id(wer), zeit: t(zeit), quelle: 'tippen' }),
     ziel: (wer: string, zeit: string) => run({ art: 'erfassung', teilnehmer: id(wer), zeit: t(zeit), quelle: 'tippen' }),
-    sicht: (): RennenSicht => ({ id: 'e', rennen, z: zustand(rennen), st: status(rennen), W: wertung(rennen), optionen: { ...STANDARD_OPTIONEN }, daten: { event: { id: 'e', name: 'Sommerlauf' }, teilnahmen: [] } } as unknown as RennenSicht)
+    sicht: (): RennenSicht => ({ id: 'e', rennen, z: zustand(rennen), st: status(rennen), W: wertung(rennen), optionen: { ...STANDARD_OPTIONEN }, daten: { event: { id: 'e', name: 'Sommerlauf', ort: '', datum: '2026-12-04' }, lauf: {}, teilnahmen: [] } } as unknown as RennenSicht)
   };
 }
 const kachel = (l: ReturnType<typeof lauf>, wer: string) => kachelStand(l.sicht(), l.sicht().rennen.teilnehmer.find(p => p.name === wer)!);
@@ -199,5 +201,138 @@ describe('Schätzlauf: verdeckte Uhren bei Wellen- und Einzelstart', () => {
     l.person('Mia', '00:10');
     expect(eigeneLaufzeit(l.sicht(), l.id('Mia'), t('03:22'), false)).toBe('••:••');
     expect(eigeneLaufzeit(l.sicht(), l.id('Mia'), t('03:22'), true)).toBe('03:12');
+  });
+});
+
+/* ---------- Teil 4: Endstand, Urkunde, Ergebnisbild, Excel ---------- */
+
+describe('Endstand mit Wellen (Vorlage „endstand“): Spalte „Welle“, Netto-Zeit, jede Welle einzeln', () => {
+  // wie in der Vorlage: Noah 24:41 (Welle 2), Ella 25:09 (3), Paul 27:12 (2), Mia 27:18 (1), Lina 28:56 (1), Finn 29:35 (3)
+  const VORLAGE: Person[] = [['Mia', 1], ['Lina', 1], ['Noah', 2], ['Paul', 2], ['Ella', 3], ['Finn', 3]];
+  function endstand() {
+    const l = lauf({ startart: 'wellen' }, 'klassisch', VORLAGE);
+    l.start(); l.welle(2, '05:00'); l.welle(3, '10:00');
+    l.ziel('Mia', '27:18'); l.ziel('Lina', '28:56'); l.ziel('Noah', '29:41'); l.ziel('Paul', '32:12'); l.ziel('Ella', '35:09'); l.ziel('Finn', '39:35');
+    return l;
+  }
+  it('Tabelle: #, Name, Welle, Zeit (Netto) – nach Netto-Zeit über alle Wellen', () => {
+    const tab = tabelle(endstand().sicht());
+    expect(tab.spalten.map(sp => sp.titel)).toEqual(['Welle', 'Zeit (Netto)']);
+    expect(tab.zeilen.map(z => [z.platz, z.name, ...z.zellen.map(c => c.text)])).toEqual([
+      ['1', 'Noah', '2', '24:41'], ['2', 'Ella', '3', '25:09'], ['3', 'Paul', '2', '27:12'], ['4', 'Mia', '1', '27:18'], ['5', 'Lina', '1', '28:56'], ['6', 'Finn', '3', '29:35']
+    ]);
+    expect(tab.fuss).toBe('Gewertet wird die Zeit ab dem Start der eigenen Welle. Jede Welle einzeln: Auswahl oben.');
+    // Smartphone: dieselben zwei Spalten, schmal
+    expect(tab.schmal?.spalten.map(sp => sp.titel)).toEqual(['Welle', 'Zeit (Netto)']);
+    expect(tab.schmal?.zellen[endstand().id('Noah')]?.map(c => c.text)).toEqual(['2', '24:41']);
+  });
+  it('im laufenden Rennen steht die Spalte noch nicht da', () => {
+    const l = lauf({ startart: 'wellen' }, 'klassisch', VORLAGE);
+    l.start(); l.welle(2, '05:00'); l.ziel('Mia', '27:18');
+    expect(tabelle(l.sicht()).spalten.map(sp => sp.titel)).toEqual(['Zielzeit']);
+  });
+  it('Auswahl „Gesamt · Welle 1 · Welle 2 · Welle 3“: dieselbe Reihenfolge, Plätze neu gezählt', () => {
+    const s = endstand().sicht();
+    expect(wertungen(s).map(w => w.name)).toEqual(['Gesamt', 'Welle 1', 'Welle 2', 'Welle 3']);
+    const welle2 = tabelle(fuerWertung(s, wertungMit(s, 'welle-2')));
+    expect(welle2.zeilen.map(z => [z.platz, z.name])).toEqual([['1', 'Noah'], ['2', 'Paul']]);
+    const welle1 = tabelle(fuerWertung(s, wertungMit(s, 'welle-1')));
+    expect(welle1.zeilen.map(z => [z.platz, z.name, z.zellen.at(-1)!.text])).toEqual([['1', 'Mia', '27:18'], ['2', 'Lina', '28:56']]);
+  });
+  it('eine einzige Welle: keine Auswahl', () => {
+    const l = lauf({ startart: 'wellen' }, 'klassisch', [['Mia', 1], ['Lina', 1]]);
+    l.start(); l.ziel('Mia', '27:18'); l.ziel('Lina', '28:56');
+    expect(wertungen(l.sicht()).map(w => w.name)).toEqual(['Gesamt']);
+  });
+  it('Siegerehrung: hinter der Zeit die Welle („Zielzeit 24:41 · Welle 2“)', () => {
+    const sieg = karten(endstand().sicht()).sieg;
+    expect(sieg?.namen).toEqual(['Noah']);
+    expect(sieg?.text).toMatch(/24:41 · Welle 2$/);
+  });
+  it('Urkunde: Netto-Zeit groß, unter dem Namen klein die Welle; kein „Platz in der Welle“', () => {
+    const { liste } = urkunden(endstand().sicht(), false, { plaetze: 'alle', zieleinlauf: false });
+    const noah = liste.find(u => u.name === 'Noah')!;
+    expect(noah.unter).toBe('Startnummer 03 · Classic Race · Welle 2');
+    expect(noah.held).toMatchObject({ wert: '24:41' });
+    expect(noah.block).toMatchObject({ art: 'platz', zahl: 1 });
+    const mia = liste.find(u => u.name === 'Mia')!;
+    expect(mia.unter).toBe('Startnummer 01 · Classic Race · Welle 1');
+    expect(mia.zusatz).toEqual([]); // Platz 1 in Welle 1 steht nicht auf der Urkunde
+    expect(mia.block).toMatchObject({ art: 'wort', zeile: 'Platz 4 von 6' });
+  });
+  it('Ergebnisbild: Netto-Zeiten, im Kopf „Netto-Zeit“', () => {
+    const [bild] = bildSeiten(endstand().sicht(), '04.12.2026');
+    expect(bild!.stand).toBe('Endstand · Netto-Zeit');
+    expect(bild!.zeilen[0]).toMatchObject({ platz: '1', name: 'Noah' });
+    expect(bild!.zeilen[0]!.text).toContain('24:41');
+  });
+  it('Excel: hinter dem Namen „Welle“ und „Startzeit“ (Uhrzeit), die Zeit ist die Netto-Zeit', () => {
+    const s = endstand().sicht();
+    const zusatz = exportZusatz(s);
+    expect(zusatz.spalten.map(sp => sp.titel)).toEqual(['Welle', 'Startzeit']);
+    expect(zusatz.wertungen).toEqual([]);
+    const noah = s.rennen.teilnehmer.find(p => p.name === 'Noah')!;
+    expect(zusatz.spalten.map(sp => sp.wert(noah))).toEqual(['2', uhrzeit(t('05:00'))]);
+    const zeilen = ergebnisTabelle(s.rennen, 'Classic Race', false, zusatz);
+    const kopf = zeilen.find(z => z.includes('Welle'))!;
+    expect(kopf).toContain('Startzeit');
+    const zeile = zeilen.find(z => z.includes('Noah'))!;
+    expect(zeile[kopf.indexOf('Welle')]).toBe('2');
+    expect(zeile[kopf.indexOf('Startzeit')]).toBe(uhrzeit(t('05:00')));
+  });
+});
+
+describe('Endstand beim Einzelstart und beim gemeinsamen Start', () => {
+  it('Einzelstart: „Zeit (Netto)“ ohne Spalte „Welle“ und ohne Auswahl; Excel mit „Startzeit“', () => {
+    const l = lauf({ startart: 'einzeln' }, 'klassisch', [['Mia'], ['Noah']]);
+    l.start(); l.person('Mia', '00:30'); l.person('Noah', '01:00'); l.ziel('Noah', '25:00'); l.ziel('Mia', '26:00');
+    const s = l.sicht();
+    const tab = tabelle(s);
+    expect(tab.spalten.map(sp => sp.titel)).toEqual(['Zeit (Netto)']);
+    expect(tab.zeilen.map(z => [z.platz, z.name, z.zellen[0]!.text])).toEqual([['1', 'Noah', '24:00'], ['2', 'Mia', '25:30']]);
+    expect(tab.fuss).toBe('Gewertet wird die Zeit ab dem eigenen Start.');
+    expect(tab.schmal).toBeUndefined();
+    expect(wertungen(s).map(w => w.name)).toEqual(['Gesamt']);
+    expect(exportZusatz(s).spalten.map(sp => sp.titel)).toEqual(['Startzeit']);
+    expect(urkunden(s, false, { plaetze: 'alle', zieleinlauf: false }).liste[0]!.unter).toBe('Startnummer 02 · Classic Race');
+    expect(bildSeiten(s, '')[0]!.stand).toBe('Endstand · Netto-Zeit');
+  });
+  it('gemeinsamer Start: alles wie bisher', () => {
+    const l = lauf({}, 'klassisch', [['Mia', 2], ['Noah', 3]]); // eingetragene Wellen zählen ohne Wellenstart nicht
+    l.start(); l.ziel('Noah', '25:00'); l.ziel('Mia', '26:00');
+    const s = l.sicht();
+    const tab = tabelle(s);
+    expect(tab.spalten.map(sp => sp.titel)).toEqual(['Zielzeit']);
+    expect(tab.fuss).toBe('Wer zuerst im Ziel ist, gewinnt. Gleiche Zeit = gleicher Platz.');
+    expect(wertungen(s).map(w => w.name)).toEqual(['Gesamt']);
+    expect(exportZusatz(s).spalten).toEqual([]);
+    expect(karten(s).sieg?.text).toBe('Zielzeit 25:00');
+    expect(urkunden(s, false, { plaetze: 'alle', zieleinlauf: false }).liste[0]!.unter).toBe('Startnummer 02 · Classic Race');
+    expect(bildSeiten(s, '')[0]!.stand).toBe('Endstand');
+  });
+});
+
+describe('Endstand mit Wellen bei Schätzlauf und Spendenlauf', () => {
+  it('Schätzlauf: Spalte „Welle“ vor Prognose und Zeit; der Fuß nennt zuerst die Netto-Zeit', () => {
+    const l = lauf({ startart: 'wellen', schaetzung: 'gemeinsam', zielzeitSek: 1500 }, 'schaetzlauf', [['Mia', 1], ['Noah', 2]]);
+    l.start(); l.welle(2, '05:00'); l.ziel('Mia', '25:10'); l.ziel('Noah', '29:55');
+    const s = l.sicht();
+    expect(s.st.phase).toBe('beendet');
+    (s.daten.lauf as { aufloesung?: { bisPlatz: number } }).aufloesung = { bisPlatz: 1 }; // ganz aufgelöst
+    const tab = tabelle(s, false, true);
+    expect(tab.spalten[0]!.titel).toBe('Welle');
+    expect(tab.zeilen.every(z => ['1', '2'].includes(z.zellen[0]!.text))).toBe(true);
+    expect(tab.fuss).toMatch(/^Gewertet wird die Zeit ab dem Start der eigenen Welle\. Jede Welle einzeln: Auswahl oben\. \S/);
+    expect(wertungen(s).map(w => w.name)).toEqual(['Gesamt', 'Welle 1', 'Welle 2']);
+  });
+  it('Spendenlauf: Auswahl „Alle · Welle 1 · Welle 2“, Spalte „Welle“ vor den Runden', () => {
+    const l = lauf({ startart: 'wellen', dauerSek: 0, rundenKm: 0.4 }, 'spendenlauf', [['Mia', 1], ['Noah', 2]]);
+    l.start(); l.welle(2, '05:00'); l.ziel('Mia', '03:00'); l.ziel('Noah', '08:00');
+    l.run({ art: 'ende', zeit: t('20:00') });
+    const s = l.sicht();
+    expect(wertungen(s).map(w => w.name)).toEqual(['Alle', 'Welle 1', 'Welle 2']);
+    const tab = tabelle(s);
+    expect(tab.spalten[0]!.titel).toBe('Welle');
+    expect(tab.zeilen.map(z => [z.name, z.zellen[0]!.text])).toEqual([['Mia', '1'], ['Noah', '2']]);
   });
 });

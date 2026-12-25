@@ -137,6 +137,8 @@ export const startarten = {
       knopf: (nr: number) => `In Welle ${nr} umsetzen`,
       getan: (name: string, nr: number) => `${name} läuft jetzt in Welle ${nr}`
     },
+    /* Rückfrage „Rennen beenden“ */
+    ende: { wartet: (n: number) => (n === 1 ? '1 Person ist noch nicht gestartet:' : `${n} Personen sind noch nicht gestartet:`) },
     /* Nachmeldung */
     nachmeldung: {
       titel: 'Welle', gestartet: (nr: number) => `Welle ${nr} · läuft schon`, wartet: (nr: number) => `Welle ${nr}`, neu: (nr: number) => `Welle ${nr} · neu`,
@@ -153,6 +155,10 @@ export const startarten = {
     vorlaeufig: 'vorläufig',
     vorlaeufigText: 'Gewertet wird die Zeit ab dem eigenen Start. Die Plätze stehen fest, wenn alle im Ziel sind.',
     spalte: 'Welle',
-    zeitNetto: 'Zeit (Netto)'
+    zeitNetto: 'Zeit (Netto)',
+    netto: 'Netto-Zeit',
+    startzeit: 'Startzeit',
+    fussWellen: 'Gewertet wird die Zeit ab dem Start der eigenen Welle. Jede Welle einzeln: Auswahl oben.',
+    fussEinzeln: 'Gewertet wird die Zeit ab dem eigenen Start.'
   }
 } as const;

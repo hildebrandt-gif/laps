@@ -5,7 +5,7 @@
 */
 import { anzeigeName, istOhneNamen } from '../daten';
 import type { EventDaten, Teilnahme, UrkundenPlaetze } from '../daten';
-import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, teilwertung, wertungsart } from '../rennlogik';
+import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, startartVon, teilwertung, welleDer, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { leseDatum } from './datum';
@@ -301,6 +301,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
   const art = spendenlauf ? 'spendenlauf' : schaetzlauf ? 'schaetzlauf' : paceUp ? 'pace-up' : ausscheiden ? 'ausscheiden' : rundenSoll(regeln) === 1 ? 'strecke' : wertungsart(regeln) === 'zeit' ? 'zeit' : 'runden';
   const km = regeln.rundenKm;
   const u = tx.urkunden, w = u.werte;
+  const mitWellen = startartVon(regeln) === 'wellen';
   // Auswahl „Platzierung“: alle Plätze, nur Platz 1 bis 3 (alle anderen „Finisher“ ohne Platz) oder keine
   const mitPlatz = zeige.plaetze !== 'keine' && !spendenlauf;
   const zeigePlatz = (platz: number | null): platz is number => platz !== null && (zeige.plaetze === 'alle' || (zeige.plaetze === 'podest' && platz <= 3));
@@ -437,7 +438,8 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     }
     return {
       id: p.id, name: p.name,
-      unter: istOhneNamen(p) ? u.nurFormat(t.formate[regeln.format].name) : u.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name),
+      // Wellenstart: dahinter klein die Welle („Startnummer 05 · Classic Race · Welle 2“)
+      unter: (istOhneNamen(p) ? u.nurFormat(t.formate[regeln.format].name) : u.startnummer(p.startnummer.padStart(2, '0'), t.formate[regeln.format].name)) + (mitWellen ? ` · ${t.startarten.welle(welleDer(s.rennen, p.id))}` : ''),
       block, gesamtPlatz: z.platz, zusatz, held, leiste, runden, marken, werte, ...(summe ? { summe } : {})
     };
   });

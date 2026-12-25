@@ -35,34 +35,34 @@ export function AmStartSpalte({ reihe, taktSek, inSek, angehalten, onStart, onUe
   if (!erste) return null;
   const imTakt = inSek !== null;
   return (
-    <aside className="es-spalte" aria-label={tx.liste}>
-      <div className="es-kopf"><span>{angehalten ? tx.titelHalt : taktSek !== null ? tx.titelAuto(taktSek) : tx.titel}</span><b>{tx.warten(reihe.length)}</b></div>
-      <div className="es-liste" role="list" aria-label={tx.liste}>
-        <div role="listitem" className={'es-naechste' + (imTakt ? ' takt' : '') + (imTakt && inSek <= 3 ? ' gleich' : '')}>
+    <aside className="ez-spalte" aria-label={tx.liste}>
+      <div className="ez-kopf"><span>{angehalten ? tx.titelHalt : taktSek !== null ? tx.titelAuto(taktSek) : tx.titel}</span><b>{tx.warten(reihe.length)}</b></div>
+      <div className="ez-liste" role="list" aria-label={tx.liste}>
+        <div role="listitem" className={'ez-naechste' + (imTakt ? ' takt' : '') + (imTakt && inSek <= 3 ? ' gleich' : '')}>
           <span className="nr">{nr(erste)}</span>
           <span className="wer"><b>{kachelName(erste)}</b>{!imTakt && <span>{tx.naechstes}</span>}</span>
           {imTakt ? (
             <>
-              <span className="es-plan"><span>{tx.startetIn}</span><b role="timer" aria-label={tx.startetIn}>{restzeit(inSek)}</b></span>
-              <span className="es-knoepfe">
-                <button type="button" className="es-start" aria-label={tx.jetztVon(erste.name)} onClick={() => onStart(erste.id)}><Pfeil />{tx.jetzt}</button>
-                <button type="button" className="es-neben" aria-label={tx.ueberspringenVon(erste.name)} disabled={rest.length === 0} onClick={() => onUeberspringen(erste.id)}>{tx.ueberspringen}</button>
+              <span className="ez-plan"><span>{tx.startetIn}</span><b role="timer" aria-label={tx.startetIn}>{restzeit(inSek)}</b></span>
+              <span className="ez-knoepfe">
+                <button type="button" className="ez-start" aria-label={tx.jetztVon(erste.name)} onClick={() => onStart(erste.id)}><Pfeil />{tx.jetzt}</button>
+                <button type="button" className="ez-neben" aria-label={tx.ueberspringenVon(erste.name)} disabled={rest.length === 0} onClick={() => onUeberspringen(erste.id)}>{tx.ueberspringen}</button>
               </span>
             </>
-          ) : <button type="button" className="es-start" aria-label={tx.startVon(erste.name)} onClick={() => onStart(erste.id)}><Pfeil />{tx.start}</button>}
+          ) : <button type="button" className="ez-start" aria-label={tx.startVon(erste.name)} onClick={() => onStart(erste.id)}><Pfeil />{tx.start}</button>}
         </div>
         {rest.map((p, i) => (
-          <div key={p.id} role="listitem" className="es-wartet">
+          <div key={p.id} role="listitem" className="ez-wartet">
             <span className="nr">{nr(p)}</span>
             <span className="wer"><b>{kachelName(p)}</b></span>
             {imTakt && taktSek !== null
-              ? <span className="es-in">{te.kachel.in(restzeit(inSek + (i + 1) * taktSek))}</span>
-              : <button type="button" className="es-start klein" aria-label={tx.startVon(p.name)} onClick={() => onStart(p.id)}><Pfeil />{tx.start}</button>}
+              ? <span className="ez-in">{te.kachel.in(restzeit(inSek + (i + 1) * taktSek))}</span>
+              : <button type="button" className="ez-start klein" aria-label={tx.startVon(p.name)} onClick={() => onStart(p.id)}><Pfeil />{tx.start}</button>}
           </div>
         ))}
       </div>
-      <p className="es-hinweis">{angehalten ? tx.hinweisHalt : imTakt ? tx.hinweisAuto : tx.hinweis}</p>
-      {imTakt && <button type="button" className="es-anhalten" onClick={onAnhalten}>{tx.anhalten}</button>}
+      <p className="ez-hinweis">{angehalten ? tx.hinweisHalt : imTakt ? tx.hinweisAuto : tx.hinweis}</p>
+      {imTakt && <button type="button" className="ez-anhalten" onClick={onAnhalten}>{tx.anhalten}</button>}
     </aside>
   );
 }
@@ -73,13 +73,13 @@ export function NaechstesLeiste({ reihe, inSek, onStart, onUeberspringen }: AmSt
   if (!erste) return null;
   const imTakt = inSek !== null;
   return (
-    <div className={'es-leiste' + (imTakt && inSek <= 3 ? ' gleich' : '')} role="group" aria-label={tx.leisteNaechstes}>
+    <div className={'ez-leiste' + (imTakt && inSek <= 3 ? ' gleich' : '')} role="group" aria-label={tx.leisteNaechstes}>
       <span className="wer">
         <span>{imTakt ? <>{tx.startetIn} <b role="timer" aria-label={tx.startetIn}>{restzeit(inSek)}</b></> : tx.leisteNaechstes}</span>
         <b>{nr(erste)} {kachelName(erste)}</b>
       </span>
-      {imTakt && <button type="button" className="es-neben" aria-label={tx.ueberspringenVon(erste.name)} disabled={reihe.length < 2} onClick={() => onUeberspringen(erste.id)}>{tx.ueberspringen}</button>}
-      <button type="button" className="es-start" aria-label={imTakt ? tx.jetztVon(erste.name) : tx.startVon(erste.name)} onClick={() => onStart(erste.id)}>{imTakt ? tx.jetzt : <><Pfeil />{tx.start}</>}</button>
+      {imTakt && <button type="button" className="ez-neben" aria-label={tx.ueberspringenVon(erste.name)} disabled={reihe.length < 2} onClick={() => onUeberspringen(erste.id)}>{tx.ueberspringen}</button>}
+      <button type="button" className="ez-start" aria-label={imTakt ? tx.jetztVon(erste.name) : tx.startVon(erste.name)} onClick={() => onStart(erste.id)}>{imTakt ? tx.jetzt : <><Pfeil />{tx.start}</>}</button>
     </div>
   );
 }
