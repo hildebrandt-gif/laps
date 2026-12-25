@@ -49,6 +49,12 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
   const wellen = [...new Set(alle.filter(p => !s.z.dns[p.id]).map(p => welleDer(s.rennen, p.id)))].sort((a, b) => a - b);
   const ersteWelle = wellen[0] ?? 1;
   const auto = startAutomatisch(regeln), abstand = startAbstandSek(regeln);
+  // Einzelstart von Hand: Der Knopf öffnet Race Control ohne Countdown – die erste Uhr läuft mit dem ersten „▸ Start“.
+  const einzelnHand = startart === 'einzeln' && !auto;
+  const erstePerson = alle.find(p => !s.z.dns[p.id]);
+  const startHinweis = dabei === 0 ? null
+    : startart === 'wellen' ? (auto ? tb.hinweis.wellenAuto : tb.hinweis.wellen)(ersteWelle, alle.filter(p => !s.z.dns[p.id] && welleDer(s.rennen, p.id) === ersteWelle).length, startabstand(abstand))
+    : startart === 'einzeln' ? (auto ? tb.hinweis.einzelnAuto(erstePerson?.name ?? '', abstand) : tb.hinweis.einzeln) : null;
 
   return (
     <main className="rb">
@@ -69,14 +75,14 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
           </div>
         </section>
         <button type="button" className="rb-start" onClick={() => (eigene && prognosen.fehlend.length ? setStartFrage(true) : starte())} disabled={dabei === 0}>
-          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
-          <span className="rb-start-wort">{st.starten}</span>
-          <span className="rb-start-unten">{countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
+          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : einzelnHand ? tb.starten.einzeln : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
+          <span className="rb-start-wort">{einzelnHand ? tb.starten.oeffnen : st.starten}</span>
+          <span className="rb-start-unten">{einzelnHand ? tb.starten.einzelnUnten : countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
         </button>
       </div>
 
       <div className="rb-hinweis">
-        <span>{!alle.length ? tx.niemand : eigene ? ts.hinweis : tx.hinweis}</span>
+        <span>{!alle.length ? tx.niemand : eigene ? ts.hinweis : tx.hinweis}{startHinweis && ' ' + startHinweis}</span>
         {alle.length >= SUCHE_AB && (
           <label className="rl-suche">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>

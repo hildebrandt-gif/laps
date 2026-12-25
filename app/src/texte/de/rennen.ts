@@ -218,6 +218,10 @@ export const rennen = {
     loeschen: 'Eingabe löschen',
     imZiel: 'im Ziel',
     bestaetigen: (name: string) => `✓ ${name} im Ziel`,
+    /* Einzelstart: Die Nummer einer wartenden Person ist ihr Start. */
+    starten: (name: string) => `▸ ${name} starten`,
+    gestartet: (name: string) => `▸ ${name} gestartet`,
+    amStart: 'am Start · die Uhr startet beim Tipp auf den grünen Knopf',
     fuss: 'Nummer schon eintippen, wenn der Läufer kommt, und an der Ziellinie grün drücken. „Eingabe löschen“ leert nur das Feld, das Fenster schließt allein über ✕. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.'
   },
 

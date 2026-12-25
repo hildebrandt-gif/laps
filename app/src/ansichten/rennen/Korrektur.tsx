@@ -23,11 +23,12 @@ import type { Eingabe } from '../../app/useRennen';
 import { useApp } from '../../app/kontext';
 import { anzeigeName } from '../../daten';
 import { Dialog, Knopf as Schalter, useMeldung } from '../../design/bausteine';
-import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, startartVon, startzeitVon, welleDer, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
+const tk = t.startarten.korrektur;
 const tx = t.rennen.korrektur;
 const sk = t.schaetzlauf.korrektur;
 
@@ -80,6 +81,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   // und fehlende Prognosen nachtragen (jeweils ein Eintrag im Protokoll, die Plätze werden neu gerechnet).
   const mitPrognose = eigenePrognosen(regeln) && z.start !== null;
   const zielzeit = z.start !== null ? zielzeitFuerAlle(s) : null;
+  // Wellen- und Einzelstart: Der Start einer Welle bzw. Person lässt sich richtigstellen (die Netto-Zeiten rechnen neu).
+  const startart = startartVon(regeln);
 
   const [ansicht, setAnsicht] = useState<'personen' | 'verlauf'>('personen');
   /** Personen: die gewählte Person */
@@ -152,6 +155,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       if (geht({ art: 'nicht-angetreten', teilnehmer: id, an: true })) knoepfe.push({ text: tx.dns, tun: () => void tue({ art: 'nicht-angetreten', teilnehmer: id, an: true }, tx.dns.getan(name)) });
     }
   }
+  const eigenerStart = person && !z.dns[person.id] ? startzeitVon(s.rennen, person.id) : null;
+  const eigeneWelle = person ? welleDer(s.rennen, person.id) : 1;
   // Immer nur eine Erfassung offen. Von selbst offen: die einzige Erfassung – oder, wenn es noch keine gibt, das Nachtragen.
   const vonSelbst = erfassungen.length === 1 ? erfassungen[0]!.schluessel : erfassungen.length === 0 && nachtrag !== null ? NACHTRAG : null;
   const offeneZeile = auf === undefined || (auf !== null && auf !== NACHTRAG && !erfassungen.some(v => v.schluessel === auf)) ? vonSelbst : auf;
@@ -299,6 +304,18 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   </div>
                 )}
               </section>
+              {startart !== 'gemeinsam' && eigenerStart !== null && (
+                <section className="kr-weitere kr-startzeit">
+                  <span className="kr-marke">{tk.marke}</span>
+                  <UhrzeitFeld key={person.id + '/' + eigenerStart} titel={startart === 'wellen' ? tk.titelWelle(eigeneWelle) : tk.titelPerson(person.name)} jetzt={eigenerStart} knopf={tk.knopf}
+                    hinweis={<span className="kr-klein">{startart === 'wellen' ? tk.hinweisWelle(eigeneWelle) : tk.hinweisPerson}</span>}
+                    onSpeichern={async neueZeit => {
+                      const a = await s.eingabe(startart === 'wellen' ? { art: 'startzeit', welle: eigeneWelle, neueZeit } : { art: 'startzeit', teilnehmer: person.id, neueZeit });
+                      melde(a.ok ? (startart === 'wellen' ? tk.getanWelle(eigeneWelle) : tk.getanPerson(person.name)) : a.grund === 'ungueltige-zeit' ? tk.zuSpaet : fehlerText(a), !a.ok);
+                      return a.ok;
+                    }} />
+                </section>
+              )}
               {mitPrognose && !z.dns[person.id] && (
                 <section className="kr-weitere kr-prognose">
                   <span className="kr-marke">{sk.prognose}</span>
@@ -408,6 +425,33 @@ function ZeitFeld({ titel, anfang, knopf, hinweis, onSpeichern }: { titel: strin
   );
 }
 
+/** Startzeit als Uhrzeit („18:05:30“) am Tag des bisherigen Starts. */
+function UhrzeitFeld({ titel, jetzt, knopf, hinweis, onSpeichern }: { titel: string; jetzt: number; knopf: string; hinweis?: ReactNode; onSpeichern: (zeitpunkt: number) => Promise<boolean> }) {
+  const [text, setText] = useState(uhrzeit(jetzt));
+  const [fehler, setFehler] = useState(false);
+  async function speichern(ev: FormEvent) {
+    ev.preventDefault();
+    const m = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/.exec(text.trim());
+    const [h, min, s] = m ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)] : [99, 0, 0];
+    if (h > 23 || min > 59 || s > 59) { setFehler(true); return; }
+    setFehler(false);
+    const d = new Date(jetzt);
+    // die Bruchteile der Sekunde bleiben, wenn nur die Anzeige bestätigt wird – sonst gilt die volle Sekunde
+    d.setHours(h, min, s, text.trim() === uhrzeit(jetzt) ? d.getMilliseconds() : 0);
+    await onSpeichern(d.getTime());
+  }
+  return (
+    <form className="kr-zeitfeld" onSubmit={ev => void speichern(ev)}>
+      <label>{titel}
+        <input value={text} inputMode="decimal" autoComplete="off" placeholder="00:00:00" aria-invalid={fehler} onChange={ev => { setText(ev.target.value); setFehler(false); }} />
+      </label>
+      {fehler && <span className="kr-fehler" role="alert">{tk.ungueltig}</span>}
+      {hinweis}
+      <button type="submit" className="kr-speichern">{knopf}</button>
+    </form>
+  );
+}
+
 /**
  * Was sich an einer Erfassung korrigieren lässt – in der Karte der Person unter der aufgeklappten Zeile, im Verlauf in der Karte.
  * Gezählter Zieleinlauf: Zeit ändern, umbuchen, löschen. Nicht gezählt: nachträglich werten („Trotzdem zählen“), eine offene
@@ -432,7 +476,7 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
   }
   const e = v.erfassung;
   const h = t.rennen.hinweis;
-  const start = s.z.start;
+  const start = startzeitVon(s.rennen, p.id) ?? s.z.start; // Wellen- und Einzelstart: die eigene Uhr
   const zuSpaet = e.grund === 'zeit-abgelaufen' && start !== null;
   const warum = e.zustand === 'offen' ? tx.offenText : e.grund === 'doppelt' ? tx.zustandLang.doppelt
     : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[e.zustand as 'verworfen' | 'zurueckgenommen'];

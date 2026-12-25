@@ -25,7 +25,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, takt, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -48,6 +48,8 @@ const tw = t.startarten.rennen;
 const WELLEN_COUNTDOWN_MS = 3000;
 /** Schutz vor Doppeltipp: So lange nach dem Start einer Welle startet der Knopf (jetzt „Welle 3 starten“) nicht schon die nächste. */
 const WELLEN_SPERRE_MS = 2000;
+/** Einzelstart: So lange nach einem „▸ Start“ nimmt der Knopf der nachgerückten Person keinen Tipp an. */
+const PERSON_SPERRE_MS = 1000;
 /** Start im Takt: Bis zu dieser Verspätung erklingt noch das Startsignal; später wäre es irreführend (die Runde läuft schon). */
 const START_SIGNAL_BIS_MS = 2000;
 
@@ -99,6 +101,10 @@ export interface Leitstand {
   /** der laufende Countdown einer Welle im Zeit-Kasten: welche Welle und wann sie startet */
   wellenStart: { welle: number; um: number } | null;
   brichWellenStartAb: () => void;
+  /** Einzelstart: Die Uhr dieser Person startet jetzt („▸ Start“, „▸ Jetzt“). Antippen, Nummer und Scan gehen über `erfasse`. */
+  startePerson: (teilnehmer: string) => void;
+  /** Einzelstart im Takt: Die Person ist nicht da und rückt ans Ende. */
+  ueberspringe: (teilnehmer: string) => void;
 }
 
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
@@ -177,6 +183,14 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       melde(tw.wartetNoch(s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '', welleFuer(s, teilnehmer) ?? 1), true);
       return ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
     }
+    // Einzelstart: Für eine wartende Person ist Antippen, Nummer oder Scan ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
+    if (wartetAmStart(s.rennen, teilnehmer)) {
+      ton('start');
+      const a = await s.eingabe({ art: 'start', teilnehmer, zeit, quelle });
+      const name = s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '';
+      melde(a.ok ? tw.einzeln.gestartet(name) : tx.nichtGezaehlt(name, tx.grund[a.grund] ?? tx.grundSonst), !a.ok);
+      return a;
+    }
     // Der Ton kommt sofort zur Eingabe, nicht erst nach dem Speichern: Was die Erfassung ergibt, steht mit
     // derselben Rechnung und demselben Zeitpunkt schon vorher fest.
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
@@ -222,10 +236,30 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     const a = await s.eingabe({ art: 'start', zeit });
     if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
   }, [s, ton, melde]);
+  // Einzelstart von Hand: „Start öffnen“ eröffnet das Rennen ohne Countdown und ohne Signal – noch läuft keine Uhr,
+  // die erste startet mit dem ersten „▸ Start“.
+  const oeffneStart = useCallback(async () => {
+    setzeZeitenSichtbar(s.id, false);
+    const a = await s.eingabe({ art: 'start', zeit: Date.now() });
+    if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
+  }, [s, melde]);
   const starte = useCallback(() => {
     if (!s.rennen.teilnehmer.some(p => !s.z.dns[p.id])) { melde(tx.bereit.keinStart, true); return; }
-    if (optionen.countdown) setCountdown(true); else void starteJetzt();
-  }, [s, optionen.countdown, starteJetzt, melde]);
+    if (startart === 'einzeln' && !startAutomatisch(regeln)) void oeffneStart();
+    else if (optionen.countdown) setCountdown(true); else void starteJetzt();
+  }, [s, regeln, startart, optionen.countdown, starteJetzt, oeffneStart, melde]);
+  // „▸ Start“ in der Spalte „Am Start“: Nach einem Start rückt die nächste Person unter den Finger – ein Doppeltipp startet sie nicht mit.
+  const personGesperrtBis = useRef(0);
+  const startePerson = useCallback((teilnehmer: string) => {
+    if (Date.now() < personGesperrtBis.current) return;
+    personGesperrtBis.current = Date.now() + PERSON_SPERRE_MS;
+    void erfasse(teilnehmer, 'tippen');
+  }, [erfasse]);
+  const ueberspringe = useCallback(async (teilnehmer: string) => {
+    const a = await s.eingabe({ art: 'ueberspringen', teilnehmer });
+    const name = s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '';
+    melde(a.ok ? tw.einzeln.uebersprungen(name) : tx.grund[a.grund] ?? tx.grundSonst, !a.ok);
+  }, [s, melde]);
 
   // Wellenstart von Hand: Der Zeit-Kasten zählt 3, 2, 1 – der Startzeitpunkt ist der geplante Moment, nicht der Tick der Uhr.
   const [wellenStart, setWellenStart] = useState<{ welle: number; um: number } | null>(null);
@@ -339,7 +373,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   // Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht.
   const fensterOffen = laeuft && eingabe !== null && optionen[eingabe];
   const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer, zeiten,
-    starteWelle, wellenStart: wartetNochWelle ? wellenStart : null, brichWellenStartAb: () => setWellenStart(null) };
+    starteWelle, wellenStart: wartetNochWelle ? wellenStart : null, brichWellenStartAb: () => setWellenStart(null), startePerson, ueberspringe: id => void ueberspringe(id) };
   const zieleingabe = fensterOffen && eingabe ? <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} /> : null;
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).

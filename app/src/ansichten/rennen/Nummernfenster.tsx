@@ -9,7 +9,8 @@
 */
 import { useCallback, useEffect, useState } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
-import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, mitDurchfahrten } from '../../rennlogik';
+import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
+import { wellenAnzeige } from '../../app/startanzeige';
 import { t } from '../../texte/de';
 import { Hinweiskarte } from './Hinweiskarte';
 import { KameraScan } from './KameraScan';
@@ -61,16 +62,19 @@ function Nummer({ leit }: { leit: Leitstand }) {
 
   const pruefung = nummer ? pruefeNummer(s.rennen, nummer, jetzt) : null;
   const person = pruefung?.teilnehmer;
-  const zaehlbar = !!pruefung?.zaehlbar && !!person;
+  // Einzelstart: Für eine wartende Person ist die Nummer ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
+  const istStart = !!pruefung?.start && !!person;
+  const zaehlbar = (!!pruefung?.zaehlbar || istStart) && !!person;
 
   const bestaetige = useCallback(async () => {
     if (!zaehlbar || !person) return;
     const name = person.name;
     setNummer('');
     const a = await erfasse(person.id, 'nummer'); // der Zeitpunkt ist dieser Moment, nicht der erste Ziffern-Tipp
+    if (istStart) { setZuletzt(a.ok ? tx.gestartet(name) : null); return; }
     // Schätzlauf mit verdeckten Zeiten: ohne Zeit
     setZuletzt(a.ok ? tx.erfasst(name, leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek) : t.schaetzlauf.control.imZielOhneZeit) : null);
-  }, [zaehlbar, person, erfasse, regeln.format, leit.zeiten]);
+  }, [zaehlbar, istStart, person, erfasse, regeln.format, leit.zeiten]);
 
   // Bedienung auch mit einer Tastatur
   useEffect(() => {
@@ -91,6 +95,7 @@ function Nummer({ leit }: { leit: Leitstand }) {
   let wer: string, sub: string, art = '';
   if (!nummer) { wer = zuletzt ?? tx.leer; sub = zuletzt ? tx.bereit : tx.leerText; art = zuletzt ? 'erfasst' : 'leer'; }
   else if (!person) { wer = tx.unbekannt; sub = tx.unbekanntText; art = 'unbekannt'; }
+  else if (istStart) { wer = person.name; sub = tx.amStart; art = 'bereit'; }
   else if (zaehlbar) {
     wer = person.name; art = 'bereit';
     const runde = mitDurchfahrten(regeln.format) ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
@@ -98,8 +103,13 @@ function Nummer({ leit }: { leit: Leitstand }) {
   } else { wer = person.name; sub = t.rennen.grund[pruefung!.grund!] ?? t.rennen.grundSonst; art = 'hinweis'; }
 
   const klassisch = mitDurchfahrten(regeln.format);
-  const beginn = klassisch ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  // Wellen- und Einzelstart: die Uhr der eingetippten Person, sonst die der zuletzt gestarteten Welle
+  const startart = startartVon(regeln);
+  const eigenerStart = person && startart !== 'gemeinsam' ? startzeitVon(s.rennen, person.id) : null;
+  const beginn = klassisch ? eigenerStart ?? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
+  // Einzelstart: Ohne Person gibt es keine gemeinsame Uhr.
+  const ohneUhr = startart === 'einzeln' && eigenerStart === null;
 
   return (
     <>
@@ -107,7 +117,7 @@ function Nummer({ leit }: { leit: Leitstand }) {
         <span className="nf-nummer">{nummer || '–'}</span>
         <span className="nf-wer"><b>{wer}</b><span>{sub}</span></span>
       </div>
-      <div className="nf-zeit"><span>{tx.zeitHinweis}</span><b>{tx.laeuft(laeuft)}</b></div>
+      <div className="nf-zeit"><span>{tx.zeitHinweis}</span>{!ohneUhr && <b>{leit.zeiten ? tx.laeuft(laeuft) : tx.laeuft(t.schaetzlauf.control.uhrVerdeckt)}</b>}</div>
       <div className="nf-tasten">
         {TASTEN.map(z => <button key={z} type="button" aria-label={tx.taste(z)} onClick={() => tippe(z)}>{z}</button>)}
         <span aria-hidden="true" />
@@ -116,7 +126,7 @@ function Nummer({ leit }: { leit: Leitstand }) {
       </div>
       <div className="nf-knoepfe">
         <button type="button" className="nf-loeschen" onClick={() => { setNummer(''); setZuletzt(null); }}>{tx.loeschen}</button>
-        <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
+        <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{istStart && person ? tx.starten(person.name) : zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
       </div>
       <span className="nf-fuss">{tx.fuss}</span>
     </>

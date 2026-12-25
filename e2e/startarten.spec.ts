@@ -208,3 +208,227 @@ test('Schätzlauf mit Wellen: Auch die Uhren der Wellen bleiben verdeckt, der Co
   await expect(uhr(page)).toHaveText('00:08');
   await expect(page.getByRole('timer', { name: 'Welle 1: 05:08' })).toBeVisible();
 });
+
+/* ---------- Einzelstart (Teil 3; Vorlagen „einzel“ in design/startarten) ---------- */
+
+const gestartet = (page: Page, n: number) => page.getByRole('status', { name: `${n} von 6 gestartet` });
+const startetIn = (page: Page) => page.getByRole('timer', { name: 'Startet in' });
+/** Breite Ansicht: „▸ Start“ in der Spalte „Am Start“. Smartphone: die Leiste „Als Nächstes“ – oder die orange Kachel. */
+async function startePerson(page: Page, name: string) {
+  const knopf = page.getByRole('button', { name: `${name} starten`, exact: true });
+  if (await knopf.count()) await knopf.click(); else await kachel(page, name).click();
+  await expect(page.getByText(`${name} gestartet`, { exact: true })).toBeVisible();
+}
+
+async function einzelBereit(page: Page, { auto = false, format, strecke }: { auto?: boolean; format?: Aufbau['format']; strecke?: (page: Page) => Promise<void> } = {}) {
+  await page.clock.install({ time: new Date('2026-12-04T17:00:00') });
+  await bisRennenBereit(page, 'Einzellauf', {
+    format, teilnehmer: FELD.map(p => p[0]),
+    strecke: async () => {
+      if (strecke) await strecke(page);
+      await page.getByRole('radio', { name: 'Einzeln' }).click();
+      await expect(page.getByRole('radio', { name: 'Einzeln' })).toBeChecked();
+      if (auto) await page.getByRole('radio', { name: 'Automatisch' }).click();
+    }
+  });
+  await page.clock.pauseAt(new Date('2026-12-04T18:00:00'));
+}
+
+test('Einzelstart von Hand: jede Person bekommt ihre eigene Uhr; Start und Zieleinlauf laufen gleichzeitig', async ({ page }, info) => {
+  const handy = info.project.name === 'Smartphone';
+  await einzelBereit(page);
+  // „Rennen bereit“: Der Knopf öffnet Race Control ohne Countdown – noch läuft keine Uhr
+  await expect(page.getByText('Einzelstart · von Hand')).toBeVisible();
+  await expect(page.getByText('Die erste Uhr läuft, sobald du die erste Person startest.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: /Einzelstart\s*Öffnen/ }).click();
+  await expect(gestartet(page, 0)).toBeVisible();
+  await expect(page.getByText(/Classic Race · 5 km · Einzelstart/i)).toBeVisible();
+  await expect(page.getByRole('timer', { name: 'Rennzeit' })).toHaveCount(0);
+  if (!handy) {
+    await expect(page.getByRole('complementary', { name: 'Am Start' })).toContainText('6 warten');
+    await expect(page.getByText('Noch ist niemand gestartet. Wer startet, erscheint hier.')).toBeVisible();
+  } else await expect(kachel(page, 'Mia')).toContainText('Start antippen');
+  await pruefeAnsicht(page);
+
+  // Mia, 30 s später Noah, dann außer der Reihe Paul: Die Reihenfolge ist frei, Lina bleibt die Nächste
+  await vor(page, 10);
+  await startePerson(page, 'Mia');
+  await expect(gestartet(page, 1)).toBeVisible();
+  await expect(kachel(page, 'Mia')).toContainText('00:00');
+  await vor(page, 30);
+  await startePerson(page, 'Noah');
+  await vor(page, 30);
+  if (handy) await kachel(page, 'Paul').click(); else await page.getByRole('button', { name: 'Paul starten', exact: true }).click();
+  await expect(page.getByText('Paul gestartet', { exact: true })).toBeVisible();
+  await expect(gestartet(page, 3)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lina starten', exact: true })).toBeVisible();
+  await expect(kachel(page, 'Mia')).toContainText('01:00');
+  await expect(kachel(page, 'Noah')).toContainText('00:30');
+  await expect(page.getByText(handy ? '3 am Start' : '3 unterwegs · 3 am Start')).toBeVisible();
+
+  // ein zweiter Tipp in den ersten 5 Sekunden nach dem eigenen Start ist kein Zieleinlauf
+  await vor(page, 3);
+  await kachel(page, 'Paul').click();
+  await expect(kachel(page, 'Paul')).toContainText('00:03');
+  await expect(zuletzt(page).getByRole('button').first()).toContainText('Paul');
+  await expect(zuletzt(page).getByRole('button').first()).toContainText('Start');
+
+  // der Start steht in „Zuletzt“ und lässt sich dort zurücknehmen: Paul wartet wieder
+  await page.getByRole('button', { name: 'Start von Paul zurücknehmen' }).click();
+  await expect(page.getByText('Start von Paul zurückgenommen')).toBeVisible();
+  await expect(gestartet(page, 2)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Paul starten', exact: true }).or(kachel(page, 'Paul')).first()).toBeVisible();
+
+  // Startnummer: Für eine wartende Person ist die Nummer ihr Start, für eine gestartete der Zieleinlauf
+  await page.getByRole('button', { name: /Startnummer/ }).click();
+  const fenster = page.getByRole('dialog', { name: 'Zieleingabe' }).or(page.getByRole('region', { name: 'Zieleingabe' })).first();
+  await fenster.getByRole('button', { name: 'Ziffer 3' }).click();
+  await fenster.getByRole('button', { name: '▸ Lina starten' }).click();
+  await expect(fenster.getByText('▸ Lina gestartet')).toBeVisible();
+  await expect(gestartet(page, 3)).toBeVisible();
+  // Mia ist 25:00 nach ihrem Start im Ziel (Lina läuft da seit 23:57)
+  await vor(page, 1437);
+  await fenster.getByRole('button', { name: 'Ziffer 1' }).click();
+  await fenster.getByRole('button', { name: '✓ Mia im Ziel' }).click();
+  await expect(fenster.getByText('✓ Mia · 25:00 erfasst')).toBeVisible();
+  await fenster.getByRole('button', { name: 'Schließen' }).click();
+  await expect(kachel(page, 'Mia')).toContainText('25:00');
+  await expect(kachel(page, 'Lina')).toContainText('23:57');
+  // der Start von Mia lässt sich jetzt nicht mehr zurücknehmen
+  await pruefeAnsicht(page);
+
+  // Leaderboard: „3 von 6“ statt einer Uhr, vorläufig; wer wartet, ist „am Start“
+  await reiter(page, 'Leaderboard').click();
+  await expect(gestartet(page, 3)).toBeVisible();
+  const tafel = page.getByRole('region', { name: 'Leaderboard' });
+  await expect(tafel.getByRole('button').nth(0)).toContainText('Mia');
+  await expect(tafel.getByRole('button').filter({ hasText: 'Ella' })).toContainText('am Start');
+  await expect(page.getByText('vorläufig', { exact: true })).toBeVisible();
+  await pruefeAnsicht(page);
+
+  // übersteht das Neuladen
+  await neuLaden(page);
+  await reiter(page, 'Race Control').click();
+  await expect(gestartet(page, 3)).toBeVisible();
+  await expect(kachel(page, 'Mia')).toContainText('25:00');
+  await expect(page.getByRole('button', { name: 'Paul starten', exact: true })).toBeVisible();
+});
+
+test('Einzelstart automatisch: im Takt, mit „Jetzt“, „Überspringen“ und „Takt anhalten“', async ({ page }, info) => {
+  const handy = info.project.name === 'Smartphone';
+  await einzelBereit(page, { auto: true });
+  await expect(page.getByText('Einzelstart · alle 30 s')).toBeVisible();
+  await starten(page);
+  // die erste Person startet mit dem Rennen, die nächste 30 s später
+  await expect(gestartet(page, 1)).toBeVisible();
+  await expect(page.getByText(/Classic Race · 5 km · Einzelstart alle 30 s/i)).toBeVisible();
+  await expect(startetIn(page)).toHaveText('0:30');
+  await vor(page, 18);
+  await expect(startetIn(page)).toHaveText('0:12');
+  await expect(page.getByText('in 0:42')).toBeVisible();
+  await expect(page.getByText('in 1:12')).toBeVisible();
+  if (handy) await expect(kachel(page, 'Noah')).toContainText('startet in 0:12');
+  await pruefeAnsicht(page);
+
+  // „Überspringen“: Noah rückt ans Ende, Lina übernimmt den Startplatz
+  await page.getByRole('button', { name: 'Noah überspringen' }).click();
+  await expect(page.getByText('Noah rückt ans Ende')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lina jetzt starten' })).toBeVisible();
+  await expect(startetIn(page)).toHaveText('0:12');
+  await vor(page, 14);
+  await expect(gestartet(page, 2)).toBeVisible();
+  await expect(kachel(page, 'Lina')).toContainText('00:02');
+  await expect(startetIn(page)).toHaveText('0:28');
+
+  // „Jetzt“ zieht den Start vor; der Abstand zählt ab diesem Start
+  await page.getByRole('button', { name: 'Paul jetzt starten' }).click();
+  await expect(gestartet(page, 3)).toBeVisible();
+  await expect(startetIn(page)).toHaveText('0:30');
+
+  // „Takt anhalten“: Der nächste Start kommt von Hand, danach geht es im Takt weiter
+  if (handy) await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Takt anhalten' }).click();
+  await expect(startetIn(page)).toHaveCount(0);
+  await vor(page, 120);
+  await expect(gestartet(page, 3)).toBeVisible();
+  await startePerson(page, 'Ella');
+  await expect(gestartet(page, 4)).toBeVisible();
+  await expect(startetIn(page)).toHaveText('0:30');
+  await vor(page, 31);
+  await expect(gestartet(page, 5)).toBeVisible();
+  // die Übersprungene startet als Letzte
+  await vor(page, 30);
+  await expect(gestartet(page, 6)).toBeVisible();
+  await expect(kachel(page, 'Noah')).toContainText('00:01');
+  await expect(startetIn(page)).toHaveCount(0);
+  await pruefeAnsicht(page);
+});
+
+test('Schätzlauf mit Einzelstart: Die eigene Laufzeit bleibt verdeckt, der Countdown zum nächsten Start bleibt sichtbar', async ({ page }) => {
+  await einzelBereit(page, {
+    auto: true, format: 'Schätzlauf',
+    strecke: async p => {
+      await p.getByRole('radio', { name: 'Gleiche Zielzeit für alle' }).click();
+      const feld = p.getByRole('textbox', { name: 'Zielzeit für alle', exact: true });
+      await feld.fill('25:00');
+      await feld.press('Enter');
+    }
+  });
+  await starten(page);
+  await expect(gestartet(page, 1)).toBeVisible();
+  await vor(page, 18);
+  await expect(kachel(page, 'Mia')).toContainText('••:••');
+  await expect(kachel(page, 'Mia')).not.toContainText('00:18');
+  await expect(startetIn(page)).toHaveText('0:12');
+  await pruefeAnsicht(page);
+  await page.getByRole('button', { name: 'Zeiten zeigen' }).click();
+  await expect(kachel(page, 'Mia')).toContainText('00:18');
+  await expect(startetIn(page)).toHaveText('0:12');
+});
+
+test('Korrekturmodus: die Startzeit einer Person richtigstellen', async ({ page }) => {
+  await einzelBereit(page);
+  await page.getByRole('button', { name: /Einzelstart\s*Öffnen/ }).click();
+  await expect(gestartet(page, 0)).toBeVisible();
+  await startePerson(page, 'Mia');
+  await vor(page, 1500);
+  await kachel(page, 'Mia').click();
+  await expect(kachel(page, 'Mia')).toContainText('25:00');
+  await aktion(page, 'Korrekturmodus');
+  await page.getByRole('region', { name: 'Personen' }).locator('.kr-zeile').filter({ hasText: 'Mia' }).click();
+  const feld = page.getByRole('textbox', { name: 'Start von Mia (Uhrzeit)' });
+  // (die Stunde hängt von der Zeitzone des Geräts ab)
+  await expect(feld).toHaveValue(/^\d\d:00:00$/);
+  const stunde = (await feld.inputValue()).slice(0, 2);
+  // Mia ist in Wahrheit 10 Sekunden später gestartet: Der Zieleinlauf bleibt, die Zeit wird 24:50
+  await feld.fill(`${stunde}:00:10`);
+  await page.getByRole('button', { name: 'Startzeit speichern' }).click();
+  await expect(page.getByText('Startzeit von Mia geändert')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Personen' }).locator('.kr-zeile').filter({ hasText: 'Mia' })).toContainText('24:50');
+  // ein Start nach dem Zieleinlauf geht nicht
+  await page.getByRole('textbox', { name: 'Start von Mia (Uhrzeit)' }).fill(`${stunde}:30:00`);
+  await page.getByRole('button', { name: 'Startzeit speichern' }).click();
+  await expect(page.getByText('Der Start muss vor dem ersten Zieleinlauf liegen.')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Start von Mia (Uhrzeit)' }).fill('abc');
+  await page.getByRole('button', { name: 'Startzeit speichern' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Bitte als Uhrzeit eintragen' })).toBeVisible();
+});
+
+test('Korrekturmodus: die Startzeit einer Welle richtigstellen – gilt für alle in der Welle', async ({ page }) => {
+  await bereit(page);
+  await starten(page);
+  await expect(uhr(page)).toHaveText('00:00');
+  await vor(page, 1500);
+  await kachel(page, 'Mia').click();
+  await expect(kachel(page, 'Mia')).toContainText('25:00');
+  await aktion(page, 'Korrekturmodus');
+  const zeile = (name: string) => page.getByRole('region', { name: 'Personen' }).locator('.kr-zeile').filter({ hasText: name });
+  await zeile('Mia').click();
+  const feld = page.getByRole('textbox', { name: 'Start von Welle 1 (Uhrzeit)' });
+  await expect(page.getByText('Gilt für alle in Welle 1.', { exact: false })).toBeVisible();
+  const stunde = (await feld.inputValue()).slice(0, 2);
+  await feld.fill(`${stunde}:00:20`);
+  await page.getByRole('button', { name: 'Startzeit speichern' }).click();
+  await expect(page.getByText('Startzeit von Welle 1 geändert')).toBeVisible();
+  await expect(zeile('Mia')).toContainText('24:40');
+});

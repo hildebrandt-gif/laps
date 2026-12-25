@@ -26,7 +26,7 @@ import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { welleFuer, wellenAnzeige } from '../../app/startanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, startartVon, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { restzeit } from '../../texte/de/startarten';
 import { Umbuchen } from './Korrektur';
@@ -226,19 +226,30 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
       {art !== 'zeit' && (wa.wartet > 0 || (s.st.aktive?.length ?? 0) > (s.st.imZiel?.length ?? 0)) && <span className="lb-welle vorlaeufig" title={tw.ergebnis.vorlaeufigText}>{tw.ergebnis.vorlaeufig}</span>}
     </div>
   );
+  // Einzelstart: keine gemeinsame Uhr – groß steht, wie viele schon gestartet sind („3 von 6“)
+  const te = tw.rennen.einzeln;
+  const einzeln = laeuft && startartVon(s.rennen.regeln) === 'einzeln';
+  const amStartZahl = s.st.amStart?.length ?? 0, aktivZahl = s.st.aktive?.length ?? 0;
+  const von = einzeln && <div className="lb-pr-zeit lb-von" role="status" aria-label={te.vonLang(aktivZahl - amStartZahl, aktivZahl)}>{te.von(aktivZahl - amStartZahl, aktivZahl)}</div>;
+  const einzelnStand = einzeln && (
+    <div className="lb-wellen">
+      {amStartZahl > 0 && <span className="lb-welle">{te.amStartZahl(amStartZahl)}</span>}
+      {art !== 'zeit' && aktivZahl > (s.st.imZiel?.length ?? 0) && <span className="lb-welle vorlaeufig" title={tw.ergebnis.vorlaeufigText}>{tw.ergebnis.vorlaeufig}</span>}
+    </div>
+  );
   return (
     <main className="lb">
       {schaetzlauf && phase !== 'bereit' ? (
         // Schätzlauf bis zur Auflösung: die Uhr verdeckt („••:••“) oder in Lila, daneben der Knopf „Zeiten zeigen“;
         // nach dem Ende statt der Uhr „Auflösung starten“
         <section className="lb-pr lb-uhr sl-uhr">
-          {laeuft && (leit.zeiten
+          {von || laeuft && (leit.zeiten
             ? <div className="lb-pr-zeit sichtbar" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - uhrStart)))}</div>
             : <div className="lb-pr-zeit verdeckt" role="img" aria-label={ts.control.uhrVerdecktLang}>{ts.control.uhrVerdeckt}</div>)}
           <div className="lb-pr-text">
             <span>{tab.info}{zielzeit !== null ? ' · ' + ts.control.zielzeit(zeitText(zielzeit)) : ''}</span>
             <b>{imZiel}</b>
-            {wellenUhren}
+            {wellenUhren}{einzelnStand}
           </div>
           <div className="sl-knoepfe">
             <ZeitenKnopf eventId={s.id} an={leit.zeiten} />
@@ -247,12 +258,12 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         </section>
       ) : uhr ? (
         <section className="lb-pr lb-uhr">
-          <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - uhrStart)))}</div>
+          {von || <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - uhrStart)))}</div>}
           <div className="lb-pr-text">
             <span>{tab.info}</span>
             {/* feste Rundenzahl: der Hinweis auf die vorläufigen Plätze bleibt stehen */}
             {spendeText ? <b>{spendeText}</b> : art === 'runden' ? <span><b>{imZiel}</b> · {tab.infoFett}</span> : <b>{imZiel}</b>}
-            {wellenUhren}
+            {wellenUhren}{einzelnStand}
           </div>
           {spende?.ziel && <div className="spl-kopf-ziel"><ZielBalken ziel={spende.ziel} /><span>{spende.ziel.erreicht ? t.spendenlauf.live.zielErreicht(spende.ziel.text) : t.spendenlauf.live.ziel(spende.ziel.text)}</span></div>}
           {wahl}

@@ -21,16 +21,18 @@ import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { folgeDerRunde } from '../../app/kachelraster';
 import { kachelStand, kopfZeile, limitTeile, paceRacePause, zuletztImZiel } from '../../app/rennanzeige';
 import type { ZuletztImZiel } from '../../app/rennanzeige';
-import { startsZuletzt, wellenAnzeige } from '../../app/startanzeige';
+import { bisSek, eigeneLaufzeit, startsZuletzt, wellenAnzeige } from '../../app/startanzeige';
 import type { StartZuletzt } from '../../app/startanzeige';
 import { zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { uhrzeit } from '../../app/useRennen';
 import { kachelName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { bisIchBeende, fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, startartVon, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { bisIchBeende, fmtLimit, fmtPace, fmtZeit, kannStartZurueck, limitFuer, mitAusscheiden, nachStartnummer, rundenSoll, sek, startAbstandSek, startartVon, startAutomatisch, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { restzeit } from '../../texte/de/startarten';
+import { AmStartSpalte, NaechstesLeiste } from './Einzelstart';
+import type { AmStart } from './Einzelstart';
 import { BeendenFrage } from './Beenden';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
@@ -43,6 +45,7 @@ const pr = t.rennen.paceRace;
 const lt = t.rennen.los;
 const sl = t.schaetzlauf.control;
 const tw = t.startarten.rennen;
+const te = tw.einzeln;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'weiter' | 'raus' | 'wartet';
 /** Ein Eintrag der Leiste „Zuletzt“: ein Zieleinlauf oder (Wellen- und Einzelstart) ein Start. */
 type Zuletzt = ZuletztImZiel & { start?: StartZuletzt };
@@ -198,6 +201,9 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   // Wellenstart: groß die Uhr der zuletzt gestarteten Welle, ältere klein daneben; dazu der nächste Start
   const startart = startartVon(regeln);
   const wa = wellenAnzeige(s, jetzt, zeiten);
+  // Einzelstart: Start und Zieleinlauf zugleich – breit mit der Spalte „Am Start“, auf dem Smartphone in einer Liste
+  const einzeln = startart === 'einzeln';
+  const geteilt = einzeln && !handy;
   const beginn = klassisch ? wa?.aktuell?.start ?? z.start ?? jetzt : runde?.start ?? jetzt;
   const laufzeit = Math.max(0, sek(jetzt - beginn));
 
@@ -214,7 +220,9 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     return folgeDerRunde(s.id, rundenSchluessel, nachNummer.map(l => ({ id: l.p.id, raus: l.stand.art === 'raus' }))).map(id => wer.get(id)!);
   }, [s, z, st.runde, los, rundenSchluessel, zeiten]);
   // „Alle“ sind die Kacheln der Runde. „Ausgeschieden“ zeigt jeden, der nicht mehr im Rennen ist – auch aus früheren Runden.
-  const laeufer = alleLaeufer.filter(l => !l.frueher);
+  // (Einzelstart, breite Ansicht: Wer noch wartet, steht in der Spalte „Am Start“, nicht bei den Kacheln)
+  const kacheln = alleLaeufer.filter(l => !l.frueher);
+  const laeufer = geteilt ? kacheln.filter(l => l.stand.art !== 'wartet') : kacheln;
   const rausAlle = alleLaeufer.filter(l => l.stand.art === 'raus');
   const fuer = (wie: Filter) => (wie === 'alle' ? laeufer : wie === 'raus' ? rausAlle : laeufer.filter(l => l.stand.art === wie));
   const zahl = (wie: Filter) => fuer(wie).length;
@@ -224,9 +232,10 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     ? [['alle', tx.filter.alle(zahl('alle'))], ['weiter', pr.filter.imRennen(zahl('weiter'))], ['raus', pr.filter.ausgeschieden(zahl('raus'))]]
     : [
         ['alle', tx.filter.alle(zahl('alle'))],
+        ...(einzeln && zahl('wartet') ? [['wartet', te.filter(zahl('wartet'))] as [Filter, string]] : []),
         ['unterwegs', tx.filter.unterwegs(zahl('unterwegs'))],
         ...(art !== 'zeit' ? [['im-ziel', tx.filter.imZiel(zahl('im-ziel'))] as [Filter, string]] : []),
-        ...(startart !== 'gemeinsam' && zahl('wartet') ? [['wartet', tw.filterText(zahl('wartet'))] as [Filter, string]] : []),
+        ...(startart === 'wellen' && zahl('wartet') ? [['wartet', tw.filterText(zahl('wartet'))] as [Filter, string]] : []),
         ...(paceRace && rausAlle.length ? [['raus', pr.filter.ausgeschieden(rausAlle.length)] as [Filter, string]] : [])
       ];
   // Wechselt die Ansicht zwischen Runde und Pause, gilt wieder „Alle“.
@@ -323,10 +332,55 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
     )
   );
   const umbruch = !!wellenStart && !gestapelt && breite < START_UMBRUCH_UNTER;
+  // Einzelstart: wer am Start wartet (in Startreihenfolge) und – im Takt – wann die nächste Person startet
+  const personen = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
+  const reihe = einzeln ? (st.amStart ?? []).flatMap(id => personen.get(id) ?? []) : [];
+  const taktSek = einzeln && startAutomatisch(regeln) ? startAbstandSek(regeln) : null;
+  const startIn = einzeln && st.naechsterStartUm != null ? bisSek(st.naechsterStartUm, jetzt) : null;
+  const amStart: AmStart = { reihe, taktSek, inSek: startIn, angehalten: !!st.startAngehalten, onStart: leit.startePerson, onUeberspringen: leit.ueberspringe, onAnhalten: () => void halteStart() };
+  const gestartetZahl = Math.max(0, aktive - reihe.length);
   const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true) };
   // (Wellenstart: „Anhalten“ steht im Zeit-Kasten neben dem nächsten Start)
-  const haltAktion = startart === 'gemeinsam' && st.phase === 'laeuft' && (tk.art === 'geplant' || kannFortsetzen) ? { text: kannFortsetzen ? lt.fortsetzen : lt.anhalten, onClick: () => void halte(!kannFortsetzen) } : undefined;
+  // (Einzelstart im Takt, Smartphone: „Takt anhalten“ liegt bei den seltenen Aktionen – breit steht es unter der Spalte „Am Start“)
+  const haltAktion = einzeln ? (handy && startIn !== null ? { text: te.spalte.anhalten, onClick: () => void halteStart() } : undefined) : startart === 'gemeinsam' && st.phase === 'laeuft' && (tk.art === 'geplant' || kannFortsetzen) ? { text: kannFortsetzen ? lt.fortsetzen : lt.anhalten, onClick: () => void halte(!kannFortsetzen) } : undefined;
 
+  const kachelfeld = (
+          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel + (geteilt && reihe.length ? '|geteilt' : '')} anzahl={geteilt && gewaehlt === 'alle' ? kacheln.length : zahl(gewaehlt)} fest={gewaehlt === 'alle'} label={tx.liste}>
+            {stufe => (
+              <>
+                {sichtbar.map(({ p, stand }) => {
+                  // große Kacheln tragen den vollen Text, kompakte nur die Zeit, das Smartphone den Kurztext
+                  // Wellenstart automatisch: Wer als Nächstes startet, sieht die Zeit bis dahin („Welle 3 · in 0:32“)
+                  const bald = stand.art === 'wartet' && naechsteWelle?.inSek != null && stand.welle === naechsteWelle.nr ? tw.kachel.wartetIn(naechsteWelle.nr, restzeit(naechsteWelle.inSek)) : null;
+                  // Einzelstart: Wer unterwegs ist, zeigt die eigene Laufzeit (Schätzlauf: verdeckt „••:••“, bis „Zeiten zeigen“ an ist); wer wartet,
+                  // ist auf dem Smartphone orange umrandet – im Takt steht dort, wann die Person startet
+                  const eigene = einzeln && stand.text === tx.kachel.unterwegs ? eigeneLaufzeit(s, p.id, jetzt, zeiten) : null;
+                  // (Schätzlauf mit eingeblendeten Zeiten: Die große Kachel nennt Laufzeit und Prognose)
+                  const dazu = einzeln && schaetzlauf && zeiten && stufe === 'gross' && stand.art === 'unterwegs' && !stand.offen && stand.text !== tx.kachel.unterwegs ? eigeneLaufzeit(s, p.id, jetzt) : null;
+                  const platz = einzeln && stand.art === 'wartet' ? reihe.findIndex(x => x.id === p.id) : -1;
+                  const amStartText = platz < 0 ? null : startIn === null || taktSek === null ? '▸ ' + te.kachel.antippen : platz === 0 ? te.kachel.startetIn(restzeit(startIn)) : te.kachel.in(restzeit(startIn + platz * taktSek));
+                  const text = amStartText ?? (eigene ? (stufe === 'gross' ? te.kachel.unterwegs(eigene) : eigene) : null) ?? (dazu ? `${dazu} · ${stand.text}` : null) ?? bald ?? (stufe === 'gross' ? stand.text : stufe === 'handy' ? stand.kurz ?? stand.text : stand.knapp ?? stand.text);
+                  // kompakt: „unterwegs“ steht nicht da (die helle Kachel sagt es), wird aber weiter vorgelesen
+                  const still = stufe === 'kompakt' && !eigene && stand.text === tx.kachel.unterwegs;
+                  const orange = platz >= 0 && (startIn === null || platz === 0);
+                  const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{kachelName(p)}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
+                  return (
+                    <div key={p.id} role="listitem">
+                      {ruht ? (
+                        // in der Pause läuft keine Runde: Die Kacheln zeigen den Stand, erfassen lässt sich nichts
+                        <div className={'rc-kachel ' + stand.art + (stand.frisch ? ' frisch' : '')}>{inhalt}</div>
+                      ) : (
+                        <button type="button" className={'rc-kachel ' + stand.art + (orange ? ' am-start' : '') + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
+                          onClick={() => void erfasse(p.id, 'tippen')}>{inhalt}</button>
+                      )}
+                    </div>
+                  );
+                })}
+                {sichtbar.length === 0 && <p className="rc-leer">{geteilt && !q && gewaehlt === 'alle' ? te.nochNiemand : tx.nichtsGefunden}</p>}
+              </>
+            )}
+          </Kachelfeld>
+  );
   return (
     <main className={'rc' + (fenster ? ' mit-fenster' : '')}>
       <div className="rc-mitte">
@@ -362,8 +416,11 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               {regeln.limitSchritt > 0 && <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />}
             </div>
           ) : (
-            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (schaetzlauf ? ' sl-uhr' : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '') + (wellenStart ? ' mit-start' : '') + (umbruch ? ' umbruch' : '')}>
-              {schaetzlauf && !zeiten
+            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (schaetzlauf ? ' sl-uhr' : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '') + (wellenStart ? ' mit-start' : '') + (umbruch ? ' umbruch' : '') + (einzeln ? ' einzeln' : '')}>
+              {einzeln
+                // Einzelstart: keine gemeinsame Uhr – groß steht, wie viele schon gestartet sind
+                ? <div className="rc-zeit rc-von" role="status" aria-label={te.vonLang(gestartetZahl, aktive)}>{handy ? te.vonKurz(gestartetZahl, aktive) : te.von(gestartetZahl, aktive)}</div>
+                : schaetzlauf && !zeiten
                 ? <div className="rc-zeit verdeckt" role="img" aria-label={sl.uhrVerdecktLang}>{sl.uhrVerdeckt}</div>
                 : <div className={'rc-zeit' + (schaetzlauf ? ' sichtbar' : '')} role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>}
               {paceRace && (
@@ -374,20 +431,22 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                 </div>
               )}
               <div className="rc-kopf">
-                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}{wa?.aktuell && ' · ' + tw.kopf(wa.aktuell.nr)}{schaetzlauf && [zielzeit !== null ? sl.zielzeit(zeitText(zielzeit)) : '', zeiten ? sl.kopfSichtbar : sl.kopfVerdeckt].filter(Boolean).map(teil => ' · ' + teil).join('')}</div>
+                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}{wa?.aktuell && ' · ' + tw.kopf(wa.aktuell.nr)}{einzeln && ' · ' + (taktSek !== null ? te.kopfAuto(taktSek) : te.kopf)}{schaetzlauf && [zielzeit !== null ? sl.zielzeit(zeitText(zielzeit)) : '', zeiten ? sl.kopfSichtbar : sl.kopfVerdeckt].filter(Boolean).map(teil => ' · ' + teil).join('')}</div>
                 <div className="rc-stand">
                   {/* ältere Wellen klein neben der großen Uhr (beim Schätzlauf verdeckt wie sie) */}
                   {wa?.aeltere.slice(0, handy ? 1 : 3).map(w => <span key={w.nr} className="rc-welle-alt" role="timer" aria-label={zeiten ? tw.ansage.uhr(w.nr, w.uhr) : tw.ansage.verdeckt(w.nr)}>{tw.aeltere(w.nr)} <b>{w.uhr}</b></span>)}
-                  {imZielText && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
+                  {einzeln && art !== 'zeit' && <span><b>{imZiel}</b> {te.imZiel}</span>}
+                  {einzeln && <span className="klein">{handy ? te.amStartZahl(reihe.length) : `${te.unterwegsZahl(Math.max(0, gestartetZahl - imZiel))} · ${te.amStartZahl(reihe.length)}`}</span>}
+                  {imZielText && !einzeln && <span><b>{imZielText.zahl}</b> {imZielText.rest}</span>}
                   {/* feste Zeit: die Restzeit steht hier, wo sonst „x von y im Ziel“ steht */}
                   {rest !== null && <span className="rc-rest"><span className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</span><b className="rc-rest-zeit">{fmtZeit(rest)}</b><span className="klein">{tx.bis(uhrzeit(endeUm!))}</span></span>}
                   {fuehrung !== null && <span className="klein">{tx.fuehrung(fuehrung, soll)}</span>}
                   {paceRace && <span className="klein">{pr.nochImRennen(aktive, imRennen)}</span>}
                   {offen && <span className="klein">{t.spendenlauf.live.offen}</span>}
-                  {handy && imZielText && !paceRace && fuehrung === null && <span className="klein">{tx.nochUnterwegs(Math.max(0, (wa ? wa.gestartet : aktive) - imZiel))}</span>}
+                  {handy && imZielText && !einzeln && !paceRace && fuehrung === null && <span className="klein">{tx.nochUnterwegs(Math.max(0, (wa ? wa.gestartet : aktive) - imZiel))}</span>}
                 </div>
               </div>
-              <div className={'rc-balken' + (offen || wellenStart ? ' leer' : '')} aria-hidden="true">
+              <div className={'rc-balken' + (offen || wellenStart || einzeln ? ' leer' : '')} aria-hidden="true">
                 <div style={{ width: paceRace ? `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` : `${Math.round(anteil * 100)}%` }} />
               </div>
               {wellenStart}
@@ -420,38 +479,14 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
           </div>
 
           {/* „Alle“: Raster und Reihenfolge stehen für die Runde fest. Bei „Unterwegs“ und „Im Ziel“ rücken die Kacheln bewusst zusammen. */}
-          <Kachelfeld feld={feld} groesse={groesse} event={s.id} runde={rundenSchluessel} anzahl={zahl(gewaehlt)} fest={gewaehlt === 'alle'} label={tx.liste}>
-            {stufe => (
-              <>
-                {sichtbar.map(({ p, stand }) => {
-                  // große Kacheln tragen den vollen Text, kompakte nur die Zeit, das Smartphone den Kurztext
-                  // Wellenstart automatisch: Wer als Nächstes startet, sieht die Zeit bis dahin („Welle 3 · in 0:32“)
-                  const bald = stand.art === 'wartet' && naechsteWelle?.inSek != null && stand.welle === naechsteWelle.nr ? tw.kachel.wartetIn(naechsteWelle.nr, restzeit(naechsteWelle.inSek)) : null;
-                  const text = bald ?? (stufe === 'gross' ? stand.text : stufe === 'handy' ? stand.kurz ?? stand.text : stand.knapp ?? stand.text);
-                  // kompakt: „unterwegs“ steht nicht da (die helle Kachel sagt es), wird aber weiter vorgelesen
-                  const still = stufe === 'kompakt' && stand.text === tx.kachel.unterwegs;
-                  const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{kachelName(p)}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
-                  return (
-                    <div key={p.id} role="listitem">
-                      {ruht ? (
-                        // in der Pause läuft keine Runde: Die Kacheln zeigen den Stand, erfassen lässt sich nichts
-                        <div className={'rc-kachel ' + stand.art + (stand.frisch ? ' frisch' : '')}>{inhalt}</div>
-                      ) : (
-                        <button type="button" className={'rc-kachel ' + stand.art + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
-                          onClick={() => void erfasse(p.id, 'tippen')}>{inhalt}</button>
-                      )}
-                    </div>
-                  );
-                })}
-                {sichtbar.length === 0 && <p className="rc-leer">{tx.nichtsGefunden}</p>}
-              </>
-            )}
-          </Kachelfeld>
+          {/* Einzelstart, breit: links „Am Start“, rechts die Gestarteten. Die Kacheln sind so groß, als stünden schon alle da – so springt nichts. */}
+          {geteilt && reihe.length ? <div className="rc-geteilt"><AmStartSpalte {...amStart} />{kachelfeld}</div> : kachelfeld}
         </div>
         {fenster}
       </div>
 
       {/* Untere Leiste über die ganze Breite, auch bei offenem Fenster: links „Zuletzt“, rechts die seltenen Aktionen. */}
+      {einzeln && handy && <NaechstesLeiste {...amStart} />}
       <div className={'rc-unten' + (ruht ? ' ruht' : '')}>
         {/* Pace Race in der Pause: Es läuft keine Runde, also gibt es nichts zurückzunehmen. */}
         {!ruht && <ZuletztLeiste zuletzt={zuletzt} nimmZurueck={nimmZurueck} nimmStartZurueck={nimmStartZurueckFuer} />}

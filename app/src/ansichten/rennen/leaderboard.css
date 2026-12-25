@@ -124,6 +124,7 @@
 .lb-uhr .lb-pr-text b { font-size: 18px; }
 .ld-welle-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Wellenstart: unter „1 von 4 im Ziel“ die Uhren der Wellen, der nächste Start und „vorläufig“ */
+.lb-pr-zeit.lb-von { white-space: nowrap; }
 .lb-wellen { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--text-leise); }
 .lb-uhr .lb-pr-text .lb-wellen b { font-size: inherit; }
 .lb-welle { white-space: nowrap; }

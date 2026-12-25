@@ -35,13 +35,27 @@ export const startarten = {
     }
   },
 
+  /* Korrekturmodus: den Start einer Welle bzw. Person richtigstellen */
+  korrektur: {
+    marke: 'Startzeit',
+    titelWelle: (nr: number) => `Start von Welle ${nr} (Uhrzeit)`,
+    titelPerson: (name: string) => `Start von ${name} (Uhrzeit)`,
+    hinweisWelle: (nr: number) => `Gilt für alle in Welle ${nr}. Die Zieleinläufe bleiben, die Zeiten werden neu gerechnet.`,
+    hinweisPerson: 'Der Zieleinlauf bleibt, die Zeit wird neu gerechnet.',
+    knopf: 'Startzeit speichern',
+    getanWelle: (nr: number) => `Startzeit von Welle ${nr} geändert`,
+    getanPerson: (name: string) => `Startzeit von ${name} geändert`,
+    ungueltig: 'Bitte als Uhrzeit eintragen, zum Beispiel 18:05:30.',
+    zuSpaet: 'Der Start muss vor dem ersten Zieleinlauf liegen.'
+  },
+
   /* Testlauf und „Rennen bereit“ */
   bereit: {
     titel: 'Startart',
     wellen: (n: number, auto: boolean, abstand: string) => (auto ? `${wellen(n)} · automatisch alle ${abstand}` : `${wellen(n)} · von Hand`),
     einzeln: (auto: boolean, sek: number) => (auto ? `Einzeln · automatisch alle ${sek} s` : 'Einzeln · von Hand'),
     /** Knopf „Rennen starten“ bei Wellen */
-    starten: { wellen: (nr: number) => `Welle ${nr}`, einzeln: 'Start öffnen' },
+    starten: { wellen: (nr: number) => `Welle ${nr}`, einzeln: 'Einzelstart', oeffnen: 'Öffnen', einzelnUnten: 'ohne Countdown · jede Uhr startet einzeln' },
     marke: { wellen: (n: number, auto: boolean, abstand: string) => (auto ? `${wellen(n)} · alle ${abstand}` : `${wellen(n)} · von Hand`), einzeln: (auto: boolean, sek: number) => (auto ? `Einzelstart · alle ${sek} s` : 'Einzelstart · von Hand') },
     /** Kachel in „Rennen bereit“ */
     kachel: (nr: number) => `✓ Welle ${nr}`,
@@ -75,7 +89,27 @@ export const startarten = {
     },
     /* Einzelstart (Teil 3) */
     einzeln: {
-      kachel: { wartet: 'am Start' },
+      kachel: { wartet: 'am Start', antippen: 'Start antippen', startetIn: (rest: string) => `startet in ${rest}`, in: (rest: string) => `in ${rest}`, unterwegs: (zeit: string) => `unterwegs · ${zeit}` },
+      gestartet: (name: string) => `${name} gestartet`,
+      nochNiemand: 'Noch ist niemand gestartet. Wer startet, erscheint hier.',
+      uebersprungen: (name: string) => `${name} rückt ans Ende`,
+      /** Zeit-Kasten: „3 von 6“ gestartet */
+      kopf: 'Einzelstart', kopfAuto: (sek: number) => `Einzelstart alle ${sek} s`,
+      von: (n: number, von: number) => `${n} von ${von}`, vonKurz: (n: number, von: number) => `${n} / ${von}`,
+      vonLang: (n: number, von: number) => `${n} von ${von} gestartet`,
+      imZiel: 'im Ziel', unterwegsZahl: (n: number) => `${n} unterwegs`, amStartZahl: (n: number) => `${n} am Start`,
+      filter: (n: number) => `Am Start ${n}`,
+      /** Spalte „Am Start“ (breite Ansicht) und Leiste „Als Nächstes“ (Smartphone) */
+      spalte: {
+        titel: 'Am Start', titelAuto: (sek: number) => `Am Start · alle ${sek} s`, titelHalt: 'Am Start · angehalten', warten: (n: number) => (n === 1 ? '1 wartet' : `${n} warten`),
+        naechstes: 'als Nächstes', start: 'Start', startVon: (name: string) => `${name} starten`,
+        startetIn: 'Startet in', jetzt: 'Jetzt', jetztVon: (name: string) => `${name} jetzt starten`, ueberspringen: 'Überspringen', ueberspringenVon: (name: string) => `${name} überspringen`,
+        hinweis: 'Ein Tipp startet die Uhr dieser Person. Die Reihenfolge ist frei.',
+        hinweisAuto: 'Ton bei 3, 2, 1. Wer nicht da ist, rückt mit „Überspringen“ ans Ende.',
+        hinweisHalt: 'Der Takt ist angehalten. Der nächste Start von Hand setzt ihn fort.',
+        anhalten: 'Takt anhalten', liste: 'Am Start',
+        leisteNaechstes: 'Als Nächstes', leisteStartetIn: (rest: string) => `Startet in ${rest}`
+      },
       zurueck: (name: string) => `Start von ${name} zurückgenommen`,
       nichtZurueck: (name: string) => `Der Start von ${name} lässt sich nicht mehr zurücknehmen: Es gibt schon eine Erfassung.`,
       nachgeholt: (name: string, uhrzeit: string) => `${name} ist um ${uhrzeit} gestartet (automatisch, nachgeholt).`
