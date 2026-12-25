@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Dialog, Knopf, useMeldung } from '../design/bausteine';
+import { mitDurchfahrten } from '../rennlogik';
 import type { FormatId, Regeln } from '../rennlogik';
 import { t } from '../texte/de';
 import { nimmDirektlink } from './direktlink';
@@ -43,7 +44,9 @@ export function useProberennen(): { oeffnen: () => void; starte: (format: Format
     try {
       // Spendenlauf: das Beispiel der Vorlage mit zwei Gruppen und neun Sponsoren
       const spende = format === 'spendenlauf' ? { gruppen: { namen: [...tx.spendenlauf.gruppen], zuordnung: [...tx.spendenlauf.zuordnung] }, sponsoren: tx.spendenlauf.sponsoren.map(liste => liste.map(x => ({ ...x }))) } : {};
-      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer], ...(format === 'schaetzlauf' ? { prognosen: [...tx.prognosen] } : {}), ...spende });
+      // Wellen sind schon eingetragen: Sie zählen, sobald unter „Einstellungen“ der Wellenstart gewählt wird.
+      const wellen = mitDurchfahrten(format) ? { wellen: [1, 1, 2, 2, 3, 3] } : {};
+      const d = await speicher.proberennenAnlegen({ name: tx.name, format, regeln: REGELN[format] ?? {}, namen: [...tx.laeufer], ...(format === 'schaetzlauf' ? { prognosen: [...tx.prognosen] } : {}), ...spende, ...wellen });
       zaehlePunkt('proberennen-gestartet', format);
       geheZu(wegZu.event(d.event.id));
     } catch { melde(tx.fehler, true); }

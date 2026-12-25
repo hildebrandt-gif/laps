@@ -9,8 +9,9 @@ import { kopfZeile, limitText } from '../../app/rennanzeige';
 import { eigenePrognosen, prognosenStand, zeitText, zielzeitFuerAlle } from '../../app/schaetzlauf';
 import { istOhneNamen, kachelName } from '../../daten';
 import type { Speicher } from '../../daten';
-import { mitDurchfahrten } from '../../rennlogik';
+import { mitDurchfahrten, startAbstandSek, startartVon, startAutomatisch, welleDer } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { startabstand } from '../../texte/de/assistentStrecke';
 import { FormatRegeln } from '../FormatRegeln';
 import { Nachmeldung } from './Nachmeldung';
 import type { Leitstand } from './Rennleitung';
@@ -42,6 +43,12 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
   const sichtbar = q ? alle.filter(p => p.name.toLowerCase().includes(q) || p.startnummer.padStart(2, '0').includes(q)) : alle;
   const { countdown, toene, scanner } = s.optionen;
   const st = tx.start;
+  // Wellenstart: „Starten“ startet die erste Welle; die Kacheln nennen die Welle jeder Person
+  const startart = startartVon(regeln);
+  const tb = t.startarten.bereit;
+  const wellen = [...new Set(alle.filter(p => !s.z.dns[p.id]).map(p => welleDer(s.rennen, p.id)))].sort((a, b) => a - b);
+  const ersteWelle = wellen[0] ?? 1;
+  const auto = startAutomatisch(regeln), abstand = startAbstandSek(regeln);
 
   return (
     <main className="rb">
@@ -56,11 +63,13 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
             {eigene && prognosen.von > 0 && <span className={prognosen.fehlend.length ? 'gold' : 'gruen'}>{t.schaetzlauf.prognosen(prognosen.mit, prognosen.von)}</span>}
             {zielzeit !== null && <span className="leise">{ts.zielzeit(zeitText(zielzeit))}</span>}
             {schaetzlauf && <span className="leise">{ts.zeitenVerdeckt}</span>}
+            {startart === 'wellen' && <span className="leise">{tb.marke.wellen(wellen.length, auto, startabstand(abstand))}</span>}
+            {startart === 'einzeln' && <span className="leise">{tb.marke.einzeln(auto, abstand)}</span>}
             {s.st.naechstesLimit !== undefined && <span className="leise">{limitText(regeln, s.st.naechstesLimit, true)}</span>}
           </div>
         </section>
         <button type="button" className="rb-start" onClick={() => (eigene && prognosen.fehlend.length ? setStartFrage(true) : starte())} disabled={dabei === 0}>
-          <span className="rb-start-oben">{mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
+          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
           <span className="rb-start-wort">{st.starten}</span>
           <span className="rb-start-unten">{countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
         </button>
@@ -85,7 +94,7 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
               onClick={() => void s.eingabe({ art: 'nicht-angetreten', teilnehmer: p.id, an: !fehlt })}>
               <span className="nr">{p.startnummer.padStart(2, '0')}</span>
               <span className="name">{q && !istOhneNamen(p) ? p.name : kachelName(p)}</span>
-              <span className="stand">{fehlt ? tx.nichtAngetreten : !eigene ? tx.amStart : ohnePrognose ? ts.ohnePrognose : ts.mitPrognose}</span>
+              <span className="stand">{fehlt ? tx.nichtAngetreten : !eigene ? (startart === 'wellen' ? tb.kachel(welleDer(s.rennen, p.id)) : tx.amStart) : ohnePrognose ? ts.ohnePrognose : ts.mitPrognose}</span>
             </button>
           );
         })}

@@ -267,7 +267,12 @@ export const rennen = {
     'limit-ueberschritten': 'nach dem Zielschluss · wird nicht gezählt',
     doppelt: 'gerade erst erfasst · nicht doppelt gezählt',
     'schon-offen': 'noch einmal zu früh erfasst · gehört zum offenen Hinweis',
-    'ungueltige-zeit': 'Zeitpunkt passt nicht · nicht gezählt'
+    'ungueltige-zeit': 'Zeitpunkt passt nicht · nicht gezählt',
+    // Wellenstart und Einzelstart
+    wartet: 'noch nicht gestartet · wird nicht gezählt',
+    'schon-gestartet': 'ist schon gestartet',
+    'schon-erfassungen': 'Es gibt schon Erfassungen.',
+    angehalten: 'Der Start ist angehalten.'
   } as Partial<Record<Grund, string>>,
   grundSonst: 'wird nicht gezählt',
   nichtGezaehlt: (name: string, grund: string) => `${name}: ${grund}`,

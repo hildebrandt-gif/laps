@@ -44,6 +44,40 @@ export const assistentStrecke = {
       }
     }
   },
+  /*
+    Wellenstart und Einzelstart (design/AENDERUNGEN.md, „Wellenstart und Einzelstart“; Vorlagen „anlegen“ in design/startarten).
+    Nur bei Classic Race, Schätzlauf und Spendenlauf. „Alle gemeinsam“ ist die Voreinstellung.
+  */
+  start: {
+    frage: 'Wie wird gestartet?',
+    art: { gemeinsam: 'Alle gemeinsam', wellen: 'In Wellen', einzeln: 'Einzeln' },
+    erklaerung: {
+      gemeinsam: 'Ein Start für alle, eine Uhr.',
+      wellen: 'Gruppen starten nacheinander, z. B. erst die Kinder. Bei den Teilnehmern legst du fest, wer in welcher Welle läuft.',
+      einzeln: 'Jede Person startet für sich, in der Reihenfolge der Teilnehmerliste. Ihre Uhr läuft ab dem eigenen Start.'
+    },
+    /** steht statt der Erklärung, wenn „Einzeln“ fehlt, weil eine feste Zeit gelaufen wird */
+    ohneEinzeln: 'Bei fester Zeit gibt es keinen Einzelstart.',
+    wie: { wellen: 'Wellen starten', einzeln: 'Einzeln starten' },
+    hand: 'Von Hand',
+    auto: 'Automatisch',
+    abstand: 'Abstand (nur automatisch)',
+    einheit: { wellen: 'min', einzeln: 's' },
+    /* Zeile unter „Startart“ in Testlauf, „Rennen bereit“ und Einstellungen */
+    kurz: {
+      gemeinsam: 'Alle gemeinsam',
+      wellen: (auto: boolean, sek: number) => (auto ? `In Wellen · automatisch alle ${startabstand(sek)}` : 'In Wellen · von Hand'),
+      einzeln: (auto: boolean, sek: number) => (auto ? `Einzeln · automatisch alle ${sek} s` : 'Einzeln · von Hand')
+    },
+    /* Regel in „Dein Rennen“: wie gestartet wird und was gewertet wird */
+    regel: {
+      wellen: (auto: boolean, sek: number) => `${auto ? `Die Wellen starten automatisch im Abstand von ${startabstand(sek)}.` : 'Jede Welle startet für sich, von Hand.'} Gewertet wird die Zeit ab dem Start der eigenen Welle, alle zusammen in einer Wertung.`,
+      einzeln: (auto: boolean, sek: number) => `${auto ? `Alle ${sek} Sekunden startet die nächste Person.` : 'Jede Person startet einzeln, von Hand.'} Gewertet wird die Zeit ab dem eigenen Start, alle zusammen in einer Wertung.`,
+      /** feste Zeit mit Wellen: Die Laufzeit gilt je Welle */
+      wellenZeit: (auto: boolean, sek: number) => `${auto ? `Die Wellen starten automatisch im Abstand von ${startabstand(sek)}.` : 'Jede Welle startet für sich, von Hand.'} Die Laufzeit zählt für jede Welle ab ihrem Start.`
+    }
+  },
+
   /* Textlink am Ende des Erklärungstexts, öffnet „So funktioniert’s“ */
   regelnAnzeigen: 'Regeln anzeigen',
 
@@ -93,7 +127,9 @@ export const assistentStrecke = {
     runden: {
       kennzahl: (rundeM: number, anzahl: number) => distanz(rundeM * anzahl),
       name: 'Gesamtstrecke',
-      text: (rundeM: number, anzahl: number) => `${runden(anzahl)} à ${distanz(rundeM)}. Wer zuerst alle Runden schafft, gewinnt.`
+      text: (rundeM: number, anzahl: number) => `${runden(anzahl)} à ${distanz(rundeM)}. Wer zuerst alle Runden schafft, gewinnt.`,
+      /** nur die Strecke – bei Wellen- und Einzelstart folgt, wie gestartet und gewertet wird */
+      kurz: (rundeM: number, anzahl: number) => `${runden(anzahl)} à ${distanz(rundeM)}.`
     },
     zeit: {
       kennzahl: (minuten: number) => `${minuten} min`,

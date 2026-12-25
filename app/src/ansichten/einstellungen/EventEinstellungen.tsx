@@ -26,7 +26,8 @@ import { anzeigeName, nameOderNummer, nummeriere, optionenVon, SpeicherProblem }
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { ergebnisTabelle, fmtEuro, leseScan, scanCodeFuer, spendenstand, TESTCODE } from '../../rennlogik';
+import { ergebnisTabelle, fmtEuro, leseScan, scanCodeFuer, spendenstand, startAbstandSek, startartVon, startAutomatisch, TESTCODE, welleDer } from '../../rennlogik';
+import { startabstand } from '../../texte/de/assistentStrecke';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { DauerWahl, GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
@@ -34,6 +35,7 @@ import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
 import { PrognoseFeld } from '../Prognose';
 import { SpendenlinkFeld } from '../Spendenlink';
 import { useSponsoren } from '../Sponsoren';
+import { welleAn, wellenVon, WelleWahl } from '../Welle';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { useZiehen } from '../assistent/ziehen';
 import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
@@ -269,6 +271,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
             <div className="ee-felder">
               {felder.map(f => <Feld key={f.titel} titel={f.titel} wert={f.text} einheit={f.einheit} hinweis={f.hinweis} gesperrt={gestartet} zahl onSpeichern={f.onEingabe} />)}
             </div>
+            {/* „Wie wird gestartet?“ – änderbar, solange das Rennen nicht gestartet ist */}
+            {r.startWahl(gestartet)}
             {r.paceUp && <span className="ee-klein">{t.assistent.strecke.wertung.paceUpHinweis}</span>}
             {r.verlauf && <div className="ee-verlauf">{r.verlauf}</div>}
             {r.paceRace && <span className="ee-klein">{t.assistent.strecke.wertung.paceRaceHinweis}</span>}
@@ -387,6 +391,17 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && gestartet;
   // Schätzlauf mit eigener Prognose: je Person ein Feld, ab dem Start gesperrt (dann gilt, was im Korrekturmodus korrigiert wurde)
   const prognosen = eigenePrognosen(daten.lauf.regeln);
+  // Wellenstart: je Person die Welle. Nach dem Start lässt sich nur noch umsetzen, wer nicht erfasst ist – in eine Welle, die noch wartet.
+  const startart = startartVon(daten.lauf.regeln);
+  const mitWellen = startart === 'wellen';
+  const tw = t.startarten.teilnehmer;
+  const wellen = wellenVon(gestartet ? s.rennen.teilnehmer.map(x => ({ welle: welleDer(s.rennen, x.id) })) : teilnahmen);
+  const gestarteteWellen = (s.st.wellen ?? []).filter(w => w.start !== null).map(w => w.nr);
+  const setzeWelle = (p: Teilnahme, nr: number) => speichere(async () => {
+    if (!gestartet) { await speicher.welleSetzen(p.id, nr); return; }
+    const a = await speicher.eingabe(event.id, { art: 'welle', teilnehmer: p.id, welle: nr, zeit: Date.now() });
+    if (!a.ok) melde(tx.nichtGespeichert, true);
+  });
   const [suche, setSuche] = useState('');
   const [name, setName] = useState('');
   const [fenster, setFenster] = useState(false);
@@ -498,6 +513,17 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
             <button type="button" className="sr-schalter" role="switch" aria-checked={anpassen} aria-label={tt.nummern.titel} onClick={schalteAnpassen}><span /></button>
           </div>
         )}
+        {mitWellen && (
+          <div className="ee-schalterkarte ee-wellenkarte">
+            <span><b>{tw.karte.titel}</b><span>{tw.karte.stand(wellen.length, startAutomatisch(daten.lauf.regeln), startabstand(startAbstandSek(daten.lauf.regeln)))}</span>
+              <span>{wellen.length > 0 && tw.karte.aufteilung(wellen) + ' '}{gestartet ? tw.karte.gesperrt : tw.karte.text}</span></span>
+          </div>
+        )}
+        {startart === 'einzeln' && (
+          <div className="ee-schalterkarte ee-wellenkarte">
+            <span><b>{tw.einzeln.titel}</b><span>{tw.einzeln.stand(startAutomatisch(daten.lauf.regeln), startAbstandSek(daten.lauf.regeln))}</span><span>{tw.einzeln.text}</span></span>
+          </div>
+        )}
         {gruppen && <div className="ee-gruppenkarte">{wa.kasten}</div>}
         {mitSuche && (
           <label className="ee-suche">
@@ -529,6 +555,13 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
                     <span>{t.schaetzlauf.feld.spalte}</span>
                     <PrognoseFeld wert={gestartet ? s.W.zeilen.find(zeile => zeile.teilnehmer.id === p.id)?.prognose : p.prognoseSek} wer={wer} gesperrt={gestartet}
                       onSpeichern={sek => speichere(() => speicher.prognoseSetzen(p.id, sek))} />
+                  </label>
+                )}
+                {mitWellen && (
+                  <label className="ee-prognose ee-welle">
+                    <span>{tw.spalte}</span>
+                    <WelleWahl wert={gestartet ? welleDer(s.rennen, p.id) : welleAn(p)} hoechste={wellen.at(-1)?.nr ?? 1} wer={wer} nichtWaehlbar={gestartet ? gestarteteWellen : undefined}
+                      gesperrt={gestartet && (s.st.phase !== 'laeuft' || (s.z.durchfahrten[p.id]?.length ?? 0) > 0 || s.z.raus[p.id] !== undefined || !!s.z.dns[p.id] || s.st.offen.some(e => e.teilnehmer === p.id))} onWahl={nr => void setzeWelle(p, nr)} />
                   </label>
                 )}
                 {/* Spendenlauf: zweite Zeile mit der Gruppe (wenn eingeschaltet), den Sponsoren und – nach dem Start – Runden und Betrag */}

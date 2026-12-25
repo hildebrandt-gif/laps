@@ -14,9 +14,11 @@ import { anzeigeName, optionenVon } from '../../daten';
 import type { EventDaten } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { bisIchBeende, fmtEuro, fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, TESTCODE, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { bisIchBeende, fmtEuro, fmtLimit, fmtPace, leseScan, limitFuer, mitAusscheiden, startAbstandSek, startartVon, startAutomatisch, TESTCODE, wertungsart, mitDurchfahrten } from '../../rennlogik';
 import type { Regeln } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { startabstand } from '../../texte/de/assistentStrecke';
+import { wellenVon } from '../Welle';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
 import './testlauf.css';
@@ -55,6 +57,14 @@ function streckenZeilen(regeln: Regeln): [string, string][] {
   return [[tt.zeile.strecke, tt.rundenA(regeln.runden, laenge)]];
 }
 
+/** Wellen- und Einzelstart: Die Zusammenfassung nennt die Startart („3 Wellen · von Hand“). */
+function startZeile(regeln: Regeln, teilnahmen: EventDaten['teilnahmen']): [string, string][] {
+  const art = startartVon(regeln), tb = t.startarten.bereit;
+  if (art === 'gemeinsam') return [];
+  const auto = startAutomatisch(regeln), abstand = startAbstandSek(regeln);
+  return [[tb.titel, art === 'wellen' ? tb.wellen(wellenVon(teilnahmen).length, auto, startabstand(abstand)) : tb.einzeln(auto, abstand)]];
+}
+
 function startText(datum: string, startzeit?: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum);
   let text: string = tt.datumOffen;
@@ -69,6 +79,7 @@ function zusammenfassung({ event, lauf, teilnahmen }: EventDaten): [string, stri
   return [
     [tt.zeile.format, t.formate[lauf.regeln.format].name],
     ...streckenZeilen(lauf.regeln),
+    ...startZeile(lauf.regeln, teilnahmen),
     [tt.zeile.start, startText(event.datum, event.startzeit)],
     [tt.zeile.teilnehmer, tt.teilnehmer(teilnahmen.length, teilnahmen.filter(x => x.kind).length)]
   ];

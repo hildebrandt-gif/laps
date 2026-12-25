@@ -122,6 +122,14 @@
 .lb-uhr .lb-pr-zeit { font-size: 54px; }
 .lb-uhr .lb-pr-text { font-size: 16px; }
 .lb-uhr .lb-pr-text b { font-size: 18px; }
+.ld-welle-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Wellenstart: unter „1 von 4 im Ziel“ die Uhren der Wellen, der nächste Start und „vorläufig“ */
+.lb-wellen { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--text-leise); }
+.lb-uhr .lb-pr-text .lb-wellen b { font-size: inherit; }
+.lb-welle { white-space: nowrap; }
+.lb-welle.aktuell { color: var(--text); }
+.lb-welle.wartet, .lb-welle.wartet b { color: var(--akzent-text); }
+.lb-welle.vorlaeufig { padding: 0 8px; border-radius: 999px; border: 1px solid var(--linie-2); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Auswahl der Wertung („Gesamt · Kids“): Knopfreihe wie der Umschalter, ab vier Wertungen eine Auswahlliste */
 .lb-wertung { flex: none; align-self: center; }
 .lb-wertung-zeile { flex: none; display: flex; justify-content: flex-end; margin-bottom: -2px; }

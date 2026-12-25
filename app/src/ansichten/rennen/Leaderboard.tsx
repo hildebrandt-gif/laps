@@ -24,9 +24,11 @@ import { erzeugeSpendenBild, spendenBild } from '../../app/spendenBild';
 import { useApp } from '../../app/kontext';
 import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
+import { welleFuer, wellenAnzeige } from '../../app/startanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart, mitDurchfahrten } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
 import { t } from '../../texte/de';
+import { restzeit } from '../../texte/de/startarten';
 import { Umbuchen } from './Korrektur';
 import type { Leitstand } from './Rennleitung';
 import { ZeitenKnopf, useAufloesungSetzen } from './Schaetzlauf';
@@ -211,6 +213,19 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
   const art = wertungsart(s.rennen.regeln);
   const imZiel = art === 'zeit' ? tab.infoFett : tx.info.imZiel(s.st.imZiel?.length ?? 0, s.st.aktive?.length ?? 0);
   const zielzeit = zielzeitFuerAlle(s);
+  // Wellenstart: die Uhr der zuletzt gestarteten Welle, die älteren klein daneben; gewertet wird nach Netto-Zeit –
+  // solange jemand unterwegs ist oder wartet, sind die Plätze vorläufig
+  const wa = wellenAnzeige(s, leit.jetzt, leit.zeiten);
+  const uhrStart = wa?.aktuell?.start ?? s.z.start ?? leit.jetzt;
+  const tw = t.startarten;
+  const wellenUhren = wa && laeuft && (wa.aktuell || wa.naechste) && (
+    <div className="lb-wellen">
+      {wa.aktuell && <span className="lb-welle aktuell">{tw.rennen.kopf(wa.aktuell.nr)}</span>}
+      {wa.aeltere.map(w => <span key={w.nr} className="lb-welle" role="timer" aria-label={leit.zeiten ? tw.rennen.ansage.uhr(w.nr, w.uhr) : tw.rennen.ansage.verdeckt(w.nr)}>{tw.rennen.aeltere(w.nr)} <b>{w.uhr}</b></span>)}
+      {wa.naechste && <span className="lb-welle wartet">{wa.naechste.inSek !== null ? <>{tw.rennen.startetIn(wa.naechste.nr)} <b role="timer">{restzeit(wa.naechste.inSek)}</b></> : tw.rennen.wartetNochKurz(wa.naechste.nr)}</span>}
+      {art !== 'zeit' && (wa.wartet > 0 || (s.st.aktive?.length ?? 0) > (s.st.imZiel?.length ?? 0)) && <span className="lb-welle vorlaeufig" title={tw.ergebnis.vorlaeufigText}>{tw.ergebnis.vorlaeufig}</span>}
+    </div>
+  );
   return (
     <main className="lb">
       {schaetzlauf && phase !== 'bereit' ? (
@@ -218,11 +233,12 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         // nach dem Ende statt der Uhr „Auflösung starten“
         <section className="lb-pr lb-uhr sl-uhr">
           {laeuft && (leit.zeiten
-            ? <div className="lb-pr-zeit sichtbar" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - (s.z.start ?? leit.jetzt))))}</div>
+            ? <div className="lb-pr-zeit sichtbar" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - uhrStart)))}</div>
             : <div className="lb-pr-zeit verdeckt" role="img" aria-label={ts.control.uhrVerdecktLang}>{ts.control.uhrVerdeckt}</div>)}
           <div className="lb-pr-text">
             <span>{tab.info}{zielzeit !== null ? ' · ' + ts.control.zielzeit(zeitText(zielzeit)) : ''}</span>
             <b>{imZiel}</b>
+            {wellenUhren}
           </div>
           <div className="sl-knoepfe">
             <ZeitenKnopf eventId={s.id} an={leit.zeiten} />
@@ -231,11 +247,12 @@ export function Leaderboard({ leit }: { leit: Leitstand }) {
         </section>
       ) : uhr ? (
         <section className="lb-pr lb-uhr">
-          <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - (s.z.start ?? leit.jetzt))))}</div>
+          <div className="lb-pr-zeit" role="timer" aria-label={tx.rennzeit}>{fmtZeit(Math.max(0, sek(leit.jetzt - uhrStart)))}</div>
           <div className="lb-pr-text">
             <span>{tab.info}</span>
             {/* feste Rundenzahl: der Hinweis auf die vorläufigen Plätze bleibt stehen */}
             {spendeText ? <b>{spendeText}</b> : art === 'runden' ? <span><b>{imZiel}</b> · {tab.infoFett}</span> : <b>{imZiel}</b>}
+            {wellenUhren}
           </div>
           {spende?.ziel && <div className="spl-kopf-ziel"><ZielBalken ziel={spende.ziel} /><span>{spende.ziel.erreicht ? t.spendenlauf.live.zielErreicht(spende.ziel.text) : t.spendenlauf.live.ziel(spende.ziel.text)}</span></div>}
           {wahl}
@@ -557,6 +574,19 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
   const mitZeit = d.runden.filter(r => r.sek !== undefined);
   const gewaehlt = mitZeit.find(r => r.runde - 1 === wahl) ?? mitZeit[mitZeit.length - 1];
   const waehle = (runde: number) => { setWahl(runde); setZeit(null); };
+  // Wellenstart, Start verpasst: Solange nichts erfasst ist, lässt sich die Person in eine Welle umsetzen, die noch
+  // wartet – wartet keine mehr, in eine neue (docs/05, „Wellenstart und Einzelstart“).
+  const tu = t.startarten.rennen.umsetzen;
+  const wellen = s.st.wellen ?? [];
+  const eigeneWelle = welleFuer(s, p.id);
+  const umsetzbar = eigeneWelle !== null && s.st.phase === 'laeuft' && !raus && !s.z.dns[p.id] && !(s.z.durchfahrten[p.id]?.length) && !s.st.offen.some(e => e.teilnehmer === p.id);
+  const wartende = wellen.filter(w => w.start === null && w.nr !== eigeneWelle).map(w => w.nr);
+  const neueWelle = Math.max(0, ...wellen.map(w => w.nr)) + 1;
+  const ziele = !umsetzbar ? [] : wartende.length ? wartende : neueWelle <= WELLEN_MAX && wellen.find(w => w.nr === eigeneWelle)?.start != null ? [neueWelle] : [];
+  async function setzeUm(nr: number) {
+    const a = await s.eingabe({ art: 'welle', teilnehmer: p.id, welle: nr, zeit: Date.now() });
+    if (a.ok) melde(tu.getan(p.name, nr)); else melde(fehlerText(a.grund as keyof typeof k.fehler), true);
+  }
 
   async function speichern(ev: FormEvent) {
     ev.preventDefault();
@@ -607,6 +637,13 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
         {d.werte.length > 0
           ? <div className="ld-werte">{d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}</div>
           : regeln.format === 'schaetzlauf' && <p className="ld-klein">{ts.control.detailVerdeckt}</p>}
+        {ziele.length > 0 && (
+          <div className="ld-korrektur ld-welle">
+            <span className="rl-marke">{tu.titel}</span>
+            <span className="ld-klein">{tu.text}</span>
+            <div className="ld-welle-knoepfe">{ziele.map(nr => <button key={nr} type="button" className="rl-knopf" onClick={() => void setzeUm(nr)}>{tu.knopf(nr)}</button>)}</div>
+          </div>
+        )}
         {(gewaehlt || kannAufgeben || (raus && kannRausZurueck(s.rennen, p.id))) && (
           <div className="ld-korrektur">
             <span className="rl-marke">{gewaehlt && !strecke ? x.korrekturVon(gewaehlt.runde) : x.korrektur}</span>

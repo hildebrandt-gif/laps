@@ -8,8 +8,8 @@ import { useApp } from '../../app/kontext';
 import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, wertungsart } from '../../rennlogik';
-import type { FormatId, Gleichstand, Regeln, Schaetzung, Wertungsart } from '../../rennlogik';
+import { ABSTAND_EINZELN, ABSTAND_WELLEN, fmtLimit, fmtPace, hatStartarten, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, wertungsart } from '../../rennlogik';
+import type { FormatId, Gleichstand, Regeln, Schaetzung, Startart, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 
 const tx = t.assistent.strecke;
@@ -34,6 +34,16 @@ interface Stand {
   /** Spendenlauf: feste Laufzeit oder „Bis ich beende“, und das Spendenziel in ganzen Euro (0 = keines) */
   dauer: Dauer;
   zielEuro: number;
+  /**
+   * Wie gestartet wird (Classic Race, Schätzlauf, Spendenlauf): die Startart, von Hand oder automatisch, und der
+   * Abstand – für Wellen in Minuten, für den Einzelstart in Sekunden. Beide Abstände bleiben beim Umschalten stehen.
+   */
+  startart: Startart;
+  startAuto: boolean;
+  wellenMin: number;
+  einzelnSek: number;
+  /** die Startart steht schon in den Regeln oder wurde hier gewählt (sonst bleibt ein Event ohne diese Angabe, wie es ist) */
+  startGewaehlt: boolean;
 }
 /** Spendenlauf, „Wie lange wird gelaufen?“ */
 export type Dauer = 'fest' | 'offen';
@@ -58,9 +68,16 @@ const GRENZEN = {
   ziel: { weite: 50, max: SPENDENZIEL_EURO_MAX }
 };
 
+/** Ohne Einzelstart: feste Zeit (jede Person hätte ihr eigenes Ende und ihr eigenes Schlusssignal). */
+const mitFesterZeit = (s: Pick<Stand, 'art' | 'dauer'>, format: FormatId): boolean => (format === 'spendenlauf' ? s.dauer === 'fest' : format === 'klassisch' && s.art === 'zeit');
+
 function standAus(regeln: Regeln): Stand {
   const meter = Math.round(regeln.rundenKm * 1000);
+  const abstand = regeln.startAbstandSek ?? 0;
   const limit = {
+    startart: (hatStartarten(regeln) ? regeln.startart ?? 'gemeinsam' : 'gemeinsam') as Startart, startAuto: regeln.startAuto === true, startGewaehlt: regeln.startart !== undefined,
+    wellenMin: regeln.startart === 'wellen' && abstand > 0 ? Math.max(1, Math.round(abstand / 60)) : ABSTAND_WELLEN.vorschlag / 60,
+    einzelnSek: regeln.startart === 'einzeln' && abstand > 0 ? abstand : ABSTAND_EINZELN.vorschlag,
     limitSek: START.limitSek, kuerzerSek: START.kuerzerSek, schaetzung: regeln.schaetzung ?? ('eigene' as const), zielzeitSek: (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : START.zielzeitSek,
     dauer: (regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0) ? 'offen' : 'fest') as Dauer, zielEuro: Math.round((regeln.spendenzielCent ?? 0) / 100)
   };
@@ -71,7 +88,8 @@ function standAus(regeln: Regeln): Stand {
     return {
       art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceRaceRundeM, anzahl: START.anzahl, minuten: START.minuten,
       limitSek: Math.max(KUERZESTES_LIMIT, regeln.limitSek), kuerzerSek: regeln.format === 'pace-race' ? Math.max(GRENZEN.kuerzer.min, regeln.limitSchritt) : regeln.limitSchritt,
-      schaetzung: limit.schaetzung, zielzeitSek: limit.zielzeitSek, dauer: limit.dauer, zielEuro: limit.zielEuro
+      schaetzung: limit.schaetzung, zielzeitSek: limit.zielzeitSek, dauer: limit.dauer, zielEuro: limit.zielEuro,
+      startart: limit.startart, startAuto: limit.startAuto, startGewaehlt: limit.startGewaehlt, wellenMin: limit.wellenMin, einzelnSek: limit.einzelnSek
     };
   }
   const art = regeln.format === 'schaetzlauf' ? 'strecke' : regeln.format === 'spendenlauf' ? 'zeit' : wertungsart(regeln);
@@ -85,7 +103,19 @@ function standAus(regeln: Regeln): Stand {
   };
 }
 
+/** Die Startart in den Regeln. Solange niemand etwas gewählt hat, steht dort nichts (Events ohne Angabe starten gemeinsam). */
+function startAus(s: Stand): Partial<Regeln> {
+  if (!s.startGewaehlt) return {};
+  if (s.startart === 'gemeinsam') return { startart: 'gemeinsam' };
+  return { startart: s.startart, startAuto: s.startAuto, startAbstandSek: s.startart === 'wellen' ? s.wellenMin * 60 : s.einzelnSek };
+}
+
 function regelnAus(s: Stand, format: FormatId): Partial<Regeln> {
+  if (format === 'klassisch' || format === 'schaetzlauf' || format === 'spendenlauf') return { ...wertungAus(s, format), ...startAus(s) };
+  return wertungAus(s, format);
+}
+
+function wertungAus(s: Stand, format: FormatId): Partial<Regeln> {
   if (format === 'pace-up') return { rundenKm: s.rundeM / 1000, runden: s.anzahl };
   if (format === 'pace-race' || format === 'last-one-standing') return { rundenKm: s.rundeM / 1000, limitSek: s.limitSek, limitSchritt: s.kuerzerSek };
   // Schätzlauf: immer eine Strecke mit einem Zieleinlauf; die Zielzeit steht nur bei „Gleiche Zielzeit für alle“ in den Regeln
@@ -207,11 +237,14 @@ export function ZahlFeld({ titel, text, einheit, hinweis, dezimal, weniger, mehr
 }
 
 const ARTEN: Wertungsart[] = ['strecke', 'runden', 'zeit'];
+const STARTARTEN: Startart[] = ['gemeinsam', 'wellen', 'einzeln'];
+const STARTARTEN_OHNE_EINZELN: Startart[] = ['gemeinsam', 'wellen'];
+const HAND_AUTO = ['hand', 'auto'] as const;
 const SCHAETZUNGEN: Schaetzung[] = ['eigene', 'gemeinsam'];
 const DAUERN: Dauer[] = ['fest', 'offen'];
 
 /** Auswahl aus wenigen Möglichkeiten mit einer Frage davor und einem Satz Erklärung darunter. Pfeiltasten wechseln wie bei Auswahlknöpfen. */
-function Auswahl<T extends string>({ frage, werte, namen, erklaerung, wert, onWahl }: { frage: string; werte: readonly T[]; namen: Record<T, string>; erklaerung: string; wert: T; onWahl: (wert: T) => void }) {
+function Auswahl<T extends string>({ frage, werte, namen, erklaerung, wert, gesperrt, onWahl }: { frage: string; werte: readonly T[]; namen: Record<T, string>; erklaerung: string; wert: T; /** nur noch zu sehen */ gesperrt?: boolean; onWahl: (wert: T) => void }) {
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     const weiter = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!weiter) return;
@@ -225,7 +258,7 @@ function Auswahl<T extends string>({ frage, werte, namen, erklaerung, wert, onWa
       <span className="sr-wahl-frage">{frage}</span>
       <div className="sr-wahl-knoepfe" role="radiogroup" aria-label={frage} onKeyDown={taste}>
         {werte.map(a => (
-          <button key={a} type="button" role="radio" data-art={a} aria-checked={a === wert} tabIndex={a === wert ? 0 : -1} onClick={() => onWahl(a)}>
+          <button key={a} type="button" role="radio" data-art={a} aria-checked={a === wert} tabIndex={a === wert ? 0 : -1} disabled={gesperrt} onClick={() => onWahl(a)}>
             {namen[a]}
           </button>
         ))}
@@ -250,6 +283,63 @@ export function SchaetzungWahl({ wert, zielzeitSek, onWahl }: { wert: Schaetzung
 export function DauerWahl({ wert, onWahl }: { wert: Dauer; onWahl: (wert: Dauer) => void }) {
   const a = t.spendenlauf.anlegen;
   return <Auswahl frage={a.frage} werte={DAUERN} namen={a.art} erklaerung={a.erklaerung[wert]} wert={wert} onWahl={onWahl} />;
+}
+
+/**
+ * „Wie wird gestartet?“ – Alle gemeinsam · In Wellen · Einzeln; darunter „Von Hand · Automatisch“ und der Abstand
+ * (design/startarten/ipad_anlegen). Bei fester Zeit gibt es keinen Einzelstart.
+ */
+export function StartWahl({ stand, ohneEinzeln, gesperrt, onWahl }: {
+  stand: Pick<Stand, 'startart' | 'startAuto' | 'wellenMin' | 'einzelnSek'>;
+  ohneEinzeln: boolean;
+  /** nach dem Start: nur noch zu sehen */
+  gesperrt?: boolean;
+  onWahl: (aenderung: Partial<Pick<Stand, 'startart' | 'startAuto' | 'wellenMin' | 'einzelnSek'>>) => void;
+}) {
+  const s = tx.start;
+  const art = stand.startart;
+  const [entwurf, setEntwurf] = useState<string | null>(null);
+  const wellen = art === 'wellen';
+  const wert = wellen ? stand.wellenMin : stand.einzelnSek;
+  const fertig = () => {
+    const n = entwurf === null ? null : leseGanz(entwurf.replace(/\s*(min|s)$/i, ''));
+    if (n !== null && n !== wert) onWahl(wellen ? { wellenMin: zwischen(n, ABSTAND_WELLEN.min / 60, ABSTAND_WELLEN.max / 60) } : { einzelnSek: zwischen(n, ABSTAND_EINZELN.min, ABSTAND_EINZELN.max) });
+    setEntwurf(null);
+  };
+  return (
+    <div className={'sr-start' + (gesperrt ? ' gesperrt' : '')}>
+      <Auswahl
+        frage={s.frage} werte={ohneEinzeln ? STARTARTEN_OHNE_EINZELN : STARTARTEN} namen={s.art} wert={art} gesperrt={gesperrt}
+        erklaerung={ohneEinzeln && art === 'gemeinsam' ? `${s.erklaerung.gemeinsam} ${s.ohneEinzeln}` : s.erklaerung[art]}
+        onWahl={neu => { if (!gesperrt && neu !== art) onWahl({ startart: neu }); }}
+      />
+      {art !== 'gemeinsam' && (
+        <div className="sr-start-wie">
+          <div className="sr-start-teil">
+            <span className="sr-start-titel" id="sr-start-wie">{s.wie[art]}</span>
+            <div className="sr-wahl-knoepfe" role="radiogroup" aria-labelledby="sr-start-wie">
+              {HAND_AUTO.map(a => (
+                <button key={a} type="button" role="radio" aria-checked={(a === 'auto') === stand.startAuto} disabled={gesperrt} onClick={() => { if ((a === 'auto') !== stand.startAuto) onWahl({ startAuto: a === 'auto' }); }}>
+                  {s[a]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className={'sr-start-teil' + (stand.startAuto ? '' : ' aus')}>
+            <span className="sr-start-titel">{s.abstand}</span>
+            <span className="sr-start-feld">
+              <input
+                value={entwurf ?? String(wert)} inputMode="numeric" autoComplete="off" enterKeyHint="done" disabled={gesperrt || !stand.startAuto}
+                onChange={e => setEntwurf(e.target.value)} onFocus={e => e.currentTarget.select()} onBlur={fertig}
+                onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              />
+              <span>{s.einheit[art]}</span>
+            </span>
+          </label>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export type SchalterName = keyof typeof tx.optionen.schalter;
@@ -344,6 +434,9 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   };
   const setze = (aenderung: Partial<Stand>) => {
     const neu = { ...aktuell.current, ...aenderung };
+    if ('startart' in aenderung || 'startAuto' in aenderung || 'wellenMin' in aenderung || 'einzelnSek' in aenderung) neu.startGewaehlt = true;
+    // feste Zeit: kein Einzelstart – die Auswahl fällt auf „Alle gemeinsam“ zurück
+    if (neu.startart === 'einzeln' && mitFesterZeit(neu, format)) neu.startart = 'gemeinsam';
     aktuell.current = neu;
     setStand(neu);
     void speichere(() => speicher.regelnAendern(id, regelnAus(neu, format)));
@@ -495,7 +588,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const los = format === 'last-one-standing';
   const schaetzlauf = format === 'schaetzlauf';
   const sp = t.spendenlauf.anlegen.regel;
-  const regel: { kennzahl: string; name: string; text: string; zusatz?: string } = spendenlauf
+  const regelOhneStart: { kennzahl: string; name: string; text: string; zusatz?: string } = spendenlauf
     ? (stand.dauer === 'fest'
         ? { kennzahl: sp.fest.kennzahl(stand.minuten), name: sp.fest.name, text: sp.text(stand.rundeM) }
         : { kennzahl: sp.offen.kennzahl, name: sp.offen.name, text: sp.text(stand.rundeM) })
@@ -520,6 +613,21 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       : stand.art === 'runden'
         ? { kennzahl: tx.regel.runden.kennzahl(stand.rundeM, stand.anzahl), name: tx.regel.runden.name, text: tx.regel.runden.text(stand.rundeM, stand.anzahl) }
         : { kennzahl: tx.regel.zeit.kennzahl(stand.minuten), name: tx.regel.zeit.name, text: tx.regel.zeit.text(stand.rundeM) };
+  // Wellen- und Einzelstart: wie gestartet und was gewertet wird. Bei einer Strecke ersetzt das „Alle starten gemeinsam …“.
+  const mitStart = klassisch || schaetzlauf || spendenlauf;
+  const ohneEinzeln = mitFesterZeit(stand, format);
+  const startart: Startart = mitStart ? stand.startart : 'gemeinsam';
+  const abstandSek = startart === 'wellen' ? stand.wellenMin * 60 : stand.einzelnSek;
+  const startRegel = startart === 'gemeinsam' ? null
+    : startart === 'einzeln' ? tx.start.regel.einzeln(stand.startAuto, abstandSek)
+    : ohneEinzeln ? tx.start.regel.wellenZeit(stand.startAuto, abstandSek) : tx.start.regel.wellen(stand.startAuto, abstandSek);
+  const regel = !startRegel ? regelOhneStart
+    : klassisch && stand.art === 'strecke' ? { ...regelOhneStart, text: startRegel }
+    : klassisch && stand.art === 'runden' ? { ...regelOhneStart, text: `${tx.regel.runden.kurz(stand.rundeM, stand.anzahl)} ${startRegel}` }
+    : { ...regelOhneStart, text: `${regelOhneStart.text} ${startRegel}` };
+  const startWahl = (gesperrt?: boolean) => mitStart
+    ? <StartWahl stand={stand} ohneEinzeln={ohneEinzeln} gesperrt={gesperrt} onWahl={setze} />
+    : null;
 
   /* Optionen: zuerst die Extras des Formats, dann die allgemeinen */
   const optionen = optionenVon(lauf);
@@ -539,6 +647,8 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
 
   return {
     stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, spendenlauf, format, regel, schalter, gleichstand,
+    /** „Wie wird gestartet?“ (nur Classic Race, Schätzlauf, Spendenlauf; sonst nichts) */
+    startWahl, startart,
     /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
     fest: (paceRace ? tx.optionen.fest['pace-race'] : paceUp ? tx.optionen.fest['pace-up'] : los ? tx.optionen.fest['last-one-standing'] : []) as readonly (readonly [string, string])[],
     /** Pace Race: Limit und nötiges Tempo der ersten acht Runden */

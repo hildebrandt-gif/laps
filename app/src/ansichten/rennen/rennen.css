@@ -179,6 +179,33 @@
 .rc-balken > div { height: 100%; background: var(--erfolg); transition: width 0.3s; }
 /* Spendenlauf „Bis ich beende“: kein Balken, der Platz bleibt frei */
 .rc-balken.leer { visibility: hidden; }
+/* Wellenstart: der nächste Start rechts im Zeit-Kasten (design/startarten, ipad_welle_hand und ipad_welle_auto) */
+.rc-welle-alt { white-space: nowrap; }
+.rc-stand .rc-welle-alt b { font-variant-numeric: tabular-nums; }
+.rc-ws { flex: none; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rc-ws-marke { display: inline-flex; align-items: center; height: 52px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--linie-2); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.rc-ws-haupt { height: 56px; padding: 0 24px; border-radius: 18px; border: 0; background: var(--akzent); color: var(--auf-akzent); font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.rc-ws-haupt:active { transform: translateY(1px); filter: brightness(0.94); }
+.rc-ws-neben { height: 52px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--linie-2); background: var(--feld); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rc-ws-neben:active { transform: translateY(1px); }
+.rc-ws-plan { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.rc-ws-plan span { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); white-space: nowrap; }
+.rc-ws-plan b { font-family: var(--schrift-titel); font-size: 34px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--akzent-schrift); }
+.rc-ws.laeuft .rc-ws-plan b { font-size: 44px; }
+/* neben dem nächsten Start gibt es keinen Balken: Der Platz gehört der Kopfzeile („… · Welle 2“) */
+.rc-uhr.mit-start:not(.gestapelt) .rc-kopf { flex: 1; }
+.rc-uhr.mit-start:not(.gestapelt) .rc-balken { display: none; }
+/* iPad hoch: Der nächste Start steht in einer eigenen Zeile unter Uhr und Stand */
+.rc-uhr.umbruch { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 14px; }
+.rc-uhr.umbruch .rc-kopf { flex: 1; }
+.rc-uhr.umbruch .rc-balken { display: none; }
+.rc-uhr.umbruch .rc-ws { order: 5; flex: 1 1 100%; justify-content: flex-end; }
+.rc-uhr.umbruch .rc-ws-plan { flex-direction: row; align-items: baseline; gap: 12px; margin-right: auto; }
+.rc-uhr.gestapelt.mit-start { grid-template-areas: 'kopf kopf' 'zeit stand' 'start start'; }
+.rc-uhr.gestapelt.mit-start .rc-balken { display: none; }
+.rc-uhr.gestapelt .rc-ws { grid-area: start; gap: 10px; }
+.rc-uhr.gestapelt .rc-ws-plan { align-items: flex-start; margin-right: auto; }
+.rc-uhr.gestapelt .rc-ws-haupt { flex: 1; }
 /* Seitenwechsel der angedockten Zieleingabe (nur im Querformat) und „Start zurücknehmen“ (nur in den ersten 30 Sekunden): kleine Zeichen, Tippfläche 44 × 44 px */
 .rc-seite, .rc-start-zurueck { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .rc-seite { display: none; margin-right: -10px; color: var(--rl-still); font: inherit; font-size: 20px; line-height: 1; }
@@ -253,6 +280,11 @@ div.rc-kachel { cursor: default; }
 .rc-kachel.raus { background: transparent; border-color: var(--rc-rand-leise); opacity: 0.5; }
 .rc-kachel.raus .nr { color: var(--rc-nr-leise); }
 .rc-kachel.raus .name { color: var(--text-leise); }
+/* Wellen- und Einzelstart: Wer noch nicht gestartet ist, steht gedimmt da (design/startarten, ipad_welle_hand) */
+.rc-kachel.wartet { background: transparent; border-color: var(--rc-rand-leise); }
+.rc-kachel.wartet .nr { color: var(--rc-nr-leise); }
+.rc-kachel.wartet .name { color: var(--text-leise); }
+.rc-kachel.wartet .stand { color: var(--text-matt, var(--text-leise)); }
 .rc-kachel.offen { border-color: var(--rl-gold-rand); }
 .rc-kachel.offen .stand { color: var(--gold); }
 /* Pace Race in der Pause: wer frisch ausgeschieden ist, bleibt eine Pause lang hervorgehoben */
@@ -267,6 +299,7 @@ div.rc-kachel { cursor: default; }
 .rc-zuletzt > div::-webkit-scrollbar { display: none; }
 .rc-zuletzt button { flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 10px 0 14px; border-radius: 12px; background: var(--flaeche); border: 1px solid var(--linie); color: var(--text); font: inherit; font-size: 15.5px; cursor: pointer; }
 .rc-zuletzt button.neu { border-color: var(--erfolg); }
+.rc-zuletzt button.start b + span { color: var(--akzent-schrift); }
 .rc-zuletzt button span { color: var(--text-leise); font-weight: 600; }
 .rc-zuletzt button .pfeil { padding-left: 9px; border-left: 1px solid var(--linie); color: var(--akzent-schrift); font-size: 18px; font-weight: 700; }
 .rc-aktionen { flex: none; margin-left: auto; display: flex; align-items: center; gap: 8px; }

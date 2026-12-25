@@ -7,6 +7,7 @@ import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufe
 import type { Abschnitt, ExportZusatz, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
+import { wartet, welleFuer } from './startanzeige';
 import { abweichungText, aufgedeckt, aufloesung, eigenePrognosen, schnellsteZeit, zeitText, zielzeitFuerAlle } from './schaetzlauf';
 import type { Aufloesung } from './schaetzlauf';
 import { gruppeVon, laufMinuten, spendeSicht } from './spendenlauf';
@@ -68,6 +69,13 @@ const platzVorlaeufig = (platz: number | null, gold = false): Pick<TabZeile, 'pl
 const ohneWertung = (z: Zeile): string | null =>
   z.status === 'nicht-angetreten' ? tx.zelle.nichtAngetreten : null;
 
+/** Wellen- und Einzelstart: Wer noch nicht gestartet ist, ist nicht „unterwegs“ – „Welle 3 · wartet“ bzw. „am Start“. */
+export function wartetText(s: RennenSicht, id: string): string | null {
+  if (s.st.phase !== 'laeuft' || !wartet(s, id)) return null;
+  const welle = welleFuer(s, id);
+  return welle !== null ? t.startarten.rennen.kachel.wartet(welle) : t.startarten.rennen.einzeln.kachel.wartet;
+}
+
 /* ---------- Classic Race ---------- */
 
 function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
@@ -77,7 +85,7 @@ function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
   const phase = s.st.phase;
   const beendet = phase === 'beendet', gestartet = phase !== 'bereit';
   const gross = (text: string, mehr = ''): Zelle => ({ text, art: 'gross rechts ' + mehr });
-  const rest = (z: Zeile): string => ohneWertung(z) ?? (z.status === 'raus' ? tx.zelle.aufgegeben : gestartet && !beendet ? tx.zelle.unterwegs : '');
+  const rest = (z: Zeile): string => ohneWertung(z) ?? (z.status === 'raus' ? tx.zelle.aufgegeben : gestartet && !beendet ? wartetText(s, z.teilnehmer.id) ?? tx.zelle.unterwegs : '');
   const basis = (z: Zeile) => ({ id: z.teilnehmer.id, name: z.teilnehmer.name, nr: nr(z.teilnehmer), matt: z.status !== 'gewertet' });
   const info = kopfZeile(regeln);
   const stand = beendet ? tx.info.endstand : !gestartet ? tx.info.nichtGestartet : tx.info.vorlaeufig;
@@ -89,7 +97,7 @@ function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
       spalten: [{ titel: tx.spalten.zielzeit, breite: '200px', rechts: true }],
       zeilen: s.W.zeilen.map(z => ({
         ...basis(z), ...platzFest(z.imZiel ? z.platz : null),
-        zellen: [z.imZiel ? gross(kurz(z.gesamt)) : gross(rest(z), z.status === 'gewertet' ? 'blau' : 'matt')]
+        zellen: [z.imZiel ? gross(kurz(z.gesamt)) : gross(rest(z), z.status === 'gewertet' && !wartetText(s, z.teilnehmer.id) ? 'blau' : 'matt')]
       })),
       fuss: tx.ende.regelStrecke
     };
@@ -115,7 +123,7 @@ function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
           zellen: fehlt
             ? [...einzeln(z), { text: '' }, ...(km > 0 ? [{ text: '' }] : []), { text: fehlt, art: 'rechts matt' }]
             : [...einzeln(z), gross(String(z.runden)), ...(km > 0 ? [{ text: z.runden ? laengeText(z.runden * km) : '', art: 'rechts' }] : []),
-              { text: z.status === 'raus' ? tx.zelle.aufgegeben : z.runden ? kurz(z.gesamt) : '', art: 'rechts' + (z.status === 'raus' ? ' matt' : '') }]
+              { text: z.status === 'raus' ? tx.zelle.aufgegeben : z.runden ? kurz(z.gesamt) : wartetText(s, z.teilnehmer.id) ?? '', art: 'rechts' + (z.status === 'raus' || !z.runden ? ' matt' : '') }]
         };
       }),
       fuss: tx.ende.regelZeit
@@ -133,7 +141,7 @@ function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
     zeilen: s.W.zeilen.map(z => {
       const laeuft = z.status === 'gewertet' && gestartet && !beendet && !z.imZiel;
       const runden: Zelle[] = Array.from({ length: L }, (_, i) =>
-        i < z.runden ? { text: kurz(z.abschnitte[i]!.sek) } : i === z.runden && laeuft ? { text: tx.zelle.unterwegs, art: 'blau fett' } : { text: '' });
+        i < z.runden ? { text: kurz(z.abschnitte[i]!.sek) } : i === z.runden && laeuft ? (wartetText(s, z.teilnehmer.id) ? { text: wartetText(s, z.teilnehmer.id)!, art: 'matt' } : { text: tx.zelle.unterwegs, art: 'blau fett' }) : { text: '' });
       const fehlt = ohneWertung(z);
       const zahl: Zelle = fehlt ? { text: fehlt, art: 'rechts matt' }
         : z.imZiel ? { text: tx.zelle.ziel, art: 'rechts gruen fett' }
@@ -173,7 +181,7 @@ function spendenTabelle(s: RennenSicht): Tabelle {
     spalten: [...(mitGruppe ? [{ titel: x.spalten.gruppe, breite: '150px', rechts: true }] : []), ...wertSpalten],
     zeilen: s.W.zeilen.map(z => ({
       id: z.teilnehmer.id, platz: nr(z.teilnehmer), rang: 'ohne' as const, name: z.teilnehmer.name, nr: gruppeVon(s, z.teilnehmer.gruppen), matt: z.status !== 'gewertet',
-      ...(z.status === 'raus' ? { zusatz: x.detail.aufgegeben } : {}),
+      ...(z.status === 'raus' ? { zusatz: x.detail.aufgegeben } : wartetText(s, z.teilnehmer.id) ? { zusatz: wartetText(s, z.teilnehmer.id)! } : {}),
       zellen: [...(mitGruppe ? [{ text: gruppeVon(s, z.teilnehmer.gruppen), art: 'rechts' }] : []), ...zellen(z)]
     })),
     // Smartphone: Die Gruppe steht klein hinter dem Namen, rechts Runden und Distanz – nichts verschwindet seitlich
@@ -193,6 +201,8 @@ function schaetzRest(s: RennenSicht, z: Zeile): Zelle {
   const fehlt = ohneWertung(z);
   if (fehlt) return { text: fehlt, art: 'rechts matt' };
   if (z.status === 'raus') return { text: tx.zelle.aufgegeben, art: 'rechts matt' };
+  const wartend = wartetText(s, z.teilnehmer.id);
+  if (wartend) return { text: wartend, art: 'rechts matt' };
   return laeuft ? { text: tx.zelle.unterwegs, art: 'rechts blau' } : { text: s.st.phase === 'beendet' ? ts.ende.kachel.nichtImZiel : '', art: 'rechts matt' };
 }
 
@@ -736,7 +746,7 @@ export function detail(s: RennenSicht, id: string, /** Schätzlauf: Ist „Zeite
     : z.aus ? (z.aus.grund === 'aufgabe' ? d.stand.aufgegeben : t.rennen.paceRace.kachel.raus(z.aus.runde + 1))
     : z.status === 'raus' ? (paceUp ? d.stand.fertig : d.stand.aufgegeben)
     : z.status === 'ausser-wertung' ? d.stand.ausserWertung
-    : beendet ? d.stand.beendet : z.imZiel ? d.stand.imZiel : s.st.phase === 'bereit' ? '' : paceUp || ausscheiden ? d.stand.imRennen : d.stand.unterwegs;
+    : beendet ? d.stand.beendet : z.imZiel ? d.stand.imZiel : s.st.phase === 'bereit' ? '' : paceUp || ausscheiden ? d.stand.imRennen : wartetText(s, id) ?? d.stand.unterwegs;
   // Spendenlauf: Es gibt keine Plätze, also auch kein „ohne Platz“
   const stand = [platzZahl !== null ? d.platz(platzZahl, geteilt, vorlaeufig) : s.st.phase === 'bereit' || !aufgeloest || regeln.format === 'spendenlauf' ? '' : d.ohnePlatz, zustand].filter(Boolean).join(' · ');
 
@@ -818,7 +828,8 @@ export function zielLeiste(s: RennenSicht): Teilnehmer[] {
   if ((!mitDurchfahrten(format) && !mitAusscheiden(format)) || s.st.phase !== 'laeuft') return [];
   const imZiel = new Set(s.st.imZiel ?? []);
   const aktive = new Set(s.st.aktive ?? []);
-  return s.rennen.teilnehmer.filter(p => aktive.has(p.id) && !imZiel.has(p.id) && !s.z.dns[p.id]);
+  // Wellen- und Einzelstart: Wer noch nicht gestartet ist, steht nicht in der Ziel-Leiste
+  return s.rennen.teilnehmer.filter(p => aktive.has(p.id) && !imZiel.has(p.id) && !s.z.dns[p.id] && !wartet(s, p.id));
 }
 
 /* ---------- Ergebnisbild ---------- */

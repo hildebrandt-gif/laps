@@ -10,6 +10,7 @@ import { zaehlePunkt } from '../../app/messung';
 import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
 import { aufloesung, setzeZeitenSichtbar, useZeitenSichtbar } from '../../app/schaetzlauf';
+import { wartet as wartetNoch, wellenAnzeige, welleFuer } from '../../app/startanzeige';
 import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
 import { useEvent } from '../../app/useEvent';
@@ -24,7 +25,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, takt, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, takt, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -42,6 +43,11 @@ import { RundenPause } from './RundenPause';
 import { AlleImZiel } from './Schaetzlauf';
 
 const tx = t.rennen;
+const tw = t.startarten.rennen;
+/** Wellenstart von Hand: So lange zählt der Zeit-Kasten herunter, bevor die Welle startet (wie der Rennstart: 3, 2, 1). */
+const WELLEN_COUNTDOWN_MS = 3000;
+/** Schutz vor Doppeltipp: So lange nach dem Start einer Welle startet der Knopf (jetzt „Welle 3 starten“) nicht schon die nächste. */
+const WELLEN_SPERRE_MS = 2000;
 /** Start im Takt: Bis zu dieser Verspätung erklingt noch das Startsignal; später wäre es irreführend (die Runde läuft schon). */
 const START_SIGNAL_BIS_MS = 2000;
 
@@ -85,6 +91,14 @@ export interface Leitstand {
   druckeStartnummer: (person: Teilnahme) => void;
   /** Dürfen Uhr und gelaufene Zeiten gezeigt werden? Nur beim Schätzlauf je nach Knopf „Zeiten zeigen“, sonst immer. */
   zeiten: boolean;
+  /**
+   * Wellenstart: die nächste Welle von Hand starten. Mit eingeschaltetem Countdown zählt der Zeit-Kasten 3, 2, 1
+   * (die Kacheln bleiben bedienbar); `sofort` startet ohne Countdown („Jetzt starten“).
+   */
+  starteWelle: (welle: number, sofort?: boolean) => void;
+  /** der laufende Countdown einer Welle im Zeit-Kasten: welche Welle und wann sie startet */
+  wellenStart: { welle: number; um: number } | null;
+  brichWellenStartAb: () => void;
 }
 
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
@@ -153,8 +167,16 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     if (warte) setTimeout(() => ton(name), warte); else ton(name);
   }, [ton]);
 
+  const startart = startartVon(regeln);
   const erfasse = useCallback(async (teilnehmer: string, quelle: Quelle): Promise<Ausgang> => {
     const zeit = Date.now();
+    // Wellenstart: Ein Tipp auf eine wartende Kachel zählt nicht und hinterlässt nichts. (Scan und Nummer gehen den
+    // gewohnten Weg: Sie werden abgelehnt, stehen aber im Verlauf – so geht auch hier keine Erfassung verloren.)
+    if (startart === 'wellen' && quelle === 'tippen' && wartetNoch(s, teilnehmer)) {
+      ton('hinweis');
+      melde(tw.wartetNoch(s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '', welleFuer(s, teilnehmer) ?? 1), true);
+      return ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
+    }
     // Der Ton kommt sofort zur Eingabe, nicht erst nach dem Speichern: Was die Erfassung ergibt, steht mit
     // derselben Rechnung und demselben Zeitpunkt schon vorher fest.
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
@@ -187,7 +209,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
     }
     return a;
-  }, [s, regeln, optionen.glocke, ton, tonDanach, melde, zeiten]);
+  }, [s, regeln, startart, optionen.glocke, ton, tonDanach, melde, zeiten]);
 
   // Start: Der Zeitpunkt ist der Moment, in dem der Countdown bei 0 ankommt (bzw. der Tipp ohne Countdown).
   // Das Startsignal erklingt in diesem Moment, gespeichert wird gleich danach.
@@ -196,6 +218,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     ton('start');
     // Schätzlauf: Jedes Rennen startet mit verdeckten Zeiten.
     setzeZeitenSichtbar(s.id, false);
+    welleGesperrtBis.current = zeit + WELLEN_SPERRE_MS;
     const a = await s.eingabe({ art: 'start', zeit });
     if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
   }, [s, ton, melde]);
@@ -203,6 +226,32 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     if (!s.rennen.teilnehmer.some(p => !s.z.dns[p.id])) { melde(tx.bereit.keinStart, true); return; }
     if (optionen.countdown) setCountdown(true); else void starteJetzt();
   }, [s, optionen.countdown, starteJetzt, melde]);
+
+  // Wellenstart von Hand: Der Zeit-Kasten zählt 3, 2, 1 – der Startzeitpunkt ist der geplante Moment, nicht der Tick der Uhr.
+  const [wellenStart, setWellenStart] = useState<{ welle: number; um: number } | null>(null);
+  const welleGesperrtBis = useRef(0);
+  const starteWelleJetzt = useCallback(async (welle: number, zeit: number) => {
+    welleGesperrtBis.current = Date.now() + WELLEN_SPERRE_MS;
+    ton('start');
+    const personen = s.st.wellen?.find(w => w.nr === welle)?.personen.filter(wer => !s.z.dns[wer] && s.z.raus[wer] === undefined).length ?? 0;
+    const a = await s.eingabe({ art: 'start', welle, zeit });
+    melde(a.ok ? tw.gestartet(welle, personen) : tx.grund[a.grund] ?? tx.grundSonst, !a.ok);
+  }, [s, ton, melde]);
+  const welleJetzt = useRef(starteWelleJetzt);
+  welleJetzt.current = starteWelleJetzt;
+  const starteWelle = useCallback((welle: number, sofort = false) => {
+    if (Date.now() < welleGesperrtBis.current) return;
+    if (optionen.countdown && !sofort) setWellenStart({ welle, um: Date.now() + WELLEN_COUNTDOWN_MS });
+    else { setWellenStart(null); void welleJetzt.current(welle, Date.now()); }
+  }, [optionen.countdown]);
+  useEffect(() => {
+    if (!wellenStart) return;
+    const uhr = setTimeout(() => { setWellenStart(null); void welleJetzt.current(wellenStart.welle, wellenStart.um); }, Math.max(0, wellenStart.um - Date.now()));
+    return () => clearTimeout(uhr);
+  }, [wellenStart]);
+  // Startet die Welle inzwischen anders (automatisch) oder endet das Rennen, ist der Countdown hinfällig.
+  const wartetNochWelle = wellenStart !== null && laeuft && st.wellen?.find(w => w.nr === wellenStart.welle)?.start === null;
+  useEffect(() => { if (wellenStart && !wartetNochWelle) setWellenStart(null); }, [wellenStart, wartetNochWelle]);
 
   // Was die App von selbst auslöst (rennlogik/automatik.ts): Rennende bei fester Zeit, Zielschluss (Pace Race, Last One
   // Standing) und bei Last One Standing der Start der nächsten Runde im Takt – alles nach der Uhr der App. Im Protokoll
@@ -223,12 +272,15 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       // Startsignal im Moment des Starts. Wird der Start nachgeholt, gibt es keinen Ton, sondern eine Meldung.
       // (Nicht gezählt wird er nur, wenn im selben Moment „Start anhalten“ getippt wurde.)
       if (k.art !== 'start' || !a.ok) return;
-      if (jetzt - k.zeit < START_SIGNAL_BIS_MS) ton('start'); else melde(tx.los.nachgeholt(naechste, uhrzeit(k.zeit)));
+      if (jetzt - k.zeit < START_SIGNAL_BIS_MS) ton('start');
+      else melde(k.welle !== undefined ? tw.nachgeholt(k.welle, uhrzeit(k.zeit)) : k.teilnehmer !== undefined ? tw.einzeln.nachgeholt(s.rennen.teilnehmer.find(x => x.id === k.teilnehmer)?.name ?? '', uhrzeit(k.zeit)) : tx.los.nachgeholt(naechste, uhrzeit(k.zeit)));
     }).catch(() => undefined).finally(() => { unterwegs.current = false; });
   }, [s, jetzt, st.naechste, ton, melde]);
   // In den letzten 3 Sekunden vor dem Zielschluss tickt der Countdown (design/AENDERUNGEN.md, „Pace Race für die Beta“) –
   // bei Last One Standing genauso vor dem Start im Takt, wenn alle schon zurück sind.
-  const tickZiel = paceRace && laeuft ? st.zielschlussUm : st.phase === 'pause' && tk.art === 'geplant' ? tk.um : undefined;
+  // Wellen- und Einzelstart: derselbe Countdown vor dem nächsten Start, von Hand (Zeit-Kasten) wie automatisch.
+  const tickZiel = paceRace && laeuft ? st.zielschlussUm : st.phase === 'pause' && tk.art === 'geplant' ? tk.um
+    : wellenStart ? wellenStart.um : startart !== 'gemeinsam' && laeuft ? st.naechsterStartUm ?? undefined : undefined;
   const getickt = useRef('');
   useEffect(() => {
     if (tickZiel === undefined) return;
@@ -239,6 +291,19 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     getickt.current = marke;
     ton('countdown');
   }, [tickZiel, jetzt, ton]);
+
+  // Feste Zeit mit Wellen: Jede Welle hat ihr eigenes Schlusssignal. Das Rennen endet mit dem Schluss der letzten –
+  // deren Signal ist der Ton zum Rennende (unten).
+  const abgelaufen = laeuft ? (st.wellen ?? []).filter(w => w.endeUm !== undefined && jetzt >= w.endeUm).map(w => w.nr).join(',') : '';
+  const abgelaufenVorher = useRef(abgelaufen);
+  useEffect(() => {
+    const war = abgelaufenVorher.current.split(',');
+    abgelaufenVorher.current = abgelaufen;
+    const neu = abgelaufen.split(',').filter(nr => nr && !war.includes(nr));
+    if (!neu.length) return;
+    ton('ende');
+    melde(tw.schluss(Number(neu[neu.length - 1])));
+  }, [abgelaufen, ton, melde]);
 
   // Runde abgeschlossen (Pace Up, Pace Race) und Rennende: Der Ton folgt dem Stand des Rennens, gleich aus welchem Grund er wechselt.
   // Pace Race: Scheidet mit der Runde jemand aus, folgt auf „Runde abgeschlossen“ der Ton „Hinweis“.
@@ -273,11 +338,13 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
 
   // Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht.
   const fensterOffen = laeuft && eingabe !== null && optionen[eingabe];
-  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer, zeiten };
+  const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer, zeiten,
+    starteWelle, wellenStart: wartetNochWelle ? wellenStart : null, brichWellenStartAb: () => setWellenStart(null) };
   const zieleingabe = fensterOffen && eingabe ? <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} /> : null;
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
-  const beginn = mitDurchfahrten(regeln.format) ? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  // (Wellenstart: die Uhr der zuletzt gestarteten Welle, wie groß in Race Control)
+  const beginn = mitDurchfahrten(regeln.format) ? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laufzeit = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   const u = tx.korrektur.uhr;
   const uhrOben = laeuft && (korrektur || (stand && !mitDurchfahrten(regeln.format)));

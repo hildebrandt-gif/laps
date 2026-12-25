@@ -11,7 +11,7 @@ import { useApp } from '../../app/kontext';
 import { eigenePrognosen } from '../../app/schaetzlauf';
 import { SpeicherProblem } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { mitAusscheiden, nachmeldenMoeglich } from '../../rennlogik';
+import { mitAusscheiden, nachmeldenMoeglich, startartVon, WELLEN_MAX } from '../../rennlogik';
 import type { Geschlecht, Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { lesePrognose } from '../Prognose';
@@ -36,6 +36,13 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   // Schätzlauf mit eigener Prognose: bis zum Start gleich mit eintragen; danach läuft die Person außer Wertung mit,
   // bis die Prognose im Korrekturmodus nachgetragen ist.
   const [prognose, setPrognose] = useState('');
+  // Wellenstart: die Welle der neuen Person – vorgeschlagen ist die nächste, die noch wartet (sonst die letzte)
+  const mitWellen = startartVon(regeln) === 'wellen';
+  const wellen = s.st.wellen ?? [];
+  const hoechste = Math.max(1, ...wellen.map(w => w.nr));
+  const [welleWahl, setWelleWahl] = useState<number | null>(null);
+  const welle = welleWahl ?? s.st.naechsteWelle ?? (s.st.phase === 'bereit' ? 1 : hoechste);
+  const tw = t.startarten.rennen.nachmeldung;
   const [suche, setSuche] = useState('');
   const [alleZeigen, setAlleZeigen] = useState(false);
   const [bearbeite, setBearbeite] = useState<{ id: string; name: string } | null>(null);
@@ -59,6 +66,8 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     : mitAusscheiden(regeln.format) ? tx.hinweis.ausscheiden(formatName)
     : !gestartet ? null
     : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1)
+    : mitWellen ? (wellen.find(w => w.nr === welle)?.start != null ? tw.hinweis.laeuft(welle) : tw.hinweis.wartet(welle))
+    : startartVon(regeln) === 'einzeln' ? tw.hinweis.einzeln
     : regeln.format === 'spendenlauf' ? t.spendenlauf.nachmeldung
     : regeln.format === 'schaetzlauf' ? (eigenePrognosen(regeln) ? t.schaetzlauf.nachmeldung.hinweisEigene : t.schaetzlauf.nachmeldung.hinweisGemeinsam)
     : tx.hinweis.klassisch;
@@ -72,7 +81,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     if (prognoseSek === undefined) { melde(t.schaetzlauf.feld.ungueltig, true); return; }
     setLaeuft(true);
     try {
-      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}), ...(prognoseSek ? { prognoseSek } : {}) });
+      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}), ...(prognoseSek ? { prognoseSek } : {}), ...(mitWellen ? { welle } : {}) });
       if (!a.ok) { melde(gesperrt(a.grund), true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
@@ -122,6 +131,16 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
             </span>
             {nummer === null && <button type="button" onClick={() => setNummer(naechste)}>{tx.aendern}</button>}
           </div>
+          {mitWellen && (
+            <label className="nm-feld nm-welle">{tw.titel}
+              <select className="wa-wahl gewaehlt" value={welle} disabled={!moeglich.ok} onChange={e => setWelleWahl(Number(e.target.value))}>
+                {Array.from({ length: Math.min(WELLEN_MAX, hoechste + 1) }, (_, i) => i + 1).map(nr => {
+                  const w = wellen.find(x => x.nr === nr);
+                  return <option key={nr} value={nr}>{!w ? tw.neu(nr) : w.start !== null ? tw.gestartet(nr) : tw.wartet(nr)}</option>;
+                })}
+              </select>
+            </label>
+          )}
           {/* mit „Wertungsgruppen“: Geschlecht, Wertungsgruppe (wenn es welche gibt) und Kids-Wertung */}
           {event.wertungsgruppen && (
             <div className="nm-angaben">

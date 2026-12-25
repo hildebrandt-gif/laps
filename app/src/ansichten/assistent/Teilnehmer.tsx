@@ -11,11 +11,13 @@ import { useApp } from '../../app/kontext';
 import { geheZu, wegZu } from '../../app/weg';
 import { anzeigeName } from '../../daten';
 import { Dialog, Knopf, useMeldung } from '../../design/bausteine';
-import { leseNamensliste } from '../../rennlogik';
+import { leseNamensliste, startAbstandSek, startartVon, startAutomatisch } from '../../rennlogik';
+import { startabstand } from '../../texte/de/assistentStrecke';
 import { t } from '../../texte/de';
 import { NameAendern } from '../NameAendern';
 import { PrognoseFeld } from '../Prognose';
 import { useSponsoren } from '../Sponsoren';
+import { welleAn, wellenVon, WelleWahl } from '../Welle';
 import { useWertungsangaben } from '../Wertungsangaben';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
@@ -44,6 +46,14 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   // Spendenlauf: Spalte „Sponsoren“; mit Wertungsgruppen nur die Gruppe (kein Geschlecht, kein „Kind“ – design/paket3/spendenlauf, ipad_teilnehmer)
   const spendenlauf = regeln.format === 'spendenlauf';
   const tsp = t.spendenlauf.sponsorenListe;
+
+  // Wellenstart: Spalte „Welle“ und Karte „Wellen“; Einzelstart: Karte mit der Reihenfolge (design/startarten, ipad_teilnehmer)
+  const startart = startartVon(regeln);
+  const mitWellen = startart === 'wellen';
+  const startGesperrt = daten.protokoll.length > 0;
+  const wellen = wellenVon(teilnahmen);
+  const hoechsteWelle = wellen.at(-1)?.nr ?? 1;
+  const tw = t.startarten.teilnehmer;
 
   const [suche, setSuche] = useState('');
   const [fenster, setFenster] = useState(false);
@@ -90,7 +100,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
     miss();
     window.addEventListener('resize', miss);
     return () => window.removeEventListener('resize', miss);
-  }, [mitSuche, leer, gruppen, prognosen, spendenlauf, alleWegMoeglich]);
+  }, [mitSuche, leer, gruppen, prognosen, spendenlauf, alleWegMoeglich, mitWellen]);
   const wa = useWertungsangaben({ event, teilnahmen, nachAenderung: neuLaden });
   const sp = useSponsoren({ event, teilnahmen, nachAenderung: neuLaden });
   const naechsteNummer = Math.max(0, ...teilnahmen.map(x => parseInt(x.startnummer, 10)).filter(n => !Number.isNaN(n))) + 1;
@@ -180,10 +190,12 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               ? <p className="tn-einleitung"><b>{tsp.zaehler(liste.length, sp.anzahl)}</b>{tsp.einleitung}</p>
               : prognosen
               ? <p className="tn-einleitung"><b>{ts.teilnehmer.zaehler(tx.anzahl(liste.length), mitPrognose, liste.length)}</b>{ts.teilnehmer.einleitung(regeln.rundenKm > 0 ? t.assistent.strecke.regel.schaetzlauf.eigene.kennzahl(Math.round(regeln.rundenKm * 1000)) : '')}</p>
+              : mitWellen
+              ? <p className="tn-einleitung"><b>{tw.zaehler(tx.anzahl(liste.length), wellen.length)}</b>{tw.einleitung}</p>
               : <p className="tn-einleitung"><b>{tx.anzahl(liste.length)}</b>{tx.einleitung.vorGriff} <span className="tn-griff-zeichen" aria-hidden="true">⋮⋮</span> {tx.einleitung.nachGriff}</p>}
           </div>
 
-          <div className={'tn-liste' + (spendenlauf ? ' mit-sponsoren' + (gruppen ? ' mit-gruppe' : '') : gruppen ? ' mit-kind' : '') + (prognosen ? ' mit-prognose' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
+          <div className={'tn-liste' + (spendenlauf ? ' mit-sponsoren' + (gruppen ? ' mit-gruppe' : '') : gruppen ? ' mit-kind' : '') + (prognosen ? ' mit-prognose' : '') + (mitWellen ? ' mit-welle' : '') + (zieht ? ' zieht' : '') + (q ? ' gefiltert' : '')}>
             {mitSuche && (
               <label className="tn-suche">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -195,7 +207,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               {gruppen && !spendenlauf && <><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.geschlecht}</span><span className="tn-sp-angabe">{t.wertungsgruppen.spalten.gruppe}</span><span className="tn-sp-angabe">{tx.spalten.kids}</span></>}
               {spendenlauf && <>{gruppen && <span className="tn-sp-gruppe">{tsp.gruppe}</span>}<span>{tsp.spalte}</span></>}
               {prognosen && <span className="tn-sp-prognose">{ts.feld.spalte}</span>}
-              <span />
+              {mitWellen ? <span className="tn-sp-welle">{tw.spalte}</span> : <span />}
             </div>
             <div className="tn-zeilen" role="list" aria-label={tx.liste} ref={tabelle} style={hoehe ? { maxHeight: hoehe } : undefined}>
               {sichtbar.map((p, stelle) => {
@@ -222,8 +234,11 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
                       <PrognoseFeld wert={p.prognoseSek} wer={wer} gesperrt={prognosenGesperrt} klasse="tn-prognose"
                         onSpeichern={sek => speichere(() => speicher.prognoseSetzen(p.id, sek))} />
                     )}
-                    <button type="button" className="tn-weg" aria-label={tx.entfernen(wer)}
-                      onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tx.entfernt(wer)); })}>✕</button>
+                    <span className="tn-ende">
+                      {mitWellen && <WelleWahl wert={welleAn(p)} hoechste={hoechsteWelle} wer={wer} gesperrt={startGesperrt} onWahl={nr => void speichere(() => speicher.welleSetzen(p.id, nr))} />}
+                      <button type="button" className="tn-weg" aria-label={tx.entfernen(wer)}
+                        onClick={() => void speichere(async () => { await speicher.teilnehmerEntfernen(p.id); melde(tx.entfernt(wer)); })}>✕</button>
+                    </span>
                   </div>
                 );
               })}
@@ -247,6 +262,18 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
           <button type="button" className="tn-mehrere" ref={mehrKnopf} aria-haspopup="dialog" onClick={() => setFenster(true)}>
             <span aria-hidden="true">+</span> {tx.mehrere.knopf}
           </button>
+          {mitWellen && (
+            <section className="tn-karte tn-prognosen" aria-label={tw.karte.titel}>
+              <span className="tn-karte-titel"><b>{tw.karte.titel}</b><span>{tw.karte.stand(wellen.length, startAutomatisch(regeln), startabstand(startAbstandSek(regeln)))}</span></span>
+              <span className="tn-karte-text">{wellen.length > 0 && tw.karte.aufteilung(wellen) + ' '}{startGesperrt ? tw.karte.gesperrt : tw.karte.text}</span>
+            </section>
+          )}
+          {startart === 'einzeln' && (
+            <section className="tn-karte tn-prognosen" aria-label={tw.einzeln.titel}>
+              <span className="tn-karte-titel"><b>{tw.einzeln.titel}</b><span>{tw.einzeln.stand(startAutomatisch(regeln), startAbstandSek(regeln))}</span></span>
+              <span className="tn-karte-text">{tw.einzeln.text}</span>
+            </section>
+          )}
           {prognosen && (
             <section className="tn-karte tn-prognosen" aria-label={ts.teilnehmer.karte.titel}>
               <span className="tn-karte-titel"><b>{ts.teilnehmer.karte.titel}</b><span>{ts.teilnehmer.karte.stand(mitPrognose, liste.length)}</span></span>

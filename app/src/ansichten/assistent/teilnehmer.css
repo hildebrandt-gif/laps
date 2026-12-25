@@ -18,18 +18,28 @@
 .tn-griff-zeichen { letter-spacing: -3px; padding-right: 3px; }
 
 /* Liste */
-.tn-liste { border-radius: 18px; background: var(--flaeche); overflow: hidden; --tn-spalten: 28px 52px minmax(0, 1fr) 40px; }
-.tn-liste.mit-kind { --tn-spalten: 28px 52px minmax(0, 1fr) 104px 150px 84px 40px; }
+.tn-liste { border-radius: 18px; background: var(--flaeche); overflow: hidden; --tn-spalten: 28px 52px minmax(0, 1fr) var(--tn-ende); }
+.tn-liste.mit-kind { --tn-spalten: 28px 52px minmax(0, 1fr) 104px 150px 84px var(--tn-ende); }
 /* Schätzlauf: Spalte „Prognose“. Mit Wertungsgruppen dazu stehen deren Angaben in einer zweiten Zeile unter dem Namen. */
-.tn-liste.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px 40px; }
-.tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px 40px; }
+.tn-liste.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px var(--tn-ende); }
+.tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 52px minmax(0, 1fr) 124px var(--tn-ende); }
 .tn-liste.mit-kind.mit-prognose .tn-sp-angabe { display: none; }
 .tn-liste.mit-kind.mit-prognose .tn-zeile { height: auto; padding-top: 5px; padding-bottom: 8px; row-gap: 6px; }
 .tn-liste.mit-kind.mit-prognose .tn-angaben { grid-row: 2; grid-column: 3 / -1; display: grid; grid-template-columns: 104px minmax(0, 150px) 84px; gap: 8px; }
 .tn-sp-prognose { text-align: center; }
+/* Wellenstart: die Welle steht als Auswahl vor dem ✕ (design/startarten, ipad_teilnehmer) */
+.tn-liste { --tn-ende: 40px; }
+.tn-liste.mit-welle { --tn-ende: 128px; }
+.tn-ende { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.tn-ende .tn-weg { flex: none; }
+.tn-ende .welle-wahl { flex: 1; height: 38px; text-align: center; text-align-last: center; font-size: 15px; }
+.tn-liste.mit-kind.mit-welle .tn-sp-angabe { display: none; }
+.tn-liste.mit-kind.mit-welle { --tn-spalten: 28px 52px minmax(0, 1fr) var(--tn-ende); }
+.tn-liste.mit-kind.mit-welle .tn-zeile { height: auto; padding-top: 5px; padding-bottom: 8px; row-gap: 6px; }
+.tn-liste.mit-kind.mit-welle .tn-angaben { grid-row: 2; grid-column: 3 / -1; display: grid; grid-template-columns: 104px minmax(0, 150px) 84px; gap: 8px; }
 /* Spendenlauf: Spalte „Sponsoren“, mit Wertungsgruppen davor die Gruppe (design/paket3/spendenlauf, ipad_teilnehmer) */
-.tn-liste.mit-sponsoren { --tn-spalten: 28px 52px minmax(0, 1fr) 178px 40px; }
-.tn-liste.mit-sponsoren.mit-gruppe { --tn-spalten: 28px 52px minmax(0, 1fr) 120px 178px 40px; }
+.tn-liste.mit-sponsoren { --tn-spalten: 28px 52px minmax(0, 1fr) 178px var(--tn-ende); }
+.tn-liste.mit-sponsoren.mit-gruppe { --tn-spalten: 28px 52px minmax(0, 1fr) 120px 178px var(--tn-ende); }
 .tn-gruppe { min-width: 0; display: flex; }
 .tn-gruppe .wa-wahl { height: 38px; }
 /* Geschlecht, Wertungsgruppe und „Kind“ (Teilpaket 3.2): auf iPad und Desktop je eine Spalte, am Smartphone eine zweite Zeile */
@@ -158,15 +168,20 @@ input.tn-name { width: calc(100% + 20px); }
 @media (max-width: 640px) {
   .tn { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .tn-einleitung { font-size: 15px; }
-  .tn-liste { --tn-spalten: 28px 34px minmax(0, 1fr) 40px; }
-  .tn-liste.mit-kind { --tn-spalten: 28px 34px minmax(0, 1fr) 40px; }
+  .tn-liste { --tn-spalten: 28px 34px minmax(0, 1fr) var(--tn-ende); }
+  .tn-liste.mit-kind { --tn-spalten: 28px 34px minmax(0, 1fr) var(--tn-ende); }
   .tn-liste.mit-kind .tn-sp-angabe { display: none; }
-  .tn-liste.mit-prognose, .tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 34px minmax(0, 1fr) 92px 40px; }
+  .tn-liste.mit-prognose, .tn-liste.mit-kind.mit-prognose { --tn-spalten: 28px 34px minmax(0, 1fr) 92px var(--tn-ende); }
   .tn-liste.mit-kind.mit-prognose .tn-angaben { grid-column: 2 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 64px; }
   .tn-liste.mit-kind .tn-zeile { height: auto; padding-bottom: 8px; }
+  .tn-liste.mit-welle { --tn-ende: 108px; }
+  .tn-liste.mit-kind.mit-welle { --tn-spalten: 28px 34px minmax(0, 1fr) var(--tn-ende); }
+  .tn-liste.mit-kind.mit-welle .tn-angaben { grid-column: 2 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 64px; }
+  .tn-ende { gap: 8px; }
+  .tn-ende .welle-wahl { height: 44px; }
   /* Spendenlauf: Die Gruppe steht klein neben dem Namen (phone_teilnehmer) und bleibt antippbar */
-  .tn-liste.mit-sponsoren { --tn-spalten: 28px 34px minmax(0, 1fr) 92px 40px; }
-  .tn-liste.mit-sponsoren.mit-gruppe { --tn-spalten: 28px 34px minmax(0, 1fr) auto 92px 40px; }
+  .tn-liste.mit-sponsoren { --tn-spalten: 28px 34px minmax(0, 1fr) 92px var(--tn-ende); }
+  .tn-liste.mit-sponsoren.mit-gruppe { --tn-spalten: 28px 34px minmax(0, 1fr) auto 92px var(--tn-ende); }
   .tn-sp-gruppe { visibility: hidden; width: 0; }
   .tn-gruppe { max-width: 78px; }
   .tn-gruppe .wa-wahl { height: 44px; padding: 0 16px 0 2px; border: 0; background-color: transparent; font-size: 13.5px; font-weight: 600; color: var(--text-leise); background-position: calc(100% - 7px) 50%, calc(100% - 3px) 50%; background-size: 4px 4px; }

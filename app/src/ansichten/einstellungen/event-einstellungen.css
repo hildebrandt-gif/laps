@@ -207,6 +207,10 @@ button.ee-eingabe { cursor: pointer; }
 /* Schätzlauf: Prognose je Person in einer zweiten Zeile */
 .ee-prognose { grid-column: 2 / -1; display: flex; align-items: center; gap: 10px; padding-bottom: 8px; font-size: 12.5px; font-weight: 700; color: var(--text-leise); }
 .ee-tabelle.mit-griff .ee-prognose { grid-column: 3 / -1; }
+/* Wellenstart: die Welle je Person als kleine Auswahl, die Karte „Wellen“ über die ganze Breite */
+.ee-welle .welle-wahl { width: 84px; height: 40px; text-align: center; text-align-last: center; }
+.ee-wellenkarte { grid-column: 1 / -1; }
+.ee-wellenkarte > span > span + span { margin-top: 4px; }
 /* Spendenlauf: Gruppe, Sponsoren und – nach dem Start – Runden und Betrag je Person in einer Zeile */
 .ee-angaben.ee-sponsoren { grid-template-columns: minmax(0, 150px) minmax(0, 190px) minmax(0, 1fr); align-items: center; }
 .ee-angaben.ee-sponsoren.ohne-gruppe { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }

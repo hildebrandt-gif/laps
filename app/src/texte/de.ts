@@ -22,6 +22,7 @@ import { rechtliches } from './de/rechtliches';
 import { rennen } from './de/rennen';
 import { schaetzlauf } from './de/schaetzlauf';
 import { spendenlauf } from './de/spendenlauf';
+import { startarten } from './de/startarten';
 import { wertungsgruppen } from './de/wertungsgruppen';
 
 export const de = {
@@ -64,6 +65,7 @@ export const de = {
   wertungsgruppen,
   schaetzlauf,
   spendenlauf,
+  startarten,
   druck,
   formatRegeln,
   eventEinstellungen,

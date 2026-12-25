@@ -74,7 +74,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, spendenlauf, gleichstand, setzeGleichstand, felder } = useRegelnBearbeiten(daten, neuLaden);
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, spendenlauf, gleichstand, setzeGleichstand, felder, startWahl } = useRegelnBearbeiten(daten, neuLaden);
   const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
@@ -148,12 +148,14 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 {/* Schätzlauf: eine Strecke; bei „Gleiche Zielzeit für alle“ dazu die Zielzeit (design/paket3/schaetzlauf) */}
                 <SchaetzungWahl wert={stand.schaetzung} zielzeitSek={stand.zielzeitSek} onWahl={schaetzung => { if (schaetzung !== aktuell.current.schaetzung) setze({ schaetzung }); }} />
                 <div className="sr-felder">{feldStrecke}{stand.schaetzung === 'gemeinsam' && feldZielzeit}</div>
+                {startWahl()}
               </>
             ) : spendenlauf ? (
               <>
                 {/* Spendenlauf: feste Zeit oder „Bis ich beende“; Länge einer Runde, Laufzeit, Spendenziel (design/paket3/spendenlauf/ipad_anlegen) */}
                 <DauerWahl wert={stand.dauer} onWahl={dauer => { if (dauer !== aktuell.current.dauer) setze({ dauer }); }} />
                 <div className="sr-felder drei">{feldRunde}{stand.dauer === 'fest' && feldMinuten}{feldZiel}</div>
+                {startWahl()}
                 {/* freiwillig: der Spendenlink für den QR-Code auf Aushang, Abschluss und Ergebnisbild */}
                 <SpendenlinkFeld event={event} nachAenderung={neuLaden} />
               </>
@@ -170,6 +172,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 <div className="sr-felder">
                   {stand.art === 'strecke' ? feldStrecke : <>{feldRunde}{stand.art === 'runden' ? feldAnzahl : feldMinuten}</>}
                 </div>
+                {startWahl()}
               </>
             )}
           </section>

@@ -44,6 +44,20 @@
 .sr-wahl-knoepfe button::after { content: ''; position: absolute; inset: -4px 0; }  /* Touchfläche über die ganze Höhe des Umschalters */
 .sr-wahl-knoepfe button[aria-checked='true'] { background: var(--linie-2); color: var(--text); }
 .sr-wahl-text { grid-column: 2; font-size: 12.5px; line-height: 1.4; color: var(--text-leise); }
+/* „Wie wird gestartet?“: darunter „Von Hand · Automatisch“ und der Abstand (design/startarten/ipad_anlegen) */
+.sr-start { display: flex; flex-direction: column; gap: 14px; }
+.sr-start-wie { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.sr-start-teil { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.sr-start-titel { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise); }
+.sr-start-teil.aus .sr-start-titel { color: var(--text-matt); }
+.sr-start-feld { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px; border: 1px solid var(--linie); border-radius: 14px; background: var(--feld); }
+.sr-start-feld:focus-within { outline: 3px solid var(--akzent); }
+.sr-start-feld input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 17px; font-weight: 700; outline: none; }
+.sr-start-feld span { font-size: 14px; font-weight: 600; color: var(--text-leise); }
+.sr-start-teil.aus .sr-start-feld { background: transparent; }
+.sr-start-teil.aus .sr-start-feld input, .sr-start-teil.aus .sr-start-feld span { color: var(--text-matt); }
+.sr-start .sr-wahl-knoepfe button[disabled] { cursor: default; }
+.sr-start.gesperrt .sr-wahl-knoepfe button[aria-checked='false'] { color: var(--text-matt); }
 
 /* Zahl mit − / + und Einheit */
 .sr-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -152,6 +166,7 @@
   .sr-wahl-text { grid-column: 1; }
   .sr-wahl-knoepfe button { min-height: 44px; font-size: 14px; }
   .sr-felder, .sr-felder.drei { grid-template-columns: minmax(0, 1fr); }
+  .sr-start-wie { grid-template-columns: minmax(0, 1fr); }
   .sr-rechts { display: flex; }
   .sr-startnummer { align-self: center; width: min(100%, 356px); padding: 4px 4px 6px; }
   .sr-fenster { padding-left: 20px; padding-right: calc(20px + var(--sicher-rechts)); }

@@ -466,7 +466,9 @@ test.describe('Event anlegen im Assistenten', () => {
     // unterstrichener Textlink rechts in „Dein Rennen“, am Ende des Textes – nicht mehr im Erklärungstext links
     await expect(page.getByRole('button', { name: 'Regeln zu Classic Race' })).toHaveCount(0);
     const link = page.getByRole('button', { name: 'Regeln anzeigen' });
-    await expect(page.locator('.sr-wahl-text')).toHaveText('Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.');
+    // (seit 3.4b steht darunter eine zweite Auswahl mit eigenem Erklärungstext: „Wie wird gestartet?“)
+    await expect(page.locator('.sr-wahl-text').first()).toHaveText('Eine Distanz von Start bis Ziel. Jede Person wird im Ziel einmal erfasst. Wer zuerst ankommt, gewinnt.');
+    await expect(page.locator('.sr-wahl-text').nth(1)).toHaveText('Ein Start für alle, eine Uhr.');
     await expect(page.locator('.sr-links').getByRole('button', { name: 'Regeln anzeigen' })).toHaveCount(0);
     await expect(page.locator('.sr-regel > :last-child')).toHaveText('Regeln anzeigen');
     expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('underline');
