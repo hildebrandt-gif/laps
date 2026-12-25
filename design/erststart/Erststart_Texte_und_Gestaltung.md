@@ -172,7 +172,7 @@ Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.
 **Schätzlauf** (Nachtrag vom 16.12.2026: seit Teilpaket 3.3 verfügbar; Text von Michi)  
 Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.
 
-**Spendenlauf** (Nachtrag vom 25.12.2026: seit Teilpaket 3.4 verfügbar; Text von Claude vorgeschlagen, wartet auf Michis Bestätigung)  
+**Spendenlauf** (Nachtrag vom 25.12.2026: seit Teilpaket 3.4 verfügbar; Text von Claude vorgeschlagen und von Michi am 25.12.2026 bestätigt)  
 Jede Runde bringt Spenden. Am Ende steht die gemeinsame Summe.
 
 Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“, seit 16.12.2026 „fünf“, seit 25.12.2026 „sechs“):
