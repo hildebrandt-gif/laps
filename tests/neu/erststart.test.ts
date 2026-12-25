@@ -69,22 +69,21 @@ describe('Erster Start: die Texte der Vorlage', () => {
     expect([...stellen].sort((a, b) => a - b)).toEqual(stellen);
   });
 
-  it('Formate: nur die fünf, die es gibt – mit den Texten der Vorlage; nichts Geplantes wird als verfügbar gezeigt', () => {
+  it('Formate: alle sechs, die es gibt – mit den Texten der Vorlage; nichts Geplantes wird als verfügbar gezeigt', () => {
     expect(tt.formate.regeln).toEqual({
       klassisch: 'Eine feste Strecke, eine Rundenzahl oder möglichst viele Runden in einer vorgegebenen Zeit.',
       paceUp: 'Jede Runde schneller. Sonst kann eine Zeitstrafe dazukommen.',
       paceRace: 'Das Zeitlimit wird jede Runde kürzer. Wer es verpasst, scheidet aus.',
       lastOneStanding: 'Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.', // seit Teilpaket 3.1
-      schaetzlauf: 'Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.' // seit Teilpaket 3.3
+      schaetzlauf: 'Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.', // seit Teilpaket 3.3
+      spendenlauf: 'Jede Runde bringt Spenden. Am Ende steht die gemeinsame Summe.' // seit Teilpaket 3.4
     });
-    expect(tt.formate.abschluss).toBe('Alle fünf Formate kannst du im Proberennen ausprobieren.');
-    expect(tt.formate.bild).toBe('Beispielansicht: die fünf Rennformate');
+    expect(tt.formate.abschluss).toBe('Alle sechs Formate kannst du im Proberennen ausprobieren.');
+    expect(tt.formate.bild).toBe('Beispielansicht: die sechs Rennformate');
     for (const text of [...Object.values(tt.formate.regeln), `**${tt.formate.abschluss}**`]) expect(vorlage).toContain(text);
-    // die geplanten Formate stehen nur in der einen Zeile „Bald dabei“ (AENDERUNGEN, „Nachtrag 08.12. (geplante Formate)“),
-    // nirgends sonst – und die Freie Zeitmessung wird nicht genannt (Name offen)
-    expect(tt.formate.bald).toBe('Bald dabei: Spendenlauf.');
-    const ohneZeile = quelle.replace(/^.*bald: '.*$/m, '').replace(/^\s*\/\/.*$/gm, '');
-    expect(ohneZeile).not.toMatch(/Spendenlauf|spendenlauf/);
+    // seit 3.4 ist kein Format mehr nur angekündigt: Die Zeile „Bald dabei“ gibt es nicht mehr – und die Freie Zeitmessung wird nicht genannt (Name offen)
+    expect('bald' in tt.formate).toBe(false);
+    expect(quelle).not.toMatch(/Bald dabei/);
     expect(quelle).not.toMatch(/Freie Zeitmessung/);
     expect(quelle).not.toMatch(/Klassische[sn]? Rennen/);
   });

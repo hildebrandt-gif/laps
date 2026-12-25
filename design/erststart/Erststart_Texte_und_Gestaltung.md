@@ -172,11 +172,14 @@ Jede Runde startet im festen Takt. Wer zu spät kommt, scheidet aus.
 **Schätzlauf** (Nachtrag vom 16.12.2026: seit Teilpaket 3.3 verfügbar; Text von Michi)  
 Alle laufen ohne Uhr. Wer seiner eigenen Prognose am nächsten kommt, gewinnt.
 
-Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“, seit 16.12.2026 „fünf“):
+**Spendenlauf** (Nachtrag vom 25.12.2026: seit Teilpaket 3.4 verfügbar; Text von Claude vorgeschlagen, wartet auf Michis Bestätigung)  
+Jede Runde bringt Spenden. Am Ende steht die gemeinsame Summe.
 
-**Alle fünf Formate kannst du im Proberennen ausprobieren.**
+Abschlusszeile (seit 15.12.2026 „vier“ statt „drei“, seit 16.12.2026 „fünf“, seit 25.12.2026 „sechs“):
 
-Zeile darunter (seit 16.12.2026): „Bald dabei: Spendenlauf.“ · Bildbeschreibung: „Beispielansicht: die fünf Rennformate“
+**Alle sechs Formate kannst du im Proberennen ausprobieren.**
+
+Die Zeile „Bald dabei“ darunter ist seit 25.12.2026 entfallen (kein Format ist mehr nur angekündigt) · Bildbeschreibung: „Beispielansicht: die sechs Rennformate“
 
 Keine zusätzlichen Formatwahl-Buttons in dieser Vorschau. Die Auswahl erfolgt im bestehenden Proberennen beziehungsweise im Event-Assistenten.
 

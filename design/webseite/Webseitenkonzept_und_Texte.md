@@ -163,9 +163,17 @@ Vor dem Start schätzt jeder seine Zielzeit. Gelaufen wird ohne Uhr. Es gewinnt,
 
 Für einen Lauftreff-Abend, an dem alle eine Chance haben, egal wie schnell.
 
+### Spendenlauf
+
+**Wie viel schafft ihr gemeinsam?**
+
+Jede Runde bringt Geld für euren Zweck. Sponsoren geben einen Betrag pro Runde oder einen festen Betrag. Es gibt keine Plätze, am Ende steht die gemeinsame Summe.
+
+Für Schulen, Vereine und Firmen, die gemeinsam etwas bewegen wollen.
+
 **Hinweis unter den Formaten**
 
-Alle fünf Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
+Alle sechs Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.
 
 **Button:** Kostenlos ausprobieren
 
@@ -178,6 +186,8 @@ Nachtrag vom 07.12.2026: Michi hat entschieden, dass „Klassisches Rennen“ je
 Nachtrag vom 15.12.2026: Last One Standing ist seit Teilpaket 3.1 verfügbar und steht als viertes Format auf der Seite (von Michi am 15.12.2026 entschieden; Texte der Karte von Claude vorgeschlagen und von Michi am 15.12.2026 bestätigt). Die Einleitung heißt seitdem „Bestzeit, Tempogefühl oder Durchhalten: …“ (von Michi vorgegeben). Die Karten stehen am Desktop zwei mal zwei. Aus „drei Formate“ wird überall „vier Formate“.
 
 Nachtrag vom 16.12.2026: Der Schätzlauf ist seit Teilpaket 3.3 verfügbar und steht als fünftes Format auf der Seite (Texte von Michi am 16.12.2026 vorgegeben; Farbe Lila, Balken „Prognose 29:00 · Gelaufen 28:56 · Abweichung −0:04“, Link `?probe=schaetzlauf`). Damit keine Lücke entsteht, steht Classic Race ab zwei Spalten über die ganze Breite, darunter die vier besonderen Formate zwei mal zwei. Aus „vier Formate“ wird überall „fünf Formate“.
+
+Nachtrag vom 25.12.2026: Der Spendenlauf ist seit Teilpaket 3.4 verfügbar (von Michi am 25.12.2026 freigegeben) und steht als sechstes Format auf der Seite (Texte der Karte von Claude vorgeschlagen, warten auf Michis Bestätigung; Farbe Grün, Balken „Runden 43 · Erlaufen 87,50 € · Ziel 100 €“, Link `?probe=spendenlauf`). Damit keine Lücke entsteht, stehen ab zwei Spalten Classic Race oben und Spendenlauf unten über die ganze Breite, dazwischen die vier Formate zwei mal zwei. Aus „fünf Formate“ wird überall „sechs Formate“. Die Spendensumme im Beispiel ist kein Preis; Preise von AnyRace stehen weiterhin nicht auf der Seite.
 
 Die Seite verspricht weder gleiche Gewinnchancen für alle noch, dass im Pace Race immer genau eine Person gewinnt. Die ausführlichen Regeln bleiben in der App. Geplante Formate stehen nicht zwischen den bereits nutzbaren Angeboten.
 
@@ -241,7 +251,7 @@ Die erste Version entstand für den PACE & PIZZA RUN in Bad Wörishofen und wurd
 
 Jetzt gemeinsam weiterentwickeln.
 
-Die aktuelle Beta ist kostenlos und ohne Konto nutzbar. Probiere die fünf verfügbaren Formate aus und sag uns, was bei eurem Rennen gut funktioniert hat und was dir noch fehlt.
+Die aktuelle Beta ist kostenlos und ohne Konto nutzbar. Probiere die sechs verfügbaren Formate aus und sag uns, was bei eurem Rennen gut funktioniert hat und was dir noch fehlt.
 
 **Kontaktzeile**
 
@@ -309,7 +319,7 @@ In der aktuellen Beta bleiben die Renndaten im Browser auf deinem Gerät. Mit �
 
 ### Was kostet AnyRace?
 
-Die aktuelle Beta ist kostenlos. Du kannst alle fünf verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.
+Die aktuelle Beta ist kostenlos. Du kannst alle sechs verfügbaren Formate ohne Konto ausprobieren. Für später sind eine kostenlose Version und kostenpflichtige Angebote geplant. Umfang und Preise stehen noch nicht fest.
 
 ### Muss ich die App installieren?
 

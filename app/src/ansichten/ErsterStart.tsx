@@ -238,7 +238,8 @@ const FORMATE = [
   { farbe: 'pace-up', name: t.formate['pace-up'].name, regel: tt.formate.regeln.paceUp },
   { farbe: 'pace-race', name: t.formate['pace-race'].name, regel: tt.formate.regeln.paceRace },
   { farbe: 'last-one-standing', name: t.formate['last-one-standing'].name, regel: tt.formate.regeln.lastOneStanding },
-  { farbe: 'schaetzlauf', name: t.formate.schaetzlauf.name, regel: tt.formate.regeln.schaetzlauf }
+  { farbe: 'schaetzlauf', name: t.formate.schaetzlauf.name, regel: tt.formate.regeln.schaetzlauf },
+  { farbe: 'spendenlauf', name: t.formate.spendenlauf.name, regel: tt.formate.regeln.spendenlauf }
 ];
 
 function FormateBild() {
@@ -251,7 +252,6 @@ function FormateBild() {
         </div>
       ))}
       <p className="es-formate-schluss">{tt.formate.abschluss}</p>
-      <p className="es-formate-bald">{tt.formate.bald}</p>
     </div>
   );
 }
