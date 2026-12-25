@@ -75,7 +75,7 @@ test.describe('Direktlink ins Proberennen', () => {
   });
 
   test('ein unbekannter Wert öffnet einfach die App', async ({ page }) => {
-    for (const wert of ['marathon', 'klassisch', 'spendenlauf']) {
+    for (const wert of ['marathon', 'klassisch', 'staffel']) {
       await page.goto(`/?probe=${wert}`);
       await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible();
       await expect(page.getByRole('alertdialog')).toHaveCount(0);
@@ -102,6 +102,7 @@ test.describe('Direktlink ins Proberennen', () => {
     // dasselbe Format noch einmal: gefragt wird auch dann; Schließen des Fensters behält das laufende
     await page.goto('/?probe=pace-up');
     await expect(frage).toContainText('Es läuft schon ein Proberennen (Pace Up). Soll es neu gestartet werden?');
+    await expect(frage).toBeFocused(); // erst dann hört das Fenster auf die Taste
     await page.keyboard.press('Escape');
     await expect(leiste(page)).toContainText('Proberennen · Pace Up');
     await expect(kachel(page, 'Mia')).toContainText('✓');
