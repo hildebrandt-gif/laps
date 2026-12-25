@@ -58,7 +58,19 @@ export interface Regeln {
   zielzeitSek?: number;
   /** Spendenlauf: freiwilliges Spendenziel in Cent. Fehlt es (oder ist es 0), gibt es keinen Balken und kein „Ziel erreicht“. */
   spendenzielCent?: number;
+  /**
+   * Classic Race, Schätzlauf, Spendenlauf: Wie wird gestartet? (design/AENDERUNGEN.md, „Wellenstart und Einzelstart“)
+   * Fehlt die Angabe, starten alle gemeinsam – wie in allen Events von vor Teilpaket 3.4b. Welche Startart gilt,
+   * sagt startartVon() in startarten.ts (andere Formate und Einzelstart mit fester Zeit: immer gemeinsam).
+   */
+  startart?: Startart;
+  /** Wellenstart, Einzelstart: Die nächste Welle bzw. Person startet von selbst nach dem Abstand (sonst von Hand). */
+  startAuto?: boolean;
+  /** Abstand zwischen zwei automatischen Starts in Sekunden (Wellen: Minuten × 60). */
+  startAbstandSek?: number;
 }
+
+export type Startart = 'gemeinsam' | 'wellen' | 'einzeln';
 
 /**
  * Spendenlauf: ein Sponsor einer Person (design/AENDERUNGEN.md, „Spendenlauf: Regeln und Screens“). Der Name ist
@@ -98,6 +110,8 @@ export interface Teilnehmer {
   prognoseSek?: number;
   /** Spendenlauf: die Sponsoren dieser Person. Eintragbar vor, während und nach dem Lauf. */
   sponsoren?: Sponsor[];
+  /** Wellenstart: die Welle dieser Person (1, 2, 3 …). Ohne Angabe Welle 1. */
+  welle?: number;
 }
 
 export interface Kontext {
@@ -113,9 +127,26 @@ export type Quelle = 'tippen' | 'nummer' | 'scan' | 'rennleitung' | 'automatik';
 export type ErfassungsZustand = 'gueltig' | 'offen' | 'abgelehnt';
 
 export type Kommando =
-  /** Rennen bzw. nächste Runde starten. zeit = Startzeitpunkt. */
-  | { art: 'start'; zeit: number; quelle?: Quelle }
-  | { art: 'start-zurueck'; zeit: number; quelle?: Quelle }
+  /**
+   * Rennen bzw. nächste Runde starten. zeit = Startzeitpunkt.
+   * Wellenstart: startet die genannte Welle (ohne Angabe die nächste wartende; der Eintrag hält fest, welche es war).
+   * Einzelstart: ohne Angabe wird das Rennen eröffnet (noch niemand läuft), mit teilnehmer startet diese Person.
+   */
+  | { art: 'start'; welle?: number; teilnehmer?: string; zeit: number; quelle?: Quelle }
+  /** Start zurücknehmen: ohne Angabe das ganze Rennen (zurück auf „bereit“), sonst den Start dieser Welle bzw. Person. */
+  | { art: 'start-zurueck'; welle?: number; teilnehmer?: string; zeit: number; quelle?: Quelle }
+  /**
+   * Wellenstart, Einzelstart, Korrektur: den Startzeitpunkt einer Welle bzw. Person richtigstellen (neueZeit).
+   * Die Zeitpunkte der Erfassungen bleiben, die Netto-Zeiten ändern sich entsprechend.
+   */
+  | { art: 'startzeit'; welle?: number; teilnehmer?: string; neueZeit: number; zeit: number; quelle?: Quelle }
+  /** Einzelstart: Die Person ist nicht da und rückt ans Ende der Startreihenfolge. */
+  | { art: 'ueberspringen'; teilnehmer: string; zeit: number; quelle?: Quelle }
+  /**
+   * Wellenstart, nach dem Start: eine Person ohne Erfassung in eine andere, noch wartende Welle umsetzen (Start verpasst).
+   * Vor dem Start steht die Welle an der Teilnahme und braucht keinen Eintrag.
+   */
+  | { art: 'welle'; teilnehmer: string; welle: number; zeit: number; quelle?: Quelle }
   /** Zieleinlauf bzw. Zieldurchfahrt. zeit = Moment der Erfassung. */
   | { art: 'erfassung'; teilnehmer: string; zeit: number; quelle: Quelle }
   /** Offene oder abgelehnte Erfassung nachträglich bestätigen oder verwerfen. */
@@ -134,6 +165,7 @@ export type Kommando =
    * Last One Standing mit automatischem Start: den Start der nächsten Runde anhalten (an) oder wieder der Uhr
    * überlassen (aus, nur vor dem geplanten Zeitpunkt). Angehalten startet die Runde von Hand; danach geht es
    * wieder automatisch weiter (design/AENDERUNGEN.md Nr. 33).
+   * Wellenstart und Einzelstart mit automatischem Start: genauso für die nächste Welle bzw. Person („Anhalten“, „Takt anhalten“).
    */
   | { art: 'start-halt'; an: boolean; zeit: number; quelle?: Quelle }
   /**
@@ -174,6 +206,8 @@ export type Eintrag = Kommando & {
   grund?: Grund;
   /** Start bei Last One Standing: das Limit dieser Runde, wie es beim Start galt. */
   limit?: number;
+  /** Start beim Wellenstart: die Welle, die damit gestartet ist (auch wenn das Kommando keine nannte). */
+  welle?: number;
 };
 
 /* ---------- Zustand: aus dem Protokoll berechnet ---------- */
@@ -215,9 +249,9 @@ export interface Zustand {
   raus: Record<string, number>;
   /** Pace Up: ausgesetzte Runden nach einem Wiedereinstieg. */
   pausen: Record<string, number[]>;
-  /** Classic Race: Startzeitpunkt. */
+  /** Classic Race: Startzeitpunkt des Rennens (bei Wellen- und Einzelstart: siehe wellen und starts). */
   start: number | null;
-  /** Classic Race: Zwischenzeiten je Teilnehmer in Millisekunden seit dem Start. */
+  /** Classic Race: Zwischenzeiten je Teilnehmer in Millisekunden seit dem Start – bei Wellen- und Einzelstart seit dem eigenen Start (Netto-Zeit). */
   durchfahrten: Record<string, number[]>;
   /** Classic Race: Teilnehmer in der Reihenfolge der gezählten Durchfahrten. */
   folge: string[];
@@ -237,6 +271,18 @@ export interface Zustand {
   prognosen?: Record<string, number | null>;
   /** Schätzlauf: nach dem Start korrigierte gemeinsame Zielzeit in Sekunden. Sie geht der Angabe in den Regeln vor. */
   zielzeit?: number;
+  /** Wellenstart: Startzeitpunkt je gestarteter Welle. start ist dann der früheste davon. */
+  wellen?: Record<number, number>;
+  /** Einzelstart: Startzeitpunkt je gestarteter Person. start ist dann der Moment, in dem das Rennen eröffnet wurde. */
+  starts?: Record<string, number>;
+  /** Wellenstart: nach dem Start umgesetzte Personen und ihre neue Welle. Sie geht der Angabe an der Person vor. */
+  wellenwechsel?: Record<string, number>;
+  /** Einzelstart: wer ans Ende der Startreihenfolge gerückt ist (übersprungen oder nachgemeldet), in dieser Reihenfolge. */
+  hinten?: string[];
+  /** Automatischer Start von Wellen bzw. Personen: geplanter Zeitpunkt des nächsten Starts. */
+  takt?: number;
+  /** Automatischer Start von Wellen bzw. Personen ist angehalten: Der nächste Start kommt von Hand, danach geht es im Abstand weiter. */
+  taktHalt?: boolean;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -257,14 +303,34 @@ export interface Status {
   limit?: number;
   zielschlussUm?: number;
   naechstesLimit?: number;
-  /** Last One Standing mit automatischem Start: geplanter Start der nächsten Runde (null: startet von Hand). */
+  /**
+   * Last One Standing mit automatischem Start: geplanter Start der nächsten Runde (null: startet von Hand).
+   * Wellenstart, Einzelstart: geplanter Start der nächsten Welle bzw. Person (null: von Hand oder niemand wartet).
+   */
   naechsterStartUm?: number | null;
-  /** Last One Standing: Der automatische Start der nächsten Runde ist angehalten. */
+  /** Der automatische Start der nächsten Runde, Welle bzw. Person ist angehalten. */
   startAngehalten?: boolean;
   /** Pace Up: langsamste gewertete Zeit der Runde je Gruppe (Sekunden). */
   langsamste?: { erwachsene: number | null; kinder: number | null };
-  /** Classic Race mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft. */
+  /** Classic Race mit fester Zeit: Zeitpunkt, an dem die Laufzeit abläuft (Wellenstart: die der letzten Welle; fehlt, solange eine Welle wartet). */
   endeUm?: number;
+  /** Wellenstart: alle Wellen, in denen jemand mitläuft, aufsteigend. endeUm: Ablauf der Laufzeit dieser Welle (feste Zeit). */
+  wellen?: WellenStand[];
+  /** Wellenstart: die Welle, die als Nächstes startet (null: keine wartet mehr). */
+  naechsteWelle?: number | null;
+  /** Einzelstart: wer noch am Start wartet, in der Startreihenfolge. */
+  amStart?: string[];
+  /** Einzelstart: Startzeitpunkt je gestarteter Person. */
+  gestartet?: Record<string, number>;
+}
+
+export interface WellenStand {
+  nr: number;
+  /** Startzeitpunkt; null, solange die Welle wartet. */
+  start: number | null;
+  endeUm?: number;
+  /** Wer in dieser Welle mitläuft. */
+  personen: string[];
 }
 
 /* ---------- Wertung ---------- */
@@ -306,6 +372,10 @@ export interface Zeile {
   prognose?: number | null;
   /** Schätzlauf: gelaufene Zeit minus Prognose in Sekunden (Minus = schneller); null, solange nicht im Ziel oder ohne Prognose. */
   abweichung?: number | null;
+  /** Wellenstart: die Welle der Person. */
+  welle?: number;
+  /** Wellenstart, Einzelstart: Startzeitpunkt der Person; null, solange sie wartet. */
+  start?: number | null;
 }
 
 export interface Wertung {
@@ -326,6 +396,8 @@ export type Grund =
   | 'limit-ueberschritten' | 'nichts-zurueckzunehmen' | 'nicht-in-runde' | 'runde-nicht-gestartet' | 'nicht-mitgelaufen'
   | 'schon-raus' | 'im-ziel' | 'nicht-raus' | 'zu-spaet' | 'keine-runde-uebrig' | 'reihenfolge'
   | 'falsches-format' | 'noch-nicht' | 'nicht-angetreten' | 'zeit-abgelaufen' | 'unveraendert' | 'angehalten'
+  /* Wellenstart, Einzelstart: die Person wartet noch auf ihren Start · die Welle bzw. Person ist schon gestartet */
+  | 'wartet' | 'schon-gestartet'
   /* Schutz vor Fehlerfassungen */
   | 'doppelt' | 'scansperre' | 'nachfrage' | 'schon-offen' | 'offene-erfassungen' | 'schon-entschieden';
 
@@ -335,11 +407,15 @@ export type Ergebnis<T = unknown> = Erfolg<T> | Fehler;
 
 export const fehler = (grund: Grund): Fehler => ({ ok: false, grund });
 
+/** Wen ein Start (oder das Zurücknehmen) meint: eine Welle oder eine Person. Ohne Angabe das Rennen. */
+export interface StartZiel { welle?: number; teilnehmer?: string }
+
 /** Was ein Format können muss. Jedes Format ist ein eigener, austauschbarer Baustein. */
 export interface Format {
   status(z: Zustand, k: Kontext): Status;
-  starten(z: Zustand, k: Kontext, zeit: number, limit?: number): Ergebnis<{ runde: number; limit?: number }>;
-  startZurueck(z: Zustand, k: Kontext): Ergebnis;
+  /** ziel: beim Wellenstart die Welle, beim Einzelstart die Person. */
+  starten(z: Zustand, k: Kontext, zeit: number, limit?: number, ziel?: StartZiel): Ergebnis<{ runde: number; limit?: number; welle?: number }>;
+  startZurueck(z: Zustand, k: Kontext, ziel?: StartZiel): Ergebnis;
   /** Erfassung zählen. nachtraeglich: eine früher gesperrte Erfassung wird mit ihrem ursprünglichen Zeitpunkt gezählt. */
   zaehlen(z: Zustand, k: Kontext, id: string, zeit: number, nachtraeglich?: boolean): Ergebnis<{ runde: number; sek: number; gesamt?: number; imZiel?: boolean }>;
   letzteZurueck(z: Zustand, k: Kontext): Ergebnis<{ teilnehmer: string }>;

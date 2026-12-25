@@ -9,8 +9,9 @@
   Zeitpunkt im Protokoll und lassen sich nachträglich bestätigen.
 */
 import { FORMATE } from './formate';
-import { finde, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, rundenSoll } from './gemeinsam';
+import { finde, laufzeitMs, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, rundenSoll } from './gemeinsam';
 import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
+import { hintenAnstellen, startartVon, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, wartetJemand, welleIn, welleWechseln } from './startarten';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Gleichstand, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
@@ -125,19 +126,40 @@ function markiereZurueck(z: Zustand, id: string): void {
   delete z.letzte[id];
 }
 
-type Details = { runde?: number; limit?: number; sek?: number; gesamt?: number; imZiel?: boolean; teilnehmer?: string; versehen?: boolean; ausgeschieden?: string[] };
+type Details = { runde?: number; limit?: number; welle?: number; sek?: number; gesamt?: number; imZiel?: boolean; teilnehmer?: string; versehen?: boolean; ausgeschieden?: string[] };
 
 /** Wendet einen Protokoll-Eintrag auf den Stand an (verändert z). Dieselbe Funktion für neue Eingaben und für das Nachrechnen. */
 function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Details) | Fehler {
+  if (!startAutomatisch(voll.regeln) || e.art === 'start' || e.art === 'start-zurueck' || e.art === 'start-halt') return anwendenRoh(z, voll, e);
+  // Wellen- und Einzelstart, automatisch: Wartete niemand mehr und kommt nach dem geplanten Zeitpunkt wieder jemand dazu
+  // (nachgemeldet, „nicht angetreten“ zurückgenommen, in eine neue Welle umgesetzt), startet das nicht rückwirkend von
+  // selbst – der Takt hält an, der nächste Start kommt von Hand.
+  const vorher = wartetJemand(z, sicht(z, voll));
+  const r = anwendenRoh(z, voll, e);
+  if (r.ok && !vorher && z.takt !== undefined && e.zeit > z.takt && wartetJemand(z, sicht(z, voll))) z.taktHalt = true;
+  return r;
+}
+
+function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Details) | Fehler {
   const f = FORMATE[voll.regeln.format];
   const k = sicht(z, voll); // die Formate sehen nur, wer mitläuft
   switch (e.art) {
     case 'start':
       // Ein angehaltener Start bleibt angehalten: Trifft der Start der Uhr im selben Moment ein wie „Start anhalten“, zählt er nicht.
       if (e.quelle === 'automatik' && voll.regeln.autoStart && z.runden.length > 0 && z.halt === z.runden.length) return fehler('angehalten');
-      return f.starten(z, k, e.zeit, e.limit);
+      if (e.quelle === 'automatik' && z.taktHalt && startartVon(voll.regeln) !== 'gemeinsam') return fehler('angehalten');
+      return f.starten(z, k, e.zeit, e.limit, e);
     case 'start-zurueck':
-      return f.startZurueck(z, k);
+      return f.startZurueck(z, k, e);
+    case 'startzeit':
+      if (z.start === null) return fehler('nicht-gestartet');
+      return startzeitSetzen(z, k, e, e.neueZeit);
+    case 'ueberspringen':
+      return ueberspringen(z, k, e.teilnehmer);
+    case 'welle': {
+      if (f.status(z, k).phase === 'beendet') return fehler('beendet');
+      return welleWechseln(z, k, e.teilnehmer, e.welle);
+    }
     case 'erfassung': {
       const stand: ErfassungsStand = { id: e.id, teilnehmer: e.teilnehmer, zeit: e.zeit, quelle: e.quelle, zustand: e.zustand ?? 'gueltig', grund: e.grund };
       let r: ({ ok: true } & Details) | Fehler = { ok: true };
@@ -194,8 +216,13 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
     case 'zielschluss':
       return f.zielschluss(z, k, e.zeit);
     case 'start-halt': {
-      if (!mitAusscheiden(voll.regeln.format) || !voll.regeln.autoStart) return fehler('falsches-format');
       const st = f.status(z, k);
+      if (startartVon(voll.regeln) !== 'gemeinsam') {
+        if (st.phase === 'bereit') return fehler('nicht-gestartet');
+        if (st.phase === 'beendet') return fehler('beendet');
+        return taktHalten(z, k, e.an, e.zeit);
+      }
+      if (!mitAusscheiden(voll.regeln.format) || !voll.regeln.autoStart) return fehler('falsches-format');
       if (st.phase === 'bereit') return fehler('nicht-gestartet');
       if (st.phase === 'beendet') return fehler('beendet');
       const n = z.runden.length; // die Runde, die als Nächstes startet
@@ -233,7 +260,7 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       const id = e.teilnehmer;
       if (!finde(voll.teilnehmer, id)) return fehler('unbekannt');
       const r = einsteigen(z, voll, id);
-      if (r.ok) delete z.spaeter[id];
+      if (r.ok) { delete z.spaeter[id]; hintenAnstellen(z, voll, id); }
       return r;
     }
     case 'umbuchen': {
@@ -243,9 +270,16 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
       if (mitDurchfahrten(voll.regeln.format)) {
         if (z.start === null) return fehler('nicht-gestartet');
         const a = z.durchfahrten[von] ?? [];
-        const ms = a[r];
-        if (ms === undefined) return fehler('nicht-in-runde');
+        const alt = a[r];
+        if (alt === undefined) return fehler('nicht-in-runde');
         if (z.raus[nach] !== undefined) return fehler('aufgegeben');
+        // Wellenstart, Einzelstart: Der Zeitpunkt bleibt, die Netto-Zeit zählt ab dem Start der anderen Person.
+        const startVonA = startVon(z, k, von)!, startNach = startVon(z, k, nach);
+        if (startNach === null) return fehler('wartet');
+        const ms = startVonA + alt - startNach;
+        if (ms <= 0) return fehler('ungueltige-zeit');
+        const D = laufzeitMs(voll.regeln);
+        if (D !== null && ms > D) return fehler('zeit-abgelaufen');
         const b = (z.durchfahrten[nach] ??= []);
         // Keine doppelte Runde: Hat die Zielperson fast zur selben Zeit schon eine Durchfahrt, wird nachgefragt.
         const nah = b.findIndex(x => Math.abs(x - ms) < DOPPELSCHUTZ_MS);
@@ -258,7 +292,7 @@ function anwenden(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Detail
         b.push(ms);
         b.sort((x, y) => x - y);
         z.folge.push(nach);
-        zeitpunkt = z.start + ms;
+        zeitpunkt = startVonA + alt;
       } else {
         const runde = z.runden[r];
         if (!runde) return fehler('runde-nicht-gestartet');
@@ -389,6 +423,8 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
   // Eine Runde oder ein Rennen lässt sich nicht abschließen, solange Erfassungen offen sind.
   if (offene(z).length && f.status(z, sicht(z, k)).phase !== 'laeuft') return { ...fehler('offene-erfassungen'), rennen };
   if (eintrag.art === 'start' && r.limit !== undefined) eintrag.limit = r.limit;
+  // Wellenstart: Der Eintrag hält fest, welche Welle gestartet ist – auch wenn später jemand die Welle wechselt.
+  if (eintrag.art === 'start' && r.welle !== undefined) eintrag.welle = r.welle;
   return { ...r, rennen: geschrieben(), eintrag };
 }
 
@@ -408,7 +444,8 @@ export function wertung(rennen: Rennen): Wertung {
   const W: Wertung = fortlaufend ? { ...roh, zeilen: plaetzeFortlaufend(roh.zeilen), fortlaufend } : roh;
   const dns = k.teilnehmer.filter(p => z.dns[p.id]).sort(nachStartnummer);
   if (!dns.length) return W;
-  const zeilen: Zeile[] = dns.map(p => ({ teilnehmer: p, platz: null, status: 'nicht-angetreten', runden: 0, gesamt: null, strafen: 0, rueckstand: 0, abschnitte: [] }));
+  const wellen = startartVon(k.regeln) === 'wellen';
+  const zeilen: Zeile[] = dns.map(p => ({ teilnehmer: p, platz: null, status: 'nicht-angetreten', runden: 0, gesamt: null, strafen: 0, rueckstand: 0, abschnitte: [], ...(wellen ? { welle: welleIn(z, p) } : {}) }));
   return { ...W, zeilen: [...W.zeilen, ...zeilen] };
 }
 
@@ -519,11 +556,49 @@ export function findeNummer(teilnehmer: Teilnehmer[], nummer: string | number): 
  * Status einer eingetippten Nummer, bevor bestätigt wird: Gezählt wird nur, wer im Rennen ist.
  * Die Schutzmechanismen (Doppelscanschutz, Nachfrage) greifen erst bei der Erfassung selbst.
  */
-export function pruefeNummer(rennen: Rennen, nummer: string | number, jetzt: number): { teilnehmer?: Teilnehmer; zaehlbar: boolean; grund?: Grund } {
+export function pruefeNummer(rennen: Rennen, nummer: string | number, jetzt: number): { teilnehmer?: Teilnehmer; zaehlbar: boolean; grund?: Grund; start?: boolean } {
   const p = findeNummer(rennen.teilnehmer, nummer);
   if (!p) return { zaehlbar: false, grund: 'unbekannt' };
+  // Einzelstart: Für eine wartende Person ist die Nummer ihr Start.
+  if (wartetAmStart(rennen, p.id)) return { teilnehmer: p, zaehlbar: false, grund: 'wartet', start: true };
   const r = zaehle(structuredClone(zustand(rennen)), kontext(rennen), p.id, jetzt);
   return r.ok ? { teilnehmer: p, zaehlbar: true } : { teilnehmer: p, zaehlbar: false, grund: r.grund };
+}
+
+/* ---------- Wellenstart, Einzelstart ---------- */
+
+/** Startzeitpunkt einer Person (Rennen, eigene Welle oder eigener Start); null, solange sie wartet oder nicht mitläuft. */
+export function startzeitVon(rennen: Rennen, id: string): number | null {
+  const z = zustand(rennen);
+  return startVon(z, sicht(z, kontext(rennen)), id);
+}
+
+/** Die geltende Welle einer Person (nach dem Start umgesetzt, sonst wie eingetragen). */
+export function welleDer(rennen: Rennen, id: string): number {
+  const p = finde(rennen.teilnehmer, id);
+  return p ? welleIn(zustand(rennen), p) : 1;
+}
+
+/** Einzelstart: Wartet die Person im laufenden Rennen am Start? Dann ist Antippen, Nummer oder Scan ihr Start. */
+export function wartetAmStart(rennen: Rennen, id: string): boolean {
+  if (startartVon(rennen.regeln) !== 'einzeln') return false;
+  const st = status(rennen);
+  return st.phase === 'laeuft' && (st.amStart ?? []).includes(id);
+}
+
+/**
+ * Die Eingabe für eine Person (Antippen, Nummer, Scan): beim Einzelstart ihr Start, solange sie am Start wartet –
+ * sonst wie überall eine Erfassung (design/AENDERUNGEN.md, „Scan und Nummer“).
+ */
+export function eingabeFuer(rennen: Rennen, id: string, zeit: number, quelle: 'tippen' | 'nummer' | 'scan'): Kommando {
+  return wartetAmStart(rennen, id) ? { art: 'start', teilnehmer: id, zeit, quelle } : { art: 'erfassung', teilnehmer: id, zeit, quelle };
+}
+
+/** Lässt sich der Start dieser Welle bzw. Person jetzt zurücknehmen? (für den Pfeil in „Zuletzt“) */
+export function startZuruecknehmbar(rennen: Rennen, ziel: { welle?: number; teilnehmer?: string }): boolean {
+  const z = structuredClone(zustand(rennen));
+  if (z.beendet || z.start === null) return false;
+  return FORMATE[rennen.regeln.format].startZurueck(z, sicht(z, kontext(rennen)), ziel).ok;
 }
 
 /** Classic Race: Ist die Person im Ziel (alle Runden geschafft)? Bei fester Zeit ist niemand vor dem Ende im Ziel. */

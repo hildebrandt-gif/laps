@@ -5,6 +5,7 @@
     Classic Race mit fester Zeit   Das Rennen endet mit Ablauf der Laufzeit.
     Pace Race, Last One Standing   Zielschluss der laufenden Runde.
     Last One Standing              Die nächste Runde startet im Takt (Option „Nächste Runde automatisch starten“).
+    Wellenstart, Einzelstart       Die nächste Welle bzw. Person startet im Abstand („Automatisch“).
 
   Entscheidend ist immer der geplante Zeitpunkt, nicht der Moment, in dem die App es bemerkt (docs/05, „Entscheidungen
   vom 05.12.2026“ und „vom 15.12.2026“): War das Gerät gesperrt oder die App zu, wird beim Öffnen Schritt für Schritt
@@ -14,12 +15,19 @@
 */
 import { mitAusscheiden } from './gemeinsam';
 import { status } from './rennen';
+import { startartVon } from './startarten';
 import type { Rennen } from './rennen';
 import type { Kommando } from './typen';
 
 /** Das nächste Kommando, das jetzt von selbst fällig ist – oder null. Solange Erfassungen offen sind, wartet die Automatik. */
 export function naechsteAutomatik(rennen: Rennen, jetzt: number): Kommando | null {
   const st = status(rennen);
+  // Wellenstart, Einzelstart: Ein Start schließt nichts ab – er wartet deshalb nicht auf offene Erfassungen.
+  if (st.phase === 'laeuft' && st.naechsterStartUm != null && jetzt >= st.naechsterStartUm) {
+    const art = startartVon(rennen.regeln);
+    if (art === 'wellen' && st.naechsteWelle != null) return { art: 'start', welle: st.naechsteWelle, zeit: st.naechsterStartUm, quelle: 'automatik' };
+    if (art === 'einzeln' && st.amStart?.length) return { art: 'start', teilnehmer: st.amStart[0]!, zeit: st.naechsterStartUm, quelle: 'automatik' };
+  }
   if (st.offen.length) return null;
   if (st.phase === 'laeuft') {
     if (st.endeUm !== undefined && jetzt >= st.endeUm) return { art: 'ende', nichtAngetreten: true, zeit: st.endeUm, quelle: 'automatik' };

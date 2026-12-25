@@ -6,7 +6,7 @@
   zusammenpassen. Widersprüchliche Daten werden mit einer Liste von Befunden abgelehnt, nie stillschweigend
   „repariert“.
 */
-import { FORMATE, SPONSOR_CENT_MAX, SPONSOR_NAME_MAX, SPENDENZIEL_EURO_MAX, zustand } from '../rennlogik';
+import { FORMATE, SPONSOR_CENT_MAX, SPONSOR_NAME_MAX, SPENDENZIEL_EURO_MAX, WELLEN_MAX, startartVon, zustand } from '../rennlogik';
 import type { Regeln } from '../rennlogik';
 import { DATEN_VERSION, nameOderNummer, spendenlinkFehler } from './typen';
 import type { EventDaten, Sicherung } from './typen';
@@ -36,8 +36,14 @@ function regelnGueltig(r: unknown): r is Regeln {
     && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend')
     && (r.schaetzung === undefined || r.schaetzung === 'eigene' || r.schaetzung === 'gemeinsam')
     && (r.zielzeitSek === undefined || (Number.isInteger(r.zielzeitSek) && (r.zielzeitSek as number) > 0 && (r.zielzeitSek as number) < 86400))
-    && (r.spendenzielCent === undefined || (Number.isInteger(r.spendenzielCent) && (r.spendenzielCent as number) >= 0 && (r.spendenzielCent as number) <= SPENDENZIEL_EURO_MAX * 100));
+    && (r.spendenzielCent === undefined || (Number.isInteger(r.spendenzielCent) && (r.spendenzielCent as number) >= 0 && (r.spendenzielCent as number) <= SPENDENZIEL_EURO_MAX * 100))
+    && (r.startart === undefined || r.startart === 'gemeinsam' || r.startart === 'wellen' || r.startart === 'einzeln')
+    && istOptional(r.startAuto)
+    && (r.startAbstandSek === undefined || (Number.isInteger(r.startAbstandSek) && (r.startAbstandSek as number) >= 1 && (r.startAbstandSek as number) <= 3600));
 }
+
+/** Wellenstart: eine Wellennummer von 1 bis WELLEN_MAX. */
+export const istWelle = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= WELLEN_MAX;
 
 /** Spendenlauf: ein Betrag in ganzen Cent, von 0,01 € bis 9.999,99 €. */
 const istBetrag = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) <= SPONSOR_CENT_MAX;
@@ -54,7 +60,7 @@ function sponsorenGueltig(v: unknown): boolean {
 /** Schätzlauf: eine Prognose in ganzen Sekunden, unter 24 Stunden. */
 export const istPrognose = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 86400;
 
-const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'zielzeit', 'umbuchen', 'prognose']);
+const ARTEN = new Set(['start', 'start-zurueck', 'erfassung', 'entscheidung', 'letzte-zurueck', 'zurueck', 'zeit', 'raus', 'zielschluss', 'start-halt', 'ende', 'nicht-angetreten', 'nachmeldung', 'erfassung-zeit', 'zielzeit', 'umbuchen', 'prognose', 'startzeit', 'ueberspringen', 'welle']);
 const GESCHLECHTER = new Set(['w', 'm', 'd']);
 /** Wertungsgruppen eines Events: Liste aus Kennung und Name, jede Kennung nur einmal. Fehlt bei Events ohne Gruppen. */
 function gruppenGueltig(v: unknown): boolean {
@@ -85,7 +91,7 @@ export function pruefeEventDaten(d: unknown): Befund[] {
   if (!Array.isArray(teilnahmen) || !teilnahmen.every(t => istObjekt(t) && istKennung(t.id) && istKennung(t.eventId) && istKennung(t.laufId)
     && istKennung(t.personId) && istZahl(t.reihenfolge) && istText(t.startnummer) && istText(t.vorname) && istText(t.nachname) && typeof t.kind === 'boolean' && istOptional(t.nummerFest)
     && (t.geschlecht === undefined || GESCHLECHTER.has(t.geschlecht as string)) && (t.gruppen === undefined || (Array.isArray(t.gruppen) && t.gruppen.every(istKennung)))
-    && (t.prognoseSek === undefined || istPrognose(t.prognoseSek)) && sponsorenGueltig(t.sponsoren))) befunde.add('teilnahmen');
+    && (t.prognoseSek === undefined || istPrognose(t.prognoseSek)) && sponsorenGueltig(t.sponsoren) && (t.welle === undefined || istWelle(t.welle)))) befunde.add('teilnahmen');
   if (!Array.isArray(protokoll) || !protokoll.every(e => istObjekt(e) && istKennung(e.id) && istKennung(e.laufId) && Number.isInteger(e.nr)
     && istText(e.art) && ARTEN.has(e.art) && istText(e.quelle) && QUELLEN.has(e.quelle) && istZahl(e.zeit))) befunde.add('protokoll');
   if (befunde.size) return [...befunde];
@@ -100,7 +106,12 @@ export function pruefeEventDaten(d: unknown): Befund[] {
   if (D.teilnahmen.some(t => t.eventId !== D.event.id || t.laufId !== D.lauf.id || !personIds.has(t.personId))) befunde.add('verweis');
   for (const e of D.protokoll) {
     if (e.laufId !== D.lauf.id) befunde.add('verweis');
-    if ('teilnehmer' in e && !teilnahmeIds.has(e.teilnehmer)) befunde.add('verweis');
+    if ('teilnehmer' in e && e.teilnehmer !== undefined && !teilnahmeIds.has(e.teilnehmer)) befunde.add('verweis');
+    if ((e.art === 'start' || e.art === 'start-zurueck' || e.art === 'startzeit') && !(e.welle === undefined || istWelle(e.welle))) befunde.add('protokoll');
+    if ((e.art === 'start' || e.art === 'start-zurueck' || e.art === 'startzeit') && !(e.teilnehmer === undefined || istKennung(e.teilnehmer))) befunde.add('protokoll');
+    if (e.art === 'startzeit' && !istZahl(e.neueZeit)) befunde.add('protokoll');
+    if (e.art === 'ueberspringen' && !istKennung(e.teilnehmer)) befunde.add('protokoll');
+    if (e.art === 'welle' && !(istKennung(e.teilnehmer) && istWelle(e.welle))) befunde.add('protokoll');
     if (e.art === 'entscheidung' && !eintragIds.has(e.erfassung)) befunde.add('verweis');
     if (e.art === 'zeit' && !(Number.isInteger(e.runde) && e.runde >= 0 && (e.sek === null || (istZahl(e.sek) && e.sek > 0)))) befunde.add('protokoll');
     if ((e.art === 'raus' || e.art === 'nicht-angetreten') && typeof e.an !== 'boolean') befunde.add('protokoll');
@@ -170,6 +181,8 @@ export function alsRennen(d: EventDaten) {
       ...(d.lauf.regeln.format === 'schaetzlauf' && t.prognoseSek ? { prognoseSek: t.prognoseSek } : {}),
       // Spendenlauf: die Sponsoren; in anderen Formaten bleiben sie gespeichert, zählen aber nicht
       ...(d.lauf.regeln.format === 'spendenlauf' && t.sponsoren?.length ? { sponsoren: t.sponsoren } : {}),
+      // Wellenstart: die Welle; bei anderen Startarten bleibt sie gespeichert, zählt aber nicht
+      ...(startartVon(d.lauf.regeln) === 'wellen' && t.welle ? { welle: t.welle } : {}),
       ...(d.event.wertungsgruppen && t.gruppen?.some(g => gruppenIds.has(g)) ? { gruppen: t.gruppen.filter(g => gruppenIds.has(g)) } : {})
     })),
     protokoll: [...d.protokoll].sort((a, b) => a.nr - b.nr)

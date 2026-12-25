@@ -162,6 +162,11 @@ export interface Teilnahme {
    * und Kontaktdaten. Nie gesperrt: eintragbar vor, während und nach dem Lauf (design/AENDERUNGEN.md, „Spendenlauf“).
    */
   sponsoren?: Sponsor[];
+  /**
+   * Wellenstart: die Welle (1, 2, 3 …), wie sie vor dem Start eingetragen wurde; ohne Angabe Welle 1. Nach dem Start
+   * wird nur über das Protokoll umgesetzt (Kommando „welle“). Bei anderen Startarten bleibt sie gespeichert, zählt aber nicht.
+   */
+  welle?: number;
 }
 
 /** Längster Spendenlink. Längere Links ergäben einen QR-Code, der sich auf einem Aushang schlecht scannen lässt. */

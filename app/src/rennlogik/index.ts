@@ -8,6 +8,7 @@ export * from './scan';
 export * from './namensliste';
 export * from './csv';
 export * from './spenden';
+export { startartVon, hatStartarten, einzelstartMoeglich, startAutomatisch, startAbstandSek, welleVon, WELLEN_MAX, ABSTAND_WELLEN, ABSTAND_EINZELN } from './startarten';
 export { limitFuer, mitAusscheiden, mitDurchfahrten, bisIchBeende, prognoseVon, zielzeitVon, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
 export { FORMATE } from './formate';
 export { praezision, platzwechsel, laufrichtung, ersatzstrafe } from './formate/paceUp';

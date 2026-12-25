@@ -39,14 +39,16 @@ export const schaetzlauf: Format = {
   wertung,
 
   // Ein neuer Start beginnt ohne Korrekturen: Vor dem Start gilt wieder, was an den Personen eingetragen ist.
-  starten(z, k, zeit) {
-    const r = klassisch.starten(z, k, zeit);
-    if (r.ok) { delete z.prognosen; delete z.zielzeit; }
+  // Gemeint ist der Start des Rennens – nicht der einer weiteren Welle oder Person (Wellenstart, Einzelstart).
+  starten(z, k, zeit, limit, ziel) {
+    const erster = z.start === null;
+    const r = klassisch.starten(z, k, zeit, limit, ziel);
+    if (r.ok && erster) { delete z.prognosen; delete z.zielzeit; }
     return r;
   },
-  startZurueck(z, k) {
-    const r = klassisch.startZurueck(z, k);
-    if (r.ok) { delete z.prognosen; delete z.zielzeit; }
+  startZurueck(z, k, ziel) {
+    const r = klassisch.startZurueck(z, k, ziel);
+    if (r.ok && z.start === null) { delete z.prognosen; delete z.zielzeit; }
     return r;
   }
 };

@@ -2,6 +2,7 @@
   Classic Race (in App 2.1: „Normales Rennen“)
   --------------------------------------------------
   Ein gemeinsamer Start, alle Runden am Stück. Jede Zieldurchfahrt zählt eine Runde.
+  Wellenstart und Einzelstart (startarten.ts): Jede Person hat ihre eigene Startzeit; die Durchfahrten zählen ab ihr.
   Aus 2.1 übernommen. Abweichung (docs/05, Entscheidung 13): Auch nachgetragene Durchfahrten stehen
   in der Reihenfolge der Durchfahrten.
 
@@ -13,6 +14,7 @@
                      erfasst wird. Spätere Erfassungen zählen nicht, stehen aber im Erfassungsverlauf.
 */
 import { finde, laufzeitMs, nachStartnummer, rundenSoll } from '../gemeinsam';
+import { eroeffneEinzelstart, startartenLeeren, startartVon, startePerson, starteWelle, startStand, startVon, startZurueckFuer, welleIn } from '../startarten';
 import { sek } from '../zeit';
 import { fehler } from '../typen';
 import type { Abschnitt, Format, Kontext, Status, Wertung, Zeile, Zustand } from '../typen';
@@ -26,7 +28,9 @@ function status(z: Zustand, k: Kontext): Status {
   const aktive = k.teilnehmer.map(p => p.id).filter(id => z.raus[id] === undefined);
   const imZiel = aktive.filter(id => durchfahrten(z, id).length >= L);
   const vollstaendig = imZiel.length === aktive.length;
-  return { phase: z.beendet || vollstaendig ? 'beendet' : 'laeuft', runde: 0, aktive, imZiel, vollstaendig, ...(D !== null ? { endeUm: z.start + D } : {}) };
+  const basis: Status = { phase: z.beendet || vollstaendig ? 'beendet' : 'laeuft', runde: 0, aktive, imZiel, vollstaendig };
+  if (startartVon(k.regeln) !== 'gemeinsam') return { ...basis, ...startStand(z, k) };
+  return { ...basis, ...(D !== null ? { endeUm: z.start + D } : {}) };
 }
 
 function zurueck(z: Zustand, id: string) {
@@ -40,6 +44,7 @@ function zurueck(z: Zustand, id: string) {
 
 function wertung(z: Zustand, k: Kontext): Wertung {
   const L = rundenSoll(k.regeln);
+  const art = startartVon(k.regeln);
   const zeilen: Zeile[] = k.teilnehmer.map(p => {
     const sp = durchfahrten(z, p.id);
     const abschnitte: Abschnitt[] = [];
@@ -55,7 +60,8 @@ function wertung(z: Zustand, k: Kontext): Wertung {
     return {
       teilnehmer: p, abschnitte, runden, gesamt: runden ? abschnitte[runden - 1]!.kumuliert! : 0, imZiel: runden >= L,
       status: aufgegeben ? 'raus' : 'gewertet', platz: null, rueckstand: 0, strafen: 0,
-      beste: zeiten.length ? Math.min(...zeiten) : null
+      beste: zeiten.length ? Math.min(...zeiten) : null,
+      ...(art === 'wellen' ? { welle: welleIn(z, p) } : {}), ...(art !== 'gemeinsam' ? { start: startVon(z, k, p.id) } : {})
     };
   });
   // Position im Rennen: mehr Runden vorne, bei gleich vielen zählt, wer die Runde früher beendet hat
@@ -73,22 +79,29 @@ export const klassisch: Format = {
   status,
   wertung,
 
-  starten(z, k, zeit) {
+  starten(z, k, zeit, _limit, ziel) {
     const st = status(z, k);
-    if (st.phase === 'laeuft') return fehler('laeuft-bereits');
     if (st.phase === 'beendet') return fehler('beendet');
+    const art = startartVon(k.regeln);
+    // Wellenstart: Jeder Start startet eine Welle. Einzelstart: Ein Start mit Person startet diese Person.
+    if (art === 'wellen') return starteWelle(z, k, zeit, ziel?.welle);
+    if (art === 'einzeln' && ziel?.teilnehmer !== undefined) return startePerson(z, k, zeit, ziel.teilnehmer);
+    if (st.phase === 'laeuft') return fehler('laeuft-bereits');
     if (!k.teilnehmer.length) return fehler('keine-teilnehmer');
     if (k.teilnehmer.every(p => z.raus[p.id] !== undefined)) return fehler('keine-aktiven');
     z.start = zeit;
     z.durchfahrten = {};
     z.folge = [];
+    if (art === 'einzeln') eroeffneEinzelstart(z, zeit);
     return { ok: true, runde: 0 };
   },
 
-  startZurueck(z) {
+  startZurueck(z, k, ziel) {
     if (z.start === null) return fehler('nicht-gestartet');
+    if (ziel?.welle !== undefined || ziel?.teilnehmer !== undefined) return startZurueckFuer(z, k, ziel);
     if (z.folge.length) return fehler('schon-erfassungen');
     z.start = null;
+    startartenLeeren(z);
     return { ok: true };
   },
 
@@ -96,7 +109,10 @@ export const klassisch: Format = {
     if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
     const st = status(z, k);
     if (st.phase === 'bereit') return fehler('nicht-gestartet');
-    const ms = zeit - z.start!;
+    // Wellenstart, Einzelstart: Wer noch auf seinen Start wartet, kann nicht ins Ziel kommen.
+    const start = startVon(z, k, id);
+    if (start === null) return fehler(st.phase === 'beendet' && !nachtraeglich ? 'beendet' : 'wartet');
+    const ms = zeit - start;
     // Feste Zeit: Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird.
     const D = laufzeitMs(k.regeln);
     if (D !== null && ms > D) return fehler('zeit-abgelaufen');
@@ -132,6 +148,7 @@ export const klassisch: Format = {
   zeitSetzen(z, k, id, i, s) {
     if (z.start === null) return fehler('nicht-gestartet');
     if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
+    if (startVon(z, k, id) === null) return fehler('wartet');
     const sp = (z.durchfahrten[id] ??= []);
     if (s == null) {
       // Jede erfasste Durchfahrt lässt sich löschen, nicht nur die letzte (design/AENDERUNGEN.md, „Rückmeldungen nach
@@ -196,7 +213,9 @@ export const klassisch: Format = {
 
   bezug(z, k, id) {
     if (status(z, k).phase !== 'laeuft') return null;
+    const start = startVon(z, k, id);
+    if (start === null) return null;
     const sp = durchfahrten(z, id);
-    return z.start! + (sp.length ? sp[sp.length - 1]! : 0);
+    return start + (sp.length ? sp[sp.length - 1]! : 0);
   }
 };
