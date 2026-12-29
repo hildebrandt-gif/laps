@@ -99,6 +99,8 @@ export const startarten = {
       vonLang: (n: number, von: number) => `${n} von ${von} gestartet`,
       imZiel: 'im Ziel', unterwegsZahl: (n: number) => `${n} unterwegs`, amStartZahl: (n: number) => `${n} am Start`,
       filter: (n: number) => `Am Start ${n}`,
+      /** breit: Links steht die Spalte „Am Start“, die Kacheln zeigen nur, wer gestartet ist – der Filter „Alle“ heißt dort so */
+      filterGestartet: (n: number) => `Gestartet ${n}`,
       /** Spalte „Am Start“ (breite Ansicht) und Leiste „Als Nächstes“ (Smartphone) */
       spalte: {
         titel: 'Am Start', titelAuto: (sek: number) => `Am Start · alle ${sek} s`, titelHalt: 'Am Start · angehalten', warten: (n: number) => (n === 1 ? '1 wartet' : `${n} warten`),

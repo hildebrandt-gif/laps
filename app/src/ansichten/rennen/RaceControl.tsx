@@ -231,7 +231,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const filterWahl: [Filter, string][] = ruht
     ? [['alle', tx.filter.alle(zahl('alle'))], ['weiter', pr.filter.imRennen(zahl('weiter'))], ['raus', pr.filter.ausgeschieden(zahl('raus'))]]
     : [
-        ['alle', tx.filter.alle(zahl('alle'))],
+        ['alle', geteilt ? te.filterGestartet(zahl('alle')) : tx.filter.alle(zahl('alle'))],
         ...(einzeln && zahl('wartet') ? [['wartet', te.filter(zahl('wartet'))] as [Filter, string]] : []),
         ['unterwegs', tx.filter.unterwegs(zahl('unterwegs'))],
         ...(art !== 'zeit' ? [['im-ziel', tx.filter.imZiel(zahl('im-ziel'))] as [Filter, string]] : []),

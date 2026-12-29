@@ -265,6 +265,10 @@ test('Einzelstart von Hand: jede Person bekommt ihre eigene Uhr; Start und Ziele
   await expect(kachel(page, 'Mia')).toContainText('01:00');
   await expect(kachel(page, 'Noah')).toContainText('00:30');
   await expect(page.getByText(handy ? '3 am Start' : '3 unterwegs · 3 am Start')).toBeVisible();
+  // Filter: breit zeigen die Kacheln nur die Gestarteten (links steht „Am Start“), auf dem Smartphone alle sechs
+  const filter = page.locator('.rc-filterknopf');
+  if (handy) await expect(filter).toHaveText(['Alle 6', 'Am Start 3', 'Unterwegs 3', 'Im Ziel 0']);
+  else await expect(filter).toHaveText(['Gestartet 3', 'Unterwegs 3', 'Im Ziel 0']);
 
   // ein zweiter Tipp in den ersten 5 Sekunden nach dem eigenen Start ist kein Zieleinlauf
   await vor(page, 3);
