@@ -133,6 +133,10 @@ export const stoppuhr = {
     bannerRuhe: 'Antippen öffnet die Korrektur. Bestzeit und Durchschnitt werden nach jeder Änderung neu berechnet.',
     zeit: (e: Einheit) => (e === 'zeiten' ? 'Zeit' : `Zeit dieser ${eine(e)}`),
     loeschen: { titel: 'Zeit löschen', getan: (name: string) => `Zeit von ${name} gelöscht` },
+    umbuchen: {
+      wahl: (name: string) => `Zeit von ${name} umbuchen auf …`,
+      getan: (von: string, nach: string) => `Zeit von ${von} auf ${nach} umgebucht`
+    },
     nachtragen: {
       zeile: 'Zeit nachtragen',
       /** Auswahl, in welchen Durchgang die Zeit gehört (nur bei mehreren Durchgängen) */

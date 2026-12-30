@@ -295,13 +295,22 @@ test.describe('Stoppuhr: Übersicht und Person', () => {
     await expect(runden).toHaveText([/^D1 · Runde 11:38/, /^D1 · Runde 21:30.*Bestzeit$/, /^D2 · Runde 11:36/]);
     await expect(karteNoah.locator('.ld-werte')).toContainText('1:30');
 
+    // umbuchen: Es heißt „Zeit“, nicht „Zieleinlauf“
+    await karteNoah.getByRole('button', { name: 'D2 · Runde 1, 1:36: korrigieren' }).click();
+    await karteNoah.getByRole('button', { name: 'Auf andere Person umbuchen' }).click();
+    const wahl = page.getByRole('dialog', { name: 'Zeit von Noah umbuchen auf …' });
+    await wahl.getByRole('button', { name: /Lina/ }).click();
+    await expect(page.getByText('Zeit von Noah auf Lina umgebucht')).toBeVisible();
+    await expect(runden).toHaveText([/^D1 · Runde 11:38/, /^D1 · Runde 21:30.*Bestzeit$/]);
+
     // eine Zeit löschen
     await karteNoah.getByRole('button', { name: 'D1 · Runde 1, 1:38: korrigieren' }).click();
     await karteNoah.getByRole('button', { name: 'Zeit löschen' }).click();
     await expect(page.getByText('Zeit gelöscht')).toBeVisible();
-    await expect(karteNoah).toContainText('Stoppuhr · 2 Runden · ohne Wertung');
+    await expect(karteNoah).toContainText('Stoppuhr · 1 Runde · ohne Wertung');
     await page.keyboard.press('Escape');
-    await expect(zeilen(page).nth(1)).toContainText(/^02Noah2/);
+    await expect(zeilen(page).nth(1)).toContainText(/^02Noah1/);
+    await expect(zeilen(page).nth(2)).toContainText(/^03Lina11:36/);
   });
 
   test('Korrekturmodus: keine Filter und kein „Status ändern“; eine Zeit in einem früheren Durchgang nachtragen', async ({ page }) => {

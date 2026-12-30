@@ -535,13 +535,15 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
 export function Umbuchen({ leit, von, runde, onFertig, onZu }: { leit: Leitstand; von: Teilnehmer; /** 0 = erste Runde */ runde: number; onFertig: (nach: Teilnehmer) => void; onZu: () => void }) {
   const melde = useMeldung();
   const [ersetzen, setErsetzen] = useState<Teilnehmer | null>(null);
+  // Stoppuhr: Es gibt keinen „Zieleinlauf“ – umgebucht wird eine Zeit
+  const worte = leit.s.rennen.regeln.format === 'stoppuhr' ? t.stoppuhr.korrektur.umbuchen : tx.umbuchen;
   async function buche(nach: Teilnehmer, ja = false) {
     const a = await leit.s.eingabe({ art: 'umbuchen', von: von.id, nach: nach.id, runde, ...(ja ? { ersetzen: true } : {}) });
-    if (a.ok) { melde(tx.umbuchen.getan(von.name, nach.name)); onFertig(nach); }
+    if (a.ok) { melde(worte.getan(von.name, nach.name)); onFertig(nach); }
     else if (a.grund === 'schon-erfasst' && !ja) setErsetzen(nach);
     else { melde(tx.fehler[a.grund] ?? t.rennen.grund[a.grund] ?? tx.fehlerSonst, true); onZu(); }
   }
-  if (!ersetzen) return <PersonenWahl leit={leit} titel={tx.umbuchen.wahl(von.name)} ohne={von.id} onZu={onZu} onWahl={p => void buche(p)} />;
+  if (!ersetzen) return <PersonenWahl leit={leit} titel={worte.wahl(von.name)} ohne={von.id} onZu={onZu} onWahl={p => void buche(p)} />;
   return (
     <div className="rl-schleier oben">
       <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="kr-frage-titel">
