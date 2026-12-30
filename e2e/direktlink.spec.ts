@@ -54,10 +54,19 @@ test.describe('Direktlink ins Proberennen', () => {
     });
   }
 
+  test('„?probe=stoppuhr“ startet sofort ein Proberennen mit der Stoppuhr: alle stehen bereit', async ({ page }) => {
+    await page.goto('/?probe=stoppuhr');
+    await expect(leiste(page)).toContainText('Proberennen · Stoppuhr');
+    await expect(page.getByText('Stoppuhr · Runden à 400 m').first()).toBeVisible();
+    for (const laeufer of LAEUFER) await expect(page.getByText(laeufer, { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Stoppuhr\s*Starten/ })).toBeVisible();
+    expect((await adresse(page)).zusatz).toBe('');
+  });
+
   test('„?probe“ öffnet beim allerersten Aufruf die Auswahl des Proberennens; „Abbrechen“ lässt die App, wie sie ist', async ({ page }) => {
     await page.goto('/?probe');
     const wahl = page.getByRole('alertdialog', { name: 'Proberennen' });
-    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, /Schätzlauf/, /Spendenlauf/, 'Abbrechen']);
+    await expect(wahl.getByRole('button')).toHaveText([/Pace Up/, /Classic Race/, /Pace Race/, /Last One Standing/, /Schätzlauf/, /Spendenlauf/, /Stoppuhr/, 'Abbrechen']);
     await expect(page.getByRole('heading', { name: ERSTER_START })).toBeVisible(); // dahinter: der erste Start
     expect(await adresse(page)).toMatchObject({ weg: '/', zusatz: '' });
     await pruefeAnsicht(page);

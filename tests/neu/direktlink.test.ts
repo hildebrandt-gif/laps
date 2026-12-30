@@ -15,13 +15,14 @@ describe('Direktlink ins Proberennen: was die Adresse verlangt', () => {
     expect(leseDirektlink('?probe=')).toEqual({ art: 'wahl' });
   });
 
-  it('die sechs Formate tragen in der Adresse ihren Namen, nicht die interne Kennung', () => {
+  it('die Formate tragen in der Adresse ihren Namen, nicht die interne Kennung', () => {
     expect(leseDirektlink('?probe=classic-race')).toEqual({ art: 'format', format: 'klassisch' });
     expect(leseDirektlink('?probe=pace-up')).toEqual({ art: 'format', format: 'pace-up' });
     expect(leseDirektlink('?probe=pace-race')).toEqual({ art: 'format', format: 'pace-race' });
     expect(leseDirektlink('?probe=last-one-standing')).toEqual({ art: 'format', format: 'last-one-standing' });
     expect(leseDirektlink('?probe=schaetzlauf')).toEqual({ art: 'format', format: 'schaetzlauf' });
     expect(leseDirektlink('?probe=spendenlauf')).toEqual({ art: 'format', format: 'spendenlauf' });
+    expect(leseDirektlink('?probe=stoppuhr')).toEqual({ art: 'format', format: 'stoppuhr' });
     expect(leseDirektlink('?probe=Pace-Up')).toEqual({ art: 'format', format: 'pace-up' }); // Schreibweise egal
     expect(leseDirektlink('?utm_source=x&probe=pace-race')).toEqual({ art: 'format', format: 'pace-race' });
   });

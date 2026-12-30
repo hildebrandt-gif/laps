@@ -104,11 +104,18 @@ const TYP = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 
 export const XLSX_TYP = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+export interface Blatt { zeilen: Zellwert[][]; blatt: string; kopfzeile?: number }
+
 /**
  * Die Excel-Datei. zeilen: Zeilen × Zellen; leere Texte bleiben leere Zellen. kopfzeile: Nummer der Zeile (ab 0), die
  * fett gesetzt wird und beim Scrollen oben stehen bleibt. blatt: Name des Tabellenblatts.
  */
 export function xlsxDatei(zeilen: Zellwert[][], { blatt, kopfzeile }: { blatt: string; kopfzeile?: number }): Uint8Array<ArrayBuffer> {
+  return xlsxMappe([{ zeilen, blatt, ...(kopfzeile !== undefined ? { kopfzeile } : {}) }]);
+}
+
+/** Dieselbe Datei mit mehreren Tabellenblättern (Stoppuhr: „Übersicht“ und „Alle Zeiten“). */
+export function xlsxMappe(blaetter: Blatt[]): Uint8Array<ArrayBuffer> {
   const texte: string[] = [];
   const nummer = new Map<string, number>();
   const textNr = (text: string) => {
@@ -117,28 +124,30 @@ export function xlsxDatei(zeilen: Zellwert[][], { blatt, kopfzeile }: { blatt: s
     return n;
   };
 
-  const breiten: number[] = [];
-  const zeilenXml = zeilen.map((zeile, r) => {
-    const fett = r === kopfzeile ? ' s="1"' : '';
-    const zellen = zeile.map((wert, c) => {
-      const ort = spalte(c) + (r + 1);
-      const laenge = String(wert).length;
-      // die Überschrift über einer Tabelle (eine einzelne Zelle in der ersten Zeile) bestimmt keine Breite
-      if (!(zeile.length === 1 && r !== kopfzeile)) breiten[c] = Math.max(breiten[c] ?? 0, laenge);
-      if (typeof wert === 'number' && Number.isFinite(wert)) return `<c r="${ort}"${fett}><v>${wert}</v></c>`;
-      const text = String(wert);
-      return text === '' ? '' : `<c r="${ort}"${fett} t="s"><v>${textNr(text)}</v></c>`;
+  const blattXml = ({ zeilen, kopfzeile }: Blatt, erstes: boolean): string => {
+    const breiten: number[] = [];
+    const zeilenXml = zeilen.map((zeile, r) => {
+      const fett = r === kopfzeile ? ' s="1"' : '';
+      const zellen = zeile.map((wert, c) => {
+        const ort = spalte(c) + (r + 1);
+        const laenge = String(wert).length;
+        // die Überschrift über einer Tabelle (eine einzelne Zelle in der ersten Zeile) bestimmt keine Breite
+        if (!(zeile.length === 1 && r !== kopfzeile)) breiten[c] = Math.max(breiten[c] ?? 0, laenge);
+        if (typeof wert === 'number' && Number.isFinite(wert)) return `<c r="${ort}"${fett}><v>${wert}</v></c>`;
+        const text = String(wert);
+        return text === '' ? '' : `<c r="${ort}"${fett} t="s"><v>${textNr(text)}</v></c>`;
+      }).join('');
+      return `<row r="${r + 1}">${zellen}</row>`;
     }).join('');
-    return `<row r="${r + 1}">${zellen}</row>`;
-  }).join('');
-
-  const spalten = breiten.length
-    ? '<cols>' + breiten.map((b, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(40, Math.max(8, b + 2))}" customWidth="1"/>`).join('') + '</cols>'
-    : '';
-  const fixiert = kopfzeile !== undefined
-    ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${kopfzeile + 1}" topLeftCell="A${kopfzeile + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
-    : '';
-  const blattXml = `${KOPF}<worksheet xmlns="${HAUPT}">${fixiert}${spalten}<sheetData>${zeilenXml}</sheetData></worksheet>`;
+    const spalten = breiten.length
+      ? '<cols>' + breiten.map((b, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(40, Math.max(8, b + 2))}" customWidth="1"/>`).join('') + '</cols>'
+      : '';
+    const fixiert = kopfzeile !== undefined
+      ? `<sheetViews><sheetView${erstes ? '' : ' tabSelected="0"'} workbookViewId="0"><pane ySplit="${kopfzeile + 1}" topLeftCell="A${kopfzeile + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      : '';
+    return `${KOPF}<worksheet xmlns="${HAUPT}">${fixiert}${spalten}<sheetData>${zeilenXml}</sheetData></worksheet>`;
+  };
+  const blattXmls = blaetter.map((b, i) => blattXml(b, i === 0));
   const texteXml = `${KOPF}<sst xmlns="${HAUPT}" count="${texte.length}" uniqueCount="${texte.length}">`
     + texte.map(t => `<si><t${/^\s|\s$/.test(t) ? ' xml:space="preserve"' : ''}>${xml(t)}</t></si>`).join('') + '</sst>';
   const stile = `${KOPF}<styleSheet xmlns="${HAUPT}">`
@@ -149,22 +158,24 @@ export function xlsxDatei(zeilen: Zellwert[][], { blatt, kopfzeile }: { blatt: s
     + '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
     + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   // Blattnamen: höchstens 31 Zeichen, ohne : \ / ? * [ ]
-  const name = blatt.replace(/[:\\/?*[\]]/g, ' ').trim().slice(0, 31) || 'Tabelle';
+  const namen = blaetter.map(b => b.blatt.replace(/[:\\/?*[\]]/g, ' ').trim().slice(0, 31) || 'Tabelle');
+  const n = blaetter.length;
 
   return zip([
     { name: '[Content_Types].xml', inhalt: kodiere(`${KOPF}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
       + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
       + `<Override PartName="/xl/workbook.xml" ContentType="${TYP}.sheet.main+xml"/>`
-      + `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${TYP}.worksheet+xml"/>`
+      + blaetter.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${TYP}.worksheet+xml"/>`).join('')
       + `<Override PartName="/xl/styles.xml" ContentType="${TYP}.styles+xml"/>`
       + `<Override PartName="/xl/sharedStrings.xml" ContentType="${TYP}.sharedStrings+xml"/></Types>`) },
     { name: '_rels/.rels', inhalt: kodiere(`${KOPF}<Relationships xmlns="${PAKET}"><Relationship Id="rId1" Type="${BEZUG}/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
-    { name: 'xl/workbook.xml', inhalt: kodiere(`${KOPF}<workbook xmlns="${HAUPT}" xmlns:r="${BEZUG}"><sheets><sheet name="${xml(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+    { name: 'xl/workbook.xml', inhalt: kodiere(`${KOPF}<workbook xmlns="${HAUPT}" xmlns:r="${BEZUG}"><sheets>`
+      + namen.map((name, i) => `<sheet name="${xml(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>') },
     { name: 'xl/_rels/workbook.xml.rels', inhalt: kodiere(`${KOPF}<Relationships xmlns="${PAKET}">`
-      + `<Relationship Id="rId1" Type="${BEZUG}/worksheet" Target="worksheets/sheet1.xml"/>`
-      + `<Relationship Id="rId2" Type="${BEZUG}/styles" Target="styles.xml"/>`
-      + `<Relationship Id="rId3" Type="${BEZUG}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`) },
-    { name: 'xl/worksheets/sheet1.xml', inhalt: kodiere(blattXml) },
+      + blaetter.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${BEZUG}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + `<Relationship Id="rId${n + 1}" Type="${BEZUG}/styles" Target="styles.xml"/>`
+      + `<Relationship Id="rId${n + 2}" Type="${BEZUG}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`) },
+    ...blattXmls.map((inhalt, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, inhalt: kodiere(inhalt) })),
     { name: 'xl/styles.xml', inhalt: kodiere(stile) },
     { name: 'xl/sharedStrings.xml', inhalt: kodiere(texteXml) }
   ]);

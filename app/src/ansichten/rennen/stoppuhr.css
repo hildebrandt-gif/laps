@@ -12,3 +12,46 @@
 .rc-uhr.gestapelt.su-uhr .rc-ws-neben { height: 44px; padding: 0 12px; gap: 7px; font-size: 14.5px; }
 .rc-uhr.gestapelt.su-uhr .rc-ws-neben svg { width: 16px; height: 16px; }
 .su-zurueck { color: var(--akzent-schrift); font-size: 22px; font-weight: 700; line-height: 1; }
+
+/* Übersicht (Vorlagen „uebersicht“): Tabelle nach Startnummer, ohne Plätze */
+.su-kopf .lb-pr-text b { font-size: 19px; }
+.su-wahl { flex: none; align-self: center; }
+.su-tafel .su-zeile { column-gap: 10px; padding-left: 16px; padding-right: 16px; }
+.su-tafel button.su-zeile { height: 58px; }
+.su-tafel .lb-kopfzeile { align-items: center; padding-top: 0; padding-bottom: 0; min-height: 44px; }
+.su-nr { font-size: 18px; font-weight: 800; color: var(--text-leise); font-variant-numeric: tabular-nums; }
+.su-name { min-width: 0; font-size: 17.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.su-zelle { text-align: right; font-size: 16.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.su-zelle.beste { font-size: 18px; font-weight: 900; }
+.su-zelle.leise { color: var(--text-leise); }
+.su-sortieren { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.su-sortieren span { font-size: 11px; letter-spacing: 0; }
+.su-sortieren[aria-pressed='true'] { color: var(--format-stoppuhr-schrift); }
+/* Karte der Person: der Stand in der Farbe des Formats, die Bestzeit markiert */
+.ld-stand.su-stand { color: var(--format-stoppuhr-schrift); }
+.ld-note.bestzeit { color: var(--format-stoppuhr-schrift); font-size: 15.5px; }
+.ld:has(.su-stand) .ld-zeile { grid-template-columns: 140px 100px 100px minmax(0, 1fr); }
+@media (max-width: 640px) {
+  .su-kopf { column-gap: 10px; }
+  .su-kopf.lb-uhr .lb-pr-zeit { font-size: 40px; }
+  .su-kopf.lb-uhr .lb-pr-text b { font-size: 16px; white-space: nowrap; }
+  .su-wahl { flex: 1 1 100%; align-self: stretch; }
+  .su-wahl button { flex: 1; padding: 0 8px; }
+  .su-tafel .su-zeile { column-gap: 6px; padding-left: 12px; padding-right: 12px; min-width: 0; }
+  .su-tafel button.su-zeile { height: 52px; }
+  .su-nr { font-size: 16px; }
+  .su-name { font-size: 16.5px; }
+  .su-zelle { font-size: 15.5px; }
+  .su-zelle.beste { font-size: 16.5px; }
+  .su-sortieren { gap: 3px; margin-right: -4px; padding: 0 4px; }
+  .su-sortieren span { font-size: 9px; }
+  .su-tafel .lb-kopfzeile { letter-spacing: 0.08em; }
+  .ld:has(.su-stand) .ld-zeile { grid-template-columns: 118px 80px minmax(0, 1fr); }
+}
+/* Korrekturmodus: Auswahl, in welchen Durchgang eine nachgetragene Zeit gehört */
+.su-wohin { align-self: stretch; flex-wrap: wrap; margin-bottom: 10px; background: var(--feld); }
+.su-wohin button { flex: 1; }
+.su-wohin button[aria-checked='true'] { background: var(--flaeche); }
+/* Nach dem Beenden: die Excel-Datei direkt aus der Übersicht */
+.su-excel { flex: none; align-self: center; }
+@media (max-width: 640px) { .su-excel { flex: 1 1 100%; } }

@@ -38,6 +38,7 @@ import { Zieleingabe } from './Nummernfenster';
 import type { Eingabeart } from './Nummernfenster';
 import { RaceControl } from './RaceControl';
 import { RennenBeendet } from './RennenBeendet';
+import { StoppuhrUebersicht } from './StoppuhrUebersicht';
 import { RennenBereit } from './RennenBereit';
 import { RundenPause } from './RundenPause';
 import { AlleImZiel } from './Schaetzlauf';
@@ -421,7 +422,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
         </div>
       )}
       {korrektur && <Korrektur leit={leit} onEnde={() => setKorrektur(false)} />}
-      {stand && <Leaderboard leit={leit} />}
+      {stand && (stoppuhr ? <StoppuhrUebersicht leit={leit} /> : <Leaderboard leit={leit} />)}
       {/* Pace Race: Die Pause zwischen zwei Runden steht in derselben Ansicht (design/screens/LivePaceRace). */}
       {(laeuft || (paceRace && st.phase === 'pause')) && !korrektur && !stand && <RaceControl leit={leit} fenster={zieleingabe} />}
       {st.phase === 'pause' && !paceRace && !korrektur && !stand && <RundenPause leit={leit} />}

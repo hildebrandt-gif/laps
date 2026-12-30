@@ -554,12 +554,13 @@ function Aufdecken({ e, naechster, onAufdecken, onAlle, onZurueck }: { e: Ehrung
  * Läufer-Details: alle Runden einer Person, bestätigte und die vorläufige klar unterschieden. Jede Runde lässt sich
  * antippen und korrigieren (Zeit ändern, löschen, umbuchen); alles Abhängige wird danach neu berechnet.
  */
-function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Leitstand; /** das Rennen aus Sicht der gewählten Wertung: Der Platz im Fenster ist der aus der Tabelle */ sicht: RennenSicht; id: string; /** Schätzlauf: Ist die Auflösung gezeigt? (sonst immer) */ aufgeloest: boolean; onSchliessen: () => void }) {
+export function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Leitstand; /** das Rennen aus Sicht der gewählten Wertung: Der Platz im Fenster ist der aus der Tabelle */ sicht: RennenSicht; id: string; /** Schätzlauf: Ist die Auflösung gezeigt? (sonst immer) */ aufgeloest: boolean; onSchliessen: () => void }) {
   const { s } = leit;
   const melde = useMeldung();
   const titelId = useId();
   const ref = useRef<HTMLElement>(null);
   const [umbuchen, setUmbuchen] = useState(false);
+  const schmal = useMedium(SCHMAL);
   useEffect(() => {
     const taste = (e: KeyboardEvent) => { if (e.key === 'Escape' && !umbuchen) onSchliessen(); };
     document.addEventListener('keydown', taste);
@@ -578,11 +579,14 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
   const paceUp = regeln.format === 'pace-up';
   const klassisch = mitDurchfahrten(regeln.format);
   const strecke = klassisch && rundenSoll(regeln) === 1;
+  // Stoppuhr: Die Zeilen heißen „D1 · Runde 1“, es gibt kein „aufgegeben“ und keine Urkunde
+  const stoppuhr = regeln.format === 'stoppuhr';
+  const sp = t.stoppuhr.person;
   const raus = s.z.raus[p.id] !== undefined;
   const imZiel = klassisch && (s.z.durchfahrten[p.id]?.length ?? 0) >= rundenSoll(regeln);
   // Pace Race: Wer am Zeitlimit ausgeschieden ist, kann nicht mehr aufgeben.
   const ausgeschieden = !!s.W.zeilen.find(zeile => zeile.teilnehmer.id === p.id)?.aus;
-  const kannAufgeben = !raus && !ausgeschieden && !s.z.dns[p.id] && s.st.phase !== 'beendet' && s.st.phase !== 'bereit' && !imZiel;
+  const kannAufgeben = !stoppuhr && !raus && !ausgeschieden && !s.z.dns[p.id] && s.st.phase !== 'beendet' && s.st.phase !== 'bereit' && !imZiel;
   const fehlerText = (grund: keyof typeof k.fehler) => k.fehler[grund] ?? t.rennen.grund[grund] ?? k.fehlerSonst;
   const mitZeit = d.runden.filter(r => r.sek !== undefined);
   const gewaehlt = mitZeit.find(r => r.runde - 1 === wahl) ?? mitZeit[mitZeit.length - 1];
@@ -613,7 +617,7 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
   async function loesche() {
     if (!gewaehlt) return;
     const a = await s.eingabe({ art: 'zeit', teilnehmer: p.id, runde: gewaehlt.runde - 1, sek: null });
-    if (a.ok) { setWahl(null); setZeit(null); melde(x.geloescht); } else melde(fehlerText(a.grund), true);
+    if (a.ok) { setWahl(null); setZeit(null); melde(stoppuhr ? sp.geloescht : x.geloescht); } else melde(fehlerText(a.grund), true);
   }
   async function schalteRaus(an: boolean) {
     const a = await s.eingabe({ art: 'raus', teilnehmer: p.id, an, ...(paceUp && !an ? { versehen: true } : {}) });
@@ -627,15 +631,15 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
         <div>
           <h2 id={titelId}>{p.name}</h2>
           <div className="ld-nr">{x.startnr(p.startnummer.padStart(2, '0'))}</div>
-          {d.stand && <div className="ld-stand">{d.stand}</div>}
+          {d.stand && <div className={'ld-stand' + (stoppuhr ? ' su-stand' : '')}>{d.stand}</div>}
         </div>
         {/* Classic Race über eine Strecke: keine Rundenliste – Zeit, Pace und Strecke stehen darunter */}
         {!d.eineStrecke && <div className="ld-runden">
-          {d.runden.length === 0 && <p>{x.keineRunden}</p>}
+          {d.runden.length === 0 && <p>{stoppuhr ? sp.keine : x.keineRunden}</p>}
           {d.runden.map(r => {
             const inhalt = (
               <>
-                <span className="ld-runde">{x.runde(r.runde)}</span>
+                <span className="ld-runde">{r.titel ?? x.runde(r.runde)}</span>
                 <b>{r.zeit}</b>
                 <span className="ld-pace">{r.pace && x.proKm(r.pace)}</span>
                 <span className={'ld-note ' + r.art}>{r.hinweis}</span>
@@ -643,12 +647,12 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
             );
             return r.sek === undefined
               ? <div key={r.runde} className="ld-zeile">{inhalt}</div>
-              : <button key={r.runde} type="button" className={'ld-zeile' + (gewaehlt === r ? ' gewaehlt' : '')} aria-pressed={gewaehlt === r} aria-label={x.rundeWaehlen(r.runde, r.zeit)} onClick={() => waehle(r.runde - 1)}>{inhalt}</button>;
+              : <button key={r.runde} type="button" className={'ld-zeile' + (gewaehlt === r ? ' gewaehlt' : '')} aria-pressed={gewaehlt === r} aria-label={r.titel ? sp.waehlen(r.titel, r.zeit) : x.rundeWaehlen(r.runde, r.zeit)} onClick={() => waehle(r.runde - 1)}>{inhalt}</button>;
           })}
         </div>}
         {/* Schätzlauf: Solange die Zeiten verdeckt sind, steht hier nichts, was sie verrät. */}
         {d.werte.length > 0
-          ? <div className="ld-werte">{d.werte.map(w => <div key={w.titel}><div>{w.titel}</div><div>{w.wert}</div></div>)}</div>
+          ? <div className="ld-werte">{d.werte.map(w => <div key={w.titel}><div>{schmal && w.kurz ? w.kurz : w.titel}</div><div>{w.wert}</div></div>)}</div>
           : regeln.format === 'schaetzlauf' && <p className="ld-klein">{ts.control.detailVerdeckt}</p>}
         {ziele.length > 0 && (
           <div className="ld-korrektur ld-welle">
@@ -659,20 +663,20 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
         )}
         {(gewaehlt || kannAufgeben || (raus && kannRausZurueck(s.rennen, p.id))) && (
           <div className="ld-korrektur">
-            <span className="rl-marke">{gewaehlt && !strecke ? x.korrekturVon(gewaehlt.runde) : x.korrektur}</span>
+            <span className="rl-marke">{gewaehlt?.titel ? sp.korrektur(gewaehlt.titel) : gewaehlt && !strecke ? x.korrekturVon(gewaehlt.runde) : x.korrektur}</span>
             {gewaehlt && (
               <>
-                {mitZeit.length > 1 && <span className="ld-klein">{x.antippen}</span>}
+                {mitZeit.length > 1 && <span className="ld-klein">{stoppuhr ? sp.antippen(regeln.einheit ?? 'runden') : x.antippen}</span>}
                 <form onSubmit={ev => void speichern(ev)}>
-                  <label htmlFor={titelId + 'zeit'}>{strecke ? x.zielzeit : x.runde(gewaehlt.runde)}</label>
-                  <input id={titelId + 'zeit'} key={gewaehlt.runde} aria-label={strecke ? x.zielzeit : x.zeitRunde(gewaehlt.runde)} inputMode="decimal" autoComplete="off"
+                  <label htmlFor={titelId + 'zeit'}>{gewaehlt.kurz ?? (strecke ? x.zielzeit : x.runde(gewaehlt.runde))}</label>
+                  <input id={titelId + 'zeit'} key={gewaehlt.runde} aria-label={gewaehlt.titel ? sp.zeit(gewaehlt.titel) : strecke ? x.zielzeit : x.zeitRunde(gewaehlt.runde)} inputMode="decimal" autoComplete="off"
                     value={zeit ?? fmtZeit(gewaehlt.sek)} onChange={ev => setZeit(ev.target.value)} />
                   <button type="submit" className="rl-knopf">{x.speichern}</button>
                 </form>
               </>
             )}
             <div className="ld-knoepfe">
-              {gewaehlt && <button type="button" className="rl-knopf" onClick={() => void loesche()}>{x.loeschen}</button>}
+              {gewaehlt && <button type="button" className="rl-knopf" onClick={() => void loesche()}>{stoppuhr ? sp.loeschen : x.loeschen}</button>}
               {gewaehlt && <button type="button" className="rl-knopf" onClick={() => setUmbuchen(true)}>{x.umbuchen}</button>}
               {kannAufgeben && <button type="button" className="rc-beenden" onClick={() => void schalteRaus(true)}>{paceUp ? x.aufgebenPaceUp : x.aufgeben}</button>}
               {raus && kannRausZurueck(s.rennen, p.id) && <button type="button" className="rl-knopf" onClick={() => void schalteRaus(false)}>{x.zurueck}</button>}
@@ -680,7 +684,7 @@ function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { leit: Le
           </div>
         )}
         {/* „Urkunde“ erst nach Rennende */}
-        {s.st.phase === 'beendet' && aufgeloest && mitZeit.length > 0 && <a className="rl-knopf ld-urkunde" href={wegZu.eventUrkunden(s.id, p.id)}>{x.urkunde}</a>}
+        {s.st.phase === 'beendet' && aufgeloest && !stoppuhr && mitZeit.length > 0 && <a className="rl-knopf ld-urkunde" href={wegZu.eventUrkunden(s.id, p.id)}>{x.urkunde}</a>}
       </section>
       {umbuchen && gewaehlt && (
         <Umbuchen leit={leit} von={p} runde={gewaehlt.runde - 1} onZu={() => setUmbuchen(false)} onFertig={() => { setUmbuchen(false); setWahl(null); setZeit(null); }} />

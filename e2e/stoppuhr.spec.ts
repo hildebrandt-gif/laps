@@ -204,3 +204,198 @@ test.describe('Stoppuhr messen', () => {
     await expect(karte(page, 'Bahntraining')).toContainText('ohne Wertung');
   });
 });
+
+/** Noah 1:38 und 1:40, Mia 1:55 im ersten Durchgang; ab 10:00 Durchgang 2 mit Noah 1:36. Die Uhr steht danach auf 01:36. */
+async function zweiDurchgaenge(page: Page) {
+  await bereit(page);
+  await starten(page);
+  await vor(page, 98);
+  await kachel(page, 'Noah').click();
+  await vor(page, 17);
+  await kachel(page, 'Mia').click();
+  await vor(page, 83);
+  await kachel(page, 'Noah').click();
+  await vor(page, 402); // 10:00
+  await page.getByRole('button', { name: 'Neuer Durchgang' }).click();
+  await page.getByRole('button', { name: 'Durchgang 2 starten' }).click();
+  await vor(page, 96);
+  await kachel(page, 'Noah').click();
+}
+const tafel = (page: Page) => page.getByRole('region', { name: 'Übersicht' });
+const zeilen = (page: Page) => tafel(page).locator('button.lb-zeile');
+const schmal = (page: Page) => (page.viewportSize()?.width ?? 1000) <= 640;
+
+test.describe('Stoppuhr: Übersicht und Person', () => {
+  test('Übersicht nach Startnummer, ohne Plätze; „Beste“ sortiert um; die Auswahl zeigt einen Durchgang allein', async ({ page }) => {
+    await zweiDurchgaenge(page);
+    await reiter(page, 'Übersicht').click();
+    await expect(uhr(page)).toHaveText('01:36');
+    await expect(page.getByText('Stoppuhr · Runden à 400 m').first()).toBeVisible();
+    await expect(page.getByText('Durchgang 2 · ohne Wertung')).toBeVisible();
+    await expect(zeilen(page)).toHaveCount(3);
+    if (schmal(page)) {
+      await expect(zeilen(page)).toHaveText([/^01Mia11:551:55$/, /^02Noah31:361:38$/, /^03Lina0––$/]);
+    } else {
+      await expect(zeilen(page)).toHaveText([/^01Mia11:551:551:554:48\/km$/, /^02Noah31:361:381:364:00\/km$/, /^03Lina0––––$/]);
+      await expect(tafel(page).locator('.lb-kopfzeile')).toContainText('Bestes Tempo');
+    }
+    // keine Plätze, kein Podest, keine Wertung
+    await expect(page.getByText(/Platz|Podest|Siegerehrung|vorläufig/)).toHaveCount(0);
+    await pruefeAnsicht(page);
+
+    // ein Tipp auf „Beste“ sortiert nach Bestzeit, ein weiterer zurück nach Startnummer
+    const beste = tafel(page).getByRole('button', { name: 'Beste' });
+    await expect(beste).toHaveAttribute('aria-pressed', 'false');
+    await beste.click();
+    await expect(beste).toHaveAttribute('aria-pressed', 'true');
+    await expect(zeilen(page)).toHaveText([/Noah/, /Mia/, /Lina/]);
+    await beste.click();
+    await expect(zeilen(page)).toHaveText([/Mia/, /Noah/, /Lina/]);
+
+    // ein Durchgang allein
+    const wahl = page.getByRole('radiogroup', { name: 'Durchgang' });
+    await expect(wahl.getByRole('radio')).toHaveText(schmal(page) ? ['Alle', 'D1', 'D2'] : ['Alle', 'Durchgang 1', 'Durchgang 2']);
+    await wahl.getByRole('radio', { name: 'Durchgang 1' }).click();
+    await expect(zeilen(page).nth(1)).toHaveText(schmal(page) ? /^02Noah21:381:39$/ : /^02Noah21:381:391:404:05\/km$/);
+    await wahl.getByRole('radio', { name: 'Durchgang 2' }).click();
+    await expect(zeilen(page).nth(1)).toHaveText(schmal(page) ? /^02Noah11:361:36$/ : /^02Noah11:361:361:364:00\/km$/);
+    await expect(zeilen(page).nth(0)).toHaveText(/^01Mia0–/);
+    await pruefeAnsicht(page);
+    await wahl.getByRole('radio', { name: 'Alle' }).click();
+
+    // unten die Leiste: Ein Tipp hält eine Zeit fest, die Tabelle rechnet sofort neu
+    await vor(page, 14); // 1:50 im zweiten Durchgang
+    await page.getByRole('button', { name: '01 Mia: Zeit festhalten' }).click();
+    await expect(zeilen(page).nth(0)).toHaveText(schmal(page) ? /^01Mia21:501:53$/ : /^01Mia21:501:531:504:35\/km$/);
+    await neuLaden(page);
+    await expect(zeilen(page).nth(0)).toContainText('1:50');
+  });
+
+  test('Karte der Person: alle Zeiten mit Durchgang, „Bestzeit“ markiert; Zeit ändern und löschen', async ({ page }) => {
+    await zweiDurchgaenge(page);
+    await reiter(page, 'Übersicht').click();
+    await zeilen(page).nth(1).click();
+    const karteNoah = page.getByRole('dialog', { name: /Noah/ });
+    await expect(karteNoah).toContainText('Stoppuhr · 3 Runden · ohne Wertung');
+    const runden = karteNoah.locator('.ld-zeile');
+    await expect(runden).toHaveText([/^D1 · Runde 11:38/, /^D1 · Runde 21:40/, /^D2 · Runde 11:36.*Bestzeit$/]);
+    if (!schmal(page)) await expect(runden.nth(0)).toContainText('4:05/km');
+    await expect(karteNoah.locator('.ld-werte')).toHaveText(schmal(page) ? /Runden3Beste1:36Schnitt1:38/ : /Runden3Beste1:36Durchschnitt1:38/);
+    await expect(karteNoah.getByText('Korrektur · D2 · Runde 1')).toBeVisible();
+    await expect(karteNoah.getByText('Runde antippen, um sie zu korrigieren.')).toBeVisible();
+    // nichts, was zu einem Rennen gehört
+    await expect(karteNoah.getByRole('button', { name: /[Aa]ufgeben|Aufgabe/ })).toHaveCount(0);
+    await pruefeAnsicht(page);
+
+    // eine Zeit ändern: Bestzeit und Durchschnitt rechnen neu
+    await karteNoah.getByRole('button', { name: 'D1 · Runde 2, 1:40: korrigieren' }).click();
+    await expect(karteNoah.getByText('Korrektur · D1 · Runde 2')).toBeVisible();
+    await karteNoah.getByRole('textbox', { name: 'Zeit D1 · Runde 2' }).fill('1:30');
+    await karteNoah.getByRole('button', { name: 'Speichern' }).click();
+    await expect(runden).toHaveText([/^D1 · Runde 11:38/, /^D1 · Runde 21:30.*Bestzeit$/, /^D2 · Runde 11:36/]);
+    await expect(karteNoah.locator('.ld-werte')).toContainText('1:30');
+
+    // eine Zeit löschen
+    await karteNoah.getByRole('button', { name: 'D1 · Runde 1, 1:38: korrigieren' }).click();
+    await karteNoah.getByRole('button', { name: 'Zeit löschen' }).click();
+    await expect(page.getByText('Zeit gelöscht')).toBeVisible();
+    await expect(karteNoah).toContainText('Stoppuhr · 2 Runden · ohne Wertung');
+    await page.keyboard.press('Escape');
+    await expect(zeilen(page).nth(1)).toContainText(/^02Noah2/);
+  });
+
+  test('Korrekturmodus: keine Filter und kein „Status ändern“; eine Zeit in einem früheren Durchgang nachtragen', async ({ page }) => {
+    await zweiDurchgaenge(page);
+    await aktion(page, 'Korrekturmodus');
+    await expect(page.getByText('die Uhr läuft im Hintergrund weiter')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Unterwegs|Im Ziel|Raus) \d/ })).toHaveCount(0);
+    await page.getByRole('region', { name: 'Personen' }).getByRole('button', { name: /Lina/ }).click();
+    const seite = page.getByRole('complementary', { name: 'Ausgewählt' });
+    await expect(seite.getByText('Status ändern')).toHaveCount(0);
+    await expect(seite.getByRole('button', { name: /Aufgabe|nicht angetreten/i })).toHaveCount(0);
+    await pruefeAnsicht(page);
+    // nachtragen: wahlweise in Durchgang 1
+    const nachtragen = seite.getByRole('button', { name: /Zeit nachtragen/ }).first();
+    if ((await nachtragen.getAttribute('aria-expanded')) !== 'true') await nachtragen.click();
+    await seite.getByRole('radiogroup', { name: 'In welchen Durchgang?' }).getByRole('radio', { name: 'Durchgang 1' }).click();
+    await seite.getByRole('textbox', { name: 'Zeit der Runde' }).fill('2:05');
+    await seite.locator('button.kr-speichern').click();
+    await expect(page.getByText('Zeit für Lina nachgetragen')).toBeVisible();
+    await expect(seite.getByText('D1 · Runde 1')).toBeVisible();
+
+    // Noah: Die Zeilen tragen Durchgang und Nummer
+    await page.getByRole('region', { name: 'Personen' }).getByRole('button', { name: /Noah/ }).click();
+    await expect(seite.locator('.kr-erf-was')).toContainText(['D1 · Runde 1', 'D1 · Runde 2', 'D2 · Runde 1']);
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page).nth(2)).toHaveText(/^03Lina12:052:05/);
+  });
+});
+
+test.describe('Stoppuhr: Abschluss', () => {
+  test('nach „Beenden“: Übersicht ohne Siegerehrung und Urkunden, Excel-Datei aus der Übersicht und aus den Einstellungen', async ({ page }) => {
+    await zweiDurchgaenge(page);
+    await aktion(page, 'Beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText('Stoppuhr beendet')).toBeVisible();
+    await expect(page.getByText(/Siegerehrung|Urkunde/)).toHaveCount(0);
+    await pruefeAnsicht(page);
+    const erste = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Als Excel-Datei speichern' }).click();
+    expect((await erste).suggestedFilename()).toMatch(/^Bahntraining.*\.xlsx$/);
+
+    await page.getByRole('link', { name: 'Zur Übersicht' }).click();
+    await expect(page.getByText('Beendet · ohne Wertung')).toBeVisible();
+    await expect(page.getByRole('timer')).toHaveCount(0);
+    await expect(zeilen(page)).toHaveText([/^01Mia11:55/, /^02Noah31:36/, /^03Lina0–/]);
+    await expect(page.getByText(/Siegerehrung|Urkunde|Podest|Platz/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Zeit festhalten/ })).toHaveCount(0);
+    await pruefeAnsicht(page);
+    // Zeiten lassen sich weiter korrigieren
+    await zeilen(page).nth(0).click();
+    const karteMia = page.getByRole('dialog', { name: /Mia/ });
+    await karteMia.getByRole('textbox', { name: 'Zeit Runde 1' }).or(karteMia.getByRole('textbox', { name: 'Zeit D1 · Runde 1' })).fill('1:50');
+    await karteMia.getByRole('button', { name: 'Speichern' }).click();
+    await page.keyboard.press('Escape');
+    await expect(zeilen(page).nth(0)).toHaveText(/^01Mia11:50/);
+    await expect(karteMia.getByRole('link', { name: /Urkunde/ })).toHaveCount(0);
+
+    await reiter(page, 'Einstellungen').click();
+    const zweite = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Übersicht exportieren/ }).click();
+    expect((await zweite).suggestedFilename()).toMatch(/^Bahntraining.*\.xlsx$/);
+    await expect(page.getByText('Übersicht gespeichert').last()).toBeVisible();
+  });
+
+  test('ohne Netz: anlegen, messen, neuer Durchgang, Übersicht und Beenden laufen vollständig auf dem Gerät', async ({ page, context }) => {
+    await start(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+    await context.setOffline(true);
+    await bisRennenBereit(page, 'Im Funkloch', { format: 'Stoppuhr', teilnehmer: ['Mia', 'Noah'], aus: ['Start-Countdown'], strecke: async () => { await plus(page).click(); } });
+    await starten(page);
+    await kachel(page, 'Mia').click();
+    await expect(kachel(page, 'Mia')).toContainText('1 Runde');
+    await page.getByRole('button', { name: 'Neuer Durchgang' }).click();
+    await page.getByRole('button', { name: 'Durchgang 2 starten' }).click();
+    await expect(page.locator('.su-durchgang')).toHaveText(/Durchgang\s*2/);
+    await page.reload();
+    await expect(page.locator('.su-durchgang')).toHaveText(/Durchgang\s*2/);
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page)).toHaveText([/^01Mia1/, /^02Noah0/]);
+    await reiter(page, 'Race Control').click();
+    await aktion(page, 'Beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText('Stoppuhr beendet')).toBeVisible();
+  });
+
+  test('Proberennen mit der Stoppuhr: sofort startbereit, messen und Übersicht wie im echten Event', async ({ page }) => {
+    await page.goto('/?probe=stoppuhr');
+    await expect(page.getByText('Stoppuhr · Runden à 400 m').first()).toBeVisible();
+    await starten(page);
+    await kachel(page, 'Mia').click();
+    await expect(kachel(page, 'Mia')).toContainText('1 Runde');
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page)).toHaveCount(6);
+    await pruefeAnsicht(page);
+  });
+});

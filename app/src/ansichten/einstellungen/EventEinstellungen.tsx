@@ -10,6 +10,7 @@ import type { CSSProperties, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { spendenTabelle } from '../../app/abrechnung';
 import { dateiName, eventDateiName, speichereBlob, speichereDatei } from '../../app/datei';
 import { exportZusatz } from '../../app/ergebnis';
+import { speichereStoppuhrExcel } from '../../app/stoppuhrExport';
 import { XLSX_TYP, xlsxDatei } from '../../app/xlsx';
 import { useApp } from '../../app/kontext';
 import { kachelStand } from '../../app/rennanzeige';
@@ -177,6 +178,12 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
       melde(tx.daten.export.gespeichert);
       return;
     }
+    if (format === 'stoppuhr') {
+      // Stoppuhr: zwei Blätter – die Übersicht je Person und alle Zeiten einzeln
+      await speichereStoppuhrExcel(s);
+      melde(t.stoppuhr.export.gespeichert);
+      return;
+    }
     const zeilen = ergebnisTabelle(s.rennen, t.formate[format].name, false, exportZusatz(s));
     const datei = xlsxDatei(zeilen, { blatt: tx.daten.export.blatt, kopfzeile: Math.max(0, zeilen.findIndex(z => z[0] === 'Platz')) });
     await speichereBlob(eventDateiName(event.name, event.datum, 'xlsx', tx.daten.export.blatt), new Blob([datei], { type: XLSX_TYP }));
@@ -315,7 +322,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               ))}
               <Schalterzeile name={tx.optionen.sonne.name} text={tx.optionen.sonne.text} an={sonne} onSchalte={() => setThema(sonne ? 'dunkel' : 'sonne')} />
               {/* Die Ziel-Leiste gibt es nur, wo im Leaderboard erfasst wird (nicht im Pace Up). */}
-              {format !== 'pace-up' && <Schalterzeile name={tx.optionen.zielLeiste.name} text={tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
+              {format !== 'pace-up' && <Schalterzeile name={format === 'stoppuhr' ? t.stoppuhr.optionen.zielLeiste.name : tx.optionen.zielLeiste.name} text={format === 'stoppuhr' ? t.stoppuhr.optionen.zielLeiste.text : tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
               {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
               {/* Spendenlauf und Stoppuhr: Es gibt keine Plätze, also auch keine Regel für Gleichstände */}
               {!r.ohnePlaetze && <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />}
@@ -345,7 +352,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
           </Abschnitt>
 
           <Abschnitt id="daten" titel={tx.nav.daten} neben={tx.daten.hinweis}>
-            <button type="button" className="ee-export" onClick={() => void exportiere()}><b>{tx.daten.export.titel}</b><span>{r.spendenlauf ? t.spendenlauf.druck.excel : tx.daten.export.text}</span></button>
+            <button type="button" className="ee-export" onClick={() => void exportiere()}><b>{format === 'stoppuhr' ? t.stoppuhr.export.titel : tx.daten.export.titel}</b><span>{r.spendenlauf ? t.spendenlauf.druck.excel : tx.daten.export.text}</span></button>
             <div className="ee-zwei">
               <button type="button" className="ee-knopf" onClick={() => void sichere()}>{tx.daten.sichern}</button>
               <button type="button" className="ee-knopf" onClick={sicherung.oeffnen}>{tx.daten.laden}</button>

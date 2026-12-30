@@ -17,7 +17,7 @@ import { geheZu, wegZu } from './weg';
 
 /**
  * Kurze Übungsrunden: Klassisch 1 km von Start bis Ziel, Pace Up 3 Runden à 400 m, Pace Race 400 m mit Limit 2:00, jede Runde
- * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1), Schätzlauf 200 m (Teilpaket 3.3), Spendenlauf 3 Minuten (3.4).
+ * 0:30 kürzer, Last One Standing 400 m alle 3 Minuten (Teilpaket 3.1), Schätzlauf 200 m (Teilpaket 3.3), Spendenlauf 3 Minuten (3.4), Stoppuhr mit Runden à 400 m (3.5).
  */
 const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   klassisch: { wertungsart: 'strecke', runden: 1, rundenKm: 1 },
@@ -29,9 +29,11 @@ const REGELN: Partial<Record<FormatId, Partial<Regeln>>> = {
   // Das Ergebnis der Vorlage (Lina −0:04 …) bleibt in den Tests, mit vorgegebenen Zeiten.
   schaetzlauf: { wertungsart: 'strecke', runden: 1, rundenKm: 0.2, schaetzung: 'eigene' },
   // Spendenlauf: das Beispiel der Vorlage (400 m, Spendenziel 100 €), aber nur 3 Minuten statt 30 (Teilpaket 3.4)
-  spendenlauf: { wertungsart: 'zeit', runden: 1, rundenKm: 0.4, dauerSek: 180, spendenzielCent: 10_000 }
+  spendenlauf: { wertungsart: 'zeit', runden: 1, rundenKm: 0.4, dauerSek: 180, spendenzielCent: 10_000 },
+  // Stoppuhr: das Beispiel der Vorlage, Runden à 400 m (Teilpaket 3.5)
+  stoppuhr: { rundenKm: 0.4 }
 };
-const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'];
+const FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf', 'stoppuhr'];
 
 export function useProberennen(): { oeffnen: () => void; starte: (format: FormatId) => Promise<void>; teile: ReactNode } {
   const { speicher } = useApp();

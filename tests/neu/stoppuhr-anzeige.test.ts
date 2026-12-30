@@ -4,6 +4,7 @@
 */
 import { describe, it, expect } from 'vitest';
 import { kachelStand, kopfZeile, korrekturStand, korrekturVerlauf, zuletztImZiel } from '../../app/src/app/rennanzeige';
+import { detail } from '../../app/src/app/ergebnis';
 import { streckeText } from '../../app/src/app/uebersicht';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { ausfuehren, standardRegeln, status, wertung, zustand } from '../../app/src/rennlogik';
@@ -21,6 +22,8 @@ function uhr(regeln: Partial<Regeln> = {}) {
     run, sicht,
     start: (zeit: string) => run({ art: 'start', zeit: t(zeit) }),
     tipp: (wer: string, zeit: string) => run({ art: 'erfassung', teilnehmer: id(wer), zeit: t(zeit), quelle: 'tippen' }),
+    karte: (wer: string) => detail(sicht(), id(wer))!,
+    korrektur: (wer: string, runde: number, sek: number | null) => run({ art: 'zeit', teilnehmer: id(wer), runde, sek, zeit: t('20:00') }),
     kachel: (wer: string) => { const s = sicht(); return kachelStand(s, s.rennen.teilnehmer.find(p => p.name === wer)!); },
     stand: (wer: string) => { const s = sicht(); return korrekturStand(s, s.rennen.teilnehmer.find(p => p.name === wer)!); }
   };
@@ -98,5 +101,44 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
     expect(u.tipp('Noah', '11:39').ok).toBe(false); // Doppelscanschutz: 5 Sekunden
     const doppelt = korrekturVerlauf(u.sicht())[0]!;
     expect([doppelt.teilnehmer.name, doppelt.art, doppelt.sek, doppelt.rennzeit]).toEqual(['Noah', 'erfassung', 3, 99]);
+  });
+});
+
+describe('Karte einer Person', () => {
+  it('alle Zeiten mit Durchgang und Nummer, die Bestzeit markiert, darunter Anzahl, Beste und Durchschnitt', () => {
+    const k = vorlage().karte('Noah');
+    expect(k.stand).toBe('Stoppuhr · 3 Runden · ohne Wertung');
+    expect(k.runden.map(r => [r.titel, r.zeit, r.pace, r.hinweis])).toEqual([
+      ['D1 · Runde 1', '1:38', '4:05', ''],
+      ['D1 · Runde 2', '1:40', '4:10', ''],
+      ['D2 · Runde 1', '1:36', '4:00', 'Bestzeit']
+    ]);
+    expect(k.runden.map(r => r.kurz)).toEqual(['Runde 1', 'Runde 2', 'Runde 1']);
+    expect(k.werte.map(w => [w.titel, w.wert])).toEqual([['Runden', '3'], ['Beste', '1:36'], ['Durchschnitt', '1:38']]);
+    expect(k.eineStrecke).toBe(false);
+  });
+  it('mit nur einem Durchgang ohne „D1“; ohne Länge ohne Tempo; eine einzelne Zeit trägt keine Marke', () => {
+    const u = uhr({ rundenKm: 0, einheit: 'bahnen' });
+    u.start('0:00');
+    u.tipp('Mia', '0:52');
+    const k = u.karte('Mia');
+    expect(k.stand).toBe('Stoppuhr · 1 Bahn · ohne Wertung');
+    expect(k.runden.map(r => [r.titel, r.zeit, r.pace, r.hinweis])).toEqual([['Bahn 1', '0:52', '', '']]);
+    expect(k.werte.map(w => [w.titel, w.wert])).toEqual([['Bahnen', '1'], ['Beste', '0:52'], ['Durchschnitt', '0:52']]);
+  });
+  it('bei gleicher Zeit trägt die frühere die Marke „Bestzeit“; ohne Zeit steht ein Strich', () => {
+    const u = uhr();
+    u.start('0:00');
+    u.tipp('Mia', '1:30'); u.tipp('Mia', '3:00'); u.tipp('Mia', '4:45');
+    expect(u.karte('Mia').runden.map(r => r.hinweis)).toEqual(['Bestzeit', '', '']);
+    expect(u.karte('Lina').werte.map(w => w.wert)).toEqual(['0', '–', '–']);
+    expect(u.karte('Lina').runden).toEqual([]);
+  });
+  it('nach einer Korrektur rechnen Bestzeit und Durchschnitt neu', () => {
+    const u = vorlage();
+    expect(u.korrektur('Noah', 1, 95).ok).toBe(true);
+    const k = u.karte('Noah');
+    expect(k.runden.map(r => [r.zeit, r.hinweis])).toEqual([['1:38', ''], ['1:35', 'Bestzeit'], ['1:36', '']]);
+    expect(k.werte.map(w => w.wert)).toEqual(['3', '1:35', '1:36']);
   });
 });

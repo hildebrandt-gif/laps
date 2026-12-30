@@ -95,6 +95,76 @@ export const stoppuhr = {
     }
   },
 
+  /* Reiter „Übersicht“ (Vorlagen „uebersicht“): Tabelle nach Startnummer, ohne Plätze */
+  uebersicht: {
+    liste: 'Übersicht',
+    /** unter der Strecke: „Durchgang 2 · ohne Wertung“; vor dem Start und nach dem Beenden ohne Durchgang */
+    kopf: (durchgang: number | null) => (durchgang ? `Durchgang ${durchgang} · ohne Wertung` : 'Ohne Wertung'),
+    beendet: 'Beendet · ohne Wertung',
+    wahl: { titel: 'Durchgang', alle: 'Alle', durchgang: (n: number) => `Durchgang ${n}`, kurz: (n: number) => `D${n}`, lang: (n: number) => `Durchgang ${n}` },
+    spalten: { nr: 'Nr.', name: 'Name', beste: 'Beste', schnitt: 'Durchschnitt', schnittKurz: 'Schnitt', letzte: 'Letzte', tempo: 'Bestes Tempo' },
+    /** Ansage des Spaltenkopfs „Beste“: ein Tipp sortiert nach Bestzeit, ein weiterer zurück nach Startnummer */
+    sortieren: { nachBeste: 'Nach Bestzeit sortieren', nachNummer: 'Nach Startnummer sortieren' },
+    tempo: (pace: string) => `${pace}/km`,
+    keine: '–',
+    /** Ziel-Leiste unter der Tabelle: Ein Tipp hält für die Person eine Zeit fest */
+    leiste: (nr: string, name: string) => `${nr} ${name}: Zeit festhalten`
+  },
+
+  /* Karte einer Person (Vorlagen „person“): alle Zeiten, Bestzeit, Korrektur */
+  person: {
+    stand: (e: Einheit, n: number) => `Stoppuhr · ${anzahl(e, n)} · ohne Wertung`,
+    /** „D1 · Runde 1“; mit nur einem Durchgang „Runde 1“ */
+    zeile: (e: Einheit, durchgang: number | null, n: number) => (durchgang ? `D${durchgang} · ${eine(e)} ${n}` : `${eine(e)} ${n}`),
+    nummer: (e: Einheit, n: number) => `${eine(e)} ${n}`,
+    bestzeit: 'Bestzeit',
+    keine: 'Noch keine Zeit erfasst.',
+    korrektur: (zeile: string) => `Korrektur · ${zeile}`,
+    antippen: (e: Einheit) => `${eine(e)} antippen, um sie zu korrigieren.`,
+    waehlen: (zeile: string, zeit: string) => `${zeile}, ${zeit}: korrigieren`,
+    zeit: (zeile: string) => `Zeit ${zeile}`,
+    loeschen: 'Zeit löschen',
+    geloescht: 'Zeit gelöscht'
+  },
+
+  /* Korrekturmodus: dieselben Wege wie überall, nur ohne „aufgegeben“ und „nicht angetreten“ */
+  korrektur: {
+    bannerNach: ', die Uhr läuft im Hintergrund weiter.',
+    bannerRuhe: 'Antippen öffnet die Korrektur. Bestzeit und Durchschnitt werden nach jeder Änderung neu berechnet.',
+    zeit: (e: Einheit) => (e === 'zeiten' ? 'Zeit' : `Zeit dieser ${eine(e)}`),
+    loeschen: { titel: 'Zeit löschen', getan: (name: string) => `Zeit von ${name} gelöscht` },
+    nachtragen: {
+      zeile: 'Zeit nachtragen',
+      /** Auswahl, in welchen Durchgang die Zeit gehört (nur bei mehreren Durchgängen) */
+      wohin: 'In welchen Durchgang?',
+      feld: (e: Einheit) => (e === 'zeiten' ? 'Zeit' : `Zeit der ${eine(e)}`),
+      hinweis: 'Die Zeit zählt ab der vorigen Zeit der Person in diesem Durchgang, sonst ab seinem Start.'
+    }
+  },
+
+  /* Event-Einstellungen, „Optionen“: Der Reiter heißt hier „Übersicht“ */
+  optionen: { zielLeiste: { name: 'Ziel-Leiste in der Übersicht', text: 'Namen unten in der Übersicht, zum Antippen' } },
+
+  /* Excel-Datei: zwei Blätter. Zeiten stehen als Text wie in der App, daneben in Sekunden zum Weiterrechnen. */
+  export: {
+    titel: 'Übersicht exportieren',
+    gespeichert: 'Übersicht gespeichert',
+    uebersicht: 'Übersicht',
+    alleZeiten: 'Alle Zeiten',
+    nr: 'Startnummer', name: 'Name', beste: 'Beste', schnitt: 'Durchschnitt', letzte: 'Letzte', summe: 'Summe', tempo: 'Bestes Tempo (min/km)',
+    distanz: 'Distanz (km)',
+    jeDurchgang: (n: number, spalte: string) => `Durchgang ${n} · ${spalte}`,
+    durchgang: 'Durchgang', zeit: 'Zeit', sekunden: 'Sekunden', tempoZeit: 'Tempo (min/km)', uhr: 'Uhr im Durchgang'
+  },
+
+  /* Nach „Beenden“ */
+  beendet: {
+    titel: 'Stoppuhr beendet',
+    text: 'Alle Zeiten stehen in der Übersicht und lassen sich weiter korrigieren.',
+    zurUebersicht: 'Zur Übersicht',
+    export: 'Als Excel-Datei speichern'
+  },
+
   /* Abschluss des Assistenten */
   fertig: {
     titel: ['Deine Stoppuhr', 'steht!'],

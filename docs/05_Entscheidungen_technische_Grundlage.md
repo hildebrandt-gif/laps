@@ -708,6 +708,7 @@ Grundlage: `design/paket3/freie-zeitmessung/` (im Steckbrief „Freie Zeitmessun
 - **Zähleinheit und Länge:** `einheit` in den Regeln (Runden, Bahnen, Zeiten) ist nur die Beschriftung. Die Länge ist freiwillig (`rundenKm` 0 = keine); mit Länge zeigt die App Distanz und Tempo (min/km).
 - **Schutz:** Der Doppelscanschutz (5 Sekunden je Person) gilt, auch über den Start eines Durchgangs hinweg. **Der „Hinweis bei zu schnellen Zeiten“ (Scansperre und Sicherheitsnachfrage) ist aus und nicht einstellbar** (von Michi am 30.12. ergänzt): Die Grenzwerte sind fürs Laufen gemacht, die Stoppuhr soll auch für Rad, Ski oder Schwimmen funktionieren.
 - **Korrekturen:** Zeit ändern (die späteren Zeiten desselben Durchgangs behalten ihre Rundenzeit; die Zeit bleibt vor dem Start des nächsten Durchgangs), löschen (die Runde davor und danach werden eine), am Ende eines Durchgangs nachtragen, auf eine andere Person umbuchen (Zeitpunkt und Durchgang bleiben).
+- **Excel:** eine Datei mit zwei Blättern. „Übersicht“: je Person Anzahl, Beste, Durchschnitt, Letzte und Summe, mit Länge auch Distanz und bestes Tempo, bei mehreren Durchgängen zusätzlich Anzahl, Beste und Durchschnitt je Durchgang. „Alle Zeiten“: jede Zeit in einer Zeile mit Durchgang und Nummer, als Text wie in der App und in Sekunden zum Weiterrechnen. Tests: `tests/neu/stoppuhr-export.test.ts`.
 - **Nicht dabei:** Wertungsgruppen, Geschlecht, Startarten (immer ein gemeinsamer Start), Siegerehrung, Urkunden, Ergebnisbild.
 
 ## Weiteres Vorgehen

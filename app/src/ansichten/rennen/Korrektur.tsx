@@ -63,6 +63,13 @@ function grundKurz(e: ErfassungsStand): string {
 function zeilenName(leit: Leitstand, v: VerlaufZeile, kurz = false): string {
   if (v.art === 'erfassung') return v.erfassung.zustand === 'offen' ? tx.offenKurz : tx.nichtGezaehltKurz;
   const regeln = leit.s.rennen.regeln;
+  if (regeln.format === 'stoppuhr') {
+    // Stoppuhr: „D2 · Runde 1“ – gezählt je Durchgang; mit nur einem Durchgang „Runde 1“
+    const zeiten = leit.s.W.zeilen.find(r => r.teilnehmer.id === v.teilnehmer.id)?.abschnitte ?? [];
+    const dg = zeiten[v.runde]?.durchgang ?? 0;
+    const n = zeiten.slice(0, v.runde + 1).filter(a => (a?.durchgang ?? 0) === dg).length;
+    return t.stoppuhr.person.zeile(regeln.einheit ?? 'runden', (leit.s.st.durchgaenge?.length ?? 0) > 1 ? dg + 1 : null, n);
+  }
   const soll = mitDurchfahrten(regeln.format) ? rundenSoll(regeln) : Infinity;
   return soll === 1 ? tx.ziel : v.runde + 1 === soll && !kurz ? tx.rundeZiel(v.runde + 1) : tx.runde(v.runde + 1);
 }
@@ -76,6 +83,12 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const klassisch = mitDurchfahrten(regeln.format);
   const paceUp = regeln.format === 'pace-up';
   const strecke = klassisch && rundenSoll(regeln) === 1;
+  // Stoppuhr: Niemand ist „unterwegs“, „im Ziel“ oder „raus“ – keine Filter, kein „Status ändern“; nachgetragen wird je Durchgang
+  const stoppuhr = regeln.format === 'stoppuhr';
+  const su = t.stoppuhr.korrektur;
+  const durchgaenge = st.durchgaenge ?? [];
+  const [nachtragIn, setNachtragIn] = useState<number | null>(null);
+  const nachtragDurchgang = nachtragIn !== null && nachtragIn < durchgaenge.length ? nachtragIn : Math.max(0, durchgaenge.length - 1);
   const { speicher } = useApp();
   // Schätzlauf: Prognosen und die gemeinsame Zielzeit sind seit dem Start gesperrt – hier lassen sich Tippfehler korrigieren
   // und fehlende Prognosen nachtragen (jeweils ein Eintrag im Protokoll, die Plätze werden neu gerechnet).
@@ -98,7 +111,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const verlauf = useMemo(() => korrekturVerlauf(s), [s]);
   const staende = useMemo(() => new Map(s.rennen.teilnehmer.map(p => [p.id, korrekturStand(s, p)])), [s]);
   const zahl = (f: Filter) => (f === 'alle' ? staende.size : [...staende.values()].filter(x => x.art === f).length);
-  const filterWahl: [Filter, string][] = [
+  const filterWahl: [Filter, string][] = stoppuhr ? [] : [
     ['alle', t.rennen.control.filter.alle(zahl('alle'))], ['unterwegs', t.rennen.control.filter.unterwegs(zahl('unterwegs'))],
     ['im-ziel', t.rennen.control.filter.imZiel(zahl('im-ziel'))], ['raus', tx.filterRaus(zahl('raus'))]
   ];
@@ -136,7 +149,8 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
       }
     }
     const raus = z.raus[id] !== undefined;
-    if (z.dns[id]) {
+    if (stoppuhr) { /* ohne Wertung gibt es keinen Status zu ändern */ }
+    else if (z.dns[id]) {
       if (geht({ art: 'nicht-angetreten', teilnehmer: id, an: false })) knoepfe.push({ text: tx.dnsZurueck, tun: () => void tue({ art: 'nicht-angetreten', teilnehmer: id, an: false }, tx.dnsZurueck.getan(name)) });
     } else if (raus) {
       if (paceUp && !kannRausZurueck(s.rennen, id)) {
@@ -196,7 +210,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   return (
     <main className="kr">
       <div className="kr-banner">
-        <span>{laeuft ? <>{tx.banner.vor}<b>{tx.banner.fett}</b>{tx.banner.nach}</> : tx.bannerRuhe}</span>
+        <span>{laeuft ? <>{tx.banner.vor}<b>{tx.banner.fett}</b>{stoppuhr ? su.bannerNach : tx.banner.nach}</> : stoppuhr ? su.bannerRuhe : tx.bannerRuhe}</span>
         {zielzeit !== null && <button type="button" className="rl-knopf" onClick={() => setFenster('zielzeit')}>{sk.zielzeit.knopf(zeitText(zielzeit))}</button>}
         {laeuft && s.optionen.nummer && <button type="button" className="rl-knopf kr-nummer" onClick={oeffneNummer}><b>123</b>{t.rennen.control.startnummer}</button>}
         <button type="button" className="kr-beenden" onClick={onEnde}>{tx.beenden}</button>
@@ -207,9 +221,9 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
           <section className="kr-verlauf" aria-label={tx.personen}>
             <div className="kr-verlauf-kopf">
               {sucheFeld}
-              <div className="rc-filterknoepfe">
+              {filterWahl.length > 0 && <div className="rc-filterknoepfe">
                 {filterWahl.map(([f, text]) => <button key={f} type="button" className="rc-filterknopf" aria-pressed={filter === f} onClick={() => setFilter(f)}>{text}</button>)}
-              </div>
+              </div>}
               <button type="button" className="kr-wechsel" onClick={() => { zeige('verlauf'); setPersonId(null); }}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
                 {tx.verlauf.knopf}
@@ -282,10 +296,26 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                     {nachtrag !== null && (
                       <div className={'kr-erf-zeile nachtrag' + (offeneZeile === NACHTRAG ? ' offen' : '')}>
                         <button type="button" aria-expanded={offeneZeile === NACHTRAG} onClick={() => setAuf(offeneZeile === NACHTRAG ? null : NACHTRAG)}>
-                          <b className="kr-erf-was"><span aria-hidden="true">+ </span>{tx.nachtragen.zeile}</b>
+                          <b className="kr-erf-was"><span aria-hidden="true">+ </span>{stoppuhr ? su.nachtragen.zeile : tx.nachtragen.zeile}</b>
                           <span className="kr-erf-pfeil" aria-hidden="true">{offeneZeile === NACHTRAG ? '▾' : '›'}</span>
                         </button>
-                        {offeneZeile === NACHTRAG && (
+                        {offeneZeile === NACHTRAG && stoppuhr && (
+                          <div className="kr-erf-inhalt">
+                            {durchgaenge.length > 1 && (
+                              <div className="lb-umschalter su-wohin" role="radiogroup" aria-label={su.nachtragen.wohin}>
+                                {durchgaenge.map((_, i) => <button key={i} type="button" role="radio" aria-checked={nachtragDurchgang === i} onClick={() => setNachtragIn(i)}>{t.stoppuhr.durchgang(i + 1)}</button>)}
+                              </div>
+                            )}
+                            <ZeitFeld key={person.id + '/' + nachtrag + '/' + nachtragDurchgang} titel={su.nachtragen.feld(regeln.einheit ?? 'runden')} anfang="" knopf={tx.nachtragen.knopf}
+                              hinweis={<span className="kr-klein">{su.nachtragen.hinweis}</span>}
+                              onSpeichern={async sekunden => {
+                                const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde: nachtrag!, sek: sekunden, durchgang: nachtragDurchgang }, tx.nachtragen.getan(person.name));
+                                if (ok) setAuf(null);
+                                return ok;
+                              }} />
+                          </div>
+                        )}
+                        {offeneZeile === NACHTRAG && !stoppuhr && (
                           <div className="kr-erf-inhalt">
                             <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf}
                               onSpeichern={async sekunden => {
@@ -463,13 +493,15 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
   if (v.art === 'einlauf') {
     const regeln = s.rennen.regeln;
     const strecke = mitDurchfahrten(regeln.format) && rundenSoll(regeln) === 1;
+    const stoppuhr = regeln.format === 'stoppuhr';
+    const su = t.stoppuhr.korrektur;
     return (
       <>
-        <ZeitFeld key={v.sek} titel={strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}
+        <ZeitFeld key={v.sek} titel={stoppuhr ? su.zeit(regeln.einheit ?? 'runden') : strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}
           onSpeichern={sekunden => tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: sekunden }, tx.zeitGespeichert(p.name))} />
         <div className="kr-zwei">
           <button type="button" className="rl-knopf" aria-label={tx.umbuchen.titel} onClick={onUmbuchen}>{tx.umbuchen.kurz}</button>
-          <button type="button" className="rl-knopf" aria-label={tx.loeschen.titel} onClick={() => void tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: null }, tx.loeschen.getan(p.name))}>{tx.loeschen.kurz}</button>
+          <button type="button" className="rl-knopf" aria-label={stoppuhr ? su.loeschen.titel : tx.loeschen.titel} onClick={() => void tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: null }, stoppuhr ? su.loeschen.getan(p.name) : tx.loeschen.getan(p.name))}>{tx.loeschen.kurz}</button>
         </div>
       </>
     );

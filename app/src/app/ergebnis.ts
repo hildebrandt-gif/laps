@@ -3,7 +3,7 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, startartVon, startzeitVon, teilwertung, welleDer, wertungsart, mitDurchfahrten, nachStartnummer } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, startartVon, startzeitVon, teilwertung, welleDer, wertungsart, mitDurchfahrten, nachStartnummer, schnittSek } from '../rennlogik';
 import type { Abschnitt, ExportZusatz, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
@@ -757,13 +757,46 @@ export function schaetzEhrung(s: RennenSicht, a: Aufloesung): Ehrung {
 
 /* ---------- Läufer-Details ---------- */
 
-export interface DetailRunde { runde: number; zeit: string; pace: string; hinweis: string; art: 'gruen' | 'rot' | 'neutral'; /** Rundenzeit in Sekunden; fehlt, wenn es (noch) keine Zeit gibt */ sek?: number }
+/**
+ * Stoppuhr (design/paket3/freie-zeitmessung, Vorlagen „person“): alle Zeiten der Person mit Durchgang und Nummer
+ * („D1 · Runde 1“), die Bestzeit markiert, darunter Anzahl, Beste und Durchschnitt. Kein Platz, keine Wertung.
+ */
+function stoppuhrDetail(s: RennenSicht, z: Zeile): Detail {
+  const regeln = s.rennen.regeln;
+  const e = regeln.einheit ?? 'runden', km = regeln.rundenKm, su = t.stoppuhr;
+  const mehrere = (s.st.durchgaenge?.length ?? 0) > 1;
+  const zaehler = new Map<number, number>();
+  let bestzeit = false;
+  const runden: DetailRunde[] = [];
+  z.abschnitte.forEach((a, i) => {
+    if (!a || a.sek === undefined) return;
+    const dg = a.durchgang ?? 0;
+    const n = (zaehler.get(dg) ?? 0) + 1;
+    zaehler.set(dg, n);
+    // bei gleicher Zeit trägt die frühere die Marke
+    const beste = !bestzeit && z.abschnitte.length > 1 && a.sek === z.beste;
+    if (beste) bestzeit = true;
+    runden.push({
+      runde: i + 1, titel: su.person.zeile(e, mehrere ? dg + 1 : null, n), kurz: su.person.nummer(e, n), zeit: fmtLimit(a.sek), pace: km > 0 ? fmtPace(a.sek, km) : '',
+      hinweis: beste ? su.person.bestzeit : '', art: beste ? 'bestzeit' : 'neutral', sek: a.sek
+    });
+  });
+  const letzte = runden.length ? { runde: runden[runden.length - 1]!.runde - 1, sek: runden[runden.length - 1]!.sek! } : null;
+  const zeit = (sekunden: number | null) => (sekunden === null ? su.uebersicht.keine : fmtLimit(sekunden));
+  const sp = su.uebersicht.spalten;
+  return {
+    teilnehmer: z.teilnehmer, stand: su.person.stand(e, runden.length), runden, letzte, eineStrecke: false,
+    werte: [{ titel: su.mehrere(e), wert: String(runden.length) }, { titel: sp.beste, wert: zeit(z.beste ?? null) }, { titel: sp.schnitt, kurz: sp.schnittKurz, wert: zeit(schnittSek(z.gesamt ?? 0, runden.length)) }]
+  };
+}
+
+export interface DetailRunde { runde: number; zeit: string; pace: string; hinweis: string; art: 'gruen' | 'rot' | 'neutral' | 'bestzeit'; /** Rundenzeit in Sekunden; fehlt, wenn es (noch) keine Zeit gibt */ sek?: number; /** Stoppuhr: „D2 · Runde 1“ statt „Runde 4“ */ titel?: string; /** Stoppuhr: „Runde 1“ – die Nummer im eigenen Durchgang */ kurz?: string }
 export interface Detail {
   teilnehmer: Teilnehmer;
   /** z. B. „Platz 2 (geteilt) · im Ziel“ */
   stand: string;
   runden: DetailRunde[];
-  werte: { titel: string; wert: string }[];
+  werte: { titel: string; wert: string; /** Smartphone: kürzerer Titel („Schnitt“) */ kurz?: string }[];
   /** letzte erfasste Runde (0 = erste), deren Zeit sich hier korrigieren lässt */
   letzte: { runde: number; sek: number } | null;
   /** Classic Race über eine Strecke: Es gibt keine Runden zu zeigen – nur Zeit, Pace und Strecke. */
@@ -774,6 +807,7 @@ export function detail(s: RennenSicht, id: string, /** Schätzlauf: Ist „Zeite
   const z = s.W.zeilen.find(x => x.teilnehmer.id === id);
   if (!z) return null;
   const regeln = s.rennen.regeln;
+  if (regeln.format === 'stoppuhr') return stoppuhrDetail(s, z);
   const paceUp = regeln.format === 'pace-up';
   const ausscheiden = mitAusscheiden(regeln.format);
   const km = regeln.rundenKm;
