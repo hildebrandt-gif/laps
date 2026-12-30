@@ -34,10 +34,10 @@ export function ProbeLeiste({ id, format, nachNeustart }: { id: string; format: 
 
 export interface Probe { format: FormatId; nachNeustart: () => void | Promise<void> }
 
-export function EventRahmen({ id, name, reiter, rechts, probe, children }: { id: string; name: string; reiter: Reiter; rechts?: ReactNode; /** nur bei einem Proberennen */ probe?: Probe; children: ReactNode }) {
+export function EventRahmen({ id, name, reiter, rechts, probe, format, children }: { id: string; name: string; reiter: Reiter; rechts?: ReactNode; /** Stoppuhr: Der erste Reiter heißt „Übersicht“ */ format?: FormatId; /** nur bei einem Proberennen */ probe?: Probe; children: ReactNode }) {
   const l = t.rennen.leiste;
   const ziele: [Reiter, string, string][] = [
-    ['leaderboard', l.leaderboard, wegZu.eventStand(id)],
+    ['leaderboard', format === 'stoppuhr' ? t.stoppuhr.reiter : l.leaderboard, wegZu.eventStand(id)],
     ['race-control', l.raceControl, wegZu.event(id)],
     ['einstellungen', l.einstellungen, wegZu.eventEinstellungen(id)]
   ];

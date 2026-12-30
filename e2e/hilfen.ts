@@ -37,7 +37,7 @@ export async function start(page: Page) {
 
 /** Eine Person: nur der Name oder mit Angaben zur Wertung (dann wird „Wertungsgruppen“ eingeschaltet). Eine noch unbekannte Gruppe wird dabei angelegt. */
 export type Person = string | { name: string; kind?: true; geschlecht?: 'weiblich' | 'männlich' | 'divers'; gruppe?: string };
-export interface Angaben { format?: 'Classic Race' | 'Pace Up' | 'Pace Race' | 'Last One Standing' | 'Schätzlauf' | 'Spendenlauf'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
+export interface Angaben { format?: 'Classic Race' | 'Pace Up' | 'Pace Race' | 'Last One Standing' | 'Schätzlauf' | 'Spendenlauf' | 'Stoppuhr'; teilnehmer?: Person[]; bis?: 2 | 3 | 4 }
 
 export const nameFeld = (page: Page) => page.getByLabel('Person hinzufügen');
 export const zeilen = (page: Page) => page.getByRole('list', { name: 'Teilnehmerliste' }).getByRole('listitem');
@@ -206,7 +206,7 @@ export const toeneLeeren = (page: Page) => page.evaluate(() => { (window as unkn
 /* ---------- Rennen ---------- */
 
 export interface Aufbau {
-  format?: 'Classic Race' | 'Pace Up' | 'Pace Race' | 'Last One Standing' | 'Schätzlauf' | 'Spendenlauf';
+  format?: 'Classic Race' | 'Pace Up' | 'Pace Race' | 'Last One Standing' | 'Schätzlauf' | 'Spendenlauf' | 'Stoppuhr';
   teilnehmer: Person[];
   /** weitere Eingaben im Schritt „Teilnehmer“, nachdem alle eingetragen sind (Schätzlauf: die Prognosen) */
   nachTeilnehmer?: (page: Page) => Promise<void>;
@@ -266,14 +266,14 @@ export const mehr = (page: Page) => page.getByRole('button', { name: /^Mehr:/ })
  * Seltene Aktion in Race Control und in der Pause: auf iPad und Desktop rechts in der unteren Leiste („+“ heißt
  * „Teilnehmer nachmelden“), auf dem Smartphone hinter „⋯“. Gibt den Knopf zurück, nachdem er sichtbar ist.
  */
-export async function aktionsKnopf(page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden') {
+export async function aktionsKnopf(page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden' | 'Beenden') {
   const knopf = page.getByRole('main').getByRole('button', { name, exact: true });
   await expect(knopf.or(mehr(page)).first()).toBeVisible();
   if (!(await knopf.isVisible())) await mehr(page).click();
   await expect(knopf).toBeVisible();
   return knopf;
 }
-export const aktion = async (page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden') => (await aktionsKnopf(page, name)).click();
+export const aktion = async (page: Page, name: 'Teilnehmer nachmelden' | 'Korrekturmodus' | 'Rennen beenden' | 'Beenden') => (await aktionsKnopf(page, name)).click();
 export const kachel = (page: Page, name: string) => page.getByRole('list', { name: 'Läufer' }).getByRole('button', { name: new RegExp(name) });
 /**
  * Korrekturmodus (Teilpaket 2.18): links die Personenliste (oder der Verlauf), rechts die Karte der Auswahl – auf dem

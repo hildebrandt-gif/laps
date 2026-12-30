@@ -33,8 +33,11 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
     if (!a.ok) melde(a.grund === 'offene-erfassungen' ? e.offen : t.rennen.grund[a.grund] ?? t.rennen.grundSonst, true);
   }
 
+  // Stoppuhr: Niemand ist „unterwegs“ oder „nicht angetreten“ – es endet nur die Messung.
+  const su = s.rennen.regeln.format === 'stoppuhr' ? t.stoppuhr.rennen.beenden : null;
   let text;
   if (offen) text = e.offen;
+  else if (su) text = su.text;
   else if (paceUp) {
     const laeuft = st.phase === 'laeuft';
     const fertig = s.z.runden.length - (laeuft ? 1 : 0);
@@ -55,13 +58,13 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
   return (
     <div className="rl-schleier">
       <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="rc-frage-titel">
-        <h2 id="rc-frage-titel">{e.titel}</h2>
+        <h2 id="rc-frage-titel">{su ? su.titel : e.titel}</h2>
         {text && <p>{text}</p>}
         {!offen && wartende.length > 0 && <p><b>{t.startarten.rennen.ende.wartet(wartende.length)}</b> {namen(wartende)}.</p>}
         {!offen && ohne > 0 && <p className="rc-frage-dns">{e.ohneErfassung(ohne)}</p>}
         <div>
-          <button type="button" className="rl-knopf" onClick={onZu}>{paceUp ? e.weiterPace : e.weiter}</button>
-          <button type="button" className="rc-frage-ja" disabled={offen} onClick={() => void beende()}>{e.beenden}</button>
+          <button type="button" className="rl-knopf" onClick={onZu}>{su ? su.weiter : paceUp ? e.weiterPace : e.weiter}</button>
+          <button type="button" className="rc-frage-ja" disabled={offen} onClick={() => void beende()}>{su ? su.ja : e.beenden}</button>
         </div>
       </section>
     </div>

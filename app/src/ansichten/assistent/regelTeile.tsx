@@ -9,7 +9,7 @@ import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
 import { ABSTAND_EINZELN, ABSTAND_WELLEN, fmtLimit, fmtPace, hatStartarten, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, wertungsart } from '../../rennlogik';
-import type { FormatId, Gleichstand, Regeln, Schaetzung, Startart, Wertungsart } from '../../rennlogik';
+import type { Einheit, FormatId, Gleichstand, Regeln, Schaetzung, Startart, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 
 const tx = t.assistent.strecke;
@@ -44,6 +44,8 @@ interface Stand {
   einzelnSek: number;
   /** die Startart steht schon in den Regeln oder wurde hier gewählt (sonst bleibt ein Event ohne diese Angabe, wie es ist) */
   startGewaehlt: boolean;
+  /** Stoppuhr: was gezählt wird (nur die Beschriftung). Die Länge ist dort freiwillig: rundeM 0 = keine. */
+  einheit: Einheit;
 }
 /** Spendenlauf, „Wie lange wird gelaufen?“ */
 export type Dauer = 'fest' | 'offen';
@@ -79,8 +81,11 @@ function standAus(regeln: Regeln): Stand {
     wellenMin: regeln.startart === 'wellen' && abstand > 0 ? Math.max(1, Math.round(abstand / 60)) : ABSTAND_WELLEN.vorschlag / 60,
     einzelnSek: regeln.startart === 'einzeln' && abstand > 0 ? abstand : ABSTAND_EINZELN.vorschlag,
     limitSek: START.limitSek, kuerzerSek: START.kuerzerSek, schaetzung: regeln.schaetzung ?? ('eigene' as const), zielzeitSek: (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : START.zielzeitSek,
-    dauer: (regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0) ? 'offen' : 'fest') as Dauer, zielEuro: Math.round((regeln.spendenzielCent ?? 0) / 100)
+    dauer: (regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0) ? 'offen' : 'fest') as Dauer, zielEuro: Math.round((regeln.spendenzielCent ?? 0) / 100),
+    einheit: regeln.einheit ?? ('runden' as const)
   };
+  // Stoppuhr: Die Länge ist freiwillig – ohne Eintrag bleibt sie leer (kein Startwert)
+  if (regeln.format === 'stoppuhr') return { ...limit, art: 'zeit', streckeM: START.streckeM, rundeM: Math.max(0, meter), anzahl: START.anzahl, minuten: START.minuten };
   if (regeln.format === 'pace-up') {
     return { art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceUpRundeM, anzahl: Math.max(2, regeln.runden), minuten: START.minuten, ...limit };
   }
@@ -89,7 +94,7 @@ function standAus(regeln: Regeln): Stand {
       art: 'runden', streckeM: START.streckeM, rundeM: meter > 0 ? meter : START.paceRaceRundeM, anzahl: START.anzahl, minuten: START.minuten,
       limitSek: Math.max(KUERZESTES_LIMIT, regeln.limitSek), kuerzerSek: regeln.format === 'pace-race' ? Math.max(GRENZEN.kuerzer.min, regeln.limitSchritt) : regeln.limitSchritt,
       schaetzung: limit.schaetzung, zielzeitSek: limit.zielzeitSek, dauer: limit.dauer, zielEuro: limit.zielEuro,
-      startart: limit.startart, startAuto: limit.startAuto, startGewaehlt: limit.startGewaehlt, wellenMin: limit.wellenMin, einzelnSek: limit.einzelnSek
+      startart: limit.startart, startAuto: limit.startAuto, startGewaehlt: limit.startGewaehlt, wellenMin: limit.wellenMin, einzelnSek: limit.einzelnSek, einheit: limit.einheit
     };
   }
   const art = regeln.format === 'schaetzlauf' ? 'strecke' : regeln.format === 'spendenlauf' ? 'zeit' : wertungsart(regeln);
@@ -116,6 +121,8 @@ function regelnAus(s: Stand, format: FormatId): Partial<Regeln> {
 }
 
 function wertungAus(s: Stand, format: FormatId): Partial<Regeln> {
+  // Stoppuhr: Zeiten zählen, bis beendet wird; die Zähleinheit ist nur die Beschriftung, die Länge freiwillig (0 = keine)
+  if (format === 'stoppuhr') return { wertungsart: 'zeit', runden: 1, rundenKm: s.rundeM / 1000, einheit: s.einheit };
   if (format === 'pace-up') return { rundenKm: s.rundeM / 1000, runden: s.anzahl };
   if (format === 'pace-race' || format === 'last-one-standing') return { rundenKm: s.rundeM / 1000, limitSek: s.limitSek, limitSchritt: s.kuerzerSek };
   // Schätzlauf: immer eine Strecke mit einem Zieleinlauf; die Zielzeit steht nur bei „Gleiche Zielzeit für alle“ in den Regeln
@@ -242,6 +249,7 @@ const STARTARTEN_OHNE_EINZELN: Startart[] = ['gemeinsam', 'wellen'];
 const HAND_AUTO = ['hand', 'auto'] as const;
 const SCHAETZUNGEN: Schaetzung[] = ['eigene', 'gemeinsam'];
 const DAUERN: Dauer[] = ['fest', 'offen'];
+const EINHEITEN: Einheit[] = ['runden', 'bahnen', 'zeiten'];
 
 /** Auswahl aus wenigen Möglichkeiten mit einer Frage davor und einem Satz Erklärung darunter. Pfeiltasten wechseln wie bei Auswahlknöpfen. */
 function Auswahl<T extends string>({ frage, werte, namen, erklaerung, wert, gesperrt, onWahl }: { frage: string; werte: readonly T[]; namen: Record<T, string>; erklaerung: string; wert: T; /** nur noch zu sehen */ gesperrt?: boolean; onWahl: (wert: T) => void }) {
@@ -283,6 +291,12 @@ export function SchaetzungWahl({ wert, zielzeitSek, onWahl }: { wert: Schaetzung
 export function DauerWahl({ wert, onWahl }: { wert: Dauer; onWahl: (wert: Dauer) => void }) {
   const a = t.spendenlauf.anlegen;
   return <Auswahl frage={a.frage} werte={DAUERN} namen={a.art} erklaerung={a.erklaerung[wert]} wert={wert} onWahl={onWahl} />;
+}
+
+/** Stoppuhr: „Was wird gezählt?“ – Runden, Bahnen oder Zeiten. Nur die Beschriftung; gewertet wird nichts. */
+export function EinheitWahl({ wert, gesperrt, onWahl }: { wert: Einheit; gesperrt?: boolean; onWahl: (wert: Einheit) => void }) {
+  const a = t.stoppuhr.anlegen;
+  return <Auswahl frage={a.frage} werte={EINHEITEN} namen={a.art} erklaerung={a.erklaerung} wert={wert} gesperrt={gesperrt} onWahl={onWahl} />;
 }
 
 /**
@@ -443,7 +457,8 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   };
 
   // Ein neues Event hat noch keine Streckenlänge: Die Startwerte gelten, sobald der Schritt zum ersten Mal erscheint.
-  const ohneStrecke = !(lauf.regeln.rundenKm > 0);
+  // (Stoppuhr: Die Länge ist freiwillig und bleibt leer.)
+  const ohneStrecke = !(lauf.regeln.rundenKm > 0) && format !== 'stoppuhr';
   useEffect(() => {
     if (ohneStrecke) void speichere(() => speicher.regelnAendern(id, regelnAus(aktuell.current, format)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -477,6 +492,20 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       weniger={anders(stufe(stand.anzahl, 1, -1, anzahlMin, g.anzahl.max), stand.anzahl, () => setze({ anzahl: stufe(aktuell.current.anzahl, 1, -1, anzahlMin, g.anzahl.max) }))}
       mehr={anders(stufe(stand.anzahl, 1, 1, anzahlMin, g.anzahl.max), stand.anzahl, () => setze({ anzahl: stufe(aktuell.current.anzahl, 1, 1, anzahlMin, g.anzahl.max) }))}
       onEingabe={text => { const n = leseGanz(text); if (n !== null) setze({ anzahl: zwischen(n, anzahlMin, g.anzahl.max) }); }}
+    />
+  );
+  // Stoppuhr: freiwillige Länge. Leer heißt „keine“; + beginnt bei 400 m, − geht von 50 m auf „keine“.
+  const tl = t.stoppuhr.anlegen.laenge;
+  const leseFreiwillig = (text: string): number | null => { const s = text.trim().replace(/\s*m$/i, ''); return s === '' || s === tl.ohne || s === '0' ? 0 : leseLaenge(s, 'm'); };
+  const laengeMehr = (m: number) => (m > 0 ? stufe(m, g.runde.weite, 1, g.runde.ab, g.runde.max) : START.rundeM);
+  const laengeWeniger = (m: number) => (m > g.runde.ab ? stufe(m, g.runde.weite, -1, g.runde.ab, g.runde.max) : 0);
+  const setzeLaenge = (text: string) => { const n = leseFreiwillig(text); if (n !== null) setze({ rundeM: n > 0 ? zwischen(n, 1, g.runde.max) : 0 }); };
+  const feldLaenge = (
+    <ZahlFeld
+      titel={tl.titel[stand.einheit]} text={stand.rundeM > 0 ? String(stand.rundeM) : tl.ohne} einheit={tx.feld.einheit.m} hinweis={tl.hinweis} dezimal
+      weniger={stand.rundeM > 0 ? () => setze({ rundeM: laengeWeniger(aktuell.current.rundeM) }) : undefined}
+      mehr={anders(laengeMehr(stand.rundeM), stand.rundeM, () => setze({ rundeM: laengeMehr(aktuell.current.rundeM) }))}
+      onEingabe={setzeLaenge}
     />
   );
   const spendenlauf = format === 'spendenlauf';
@@ -576,6 +605,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
       titel: tx.feld.takt.titel, hinweis: tx.feld.takt.hinweis(stand.limitSek) as string | undefined, text: taktText, einheit: tx.feld.einheit.min,
       onEingabe: (text: string) => { const n = leseLimit(text); if (n !== null) setze({ limitSek: zwischen(n, g.takt.min, g.takt.max) }); }
     },
+    laenge: { titel: tl.titel[stand.einheit], hinweis: tl.hinweis as string | undefined, text: stand.rundeM > 0 ? String(stand.rundeM) : '', einheit: tx.feld.einheit.m, onEingabe: setzeLaenge },
     kuerzer: {
       titel: tx.feld.kuerzer.titel, hinweis: tx.feld.kuerzer.hinweis as string | undefined, text: String(stand.kuerzerSek), einheit: tx.feld.einheit.s,
       onEingabe: (text: string) => { const n = leseGanz(text.replace(/\s*s$/i, '')); if (n !== null) setze({ kuerzerSek: zwischen(n, g.kuerzer.min, g.kuerzer.max) }); }
@@ -587,8 +617,11 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const klassisch = format === 'klassisch';
   const los = format === 'last-one-standing';
   const schaetzlauf = format === 'schaetzlauf';
+  const stoppuhr = format === 'stoppuhr';
   const sp = t.spendenlauf.anlegen.regel;
-  const regelOhneStart: { kennzahl: string; name: string; text: string; zusatz?: string } = spendenlauf
+  const regelOhneStart: { kennzahl: string; name: string; text: string; zusatz?: string } = stoppuhr
+    ? t.stoppuhr.anlegen.regel
+    : spendenlauf
     ? (stand.dauer === 'fest'
         ? { kennzahl: sp.fest.kennzahl(stand.minuten), name: sp.fest.name, text: sp.text(stand.rundeM) }
         : { kennzahl: sp.offen.kennzahl, name: sp.offen.name, text: sp.text(stand.rundeM) })
@@ -641,12 +674,15 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const schalter: Schalter[] = [
     ...(los ? [autoStart] : []),
     ...(paceUp ? [option('vorlaeufig')] : klassisch && stand.art === 'runden' ? [option('glocke')] : []),
-    option('countdown'), option('toene'), hinweise,
+    // Stoppuhr: kein „Hinweis bei zu schnellen Zeiten“ – die Grenzwerte sind fürs Laufen gemacht (Michi, 30.12.2026)
+    option('countdown'), option('toene'), ...(stoppuhr ? [] : [hinweise]),
     option('scanner')
   ];
 
   return {
-    stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, spendenlauf, format, regel, schalter, gleichstand,
+    stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, spendenlauf, stoppuhr, format, regel, schalter, gleichstand,
+    /** ohne Plätze gibt es keine Regel für Gleichstände (Spendenlauf, Stoppuhr) */
+    ohnePlaetze: spendenlauf || stoppuhr,
     /** „Wie wird gestartet?“ (nur Classic Race, Schätzlauf, Spendenlauf; sonst nichts) */
     startWahl, startart,
     /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
@@ -654,6 +690,6 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     /** Pace Race: Limit und nötiges Tempo der ersten acht Runden */
     verlauf: paceRace ? <LimitVerlauf rundeM={stand.rundeM} limitSek={stand.limitSek} kuerzerSek={stand.kuerzerSek} /> : null,
     setzeGleichstand: (g: Gleichstand) => void speichere(() => speicher.regelnAendern(id, { gleichstand: g })),
-    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel }, eingaben
+    felder: { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel, laenge: feldLaenge }, eingaben
   };
 }

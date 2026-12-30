@@ -27,6 +27,8 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const { s } = leit;
   const event = s.daten.event;
   const regeln = s.rennen.regeln;
+  // Stoppuhr: ohne Wertung gibt es keine Wertungsgruppen, kein Geschlecht und keine Kids-Wertung
+  const mitGruppen = !!event.wertungsgruppen && regeln.format !== 'stoppuhr';
   const [name, setName] = useState('');
   const [kind, setKind] = useState(false);
   const [geschlecht, setGeschlecht] = useState<Geschlecht | null>(null);
@@ -69,6 +71,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     : mitWellen ? (wellen.find(w => w.nr === welle)?.start != null ? tw.hinweis.laeuft(welle) : tw.hinweis.wartet(welle))
     : startartVon(regeln) === 'einzeln' ? tw.hinweis.einzeln
     : regeln.format === 'spendenlauf' ? t.spendenlauf.nachmeldung
+    : regeln.format === 'stoppuhr' ? t.stoppuhr.rennen.nachmeldung
     : regeln.format === 'schaetzlauf' ? (eigenePrognosen(regeln) ? t.schaetzlauf.nachmeldung.hinweisEigene : t.schaetzlauf.nachmeldung.hinweisGemeinsam)
     : tx.hinweis.klassisch;
   const mitPrognose = eigenePrognosen(regeln) && !gestartet;
@@ -81,7 +84,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     if (prognoseSek === undefined) { melde(t.schaetzlauf.feld.ungueltig, true); return; }
     setLaeuft(true);
     try {
-      const a = await speicher.nachmelden(event.id, { name, kind, ...(event.wertungsgruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}), ...(prognoseSek ? { prognoseSek } : {}), ...(mitWellen ? { welle } : {}) });
+      const a = await speicher.nachmelden(event.id, { name, kind, ...(mitGruppen ? { geschlecht, gruppe } : {}), ...(nummer !== null ? { startnummer: nummer } : {}), ...(prognoseSek ? { prognoseSek } : {}), ...(mitWellen ? { welle } : {}) });
       if (!a.ok) { melde(gesperrt(a.grund), true); return; }
       await s.neuLaden();
       melde(tx.hinzugefuegt(a.teilnahme!.vorname, a.teilnahme!.startnummer));
@@ -142,7 +145,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
             </label>
           )}
           {/* mit „Wertungsgruppen“: Geschlecht, Wertungsgruppe (wenn es welche gibt) und Kids-Wertung */}
-          {event.wertungsgruppen && (
+          {mitGruppen && (
             <div className="nm-angaben">
               <label className="nm-feld">{t.wertungsgruppen.spalten.geschlecht}
                 <GeschlechtWahl wert={geschlecht ?? undefined} label={t.wertungsgruppen.spalten.geschlecht} onWahl={setGeschlecht} />
@@ -154,7 +157,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
               )}
             </div>
           )}
-          {event.wertungsgruppen && (
+          {mitGruppen && (
             <div className="nm-wahl" role="group" aria-label={tx.kids}>
               <span>{tx.kids}</span>
               <div>

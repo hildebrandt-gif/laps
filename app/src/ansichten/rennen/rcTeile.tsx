@@ -80,22 +80,24 @@ interface AktionenProps {
   onNachmelden: () => void; onKorrektur: () => void; onBeenden: () => void;
   /** Last One Standing, solange die Runde läuft: den automatischen Start der nächsten Runde anhalten bzw. wieder freigeben */
   halt?: { text: string; onClick: () => void };
+  /** Text des Knopfs zum Beenden (Stoppuhr: „Beenden“ statt „Rennen beenden“) */
+  beenden?: string;
 }
 
 /** Rechts in der unteren Leiste: „+“ zum Nachmelden, „Korrekturmodus“ und – unauffällig als Textlink – „Rennen beenden“. */
-export function Aktionen({ onNachmelden, onKorrektur, onBeenden, halt }: AktionenProps) {
+export function Aktionen({ onNachmelden, onKorrektur, onBeenden, halt, beenden = tx.beenden }: AktionenProps) {
   return (
     <div className="rc-aktionen">
       <button type="button" className="rc-leise rc-plus" aria-label={tx.nachmelden} onClick={onNachmelden}><span aria-hidden="true">+</span></button>
       {halt && <button type="button" className="rc-leise" onClick={halt.onClick}>{halt.text}</button>}
       <button type="button" className="rc-leise" onClick={onKorrektur}>{tx.korrekturAus}</button>
-      <button type="button" className="rc-beenden" onClick={onBeenden}>{tx.beenden}</button>
+      <button type="button" className="rc-beenden" onClick={onBeenden}>{beenden}</button>
     </div>
   );
 }
 
 /** Smartphone: „⋯“ fasst Nachmelden, Korrekturmodus und Rennen beenden zusammen – unten liegt, was der Daumen im Zieleinlauf braucht. */
-export function Mehr({ onNachmelden, onKorrektur, onBeenden, halt }: AktionenProps) {
+export function Mehr({ onNachmelden, onKorrektur, onBeenden, halt, beenden = tx.beenden }: AktionenProps) {
   const [offen, setOffen] = useState(false);
   useEffect(() => {
     if (!offen) return;
@@ -114,7 +116,7 @@ export function Mehr({ onNachmelden, onKorrektur, onBeenden, halt }: AktionenPro
             <button type="button" onClick={waehle(onNachmelden)}><span aria-hidden="true">+</span>{tx.nachmelden}</button>
             {halt && <button type="button" onClick={waehle(halt.onClick)}>{halt.text}</button>}
             <button type="button" onClick={waehle(onKorrektur)}>{tx.korrekturAus}</button>
-            <button type="button" className="beenden" onClick={waehle(onBeenden)}>{tx.beenden}</button>
+            <button type="button" className="beenden" onClick={waehle(onBeenden)}>{beenden}</button>
           </div>
         </>
       )}

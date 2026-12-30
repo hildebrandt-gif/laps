@@ -94,6 +94,8 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
   const wannWo = [tag && langesDatum(tag), startzeit && (tag ? startzeit : tx.uhrzeit(startzeit)), event.ort.trim()].filter(Boolean).join(', ');
   const { strecke, regel } = streckeUndRegel(lauf.regeln);
   const artikel = liste.length > 0 ? tx.artikel[format] : '';
+  // Stoppuhr: kein Rennen und nicht nur fürs Laufen – eigene Überschrift und neutraler Satz
+  const su = format === 'stoppuhr' ? t.stoppuhr.fertig : null;
 
   const karteDatum = tag ? tx.karte.datum(String(tag.getDate()).padStart(2, '0'), String(tag.getMonth() + 1).padStart(2, '0')) : '';
 
@@ -115,13 +117,13 @@ export function EventFertig({ daten }: { daten: EventDaten }) {
       <main className="fertig">
         <div className="fertig-text">
           <span className="schritt-marke">{tx.marke}</span>
-          <h1 className="fertig-titel">{tx.titel[0]}<br />{tx.titel[1]}</h1>
+          <h1 className="fertig-titel">{(su ?? tx).titel[0]}<br />{(su ?? tx).titel[1]}</h1>
           <p className="fertig-satz">
-            {wannWo && wannWo + ' · '}{tx.wer(liste.length, kinder)} {artikel && artikel + ' '}<b>{t.formate[format].name}</b>{strecke && ' ' + strecke}. {regel}
+            {wannWo && wannWo + ' · '}{su ? su.wer(liste.length) : tx.wer(liste.length, kinder)} {artikel && artikel + ' '}<b>{t.formate[format].name}</b>{strecke && ' ' + strecke}. {regel}
           </p>
           <div className="fertig-knoepfe">
             <a className="fertig-knopf haupt" href={wegZu.event(id)}>
-              <span><b>{tx.start.titel}</b><span>{tx.start.text}</span></span>
+              <span><b>{(su ?? tx).start.titel}</b><span>{(su ?? tx).start.text}</span></span>
               <PfeilRechts />
             </a>
             {liste.length > 0 && (

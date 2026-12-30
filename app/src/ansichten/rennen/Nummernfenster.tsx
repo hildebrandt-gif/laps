@@ -9,7 +9,8 @@
 */
 import { useCallback, useEffect, useState } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
-import { fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
+import { kachelStand } from '../../app/rennanzeige';
+import { fmtLimit, fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
 import { wellenAnzeige } from '../../app/startanzeige';
 import { t } from '../../texte/de';
 import { Hinweiskarte } from './Hinweiskarte';
@@ -73,7 +74,8 @@ function Nummer({ leit }: { leit: Leitstand }) {
     const a = await erfasse(person.id, 'nummer'); // der Zeitpunkt ist dieser Moment, nicht der erste Ziffern-Tipp
     if (istStart) { setZuletzt(a.ok ? tx.gestartet(name) : null); return; }
     // Schätzlauf mit verdeckten Zeiten: ohne Zeit
-    setZuletzt(a.ok ? tx.erfasst(name, leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek) : t.schaetzlauf.control.imZielOhneZeit) : null);
+    // Stoppuhr: die Zeit dieser Runde, nicht die Zeit seit dem Start
+    setZuletzt(a.ok ? tx.erfasst(name, regeln.format === 'stoppuhr' ? fmtLimit(a.sek ?? 0) : leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek) : t.schaetzlauf.control.imZielOhneZeit) : null);
   }, [zaehlbar, istStart, person, erfasse, regeln.format, leit.zeiten]);
 
   // Bedienung auch mit einer Tastatur
@@ -99,14 +101,14 @@ function Nummer({ leit }: { leit: Leitstand }) {
   else if (zaehlbar) {
     wer = person.name; art = 'bereit';
     const runde = mitDurchfahrten(regeln.format) ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
-    sub = runde ? tx.unterwegsRunde(runde) : tx.unterwegs;
+    sub = regeln.format === 'stoppuhr' ? kachelStand(s, person).text : runde ? tx.unterwegsRunde(runde) : tx.unterwegs;
   } else { wer = person.name; sub = t.rennen.grund[pruefung!.grund!] ?? t.rennen.grundSonst; art = 'hinweis'; }
 
   const klassisch = mitDurchfahrten(regeln.format);
   // Wellen- und Einzelstart: die Uhr der eingetippten Person, sonst die der zuletzt gestarteten Welle
   const startart = startartVon(regeln);
   const eigenerStart = person && startart !== 'gemeinsam' ? startzeitVon(s.rennen, person.id) : null;
-  const beginn = klassisch ? eigenerStart ?? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  const beginn = klassisch ? eigenerStart ?? s.st.durchgaenge?.at(-1) ?? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   // Einzelstart: Ohne Person gibt es keine gemeinsame Uhr.
   const ohneUhr = startart === 'einzeln' && eigenerStart === null;

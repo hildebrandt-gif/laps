@@ -20,6 +20,8 @@ export const stoppuhr = {
 
   /* Assistent, Schritt 2 (Vorlage „anlegen“) */
   anlegen: {
+    /** Schritt 3: Die Stoppuhr ist nicht nur fürs Laufen da */
+    teilnehmer: 'Wer macht mit?',
     frage: 'Was wird gezählt?',
     art: { runden: 'Runden', bahnen: 'Bahnen', zeiten: 'Zeiten' } satisfies Record<Einheit, string>,
     erklaerung: 'So heißen die Zeiten in der App und im Export. Gewertet wird nichts.',
@@ -33,6 +35,63 @@ export const stoppuhr = {
       kennzahl: 'Ohne Wertung',
       name: 'eine Uhr für alle',
       text: 'Jeder Tipp hält eine Zeit fest. Es gibt keine Plätze und keine Siegerehrung; am Ende steht für jede Person eine Übersicht mit Bestzeit und Durchschnitt.'
+    }
+  },
+
+  /** Der Reiter neben „Race Control“: ohne Wertung gibt es kein Leaderboard */
+  reiter: 'Übersicht',
+
+  /* Assistent, Schritt 4: Zusammenfassung */
+  testlauf: {
+    gezaehlt: 'Gezählt werden',
+    laenge: { runden: 'Länge einer Runde', bahnen: 'Länge einer Bahn', zeiten: 'Strecke je Zeit' } satisfies Record<Einheit, string>,
+    ohneLaenge: 'keine Angabe'
+  },
+
+  /* Vor dem Start, Countdown und Race Control (Vorlagen „live“) */
+  rennen: {
+    marke: { laeuft: 'Uhr läuft', beendet: 'Beendet', uhr: (zeit: string) => `Uhr läuft · ${zeit}` },
+    bereit: {
+      /** über „Starten“ auf dem großen Knopf */
+      start: 'Stoppuhr',
+      hinweis: 'Die Uhr startet für alle gemeinsam. Wer nicht da ist, bekommt einfach keine Zeit.',
+      kachel: 'bereit'
+    },
+    countdown: { start: 'Start', durchgang: (n: number) => `Durchgang ${n}` },
+    nachmeldung: 'Die erste Zeit zählt ab dem Start des laufenden Durchgangs.',
+    /** Ansage der großen Uhr */
+    uhr: 'Zeit seit dem Start des Durchgangs',
+    durchgang: 'Durchgang',
+    gesamt: (e: Einheit, n: number) => `${anzahl(e, n)} gesamt`,
+    /** Kachel einer Person: groß „5 Runden · zuletzt 1:53“, auf dem Smartphone „5 Runden · 1:53“, kompakt „5 · 1:53“ */
+    kachel: {
+      gross: (e: Einheit, n: number, letzte: string) => (letzte ? `${anzahl(e, n)} · zuletzt ${letzte}` : anzahl(e, n)),
+      kurz: (e: Einheit, n: number, letzte: string) => (letzte ? `${anzahl(e, n)} · ${letzte}` : anzahl(e, n)),
+      knapp: (n: number, letzte: string) => (letzte ? `${n} · ${letzte}` : String(n))
+    },
+    /** Meldung nach einer Erfassung: „Runde 3 · 1:40“ (gezählt im laufenden Durchgang) */
+    erfasst: (e: Einheit, n: number, zeit: string) => `${eine(e)} ${n} · ${zeit}`,
+    neuerDurchgang: {
+      knopf: 'Neuer Durchgang',
+      frage: {
+        titel: (n: number) => `Durchgang ${n} starten?`,
+        text: 'Die Uhr beginnt bei null. Alle bisherigen Zeiten bleiben und zählen weiter für Anzahl, Bestzeit und Durchschnitt.',
+        ja: (n: number) => `Durchgang ${n} starten`
+      },
+      gestartet: (n: number) => `Durchgang ${n} läuft`,
+      zurueck: {
+        knopf: (n: number) => `Durchgang ${n} zurücknehmen`,
+        frage: { titel: (n: number) => `Durchgang ${n} zurücknehmen?`, text: (davor: number) => `Die Uhr von Durchgang ${davor} läuft dann weiter, als wäre nichts gewesen.`, ja: 'Zurücknehmen' },
+        erledigt: (n: number) => `Durchgang ${n} zurückgenommen`,
+        zuSpaet: 'Der Durchgang lässt sich nicht mehr zurücknehmen: Es ist schon eine Zeit erfasst.'
+      }
+    },
+    beenden: {
+      knopf: 'Beenden',
+      titel: 'Stoppuhr beenden?',
+      text: 'Danach zählt keine Zeit mehr. Alle Zeiten bleiben und lassen sich weiter korrigieren.',
+      weiter: 'Weiter messen',
+      ja: 'Beenden'
     }
   },
 

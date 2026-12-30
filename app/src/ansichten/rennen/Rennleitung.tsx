@@ -25,7 +25,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -204,7 +204,12 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     const name = p?.name ?? '';
     if (a.ok) {
       const c = tx.control;
-      if (!mitDurchfahrten(regeln.format)) {
+      if (regeln.format === 'stoppuhr') {
+        // Stoppuhr: „Mia · Runde 3 · 1:40“ – gezählt im laufenden Durchgang
+        const zeiten = wertung(a.rennen).zeilen.find(r => r.teilnehmer.id === teilnehmer)?.abschnitte ?? [];
+        const d = zeiten[a.runde ?? 0]?.durchgang;
+        melde(c.erfasst(name, t.stoppuhr.rennen.erfasst(regeln.einheit ?? 'runden', zeiten.filter(x => x?.durchgang === d).length, fmtLimit(a.sek ?? 0))));
+      } else if (!mitDurchfahrten(regeln.format)) {
         melde(c.erfasst(name, c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek))));
       } else if (!zeiten) {
         // Schätzlauf mit verdeckten Zeiten: Die Meldung nennt keine Zeit.
@@ -235,6 +240,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     welleGesperrtBis.current = zeit + WELLEN_SPERRE_MS;
     const a = await s.eingabe({ art: 'start', zeit });
     if (!a.ok) melde(a.grund === 'keine-teilnehmer' || a.grund === 'keine-aktiven' ? tx.bereit.keinStart : tx.grund[a.grund] ?? tx.grundSonst, true);
+    // Stoppuhr: Jeder weitere Start ist ein neuer Durchgang
+    else if (s.rennen.regeln.format === 'stoppuhr' && (a.runde ?? 0) > 0) melde(t.stoppuhr.rennen.neuerDurchgang.gestartet((a.runde ?? 0) + 1));
   }, [s, ton, melde]);
   // Einzelstart von Hand: „Start öffnen“ eröffnet das Rennen ohne Countdown und ohne Signal – noch läuft keine Uhr,
   // die erste startet mit dem ersten „▸ Start“.
@@ -378,22 +385,25 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).
   // (Wellenstart: die Uhr der zuletzt gestarteten Welle, wie groß in Race Control)
-  const beginn = mitDurchfahrten(regeln.format) ? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
+  // (Stoppuhr: die Uhr des laufenden Durchgangs)
+  const stoppuhr = regeln.format === 'stoppuhr';
+  const tsu = t.stoppuhr.rennen.marke;
+  const beginn = stoppuhr ? st.durchgaenge?.at(-1) ?? s.z.start : mitDurchfahrten(regeln.format) ? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laufzeit = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   const u = tx.korrektur.uhr;
   const uhrOben = laeuft && (korrektur || (stand && !mitDurchfahrten(regeln.format)));
   // Schätzlauf nach dem Ende: „Alle im Ziel“, solange noch alles verdeckt ist, dann „Auflösung“
   const stufe = schaetzlauf ? aufloesung(s).stand : 'fertig';
   const alleImZiel = (st.aktive?.length ?? 0) > 0 && (st.aktive ?? []).every(wer => (st.imZiel ?? []).includes(wer));
-  const endeMarke = stufe === 'laeuft' ? t.schaetzlauf.ende.marke.aufloesung : stufe === 'vor' && alleImZiel ? t.schaetzlauf.ende.marke.alle : m.beendet;
+  const endeMarke = stoppuhr ? tsu.beendet : stufe === 'laeuft' ? t.schaetzlauf.ende.marke.aufloesung : stufe === 'vor' && alleImZiel ? t.schaetzlauf.ende.marke.alle : m.beendet;
   const rechts = (
     <>
       {st.offen.length > 0 && <span className="el-marke gold">{m.offen(st.offen.length)}</span>}
       {optionen.scanner && laeuft && !korrektur && <span className="el-marke gruen"><span />{m.scannerAktiv}</span>}
       {st.phase === 'bereit' && <span className="el-marke">{daten.event.startzeit ? m.geplant(daten.event.startzeit) : m.startbereit}</span>}
-      {laeuft && !uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined}><span />{!mitDurchfahrten(regeln.format) ? m.runde((st.runde ?? 0) + 1) : m.laeuft}</span>}
+      {laeuft && !uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined}><span />{!mitDurchfahrten(regeln.format) ? m.runde((st.runde ?? 0) + 1) : stoppuhr ? tsu.laeuft : m.laeuft}</span>}
       {/* Im Leaderboard und im Korrekturmodus läuft die Uhr in der oberen Leiste mit – außer im Leaderboard des Classic Race: Dort steht sie groß über der Tabelle. */}
-      {uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{!mitDurchfahrten(regeln.format) ? u.runde((st.runde ?? 0) + 1, laufzeit) : u.laeuft(laufzeit)}</span>}
+      {uhrOben && <span className={'el-marke akzent' + (stand ? ' format' : '')} style={stand ? { '--kennfarbe': `var(--format-${regeln.format})` } as CSSProperties : undefined} role="timer"><span />{!mitDurchfahrten(regeln.format) ? u.runde((st.runde ?? 0) + 1, laufzeit) : stoppuhr ? tsu.uhr(laufzeit) : u.laeuft(laufzeit)}</span>}
       {st.phase === 'pause' && <span className="el-marke">{m.pause}</span>}
       {st.phase === 'beendet' && <span className="el-marke">{endeMarke}</span>}
       {/* Die Leiste fasst zwei Marken: Bei offenen Erfassungen weicht „Korrekturmodus“ – der Hinweis darunter nennt den Modus ohnehin. */}
@@ -402,7 +412,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   );
 
   return (
-    <EventRahmen id={s.id} name={daten.event.name} reiter={reiter} rechts={rechts} probe={daten.event.probe ? { format: regeln.format, nachNeustart: neuLaden } : undefined}>
+    <EventRahmen id={s.id} name={daten.event.name} reiter={reiter} rechts={rechts} format={regeln.format} probe={daten.event.probe ? { format: regeln.format, nachNeustart: neuLaden } : undefined}>
       {st.phase === 'bereit' && !stand && <RennenBereit leit={leit} speicher={speicher} />}
       {weiter && (
         <div className="rl-weiter" role="status">

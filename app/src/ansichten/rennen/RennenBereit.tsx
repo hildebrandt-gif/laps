@@ -52,6 +52,9 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
   // Einzelstart von Hand: Der Knopf öffnet Race Control ohne Countdown – die erste Uhr läuft mit dem ersten „▸ Start“.
   const einzelnHand = startart === 'einzeln' && !auto;
   const erstePerson = alle.find(p => !s.z.dns[p.id]);
+  // Stoppuhr: Niemand gilt als „nicht angetreten“ – wer fehlt, bekommt einfach keine Zeit. Die Kacheln zeigen nur, wer dabei ist.
+  const stoppuhr = regeln.format === 'stoppuhr';
+  const tsu = t.stoppuhr.rennen.bereit;
   const startHinweis = dabei === 0 ? null
     : startart === 'wellen' ? (auto ? tb.hinweis.wellenAuto : tb.hinweis.wellen)(ersteWelle, alle.filter(p => !s.z.dns[p.id] && welleDer(s.rennen, p.id) === ersteWelle).length, startabstand(abstand))
     : startart === 'einzeln' ? (auto ? tb.hinweis.einzelnAuto(erstePerson?.name ?? '', abstand) : tb.hinweis.einzeln) : null;
@@ -75,14 +78,14 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
           </div>
         </section>
         <button type="button" className="rb-start" onClick={() => (eigene && prognosen.fehlend.length ? setStartFrage(true) : starte())} disabled={dabei === 0}>
-          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : einzelnHand ? tb.starten.einzeln : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
+          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : einzelnHand ? tb.starten.einzeln : stoppuhr ? tsu.start : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
           <span className="rb-start-wort">{einzelnHand ? tb.starten.oeffnen : st.starten}</span>
           <span className="rb-start-unten">{einzelnHand ? tb.starten.einzelnUnten : countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
         </button>
       </div>
 
       <div className="rb-hinweis">
-        <span>{!alle.length ? tx.niemand : eigene ? ts.hinweis : tx.hinweis}{startHinweis && ' ' + startHinweis}</span>
+        <span>{!alle.length ? tx.niemand : stoppuhr ? tsu.hinweis : eigene ? ts.hinweis : tx.hinweis}{startHinweis && ' ' + startHinweis}</span>
         {alle.length >= SUCHE_AB && (
           <label className="rl-suche">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -95,6 +98,13 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
         {sichtbar.map(p => {
           const fehlt = !!s.z.dns[p.id];
           const ohnePrognose = eigene && !fehlt && !((p.prognoseSek ?? 0) > 0);
+          if (stoppuhr) return (
+            <div key={p.id} className="rb-kachel">
+              <span className="nr">{p.startnummer.padStart(2, '0')}</span>
+              <span className="name">{q && !istOhneNamen(p) ? p.name : kachelName(p)}</span>
+              <span className="stand">{tsu.kachel}</span>
+            </div>
+          );
           return (
             <button key={p.id} type="button" className={'rb-kachel' + (fehlt ? ' fehlt' : '') + (ohnePrognose ? ' ohne-prognose' : '')} aria-pressed={fehlt} aria-label={eigene && !fehlt ? ts.kachel(p.name, !ohnePrognose) : tx.kachel(p.name, fehlt)}
               onClick={() => void s.eingabe({ art: 'nicht-angetreten', teilnehmer: p.id, an: !fehlt })}>

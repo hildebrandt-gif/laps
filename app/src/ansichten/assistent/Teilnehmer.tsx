@@ -33,7 +33,9 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
   const melde = useMeldung();
   const tx = t.assistent.teilnehmer;
   const { event, teilnahmen } = daten;
-  const gruppen = !!event.wertungsgruppen;
+  // Stoppuhr: ohne Wertung gibt es keine Wertungsgruppen, kein Geschlecht und keine Kids-Wertung
+  const stoppuhr = daten.lauf.regeln.format === 'stoppuhr';
+  const gruppen = !!event.wertungsgruppen && !stoppuhr;
   // Pace Up: Der Schalter entscheidet, ob Kinder und Erwachsene bei den Strafen getrennt verglichen werden – nach dem Start bleibt er, wie er ist.
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && daten.protokoll.length > 0;
   const anpassen = event.nummernAnpassen !== false;
@@ -183,7 +185,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
         <section className="tn-haupt">
           <div className="tn-kopf">
             <span className="schritt-marke">{tx.marke}</span>
-            <h1 className="schritt-titel">{prognosen ? ts.teilnehmer.titel : tx.titel}</h1>
+            <h1 className="schritt-titel">{prognosen ? ts.teilnehmer.titel : stoppuhr ? t.stoppuhr.anlegen.teilnehmer : tx.titel}</h1>
             {liste.length === 0
               ? <p className="tn-einleitung">{tx.leer}</p>
               : spendenlauf
@@ -286,7 +288,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               <span className="tn-karte-text">{tsp.karte.text}</span>
             </section>
           )}
-          <section className="tn-karte tn-gruppen">
+          {!stoppuhr && <section className="tn-karte tn-gruppen">
             <div className="tn-karte-kopf">
               <span className="tn-karte-titel"><b>{tx.gruppen.titel}</b><span>{spendenlauf ? tsp.gruppenUnter : tx.gruppen.unter}</span></span>
               <button type="button" className="tn-schalter" role="switch" aria-checked={gruppen} aria-label={tx.gruppen.titel} disabled={gruppenGesperrt}
@@ -294,7 +296,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
             </div>
             {gruppen && wa.kasten}
             {spendenlauf ? <span className="tn-karte-text">{tsp.gruppenText}</span> : (gruppenGesperrt || !gruppen) && <span className="tn-karte-text">{gruppenGesperrt ? tx.gruppen.gesperrt : tx.gruppen.aus}</span>}
-          </section>
+          </section>}
           <section className="tn-karte tn-nummern">
             <span className="tn-karte-titel"><b>{tx.nummern.titel}</b><span>{tx.nummern.text}</span></span>
             <button type="button" className="tn-schalter" role="switch" aria-checked={anpassen} aria-label={tx.nummern.titel}

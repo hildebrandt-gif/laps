@@ -38,6 +38,11 @@ interface Pruefung {
 
 function streckenZeilen(regeln: Regeln): [string, string][] {
   const laenge = tt.laenge(regeln.rundenKm);
+  // Stoppuhr: was gezählt wird und – freiwillig – die Länge
+  if (regeln.format === 'stoppuhr') {
+    const e = regeln.einheit ?? 'runden', su = t.stoppuhr;
+    return [[su.testlauf.gezaehlt, su.mehrere(e)], [su.testlauf.laenge[e], regeln.rundenKm > 0 ? laenge : su.testlauf.ohneLaenge]];
+  }
   if (mitDurchfahrten(regeln.format)) {
     const art = wertungsart(regeln);
     // Schätzlauf: dazu, was geschätzt wird
@@ -81,7 +86,7 @@ function zusammenfassung({ event, lauf, teilnahmen }: EventDaten): [string, stri
     ...streckenZeilen(lauf.regeln),
     ...startZeile(lauf.regeln, teilnahmen),
     [tt.zeile.start, startText(event.datum, event.startzeit)],
-    [tt.zeile.teilnehmer, tt.teilnehmer(teilnahmen.length, teilnahmen.filter(x => x.kind).length)]
+    [tt.zeile.teilnehmer, tt.teilnehmer(teilnahmen.length, lauf.regeln.format === 'stoppuhr' ? 0 : teilnahmen.filter(x => x.kind).length)]
   ];
 }
 

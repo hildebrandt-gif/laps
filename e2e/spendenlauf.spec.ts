@@ -53,7 +53,7 @@ test.describe('Spendenlauf anlegen', () => {
   test('sechste Formatkachel; Schritt 2 fragt Laufzeit und Spendenziel ab; Schritt 3 hat die Spalte „Sponsoren“ mit dem Sponsoren-Fenster', async ({ page }) => {
     await start(page);
     await page.getByRole('link', { name: 'Event anlegen' }).click();
-    await expect(page.getByRole('radio')).toHaveCount(6);
+    await expect(page.getByRole('radio')).toHaveCount(7);
     await expect(page.getByRole('radio', { name: /Spendenlauf/ })).toContainText('Runden zählen');
     await expect(page.getByText('Weitere Wettkampfformate folgen')).toHaveCount(0);
     await pruefeAnsicht(page);

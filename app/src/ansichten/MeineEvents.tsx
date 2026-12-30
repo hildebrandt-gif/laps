@@ -141,13 +141,15 @@ function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number 
           <>
             {live.pause
               ? <div><div className="me-angabe-titel">{h.naechste}</div><div className="me-angabe-wert">{h.vonHand((live.runde ?? 0) + 1)}</div></div>
-              : <div><div className="me-angabe-titel">{live.runde === undefined ? h.rennzeit : h.rundenzeit}</div>{u.format === 'schaetzlauf'
+              : <div><div className="me-angabe-titel">{live.durchgang !== undefined ? t.stoppuhr.durchgang(live.durchgang) : live.runde === undefined ? h.rennzeit : h.rundenzeit}</div>{u.format === 'schaetzlauf'
                   ? <div className="me-angabe-wert" role="img" aria-label={t.schaetzlauf.control.uhrVerdecktLang}>{t.schaetzlauf.control.uhrVerdeckt}</div>
                   : <div className="me-angabe-wert" role="timer">{fmtZeit(Math.max(0, sek(uhr - (live.beginn ?? uhr))))}</div>}</div>}
             {live.endeUm !== undefined
               ? <div><div className="me-angabe-titel">{h.noch}</div><div className="me-angabe-wert">{fmtZeit(Math.max(0, Math.ceil((live.endeUm - uhr) / 1000)))}</div></div>
               : <div><div className="me-angabe-titel">{h.strecke}</div><div className="me-angabe-wert">{strecke || h.streckeOffen}</div></div>}
-            <div><div className="me-angabe-titel">{h.unterwegs}</div><div className="me-angabe-wert">{h.unterwegsText(live.unterwegs, live.von)}</div></div>
+            {live.durchgang !== undefined
+              ? <div><div className="me-angabe-titel">{h.dabei}</div><div className="me-angabe-wert">{h.dabeiText(live.von, 0)}</div></div>
+              : <div><div className="me-angabe-titel">{h.unterwegs}</div><div className="me-angabe-wert">{h.unterwegsText(live.unterwegs, live.von)}</div></div>}
           </>
         ) : (
           <>
@@ -184,7 +186,7 @@ function Karte({ u, jetzt }: { u: EventUebersicht; jetzt: Date }) {
 
   let titel: string, wert: string, knopf: string;
   if (u.stand === 'nicht-lesbar') { titel = k.nichtLesbar; wert = k.nichtLesbarText; knopf = k.oeffnen; }
-  else if (u.stand === 'laeuft') { titel = k.laeuft; wert = k.laeuftJetzt; knopf = k.rennleitung; }
+  else if (u.stand === 'laeuft') { titel = k.laeuft; wert = u.format === 'stoppuhr' ? t.stoppuhr.rennen.marke.laeuft : k.laeuftJetzt; knopf = k.rennleitung; }
   else if (u.stand === 'in-vorbereitung') { titel = k.vorbereitung; wert = k.schritt(u.schritt ?? 3); knopf = k.fortsetzen; }
   else if (u.stand === 'startbereit') { titel = k.startbereit; wert = wann(u, jetzt); knopf = k.zumStart; }
   else {

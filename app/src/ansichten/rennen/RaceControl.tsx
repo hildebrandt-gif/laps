@@ -39,6 +39,7 @@ import type { Leitstand } from './Rennleitung';
 import { Aktionen, Kachelfeld, Mehr, useGroesse } from './rcTeile';
 import { ZeitenKnopf } from './Schaetzlauf';
 import { SpendenKacheln } from './Spendenlauf';
+import './stoppuhr.css';
 
 const tx = t.rennen.control;
 const pr = t.rennen.paceRace;
@@ -46,6 +47,7 @@ const lt = t.rennen.los;
 const sl = t.schaetzlauf.control;
 const tw = t.startarten.rennen;
 const te = tw.einzeln;
+const su = t.stoppuhr.rennen;
 type Filter = 'alle' | 'unterwegs' | 'im-ziel' | 'weiter' | 'raus' | 'wartet';
 /** Ein Eintrag der Leiste „Zuletzt“: ein Zieleinlauf oder (Wellen- und Einzelstart) ein Start. */
 type Zuletzt = ZuletztImZiel & { start?: StartZuletzt };
@@ -171,6 +173,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const [beenden, setBeenden] = useState(false);
   const [nachmeldung, setNachmeldung] = useState(false);
   const [startFrage, setStartFrage] = useState(false);
+  const [durchgangFrage, setDurchgangFrage] = useState(false);
   const handy = useMedium(SCHMAL);
   const [feld, groesse] = useGroesse();
 
@@ -180,6 +183,9 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   // Schätzlauf: Uhr, Zeiten und Prognosen bleiben verdeckt, bis „Zeiten zeigen“ eingeschaltet ist.
   const schaetzlauf = regeln.format === 'schaetzlauf';
   const spendenlauf = regeln.format === 'spendenlauf';
+  // Stoppuhr: eine Uhr je Durchgang, keine Wertung – niemand ist „im Ziel“, es gibt keine Filter (design/paket3/freie-zeitmessung)
+  const stoppuhr = regeln.format === 'stoppuhr';
+  const durchgaenge = st.durchgaenge ?? [];
   // Spendenlauf „Bis ich beende“: Die Uhr zählt hoch, es gibt keine Restzeit und keinen Balken.
   const offen = bisIchBeende(regeln);
   const zeiten = leit.zeiten;
@@ -204,7 +210,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   // Einzelstart: Start und Zieleinlauf zugleich – breit mit der Spalte „Am Start“, auf dem Smartphone in einer Liste
   const einzeln = startart === 'einzeln';
   const geteilt = einzeln && !handy;
-  const beginn = klassisch ? wa?.aktuell?.start ?? z.start ?? jetzt : runde?.start ?? jetzt;
+  const beginn = stoppuhr ? durchgaenge.at(-1) ?? z.start ?? jetzt : klassisch ? wa?.aktuell?.start ?? z.start ?? jetzt : runde?.start ?? jetzt;
   const laufzeit = Math.max(0, sek(jetzt - beginn));
 
   // Reihenfolge nach Startnummer, wer nicht mehr im Rennen ist, am Ende. Innerhalb einer Runde behält jede Kachel
@@ -228,7 +234,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const zahl = (wie: Filter) => fuer(wie).length;
   // Pace Race in der Pause: „Alle · Im Rennen · Ausgeschieden“, sonst „Alle · Unterwegs · Im Ziel“.
   // Pace Race und Last One Standing: In der Runde kommt „Ausgeschieden“ als vierter Filter dazu, sobald jemand raus ist.
-  const filterWahl: [Filter, string][] = ruht
+  const filterWahl: [Filter, string][] = stoppuhr ? [] : ruht
     ? [['alle', tx.filter.alle(zahl('alle'))], ['weiter', pr.filter.imRennen(zahl('weiter'))], ['raus', pr.filter.ausgeschieden(zahl('raus'))]]
     : [
         ['alle', geteilt ? te.filterGestartet(zahl('alle')) : tx.filter.alle(zahl('alle'))],
@@ -285,11 +291,27 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   // „Start zurücknehmen“: nur in den ersten 30 Sekunden und solange niemand erfasst ist (Rückmeldungen nach Prüfpunkt C).
   // Wellen- und Einzelstart: Dort steht jeder Start in „Zuletzt“ und wird dort zurückgenommen.
   const startZurueck = startart === 'gemeinsam' && kannStartZurueck(s.rennen, jetzt);
+  // Stoppuhr: Ab dem zweiten Durchgang nimmt derselbe Knopf den laufenden Durchgang zurück – die Uhr des vorigen läuft dann weiter.
+  const durchgangZurueck = stoppuhr && durchgaenge.length > 1 ? su.neuerDurchgang.zurueck : null;
+  const startZurueckText = durchgangZurueck
+    ? { knopf: durchgangZurueck.knopf(durchgaenge.length), titel: durchgangZurueck.frage.titel(durchgaenge.length), text: durchgangZurueck.frage.text(durchgaenge.length - 1), ja: durchgangZurueck.frage.ja }
+    : { knopf: tx.startZurueck.knopf, ...tx.startZurueck.frage };
   async function nimmStartZurueck() {
     setStartFrage(false);
     const a = await s.eingabe({ art: 'start-zurueck' });
-    melde(a.ok ? tx.startZurueck.erledigt : tx.startZurueck.zuSpaet, !a.ok);
+    if (durchgangZurueck) melde(a.ok ? durchgangZurueck.erledigt(durchgaenge.length) : durchgangZurueck.zuSpaet, !a.ok);
+    else melde(a.ok ? tx.startZurueck.erledigt : tx.startZurueck.zuSpaet, !a.ok);
   }
+  // Stoppuhr: „Neuer Durchgang“ steht im Zeit-Kasten, wo beim Wellenstart der nächste Start steht
+  const durchgangKnopf = stoppuhr && (
+    <div className="rc-ws su-neu">
+      <button type="button" className="rc-ws-neben" onClick={() => setDurchgangFrage(true)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 5v5h-5" /><path d="M18.8 14.5A7.5 7.5 0 1 1 17.4 7.2L20 10" /></svg>
+        {su.neuerDurchgang.knopf}
+      </button>
+    </div>
+  );
+  const zeitenGesamt = stoppuhr ? Object.values(z.durchfahrten).reduce((n, sp) => n + sp.length, 0) : 0;
 
   // Zeit-Kasten: eine Zeile, solange der Platz reicht – sonst Kopfzeile, Uhr mit Stand und Balken untereinander
   const breite = groesse?.b ?? window.innerWidth - 48;
@@ -339,7 +361,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const startIn = einzeln && st.naechsterStartUm != null ? bisSek(st.naechsterStartUm, jetzt) : null;
   const amStart: AmStart = { reihe, taktSek, inSek: startIn, angehalten: !!st.startAngehalten, onStart: leit.startePerson, onUeberspringen: leit.ueberspringe, onAnhalten: () => void halteStart() };
   const gestartetZahl = Math.max(0, aktive - reihe.length);
-  const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true) };
+  const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true), ...(stoppuhr ? { beenden: su.beenden.knopf } : {}) };
   // (Wellenstart: „Anhalten“ steht im Zeit-Kasten neben dem nächsten Start)
   // (Einzelstart im Takt, Smartphone: „Takt anhalten“ liegt bei den seltenen Aktionen – breit steht es unter der Spalte „Am Start“)
   const haltAktion = einzeln ? (handy && startIn !== null ? { text: te.spalte.anhalten, onClick: () => void halteStart() } : undefined) : startart === 'gemeinsam' && st.phase === 'laeuft' && (tk.art === 'geplant' || kannFortsetzen) ? { text: kannFortsetzen ? lt.fortsetzen : lt.anhalten, onClick: () => void halte(!kannFortsetzen) } : undefined;
@@ -416,13 +438,13 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               {regeln.limitSchritt > 0 && <LimitKasten regeln={regeln} runde={st.naechste ?? ruht.runde + 1} />}
             </div>
           ) : (
-            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (schaetzlauf ? ' sl-uhr' : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '') + (wellenStart ? ' mit-start' : '') + (umbruch ? ' umbruch' : '') + (einzeln ? ' einzeln' : '')}>
+            <section className={'rc-uhr' + (paceRace ? ' pr-uhr' + (restSchluss <= 10 ? ' knapp' : '') : '') + (schaetzlauf ? ' sl-uhr' : '') + (gestapelt ? ' gestapelt' : '') + (handy ? ' eng' : '') + (wellenStart || stoppuhr ? ' mit-start' : '') + (stoppuhr ? ' su-uhr' : '') + (umbruch ? ' umbruch' : '') + (einzeln ? ' einzeln' : '')}>
               {einzeln
                 // Einzelstart: keine gemeinsame Uhr – groß steht, wie viele schon gestartet sind
                 ? <div className="rc-zeit rc-von" role="status" aria-label={te.vonLang(gestartetZahl, aktive)}>{handy ? te.vonKurz(gestartetZahl, aktive) : te.von(gestartetZahl, aktive)}</div>
                 : schaetzlauf && !zeiten
                 ? <div className="rc-zeit verdeckt" role="img" aria-label={sl.uhrVerdecktLang}>{sl.uhrVerdeckt}</div>
-                : <div className={'rc-zeit' + (schaetzlauf ? ' sichtbar' : '')} role="timer" aria-label={paceRace ? pr.zielschluss : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>}
+                : <div className={'rc-zeit' + (schaetzlauf ? ' sichtbar' : '')} role="timer" aria-label={paceRace ? pr.zielschluss : stoppuhr ? su.uhr : tx.rennzeit}>{fmtZeit(paceRace ? restSchluss : laufzeit)}</div>}
               {paceRace && (
                 <div className="pr-neben">
                   <span className="pr-bis">{restSchluss === 0 && st.offen.length > 0 ? pr.wartet : tk.art === 'geplant' ? lt.bis((st.runde ?? 0) + 2) : tk.art === 'angehalten' ? lt.bisAngehalten : pr.bis}</span>
@@ -431,7 +453,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                 </div>
               )}
               <div className="rc-kopf">
-                <div className="rl-zeile">{kopfZeile(regeln, st.runde)}{wa?.aktuell && ' · ' + tw.kopf(wa.aktuell.nr)}{einzeln && ' · ' + (taktSek !== null ? te.kopfAuto(taktSek) : te.kopf)}{schaetzlauf && [zielzeit !== null ? sl.zielzeit(zeitText(zielzeit)) : '', zeiten ? sl.kopfSichtbar : sl.kopfVerdeckt].filter(Boolean).map(teil => ' · ' + teil).join('')}</div>
+                <div className="rl-zeile">{kopfZeile(regeln, st.runde, gestapelt)}{wa?.aktuell && ' · ' + tw.kopf(wa.aktuell.nr)}{einzeln && ' · ' + (taktSek !== null ? te.kopfAuto(taktSek) : te.kopf)}{schaetzlauf && [zielzeit !== null ? sl.zielzeit(zeitText(zielzeit)) : '', zeiten ? sl.kopfSichtbar : sl.kopfVerdeckt].filter(Boolean).map(teil => ' · ' + teil).join('')}</div>
                 <div className="rc-stand">
                   {/* ältere Wellen klein neben der großen Uhr (beim Schätzlauf verdeckt wie sie) */}
                   {wa?.aeltere.slice(0, handy ? 1 : 3).map(w => <span key={w.nr} className="rc-welle-alt" role="timer" aria-label={zeiten ? tw.ansage.uhr(w.nr, w.uhr) : tw.ansage.verdeckt(w.nr)}>{tw.aeltere(w.nr)} <b>{w.uhr}</b></span>)}
@@ -442,7 +464,9 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                   {rest !== null && <span className="rc-rest"><span className="rl-marke">{rest > 0 ? tx.noch : tx.abgelaufen}</span><b className="rc-rest-zeit">{fmtZeit(rest)}</b><span className="klein">{tx.bis(uhrzeit(endeUm!))}</span></span>}
                   {fuehrung !== null && <span className="klein">{tx.fuehrung(fuehrung, soll)}</span>}
                   {paceRace && <span className="klein">{pr.nochImRennen(aktive, imRennen)}</span>}
-                  {offen && <span className="klein">{t.spendenlauf.live.offen}</span>}
+                  {offen && !stoppuhr && <span className="klein">{t.spendenlauf.live.offen}</span>}
+                  {stoppuhr && <span className="su-durchgang"><span className="rl-marke">{su.durchgang}</span> <b>{Math.max(1, durchgaenge.length)}</b></span>}
+                  {stoppuhr && !gestapelt && <span className="klein">{su.gesamt(regeln.einheit ?? 'runden', zeitenGesamt)}</span>}
                   {handy && imZielText && !einzeln && !paceRace && fuehrung === null && <span className="klein">{tx.nochUnterwegs(Math.max(0, (wa ? wa.gestartet : aktive) - imZiel))}</span>}
                 </div>
               </div>
@@ -450,10 +474,13 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                 <div style={{ width: paceRace ? `${limit ? Math.min(100, (bisSchluss / (limit * 1000)) * 100) : 0}%` : `${Math.round(anteil * 100)}%` }} />
               </div>
               {wellenStart}
+              {durchgangKnopf}
               {schaetzlauf && <ZeitenKnopf eventId={s.id} an={zeiten} nurSymbol={gestapelt || (!!wellenStart && !umbruch)} />}
               {startZurueck && (
-                <button type="button" className="rc-start-zurueck" aria-label={tx.startZurueck.knopf} title={tx.startZurueck.knopf} onClick={() => setStartFrage(true)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>
+                <button type="button" className="rc-start-zurueck" aria-label={startZurueckText.knopf} title={startZurueckText.knopf} onClick={() => setStartFrage(true)}>
+                  {/* Stoppuhr: derselbe Pfeil wie in der „Zuletzt“-Leiste – der Kreispfeil steht dort schon für „Neuer Durchgang“ */}
+                  {stoppuhr ? <span className="su-zurueck" aria-hidden="true">↶</span>
+                    : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5v5h5" /><path d="M5.2 14.5A7.5 7.5 0 1 0 6.6 7.2L4 10" /></svg>}
                 </button>
               )}
               {/* nur im Querformat sichtbar: stellt die angedockte Zieleingabe nach links bzw. rechts */}
@@ -469,11 +496,11 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
               <input aria-label={tx.suchen} placeholder={tx.suchen} value={suche} onChange={ev => setSuche(ev.target.value)} autoComplete="off" />
             </label>
             {/* passt die Reihe nicht in die Breite, lässt sie sich seitlich wischen; Suche und Zieleingabe bleiben stehen */}
-            <div className={'rc-filterknoepfe' + (filterWahl.length > 3 ? ' viele' : '')}>
+            {filterWahl.length > 0 && <div className={'rc-filterknoepfe' + (filterWahl.length > 3 ? ' viele' : '')}>
               {filterWahl.map(([f, text]) => (
                 <button key={f} type="button" className="rc-filterknopf" aria-pressed={gewaehlt === f} onClick={ev => { setFilter(f); ev.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>{text}</button>
               ))}
-            </div>
+            </div>}
             {/* iPad und Desktop: Solange das Zieleingabe-Fenster zu ist, stehen hier seine beiden Knöpfe (auf dem Smartphone unten). */}
             {!handy && !ruht && mitEingabe && !fenster && <div className="rc-filter-eingabe">{nummerKnopf}{kameraKnopf}</div>}
           </div>
@@ -502,12 +529,20 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
       {beenden && <BeendenFrage leit={leit} onZu={() => setBeenden(false)} />}
       {nachmeldung && <Nachmeldung leit={leit} onSchliessen={() => setNachmeldung(false)} />}
       {startFrage && (
-        <Dialog titel={tx.startZurueck.frage.titel} onSchliessen={() => setStartFrage(false)} knoepfe={
+        <Dialog titel={startZurueckText.titel} onSchliessen={() => setStartFrage(false)} knoepfe={
           <>
             <Knopf art="neben" onClick={() => setStartFrage(false)}>{t.app.abbrechen}</Knopf>
-            <Knopf onClick={() => void nimmStartZurueck()}>{tx.startZurueck.frage.ja}</Knopf>
+            <Knopf onClick={() => void nimmStartZurueck()}>{startZurueckText.ja}</Knopf>
           </>
-        }>{tx.startZurueck.frage.text}</Dialog>
+        }>{startZurueckText.text}</Dialog>
+      )}
+      {durchgangFrage && (
+        <Dialog titel={su.neuerDurchgang.frage.titel(durchgaenge.length + 1)} onSchliessen={() => setDurchgangFrage(false)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setDurchgangFrage(false)}>{t.app.abbrechen}</Knopf>
+            <Knopf onClick={() => { setDurchgangFrage(false); starte(); }}>{su.neuerDurchgang.frage.ja(durchgaenge.length + 1)}</Knopf>
+          </>
+        }>{su.neuerDurchgang.frage.text}</Dialog>
       )}
     </main>
   );

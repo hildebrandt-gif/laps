@@ -13,7 +13,7 @@ import { StartnummerKarte } from '../../design/StartnummerKarte';
 import type { Gleichstand } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { FormatRegeln } from '../FormatRegeln';
-import { DauerWahl, EventFeld, GleichstandZeile, SchaetzungWahl, Umschalter, useRegelnBearbeiten } from './regelTeile';
+import { DauerWahl, EinheitWahl, EventFeld, GleichstandZeile, SchaetzungWahl, Umschalter, useRegelnBearbeiten } from './regelTeile';
 import type { Schalter } from './regelTeile';
 import { AssistentRahmen } from './Rahmen';
 import type { SchrittProps } from './typen';
@@ -74,8 +74,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const format = lauf.regeln.format;
   const paceUp = format === 'pace-up';
 
-  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, spendenlauf, gleichstand, setzeGleichstand, felder, startWahl } = useRegelnBearbeiten(daten, neuLaden);
-  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel } = felder;
+  const { stand, aktuell, setze, speichere, regel, schalter, fest, verlauf, klassisch, los, schaetzlauf, spendenlauf, stoppuhr, ohnePlaetze, gleichstand, setzeGleichstand, felder, startWahl } = useRegelnBearbeiten(daten, neuLaden);
+  const { strecke: feldStrecke, runde: feldRunde, anzahl: feldAnzahl, minuten: feldMinuten, limit: feldLimit, takt: feldTakt, kuerzer: feldKuerzer, zielzeit: feldZielzeit, ziel: feldZiel, laenge: feldLaenge } = felder;
   const [nameLive, setNameLive] = useState<string | null>(null);
   const [optionenOffen, setOptionenOffen] = useState(false);
   const [regelnOffen, setRegelnOffen] = useState(false);
@@ -86,7 +86,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
   const eventName = nameLive?.trim() || event.name;
 
   const kurz = (s: Schalter) => (s.an ? tx.optionen.an : tx.optionen.aus)(tx.optionen.schalter[s.name].kurz);
-  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + fest.length + (spendenlauf ? 0 : 1))] : [])].join(' · ');
+  const vorschau = [...schalter.slice(0, 2).map(kurz), ...(schalter.length > 2 ? [tx.optionen.weitere(schalter.length - 2 + fest.length + (ohnePlaetze ? 0 : 1))] : [])].join(' · ');
 
   const weiter = async () => {
     // Ein Feld, in dem noch getippt wird, speichert beim Verlassen – auch wenn das Tippen auf „Weiter“ es nicht verlässt (iPad).
@@ -159,6 +159,12 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 {/* freiwillig: der Spendenlink für den QR-Code auf Aushang, Abschluss und Ergebnisbild */}
                 <SpendenlinkFeld event={event} nachAenderung={neuLaden} />
               </>
+            ) : stoppuhr ? (
+              <>
+                {/* Stoppuhr: nur was gezählt wird und die freiwillige Länge (design/paket3/freie-zeitmessung/ipad_anlegen) */}
+                <EinheitWahl wert={stand.einheit} onWahl={einheit => { if (einheit !== aktuell.current.einheit) setze({ einheit }); }} />
+                <div className="sr-felder">{feldLaenge}</div>
+              </>
             ) : !klassisch ? (
               <>
                 {/* Pace Race: Rundenlänge und Limit, darunter die Verkürzung und die Vorschau der Limits mit dem nötigen Tempo */}
@@ -184,7 +190,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
             <StartnummerKarte
               titel={tx.vorschau.startnummer} event={eventName} farbe={`var(--format-${format})`}
               nummer={erste?.startnummer ?? tx.vorschau.beispielNummer} name={(erste && anzeigeName(erste)) || tx.vorschau.beispielName}
-              zeile={spendenlauf && stand.dauer === 'offen' ? t.formate[format].name : tx.vorschau.zeile(t.formate[format].name, schaetzlauf ? tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM) : regel.kennzahl)}
+              zeile={(spendenlauf && stand.dauer === 'offen') || (stoppuhr && !(stand.rundeM > 0)) ? t.formate[format].name : stoppuhr ? tx.vorschau.zeile(t.formate[format].name, tx.regel.strecke.kennzahl(stand.rundeM)) : tx.vorschau.zeile(t.formate[format].name, schaetzlauf ? tx.regel.schaetzlauf.eigene.kennzahl(stand.streckeM) : regel.kennzahl)}
             />
           </div>
           <div className="sr-regel">
@@ -199,7 +205,7 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
           </button>
         </aside>
       </div>
-      {optionenOffen && <OptionenFenster schalter={schalter} fest={fest} gleichstand={spendenlauf ? null : gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
+      {optionenOffen && <OptionenFenster schalter={schalter} fest={fest} gleichstand={ohnePlaetze ? null : gleichstand} onGleichstand={setzeGleichstand} onSchliessen={schliesseOptionen} />}
       {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
     </AssistentRahmen>
   );

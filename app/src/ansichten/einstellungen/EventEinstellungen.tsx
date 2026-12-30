@@ -30,7 +30,7 @@ import { ergebnisTabelle, fmtEuro, leseScan, scanCodeFuer, spendenstand, startAb
 import { startabstand } from '../../texte/de/assistentStrecke';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
-import { DauerWahl, GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
+import { DauerWahl, EinheitWahl, GleichstandZeile, useRegelnBearbeiten } from '../assistent/regelTeile';
 import { NamenslisteFenster, SUCHE_AB } from '../assistent/Teilnehmer';
 import { PrognoseFeld } from '../Prognose';
 import { SpendenlinkFeld } from '../Spendenlink';
@@ -45,7 +45,7 @@ import './event-einstellungen.css';
 
 const tx = t.eventEinstellungen;
 // Formate der Beta. Ein Event in einem anderen Format (aus einer Sicherung) behält es und wird mit angezeigt.
-const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'];
+const BETA_FORMATE: FormatId[] = ['pace-up', 'klassisch', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf', 'stoppuhr'];
 const ABSCHNITTE = ['event', 'format', 'teilnehmer', 'zieleingabe', 'optionen', 'druck', 'daten', 'reset'] as const;
 type AbschnittId = typeof ABSCHNITTE[number];
 const TOENE: Ton[] = ['countdown', 'start', 'ziel', 'langsamer', 'hinweis', 'runde', 'glocke', 'ende'];
@@ -134,7 +134,7 @@ function statusText(s: RennenSicht, p: { id: string; name: string; startnummer: 
   if (stand.art === 'im-ziel') return st.imZiel + aw;
   if (stand.art === 'raus') return (stand.text === k.fertig ? st.fertig : stand.text === k.setztAus ? st.setztAus : st.aufgegeben) + aw;
   // Spendenlauf: Nach dem Ende ist niemand mehr „unterwegs“ – wer Runden hat, ist fertig
-  if (s.st.phase === 'beendet' && s.rennen.regeln.format === 'spendenlauf') return st.fertig;
+  if (s.st.phase === 'beendet' && (s.rennen.regeln.format === 'spendenlauf' || s.rennen.regeln.format === 'stoppuhr')) return st.fertig;
   return st.unterwegs + aw;
 }
 
@@ -203,14 +203,14 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   );
   const formate = [...new Set([...BETA_FORMATE, format])];
   const e = r.eingaben;
-  const felder = r.spendenlauf ? [e.runde, ...(r.stand.dauer === 'fest' ? [e.minuten] : []), e.ziel]
+  const felder = r.stoppuhr ? [e.laenge] : r.spendenlauf ? [e.runde, ...(r.stand.dauer === 'fest' ? [e.minuten] : []), e.ziel]
     : r.schaetzlauf ? [e.strecke, ...(r.stand.schaetzung === 'gemeinsam' ? [e.zielzeit] : [])] : r.paceUp ? [e.runde, e.anzahl] : r.los ? [e.runde, e.takt] : !r.klassisch ? [e.runde, e.limit, e.kuerzer] : r.stand.art === 'strecke' ? [e.strecke] : r.stand.art === 'runden' ? [e.runde, e.anzahl] : [e.runde, e.minuten];
   const sonne = thema === 'sonne';
   const scannerAn = r.schalter.find(x => x.name === 'scanner');
   const frageText = frage === 'zurueck' ? tx.reset.frageZurueck : tx.reset.frageLoeschen;
 
   return (
-    <EventRahmen id={id} name={event.name} reiter="einstellungen" rechts={rechts} probe={event.probe ? { format, nachNeustart: neuLaden } : undefined}>
+    <EventRahmen id={id} name={event.name} reiter="einstellungen" rechts={rechts} format={format} probe={event.probe ? { format, nachNeustart: neuLaden } : undefined}>
       <div className="ee">
         <nav className="ee-nav" aria-label={tx.abschnitte}>
           <span className="ee-nav-marke">{tx.marke}</span>
@@ -256,6 +256,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
             )}
             {/* Spendenlauf: feste Zeit oder „Bis ich beende“ – ab dem Start gesperrt wie die übrigen Regeln */}
             {r.spendenlauf && !gestartet && <DauerWahl wert={r.stand.dauer} onWahl={dauer => { if (dauer !== r.aktuell.current.dauer) r.setze({ dauer }); }} />}
+            {/* Stoppuhr: „Was wird gezählt?“ – ab dem Start gesperrt wie die übrigen Regeln */}
+            {r.stoppuhr && <EinheitWahl wert={r.stand.einheit} gesperrt={gestartet} onWahl={einheit => { if (einheit !== r.aktuell.current.einheit) r.setze({ einheit }); }} />}
             {/* Schätzlauf: „Was wird geschätzt?“ – wie alles hier ab dem Start gesperrt (Korrekturen im Korrekturmodus) */}
             {r.schaetzlauf && (
               <div className="ee-regelzeile">
@@ -315,8 +317,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               {/* Die Ziel-Leiste gibt es nur, wo im Leaderboard erfasst wird (nicht im Pace Up). */}
               {format !== 'pace-up' && <Schalterzeile name={tx.optionen.zielLeiste.name} text={tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
               {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
-              {/* Spendenlauf: Es gibt keine Plätze, also auch keine Regel für Gleichstände */}
-              {!r.spendenlauf && <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />}
+              {/* Spendenlauf und Stoppuhr: Es gibt keine Plätze, also auch keine Regel für Gleichstände */}
+              {!r.ohnePlaetze && <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />}
             </div>
             <ToeneTesten />
           </Abschnitt>
@@ -327,10 +329,11 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
                 <span className="ee-bild"><MiniStartnummer event={event.name} erste={[...daten.teilnahmen].sort((a, b) => a.reihenfolge - b.reihenfolge)[0]} /></span>
                 <span className="ee-druck-text"><b>{tx.druck.startnummern.titel}</b><span>{tx.druck.startnummern.text}</span></span>
               </a>
-              <a href={wegZu.eventUrkunden(id)}>
+              {/* Stoppuhr: ohne Wertung gibt es keine Urkunden */}
+              {!r.stoppuhr && <a href={wegZu.eventUrkunden(id)}>
                 <span className="ee-bild"><span className="ee-mini-ur" aria-hidden="true"><span>{tx.druck.urkunden.marke}</span><b>{tx.druck.urkunden.beispiel}</b><span>{tx.druck.urkunden.platz(event.name)}</span><i>★</i></span></span>
                 <span className="ee-druck-text"><b>{r.spendenlauf ? t.spendenlauf.urkunde.titel : tx.druck.urkunden.titel}</b><span>{r.spendenlauf ? t.spendenlauf.druck.urkunden : tx.druck.urkunden.text}</span></span>
-              </a>
+              </a>}
             </div>
             {/* Spendenlauf: Abrechnung (nach dem Lauf) und der Aushang mit dem Spenden-QR-Code (mit Spendenlink, schon vor dem Lauf) */}
             {r.spendenlauf && (
@@ -387,7 +390,9 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   const melde = useMeldung();
   const tt = tx.teilnehmer;
   const { event, teilnahmen } = daten;
-  const gruppen = !!event.wertungsgruppen;
+  // Stoppuhr: ohne Wertung gibt es keine Wertungsgruppen, kein Geschlecht und keine Kids-Wertung
+  const stoppuhr = daten.lauf.regeln.format === 'stoppuhr';
+  const gruppen = !!event.wertungsgruppen && !stoppuhr;
   const gruppenGesperrt = daten.lauf.regeln.format === 'pace-up' && gestartet;
   // Schätzlauf mit eigener Prognose: je Person ein Feld, ab dem Start gesperrt (dann gilt, was im Korrekturmodus korrigiert wurde)
   const prognosen = eigenePrognosen(daten.lauf.regeln);
@@ -502,11 +507,11 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
   return (
     <Abschnitt id="teilnehmer" titel={<>{tt.titel} <span>{liste.length}</span></>} neben={tt.hinweis}>
       <div className="ee-karten">
-        <div className="ee-schalterkarte">
+        {!stoppuhr && <div className="ee-schalterkarte">
           <span><b>{tt.gruppen.titel}</b><span>{spendenlauf ? t.spendenlauf.sponsorenListe.gruppenUnter : gruppenGesperrt ? tt.gruppen.gesperrt : gruppen ? tt.gruppen.an : tt.gruppen.aus}</span></span>
           <button type="button" className="sr-schalter" role="switch" aria-checked={gruppen} aria-label={tt.gruppen.titel} disabled={gruppenGesperrt}
             onClick={() => void speichere(() => speicher.eventAendern(event.id, { wertungsgruppen: !gruppen }))}><span /></button>
-        </div>
+        </div>}
         {!gestartet && (
           <div className="ee-schalterkarte">
             <span><b>{tt.nummern.titel}</b><span>{anpassen ? tt.nummern.an : tt.nummern.aus}</span></span>

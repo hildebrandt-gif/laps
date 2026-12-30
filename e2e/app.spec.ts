@@ -333,7 +333,7 @@ test.describe('Event anlegen im Assistenten', () => {
     await start(page);
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     await expect(page.getByRole('heading', { name: 'Welches Wettkampfformat?' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(6); // Classic Race, Pace Up, Pace Race, Last One Standing (seit 3.1), Schätzlauf (seit 3.3), Spendenlauf (seit 3.4)
+    await expect(page.getByRole('radio')).toHaveCount(7); // Classic Race, Pace Up, Pace Race, Last One Standing (seit 3.1), Schätzlauf (seit 3.3), Spendenlauf (seit 3.4), Stoppuhr (seit 3.5)
     await expect(page.getByRole('radio', { name: /Classic Race/ })).toBeChecked();
     await page.getByRole('radio', { name: /Pace Up/ }).click();
     await expect(page.locator('.assistent-hinweis')).toHaveText('Gewählt: Pace Up'); // am Smartphone ausgeblendet

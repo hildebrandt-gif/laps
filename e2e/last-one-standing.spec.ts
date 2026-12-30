@@ -21,7 +21,7 @@ test.describe('Last One Standing anlegen', () => {
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     const wahl = page.getByRole('radio', { name: /Last One Standing/ });
     await expect(wahl).toContainText('Startabstand · Ausscheiden · für Fitte');
-    await expect(page.getByRole('radio')).toHaveCount(6);
+    await expect(page.getByRole('radio')).toHaveCount(7);
     await pruefeAnsicht(page);
 
     await page.getByRole('button', { name: 'Regeln zu Last One Standing' }).click();

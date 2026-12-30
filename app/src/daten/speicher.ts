@@ -76,7 +76,7 @@ export interface EventUebersicht {
   /** Spendenlauf, läuft oder abgeschlossen: Runden aller zusammen und die gemeinsame Summe in Cent (nie der Betrag einer Person). */
   spende?: { runden: number; cent: number };
   /** Läuft: Angaben für „Läuft gerade“ – Beginn des Rennens bzw. der laufenden Runde, Runde (1 = erste), Pause zwischen zwei Runden, wer noch unterwegs ist. */
-  live?: { beginn: number | null; runde?: number; pause: boolean; unterwegs: number; von: number; endeUm?: number };
+  live?: { beginn: number | null; runde?: number; pause: boolean; unterwegs: number; von: number; endeUm?: number; /** Stoppuhr: der laufende Durchgang (1 = erster) */ durchgang?: number };
 }
 
 /** Standards für neue Events (App-Einstellungen). */
@@ -92,7 +92,8 @@ function liveVon(rennen: Rennen, st: Status): NonNullable<EventUebersicht['live'
   const runde = z.runden[z.runden.length - 1];
   const aktive = st.aktive?.length ?? 0;
   return {
-    beginn: paceUp ? runde?.start ?? null : z.start,
+    beginn: paceUp ? runde?.start ?? null : st.durchgaenge?.at(-1) ?? z.start,
+    ...(st.durchgaenge?.length ? { durchgang: st.durchgaenge.length } : {}),
     ...(paceUp ? { runde: (st.runde ?? 0) + 1 } : {}),
     pause: st.phase === 'pause',
     unterwegs: Math.max(0, aktive - (st.imZiel?.length ?? 0)),

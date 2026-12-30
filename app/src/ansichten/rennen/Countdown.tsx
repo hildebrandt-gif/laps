@@ -41,7 +41,9 @@ export function Countdown({ leit, onStart, onEnde }: { leit: Leitstand; onStart:
   }, [ton]);
 
   const regeln = s.rennen.regeln;
-  const titel = !mitDurchfahrten(regeln.format) ? tx.runde((s.st.naechste ?? 0) + 1) : tx.rennen;
+  // Stoppuhr: Jeder weitere Start ist ein neuer Durchgang
+  const durchgaenge = s.st.durchgaenge?.length ?? 0;
+  const titel = !mitDurchfahrten(regeln.format) ? tx.runde((s.st.naechste ?? 0) + 1) : regeln.format === 'stoppuhr' && durchgaenge > 0 ? t.stoppuhr.rennen.countdown.durchgang(durchgaenge + 1) : tx.rennen;
   const los = rest === 0;
   return (
     <div className="cd" role="dialog" aria-modal="true" aria-label={titel}>
