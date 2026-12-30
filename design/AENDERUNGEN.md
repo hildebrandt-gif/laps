@@ -285,7 +285,7 @@ Michi hat Last One Standing (3.1), Wertungsgruppen (3.2) und den Schätzlauf (3.
 
 ## Wellenstart und Einzelstart (Version 1, von Michi am 15.12.2026 entschieden)
 
-Neu in Version 1 (Steckbrief 2.27). Vorlagen in `design/startarten/` mit `LIESMICH.md`. **Eingriff in die Zeitmessung:** Nicht mehr eine Uhr für alle, sondern eine Startzeit je Welle bzw. je Person. Zuerst Regeln und Tests, dann Oberfläche. Reihenfolge: eigenes Teilpaket nach 3.4 (Spendenlauf), vor 3.5 (Freie Zeitmessung). Nicht in der Beta.
+Neu in Version 1 (Steckbrief 2.27). Vorlagen in `design/startarten/` mit `LIESMICH.md`. **Eingriff in die Zeitmessung:** Nicht mehr eine Uhr für alle, sondern eine Startzeit je Welle bzw. je Person. Zuerst Regeln und Tests, dann Oberfläche. Reihenfolge: eigenes Teilpaket nach 3.4 (Spendenlauf), vor 3.5 (Freie Zeitmessung). Gebaut als Teilpaket 3.4b, von Michi am 29.12.2026 freigegeben (Prüfpunkt I) und live; Abweichungen und Nachträge aus dem Bau stehen in `PLAN.md` und `docs/05` (u. a. kein Einzelstart bei fester Zeit, Countdown späterer Wellen im Zeit-Kasten, im Schätzlauf bleiben alle Uhren verdeckt und Prognosen sind ab dem ersten Start gesperrt).
 
 | Thema | Vorgabe |
 | --- | --- |
