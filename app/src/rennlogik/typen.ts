@@ -13,8 +13,9 @@
 /**
  * 'pace-race' und 'last-one-standing' teilen sich einen Baustein (formate/lastOneStanding.ts): Wer das Zeitlimit nicht
  * schafft, scheidet aus. Pace Race: Das Limit wird jede Runde kürzer, die nächste Runde startet von Hand.
+ * 'stoppuhr' (Teilpaket 3.5): Mehrfachstoppuhr ohne Wertung – eine Uhr für alle, jede Erfassung eine Zeit, „Neuer Durchgang“.
  */
-export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race' | 'schaetzlauf' | 'spendenlauf';
+export type FormatId = 'pace-up' | 'klassisch' | 'last-one-standing' | 'pace-race' | 'schaetzlauf' | 'spendenlauf' | 'stoppuhr';
 
 export interface Regeln {
   format: FormatId;
@@ -68,7 +69,12 @@ export interface Regeln {
   startAuto?: boolean;
   /** Abstand zwischen zwei automatischen Starts in Sekunden (Wellen: Minuten × 60). */
   startAbstandSek?: number;
+  /** Stoppuhr: wie die gezählten Zeiten heißen (nur Wortwahl in App und Export). Ohne Angabe „Runden“. */
+  einheit?: Einheit;
 }
+
+/** Stoppuhr: Zähleinheit – Runden, Bahnen oder schlicht Zeiten. */
+export type Einheit = 'runden' | 'bahnen' | 'zeiten';
 
 export type Startart = 'gemeinsam' | 'wellen' | 'einzeln';
 
@@ -155,8 +161,12 @@ export type Kommando =
   | { art: 'letzte-zurueck'; zeit: number; quelle?: Quelle }
   /** Letzte gezählte Erfassung einer bestimmten Person zurücknehmen. */
   | { art: 'zurueck'; teilnehmer: string; zeit: number; quelle?: Quelle }
-  /** Korrektur: Rundenzeit setzen (Sekunden) oder löschen (null). runde ist 0 für die erste Runde. */
-  | { art: 'zeit'; teilnehmer: string; runde: number; sek: number | null; zeit: number; quelle?: Quelle }
+  /**
+   * Korrektur: Rundenzeit setzen (Sekunden) oder löschen (null). runde ist 0 für die erste Runde.
+   * Stoppuhr: runde zählt über alle Durchgänge; eine Zeit am Ende nachtragen (runde = Zahl der Zeiten) kommt ans Ende
+   * des genannten Durchgangs (0 = erster), ohne Angabe ans Ende des laufenden.
+   */
+  | { art: 'zeit'; teilnehmer: string; runde: number; sek: number | null; durchgang?: number; zeit: number; quelle?: Quelle }
   /** Pace Up: „Fertig“ (an) / „Weiterlaufen“ (aus) / Versehen. Übrige Formate: aufgeben / zurücknehmen. */
   | { art: 'raus'; teilnehmer: string; an: boolean; versehen?: boolean; zeit: number; quelle?: Quelle }
   /** Last One Standing: Zielschluss der laufenden Runde. */
@@ -283,6 +293,11 @@ export interface Zustand {
   takt?: number;
   /** Automatischer Start von Wellen bzw. Personen ist angehalten: Der nächste Start kommt von Hand, danach geht es im Abstand weiter. */
   taktHalt?: boolean;
+  /**
+   * Stoppuhr: Startzeitpunkt jedes Durchgangs (der erste ist start). Die Durchfahrten bleiben Millisekunden seit dem
+   * ersten Start; zu welchem Durchgang eine Zeit gehört, sagt ihr Zeitpunkt (formate/stoppuhr.ts).
+   */
+  durchgaenge?: number[];
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -322,6 +337,8 @@ export interface Status {
   amStart?: string[];
   /** Einzelstart: Startzeitpunkt je gestarteter Person. */
   gestartet?: Record<string, number>;
+  /** Stoppuhr: Startzeitpunkt jedes Durchgangs; der letzte ist der laufende – ab ihm zählt die Uhr. */
+  durchgaenge?: number[];
 }
 
 export interface WellenStand {
@@ -350,6 +367,8 @@ export interface Abschnitt {
   imLimit?: boolean;
   puffer?: number;
   limit?: number;
+  /** Stoppuhr: der Durchgang dieser Zeit (0 = erster). kumuliert zählt dann ab dem Start dieses Durchgangs. */
+  durchgang?: number;
 }
 
 export interface Zeile {
@@ -420,7 +439,8 @@ export interface Format {
   zaehlen(z: Zustand, k: Kontext, id: string, zeit: number, nachtraeglich?: boolean): Ergebnis<{ runde: number; sek: number; gesamt?: number; imZiel?: boolean }>;
   letzteZurueck(z: Zustand, k: Kontext): Ergebnis<{ teilnehmer: string }>;
   zurueck(z: Zustand, k: Kontext, id: string): Ergebnis<{ teilnehmer: string }>;
-  zeitSetzen(z: Zustand, k: Kontext, id: string, runde: number, sek: number | null): Ergebnis;
+  /** durchgang: nur Stoppuhr, beim Nachtragen am Ende (siehe Kommando „zeit“). */
+  zeitSetzen(z: Zustand, k: Kontext, id: string, runde: number, sek: number | null, durchgang?: number): Ergebnis;
   raus(z: Zustand, k: Kontext, id: string, an: boolean, versehen?: boolean): Ergebnis<{ runde: number; versehen?: boolean }>;
   kannRausZurueck(z: Zustand, k: Kontext, id: string): boolean;
   zielschluss(z: Zustand, k: Kontext, zeit: number): Ergebnis<{ ausgeschieden: string[] }>;

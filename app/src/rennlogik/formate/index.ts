@@ -4,6 +4,7 @@ import { klassisch } from './klassisch';
 import { lastOneStanding } from './lastOneStanding';
 import { schaetzlauf } from './schaetzlauf';
 import { spendenlauf } from './spendenlauf';
+import { stoppuhr } from './stoppuhr';
 
 /** Alle Formate. Ein neues Format ist ein neuer Baustein in dieser Liste. */
 export const FORMATE: Record<FormatId, Format> = {
@@ -15,5 +16,7 @@ export const FORMATE: Record<FormatId, Format> = {
   // Schätzlauf: misst wie das Classic Race über eine Strecke, wertet nach der Abweichung von der Prognose
   schaetzlauf,
   // Spendenlauf: zählt Runden wie das Classic Race mit fester Zeit, kennt aber keine Plätze
-  spendenlauf
+  spendenlauf,
+  // Stoppuhr: misst wie das Classic Race, wertet nichts; jeder weitere Start ist ein neuer Durchgang
+  stoppuhr
 };

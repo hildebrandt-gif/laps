@@ -26,13 +26,16 @@ export function limitFuer(regeln: { limitSek: number; limitSchritt: number }, r:
 }
 
 /**
- * Formate mit einem gemeinsamen Start und Durchfahrten statt einzeln gestarteter Runden: Classic Race, der Schätzlauf
- * und der Spendenlauf, die ihre Zeiten über denselben Baustein messen.
+ * Formate mit einem gemeinsamen Start und Durchfahrten statt einzeln gestarteter Runden: Classic Race, der Schätzlauf,
+ * der Spendenlauf und die Stoppuhr, die ihre Zeiten über denselben Baustein messen.
  */
-export const mitDurchfahrten = (format: FormatId): boolean => format === 'klassisch' || format === 'schaetzlauf' || format === 'spendenlauf';
+export const mitDurchfahrten = (format: FormatId): boolean => format === 'klassisch' || format === 'schaetzlauf' || format === 'spendenlauf' || format === 'stoppuhr';
 
-/** Spendenlauf ohne feste Laufzeit („Bis ich beende“): Die Runden zählen, bis die Rennleitung beendet. */
-export const bisIchBeende = (regeln: Regeln): boolean => regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0);
+/** Die Stoppuhr wertet nichts: keine Plätze, kein Ziel, keine Laufzeit – gezählt wird, bis von Hand beendet wird. */
+export const ohneWertung = (format: FormatId): boolean => format === 'stoppuhr';
+
+/** Spendenlauf ohne feste Laufzeit („Bis ich beende“) und Stoppuhr: Die Runden zählen, bis die Rennleitung beendet. */
+export const bisIchBeende = (regeln: Regeln): boolean => regeln.format === 'stoppuhr' || (regeln.format === 'spendenlauf' && !((regeln.dauerSek ?? 0) > 0));
 
 /** Schätzlauf mit „Gleiche Zielzeit für alle“: die geltende Zielzeit in Sekunden (nach dem Start korrigiert, sonst aus den Regeln); null = keine. */
 export function zielzeitVon(z: Zustand, regeln: Regeln): number | null {
@@ -54,7 +57,7 @@ export function wertungsart(regeln: Regeln): 'strecke' | 'runden' | 'zeit' {
 }
 
 /** Classic Race: Zahl der Runden bis ins Ziel. Bei fester Zeit gibt es kein Ziel nach Runden. */
-export const rundenSoll = (regeln: Regeln): number => (regeln.wertungsart === 'zeit' ? Infinity : regeln.runden);
+export const rundenSoll = (regeln: Regeln): number => (regeln.wertungsart === 'zeit' || ohneWertung(regeln.format) ? Infinity : regeln.runden);
 
 /** Classic Race und Spendenlauf mit fester Zeit: Laufzeit in Millisekunden, sonst null (auch beim Spendenlauf „Bis ich beende“). */
 export const laufzeitMs = (regeln: Regeln): number | null => (regeln.wertungsart === 'zeit' && !bisIchBeende(regeln) ? Math.max(0, regeln.dauerSek ?? 0) * 1000 : null);

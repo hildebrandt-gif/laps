@@ -13,8 +13,11 @@ import { FormatRegeln, RegelnKnopf } from '../FormatRegeln';
 import { AssistentRahmen } from './Rahmen';
 import './format.css';
 
-/** Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1, Schätzlauf seit 3.3, Spendenlauf seit 3.4). */
-const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf'] as const;
+/**
+ * Die wählbaren Formate, das einfachste zuerst (Last One Standing seit Teilpaket 3.1, Schätzlauf seit 3.3, Spendenlauf seit 3.4).
+ * Die Stoppuhr (3.5) ist kein Rennen: Sie steht als breite, flache Karte unter den sechs Rennformaten.
+ */
+const FORMATE = ['klassisch', 'pace-up', 'pace-race', 'last-one-standing', 'schaetzlauf', 'spendenlauf', 'stoppuhr'] as const;
 type Wahl = (typeof FORMATE)[number];
 
 /** Symbole aus dem Entwurf (80 × 60), in der Kennfarbe des Formats. */
@@ -48,6 +51,14 @@ function Symbol({ format }: { format: Wahl }) {
           {/* Herz mit Haken: Runden für den guten Zweck (design/screens/Assistent) */}
           <path d="M40 54S14 38 14 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 16-26 32-26 32z" strokeLinejoin="round" />
           <path d="M33 30l5 5 10-11" />
+        </>
+      ) : format === 'stoppuhr' ? (
+        <>
+          {/* Stoppuhr mit Liste: jede Erfassung eine Zeit */}
+          <circle cx="30" cy="34" r="20" />
+          <path d="M30 34V21M30 34l8 6" />
+          <path d="M24 8h12M30 8v6" />
+          <path d="M60 24h16M60 34h16M60 44h10" />
         </>
       ) : format === 'pace-race' ? (
         <>
@@ -119,7 +130,7 @@ export function AssistentFormat({ daten, neuLaden }: { daten?: EventDaten; neuLa
       </div>
       <div className="formatwahl" role="radiogroup" aria-label={t.assistent.format.auswahl}>
         {FORMATE.map(f => (
-          <div key={f} className="formatwahl-feld">
+          <div key={f} className={'formatwahl-feld' + (f === 'stoppuhr' ? ' breit' : '')}>
             <button type="button" role="radio" aria-checked={f === wahl} className={'formatwahl-karte formatwahl-' + f} onClick={() => setWahl(f)}>
               <span className="formatwahl-karte-kopf">
                 <Symbol format={f} />

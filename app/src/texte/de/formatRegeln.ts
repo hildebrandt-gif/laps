@@ -76,6 +76,17 @@ export const formatRegeln = {
         { titel: 'Beträge', text: 'Was eine einzelne Person erlaufen hat, steht nur in der Sponsorenliste und auf der Abrechnung, nicht im Leaderboard.' },
         { titel: 'Gut für', text: 'Schulen, Vereine und Firmen, die für einen guten Zweck laufen.' }
       ]
+    },
+    // design/paket3/freie-zeitmessung (Vorlage „anlegen“: „Ohne Wertung · eine Uhr für alle“)
+    stoppuhr: {
+      kurz: 'Eine Uhr für alle, ohne Wertung. Jeder Tipp hält für die Person eine Zeit fest.',
+      abschnitte: [
+        { titel: 'Ablauf', text: 'Start, dann für jede Runde, Bahn oder Zeit die Person antippen, ihre Nummer eingeben oder scannen. Die erste Zeit zählt ab dem Start, jede weitere ab der vorigen.' },
+        { titel: 'Neuer Durchgang', text: 'Die Uhr beginnt bei null, das Event bleibt dasselbe. Alle Zeiten zählen weiter für Anzahl, Bestzeit und Durchschnitt.' },
+        { titel: 'Übersicht', text: 'Es gibt keine Plätze und keine Siegerehrung. Für jede Person stehen Anzahl, Bestzeit, Durchschnitt und letzte Zeit da, auf Wunsch je Durchgang.' },
+        { titel: 'Am Ende', text: 'Du beendest von Hand. Alle Zeiten lassen sich als Excel-Datei sichern.' },
+        { titel: 'Gut für', text: 'Training im Verein, im Lauftreff oder in der Schule: Laufen, Rad, Ski oder Schwimmen.' }
+      ]
     }
   } satisfies Record<FormatId, Anleitung>
 } as const;

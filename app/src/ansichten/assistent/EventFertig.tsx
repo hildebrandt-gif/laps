@@ -39,6 +39,7 @@ function streckeUndRegel(regeln: Regeln): { strecke: string; regel: string } {
     if (regeln.format === 'last-one-standing') return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.los(limit, regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '') };
     return { strecke: tx.strecke.paceRace(runde), regel: tx.regel.paceRace(fmtLimit(limit), regeln.rundenKm > 0 ? fmtPace(limit, regeln.rundenKm) : '', regeln.limitSchritt) };
   }
+  if (regeln.format === 'stoppuhr') return { strecke: t.stoppuhr.fertig.strecke(t.stoppuhr.strecke(regeln.einheit ?? 'runden', runde)), regel: t.stoppuhr.fertig.regel };
   if (!mitDurchfahrten(regeln.format)) return { strecke: tx.strecke.paceUp(regeln.runden, runde), regel: tx.regel.paceUp };
   if (regeln.format === 'spendenlauf') {
     return { strecke: bisIchBeende(regeln) ? tx.strecke.offen(runde) : tx.strecke.zeit(zahl((regeln.dauerSek ?? 0) / 60), runde), regel: tx.regel.spendenlauf };

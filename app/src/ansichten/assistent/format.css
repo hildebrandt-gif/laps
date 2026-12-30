@@ -18,6 +18,7 @@
 .formatwahl-last-one-standing { --kennfarbe: var(--format-last-one-standing); --kennfarbe-schrift: var(--format-last-one-standing-schrift); }
 .formatwahl-schaetzlauf { --kennfarbe: var(--format-schaetzlauf); --kennfarbe-schrift: var(--format-schaetzlauf-schrift); }
 .formatwahl-spendenlauf { --kennfarbe: var(--format-spendenlauf); --kennfarbe-schrift: var(--format-spendenlauf-schrift); }
+.formatwahl-stoppuhr { --kennfarbe: var(--format-stoppuhr); --kennfarbe-schrift: var(--format-stoppuhr-schrift); }
 .formatwahl-karte[aria-checked='true'] { border-color: var(--kennfarbe); }
 
 .formatwahl-karte-kopf {
@@ -55,4 +56,18 @@
 @media (max-width: 640px) {
   .formatwahl-feld { grid-column: 1 / -1; }
   .formatwahl-regeln { right: 18px; bottom: 14px; }
+}
+
+/* Stoppuhr (Teilpaket 3.5): kein Rennen – eine breite, flache Karte unter den sechs Rennformaten */
+.formatwahl-feld.breit { grid-column: 1 / -1; }
+.formatwahl-feld.breit .formatwahl-karte { min-height: 0; flex-direction: row; }
+.formatwahl-feld.breit .formatwahl-karte-kopf { height: auto; width: 176px; padding: 14px 22px; }
+.formatwahl-feld.breit .formatwahl-karte-text { padding: 14px 22px; gap: 4px; }
+.formatwahl-feld.breit .formatwahl-name { font-size: 26px; }
+.formatwahl-feld.breit .formatwahl-stichworte { margin-top: 2px; }
+@media (max-width: 640px) {
+  .formatwahl-feld.breit .formatwahl-karte { flex-direction: column; }
+  .formatwahl-feld.breit .formatwahl-karte-kopf { width: auto; height: 80px; padding: 0 18px; }
+  .formatwahl-feld.breit .formatwahl-karte-text { padding: 14px 18px 16px; gap: 6px; }
+  .formatwahl-feld.breit .formatwahl-name { font-size: 30px; }
 }

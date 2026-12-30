@@ -23,6 +23,7 @@ import { rennen } from './de/rennen';
 import { schaetzlauf } from './de/schaetzlauf';
 import { spendenlauf } from './de/spendenlauf';
 import { startarten } from './de/startarten';
+import { stoppuhr } from './de/stoppuhr';
 import { wertungsgruppen } from './de/wertungsgruppen';
 
 export const de = {
@@ -52,7 +53,8 @@ export const de = {
     'last-one-standing': { name: 'Last One Standing', regel: 'Im festen Takt startet eine neue Runde. Wer zu spät ist, scheidet aus.' },
     'pace-race': { name: 'Pace Race', regel: 'Ein Limit für alle, das jede Runde kürzer wird. Wer zu langsam ist, scheidet aus.' },
     schaetzlauf: { name: 'Schätzlauf', regel: 'Zielzeit schätzen, ohne Uhr laufen. Tempo ist egal.' },
-    spendenlauf: { name: 'Spendenlauf', regel: 'Runden sammeln für den guten Zweck, mit Abrechnung für die Sponsoren.' }
+    spendenlauf: { name: 'Spendenlauf', regel: 'Runden sammeln für den guten Zweck, mit Abrechnung für die Sponsoren.' },
+    stoppuhr: { name: 'Stoppuhr', regel: 'Eine Uhr für alle, jeder Tipp hält eine Zeit fest. Ohne Wertung.' }
   } satisfies Record<FormatId, { name: string; regel: string }>,
 
   /* Bereiche mit vielen Texten liegen als eigene Dateien im Ordner de/ */
@@ -66,6 +68,7 @@ export const de = {
   schaetzlauf,
   spendenlauf,
   startarten,
+  stoppuhr,
   druck,
   formatRegeln,
   eventEinstellungen,

@@ -695,6 +695,21 @@ Grundlage: `design/AENDERUNGEN.md` („Wellenstart und Einzelstart“), Vorlagen
 - **Ergebnis (Teil 4):** Die Spalte „Welle“ steht erst im Endstand (im laufenden Rennen sagt die Zeile „Welle 3 · wartet“); auf dem Smartphone nur beim Classic Race über eine Strecke (#, Name, Welle, Zeit), bei den übrigen Tabellen bleibt dort die Auswahl der Welle. Die Auswahl „Welle n“ gibt es ab zwei Wellen und nur in der Ansicht: Sie wählt Tabelle, Podest, Ergebnisbild und die gezeigten Urkunden – auf der Urkunde selbst und in der Excel-Datei steht kein „Platz in der Welle“. Urkunde: hinter „Startnummer 05 · Classic Race“ klein „· Welle 2“. Excel: hinter dem Namen „Welle“ und „Startzeit“ (Uhrzeit des eigenen Starts), beim Einzelstart nur „Startzeit“. Ergebnisbild: im Kopf „Netto-Zeit“. Der Fuß des Endstands nennt die Netto-Wertung statt „Wer zuerst im Ziel ist, gewinnt“.
 - **Nicht in 3.4b:** verschiedene Strecken je Welle, ein zweites Gerät am Start, Startarten bei Pace Up, Pace Race und Last One Standing, Startzeiten nach Uhrzeit.
 
+## Entscheidungen vom 30.12.2026
+
+### Stoppuhr (Teilpaket 3.5, Plan von Michi am 30.12.2026 freigegeben)
+
+Grundlage: `design/paket3/freie-zeitmessung/` (im Steckbrief „Freie Zeitmessung“). Kein Verhalten aus App 2.1. Regeln als Tests in `tests/neu/stoppuhr.test.ts`; der Baustein ist `app/src/rennlogik/formate/stoppuhr.ts` (interne Kennung `stoppuhr`).
+
+- **Was es ist:** eine Mehrfachstoppuhr ohne Wertung. Eine Uhr für alle; jede Erfassung (Antippen, Nummer, Scan) hält für die Person eine Zeit fest. Es gibt kein Ziel, keine Laufzeit, keine Plätze, keinen Gleichstand, kein „aufgegeben“ und kein „nicht angetreten“: Wer keine Zeit hat, steht mit null Zeiten in der Übersicht. Beendet wird von Hand.
+- **Zeiten:** Die erste Zeit einer Person in einem Durchgang zählt ab dessen Start, jede weitere ab ihrer vorigen. Ganze Sekunden, abgerundet; die Rundenzeit ist wie im Classic Race die Differenz der abgerundeten Zeiten seit dem Start (des Durchgangs).
+- **Neuer Durchgang:** Die Uhr beginnt bei null, das Event bleibt dasselbe. Im Protokoll ist das ein weiterer Start-Eintrag mit Zeitpunkt; die Durchfahrten bleiben wie im Classic Race Millisekunden seit dem ersten Start. Zu welchem Durchgang eine Zeit gehört, sagt ihr Zeitpunkt. Ein Durchgang beginnt nach allem, was schon gezählt ist. Zurücknehmen lässt er sich in den ersten 30 Sekunden, solange darin noch keine Zeit erfasst ist; dann läuft die Uhr des vorigen weiter. Eine Pause gibt es nicht.
+- **Übersicht je Person:** Anzahl, Bestzeit, Durchschnitt (auf ganze Sekunden gerundet) und letzte Zeit, über alle Durchgänge oder für einen. Reihenfolge nach Startnummer; auf Wunsch nach Bestzeit (schnellste zuerst, ohne Zeit am Ende, bei gleicher Bestzeit die Startnummer). Platznummern gibt es in keinem Fall.
+- **Zähleinheit und Länge:** `einheit` in den Regeln (Runden, Bahnen, Zeiten) ist nur die Beschriftung. Die Länge ist freiwillig (`rundenKm` 0 = keine); mit Länge zeigt die App Distanz und Tempo (min/km).
+- **Schutz:** Der Doppelscanschutz (5 Sekunden je Person) gilt, auch über den Start eines Durchgangs hinweg. **Der „Hinweis bei zu schnellen Zeiten“ (Scansperre und Sicherheitsnachfrage) ist aus und nicht einstellbar** (von Michi am 30.12. ergänzt): Die Grenzwerte sind fürs Laufen gemacht, die Stoppuhr soll auch für Rad, Ski oder Schwimmen funktionieren.
+- **Korrekturen:** Zeit ändern (die späteren Zeiten desselben Durchgangs behalten ihre Rundenzeit; die Zeit bleibt vor dem Start des nächsten Durchgangs), löschen (die Runde davor und danach werden eine), am Ende eines Durchgangs nachtragen, auf eine andere Person umbuchen (Zeitpunkt und Durchgang bleiben).
+- **Nicht dabei:** Wertungsgruppen, Geschlecht, Startarten (immer ein gemeinsamer Start), Siegerehrung, Urkunden, Ergebnisbild.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

@@ -12,6 +12,8 @@ import { laengeText } from './zahl';
 /** Strecke und Regeln in einer Zeile, z. B. „5 km“, „12 × 400 m“, „30 min · 400 m“, „Runden à 1 km“. */
 export function streckeText(r: Regeln): string {
   const laenge = laengeText(r.rundenKm);
+  // Stoppuhr: was gezählt wird, mit der Länge, wenn eine eingetragen ist („Runden à 400 m“, „Bahnen“)
+  if (r.format === 'stoppuhr') return t.stoppuhr.strecke(r.einheit ?? 'runden', laenge);
   if (mitDurchfahrten(r.format)) {
     // Spendenlauf ohne feste Zeit: nur die Rundenlänge
     if (bisIchBeende(r)) return laenge ? t.meineEvents.rundenA(laenge) : '';

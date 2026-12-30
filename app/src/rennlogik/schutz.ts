@@ -29,6 +29,7 @@ export function nachfrageTempo(rundenKm: number): number {
 /** Gibt es in diesem Format die Scansperre? (Formate mit wiederholter Rundenerfassung) */
 export function hatScansperre(regeln: Regeln): boolean {
   if (regeln.format === 'schaetzlauf') return false; // einmaliger Zieleinlauf
+  if (regeln.format === 'stoppuhr') return false; // kein „Hinweis bei zu schnellen Zeiten“ (Entscheidung vom 30.12.2026)
   if (regeln.format === 'klassisch') return regeln.wertungsart === 'zeit' || regeln.runden > 1; // einmaliger Zieleinlauf: nein
   // Spendenlauf: jede Erfassung eine Runde, also immer
   return true;
@@ -37,7 +38,8 @@ export function hatScansperre(regeln: Regeln): boolean {
 /** Grenzen in Millisekunden seit Beginn der Runde; null = Mechanismus greift nicht. */
 export function grenzen(regeln: Regeln): { scansperreMs: number | null; nachfrageMs: number | null } {
   const km = regeln.rundenKm;
-  if (!(km > 0)) return { scansperreMs: null, nachfrageMs: null };
+  // Stoppuhr: Die Grenzwerte sind fürs Laufen gemacht, die Stoppuhr misst auch Rad, Ski oder Schwimmen – kein Hinweis.
+  if (!(km > 0) || regeln.format === 'stoppuhr') return { scansperreMs: null, nachfrageMs: null };
   const grenze = Math.round(km * nachfrageTempo(km) * 1000);
   return {
     scansperreMs: regeln.scansperre && hatScansperre(regeln) ? grenze : null,

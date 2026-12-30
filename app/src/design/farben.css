@@ -49,6 +49,7 @@
   --format-last-one-standing: #F1C54E;
   --format-schaetzlauf: #C49BFF;
   --format-spendenlauf: #7ED3A2;
+  --format-stoppuhr: #6FD6E0; /* design/paket3/freie-zeitmessung, Teilpaket 3.5 */
   /* Kennfarbe als Schrift oder feine Linie; im Sonnenmodus dunkler, damit sie auf Weiß lesbar bleibt */
   --format-pace-up-schrift: var(--format-pace-up);
   --format-pace-race-schrift: var(--format-pace-race);
@@ -56,6 +57,7 @@
   --format-last-one-standing-schrift: var(--format-last-one-standing);
   --format-schaetzlauf-schrift: var(--format-schaetzlauf);
   --format-spendenlauf-schrift: var(--format-spendenlauf);
+  --format-stoppuhr-schrift: var(--format-stoppuhr);
 
   /* Papier: Startnummer und Urkunde sehen in beiden Farbmodi gleich aus (wie gedruckt) */
   --papier: #F4F2ED;
@@ -115,6 +117,7 @@
   --format-last-one-standing-schrift: #A87400;
   --format-schaetzlauf-schrift: #6B3FC0;
   --format-spendenlauf-schrift: #0B6B34;
+  --format-stoppuhr-schrift: #0B6470;
 
   --schatten: 0 12px 32px rgba(0, 0, 0, 0.18);
 }

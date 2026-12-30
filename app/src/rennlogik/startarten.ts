@@ -16,7 +16,7 @@
               das Gerät gesperrt war (wie bei Last One Standing). „Anhalten“: Der nächste Start kommt von Hand,
               danach geht es im Abstand weiter.
 */
-import { finde, laufzeitMs, mitDurchfahrten } from './gemeinsam';
+import { finde, laufzeitMs, mitDurchfahrten, ohneWertung } from './gemeinsam';
 import { fehler } from './typen';
 import type { Ergebnis, Kontext, Regeln, Startart, StartZiel, Status, Teilnehmer, WellenStand, Zustand } from './typen';
 
@@ -31,17 +31,17 @@ export const ABSTAND_EINZELN = { min: 5, max: 600, vorschlag: 30 } as const;
  * keinen Einzelstart (jede Person hätte ihr eigenes Ende und ihr eigenes Schlusssignal).
  */
 export function startartVon(regeln: Regeln): Startart {
-  if (!mitDurchfahrten(regeln.format)) return 'gemeinsam';
+  if (!hatStartarten(regeln)) return 'gemeinsam';
   if (regeln.startart === 'wellen') return 'wellen';
   if (regeln.startart === 'einzeln' && einzelstartMoeglich(regeln)) return 'einzeln';
   return 'gemeinsam';
 }
 
-/** Gibt es bei diesen Regeln die Frage „Wie wird gestartet?“ überhaupt? */
-export const hatStartarten = (regeln: Regeln): boolean => mitDurchfahrten(regeln.format);
+/** Gibt es bei diesen Regeln die Frage „Wie wird gestartet?“ überhaupt? Die Stoppuhr hat stattdessen „Neuer Durchgang“. */
+export const hatStartarten = (regeln: Regeln): boolean => mitDurchfahrten(regeln.format) && !ohneWertung(regeln.format);
 
 /** Einzelstart gibt es nicht bei fester Zeit. */
-export const einzelstartMoeglich = (regeln: Regeln): boolean => mitDurchfahrten(regeln.format) && laufzeitMs(regeln) === null;
+export const einzelstartMoeglich = (regeln: Regeln): boolean => hatStartarten(regeln) && laufzeitMs(regeln) === null;
 
 /** Startet die nächste Welle bzw. Person von selbst? */
 export const startAutomatisch = (regeln: Regeln): boolean => startartVon(regeln) !== 'gemeinsam' && regeln.startAuto === true;

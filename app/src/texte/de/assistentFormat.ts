@@ -12,7 +12,8 @@ export const assistentFormat = {
     'pace-race': 'Gegen die Uhr · Ausscheiden · ähnliches Tempo',
     'last-one-standing': 'Startabstand · Ausscheiden · für Fitte',
     schaetzlauf: 'Präzision · für alle Tempos',
-    spendenlauf: 'Runden zählen · Sponsoren · keine Plätze'
+    spendenlauf: 'Runden zählen · Sponsoren · keine Plätze',
+    stoppuhr: 'Training · Bestzeit und Durchschnitt · keine Plätze'
   },
   gewaehlt: (format: string) => `Gewählt: ${format}`,
   fehler: 'Das Format ließ sich nicht speichern. Bitte noch einmal versuchen.'

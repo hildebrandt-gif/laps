@@ -9,7 +9,8 @@
   Zeitpunkt im Protokoll und lassen sich nachträglich bestätigen.
 */
 import { FORMATE } from './formate';
-import { finde, laufzeitMs, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, rundenSoll } from './gemeinsam';
+import { finde, laufzeitMs, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, ohneWertung, rundenSoll } from './gemeinsam';
+import { durchgaengeVon, zeitenImLaufendenDurchgang } from './formate/stoppuhr';
 import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
 import { hintenAnstellen, startartVon, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, wartetJemand, welleIn, welleWechseln } from './startarten';
 import { fehler } from './typen';
@@ -38,14 +39,17 @@ export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
     limitSek: mitAusscheiden(format) ? 480 : 900,
     limitSchritt: format === 'pace-race' ? 30 : 0,
     autoStart: format !== 'pace-race',
-    scansperre: true,
-    nachfrage: true,
+    // Stoppuhr: kein „Hinweis bei zu schnellen Zeiten“ (die Grenzwerte sind fürs Laufen gemacht)
+    scansperre: format !== 'stoppuhr',
+    nachfrage: format !== 'stoppuhr',
     laufrichtung: false,
     ...(format === 'klassisch' ? { wertungsart: 'strecke' as const, dauerSek: 1800 } : {}),
     // Schätzlauf: eine Strecke mit einem Zieleinlauf; jede Person schätzt ihre eigene Zeit
     ...(format === 'schaetzlauf' ? { wertungsart: 'strecke' as const, schaetzung: 'eigene' as const } : {}),
     // Spendenlauf: Runden zählen über eine feste Zeit (30 Minuten); dauerSek 0 heißt „Bis ich beende“
-    ...(format === 'spendenlauf' ? { wertungsart: 'zeit' as const, dauerSek: 1800 } : {})
+    ...(format === 'spendenlauf' ? { wertungsart: 'zeit' as const, dauerSek: 1800 } : {}),
+    // Stoppuhr: Zeiten zählen, bis beendet wird; die Länge einer Runde ist freiwillig (rundenKm 0 = keine)
+    ...(format === 'stoppuhr' ? { wertungsart: 'zeit' as const, einheit: 'runden' as const } : {})
   };
 }
 
@@ -77,7 +81,8 @@ const hatZeiten = (z: Zustand, id: string): boolean => z.runden.some(r => r.zeit
  * Bei Formaten mit Ausscheiden gehen die Regeln des Formats vor: Dort scheidet aus, wer nicht ins Ziel kommt.
  */
 function ohneErfassungIn(z: Zustand, k: Kontext): Teilnehmer[] {
-  if (mitAusscheiden(k.regeln.format)) return [];
+  // Stoppuhr: ohne Wertung gilt niemand als „nicht angetreten“ – wer keine Zeit hat, hat eben keine.
+  if (mitAusscheiden(k.regeln.format) || ohneWertung(k.regeln.format)) return [];
   return sicht(z, k).teilnehmer.filter(p => z.raus[p.id] === undefined && !hatZeiten(z, p.id));
 }
 
@@ -204,7 +209,7 @@ function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Det
       return r;
     }
     case 'zeit': {
-      const r = f.zeitSetzen(z, k, e.teilnehmer, e.runde, e.sek);
+      const r = f.zeitSetzen(z, k, e.teilnehmer, e.runde, e.sek, e.durchgang);
       if (r.ok) raeumeAuf(z, voll, e.teilnehmer);
       return r;
     }
@@ -490,9 +495,11 @@ export function kannStartZurueck(rennen: Rennen, jetzt: number): boolean {
   if (z.beendet) return false;
   const klassisch = mitDurchfahrten(rennen.regeln.format);
   const runde = z.runden[z.runden.length - 1];
-  const beginn = klassisch ? z.start : runde?.start ?? null;
+  // Stoppuhr: Zurück geht der laufende Durchgang – es zählt sein Start und was seither erfasst wurde.
+  const laufender = ohneWertung(rennen.regeln.format) ? durchgaengeVon(z) : null;
+  const beginn = laufender ? laufender[laufender.length - 1] ?? null : klassisch ? z.start : runde?.start ?? null;
   if (beginn === null || jetzt - beginn >= START_ZURUECK_MS) return false;
-  const gezaehlt = klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
+  const gezaehlt = laufender ? zeitenImLaufendenDurchgang(z) : klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
   return gezaehlt === 0 && offene(z).length === 0;
 }
 
