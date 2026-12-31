@@ -11,7 +11,7 @@ import { zielLeiste } from '../../app/ergebnis';
 import { kopfZeile } from '../../app/rennanzeige';
 import { speichereStoppuhrExcel } from '../../app/stoppuhrExport';
 import { useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, fmtZeit, sek, stoppuhrUebersicht } from '../../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, sek, stoppuhrEinzeln, stoppuhrUebersicht } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { LaeuferDetail } from './Leaderboard';
 import type { Leitstand } from './Rennleitung';
@@ -36,7 +36,13 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
   const zeilen = stoppuhrUebersicht(s.W, durchgang, nach);
   const laeuft = s.st.phase === 'laeuft';
   const beendet = s.st.phase === 'beendet';
-  const leiste = zielLeiste(s);
+  // Einzeln gestartet: keine gemeinsame Uhr und keine Durchgänge. Unten stehen alle in fester Reihenfolge –
+  // wer am Start steht, startet mit dem Tipp, wer unterwegs ist, bekommt seine Zeit.
+  const einzeln = stoppuhrEinzeln(regeln);
+  const se = t.stoppuhr.rennen.einzeln;
+  const unterwegs = s.st.gestartet ?? {};
+  const unterwegsZahl = Object.keys(unterwegs).length;
+  const leiste = einzeln ? (laeuft ? s.rennen.teilnehmer : []) : zielLeiste(s);
   const zeit = (sekunden: number | null) => (sekunden === null ? tu.keine : fmtLimit(sekunden));
   const sp = tu.spalten;
   // Smartphone: Nr., Name, Anzahl, Beste, Schnitt – ohne Wischen (Vorlage „phone_uebersicht“)
@@ -45,10 +51,12 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
   return (
     <main className="lb su-seite">
       <section className="lb-pr lb-uhr su-kopf">
-        {laeuft && <div className="lb-pr-zeit" role="timer" aria-label={t.stoppuhr.rennen.uhr}>{fmtZeit(Math.max(0, sek(leit.jetzt - (durchgaenge.at(-1) ?? leit.jetzt))))}</div>}
+        {laeuft && (einzeln
+          ? <div className="lb-pr-zeit lb-von" role="status" aria-label={se.vonLang(unterwegsZahl, s.rennen.teilnehmer.length)}>{t.startarten.rennen.einzeln.von(unterwegsZahl, s.rennen.teilnehmer.length)}</div>
+          : <div className="lb-pr-zeit" role="timer" aria-label={t.stoppuhr.rennen.uhr}>{fmtZeit(Math.max(0, sek(leit.jetzt - (durchgaenge.at(-1) ?? leit.jetzt))))}</div>)}
         <div className="lb-pr-text">
           <span>{kopfZeile(regeln)}</span>
-          <b>{beendet ? tu.beendet : tu.kopf(laeuft ? durchgaenge.length : null)}</b>
+          <b>{beendet ? tu.beendet : einzeln ? (laeuft ? tu.kopfEinzeln : tu.kopf(null)) : tu.kopf(laeuft ? durchgaenge.length : null)}</b>
         </div>
         {durchgaenge.length > 1 && (
           <div className="lb-umschalter su-wahl" role="radiogroup" aria-label={tu.wahl.titel}>
@@ -92,11 +100,16 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
 
       {laeuft && s.optionen.zielLeiste && (
         <div className="lb-leiste">
-          <span className="rl-marke">{t.ergebnis.zielLeiste.titel}</span>
+          <span className="rl-marke">{tu.leisteTitel}</span>
           <div className="lb-leiste-knoepfe">
             {leiste.map(p => {
               const nummer = p.startnummer.padStart(2, '0');
-              return <button key={p.id} type="button" aria-label={tu.leiste(nummer, p.name)} onClick={() => void leit.erfasse(p.id, 'tippen')}><span>{nummer}</span> {p.name}</button>;
+              const amStart = einzeln && unterwegs[p.id] === undefined;
+              return (
+                <button key={p.id} type="button" className={amStart ? 'su-am-start' : undefined} aria-label={amStart ? tu.leisteStart(nummer, p.name) : tu.leiste(nummer, p.name)} onClick={() => void leit.erfasse(p.id, 'tippen')}>
+                  {amStart && <span aria-hidden="true">▸ </span>}<span>{nummer}</span> {p.name}
+                </button>
+              );
             })}
           </div>
           {s.optionen.nummer && <button type="button" className="lb-123" aria-label={t.ergebnis.zielLeiste.nummerLang} onClick={leit.oeffneNummer}>{t.ergebnis.zielLeiste.nummer}</button>}

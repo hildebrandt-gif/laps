@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, GLEICHSTAND_NEU, nachmelden, spendenstand, sponsorenBereinigt, standardRegeln, startartVon, status, wertung, zustand, mitDurchfahrten } from '../rennlogik';
+import { ausfuehren, GLEICHSTAND_NEU, nachmelden, spendenstand, sponsorenBereinigt, standardRegeln, startartVon, status, stoppuhrEinzeln, wertung, zustand, mitDurchfahrten } from '../rennlogik';
 import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Sponsor, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -96,7 +96,8 @@ function liveVon(rennen: Rennen, st: Status): NonNullable<EventUebersicht['live'
     ...(st.durchgaenge?.length ? { durchgang: st.durchgaenge.length } : {}),
     ...(paceUp ? { runde: (st.runde ?? 0) + 1 } : {}),
     pause: st.phase === 'pause',
-    unterwegs: Math.max(0, aktive - (st.imZiel?.length ?? 0)),
+    // Stoppuhr, einzeln gestartet: unterwegs ist, wessen Versuch gerade läuft
+    unterwegs: stoppuhrEinzeln(rennen.regeln) ? Object.keys(st.gestartet ?? {}).length : Math.max(0, aktive - (st.imZiel?.length ?? 0)),
     von: aktive,
     ...(st.endeUm !== undefined ? { endeUm: st.endeUm } : {})
   };

@@ -3,7 +3,7 @@
   Kachel, „Zuletzt im Ziel“ und die Angaben zu offenen Erfassungen. Reine Funktionen, mit Tests abgesichert.
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
-import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, startartVon, startzeitVon, welleDer, wertungsart, mitDurchfahrten } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
@@ -71,6 +71,12 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer, zeiten = true): Kache
   const startart = startartVon(s.rennen.regeln);
   if (startart === 'gemeinsam' || s.st.phase !== 'laeuft' || stand.art === 'raus') return stand;
   const gestartet = startzeitVon(s.rennen, p.id) !== null;
+  // Stoppuhr, einzeln gestartet: Wer wieder am Start steht, behält seine Zahlen („3 Runden · zuletzt 0:12“); ohne Zeit „am Start“
+  if (stoppuhrEinzeln(s.rennen.regeln)) {
+    if (gestartet) return stand;
+    const wartet = t.startarten.rennen.einzeln.kachel.wartet;
+    return (zeileVon(s, p.id)?.runden ?? 0) > 0 ? { ...stand, art: 'wartet' } : { art: 'wartet', text: wartet, offen: false };
+  }
   if (startart === 'einzeln') return gestartet ? stand : { art: 'wartet', text: t.startarten.rennen.einzeln.kachel.wartet, offen: false };
   const tw = t.startarten.rennen.kachel;
   const welle = welleDer(s.rennen, p.id);
@@ -192,6 +198,20 @@ export function zuletztImZiel(s: RennenSicht, anzahl = 4): ZuletztImZiel[] {
   if (rundenStart === null || rundenStart === undefined || s.st.phase !== 'laeuft') return [];
   const gesehen = new Set<string>();
   const liste: ZuletztImZiel[] = [];
+  if (stoppuhrEinzeln(s.rennen.regeln)) {
+    // Einzeln gestartet: die zuletzt festgehaltene Zeit jeder Person, die wieder am Start steht. Läuft schon ihr nächster
+    // Versuch, steht stattdessen dessen Start in „Zuletzt“ (startsZuletzt) – die Zeit davor wird im Korrekturmodus gelöscht.
+    for (let i = z.erfassungen.length - 1; i >= 0 && liste.length < anzahl; i--) {
+      const e = z.erfassungen[i]!;
+      if ((e.zustand !== 'gueltig' && e.zustand !== 'bestaetigt') || gesehen.has(e.teilnehmer)) continue;
+      gesehen.add(e.teilnehmer);
+      const um = z.stopps?.[e.teilnehmer] ?? [];
+      if (z.starts?.[e.teilnehmer] !== undefined || um[um.length - 1] !== e.zeit) continue;
+      const p = s.rennen.teilnehmer.find(x => x.id === e.teilnehmer);
+      if (p) liste.push({ erfassung: e.id, teilnehmer: p.id, name: p.name, zeit: fmtLimit(zeileVon(s, p.id)?.abschnitte[um.length - 1]?.sek ?? 0), um: e.zeit });
+    }
+    return liste;
+  }
   for (let i = z.erfassungen.length - 1; i >= 0 && liste.length < anzahl; i--) {
     const e = z.erfassungen[i]!;
     if (e.zustand !== 'gueltig' && e.zustand !== 'bestaetigt') continue;
@@ -306,8 +326,18 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
     liste.push({ art: 'einlauf', schluessel: `${p.id}/${runde}`, teilnehmer: p, runde, sek: sekunden, zeitpunkt, ...rennzeit(p.id, zeitpunkt), quelle: quelle(p.id, zeitpunkt) });
 
   const stoppuhr = s.rennen.regeln.format === 'stoppuhr';
+  const einzeln = stoppuhrEinzeln(s.rennen.regeln);
   const durchgaenge = s.st.durchgaenge ?? [];
-  if (stoppuhr) {
+  if (einzeln) {
+    // Einzeln gestartet: Jede Zeit steht mit dem Zeitpunkt ihres Stopps da; eine gemeinsame Uhr gibt es nicht.
+    if (z.start === null) return [];
+    for (const zeile of s.W.zeilen) {
+      zeile.abschnitte.forEach((a, i) => {
+        const zeitpunkt = a?.um ?? z.start!;
+        liste.push({ art: 'einlauf', schluessel: `${zeile.teilnehmer.id}/${i}`, teilnehmer: zeile.teilnehmer, runde: i, sek: a?.sek ?? 0, zeitpunkt, quelle: quelle(zeile.teilnehmer.id, zeitpunkt) });
+      });
+    }
+  } else if (stoppuhr) {
     // Stoppuhr: Jede Zeit zählt ab der vorigen Zeit der Person oder ab dem Start ihres Durchgangs; daneben steht die Uhr des Durchgangs.
     const start = z.start;
     if (start === null) return [];
@@ -341,7 +371,14 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
     if (!p) continue;
     let beginn: number | null = null;
     let uhr: { rennzeit?: number } | null = null;
-    if (stoppuhr && z.start !== null) {
+    if (einzeln) {
+      // die Zeit, die diese Erfassung gehabt hätte: ab dem Start des Versuchs, der in diesem Moment lief (sonst 0:00)
+      const lief = z.starts?.[e.teilnehmer];
+      const sp = z.durchfahrten[e.teilnehmer] ?? [], um = z.stopps?.[e.teilnehmer] ?? [];
+      const i = um.findIndex((stopp, n) => stopp - (sp[n] ?? 0) <= e.zeit && e.zeit <= stopp);
+      beginn = lief !== undefined && lief <= e.zeit ? lief : i >= 0 ? um[i]! - sp[i]! : e.zeit;
+      uhr = {};
+    } else if (stoppuhr && z.start !== null) {
       // die Zeit, die diese Erfassung gehabt hätte: ab der letzten gezählten Zeit davor oder ab dem Start ihres Durchgangs
       const durchgang = durchgaenge.filter(d => d <= e.zeit).at(-1) ?? z.start;
       const davor = (z.durchfahrten[e.teilnehmer] ?? []).map(ms => z.start! + ms).filter(x => x < e.zeit && x >= durchgang).at(-1);

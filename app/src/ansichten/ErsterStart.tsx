@@ -251,6 +251,7 @@ function FormateBild() {
           <span className="es-format-text"><b>{f.name}</b><span>{f.regel}</span></span>
         </div>
       ))}
+      <p className="es-formate-auch" style={{ '--es-farbe': 'var(--format-stoppuhr)' } as CSSProperties}><span className="es-formate-auch-punkt" />{tt.formate.auchDabei}</p>
       <p className="es-formate-schluss">{tt.formate.abschluss}</p>
     </div>
   );

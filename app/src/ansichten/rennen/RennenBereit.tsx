@@ -55,7 +55,8 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
   // Stoppuhr: Niemand gilt als „nicht angetreten“ – wer fehlt, bekommt einfach keine Zeit. Die Kacheln zeigen nur, wer dabei ist.
   const stoppuhr = regeln.format === 'stoppuhr';
   const tsu = t.stoppuhr.rennen.bereit;
-  const startHinweis = dabei === 0 ? null
+  // Stoppuhr, einzeln gestartet: Der Hinweis der Stoppuhr sagt schon alles
+  const startHinweis = dabei === 0 || stoppuhr ? null
     : startart === 'wellen' ? (auto ? tb.hinweis.wellenAuto : tb.hinweis.wellen)(ersteWelle, alle.filter(p => !s.z.dns[p.id] && welleDer(s.rennen, p.id) === ersteWelle).length, startabstand(abstand))
     : startart === 'einzeln' ? (auto ? tb.hinweis.einzelnAuto(erstePerson?.name ?? '', abstand) : tb.hinweis.einzeln) : null;
 
@@ -73,19 +74,19 @@ export function RennenBereit({ leit }: { leit: Leitstand; speicher: Speicher }) 
             {zielzeit !== null && <span className="leise">{ts.zielzeit(zeitText(zielzeit))}</span>}
             {schaetzlauf && <span className="leise">{ts.zeitenVerdeckt}</span>}
             {startart === 'wellen' && <span className="leise">{tb.marke.wellen(wellen.length, auto, startabstand(abstand))}</span>}
-            {startart === 'einzeln' && <span className="leise">{tb.marke.einzeln(auto, abstand)}</span>}
+            {startart === 'einzeln' && <span className="leise">{stoppuhr ? t.stoppuhr.rennen.einzeln.marke : tb.marke.einzeln(auto, abstand)}</span>}
             {s.st.naechstesLimit !== undefined && <span className="leise">{limitText(regeln, s.st.naechstesLimit, true)}</span>}
           </div>
         </section>
         <button type="button" className="rb-start" onClick={() => (eigene && prognosen.fehlend.length ? setStartFrage(true) : starte())} disabled={dabei === 0}>
-          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : einzelnHand ? tb.starten.einzeln : stoppuhr ? tsu.start : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
+          <span className="rb-start-oben">{startart === 'wellen' ? tb.starten.wellen(ersteWelle) : stoppuhr ? tsu.start : einzelnHand ? tb.starten.einzeln : mitDurchfahrten(regeln.format) ? st.rennen : st.runde(1)}</span>
           <span className="rb-start-wort">{einzelnHand ? tb.starten.oeffnen : st.starten}</span>
           <span className="rb-start-unten">{einzelnHand ? tb.starten.einzelnUnten : countdown ? (toene ? st.mitCountdown : st.mitCountdownStumm) : st.sofort}</span>
         </button>
       </div>
 
       <div className="rb-hinweis">
-        <span>{!alle.length ? tx.niemand : stoppuhr ? tsu.hinweis : eigene ? ts.hinweis : tx.hinweis}{startHinweis && ' ' + startHinweis}</span>
+        <span>{!alle.length ? tx.niemand : stoppuhr ? (startart === 'einzeln' ? t.stoppuhr.rennen.einzeln.hinweis : tsu.hinweis) : eigene ? ts.hinweis : tx.hinweis}{startHinweis && ' ' + startHinweis}</span>
         {alle.length >= SUCHE_AB && (
           <label className="rl-suche">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>

@@ -66,6 +66,8 @@ function streckenZeilen(regeln: Regeln): [string, string][] {
 function startZeile(regeln: Regeln, teilnahmen: EventDaten['teilnahmen']): [string, string][] {
   const art = startartVon(regeln), tb = t.startarten.bereit;
   if (art === 'gemeinsam') return [];
+  // Stoppuhr: nur „Einzeln“ – ohne Automatik
+  if (regeln.format === 'stoppuhr') return [[tb.titel, t.assistent.strecke.start.art.einzeln]];
   const auto = startAutomatisch(regeln), abstand = startAbstandSek(regeln);
   return [[tb.titel, art === 'wellen' ? tb.wellen(wellenVon(teilnahmen).length, auto, startabstand(abstand)) : tb.einzeln(auto, abstand)]];
 }

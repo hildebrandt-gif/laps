@@ -128,7 +128,7 @@ function Nummer({ leit }: { leit: Leitstand }) {
       </div>
       <div className="nf-knoepfe">
         <button type="button" className="nf-loeschen" onClick={() => { setNummer(''); setZuletzt(null); }}>{tx.loeschen}</button>
-        <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{istStart && person ? tx.starten(person.name) : zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
+        <button type="button" className="nf-ok" disabled={!zaehlbar} onClick={() => void bestaetige()}>{istStart && person ? tx.starten(person.name) : regeln.format === 'stoppuhr' ? (zaehlbar && person ? t.stoppuhr.rennen.nummer.bestaetigen(person.name) : t.stoppuhr.rennen.nummer.leer) : zaehlbar && person ? tx.bestaetigen(person.name) : tx.imZiel}</button>
       </div>
       <span className="nf-fuss">{tx.fuss}</span>
     </>

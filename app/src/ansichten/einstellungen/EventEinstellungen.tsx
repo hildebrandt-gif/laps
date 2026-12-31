@@ -531,7 +531,7 @@ function TeilnehmerAbschnitt({ daten, s, gestartet, speichere }: { daten: EventD
               <span>{wellen.length > 0 && tw.karte.aufteilung(wellen) + ' '}{gestartet ? tw.karte.gesperrt : tw.karte.text}</span></span>
           </div>
         )}
-        {startart === 'einzeln' && (
+        {startart === 'einzeln' && daten.lauf.regeln.format !== 'stoppuhr' && (
           <div className="ee-schalterkarte ee-wellenkarte">
             <span><b>{tw.einzeln.titel}</b><span>{tw.einzeln.stand(startAutomatisch(daten.lauf.regeln), startAbstandSek(daten.lauf.regeln))}</span><span>{tw.einzeln.text}</span></span>
           </div>

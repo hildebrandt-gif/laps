@@ -270,7 +270,7 @@ export function AssistentTeilnehmer({ daten, neuLaden }: SchrittProps) {
               <span className="tn-karte-text">{wellen.length > 0 && tw.karte.aufteilung(wellen) + ' '}{startGesperrt ? tw.karte.gesperrt : tw.karte.text}</span>
             </section>
           )}
-          {startart === 'einzeln' && (
+          {startart === 'einzeln' && regeln.format !== 'stoppuhr' && (
             <section className="tn-karte tn-prognosen" aria-label={tw.einzeln.titel}>
               <span className="tn-karte-titel"><b>{tw.einzeln.titel}</b><span>{tw.einzeln.stand(startAutomatisch(regeln), startAbstandSek(regeln))}</span></span>
               <span className="tn-karte-text">{tw.einzeln.text}</span>

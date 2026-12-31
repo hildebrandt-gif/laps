@@ -12,14 +12,14 @@ import { ausfuehren, standardRegeln, status, wertung, zustand } from '../../app/
 import type { Kommando, Regeln, Rennen, Teilnehmer } from '../../app/src/rennlogik';
 import { t } from '../hilfen/zeit.js';
 
-function sicht(regeln: Partial<Regeln>, schritte: (tipp: (wer: string, zeit: string) => void, start: (zeit: string) => void) => void): RennenSicht {
+function sicht(regeln: Partial<Regeln>, schritte: (tipp: (wer: string, zeit: string) => void, start: (zeit: string, wer?: string) => void) => void): RennenSicht {
   const teilnehmer: Teilnehmer[] = ['Mia', 'Noah', 'Lina'].map((name, i) => ({ id: 'T' + (i + 1), name, startnummer: String(i + 1), kind: false }));
   let rennen: Rennen = { regeln: { ...standardRegeln('stoppuhr'), ...regeln }, teilnehmer, protokoll: [] };
   let nr = 0;
   const run = (k: Kommando) => { const a = ausfuehren(rennen, k, () => 'E' + ++nr); expect(a.ok).toBe(true); rennen = a.rennen; };
   schritte(
     (wer, zeit) => run({ art: 'erfassung', teilnehmer: teilnehmer.find(p => p.name === wer)!.id, zeit: t(zeit), quelle: 'tippen' }),
-    zeit => run({ art: 'start', zeit: t(zeit) })
+    (zeit, wer) => run({ art: 'start', zeit: t(zeit), ...(wer ? { teilnehmer: teilnehmer.find(p => p.name === wer)!.id, quelle: 'tippen' as const } : {}) })
   );
   return { id: 'x', rennen, z: zustand(rennen), st: status(rennen), W: wertung(rennen), daten: { event: { name: 'Bahntraining', datum: '2027-01-14', ort: 'Sportplatz' } } } as unknown as RennenSicht;
 }
@@ -86,5 +86,30 @@ describe('Stoppuhr als Excel-Datei', () => {
     expect(a!.werte[5]).toEqual([1, 'Mia', 2, '0:52', '0:55', '0:58', '01:50']);
     expect(b!.werte[4]).toEqual(['Startnummer', 'Name', 'Durchgang', 'Bahn', 'Zeit', 'Sekunden', 'Uhr im Durchgang']);
     expect(b!.werte.slice(5)).toEqual([[1, 'Mia', 1, 1, '0:52', 52, '00:52'], [1, 'Mia', 1, 2, '0:58', 58, '01:50']]);
+  });
+
+  it('einzeln gestartet: keine Durchgänge; „Alle Zeiten“ nennt statt der Uhr im Durchgang die Uhrzeit des Stopps', async () => {
+    const s = sicht({ rundenKm: 0.1, startart: 'einzeln' }, (tipp, start) => {
+      start('0:00');
+      start('0:10', 'Mia'); start('0:13', 'Noah');
+      tipp('Mia', '0:22'); tipp('Noah', '0:24');
+      start('1:00', 'Mia'); tipp('Mia', '1:14');
+      start('2:00', 'Lina'); // noch unterwegs: dieser Versuch hat keine Zeit
+    });
+    const [a, b] = await einlesen(s);
+    expect(a!.werte[1]).toEqual(['Stoppuhr · Runden à 100 m · einzeln gestartet · ohne Wertung']);
+    expect(a!.werte[4]).toEqual(['Startnummer', 'Name', 'Runden', 'Beste', 'Durchschnitt', 'Letzte', 'Summe', 'Distanz (km)', 'Bestes Tempo (min/km)']);
+    expect(a!.werte.slice(5)).toEqual([
+      [1, 'Mia', 2, '0:12', '0:13', '0:14', '00:26', 0.2, '2:00'],
+      [2, 'Noah', 1, '0:11', '0:11', '0:11', '00:11', 0.1, '1:50'],
+      [3, 'Lina', 0, '', '', '', '', 0, '']
+    ]);
+    expect(b!.werte[4]).toEqual(['Startnummer', 'Name', 'Runde', 'Zeit', 'Sekunden', 'Tempo (min/km)', 'Gestoppt um']);
+    const uhrzeit = (zeit: string) => new Date(t(zeit)).toLocaleTimeString('de-DE');
+    expect(b!.werte.slice(5)).toEqual([
+      [1, 'Mia', 1, '0:12', 12, '2:00', uhrzeit('0:22')],
+      [1, 'Mia', 2, '0:14', 14, '2:20', uhrzeit('1:14')],
+      [2, 'Noah', 1, '0:11', 11, '1:50', uhrzeit('0:24')]
+    ]);
   });
 });

@@ -186,7 +186,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
     }
     // Einzelstart: Für eine wartende Person ist Antippen, Nummer oder Scan ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
     if (wartetAmStart(s.rennen, teilnehmer)) {
-      ton('start');
+      // (Stoppuhr: Ein Doppeltipp beim Stoppen startet nicht gleich den nächsten Versuch – dann gibt es kein Startsignal.)
+      ton(ausfuehren(s.rennen, { art: 'start', teilnehmer, zeit, quelle }, () => 'vorab').ok ? 'start' : 'hinweis');
       const a = await s.eingabe({ art: 'start', teilnehmer, zeit, quelle });
       const name = s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '';
       melde(a.ok ? tw.einzeln.gestartet(name) : tx.nichtGezaehlt(name, tx.grund[a.grund] ?? tx.grundSonst), !a.ok);

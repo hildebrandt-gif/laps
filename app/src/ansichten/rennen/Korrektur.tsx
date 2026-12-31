@@ -23,7 +23,7 @@ import type { Eingabe } from '../../app/useRennen';
 import { useApp } from '../../app/kontext';
 import { anzeigeName } from '../../daten';
 import { Dialog, Knopf as Schalter, useMeldung } from '../../design/bausteine';
-import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, startartVon, startzeitVon, welleDer, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
@@ -338,10 +338,10 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                 <section className="kr-weitere kr-startzeit">
                   <span className="kr-marke">{tk.marke}</span>
                   <UhrzeitFeld key={person.id + '/' + eigenerStart} titel={startart === 'wellen' ? tk.titelWelle(eigeneWelle) : tk.titelPerson(person.name)} jetzt={eigenerStart} knopf={tk.knopf}
-                    hinweis={<span className="kr-klein">{startart === 'wellen' ? tk.hinweisWelle(eigeneWelle) : tk.hinweisPerson}</span>}
+                    hinweis={<span className="kr-klein">{startart === 'wellen' ? tk.hinweisWelle(eigeneWelle) : stoppuhr ? t.stoppuhr.korrektur.start.hinweis : tk.hinweisPerson}</span>}
                     onSpeichern={async neueZeit => {
                       const a = await s.eingabe(startart === 'wellen' ? { art: 'startzeit', welle: eigeneWelle, neueZeit } : { art: 'startzeit', teilnehmer: person.id, neueZeit });
-                      melde(a.ok ? (startart === 'wellen' ? tk.getanWelle(eigeneWelle) : tk.getanPerson(person.name)) : a.grund === 'ungueltige-zeit' ? tk.zuSpaet : fehlerText(a), !a.ok);
+                      melde(a.ok ? (startart === 'wellen' ? tk.getanWelle(eigeneWelle) : tk.getanPerson(person.name)) : a.grund === 'ungueltige-zeit' ? (stoppuhr ? t.stoppuhr.korrektur.start.zuSpaet : tk.zuSpaet) : fehlerText(a), !a.ok);
                       return a.ok;
                     }} />
                 </section>
@@ -500,7 +500,8 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
         <ZeitFeld key={v.sek} titel={stoppuhr ? su.zeit(regeln.einheit ?? 'runden') : strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}
           onSpeichern={sekunden => tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: sekunden }, tx.zeitGespeichert(p.name))} />
         <div className="kr-zwei">
-          <button type="button" className="rl-knopf" aria-label={tx.umbuchen.titel} onClick={onUmbuchen}>{tx.umbuchen.kurz}</button>
+          {/* Stoppuhr, einzeln gestartet: Jede Zeit gehört zu ihrem eigenen Start – umbuchen gibt es dort nicht. */}
+          {!stoppuhrEinzeln(regeln) && <button type="button" className="rl-knopf" aria-label={tx.umbuchen.titel} onClick={onUmbuchen}>{tx.umbuchen.kurz}</button>}
           <button type="button" className="rl-knopf" aria-label={stoppuhr ? su.loeschen.titel : tx.loeschen.titel} onClick={() => void tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: null }, stoppuhr ? su.loeschen.getan(p.name) : tx.loeschen.getan(p.name))}>{tx.loeschen.kurz}</button>
         </div>
       </>

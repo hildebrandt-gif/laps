@@ -24,15 +24,24 @@ export interface AmStart {
   onStart: (id: string) => void;
   onUeberspringen: (id: string) => void;
   onAnhalten: () => void;
+  /** Stoppuhr: Die Spalte bzw. Leiste bleibt stehen, auch wenn gerade niemand wartet – mit diesem Satz. */
+  leer?: string;
 }
 
 const nr = (p: Teilnehmer) => p.startnummer.padStart(2, '0');
 const Pfeil = () => <span aria-hidden="true">▸ </span>;
 
 /** Breite Ansicht: die Spalte „Am Start“ links neben den Kacheln der Gestarteten. */
-export function AmStartSpalte({ reihe, taktSek, inSek, angehalten, onStart, onUeberspringen, onAnhalten }: AmStart) {
+export function AmStartSpalte({ reihe, taktSek, inSek, angehalten, onStart, onUeberspringen, onAnhalten, leer }: AmStart) {
   const [erste, ...rest] = reihe;
-  if (!erste) return null;
+  if (!erste) {
+    return leer ? (
+      <aside className="ez-spalte" aria-label={tx.liste}>
+        <div className="ez-kopf"><span>{tx.titel}</span></div>
+        <p className="ez-hinweis ez-leer">{leer}</p>
+      </aside>
+    ) : null;
+  }
   const imTakt = inSek !== null;
   return (
     <aside className="ez-spalte" aria-label={tx.liste}>
@@ -68,9 +77,9 @@ export function AmStartSpalte({ reihe, taktSek, inSek, angehalten, onStart, onUe
 }
 
 /** Smartphone: die feste Leiste über „Zuletzt“ – „Als Nächstes · 04 Paul · ▸ Start“ bzw. „Startet in 0:12 · … · Überspringen · Jetzt“. */
-export function NaechstesLeiste({ reihe, inSek, onStart, onUeberspringen }: AmStart) {
+export function NaechstesLeiste({ reihe, inSek, onStart, onUeberspringen, leer }: AmStart) {
   const erste = reihe[0];
-  if (!erste) return null;
+  if (!erste) return leer ? <div className="ez-leiste ez-leer" role="group" aria-label={tx.leisteNaechstes}><span className="wer"><span>{tx.leisteNaechstes}</span><b>{leer}</b></span></div> : null;
   const imTakt = inSek !== null;
   return (
     <div className={'ez-leiste' + (imTakt && inSek <= 3 ? ' gleich' : '')} role="group" aria-label={tx.leisteNaechstes}>

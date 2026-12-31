@@ -37,7 +37,11 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
   const su = s.rennen.regeln.format === 'stoppuhr' ? t.stoppuhr.rennen.beenden : null;
   let text;
   if (offen) text = e.offen;
-  else if (su) text = su.text;
+  else if (su) {
+    // einzeln gestartet: Wer noch unterwegs ist, bekommt für diesen Versuch keine Zeit – das sagt die Rückfrage vorher
+    const laufen = s.rennen.teilnehmer.filter(p => s.st.gestartet?.[p.id] !== undefined);
+    text = laufen.length ? <>{t.stoppuhr.rennen.einzeln.beenden(namen(laufen), laufen.length)} {su.text}</> : su.text;
+  }
   else if (paceUp) {
     const laeuft = st.phase === 'laeuft';
     const fertig = s.z.runden.length - (laeuft ? 1 : 0);
@@ -60,7 +64,7 @@ export function BeendenFrage({ leit, onZu }: { leit: Leitstand; onZu: () => void
       <section className="rc-frage" role="alertdialog" aria-modal="true" aria-labelledby="rc-frage-titel">
         <h2 id="rc-frage-titel">{su ? su.titel : e.titel}</h2>
         {text && <p>{text}</p>}
-        {!offen && wartende.length > 0 && <p><b>{t.startarten.rennen.ende.wartet(wartende.length)}</b> {namen(wartende)}.</p>}
+        {!offen && !su && wartende.length > 0 && <p><b>{t.startarten.rennen.ende.wartet(wartende.length)}</b> {namen(wartende)}.</p>}
         {!offen && ohne > 0 && <p className="rc-frage-dns">{e.ohneErfassung(ohne)}</p>}
         <div>
           <button type="button" className="rl-knopf" onClick={onZu}>{su ? su.weiter : paceUp ? e.weiterPace : e.weiter}</button>

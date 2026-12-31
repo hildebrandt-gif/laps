@@ -142,3 +142,68 @@ describe('Karte einer Person', () => {
     expect(k.werte.map(w => w.wert)).toEqual(['3', '1:35', '1:36']);
   });
 });
+
+/* ---------- Einzeln gestartet (Teilpaket 3.5b): jeder Versuch mit eigenem Start und Stopp ---------- */
+
+function einzeln(regeln: Partial<Regeln> = {}) {
+  const u = uhr({ startart: 'einzeln', ...regeln });
+  const id = (name: string) => u.sicht().rennen.teilnehmer.find(p => p.name === name)!.id;
+  return {
+    ...u,
+    oeffnen: (zeit = '0:00') => u.run({ art: 'start', zeit: t(zeit) }),
+    startet: (wer: string, zeit: string) => u.run({ art: 'start', teilnehmer: id(wer), zeit: t(zeit), quelle: 'tippen' })
+  };
+}
+
+/** Mia: 0:12 (Start 0:10), dann wieder unterwegs seit 1:00. Noah: 0:11 (Start 0:13), steht am Start. Lina: noch ohne Zeit. */
+function sprints() {
+  const u = einzeln();
+  u.oeffnen();
+  u.startet('Mia', '0:10'); u.startet('Noah', '0:13');
+  u.tipp('Mia', '0:22'); u.tipp('Noah', '0:24');
+  u.startet('Mia', '1:00');
+  return u;
+}
+
+describe('Einzeln gestartet: Kacheln, „Zuletzt“ und Verlauf', () => {
+  it('die Zeile über dem Zeit-Kasten bleibt die der Stoppuhr', () => {
+    expect(kopfZeile({ ...standardRegeln('stoppuhr'), rundenKm: 0.4, startart: 'einzeln' })).toBe('Stoppuhr · Runden à 400 m');
+  });
+  it('wer unterwegs ist, behält seine Zahlen; wer am Start steht, auch – ohne Zeit steht „am Start“', () => {
+    const u = sprints();
+    expect(u.kachel('Mia')).toMatchObject({ art: 'unterwegs', text: '1 Runde · zuletzt 0:12' });
+    expect(u.kachel('Noah')).toMatchObject({ art: 'wartet', text: '1 Runde · zuletzt 0:11' });
+    expect(u.kachel('Lina')).toMatchObject({ art: 'wartet', text: 'am Start' });
+  });
+  it('„Zuletzt“ zeigt die letzte Zeit nur, solange die Person wieder am Start steht – danach steht dort ihr neuer Start', () => {
+    const u = sprints();
+    expect(zuletztImZiel(u.sicht()).map(x => [x.name, x.zeit])).toEqual([['Noah', '0:11']]);
+    u.tipp('Mia', '1:14');
+    expect(zuletztImZiel(u.sicht()).map(x => [x.name, x.zeit])).toEqual([['Mia', '0:14'], ['Noah', '0:11']]);
+  });
+  it('der Verlauf nennt jede Zeit mit dem Moment ihres Stopps, neueste zuerst – eine gemeinsame Uhr gibt es nicht', () => {
+    const u = sprints();
+    u.tipp('Mia', '1:14');
+    expect(korrekturVerlauf(u.sicht()).map(x => [x.teilnehmer.name, x.art, x.sek, x.zeitpunkt, x.rennzeit])).toEqual([
+      ['Mia', 'einlauf', 14, t('1:14'), undefined],
+      ['Noah', 'einlauf', 11, t('0:24'), undefined],
+      ['Mia', 'einlauf', 12, t('0:22'), undefined]
+    ]);
+  });
+  it('ein Doppeltipp beim Stoppen steht im Verlauf, startet aber keinen neuen Versuch', () => {
+    const u = sprints();
+    u.tipp('Mia', '1:14');
+    expect(u.startet('Mia', '1:15')).toMatchObject({ ok: false, grund: 'doppelt' });
+    expect(u.kachel('Mia').art).toBe('wartet');
+    expect(korrekturVerlauf(u.sicht()).filter(x => x.art === 'einlauf')).toHaveLength(3);
+  });
+  it('Karte der Person: jede Zeit ohne Durchgang; läuft ein Versuch, steht sein Start dabei', () => {
+    const u = sprints();
+    const mia = u.karte('Mia');
+    expect(mia.stand).toMatch(/^Stoppuhr · 1 Runde · ohne Wertung · unterwegs seit \d\d:\d\d:\d\d$/);
+    expect(mia.runden.map(r => [r.titel, r.zeit])).toEqual([['Runde 1', '0:12']]);
+    expect(u.karte('Noah').stand).toBe('Stoppuhr · 1 Runde · ohne Wertung');
+    u.tipp('Mia', '1:14');
+    expect(u.karte('Mia').runden.map(r => [r.titel, r.zeit, r.hinweis])).toEqual([['Runde 1', '0:12', 'Bestzeit'], ['Runde 2', '0:14', '']]);
+  });
+});

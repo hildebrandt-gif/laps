@@ -161,6 +161,19 @@ test.describe('Startseite', () => {
       const [fuer, kasten] = [(await karten.nth(i).locator('.format-fuer').boundingBox())!, (await link.boundingBox())!];
       expect(kasten.y).toBeGreaterThanOrEqual(fuer.y + fuer.height - 1);
     }
+    // die Stoppuhr steht als eigene Zeile unter den sechs Karten: Titel, Text und Link ins Proberennen, in Türkis
+    const auch = page.locator('#formate .auch-dabei');
+    await expect(auch.getByRole('heading', { level: 3 })).toHaveText('Stoppuhr');
+    await expect(auch.locator('p')).toHaveText('Kein Rennen, nur Zeiten: eine Uhr für alle oder jeder einzeln, beliebig viele Zeiten je Person, am Ende Bestzeit und Durchschnitt. Fürs Training und alles ohne Wertung.');
+    const probe = auch.getByRole('link', { name: 'Stoppuhr ausprobieren' });
+    await expect(probe).toHaveAttribute('href', 'https://go.anyrace.app/?probe=stoppuhr');
+    expect(await probe.evaluate(a => getComputedStyle(a).color)).toBe('rgb(111, 214, 224)');
+    const [letzteKarte, zeile, fuss] = [(await karten.last().boundingBox())!, (await auch.boundingBox())!, (await page.locator('#formate .formate-fuss').boundingBox())!];
+    expect(zeile.y).toBeGreaterThanOrEqual(letzteKarte.y + letzteKarte.height);
+    expect(fuss.y).toBeGreaterThanOrEqual(zeile.y + zeile.height);
+    expect(Math.abs(zeile.x - letzteKarte.x)).toBeLessThan(1);
+    expect(Math.abs(zeile.width - letzteKarte.width)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     for (const knopf of await page.getByRole('link', { name: 'Kostenlos ausprobieren' }).all()) await expect(knopf).toHaveAttribute('href', 'https://go.anyrace.app/');
     await expect(page.getByRole('link', { name: 'Kostenlos ausprobieren' })).toHaveCount(3);
     await expect(page.getByRole('link', { name: 'Kontakt aufnehmen' })).toHaveAttribute('href', /^mailto:team@thisdaylab\.com/);

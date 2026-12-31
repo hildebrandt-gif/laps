@@ -3,11 +3,13 @@
   „Übersicht“: je Person Anzahl, Beste, Durchschnitt, Letzte und Summe, bei mehreren Durchgängen zusätzlich je Durchgang.
   „Alle Zeiten“: jede Zeit in einer Zeile, mit Durchgang und Nummer. Zeiten stehen als Text wie in der App („1:38“),
   auf dem zweiten Blatt daneben in Sekunden – damit lässt sich weiterrechnen.
+  Einzeln gestartet (Teilpaket 3.5b): keine Durchgänge; statt der Uhr im Durchgang steht die Uhrzeit des Stopps.
 */
-import { fmtLimit, fmtPace, fmtZeit, stoppuhrUebersicht } from '../rennlogik';
+import { fmtLimit, fmtPace, fmtZeit, stoppuhrEinzeln, stoppuhrUebersicht } from '../rennlogik';
 import { t } from '../texte/de';
 import { eventDateiName, speichereBlob } from './datei';
 import { leseDatum } from './datum';
+import { uhrzeit } from './useRennen';
 import type { RennenSicht } from './useRennen';
 import { laengeText } from './zahl';
 import { XLSX_TYP, xlsxMappe } from './xlsx';
@@ -21,11 +23,12 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
   const einheit = regeln.einheit ?? 'runden';
   const km = regeln.rundenKm;
   const durchgaenge = s.st.durchgaenge?.length ?? 0;
+  const einzeln = stoppuhrEinzeln(regeln);
   const nummer = (startnummer: string): Zellwert => (/^[1-9]\d{0,8}$/.test(startnummer) ? Number(startnummer) : startnummer);
   const zeit = (sek: number | null): Zellwert => (sek === null ? '' : fmtLimit(sek));
   const kopf: Zellwert[][] = [
     [event.name],
-    [`${t.formate.stoppuhr.name} · ${t.stoppuhr.strecke(einheit, km > 0 ? laengeText(km) : '')} · ${t.stoppuhr.ohneWertung}`],
+    [`${t.formate.stoppuhr.name} · ${t.stoppuhr.strecke(einheit, km > 0 ? laengeText(km) : '')}${einzeln ? ' · ' + t.stoppuhr.rennen.einzeln.kopf : ''} · ${t.stoppuhr.ohneWertung}`],
     [[datumKurz(event.datum), event.ort.trim()].filter(Boolean).join(' · ')],
     []
   ];
@@ -48,7 +51,7 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
   /* Blatt 2: alle Zeiten, je Person in der Reihenfolge der Erfassung */
   const zeiten: Zellwert[][] = [
     ...kopf,
-    [x.nr, x.name, x.durchgang, t.stoppuhr.eine(einheit), x.zeit, x.sekunden, ...(km > 0 ? [x.tempoZeit] : []), x.uhr]
+    [x.nr, x.name, ...(einzeln ? [] : [x.durchgang]), t.stoppuhr.eine(einheit), x.zeit, x.sekunden, ...(km > 0 ? [x.tempoZeit] : []), einzeln ? x.gestoppt : x.uhr]
   ];
   for (const z of alle) {
     const zeile = s.W.zeilen.find(r => r.teilnehmer.id === z.teilnehmer.id);
@@ -58,7 +61,10 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
       const d = a.durchgang ?? 0;
       const n = (zaehler.get(d) ?? 0) + 1;
       zaehler.set(d, n);
-      zeiten.push([nummer(z.teilnehmer.startnummer), z.teilnehmer.name, d + 1, n, fmtLimit(a.sek), a.sek, ...(km > 0 ? [fmtPace(a.sek, km)] : []), a.kumuliert !== undefined ? fmtZeit(a.kumuliert) : '']);
+      zeiten.push([
+        nummer(z.teilnehmer.startnummer), z.teilnehmer.name, ...(einzeln ? [] : [d + 1]), n, fmtLimit(a.sek), a.sek, ...(km > 0 ? [fmtPace(a.sek, km)] : []),
+        einzeln ? (a.um !== undefined ? uhrzeit(a.um) : '') : a.kumuliert !== undefined ? fmtZeit(a.kumuliert) : ''
+      ]);
     }
   }
   return [

@@ -55,3 +55,8 @@
 /* Nach dem Beenden: die Excel-Datei direkt aus der Übersicht */
 .su-excel { flex: none; align-self: center; }
 @media (max-width: 640px) { .su-excel { flex: 1 1 100%; } }
+
+/* Einzeln gestartet (Teilpaket 3.5b): In der Leiste „Zeit nehmen“ steht jede Person fest an ihrem Platz – wer am Start
+   steht, ist orange umrandet (ein Tipp startet), wer unterwegs ist, sieht aus wie sonst (ein Tipp hält die Zeit fest). */
+.lb-leiste-knoepfe button.su-am-start { background: transparent; border-color: var(--akzent); }
+.lb-leiste-knoepfe button.su-am-start > span[aria-hidden] { color: var(--akzent-schrift); }

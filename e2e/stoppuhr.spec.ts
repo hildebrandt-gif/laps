@@ -6,7 +6,7 @@
   Alle Namen sind erfunden.
 */
 import type { Page } from '@playwright/test';
-import { test, expect, aktion, bisRennenBereit, kachel, legeEventAn, neuLaden, pruefeAnsicht, start, starten, zuMeineEvents, karte } from './hilfen';
+import { test, expect, aktion, bisRennenBereit, kachel, legeEventAn, merkeKamera, neuLaden, pruefeAnsicht, start, starten, zeigeCode, zuMeineEvents, karte } from './hilfen';
 
 const vor = (page: Page, sek: number) => page.clock.fastForward(sek * 1000);
 const uhr = (page: Page) => page.getByRole('timer', { name: 'Zeit seit dem Start des Durchgangs' });
@@ -406,5 +406,355 @@ test.describe('Stoppuhr: Abschluss', () => {
     await reiter(page, 'Übersicht').click();
     await expect(zeilen(page)).toHaveCount(6);
     await pruefeAnsicht(page);
+  });
+});
+
+/* ---------- Einzeln gestartet (Teilpaket 3.5b; design/AENDERUNGEN.md, „Einzelstart in der Stoppuhr“) ---------- */
+
+const unterwegs = (page: Page, n: number, von = 3) => page.getByRole('status', { name: `${n} von ${von} unterwegs` });
+const zuletzt = (page: Page) => page.locator('.rc-zuletzt');
+const startWahl = (page: Page) => page.getByRole('radiogroup', { name: 'Wie wird gestartet?' });
+
+/** Stoppuhr „Einzeln“ mit Runden à 400 m anlegen und bis „Startbereit“ gehen; die Uhr steht dann auf 18:00. */
+async function einzelnBereit(page: Page, teilnehmer = ['Mia', 'Noah', 'Lina']) {
+  await page.clock.install({ time: new Date('2026-12-04T17:00:00') });
+  await bisRennenBereit(page, 'Sprinttraining', {
+    format: 'Stoppuhr', teilnehmer, aus: [],
+    strecke: async () => { await plus(page).click(); await startWahl(page).getByRole('radio', { name: 'Einzeln' }).click(); }
+  });
+  await page.clock.pauseAt(new Date('2026-12-04T18:00:00'));
+}
+/** Breite Ansicht: „▸ Start“ in der Spalte „Am Start“. Smartphone: die orange Kachel. */
+async function startePerson(page: Page, name: string) {
+  if (schmal(page)) await kachel(page, name).click(); else await page.getByRole('button', { name: `${name} starten`, exact: true }).click();
+  await expect(page.getByText(`${name} gestartet`, { exact: true }).last()).toBeVisible();
+}
+async function oeffnen(page: Page, von = 3) {
+  await page.getByRole('button', { name: /Stoppuhr\s*Öffnen/ }).click();
+  await expect(unterwegs(page, 0, von)).toBeVisible();
+}
+
+test.describe('Stoppuhr einzeln gestartet', () => {
+  test('anlegen: „Wie wird gestartet?“ mit „Alle gemeinsam“ und „Einzeln“ – ohne Wellen, ohne Automatik, ohne Reihenfolge', async ({ page }) => {
+    await start(page);
+    await legeEventAn(page, 'Sprinttraining', { format: 'Stoppuhr', bis: 2 });
+    await expect(startWahl(page).getByRole('radio')).toHaveText(['Alle gemeinsam', 'Einzeln']);
+    await expect(startWahl(page).getByRole('radio', { name: 'Alle gemeinsam' })).toBeChecked();
+    await expect(page.getByText('Ein Start, eine Uhr für alle. Mit „Neuer Durchgang“ beginnt sie wieder bei null.')).toBeVisible();
+    await startWahl(page).getByRole('radio', { name: 'Einzeln' }).click();
+    await expect(page.getByText('Jeder Versuch hat seinen eigenen Start und Stopp: Ein Tipp startet die Uhr der Person, der nächste hält ihre Zeit fest.')).toBeVisible();
+    await expect(page.getByText('Mehrere können gleichzeitig unterwegs sein.', { exact: false })).toBeVisible();
+    // keine Automatik, kein Abstand, keine Wellen
+    await expect(page.getByRole('radio', { name: /Wellen/ })).toHaveCount(0);
+    await expect(page.getByText(/Abstand|automatisch/i)).toHaveCount(0);
+    await pruefeAnsicht(page);
+    // Schritt 3: keine Karte „Einzelstart“ mit der Startreihenfolge – die Reihenfolge ist frei
+    await page.getByRole('button', { name: 'Weiter: Teilnehmer' }).click();
+    await expect(page.getByRole('heading', { name: 'Wer macht mit?' })).toBeVisible();
+    await expect(page.getByText(/Startreihenfolge|Einzelstart/)).toHaveCount(0);
+    // die Wahl bleibt gespeichert und steht in den Einstellungen
+    await page.getByRole('link', { name: 'Zurück', exact: true }).click();
+    await expect(startWahl(page).getByRole('radio', { name: 'Einzeln' })).toBeChecked();
+  });
+
+  test('ein Tipp startet die Uhr der Person, der nächste hält ihre Zeit fest; danach steht sie wieder am Start', async ({ page }) => {
+    const handy = schmal(page);
+    await einzelnBereit(page);
+    await expect(page.getByText('Einzeln gestartet', { exact: true })).toBeVisible();
+    await expect(page.getByText('Race Control öffnet sich ohne Countdown.', { exact: false })).toBeVisible();
+    await pruefeAnsicht(page);
+    await oeffnen(page);
+    // keine gemeinsame Uhr, kein „Neuer Durchgang“, kein „Durchgang 1“
+    await expect(uhr(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Neuer Durchgang' })).toHaveCount(0);
+    await expect(page.locator('.su-durchgang')).toHaveCount(0);
+    await expect(page.getByText(/einzeln gestartet/i).first()).toBeVisible();
+    if (handy) {
+      await expect(kachel(page, 'Mia')).toContainText('Start antippen');
+      await expect(page.getByRole('group', { name: 'Als Nächstes' })).toContainText('01 Mia');
+      await expect(page.locator('.rc-filterknopf')).toHaveText(['Alle 3', 'Am Start 3', 'Unterwegs 0']);
+    } else {
+      await expect(page.getByRole('complementary', { name: 'Am Start' })).toContainText('3 warten');
+      // jede Person hat ihren festen Kachelplatz – wer am Start steht, ist dort blass zu sehen
+      await expect(page.getByRole('list', { name: 'Läufer' }).getByRole('button')).toHaveCount(3);
+      await expect(kachel(page, 'Mia')).toContainText('am Start');
+      await expect(page.locator('.rc-filterknopf')).toHaveCount(0);
+    }
+    await pruefeAnsicht(page);
+
+    // Mia startet, drei Sekunden später Noah: Beide sind gleichzeitig unterwegs, jede mit ihrer eigenen Uhr
+    await startePerson(page, 'Mia');
+    await expect(unterwegs(page, 1)).toBeVisible();
+    await vor(page, 3);
+    await startePerson(page, 'Noah');
+    await expect(unterwegs(page, 2)).toBeVisible();
+    await vor(page, 9);
+    await expect(kachel(page, 'Mia')).toContainText('00:12');
+    await expect(kachel(page, 'Noah')).toContainText('00:09');
+    if (!handy) await expect(page.getByRole('list', { name: 'Am Start' }).getByRole('listitem')).toHaveText([/Lina/]);
+
+    // Tipp auf Mias Kachel: Ihre Zeit steht, sie stellt sich hinten wieder an
+    await kachel(page, 'Mia').click();
+    await expect(page.getByText('Mia · Runde 1 · 0:12', { exact: true })).toBeVisible();
+    await expect(unterwegs(page, 1)).toBeVisible();
+    await expect(kachel(page, 'Mia')).toContainText(/1 Runde · (zuletzt )?0:12/); // (schmale Kacheln ohne „zuletzt“)
+    if (!handy) await expect(page.getByRole('list', { name: 'Am Start' }).getByRole('listitem')).toHaveText([/Lina/, /Mia/]);
+    else await expect(kachel(page, 'Mia')).toHaveClass(/am-start/);
+    await expect(zuletzt(page).getByRole('button').first()).toContainText('Mia');
+    await expect(zuletzt(page).getByRole('button').first()).toContainText('0:12');
+    await pruefeAnsicht(page);
+
+    // übersteht das Neuladen: Noah ist weiter unterwegs, Mias Zeit steht
+    await neuLaden(page);
+    await expect(unterwegs(page, 1)).toBeVisible();
+    await expect(kachel(page, 'Noah')).toContainText('00:09');
+    await expect(kachel(page, 'Mia')).toContainText('0:12');
+
+    // zweiter Versuch: Mia startet wieder und läuft 0:10
+    await vor(page, 30);
+    await startePerson(page, 'Mia');
+    await vor(page, 10);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByText('Mia · Runde 2 · 0:10', { exact: true })).toBeVisible();
+    await expect(kachel(page, 'Mia')).toContainText(/2 Runden · (zuletzt )?0:10/);
+
+    // wenn alle unterwegs sind, bleibt die Spalte bzw. Leiste stehen
+    await vor(page, 10);
+    await startePerson(page, 'Mia');
+    await vor(page, 2); // (zwei Starts in derselben Sekunde nimmt die Spalte nicht an: Schutz vor Doppeltipp)
+    await startePerson(page, 'Lina');
+    await expect(unterwegs(page, 3)).toBeVisible();
+    await expect(page.getByText('Alle sind unterwegs.')).toBeVisible();
+    await pruefeAnsicht(page);
+  });
+
+  test('Schutz vor Doppeltipp: 2 Sekunden nach dem eigenen Start, 5 Sekunden nach dem Stopp – kurze Sprints zählen', async ({ page }) => {
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await startePerson(page, 'Mia');
+    // ein zweiter Tipp nach einer Sekunde ist kein Stopp
+    await vor(page, 1);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByText('Mia: gerade erst erfasst · nicht doppelt gezählt').last()).toBeVisible();
+    await expect(unterwegs(page, 1)).toBeVisible();
+    // nach drei Sekunden zählt der Stopp: ein kurzer Sprint
+    await vor(page, 2);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByText('Mia · Runde 1 · 0:03', { exact: true })).toBeVisible();
+    await expect(unterwegs(page, 0)).toBeVisible();
+    // ein Doppeltipp beim Stoppen startet nicht gleich den nächsten Versuch
+    await vor(page, 1);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByText('Mia: gerade erst erfasst · nicht doppelt gezählt').last()).toBeVisible();
+    await expect(unterwegs(page, 0)).toBeVisible();
+    // nach fünf Sekunden geht es weiter
+    await vor(page, 5);
+    await kachel(page, 'Mia').click();
+    await expect(unterwegs(page, 1)).toBeVisible();
+  });
+
+  test('Startnummer: wartend = Start, unterwegs = Stopp; „Zuletzt“ nimmt Start und Zeit zurück', async ({ page }) => {
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await page.getByRole('button', { name: /Startnummer/ }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' }).or(page.getByRole('region', { name: 'Zieleingabe' })).first();
+    await fenster.getByRole('button', { name: 'Ziffer 2' }).click();
+    await fenster.getByRole('button', { name: '▸ Noah starten' }).click();
+    await expect(fenster.getByText('▸ Noah gestartet')).toBeVisible();
+    await vor(page, 14);
+    await fenster.getByRole('button', { name: 'Ziffer 2' }).click();
+    await fenster.getByRole('button', { name: '✓ Zeit für Noah' }).click();
+    await expect(fenster.getByText('✓ Noah · 0:14 erfasst')).toBeVisible();
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kachel(page, 'Noah')).toContainText('0:14');
+    await expect(unterwegs(page, 0)).toBeVisible();
+
+    // die Zeit zurücknehmen: Noah ist wieder unterwegs, seine Uhr läuft seit seinem Start weiter
+    await vor(page, 6);
+    await page.getByRole('button', { name: 'Noah zurücknehmen' }).click();
+    await expect(page.getByText('Noah zurückgenommen').last()).toBeVisible();
+    await expect(unterwegs(page, 1)).toBeVisible();
+    await expect(kachel(page, 'Noah')).toContainText('00:20');
+    // den Start zurücknehmen: Noah steht wieder am Start, ohne Zeit
+    await page.getByRole('button', { name: 'Start von Noah zurücknehmen' }).click();
+    await expect(page.getByText('Start von Noah zurückgenommen').last()).toBeVisible();
+    await expect(unterwegs(page, 0)).toBeVisible();
+    await expect(kachel(page, 'Noah')).toContainText(schmal(page) ? 'Start antippen' : 'am Start');
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page)).toHaveText([/^01Mia0/, /^02Noah0/, /^03Lina0/]);
+  });
+
+  test('Kamera: Der Scan einer wartenden Person ist ihr Start, der nächste Scan hält ihre Zeit fest', async ({ page }) => {
+    await merkeKamera(page);
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const fenster = page.getByRole('dialog', { name: 'Zieleingabe' }).or(page.getByRole('region', { name: 'Zieleingabe' })).first();
+    /** Die Uhr des Tests steht: Die Kamera liest nur, wenn sie ein Stück weiterläuft (jeweils eine Sekunde). */
+    const zeige = async (code: string | null) => {
+      await zeigeCode(page, code);
+      for (let i = 0; i < 5; i++) { await page.clock.runFor(200); await page.waitForTimeout(80); }
+    };
+    await zeige('AR002');
+    await expect(fenster.getByRole('status')).toContainText('▸ 02 · Noah');
+    await expect(fenster.getByRole('status')).toContainText('gestartet · Kamera bleibt offen');
+    await expect(unterwegs(page, 1)).toBeVisible();
+    // der Start lässt sich gleich hier zurücknehmen
+    await fenster.getByRole('button', { name: 'Noah zurücknehmen' }).click();
+    await expect(fenster.getByRole('status')).toContainText('zurückgenommen');
+    await expect(unterwegs(page, 0)).toBeVisible();
+    await zeige(null);
+    await vor(page, 10);
+    await zeige('AR002');
+    await expect(fenster.getByRole('status')).toContainText('gestartet · Kamera bleibt offen');
+    await zeige(null);
+    await vor(page, 10);
+    // derselbe Code wieder im Bild: Jetzt ist Noah unterwegs – der Scan hält seine Zeit fest
+    await zeige('AR002');
+    await expect(fenster.getByRole('status')).toContainText('✓ 02 · Noah');
+    await expect(fenster.getByRole('status')).toContainText(/erfasst um 0:1\d · Kamera bleibt offen/);
+    await fenster.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kachel(page, 'Noah')).toContainText(/0:1\d/);
+    await expect(unterwegs(page, 0)).toBeVisible();
+  });
+
+  test('Übersicht: „2 von 3“ statt einer Uhr; die Leiste „Zeit nehmen“ startet und stoppt', async ({ page }) => {
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await startePerson(page, 'Mia');
+    await vor(page, 12);
+    await reiter(page, 'Übersicht').click();
+    await expect(unterwegs(page, 1)).toBeVisible();
+    await expect(page.getByText('unterwegs · ohne Wertung')).toBeVisible();
+    await expect(page.getByRole('radiogroup', { name: 'Durchgang' })).toHaveCount(0);
+    await expect(page.getByText('Zeit nehmen', { exact: true })).toBeVisible();
+    // alle stehen in fester Reihenfolge in der Leiste: Wer am Start steht, startet mit dem Tipp
+    await page.getByRole('button', { name: '02 Noah: starten' }).click();
+    await expect(unterwegs(page, 2)).toBeVisible();
+    await vor(page, 8);
+    await page.getByRole('button', { name: '01 Mia: Zeit festhalten' }).click();
+    await expect(zeilen(page).nth(0)).toHaveText(schmal(page) ? /^01Mia10:200:20$/ : /^01Mia10:200:200:200:50\/km$/);
+    await expect(page.getByRole('button', { name: '01 Mia: starten' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '02 Noah: Zeit festhalten' })).toBeVisible();
+    await pruefeAnsicht(page);
+
+    // Karte der Person: Läuft ein Versuch, steht sein Start dabei; kein Umbuchen
+    await zeilen(page).nth(1).click();
+    const karteNoah = page.getByRole('dialog', { name: /Noah/ });
+    await expect(karteNoah).toContainText('Stoppuhr · 0 Runden · ohne Wertung · unterwegs seit 19:00:12');
+    await page.keyboard.press('Escape');
+    await zeilen(page).nth(0).click();
+    const karteMia = page.getByRole('dialog', { name: /Mia/ });
+    await expect(karteMia.locator('.ld-zeile')).toHaveText([/^Runde 10:20/]);
+    await karteMia.getByRole('button', { name: 'Runde 1, 0:20: korrigieren' }).click();
+    await expect(karteMia.getByRole('button', { name: 'Zeit löschen' })).toBeVisible();
+    await expect(karteMia.getByRole('button', { name: 'Auf andere Person umbuchen' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    // „Meine Events“: wie viele unterwegs sind
+    await zuMeineEvents(page);
+    await expect(page.getByText('Geöffnet seit')).toBeVisible();
+    await expect(page.getByText('1 von 3', { exact: true })).toBeVisible();
+  });
+
+  test('Korrekturmodus: Start des laufenden Versuchs ändern, Zeit ändern, löschen und nachtragen – ohne Umbuchen', async ({ page }) => {
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await startePerson(page, 'Mia');
+    await vor(page, 12);
+    await kachel(page, 'Mia').click();
+    await vor(page, 8);
+    await startePerson(page, 'Noah'); // 20 Sekunden nach dem Öffnen
+    await vor(page, 10);
+    await aktion(page, 'Korrekturmodus');
+    const seite = page.getByRole('complementary', { name: 'Ausgewählt' });
+
+    // Noah ist unterwegs: Sein Start lässt sich ändern
+    await page.getByRole('region', { name: 'Personen' }).getByRole('button', { name: /Noah/ }).click();
+    const startFeld = seite.getByRole('textbox', { name: /Start/ }).first();
+    await expect(startFeld).toHaveValue('19:00:20');
+    await expect(seite.getByText('Der Versuch läuft weiter; seine Zeit zählt ab diesem Moment.')).toBeVisible();
+    await startFeld.fill('19:00:15');
+    await seite.getByRole('button', { name: /Startzeit (speichern|ändern)/ }).click();
+    await expect(page.getByText(/Startzeit.*(geändert|gespeichert)/).last()).toBeVisible();
+
+    // Mia: Zeit ändern, kein Umbuchen; eine Zeit nachtragen – ohne Frage nach dem Durchgang
+    if (schmal(page)) await page.getByRole('button', { name: 'Auswahl schließen' }).click();
+    await page.getByRole('region', { name: 'Personen' }).getByRole('button', { name: /Mia/ }).click();
+    await expect(seite.locator('.kr-erf-was').first()).toContainText('Runde 1');
+    // (die einzige Erfassung ist von selbst aufgeklappt)
+    await expect(seite.locator('.kr-erf-zeile:not(.nachtrag) > button').first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(seite.getByRole('button', { name: 'Zeit löschen' })).toBeVisible();
+    await expect(seite.getByRole('button', { name: /umbuchen/i })).toHaveCount(0);
+    await seite.getByRole('textbox', { name: 'Zeit dieser Runde' }).fill('0:11');
+    await seite.getByRole('button', { name: 'Zeit speichern' }).click();
+    await expect(seite.locator('.kr-erf-zeile:not(.nachtrag) > button').first()).toContainText('00:11');
+    const nachtragen = seite.getByRole('button', { name: /Zeit nachtragen/ }).first();
+    if ((await nachtragen.getAttribute('aria-expanded')) !== 'true') await nachtragen.click();
+    await expect(seite.getByRole('radiogroup', { name: 'In welchen Durchgang?' })).toHaveCount(0);
+    await seite.getByRole('textbox', { name: 'Zeit der Runde' }).fill('0:15');
+    await seite.locator('button.kr-speichern').click();
+    await expect(page.getByText('Zeit für Mia nachgetragen').last()).toBeVisible();
+    await pruefeAnsicht(page);
+    if (schmal(page)) await page.getByRole('button', { name: 'Auswahl schließen' }).click();
+    await page.getByRole('button', { name: 'Korrekturmodus beenden' }).click();
+
+    // Noah stoppt: Seine Zeit zählt ab dem geänderten Start (15 statt 10 Sekunden)
+    await kachel(page, 'Noah').click();
+    await expect(page.getByText('Noah · Runde 1 · 0:15', { exact: true })).toBeVisible();
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page).nth(0)).toHaveText(schmal(page) ? /^01Mia20:110:13$/ : /^01Mia20:110:130:15/);
+    await expect(zeilen(page).nth(1)).toHaveText(/^02Noah10:15/);
+  });
+
+  test('Beenden: Wer noch unterwegs ist, bekommt für diesen Versuch keine Zeit; die Excel-Datei kennt keine Durchgänge', async ({ page }) => {
+    await einzelnBereit(page);
+    await oeffnen(page);
+    await startePerson(page, 'Mia');
+    await vor(page, 12);
+    await kachel(page, 'Mia').click();
+    await vor(page, 10);
+    await startePerson(page, 'Noah');
+    await vor(page, 5);
+    await aktion(page, 'Beenden');
+    const frage = page.getByRole('alertdialog', { name: 'Stoppuhr beenden?' });
+    await expect(frage).toContainText('Noch unterwegs: Noah (02). Dieser Versuch bekommt keine Zeit.');
+    // wer am Start steht, wird nicht als „noch nicht gestartet“ gemeldet
+    await expect(frage).not.toContainText(/nicht gestartet|nicht angetreten/);
+    await expect(frage).toContainText('Danach zählt keine Zeit mehr.');
+    await pruefeAnsicht(page);
+    await frage.getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText('Stoppuhr beendet')).toBeVisible();
+    // Race Control zeigt den Abschluss: Niemand ist mehr unterwegs, nichts lässt sich starten
+    await expect(page.getByRole('button', { name: /starten$/ })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Zur Übersicht' }).click();
+    await expect(zeilen(page)).toHaveText([/^01Mia10:12/, /^02Noah0/, /^03Lina0/]);
+    await expect(page.getByText('Beendet · ohne Wertung')).toBeVisible();
+    await expect(page.getByRole('button', { name: /starten$/ })).toHaveCount(0);
+    const laden = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Als Excel-Datei speichern' }).click();
+    expect((await laden).suggestedFilename()).toMatch(/\.xlsx$/);
+  });
+
+  test('ohne Netz: anlegen, einzeln starten und stoppen, neu laden und beenden laufen vollständig auf dem Gerät', async ({ page, context }) => {
+    await start(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+    await context.setOffline(true);
+    await bisRennenBereit(page, 'Im Funkloch', { format: 'Stoppuhr', teilnehmer: ['Mia', 'Noah'], aus: [], strecke: async () => { await startWahl(page).getByRole('radio', { name: 'Einzeln' }).click(); } });
+    await oeffnen(page, 2);
+    await startePerson(page, 'Mia');
+    await expect(unterwegs(page, 1, 2)).toBeVisible();
+    await page.reload();
+    await expect(unterwegs(page, 1, 2)).toBeVisible();
+    await page.waitForTimeout(2100); // der Schutz vor Doppeltipp nach dem eigenen Start
+    await kachel(page, 'Mia').click();
+    await expect(kachel(page, 'Mia')).toContainText('1 Runde');
+    await expect(unterwegs(page, 0, 2)).toBeVisible();
+    await reiter(page, 'Übersicht').click();
+    await expect(zeilen(page)).toHaveText([/^01Mia1/, /^02Noah0/]);
+    await reiter(page, 'Race Control').click();
+    await aktion(page, 'Beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText('Stoppuhr beendet')).toBeVisible();
   });
 });

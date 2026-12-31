@@ -26,7 +26,7 @@ import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { welleFuer, wellenAnzeige } from '../../app/startanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, startartVon, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
+import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, startartVon, stoppuhrEinzeln, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { restzeit } from '../../texte/de/startarten';
 import { Umbuchen } from './Korrektur';
@@ -677,7 +677,8 @@ export function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { l
             )}
             <div className="ld-knoepfe">
               {gewaehlt && <button type="button" className="rl-knopf" onClick={() => void loesche()}>{stoppuhr ? sp.loeschen : x.loeschen}</button>}
-              {gewaehlt && <button type="button" className="rl-knopf" onClick={() => setUmbuchen(true)}>{x.umbuchen}</button>}
+              {/* Stoppuhr, einzeln gestartet: Jede Zeit gehört zu ihrem eigenen Start – umbuchen gibt es dort nicht. */}
+              {gewaehlt && !stoppuhrEinzeln(regeln) && <button type="button" className="rl-knopf" onClick={() => setUmbuchen(true)}>{x.umbuchen}</button>}
               {kannAufgeben && <button type="button" className="rc-beenden" onClick={() => void schalteRaus(true)}>{paceUp ? x.aufgebenPaceUp : x.aufgeben}</button>}
               {raus && kannRausZurueck(s.rennen, p.id) && <button type="button" className="rl-knopf" onClick={() => void schalteRaus(false)}>{x.zurueck}</button>}
             </div>

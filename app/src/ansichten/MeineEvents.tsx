@@ -141,7 +141,7 @@ function Held({ u, jetzt, uhr }: { u: EventUebersicht; jetzt: Date; uhr: number 
           <>
             {live.pause
               ? <div><div className="me-angabe-titel">{h.naechste}</div><div className="me-angabe-wert">{h.vonHand((live.runde ?? 0) + 1)}</div></div>
-              : <div><div className="me-angabe-titel">{live.durchgang !== undefined ? t.stoppuhr.durchgang(live.durchgang) : live.runde === undefined ? h.rennzeit : h.rundenzeit}</div>{u.format === 'schaetzlauf'
+              : <div><div className="me-angabe-titel">{live.durchgang !== undefined ? t.stoppuhr.durchgang(live.durchgang) : u.format === 'stoppuhr' ? t.stoppuhr.rennen.einzeln.offenSeit : live.runde === undefined ? h.rennzeit : h.rundenzeit}</div>{u.format === 'schaetzlauf'
                   ? <div className="me-angabe-wert" role="img" aria-label={t.schaetzlauf.control.uhrVerdecktLang}>{t.schaetzlauf.control.uhrVerdeckt}</div>
                   : <div className="me-angabe-wert" role="timer">{fmtZeit(Math.max(0, sek(uhr - (live.beginn ?? uhr))))}</div>}</div>}
             {live.endeUm !== undefined

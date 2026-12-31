@@ -236,6 +236,8 @@ export const rennen = {
     bereit: 'Noch kein Code gelesen.',
     wer: (nummer: string, name: string) => `${nummer} · ${name}`,
     erfasst: (zeit: string) => `erfasst um ${zeit} · Kamera bleibt offen`,
+    /** Einzelstart: Der Scan einer wartenden Person ist ihr Start */
+    gestartet: 'gestartet · Kamera bleibt offen',
     offen: 'noch nicht gezählt · siehe Hinweis',
     unbekannt: 'Unbekannter oder ungültiger QR-Code',
     unbekanntText: 'gehört zu keiner Startnummer dieses Events',

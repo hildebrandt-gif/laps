@@ -69,6 +69,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
     : !gestartet ? null
     : regeln.format === 'pace-up' ? tx.hinweis.paceUp(s.z.runden.length + 1)
     : mitWellen ? (wellen.find(w => w.nr === welle)?.start != null ? tw.hinweis.laeuft(welle) : tw.hinweis.wartet(welle))
+    : regeln.format === 'stoppuhr' && startartVon(regeln) === 'einzeln' ? t.stoppuhr.rennen.einzeln.nachmeldung
     : startartVon(regeln) === 'einzeln' ? tw.hinweis.einzeln
     : regeln.format === 'spendenlauf' ? t.spendenlauf.nachmeldung
     : regeln.format === 'stoppuhr' ? t.stoppuhr.rennen.nachmeldung

@@ -164,6 +164,8 @@ export function StreckeRegeln({ daten, neuLaden }: SchrittProps) {
                 {/* Stoppuhr: nur was gezählt wird und die freiwillige Länge (design/paket3/freie-zeitmessung/ipad_anlegen) */}
                 <EinheitWahl wert={stand.einheit} onWahl={einheit => { if (einheit !== aktuell.current.einheit) setze({ einheit }); }} />
                 <div className="sr-felder">{feldLaenge}</div>
+                {/* „Wie wird gestartet?“ – Alle gemeinsam oder Einzeln (Teilpaket 3.5b) */}
+                {startWahl()}
               </>
             ) : !klassisch ? (
               <>

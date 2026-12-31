@@ -79,6 +79,9 @@ describe('Erster Start: die Texte der Vorlage', () => {
       spendenlauf: 'Jede Runde bringt Spenden. Am Ende steht die gemeinsame Summe.' // seit Teilpaket 3.4
     });
     expect(tt.formate.abschluss).toBe('Alle sechs Formate kannst du im Proberennen ausprobieren.');
+    // die Stoppuhr ist kein siebtes Rennformat: eine eigene Zeile darunter (Wortlaut vom 31.12.2026)
+    expect(tt.formate.auchDabei).toBe('Auch dabei: die Stoppuhr. Zeiten nehmen ohne Wertung, zum Beispiel fürs Training.');
+    expect(Object.keys(tt.formate.regeln)).not.toContain('stoppuhr');
     expect(tt.formate.bild).toBe('Beispielansicht: die sechs Rennformate');
     for (const text of [...Object.values(tt.formate.regeln), `**${tt.formate.abschluss}**`]) expect(vorlage).toContain(text);
     // seit 3.4 ist kein Format mehr nur angekündigt: Die Zeile „Bald dabei“ gibt es nicht mehr – und die Freie Zeitmessung wird nicht genannt (Name offen)

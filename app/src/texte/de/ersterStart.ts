@@ -122,7 +122,9 @@ export const ersterStart = {
         spendenlauf: 'Jede Runde bringt Spenden. Am Ende steht die gemeinsame Summe.'
       },
       // Seit Teilpaket 3.4 sind alle sechs Formate nutzbar; die Zeile für angekündigte Formate ist damit entfallen
-      abschluss: 'Alle sechs Formate kannst du im Proberennen ausprobieren.'
+      abschluss: 'Alle sechs Formate kannst du im Proberennen ausprobieren.',
+      // Die Stoppuhr ist kein siebtes Rennformat: eigene Zeile unter den sechs (design/AENDERUNGEN.md, „Stoppuhr“; Wortlaut vom 31.12.2026)
+      auchDabei: 'Auch dabei: die Stoppuhr. Zeiten nehmen ohne Wertung, zum Beispiel fürs Training.'
     }
   },
 

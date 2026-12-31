@@ -52,3 +52,8 @@
 .rc-uhr.einzeln .rc-balken { display: none; }
 .rc-uhr.einzeln:not(.gestapelt) .rc-kopf { flex: 1; }
 .rc-uhr.einzeln.gestapelt { grid-template-areas: 'kopf kopf' 'zeit stand'; }
+
+/* Stoppuhr: Spalte und Leiste bleiben stehen, auch wenn gerade niemand wartet – so springt nichts. */
+.ez-hinweis.ez-leer { margin-top: 14px; }
+.ez-leiste.ez-leer .wer b { color: var(--text-leise); font-weight: 700; }
+.ez-leiste.ez-leer { min-height: 67px; }

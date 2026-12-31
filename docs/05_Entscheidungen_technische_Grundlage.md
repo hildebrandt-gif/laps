@@ -709,7 +709,22 @@ Grundlage: `design/paket3/freie-zeitmessung/` (im Steckbrief „Freie Zeitmessun
 - **Schutz:** Der Doppelscanschutz (5 Sekunden je Person) gilt, auch über den Start eines Durchgangs hinweg. **Der „Hinweis bei zu schnellen Zeiten“ (Scansperre und Sicherheitsnachfrage) ist aus und nicht einstellbar** (von Michi am 30.12. ergänzt): Die Grenzwerte sind fürs Laufen gemacht, die Stoppuhr soll auch für Rad, Ski oder Schwimmen funktionieren.
 - **Korrekturen:** Zeit ändern (die späteren Zeiten desselben Durchgangs behalten ihre Rundenzeit; die Zeit bleibt vor dem Start des nächsten Durchgangs), löschen (die Runde davor und danach werden eine), am Ende eines Durchgangs nachtragen, auf eine andere Person umbuchen (Zeitpunkt und Durchgang bleiben).
 - **Excel:** eine Datei mit zwei Blättern. „Übersicht“: je Person Anzahl, Beste, Durchschnitt, Letzte und Summe, mit Länge auch Distanz und bestes Tempo, bei mehreren Durchgängen zusätzlich Anzahl, Beste und Durchschnitt je Durchgang. „Alle Zeiten“: jede Zeit in einer Zeile mit Durchgang und Nummer, als Text wie in der App und in Sekunden zum Weiterrechnen. Tests: `tests/neu/stoppuhr-export.test.ts`.
-- **Nicht dabei:** Wertungsgruppen, Geschlecht, Startarten (immer ein gemeinsamer Start), Siegerehrung, Urkunden, Ergebnisbild.
+- **Nicht dabei:** Wertungsgruppen, Geschlecht, Wellen und Start im Takt, Siegerehrung, Urkunden, Ergebnisbild.
+
+## Entscheidungen vom 31.12.2026
+
+### Stoppuhr, einzeln gestartet (Teilpaket 3.5b, von Michi am 31.12.2026 beauftragt)
+
+Grundlage: `design/AENDERUNGEN.md`, Abschnitt „Stoppuhr“, Zeile „Einzelstart in der Stoppuhr“. Regeln als Tests in `tests/neu/stoppuhr-einzeln.test.ts`. Die Regeln der anderen Formate und der gemeinsam gestarteten Stoppuhr bleiben unverändert.
+
+- **Einstellung:** „Wie wird gestartet?“ mit „Alle gemeinsam“ (Voreinstellung) und „Einzeln“ (`startart: 'einzeln'` in den Regeln). Keine Wellen, kein Start im Takt, keine Startreihenfolge.
+- **Ablauf:** Die Stoppuhr wird einmal geöffnet (ohne Countdown, es läuft keine Uhr). Für eine Person, die am Start steht, ist jede Eingabe (Antippen, Nummer, Scan) ihr Start; für eine Person, die unterwegs ist, hält sie die Zeit fest. Danach steht die Person wieder am Start, hinten in der Reihe. Beliebig viele können gleichzeitig unterwegs sein. „Neuer Durchgang“ und die Auswahl nach Durchgang gibt es in diesem Modus nicht.
+- **Ablage:** Jeder Start und jeder Stopp ist ein Protokolleintrag mit Zeitpunkt. Berechnet wird je Versuch die Dauer in Millisekunden (nicht aufaddiert) und der Zeitpunkt des Stopps; angezeigt werden ganze Sekunden, abgerundet. Die spätere Auflösung in Zehnteln braucht damit keine andere Ablage.
+- **Schutz vor Doppeltipp:** 2 Sekunden nach dem eigenen Start (statt 5, damit kurze Sprints zählen); 5 Sekunden nach dem Stopp startet dieselbe Eingabe nicht gleich den nächsten Versuch. Der „Hinweis bei zu schnellen Zeiten“ bleibt wie bei der Stoppuhr aus.
+- **Zurücknehmen:** Ein Start lässt sich zurücknehmen, solange der Versuch läuft. Wird die zuletzt festgehaltene Zeit zurückgenommen, ist die Person wieder unterwegs – ihre Uhr läuft seit ihrem Start weiter. Läuft schon ihr nächster Versuch, lässt sich die Zeit davor nur im Korrekturmodus löschen.
+- **Korrekturen:** Start des laufenden Versuchs ändern (nicht in die Zukunft), jede Zeit ändern oder löschen, eine Zeit nachtragen (ohne eigenen Start, auch nach dem Beenden). **Kein Umbuchen** auf eine andere Person: Jede Zeit gehört zu ihrem eigenen Start.
+- **Beenden:** Wer noch unterwegs ist, bekommt für diesen Versuch keine Zeit; die Rückfrage nennt diese Personen.
+- **Excel:** ohne Spalte „Durchgang“ und ohne Spalten je Durchgang; statt „Uhr im Durchgang“ steht „Gestoppt um“ (Uhrzeit).
 
 ## Weiteres Vorgehen
 

@@ -8,7 +8,7 @@
 */
 import { useEffect, useState } from 'react';
 import { useKamera } from '../../app/kamera';
-import { ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitDurchfahrten } from '../../rennlogik';
+import { ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitDurchfahrten, wartetAmStart } from '../../rennlogik';
 import type { Grund } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
@@ -17,7 +17,7 @@ const tx = t.rennen.kamera;
 /** Die Person ist schon erfasst – das ist beim Scannen kein Fehler, sie steht nur noch im Bild. */
 const SCHON_ERFASST: Grund[] = ['im-ziel', 'schon-erfasst', 'doppelt'];
 
-interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt' | 'zurueck'; wer: string; text: string; /** erfasst: wer sich direkt zurücknehmen lässt */ person?: { id: string; name: string } }
+interface Meldung { art: 'erfasst' | 'offen' | 'hinweis' | 'unbekannt' | 'zurueck'; wer: string; text: string; /** erfasst: wer sich direkt zurücknehmen lässt */ person?: { id: string; name: string }; /** Einzelstart: Der Scan war der Start der Person. */ start?: true }
 
 export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, wenn „Startnummer eintippen“ für das Event aus ist */ zurNummer?: () => void }) {
   const { s, erfasse, ton } = leit;
@@ -37,6 +37,13 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, we
     if (!p) { ton('hinweis'); setMeldung({ art: 'unbekannt', wer: tx.unbekannt, text: tx.unbekanntText }); return; }
     const wer = tx.wer(p.startnummer.padStart(2, '0'), p.name);
     const grundText = (grund: Grund) => t.rennen.grund[grund] ?? t.rennen.grundSonst;
+    // Einzelstart: Für eine wartende Person ist der Scan ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
+    if (wartetAmStart(s.rennen, p.id)) {
+      void erfasse(p.id, 'scan').then(a => setMeldung(a.ok
+        ? { art: 'erfasst', wer: '▸ ' + wer, text: tx.gestartet, person: { id: p.id, name: p.name }, start: true }
+        : { art: 'hinweis', wer, text: grundText(a.grund) }));
+      return;
+    }
     const vorab = ausfuehren(s.rennen, { art: 'erfassung', teilnehmer: p.id, quelle: 'scan', zeit: Date.now() }, () => 'vorab');
     if (!vorab.ok && !vorab.offen && SCHON_ERFASST.includes(vorab.grund)) { setMeldung({ art: 'hinweis', wer, text: grundText(vorab.grund) }); return; }
     void erfasse(p.id, 'scan').then(a => {
@@ -75,7 +82,7 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, we
         {meldung?.art === 'erfasst' && meldung.person && (
           <button type="button" aria-label={tx.zurueck(meldung.person.name)} onClick={() => {
             const wer = meldung.person!;
-            void s.eingabe({ art: 'zurueck', teilnehmer: wer.id }).then(a => { if (a.ok) setMeldung({ art: 'zurueck', wer: wer.name, text: tx.zurueckgenommen('').trim() }); });
+            void s.eingabe(meldung.start ? { art: 'start-zurueck', teilnehmer: wer.id } : { art: 'zurueck', teilnehmer: wer.id }).then(a => { if (a.ok) setMeldung({ art: 'zurueck', wer: wer.name, text: tx.zurueckgenommen('').trim() }); });
           }}>↶</button>
         )}
       </div>

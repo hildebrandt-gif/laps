@@ -8,7 +8,7 @@ import { useApp } from '../../app/kontext';
 import { optionenVon } from '../../daten';
 import type { EventDaten, Optionen } from '../../daten';
 import { useMeldung } from '../../design/bausteine';
-import { ABSTAND_EINZELN, ABSTAND_WELLEN, fmtLimit, fmtPace, hatStartarten, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, wertungsart } from '../../rennlogik';
+import { ABSTAND_EINZELN, ABSTAND_WELLEN, fmtLimit, fmtPace, hatStartarten, KUERZESTES_LIMIT, limitFuer, parseZeit, SPENDENZIEL_EURO_MAX, stoppuhrEinzeln, wertungsart } from '../../rennlogik';
 import type { Einheit, FormatId, Gleichstand, Regeln, Schaetzung, Startart, Wertungsart } from '../../rennlogik';
 import { t } from '../../texte/de';
 
@@ -77,7 +77,7 @@ function standAus(regeln: Regeln): Stand {
   const meter = Math.round(regeln.rundenKm * 1000);
   const abstand = regeln.startAbstandSek ?? 0;
   const limit = {
-    startart: (hatStartarten(regeln) ? regeln.startart ?? 'gemeinsam' : 'gemeinsam') as Startart, startAuto: regeln.startAuto === true, startGewaehlt: regeln.startart !== undefined,
+    startart: (hatStartarten(regeln) ? regeln.startart ?? 'gemeinsam' : stoppuhrEinzeln(regeln) ? 'einzeln' : 'gemeinsam') as Startart, startAuto: regeln.startAuto === true, startGewaehlt: regeln.startart !== undefined,
     wellenMin: regeln.startart === 'wellen' && abstand > 0 ? Math.max(1, Math.round(abstand / 60)) : ABSTAND_WELLEN.vorschlag / 60,
     einzelnSek: regeln.startart === 'einzeln' && abstand > 0 ? abstand : ABSTAND_EINZELN.vorschlag,
     limitSek: START.limitSek, kuerzerSek: START.kuerzerSek, schaetzung: regeln.schaetzung ?? ('eigene' as const), zielzeitSek: (regeln.zielzeitSek ?? 0) > 0 ? regeln.zielzeitSek! : START.zielzeitSek,
@@ -117,6 +117,8 @@ function startAus(s: Stand): Partial<Regeln> {
 
 function regelnAus(s: Stand, format: FormatId): Partial<Regeln> {
   if (format === 'klassisch' || format === 'schaetzlauf' || format === 'spendenlauf') return { ...wertungAus(s, format), ...startAus(s) };
+  // Stoppuhr: nur „Alle gemeinsam“ oder „Einzeln“ – keine Wellen, keine Automatik
+  if (format === 'stoppuhr' && s.startGewaehlt) return { ...wertungAus(s, format), startart: s.startart === 'einzeln' ? 'einzeln' : 'gemeinsam' };
   return wertungAus(s, format);
 }
 
@@ -246,6 +248,7 @@ export function ZahlFeld({ titel, text, einheit, hinweis, dezimal, weniger, mehr
 const ARTEN: Wertungsart[] = ['strecke', 'runden', 'zeit'];
 const STARTARTEN: Startart[] = ['gemeinsam', 'wellen', 'einzeln'];
 const STARTARTEN_OHNE_EINZELN: Startart[] = ['gemeinsam', 'wellen'];
+const STARTARTEN_STOPPUHR: Startart[] = ['gemeinsam', 'einzeln'];
 const HAND_AUTO = ['hand', 'auto'] as const;
 const SCHAETZUNGEN: Schaetzung[] = ['eigene', 'gemeinsam'];
 const DAUERN: Dauer[] = ['fest', 'offen'];
@@ -297,6 +300,17 @@ export function DauerWahl({ wert, onWahl }: { wert: Dauer; onWahl: (wert: Dauer)
 export function EinheitWahl({ wert, gesperrt, onWahl }: { wert: Einheit; gesperrt?: boolean; onWahl: (wert: Einheit) => void }) {
   const a = t.stoppuhr.anlegen;
   return <Auswahl frage={a.frage} werte={EINHEITEN} namen={a.art} erklaerung={a.erklaerung} wert={wert} gesperrt={gesperrt} onWahl={onWahl} />;
+}
+
+/** Stoppuhr: „Wie wird gestartet?“ – eine Uhr für alle oder jeder Versuch mit eigenem Start und Stopp. Keine Wellen, keine Automatik. */
+export function StoppuhrStartWahl({ wert, gesperrt, onWahl }: { wert: Startart; gesperrt?: boolean; onWahl: (wert: Startart) => void }) {
+  const art = wert === 'einzeln' ? 'einzeln' : 'gemeinsam';
+  return (
+    <Auswahl
+      frage={tx.start.frage} werte={STARTARTEN_STOPPUHR} namen={tx.start.art} erklaerung={t.stoppuhr.anlegen.start[art]} wert={art} gesperrt={gesperrt}
+      onWahl={neu => { if (!gesperrt && neu !== art) onWahl(neu); }}
+    />
+  );
 }
 
 /**
@@ -620,7 +634,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
   const stoppuhr = format === 'stoppuhr';
   const sp = t.spendenlauf.anlegen.regel;
   const regelOhneStart: { kennzahl: string; name: string; text: string; zusatz?: string } = stoppuhr
-    ? t.stoppuhr.anlegen.regel
+    ? (stand.startart === 'einzeln' ? t.stoppuhr.anlegen.regelEinzeln : t.stoppuhr.anlegen.regel)
     : spendenlauf
     ? (stand.dauer === 'fest'
         ? { kennzahl: sp.fest.kennzahl(stand.minuten), name: sp.fest.name, text: sp.text(stand.rundeM) }
@@ -660,6 +674,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     : { ...regelOhneStart, text: `${regelOhneStart.text} ${startRegel}` };
   const startWahl = (gesperrt?: boolean) => mitStart
     ? <StartWahl stand={stand} ohneEinzeln={ohneEinzeln} gesperrt={gesperrt} onWahl={setze} />
+    : stoppuhr ? <StoppuhrStartWahl wert={stand.startart} gesperrt={gesperrt} onWahl={neu => setze({ startart: neu })} />
     : null;
 
   /* Optionen: zuerst die Extras des Formats, dann die allgemeinen */
@@ -683,7 +698,7 @@ export function useRegelnBearbeiten(daten: EventDaten, neuLaden: () => Promise<v
     stand, aktuell, setze, speichere, paceUp, paceRace, klassisch, los, schaetzlauf, spendenlauf, stoppuhr, format, regel, schalter, gleichstand,
     /** ohne Plätze gibt es keine Regel für Gleichstände (Spendenlauf, Stoppuhr) */
     ohnePlaetze: spendenlauf || stoppuhr,
-    /** „Wie wird gestartet?“ (nur Classic Race, Schätzlauf, Spendenlauf; sonst nichts) */
+    /** „Wie wird gestartet?“ (Classic Race, Schätzlauf, Spendenlauf; Stoppuhr: nur gemeinsam oder einzeln; sonst nichts) */
     startWahl, startart,
     /** feste Regeln des Formats als Zeilen (Name, Wert), nicht einstellbar */
     fest: (paceRace ? tx.optionen.fest['pace-race'] : paceUp ? tx.optionen.fest['pace-up'] : los ? tx.optionen.fest['last-one-standing'] : []) as readonly (readonly [string, string])[],

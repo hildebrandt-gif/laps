@@ -31,10 +31,20 @@ export const stoppuhr = {
       /** Anzeige im Feld, solange keine Länge eingetragen ist */
       ohne: '–'
     },
+    /** „Wie wird gestartet?“: Erklärung unter der Auswahl (die Namen der Auswahl stehen beim Assistenten) */
+    start: {
+      gemeinsam: 'Ein Start, eine Uhr für alle. Mit „Neuer Durchgang“ beginnt sie wieder bei null.',
+      einzeln: 'Jeder Versuch hat seinen eigenen Start und Stopp: Ein Tipp startet die Uhr der Person, der nächste hält ihre Zeit fest.'
+    },
     regel: {
       kennzahl: 'Ohne Wertung',
       name: 'eine Uhr für alle',
       text: 'Jeder Tipp hält eine Zeit fest. Es gibt keine Plätze und keine Siegerehrung; am Ende steht für jede Person eine Übersicht mit Bestzeit und Durchschnitt.'
+    },
+    regelEinzeln: {
+      kennzahl: 'Ohne Wertung',
+      name: 'jeder einzeln',
+      text: 'Ein Tipp startet die Uhr einer Person, der nächste hält ihre Zeit fest. Mehrere können gleichzeitig unterwegs sein. Es gibt keine Plätze und keine Siegerehrung; am Ende steht für jede Person eine Übersicht mit Bestzeit und Durchschnitt.'
     }
   },
 
@@ -59,6 +69,26 @@ export const stoppuhr = {
     },
     countdown: { start: 'Start', durchgang: (n: number) => `Durchgang ${n}` },
     nachmeldung: 'Die erste Zeit zählt ab dem Start des laufenden Durchgangs.',
+    /** Nummerneingabe: der grüne Knopf – bei der Stoppuhr ist niemand „im Ziel“ */
+    nummer: { leer: 'Zeit nehmen', bestaetigen: (name: string) => `✓ Zeit für ${name}` },
+    /* „Einzeln“ (Teilpaket 3.5b): jeder Versuch mit eigenem Start und Stopp */
+    einzeln: {
+      /** über dem großen Knopf vor dem Start und als Marke daneben */
+      marke: 'Einzeln gestartet',
+      hinweis: 'Race Control öffnet sich ohne Countdown. Ein Tipp startet die Uhr einer Person, der nächste hält ihre Zeit fest. Wer nicht da ist, bekommt einfach keine Zeit.',
+      /** Zeile über dem Zeit-Kasten: „Stoppuhr · Runden à 400 m · einzeln gestartet“ */
+      kopf: 'einzeln gestartet',
+      /** Zeit-Kasten: „2 von 6“ – daneben „unterwegs · 4 am Start“ */
+      unterwegs: 'unterwegs',
+      vonLang: (n: number, von: number) => `${n} von ${von} unterwegs`,
+      /** Spalte „Am Start“ bzw. Leiste „Als Nächstes“, wenn gerade niemand wartet */
+      alleUnterwegs: 'Alle sind unterwegs.',
+      nachmeldung: 'Die Person steht danach am Start, hinten in der Reihe.',
+      /** „Meine Events“: über der Zeit, seit der die Stoppuhr geöffnet ist */
+      offenSeit: 'Geöffnet seit',
+      /** Rückfrage vor dem Beenden, wenn noch jemand unterwegs ist */
+      beenden: (namen: string, n: number) => `Noch unterwegs: ${namen}. ${n === 1 ? 'Dieser Versuch bekommt' : 'Diese Versuche bekommen'} keine Zeit.`
+    },
     /** Ansage der großen Uhr */
     uhr: 'Zeit seit dem Start des Durchgangs',
     durchgang: 'Durchgang',
@@ -100,6 +130,8 @@ export const stoppuhr = {
     liste: 'Übersicht',
     /** unter der Strecke: „Durchgang 2 · ohne Wertung“; vor dem Start und nach dem Beenden ohne Durchgang */
     kopf: (durchgang: number | null) => (durchgang ? `Durchgang ${durchgang} · ohne Wertung` : 'Ohne Wertung'),
+    /** einzeln gestartet, solange gemessen wird: neben „2 von 6“ */
+    kopfEinzeln: 'unterwegs · ohne Wertung',
     beendet: 'Beendet · ohne Wertung',
     wahl: { titel: 'Durchgang', alle: 'Alle', durchgang: (n: number) => `Durchgang ${n}`, kurz: (n: number) => `D${n}`, lang: (n: number) => `Durchgang ${n}` },
     spalten: { nr: 'Nr.', name: 'Name', beste: 'Beste', schnitt: 'Durchschnitt', schnittKurz: 'Schnitt', letzte: 'Letzte', tempo: 'Bestes Tempo' },
@@ -107,13 +139,17 @@ export const stoppuhr = {
     sortieren: { nachBeste: 'Nach Bestzeit sortieren', nachNummer: 'Nach Startnummer sortieren' },
     tempo: (pace: string) => `${pace}/km`,
     keine: '–',
-    /** Ziel-Leiste unter der Tabelle: Ein Tipp hält für die Person eine Zeit fest */
-    leiste: (nr: string, name: string) => `${nr} ${name}: Zeit festhalten`
+    /** Leiste unter der Tabelle: Ein Tipp hält für die Person eine Zeit fest (einzeln gestartet: wer am Start steht, startet) */
+    leisteTitel: 'Zeit nehmen',
+    leiste: (nr: string, name: string) => `${nr} ${name}: Zeit festhalten`,
+    leisteStart: (nr: string, name: string) => `${nr} ${name}: starten`
   },
 
   /* Karte einer Person (Vorlagen „person“): alle Zeiten, Bestzeit, Korrektur */
   person: {
     stand: (e: Einheit, n: number) => `Stoppuhr · ${anzahl(e, n)} · ohne Wertung`,
+    /** einzeln gestartet: Der nächste Versuch läuft schon */
+    unterwegs: (uhr: string) => `unterwegs seit ${uhr}`,
     /** „D1 · Runde 1“; mit nur einem Durchgang „Runde 1“ */
     zeile: (e: Einheit, durchgang: number | null, n: number) => (durchgang ? `D${durchgang} · ${eine(e)} ${n}` : `${eine(e)} ${n}`),
     nummer: (e: Einheit, n: number) => `${eine(e)} ${n}`,
@@ -131,6 +167,8 @@ export const stoppuhr = {
   korrektur: {
     bannerNach: ', die Uhr läuft im Hintergrund weiter.',
     bannerRuhe: 'Antippen öffnet die Korrektur. Bestzeit und Durchschnitt werden nach jeder Änderung neu berechnet.',
+    /** einzeln gestartet: den Start des laufenden Versuchs ändern */
+    start: { hinweis: 'Der Versuch läuft weiter; seine Zeit zählt ab diesem Moment.', zuSpaet: 'Der Start kann nicht in der Zukunft liegen.' },
     zeit: (e: Einheit) => (e === 'zeiten' ? 'Zeit' : `Zeit dieser ${eine(e)}`),
     loeschen: { titel: 'Zeit löschen', getan: (name: string) => `Zeit von ${name} gelöscht` },
     umbuchen: {
@@ -147,7 +185,7 @@ export const stoppuhr = {
   },
 
   /* Event-Einstellungen, „Optionen“: Der Reiter heißt hier „Übersicht“ */
-  optionen: { zielLeiste: { name: 'Ziel-Leiste in der Übersicht', text: 'Namen unten in der Übersicht, zum Antippen' } },
+  optionen: { zielLeiste: { name: '„Zeit nehmen“ in der Übersicht', text: 'Namen unten in der Übersicht, zum Antippen' } },
 
   /* Excel-Datei: zwei Blätter. Zeiten stehen als Text wie in der App, daneben in Sekunden zum Weiterrechnen. */
   export: {
@@ -158,7 +196,9 @@ export const stoppuhr = {
     nr: 'Startnummer', name: 'Name', beste: 'Beste', schnitt: 'Durchschnitt', letzte: 'Letzte', summe: 'Summe', tempo: 'Bestes Tempo (min/km)',
     distanz: 'Distanz (km)',
     jeDurchgang: (n: number, spalte: string) => `Durchgang ${n} · ${spalte}`,
-    durchgang: 'Durchgang', zeit: 'Zeit', sekunden: 'Sekunden', tempoZeit: 'Tempo (min/km)', uhr: 'Uhr im Durchgang'
+    durchgang: 'Durchgang', zeit: 'Zeit', sekunden: 'Sekunden', tempoZeit: 'Tempo (min/km)', uhr: 'Uhr im Durchgang',
+    /** einzeln gestartet: Uhrzeit, zu der die Zeit festgehalten wurde */
+    gestoppt: 'Gestoppt um'
   },
 
   /* Nach „Beenden“ */

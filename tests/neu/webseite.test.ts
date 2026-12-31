@@ -148,6 +148,8 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
       'Runde 1', '08:00', 'Runde 2', '08:00', 'Runde 3', '08:00', 'Im Proberennen ausprobieren', '→',
       'Prognose', '29:00', 'Gelaufen', '28:56', 'Abweichung', '−0:04', 'Im Proberennen ausprobieren', '→',
       'Runden', '43', 'Erlaufen', '87,50 €', 'Ziel', '100 €', 'Im Proberennen ausprobieren', '→',
+      // die eigene Zeile „Stoppuhr“ unter den sechs Formatkarten (design/AENDERUNGEN.md, „Stoppuhr“; Wortlaut von Michi am 31.12.2026)
+      'Stoppuhr', 'Kein Rennen, nur Zeiten: eine Uhr für alle oder jeder einzeln, beliebig viele Zeiten je Person, am Ende Bestzeit und Durchschnitt. Fürs Training und alles ohne Wertung.', 'Stoppuhr ausprobieren', '→',
       '1', '2', '3', '4',
       '→',
       'Häufige Fragen'
@@ -179,6 +181,17 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
       'Für Schulen, Vereine und Firmen, die gemeinsam etwas bewegen wollen.']);
     expect([...spende.querySelectorAll('.zeile')].map(e => glatt(e.textContent ?? ''))).toEqual(['Runden43', 'Erlaufen87,50 €', 'Ziel100 €']);
     expect(seite).toContain('Alle sechs Formate kannst du im Proberennen mit Beispielteilnehmern kennenlernen.');
+    // die Stoppuhr ist keine siebte Formatkarte: eine eigene Zeile unter den sechs, vor dem Satz mit „sechs Formate“ (Wortlaut vom 31.12.2026)
+    const auch = dom.querySelector('.auch-dabei')!;
+    expect(auch.closest('.formate')).toBeNull();
+    expect(auch.querySelector('.format')).toBeNull();
+    expect(glatt(auch.querySelector('h3')!.textContent ?? '')).toBe('Stoppuhr');
+    expect(glatt(auch.querySelector('p')!.textContent ?? '')).toBe('Kein Rennen, nur Zeiten: eine Uhr für alle oder jeder einzeln, beliebig viele Zeiten je Person, am Ende Bestzeit und Durchschnitt. Fürs Training und alles ohne Wertung.');
+    const link = auch.querySelector('a')!;
+    expect(glatt(link.textContent ?? '')).toBe('Stoppuhr ausprobieren →');
+    expect(link.getAttribute('href')).toBe('https://go.anyrace.app/?probe=stoppuhr');
+    expect(seite.indexOf('class="formate"')).toBeLessThan(seite.indexOf('class="auch-dabei"'));
+    expect(seite.indexOf('class="auch-dabei"')).toBeLessThan(seite.indexOf('class="formate-fuss"'));
     expect(seite).not.toMatch(/(vier|fünf) (verfügbaren )?Formate/);
     expect(seite).not.toMatch(/Klassisch|Normales Rennen|Pace & Pizza(?! RUN)/);
   });
@@ -217,7 +230,7 @@ describe('Startseite: die Texte des Konzepts, wörtlich, und nichts Erfundenes d
     expect(ziele('Fragen')).toEqual(['#fragen']);
     // jedes Sprungziel gibt es; nach außen führt die Seite nur zur App
     for (const a of dom.querySelectorAll('a[href^="#"]')) expect(dom.querySelector(a.getAttribute('href')!), a.getAttribute('href')!).not.toBeNull();
-    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http')).sort()).toEqual([...Array(4).fill('https://go.anyrace.app/'), 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=last-one-standing', 'https://go.anyrace.app/?probe=pace-race', 'https://go.anyrace.app/?probe=pace-up', 'https://go.anyrace.app/?probe=schaetzlauf', 'https://go.anyrace.app/?probe=spendenlauf']);
+    expect([...dom.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => h!.startsWith('http')).sort()).toEqual([...Array(4).fill('https://go.anyrace.app/'), 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=last-one-standing', 'https://go.anyrace.app/?probe=pace-race', 'https://go.anyrace.app/?probe=pace-up', 'https://go.anyrace.app/?probe=schaetzlauf', 'https://go.anyrace.app/?probe=spendenlauf', 'https://go.anyrace.app/?probe=stoppuhr']);
   });
 
   it('keine Anmeldung, kein Formular, keine Preise, kein eingebetteter fremder Inhalt', () => {
@@ -306,7 +319,7 @@ describe('Der Ordner webseite/ ist vollständig und lädt nichts von fremden Adr
 
   it('in keiner Datei steht eine fremde Adresse', () => {
     const ERLAUBT = ['https://go.anyrace.app/', 'https://go.anyrace.app/?probe', 'https://go.anyrace.app/?probe=classic-race', 'https://go.anyrace.app/?probe=pace-up', 'https://go.anyrace.app/?probe=pace-race',
-      'https://go.anyrace.app/?probe=last-one-standing', 'https://go.anyrace.app/?probe=schaetzlauf', 'https://go.anyrace.app/?probe=spendenlauf', 'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
+      'https://go.anyrace.app/?probe=last-one-standing', 'https://go.anyrace.app/?probe=schaetzlauf', 'https://go.anyrace.app/?probe=spendenlauf', 'https://go.anyrace.app/?probe=stoppuhr', 'https://anyrace.app/', 'https://anyrace.app/vorschau.png'];
     const fremd: string[] = [];
     for (const datei of alle.filter(d => /\.(html|css|js|json|txt)$/.test(d))) {
       for (const [adresse] of lies('webseite', datei).matchAll(/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) if (!ERLAUBT.includes(adresse)) fremd.push(`${datei}: ${adresse}`);

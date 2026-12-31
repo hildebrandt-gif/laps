@@ -193,6 +193,13 @@ test.describe('Erster Start', () => {
     expect(passt).toBe(true);
     const bild = (await formate.boundingBox())!, schluss = (await formate.getByText('Alle sechs Formate').boundingBox())!;
     expect(schluss.y + schluss.height).toBeLessThanOrEqual(bild.y + bild.height + 0.5);
+    // die Stoppuhr ist kein siebtes Rennformat: eine eigene Zeile zwischen den sechs und dem Schlusssatz, mit türkisem Punkt
+    const auch = formate.locator('.es-formate-auch');
+    await expect(auch).toHaveText('Auch dabei: die Stoppuhr. Zeiten nehmen ohne Wertung, zum Beispiel fürs Training.');
+    expect(await auch.locator('.es-formate-auch-punkt').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(111, 214, 224)');
+    const [letzte, zeile] = [(await formate.locator('.es-format').last().boundingBox())!, (await auch.boundingBox())!];
+    expect(zeile.y).toBeGreaterThanOrEqual(letzte.y + letzte.height - 0.5);
+    expect(zeile.y + zeile.height).toBeLessThanOrEqual(schluss.y + 0.5);
   });
 
   test('die Vorschauen lassen sich mit dem Finger wischen: nach links weiter, nach rechts zurück', async ({ page, hasTouch }) => {
@@ -246,6 +253,10 @@ test.describe('Erster Start', () => {
       })), breite + ' px: die Texte der Formate sind ganz zu lesen').toBe(true);
       const bild = (await page.locator('.es-formate').boundingBox())!, schluss = (await page.locator('.es-formate-schluss').boundingBox())!;
       expect(schluss.y + schluss.height, breite + ' px: die Zeile zum Proberennen steht in der Karte').toBeLessThanOrEqual(bild.y + bild.height + 0.5);
+      // die Zeile zur Stoppuhr steht ganz zwischen den sechs Formaten und dem Schlusssatz
+      const [letzte, auch] = [(await page.locator('.es-format').last().boundingBox())!, (await page.locator('.es-formate-auch').boundingBox())!];
+      expect(auch.y, breite + ' px: die Zeile zur Stoppuhr steht unter den Formaten').toBeGreaterThanOrEqual(letzte.y + letzte.height - 0.5);
+      expect(auch.y + auch.height, breite + ' px: die Zeile zur Stoppuhr steht über dem Schlusssatz').toBeLessThanOrEqual(schluss.y + 0.5);
       await reiter(page, 'Wertung').click();
       expect(await page.locator('.es-board-zeile .name b').evaluateAll(namen => namen.every(n => n.scrollWidth <= n.clientWidth)), breite + ' px: jeder Name ist ganz zu lesen').toBe(true);
       await expect(page.getByText('+0:07')).toBeVisible();
