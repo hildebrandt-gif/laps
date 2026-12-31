@@ -298,6 +298,11 @@ export interface Zustand {
    * ersten Start; zu welchem Durchgang eine Zeit gehört, sagt ihr Zeitpunkt (formate/stoppuhr.ts).
    */
   durchgaenge?: number[];
+  /**
+   * Stoppuhr, einzeln gestartet: Zeitpunkt, an dem jeder Versuch der Person gestoppt wurde – passend zu durchfahrten,
+   * wo in diesem Modus die Dauer jedes Versuchs in Millisekunden steht. Der laufende Versuch steht in starts.
+   */
+  stopps?: Record<string, number[]>;
 }
 
 export type Phase = 'bereit' | 'laeuft' | 'pause' | 'beendet';
@@ -369,6 +374,8 @@ export interface Abschnitt {
   limit?: number;
   /** Stoppuhr: der Durchgang dieser Zeit (0 = erster). kumuliert zählt dann ab dem Start dieses Durchgangs. */
   durchgang?: number;
+  /** Stoppuhr, einzeln gestartet: Zeitpunkt, an dem dieser Versuch gestoppt wurde. */
+  um?: number;
 }
 
 export interface Zeile {
@@ -427,7 +434,7 @@ export type Ergebnis<T = unknown> = Erfolg<T> | Fehler;
 export const fehler = (grund: Grund): Fehler => ({ ok: false, grund });
 
 /** Wen ein Start (oder das Zurücknehmen) meint: eine Welle oder eine Person. Ohne Angabe das Rennen. */
-export interface StartZiel { welle?: number; teilnehmer?: string }
+export interface StartZiel { welle?: number; teilnehmer?: string; quelle?: Quelle }
 
 /** Was ein Format können muss. Jedes Format ist ein eigener, austauschbarer Baustein. */
 export interface Format {
@@ -440,7 +447,7 @@ export interface Format {
   letzteZurueck(z: Zustand, k: Kontext): Ergebnis<{ teilnehmer: string }>;
   zurueck(z: Zustand, k: Kontext, id: string): Ergebnis<{ teilnehmer: string }>;
   /** durchgang: nur Stoppuhr, beim Nachtragen am Ende (siehe Kommando „zeit“). */
-  zeitSetzen(z: Zustand, k: Kontext, id: string, runde: number, sek: number | null, durchgang?: number): Ergebnis;
+  zeitSetzen(z: Zustand, k: Kontext, id: string, runde: number, sek: number | null, durchgang?: number, jetzt?: number): Ergebnis;
   raus(z: Zustand, k: Kontext, id: string, an: boolean, versehen?: boolean): Ergebnis<{ runde: number; versehen?: boolean }>;
   kannRausZurueck(z: Zustand, k: Kontext, id: string): boolean;
   zielschluss(z: Zustand, k: Kontext, zeit: number): Ergebnis<{ ausgeschieden: string[] }>;

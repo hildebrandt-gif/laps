@@ -10,9 +10,9 @@
 */
 import { FORMATE } from './formate';
 import { finde, laufzeitMs, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, ohneWertung, rundenSoll } from './gemeinsam';
-import { durchgaengeVon, zeitenImLaufendenDurchgang } from './formate/stoppuhr';
-import { DOPPELSCHUTZ_MS, pruefe } from './schutz';
-import { hintenAnstellen, startartVon, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, wartetJemand, welleIn, welleWechseln } from './startarten';
+import { durchgaengeVon, versuchStartSetzen, zeitenImLaufendenDurchgang } from './formate/stoppuhr';
+import { DOPPELSCHUTZ_MS, doppelschutzMs, pruefe } from './schutz';
+import { hintenAnstellen, startartVon, stoppuhrEinzeln, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, wartetJemand, welleIn, welleWechseln } from './startarten';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Gleichstand, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
@@ -158,6 +158,8 @@ function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Det
       return f.startZurueck(z, k, e);
     case 'startzeit':
       if (z.start === null) return fehler('nicht-gestartet');
+      // Stoppuhr, einzeln gestartet: Es geht um den Start des laufenden Versuchs; die fertigen Zeiten bleiben, wie sie sind.
+      if (stoppuhrEinzeln(voll.regeln)) return versuchStartSetzen(z, k, e, e.neueZeit, e.zeit);
       return startzeitSetzen(z, k, e, e.neueZeit);
     case 'ueberspringen':
       return ueberspringen(z, k, e.teilnehmer);
@@ -209,7 +211,7 @@ function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Det
       return r;
     }
     case 'zeit': {
-      const r = f.zeitSetzen(z, k, e.teilnehmer, e.runde, e.sek, e.durchgang);
+      const r = f.zeitSetzen(z, k, e.teilnehmer, e.runde, e.sek, e.durchgang, e.zeit);
       if (r.ok) raeumeAuf(z, voll, e.teilnehmer);
       return r;
     }
@@ -271,6 +273,8 @@ function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Det
     case 'umbuchen': {
       const { von, nach, runde: r } = e;
       if (von === nach || !finde(k.teilnehmer, von) || !finde(k.teilnehmer, nach)) return fehler('unbekannt');
+      // Stoppuhr, einzeln gestartet: Jede Zeit gehört zu ihrem eigenen Start – sie lässt sich nicht auf eine andere Person umbuchen.
+      if (stoppuhrEinzeln(voll.regeln)) return fehler('falsches-format');
       let zeitpunkt: number;
       if (mitDurchfahrten(voll.regeln.format)) {
         if (z.start === null) return fehler('nicht-gestartet');
@@ -396,7 +400,7 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
       eintrag.zustand = 'abgelehnt';
       // Der zweite Tipp innerhalb von 5 Sekunden ist „doppelt angetippt“ – auch dann, wenn die Person damit schon im Ziel war.
       const live = eintrag.quelle === 'tippen' || eintrag.quelle === 'nummer' || eintrag.quelle === 'scan';
-      const doppelt = live && letzte !== undefined && eintrag.zeit - letzte >= 0 && eintrag.zeit - letzte < DOPPELSCHUTZ_MS;
+      const doppelt = live && letzte !== undefined && eintrag.zeit - letzte >= 0 && eintrag.zeit - letzte < doppelschutzMs(k.regeln);
       eintrag.grund = doppelt ? 'doppelt' : probe.grund;
     } else {
       const bezug = f.bezug(z, sicht(z, k), id);
@@ -499,7 +503,8 @@ export function kannStartZurueck(rennen: Rennen, jetzt: number): boolean {
   const laufender = ohneWertung(rennen.regeln.format) ? durchgaengeVon(z) : null;
   const beginn = laufender ? laufender[laufender.length - 1] ?? null : klassisch ? z.start : runde?.start ?? null;
   if (beginn === null || jetzt - beginn >= START_ZURUECK_MS) return false;
-  const gezaehlt = laufender ? zeitenImLaufendenDurchgang(z) : klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
+  // (einzeln gestartet: solange noch niemand eine Zeit hat und niemand unterwegs ist)
+  const gezaehlt = laufender ? zeitenImLaufendenDurchgang(z) + (stoppuhrEinzeln(rennen.regeln) ? Object.keys(z.starts ?? {}).length : 0) : klassisch ? z.folge.length : Object.keys(runde!.zeiten).length;
   return gezaehlt === 0 && offene(z).length === 0;
 }
 

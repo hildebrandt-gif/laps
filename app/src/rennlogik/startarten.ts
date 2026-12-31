@@ -31,20 +31,31 @@ export const ABSTAND_EINZELN = { min: 5, max: 600, vorschlag: 30 } as const;
  * keinen Einzelstart (jede Person hätte ihr eigenes Ende und ihr eigenes Schlusssignal).
  */
 export function startartVon(regeln: Regeln): Startart {
+  // Stoppuhr: „Alle gemeinsam“ oder „Einzeln“ (jeder Versuch mit eigenem Start und Stopp) – keine Wellen, keine Automatik.
+  if (ohneWertung(regeln.format)) return regeln.startart === 'einzeln' ? 'einzeln' : 'gemeinsam';
   if (!hatStartarten(regeln)) return 'gemeinsam';
   if (regeln.startart === 'wellen') return 'wellen';
   if (regeln.startart === 'einzeln' && einzelstartMoeglich(regeln)) return 'einzeln';
   return 'gemeinsam';
 }
 
-/** Gibt es bei diesen Regeln die Frage „Wie wird gestartet?“ überhaupt? Die Stoppuhr hat stattdessen „Neuer Durchgang“. */
+/**
+ * Gibt es bei diesen Regeln die Startarten des Rennens (gemeinsam, Wellen, einzeln, auf Wunsch automatisch)?
+ * Die Stoppuhr hat ihre eigene Auswahl – siehe stoppuhrEinzeln().
+ */
 export const hatStartarten = (regeln: Regeln): boolean => mitDurchfahrten(regeln.format) && !ohneWertung(regeln.format);
+
+/**
+ * Stoppuhr mit „Einzeln“ (Teilpaket 3.5b): Jeder Versuch hat seinen eigenen Start und Stopp, mehrere Personen können
+ * gleichzeitig unterwegs sein. Die Regeln dazu stehen in formate/stoppuhr.ts.
+ */
+export const stoppuhrEinzeln = (regeln: Regeln): boolean => ohneWertung(regeln.format) && regeln.startart === 'einzeln';
 
 /** Einzelstart gibt es nicht bei fester Zeit. */
 export const einzelstartMoeglich = (regeln: Regeln): boolean => hatStartarten(regeln) && laufzeitMs(regeln) === null;
 
 /** Startet die nächste Welle bzw. Person von selbst? */
-export const startAutomatisch = (regeln: Regeln): boolean => startartVon(regeln) !== 'gemeinsam' && regeln.startAuto === true;
+export const startAutomatisch = (regeln: Regeln): boolean => hatStartarten(regeln) && startartVon(regeln) !== 'gemeinsam' && regeln.startAuto === true;
 
 /** Abstand zwischen zwei automatischen Starts in Sekunden, immer im erlaubten Bereich. */
 export function startAbstandSek(regeln: Regeln): number {

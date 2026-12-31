@@ -4,6 +4,7 @@
   Drei unabhängige Mechanismen, alle Grenzwerte automatisch aus der Rundenlänge berechnet:
 
     Doppelscanschutz     5 Sekunden pro Person, jede Erfassungsart, immer an.
+                         (Stoppuhr, einzeln gestartet: 2 Sekunden nach dem eigenen Start, 5 Sekunden nach dem Stopp.)
     Scansperre           nur Scans, nur bei Formaten mit wiederholter Rundenerfassung. Abschaltbar.
     Sicherheitsnachfrage nur manuelle Erfassung (Antippen, Nummer). Abschaltbar.
 
@@ -15,9 +16,18 @@
   Scansperre und Nachfrage halten niemanden auf: Die Erfassung wird mit ihrem Zeitpunkt als „offen“
   gespeichert, zählt noch nicht und kann einzeln bestätigt oder verworfen werden.
 */
+import { stoppuhrEinzeln } from './startarten';
 import type { ErfassungsZustand, Grund, Quelle, Regeln } from './typen';
 
 export const DOPPELSCHUTZ_MS = 5000;
+/** Stoppuhr, einzeln gestartet: Schutz vor dem Doppeltipp direkt nach dem eigenen Start – kurz, damit kurze Sprints zählen. */
+export const DOPPELSCHUTZ_NACH_START_MS = 2000;
+
+/**
+ * Wie lange nach der letzten Erfassung einer Person eine weitere als „doppelt“ gilt. Bei der einzeln gestarteten
+ * Stoppuhr ist die letzte Eingabe vor einem Stopp immer der eigene Start: Dort gelten 2 Sekunden.
+ */
+export const doppelschutzMs = (regeln: Regeln): number => (stoppuhrEinzeln(regeln) ? DOPPELSCHUTZ_NACH_START_MS : DOPPELSCHUTZ_MS);
 
 /** Tempo-Grenze in Sekunden pro Kilometer, abhängig von der Rundenlänge – für Scans, Antippen und Nummerneingabe gleich. */
 export function nachfrageTempo(rundenKm: number): number {
@@ -55,7 +65,7 @@ export function grenzen(regeln: Regeln): { scansperreMs: number | null; nachfrag
 export function pruefe(regeln: Regeln, quelle: Quelle, seitBeginn: number | null, seitLetzter: number | null): { zustand: ErfassungsZustand; grund?: Grund } {
   const live = quelle === 'scan' || quelle === 'tippen' || quelle === 'nummer';
   if (!live) return { zustand: 'gueltig' }; // Eingaben der Rennleitung (z. B. Nachtrag) werden nicht gebremst
-  if (seitLetzter !== null && seitLetzter >= 0 && seitLetzter < DOPPELSCHUTZ_MS) return { zustand: 'abgelehnt', grund: 'doppelt' };
+  if (seitLetzter !== null && seitLetzter >= 0 && seitLetzter < doppelschutzMs(regeln)) return { zustand: 'abgelehnt', grund: 'doppelt' };
   if (seitBeginn !== null) {
     const g = grenzen(regeln);
     if (quelle === 'scan' && g.scansperreMs !== null && seitBeginn < g.scansperreMs) return { zustand: 'offen', grund: 'scansperre' };

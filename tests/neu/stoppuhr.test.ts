@@ -60,10 +60,10 @@ describe('Stoppuhr: Voreinstellung und Geltung', () => {
     const r = standardRegeln('stoppuhr');
     expect(r).toMatchObject({ format: 'stoppuhr', einheit: 'runden', rundenKm: 0, wertungsart: 'zeit' });
   });
-  it('kennt keine Startarten: Es gibt immer einen gemeinsamen Start, auch wenn eine Startart eingetragen wäre', () => {
+  it('kennt die Startarten des Rennens nicht: ohne Angabe ein gemeinsamer Start, keine Wellen (einzeln: stoppuhr-einzeln.test.ts)', () => {
     expect(hatStartarten(standardRegeln('stoppuhr'))).toBe(false);
+    expect(startartVon(standardRegeln('stoppuhr'))).toBe('gemeinsam');
     expect(startartVon({ ...standardRegeln('stoppuhr'), startart: 'wellen' })).toBe('gemeinsam');
-    expect(startartVon({ ...standardRegeln('stoppuhr'), startart: 'einzeln' })).toBe('gemeinsam');
   });
   it('der „Hinweis bei zu schnellen Zeiten“ ist aus – auch dann, wenn er in den Regeln eingeschaltet wäre', () => {
     const r = standardRegeln('stoppuhr');

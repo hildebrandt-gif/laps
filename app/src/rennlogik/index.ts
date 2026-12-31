@@ -8,7 +8,7 @@ export * from './scan';
 export * from './namensliste';
 export * from './csv';
 export * from './spenden';
-export { startartVon, hatStartarten, einzelstartMoeglich, startAutomatisch, startAbstandSek, welleVon, WELLEN_MAX, ABSTAND_WELLEN, ABSTAND_EINZELN } from './startarten';
+export { startartVon, hatStartarten, stoppuhrEinzeln, einzelstartMoeglich, startAutomatisch, startAbstandSek, welleVon, WELLEN_MAX, ABSTAND_WELLEN, ABSTAND_EINZELN } from './startarten';
 export { limitFuer, mitAusscheiden, mitDurchfahrten, ohneWertung, bisIchBeende, prognoseVon, zielzeitVon, nachStartnummer, KUERZESTES_LIMIT, wertungsart, rundenSoll, laufzeitMs } from './gemeinsam';
 export { FORMATE } from './formate';
 export { stoppuhrUebersicht, schnittSek } from './formate/stoppuhr';
