@@ -1,6 +1,6 @@
 # Design-Änderungen nach dem Design-Check
 
-Stand: 25.12.2026 (zuletzt: Spendenlauf abgenommen und als sechstes Format auf „Erster Start“ und Webseite, Spendenlauf entschieden (Teilpaket 3.4), Rückmeldungen nach Prüfpunkt D bis F (Filter „Ausgeschieden“, Rundenzahl auf der Urkunde statt „Finisher“), Wellenstart und Einzelstart für Version 1, Entwurf für die Freie Zeitmessung in `design/paket3/` (noch nicht entschieden), Schätzlauf vollständig gezeichnet, Reichweitenmessung als Teilpaket 2.19, Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
+Stand: 31.12.2026 (zuletzt: Stoppuhr entschieden (Teilpaket 3.5), Spendenlauf abgenommen und als sechstes Format auf „Erster Start“ und Webseite, Spendenlauf entschieden (Teilpaket 3.4), Rückmeldungen nach Prüfpunkt D bis F (Filter „Ausgeschieden“, Rundenzahl auf der Urkunde statt „Finisher“), Wellenstart und Einzelstart für Version 1, Entwurf für die Freie Zeitmessung in `design/paket3/` (noch nicht entschieden), Schätzlauf vollständig gezeichnet, Reichweitenmessung als Teilpaket 2.19, Korrekturmodus mit Personen und Verlauf als Teilpaket 2.18, „Alle Teilnehmer entfernen“ auch im Assistenten, Rückmeldungen aus dem Beta-Test als Teilpaket 2.17, Schätzlauf mit verdeckten Zeiten und Knopf „Zeiten zeigen“, Startnummer mit langen Nummern, Auswahl Platzierung, Signaltöne gewählt, Urkunden je Format, heller Modus in Papierweiß, Markenfarbe bleibt Orange, Gestaltungsregeln für neue Ansichten, Datum auf der Startnummer in die Fußzeile, App-Icon und Favicon schwarz, Erster Start überarbeitet, Formatname Classic Race, Webseite für die Beta, Impressum und Datenschutz, Umbenennung in AnyRace, Race Control neu gestaltet, Präzisionspreis, Pace Race für die Beta, Rückmeldungen nach Prüfpunkt C, nach Teilpaket 2.5, nach Prüfpunkt B, nach Teilpaket 2.3, Design-Check 2 der Beta-Screens, Namensfeld, Nachmeldung) · Quelle: Design-Check von Michi (Tabelle „LAPS Design-Check“) und Abstimmung mit Claude.
 
 Diese Liste ist verbindlich und geht den Screens vor (Prototyp-Stand: Version 47 vom 26.11.2026): Wo ein Screen im Prototyp etwas anderes zeigt, gilt diese Liste. Neu gezeichnet wurden nur die Screens mit großen Änderungen (mit ✎ markiert); alle anderen Punkte setzt du beim Bauen direkt um.
 
@@ -244,6 +244,22 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 ## Pace Up: Präzisionspreis immer dabei (von Michi am 05.12.2026 entschieden)
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
+
+## Stoppuhr (Freie Zeitmessung, Teilpaket 3.5, von Michi am 30.12.2026 entschieden)
+
+Mit der Freigabe des Plans zu 3.5 ist der Entwurf in `design/paket3/freie-zeitmessung/` entschieden. Einzelheiten aus dem Bau stehen in `PLAN.md` und `docs/05`.
+
+| Thema | Entscheidung |
+| --- | --- |
+| Name und Farbe | Das Format heißt **„Stoppuhr“** (intern eigene Kennung, der Name bleibt änderbar). Formatfarbe Türkis `#6FD6E0`. |
+| Messen | Eine gemeinsame Uhr, jeder Tipp hält für die Person eine Zeit fest: die erste ab dem Start des Durchgangs, jede weitere ab ihrer vorigen. **„Neuer Durchgang“** setzt die Uhr auf null (mit Rückfrage und Countdown, zurücknehmbar, solange darin keine Zeit erfasst ist); alle Zeiten bleiben im selben Event. Keine Pause. |
+| Zähleinheit | „Was wird gezählt?“: **Runden · Bahnen · Zeiten** (nicht „Durchgänge“, das Wort gehört dem Neustart der Uhr). Länge freiwillig; mit Länge kommen Distanz und Tempo (min/km) dazu. |
+| Ohne Wertung | Keine Plätze, kein Podest, keine Siegerehrung, keine Urkunden, kein Ergebnisbild. Wertungsgruppen, Geschlecht, Gleichstand, Startarten und „aufgegeben“ erscheinen nicht. Sichtbar heißt es „Uhr läuft“ und „Beenden“. |
+| Übersicht | Der Reiter heißt „Übersicht“ statt „Leaderboard“: Tabelle nach Startnummer mit Anzahl, Beste, Durchschnitt, Letzte, bestem Tempo; Auswahl „Alle · Durchgang 1 · Durchgang 2“. Ein Tipp auf „Beste“ sortiert nach Bestzeit, ein weiterer zurück; keine Platznummern. |
+| Schutz | Der „Hinweis bei zu schnellen Zeiten“ ist aus und erscheint nicht in den Optionen (die Grenzwerte sind fürs Laufen gemacht). Der Doppelscanschutz bleibt. |
+| Export | Excel-Datei mit zwei Blättern („Übersicht“, „Alle Zeiten“), kein CSV. |
+| Einstieg | Siebte Kachel im Assistenten. Auf „Erster Start“ und der Webseite keine siebte Formatkarte, sondern eine eigene Zeile unter den sechs Rennformaten. |
+| Später | Tempo „pro 100 m“, Verläufe und Bestzeiten über mehrere Termine, Intervallsteuerung. Einzelstart in der Stoppuhr: von Michi am 31.12.2026 angeregt, Aufwand wird geschätzt, nicht entschieden. |
 
 ## Spendenlauf: Regeln und Screens (Teilpaket 3.4, von Michi am 24.12.2026 entschieden)
 

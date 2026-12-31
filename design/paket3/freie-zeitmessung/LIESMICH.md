@@ -1,6 +1,6 @@
 # Freie Zeitmessung: Screens für Teilpaket 3.5
 
-Stand: 15.12.2026 · **ENTWURF, von Michi noch nicht entschieden** (Name, „Neuer Durchgang“, Farbe). Bis dahin nichts davon bauen.
+Stand: 31.12.2026 · **Von Michi am 30.12.2026 mit dem Plan zu 3.5 entschieden.** Verbindlich ist der Abschnitt „Stoppuhr“ in `design/AENDERUNGEN.md`. Abweichung von den Bildern: Die dritte Zähleinheit heißt „Zeiten“ statt „Durchgänge“.
 
 In den Bildern steht der Arbeitsname **„Stoppuhr“** und die Farbe Türkis `#6FD6E0`; beides sind Vorschläge. Die Bilder sind aus den Ansichten der App (Stand `main`, 15.12.) abgeleitet: Classic Race mit freien Runden als Grundlage.
 
