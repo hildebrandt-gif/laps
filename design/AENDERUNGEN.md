@@ -259,7 +259,8 @@ Mit der Freigabe des Plans zu 3.5 ist der Entwurf in `design/paket3/freie-zeitme
 | Schutz | Der „Hinweis bei zu schnellen Zeiten“ ist aus und erscheint nicht in den Optionen (die Grenzwerte sind fürs Laufen gemacht). Der Doppelscanschutz bleibt. |
 | Export | Excel-Datei mit zwei Blättern („Übersicht“, „Alle Zeiten“), kein CSV. |
 | Einstieg | Siebte Kachel im Assistenten. Auf „Erster Start“ und der Webseite keine siebte Formatkarte, sondern eine eigene Zeile unter den sechs Rennformaten. |
-| Später | Tempo „pro 100 m“, Verläufe und Bestzeiten über mehrere Termine, Intervallsteuerung. Einzelstart in der Stoppuhr: von Michi am 31.12.2026 angeregt, Aufwand wird geschätzt, nicht entschieden. |
+| Später | Tempo „pro 100 m“, Verläufe und Bestzeiten über mehrere Termine, Intervallsteuerung. |
+| Einzelstart in der Stoppuhr (Teilpaket 3.5b, von Michi am 31.12.2026 beauftragt) | „Wie wird gestartet?“ mit **„Alle gemeinsam“ (Voreinstellung)** und **„Einzeln“**; keine Wellen, keine Automatik. Bei „Einzeln“ hat **jeder Versuch seinen eigenen Start und Stopp**: Ein Tipp in „Am Start“ startet die Uhr der Person, der nächste Tipp auf ihre Kachel hält die Zeit fest, danach steht sie wieder „Am Start“. Mehrere können gleichzeitig unterwegs sein. Ansicht wie beim Einzelstart aus 3.4b (iPad: Spalte „Am Start“, Smartphone: orange Kacheln und Leiste „Als Nächstes“). Scan oder Nummer: wartend = Start, unterwegs = Stopp. „Neuer Durchgang“ und die Auswahl nach Durchgang entfallen in diesem Modus. Start und Zeit sind in „Zuletzt“ zurücknehmbar und im Korrekturmodus änderbar. Schutz vor Doppeltipp direkt nach dem Start: 2 Sekunden (kurze Sprints). Wer beim Beenden noch unterwegs ist, bekommt für diesen Versuch keine Zeit. |
 
 ## Spendenlauf: Regeln und Screens (Teilpaket 3.4, von Michi am 24.12.2026 entschieden)
 
