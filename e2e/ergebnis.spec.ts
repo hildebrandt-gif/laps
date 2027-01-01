@@ -57,12 +57,14 @@ test.describe('Leaderboard · Classic Race', () => {
   });
 
   test('feste Rundenzahl: Rundenzeiten, vorläufige Plätze mit ~ und die Läufer-Details', async ({ page }) => {
-    await page.clock.install();
+    await page.clock.install({ time: new Date('2026-12-04T17:00:00') });
     // 2 Runden à 400 m: bis 1 km Gesamtstrecke zeigt ein neues Event die Zeiten in Zehnteln (Teilpaket 3.5c)
     await bisRennenBereit(page, 'Bahnlauf', {
       teilnehmer: ['Anna', 'Ben'],
       strecke: async p => { await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); }
     });
+    // die Uhr steht zwischen den Schritten still: Mit Zehnteln zählte sonst jede echte Zehntelsekunde mit
+    await page.clock.pauseAt(new Date('2026-12-04T18:00:00'));
     await starten(page);
     await page.clock.fastForward(120_000);
     await kachel(page, 'Anna').click();
