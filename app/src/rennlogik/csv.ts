@@ -99,7 +99,7 @@ function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): Ergeb
   }
 
   const klassisch = mitDurchfahrten(regeln.format);
-  // Zeiten in der Auflösung des Events (Zehntel nur beim Classic Race über eine Strecke oder Runden): „00:12,3“
+  // Zeiten in der Auflösung des Events (Zehntel nur beim Classic Race über eine Strecke oder Runden): „0:12,3“
   const a = aufloesungVon(regeln);
   const mitGesamt = klassisch || wie21;
   const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', ...(mitGesamt ? ['Gesamtzeit'] : [])];

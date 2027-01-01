@@ -447,7 +447,7 @@ function ZeitFeld({ titel, anfang, knopf, hinweis, a = 'sekunden', onSpeichern }
   return (
     <form className="kr-zeitfeld" onSubmit={ev => void speichern(ev)}>
       <label>{titel}
-        <input value={text} inputMode="decimal" autoComplete="off" placeholder={a === 'zehntel' ? '00:00,0' : '00:00'} aria-invalid={fehler} onChange={ev => { setText(ev.target.value); setFehler(false); }} />
+        <input value={text} inputMode="decimal" autoComplete="off" placeholder={a === 'zehntel' ? '0:00,0' : '00:00'} aria-invalid={fehler} onChange={ev => { setText(ev.target.value); setFehler(false); }} />
       </label>
       {fehler && <span className="kr-fehler" role="alert">{a === 'zehntel' ? tx.zeitUngueltigZehntel : tx.zeitUngueltig}</span>}
       {hinweis}

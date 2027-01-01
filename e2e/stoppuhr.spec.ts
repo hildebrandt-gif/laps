@@ -689,7 +689,7 @@ test.describe('Stoppuhr einzeln gestartet', () => {
     await expect(seite.getByRole('button', { name: /umbuchen/i })).toHaveCount(0);
     await seite.getByRole('textbox', { name: 'Zeit dieser Runde' }).fill('0:11');
     await seite.getByRole('button', { name: 'Zeit speichern' }).click();
-    await expect(seite.locator('.kr-erf-zeile:not(.nachtrag) > button').first()).toContainText('00:11,0');
+    await expect(seite.locator('.kr-erf-zeile:not(.nachtrag) > button').first()).toContainText('0:11,0');
     const nachtragen = seite.getByRole('button', { name: /Zeit nachtragen/ }).first();
     if ((await nachtragen.getAttribute('aria-expanded')) !== 'true') await nachtragen.click();
     await expect(seite.getByRole('radiogroup', { name: 'In welchen Durchgang?' })).toHaveCount(0);

@@ -64,8 +64,8 @@ describe('Zehntel · rechnen, zeigen, eingeben', () => {
     expect(glatt(7)).toBe(7);
   });
 
-  it('Anzeige: immer mit einer Stelle hinter dem Komma, auch bei ,0', () => {
-    expect([12.3, 12, 0.4, 62.3, 580.9, 3723.4].map(s => fmtZeit(s, 'zehntel'))).toEqual(['00:12,3', '00:12,0', '00:00,4', '01:02,3', '09:40,9', '1:02:03,4']);
+  it('Anzeige: immer mit einer Stelle hinter dem Komma, auch bei ,0 – und überall ohne führende Null („0:06,8“)', () => {
+    expect([12.3, 12, 0.4, 6.8, 62.3, 580.9, 754.2, 3723.4].map(s => fmtZeit(s, 'zehntel'))).toEqual(['0:12,3', '0:12,0', '0:00,4', '0:06,8', '1:02,3', '9:40,9', '12:34,2', '1:02:03,4']);
     expect([12.3, 62.3, 3723.4].map(s => fmtLimit(s, 'zehntel'))).toEqual(['0:12,3', '1:02,3', '1:02:03,4']);
     // in Sekunden-Events ändert sich nichts
     expect([580, 3750].map(s => fmtZeit(s))).toEqual(['09:40', '1:02:30']);

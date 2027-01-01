@@ -66,14 +66,14 @@ describe('Classic Race über eine Strecke, in Zehnteln', () => {
   });
   it('Race Control und Korrekturmodus: Kachel, Stand und Verlauf in Zehnteln', () => {
     const x = sprint(), s = x.sicht();
-    expect(kachelStand(s, x.person('Mia'))).toMatchObject({ art: 'im-ziel', text: '✓ 00:12,3' });
-    expect(korrekturStand(s, x.person('Lina'))).toMatchObject({ text: '✓ im Ziel · 00:12,9', karte: 'im Ziel · 00:12,9' });
+    expect(kachelStand(s, x.person('Mia'))).toMatchObject({ art: 'im-ziel', text: '✓ 0:12,3' });
+    expect(korrekturStand(s, x.person('Lina'))).toMatchObject({ text: '✓ im Ziel · 0:12,9', karte: 'im Ziel · 0:12,9' });
     expect(korrekturVerlauf(s).map(v => [v.teilnehmer.name, v.sek])).toEqual([['Paul', 13], ['Lina', 12.9], ['Mia', 12.3], ['Noah', 12.3]]);
   });
   it('„Zuletzt“ nennt die Zeit in Zehnteln', () => {
     const x = lauf({ format: 'klassisch', wertungsart: 'strecke', rundenKm: 0.1, zeitaufloesung: 'zehntel' });
     x.start(); x.tipp('Noah', '0:12.31'); x.tipp('Mia', '0:12.39');
-    expect(zuletztImZiel(x.sicht()).map(z => [z.name, z.zeit])).toEqual([['Mia', '00:12,3'], ['Noah', '00:12,3']]);
+    expect(zuletztImZiel(x.sicht()).map(z => [z.name, z.zeit])).toEqual([['Mia', '0:12,3'], ['Noah', '0:12,3']]);
     expect(zuletztImZiel(x.sicht({ zeitaufloesung: 'sekunden' })).map(z => z.zeit)).toEqual(['00:12', '00:12']);
   });
   it('Personenkarte: Zeit in Zehnteln, Tempo wie bisher in min/km', () => {
@@ -96,12 +96,12 @@ describe('Classic Race über eine Strecke, in Zehnteln', () => {
     expect(u.map(k => [k.name, k.block.art === 'platz' ? k.block.zahl : null, k.held?.wert])).toEqual([['Mia', 1, '0:12,3'], ['Noah', 1, '0:12,3'], ['Lina', 2, '0:12,9'], ['Paul', 3, '0:13,0']]);
     expect(u[2]!.leiste).toMatchObject({ erste: '0:12,3', letzte: '0:13,0', du: 'Du · 0:12,9' });
   });
-  it('Ergebnisliste (Excel und CSV): Zeiten als „00:12,3“', () => {
+  it('Ergebnisliste (Excel und CSV): Zeiten als „0:12,3“', () => {
     const x = sprint(); x.ende();
     expect(ergebnisTabelle(x.sicht().rennen, 'Classic Race', false).slice(1)).toEqual([
       ['Platz', 'Name', 'Startnummer', 'Runden geschafft', 'Runde 1 Zeit', 'Runde 1 Pace', 'Schnellste Runde', 'Gesamtzeit'],
-      [1, 'Mia', 1, 1, '00:12,3', '2:03', '00:12,3', '00:12,3'], [1, 'Noah', 2, 1, '00:12,3', '2:03', '00:12,3', '00:12,3'],
-      [2, 'Lina', 3, 1, '00:12,9', '2:09', '00:12,9', '00:12,9'], [3, 'Paul', 4, 1, '00:13,0', '2:10', '00:13,0', '00:13,0']
+      [1, 'Mia', 1, 1, '0:12,3', '2:03', '0:12,3', '0:12,3'], [1, 'Noah', 2, 1, '0:12,3', '2:03', '0:12,3', '0:12,3'],
+      [2, 'Lina', 3, 1, '0:12,9', '2:09', '0:12,9', '0:12,9'], [3, 'Paul', 4, 1, '0:13,0', '2:10', '0:13,0', '0:13,0']
     ]);
     expect(ergebnisTabelle(x.sicht({ zeitaufloesung: 'sekunden' }).rennen, 'Classic Race', false)[2]).toEqual([1, 'Mia', 1, 1, '00:12', '2:00', '00:12', '00:12']);
   });
@@ -119,7 +119,7 @@ describe('Classic Race über Runden, in Zehnteln', () => {
   });
   it('Korrekturmodus und Personenkarte: Rundenzeit und Rennzeit in Zehnteln', () => {
     const x = runden(), s = x.sicht();
-    expect(korrekturStand(s, x.person('Mia'))).toMatchObject({ text: '✓ im Ziel · 01:21,5', karte: 'im Ziel · 2 Runden · 01:21,5' });
+    expect(korrekturStand(s, x.person('Mia'))).toMatchObject({ text: '✓ im Ziel · 1:21,5', karte: 'im Ziel · 2 Runden · 1:21,5' });
     expect(korrekturVerlauf(s).map(v => [v.teilnehmer.name, v.sek, v.rennzeit])).toEqual([['Mia', 41.4, 81.5], ['Noah', 41.5, 41.5], ['Mia', 40.1, 40.1]]);
     expect(detail(s, x.id('Mia'))).toMatchObject({
       runden: [{ zeit: '0:40,1', hinweis: 'nach 0:40,1' }, { zeit: '0:41,4', hinweis: 'nach 1:21,5' }],
@@ -144,8 +144,8 @@ describe('Stoppuhr, in Zehnteln', () => {
   });
   it('Excel: Zeiten als „1:38,4“, die Spalte „Sekunden“ mit einer Nachkommastelle', () => {
     const [uebersicht, zeiten] = stoppuhrBlaetter(bahn().sicht()).map(b => b.zeilen.slice(5));
-    expect(uebersicht!.slice(0, 2)).toEqual([[1, 'Mia', 1, '1:55,0', '1:55,0', '1:55,0', '01:55,0', 0.4, '4:48'], [2, 'Noah', 2, '1:38,4', '1:39,5', '1:40,5', '03:18,9', 0.8, '4:06']]);
-    expect(zeiten).toEqual([[1, 'Mia', 1, 1, '1:55,0', 115, '4:48', '01:55,0'], [2, 'Noah', 1, 1, '1:38,4', 98.4, '4:06', '01:38,4'], [2, 'Noah', 1, 2, '1:40,5', 100.5, '4:11', '03:18,9']]);
+    expect(uebersicht!.slice(0, 2)).toEqual([[1, 'Mia', 1, '1:55,0', '1:55,0', '1:55,0', '1:55,0', 0.4, '4:48'], [2, 'Noah', 2, '1:38,4', '1:39,5', '1:40,5', '3:18,9', 0.8, '4:06']]);
+    expect(zeiten).toEqual([[1, 'Mia', 1, 1, '1:55,0', 115, '4:48', '1:55,0'], [2, 'Noah', 1, 1, '1:38,4', 98.4, '4:06', '1:38,4'], [2, 'Noah', 1, 2, '1:40,5', 100.5, '4:11', '3:18,9']]);
   });
   it('dieselbe Stoppuhr in Sekunden: wie bisher', () => {
     const x = bahn(), s = x.sicht({ zeitaufloesung: 'sekunden' });

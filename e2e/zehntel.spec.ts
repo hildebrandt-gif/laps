@@ -23,10 +23,10 @@ test.describe('Zeiten in Zehnteln', () => {
     await starten(page);
     await page.clock.fastForward(12_390);
     await kachel(page, 'Mia').click();
-    await expect(kachel(page, 'Mia')).toContainText('00:12,3');
+    await expect(kachel(page, 'Mia')).toContainText('0:12,3');
     await page.clock.fastForward(40);
     await kachel(page, 'Noah').click();
-    await expect(kachel(page, 'Noah')).toContainText('00:12,4');
+    await expect(kachel(page, 'Noah')).toContainText('0:12,4');
     await pruefeAnsicht(page);
 
     // Leaderboard: 12,39 und 12,43 Sekunden sind zwei Plätze – in ganzen Sekunden wären sie gleich
@@ -64,15 +64,15 @@ test.describe('Zeiten in Zehnteln', () => {
     // Korrekturmodus: Zeiten mit Zehntel anzeigen und eingeben
     await reiter(page, 'Race Control');
     await aktion(page, 'Korrekturmodus');
-    await expect(korrektur.person(page, 'Mia')).toContainText('im Ziel · 00:12,3');
+    await expect(korrektur.person(page, 'Mia')).toContainText('im Ziel · 0:12,3');
     await korrektur.waehle(page, 'Mia');
-    await expect(page.getByLabel('Zielzeit')).toHaveValue('00:12,3');
+    await expect(page.getByLabel('Zielzeit')).toHaveValue('0:12,3');
     await page.getByLabel('Zielzeit').fill('abc');
     await page.getByRole('button', { name: 'Zeit speichern' }).click();
     await expect(page.getByRole('alert')).toContainText('Bitte eine Zeit wie 0:12,3 eingeben.');
     await page.getByLabel('Zielzeit').fill('12,5');
     await page.getByRole('button', { name: 'Zeit speichern' }).click();
-    await expect(korrektur.erfassungen(page).first()).toHaveText(/Ziel\s*00:12,5\s*Korrektur/);
+    await expect(korrektur.erfassungen(page).first()).toHaveText(/Ziel\s*0:12,5\s*Korrektur/);
     await pruefeAnsicht(page);
     await korrektur.beenden(page);
     await reiter(page, 'Leaderboard');

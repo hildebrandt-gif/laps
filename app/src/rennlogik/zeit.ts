@@ -45,13 +45,13 @@ export const glatt = (s: number): number => Math.round(s * 10) / 10;
 /** Eine eingegebene Zeit in der Auflösung des Events: In Sekunden-Events zählen nur ganze Sekunden (abgerundet). */
 export const inAufloesung = (s: number, a: Zeitaufloesung): number => (a === 'zehntel' ? glatt(s) : Math.floor(glatt(s)));
 
-/** 580 → „09:40“, 3750 → „1:02:30“; in Zehnteln 12,3 → „00:12,3“ und 12 → „00:12,0“. */
+/** 580 → „09:40“, 3750 → „1:02:30“; in Zehnteln ohne führende Null, überall gleich: 12,3 → „0:12,3“, 12 → „0:12,0“, 81,5 → „1:21,5“. */
 export function fmtZeit(s: number | null | undefined, a: Zeitaufloesung = 'sekunden'): string {
   if (s == null || Number.isNaN(s)) return '';
   const zehntel = a === 'zehntel' ? Math.max(0, Math.round(s * 10)) : null;
   s = zehntel !== null ? Math.floor(zehntel / 10) : Math.max(0, Math.round(s));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-  const mm = h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0');
+  const mm = h ? h + ':' + String(m).padStart(2, '0') : zehntel !== null ? String(m) : String(m).padStart(2, '0');
   return mm + ':' + String(x).padStart(2, '0') + (zehntel !== null ? ',' + (zehntel % 10) : '');
 }
 
