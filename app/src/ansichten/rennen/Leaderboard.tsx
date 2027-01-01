@@ -26,7 +26,7 @@ import { wegZu } from '../../app/weg';
 import { limitTeile, limitText, paceRacePause } from '../../app/rennanzeige';
 import { welleFuer, wellenAnzeige } from '../../app/startanzeige';
 import { useMeldung } from '../../design/bausteine';
-import { fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, startartVon, stoppuhrEinzeln, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
+import { aufloesungVon, fmtZeit, kannRausZurueck, limitFuer, mitAusscheiden, parseZeit, rundenSoll, sek, startartVon, stoppuhrEinzeln, takt, wertungsart, mitDurchfahrten, WELLEN_MAX } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { restzeit } from '../../texte/de/startarten';
 import { Umbuchen } from './Korrektur';
@@ -608,9 +608,10 @@ export function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { l
   async function speichern(ev: FormEvent) {
     ev.preventDefault();
     if (!gewaehlt) return;
-    const sekunden = parseZeit(zeit ?? '');
+    const aufl = aufloesungVon(regeln);
+    const sekunden = parseZeit(zeit ?? '', aufl);
     if (zeit === null) return;
-    if (sekunden === null) { melde(k.zeitUngueltig, true); return; }
+    if (sekunden === null) { melde(aufl === 'zehntel' ? k.zeitUngueltigZehntel : k.zeitUngueltig, true); return; }
     const a = await s.eingabe({ art: 'zeit', teilnehmer: p.id, runde: gewaehlt.runde - 1, sek: sekunden });
     if (a.ok) { setZeit(null); melde(x.gespeichert); } else melde(fehlerText(a.grund), true);
   }
@@ -670,7 +671,7 @@ export function LaeuferDetail({ leit, sicht, id, aufgeloest, onSchliessen }: { l
                 <form onSubmit={ev => void speichern(ev)}>
                   <label htmlFor={titelId + 'zeit'}>{gewaehlt.kurz ?? (strecke ? x.zielzeit : x.runde(gewaehlt.runde))}</label>
                   <input id={titelId + 'zeit'} key={gewaehlt.runde} aria-label={gewaehlt.titel ? sp.zeit(gewaehlt.titel) : strecke ? x.zielzeit : x.zeitRunde(gewaehlt.runde)} inputMode="decimal" autoComplete="off"
-                    value={zeit ?? fmtZeit(gewaehlt.sek)} onChange={ev => setZeit(ev.target.value)} />
+                    value={zeit ?? fmtZeit(gewaehlt.sek, aufloesungVon(regeln))} onChange={ev => setZeit(ev.target.value)} />
                   <button type="submit" className="rl-knopf">{x.speichern}</button>
                 </form>
               </>

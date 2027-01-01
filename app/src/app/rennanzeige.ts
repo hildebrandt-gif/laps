@@ -3,8 +3,11 @@
   Kachel, „Zuletzt im Ziel“ und die Angaben zu offenen Erfassungen. Reine Funktionen, mit Tests abgesichert.
   Race Control, Leaderboard und Urkunden verwenden dieselbe Rennlogik; hier wird nur beschriftet.
 */
-import { fmtLimit, fmtPace, fmtZeit, mitAusscheiden, nachStartnummer, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, wertungsart, mitDurchfahrten } from '../rennlogik';
+import { aufloesungVon, fmtLimit, fmtPace, fmtZeit, glatt, mitAusscheiden, nachStartnummer, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, wertungsart, mitDurchfahrten } from '../rennlogik';
 import type { ErfassungsStand, Quelle, Regeln, Teilnehmer, Zeile } from '../rennlogik';
+
+/** Millisekunden → gewertete Zeit (der Verlauf nennt sie unten kurz „sek“, in der Auflösung des Events) */
+const sekIn = sek;
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
 import { streckeText } from './uebersicht';
@@ -98,7 +101,7 @@ function standOhneStart(s: RennenSicht, p: Teilnehmer, zeiten: boolean): KachelS
   if (regeln.format === 'stoppuhr') {
     const ks = t.stoppuhr.rennen.kachel, e = regeln.einheit ?? 'runden';
     const n = zeile?.runden ?? 0;
-    const letzte = n ? fmtLimit(zeile!.abschnitte[n - 1]?.sek ?? 0) : '';
+    const letzte = n ? fmtLimit(zeile!.abschnitte[n - 1]?.sek ?? 0, aufloesungVon(regeln)) : '';
     return { art: 'unterwegs', text: ks.gross(e, n, letzte), kurz: ks.kurz(e, n, letzte), knapp: ks.knapp(n, letzte), offen };
   }
 
@@ -117,7 +120,8 @@ function standOhneStart(s: RennenSicht, p: Teilnehmer, zeiten: boolean): KachelS
       }
       return mitOffen({ art: 'unterwegs', text: zeiten && eigene ? (prognose ? c.prognose(prognose) : c.ohnePrognose) : k.unterwegs, offen });
     }
-    if (sp.length >= soll) return { art: 'im-ziel', text: k.imZiel(fmtZeit(sek(sp[sp.length - 1]!))), offen };
+    const a = aufloesungVon(regeln);
+    if (sp.length >= soll) return { art: 'im-ziel', text: k.imZiel(fmtZeit(sek(sp[sp.length - 1]!, a), a)), offen };
     if (wertungsart(regeln) === 'zeit') return mitOffen({ art: 'unterwegs', text: k.runden(sp.length), offen });
     return mitOffen({ art: 'unterwegs', text: soll > 1 ? k.runde(sp.length + 1, soll) : k.unterwegs, offen });
   }
@@ -208,7 +212,7 @@ export function zuletztImZiel(s: RennenSicht, anzahl = 4): ZuletztImZiel[] {
       const um = z.stopps?.[e.teilnehmer] ?? [];
       if (z.starts?.[e.teilnehmer] !== undefined || um[um.length - 1] !== e.zeit) continue;
       const p = s.rennen.teilnehmer.find(x => x.id === e.teilnehmer);
-      if (p) liste.push({ erfassung: e.id, teilnehmer: p.id, name: p.name, zeit: fmtLimit(zeileVon(s, p.id)?.abschnitte[um.length - 1]?.sek ?? 0), um: e.zeit });
+      if (p) liste.push({ erfassung: e.id, teilnehmer: p.id, name: p.name, zeit: fmtLimit(zeileVon(s, p.id)?.abschnitte[um.length - 1]?.sek ?? 0, aufloesungVon(s.rennen.regeln)), um: e.zeit });
     }
     return liste;
   }
@@ -225,7 +229,8 @@ export function zuletztImZiel(s: RennenSicht, anzahl = 4): ZuletztImZiel[] {
     if (!zaehlt) continue;
     const p = s.rennen.teilnehmer.find(x => x.id === e.teilnehmer);
     // Stoppuhr: Es steht die Zeit dieser Runde da, nicht die Zeit seit dem Start („Mia 1:53“)
-    const zeit = stoppuhr ? fmtLimit(zeileVon(s, e.teilnehmer)?.abschnitte[(z.durchfahrten[e.teilnehmer] ?? []).indexOf(ms)]?.sek ?? 0) : fmtZeit(sek(ms));
+    const a = aufloesungVon(s.rennen.regeln);
+    const zeit = stoppuhr ? fmtLimit(zeileVon(s, e.teilnehmer)?.abschnitte[(z.durchfahrten[e.teilnehmer] ?? []).indexOf(ms)]?.sek ?? 0, a) : fmtZeit(sek(ms, a), a);
     if (p) liste.push({ erfassung: e.id, teilnehmer: p.id, name: p.name, zeit, um: e.zeit });
   }
   return liste;
@@ -284,9 +289,10 @@ export function korrekturStand(s: RennenSicht, p: Teilnehmer): KorrekturStand {
   if (stand.art === 'im-ziel') {
     const sp = z.durchfahrten[p.id] ?? [];
     const ms = klassisch ? sp[sp.length - 1] : undefined;
-    const sekunden = ms !== undefined ? sek(ms) : st.runde !== undefined ? zeile?.abschnitte[st.runde]?.sek : undefined;
+    const a = aufloesungVon(regeln);
+    const sekunden = ms !== undefined ? sek(ms, a) : st.runde !== undefined ? zeile?.abschnitte[st.runde]?.sek : undefined;
     if (sekunden === undefined) return gleich('im-ziel', stand.text);
-    const zeit = fmtZeit(sekunden);
+    const zeit = fmtZeit(sekunden, a);
     return { art: 'im-ziel', text: ks.imZiel(zeit) + aw, karte: (klassisch && sp.length > 1 ? ks.karteImZielRunden(sp.length, zeit) : ks.karteImZiel(zeit)) + aw };
   }
   // Pace Race zwischen den Runden („weiter · 5 Runden“) zählt hier zu „Im Ziel“
@@ -316,6 +322,11 @@ const zaehlt = (e: ErfassungsStand): boolean => e.zustand === 'gueltig' || e.zus
 export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
   const { z } = s;
   const klassisch = mitDurchfahrten(s.rennen.regeln.format);
+  // Zeiten in der Auflösung des Events (Zehntel nur beim Classic Race und bei der Stoppuhr)
+  const a = aufloesungVon(s.rennen.regeln);
+  const sek = (ms: number): number => sekIn(ms, a);
+  /** Millisekunden, abgerundet auf die Auflösung */
+  const ab = (ms: number): number => Math.round(sek(ms) * 1000);
   const wer = new Map(s.rennen.teilnehmer.map(p => [p.id, p]));
   const quelle = (id: string, zeitpunkt: number) => z.erfassungen.find(e => e.teilnehmer === id && e.zeit === zeitpunkt && zaehlt(e))?.quelle ?? null;
   const liste: VerlaufZeile[] = [];
@@ -353,7 +364,7 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
     for (const [id, sp] of Object.entries(z.durchfahrten)) {
       const p = wer.get(id);
       const start = startDer(s, id);
-      if (p && start !== null) sp.forEach((ms, i) => einlauf(p, i, sek(ms) - (i ? sek(sp[i - 1]!) : 0), start + ms));
+      if (p && start !== null) sp.forEach((ms, i) => einlauf(p, i, glatt(sek(ms) - (i ? sek(sp[i - 1]!) : 0)), start + ms));
     }
   } else {
     z.runden.forEach((runde, r) => {
@@ -382,14 +393,14 @@ export function korrekturVerlauf(s: RennenSicht): VerlaufZeile[] {
       // die Zeit, die diese Erfassung gehabt hätte: ab der letzten gezählten Zeit davor oder ab dem Start ihres Durchgangs
       const durchgang = durchgaenge.filter(d => d <= e.zeit).at(-1) ?? z.start;
       const davor = (z.durchfahrten[e.teilnehmer] ?? []).map(ms => z.start! + ms).filter(x => x < e.zeit && x >= durchgang).at(-1);
-      beginn = davor !== undefined ? durchgang + Math.floor((davor - durchgang) / 1000) * 1000 : durchgang;
+      beginn = davor !== undefined ? durchgang + ab(davor - durchgang) : durchgang;
       uhr = { rennzeit: sek(e.zeit - durchgang) };
     } else if (klassisch) {
       // Wellen- und Einzelstart: Eine Erfassung vor dem eigenen Start hat keine Laufzeit – sie steht mit 0:00 im Verlauf.
       const start = startDer(s, e.teilnehmer) ?? e.zeit;
       const davor = (z.durchfahrten[e.teilnehmer] ?? []).filter(ms => start + ms < e.zeit);
       // eine einzelne Strecke: die Rennzeit (wie beim Zieleinlauf darüber), sonst die Zeit seit der letzten gezählten Runde
-      beginn = Math.min(e.zeit, start + (davor.length && rundenSoll(s.rennen.regeln) > 1 ? Math.floor(davor[davor.length - 1]! / 1000) * 1000 : 0));
+      beginn = Math.min(e.zeit, start + (davor.length && rundenSoll(s.rennen.regeln) > 1 ? ab(davor[davor.length - 1]!) : 0));
     } else {
       for (const runde of z.runden) if (runde.start <= e.zeit) beginn = runde.start;
     }

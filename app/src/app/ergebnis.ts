@@ -3,8 +3,8 @@
   Rennens berechnet. Reine Funktionen, mit Tests abgesichert. Hier wird nur beschriftet und sortiert – Zeiten,
   Strafen und Plätze kommen aus derselben Rennlogik wie in Race Control (design/AENDERUNGEN.md).
 */
-import { fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, startartVon, startzeitVon, teilwertung, welleDer, wertungsart, mitDurchfahrten, nachStartnummer, schnittSek } from '../rennlogik';
-import type { Abschnitt, ExportZusatz, Teilnehmer, Zeile } from '../rennlogik';
+import { aufloesungVon, fmtLimit, fmtPace, fmtZeit, limitFuer, mitAusscheiden, plaetzeFortlaufend, platzwechsel, praezision, rundenSoll, startartVon, startzeitVon, teilwertung, welleDer, wertungsart, mitDurchfahrten, nachStartnummer, schnittSek } from '../rennlogik';
+import type { Abschnitt, ExportZusatz, Regeln, Teilnehmer, Zeile, Zeitaufloesung } from '../rennlogik';
 import { t } from '../texte/de';
 import { abstandZumLimit, kopfZeile } from './rennanzeige';
 import { wartet, welleFuer } from './startanzeige';
@@ -20,7 +20,11 @@ const tx = t.ergebnis;
 const ts = t.schaetzlauf;
 
 /** Zeit wie in den Ergebnis-Screens: ohne führende Null bei den Minuten („8:02“, „39:55“, „1:02:30“). */
-export const kurz = (s: number | null | undefined): string => fmtZeit(s).replace(/^0(\d:)/, '$1');
+/** Zeit ohne führende Null in der gewünschten Auflösung: „9:40“, in Zehnteln „0:12,3“. */
+export const kurzIn = (a: Zeitaufloesung) => (s: number | null | undefined): string => fmtZeit(s, a).replace(/^0(\d:)/, '$1');
+export const kurz = kurzIn('sekunden');
+/** Zeiten dieses Rennens: in der Auflösung des Events (Zehntel nur beim Classic Race und bei der Stoppuhr). */
+export const kurzFuer = (s: { rennen: { regeln: Regeln } }) => kurzIn(aufloesungVon(s.rennen.regeln));
 const nr = (p: Teilnehmer): string => p.startnummer.padStart(2, '0');
 /** „Pace Up · 4 × 2,19 km“ – Format und Strecke ohne die laufende Runde */
 const formatZeile = (s: RennenSicht): string => t.rennen.kopf.einfach(t.formate[s.rennen.regeln.format].name, streckeText(s.rennen.regeln));
@@ -80,6 +84,7 @@ export function wartetText(s: RennenSicht, id: string): string | null {
 /* ---------- Classic Race ---------- */
 
 function klassischTabelle(s: RennenSicht, alleRunden: boolean): Tabelle {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   const art = wertungsart(regeln);
   const L = rundenSoll(regeln);
@@ -592,6 +597,7 @@ export function fuerWertung(s: RennenSicht, w: WertungsEintrag): RennenSicht {
 
 /** Die Leistung einer Person in einem Satz, je nach Format und Wertungsart. */
 function leistung(s: RennenSicht, z: Zeile): string {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   if (regeln.format === 'schaetzlauf') return z.abweichung != null ? abweichungText(z.abweichung) : '';
   if (regeln.format === 'pace-up') return kurz(z.gesamt);
@@ -610,6 +616,7 @@ export interface Karten {
 }
 
 export function karten(s: RennenSicht): Karten {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   const erste = s.W.zeilen.filter(z => z.platz === 1);
   let sieg: Karten['sieg'] = null;
@@ -666,6 +673,7 @@ export interface Ehrung { kopf: string; titel: string; zeile: string; stufen: St
  * danach weiter wie in der Wertung (1, 1, 3 bzw. 1, 2, 2, 4).
  */
 export function ehrung(s: RennenSicht): Ehrung {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   if (regeln.format === 'schaetzlauf') return schaetzEhrung(s, aufloesung(s));
   const paceUp = regeln.format === 'pace-up';
@@ -762,6 +770,7 @@ export function schaetzEhrung(s: RennenSicht, a: Aufloesung): Ehrung {
  * („D1 · Runde 1“), die Bestzeit markiert, darunter Anzahl, Beste und Durchschnitt. Kein Platz, keine Wertung.
  */
 function stoppuhrDetail(s: RennenSicht, z: Zeile): Detail {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   const e = regeln.einheit ?? 'runden', km = regeln.rundenKm, su = t.stoppuhr;
   const mehrere = (s.st.durchgaenge?.length ?? 0) > 1;
@@ -777,17 +786,17 @@ function stoppuhrDetail(s: RennenSicht, z: Zeile): Detail {
     const beste = !bestzeit && z.abschnitte.length > 1 && a.sek === z.beste;
     if (beste) bestzeit = true;
     runden.push({
-      runde: i + 1, titel: su.person.zeile(e, mehrere ? dg + 1 : null, n), kurz: su.person.nummer(e, n), zeit: fmtLimit(a.sek), pace: km > 0 ? fmtPace(a.sek, km) : '',
+      runde: i + 1, titel: su.person.zeile(e, mehrere ? dg + 1 : null, n), kurz: su.person.nummer(e, n), zeit: kurz(a.sek), pace: km > 0 ? fmtPace(a.sek, km) : '',
       hinweis: beste ? su.person.bestzeit : '', art: beste ? 'bestzeit' : 'neutral', sek: a.sek
     });
   });
   const letzte = runden.length ? { runde: runden[runden.length - 1]!.runde - 1, sek: runden[runden.length - 1]!.sek! } : null;
-  const zeit = (sekunden: number | null) => (sekunden === null ? su.uebersicht.keine : fmtLimit(sekunden));
+  const zeit = (sekunden: number | null) => (sekunden === null ? su.uebersicht.keine : kurz(sekunden));
   const sp = su.uebersicht.spalten;
   return {
     // einzeln gestartet: Läuft gerade ein Versuch, steht sein Start dabei
     teilnehmer: z.teilnehmer, stand: su.person.stand(e, runden.length) + (z.start != null && s.st.phase === 'laeuft' ? ' · ' + su.person.unterwegs(uhrzeit(z.start)) : ''), runden, letzte, eineStrecke: false,
-    werte: [{ titel: su.mehrere(e), wert: String(runden.length) }, { titel: sp.beste, wert: zeit(z.beste ?? null) }, { titel: sp.schnitt, kurz: sp.schnittKurz, wert: zeit(schnittSek(z.gesamt ?? 0, runden.length)) }]
+    werte: [{ titel: su.mehrere(e), wert: String(runden.length) }, { titel: sp.beste, wert: zeit(z.beste ?? null) }, { titel: sp.schnitt, kurz: sp.schnittKurz, wert: zeit(schnittSek(z.gesamt ?? 0, runden.length, aufloesungVon(regeln))) }]
   };
 }
 
@@ -805,6 +814,7 @@ export interface Detail {
 }
 
 export function detail(s: RennenSicht, id: string, /** Schätzlauf: Ist „Zeiten zeigen“ eingeschaltet? */ zeigen = false): Detail | null {
+  const kurz = kurzFuer(s);
   const z = s.W.zeilen.find(x => x.teilnehmer.id === id);
   if (!z) return null;
   const regeln = s.rennen.regeln;
@@ -933,6 +943,7 @@ export const BILD_ZEILEN = { erstes: 10, weitere: 15 };
  * Bis zehn Personen ein Bild; sonst das erste mit den ersten Plätzen und weitere Bilder für die übrigen.
  */
 export function bildSeiten(s: RennenSicht, datumOrt: string, /** Name der gezeigten Wertung, wenn es nicht die Gesamtwertung ist */ wertung = ''): BildDaten[] {
+  const kurz = kurzFuer(s);
   const regeln = s.rennen.regeln;
   const zustand = (z: Zeile): string => z.status === 'nicht-angetreten' ? tx.zelle.nichtAngetreten : z.status === 'ausser-wertung' ? tx.zelle.ausserWertung
     : z.status === 'raus' ? (regeln.format === 'pace-up' ? tx.zelle.fertig : tx.zelle.aufgegeben) : '';

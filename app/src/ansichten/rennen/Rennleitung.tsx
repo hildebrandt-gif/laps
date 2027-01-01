@@ -25,7 +25,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
+import { aufloesungVon, ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -210,7 +210,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
         // Stoppuhr: „Mia · Runde 3 · 1:40“ – gezählt im laufenden Durchgang
         const zeiten = wertung(a.rennen).zeilen.find(r => r.teilnehmer.id === teilnehmer)?.abschnitte ?? [];
         const d = zeiten[a.runde ?? 0]?.durchgang;
-        melde(c.erfasst(name, t.stoppuhr.rennen.erfasst(regeln.einheit ?? 'runden', zeiten.filter(x => x?.durchgang === d).length, fmtLimit(a.sek ?? 0))));
+        melde(c.erfasst(name, t.stoppuhr.rennen.erfasst(regeln.einheit ?? 'runden', zeiten.filter(x => x?.durchgang === d).length, fmtLimit(a.sek ?? 0, aufloesungVon(regeln)))));
       } else if (!mitDurchfahrten(regeln.format)) {
         melde(c.erfasst(name, c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek))));
       } else if (!zeiten) {
@@ -222,7 +222,8 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
         const anderswo = Object.entries(zustand(a.rennen).durchfahrten).some(([wer, sp]) => wer !== teilnehmer && sp.length >= soll - 1);
         const letzteRunde = Number.isFinite(soll) && soll > 1 && a.runde === soll - 2;
         if (letzteRunde && !anderswo && optionen.glocke) tonDanach('glocke', 450);
-        const text = a.imZiel ? c.erfasstZiel(fmtZeit(a.gesamt)) : wertungsart(regeln) === 'strecke' ? c.erfasstZiel(fmtZeit(a.gesamt)) : c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek)) + (letzteRunde ? ' · ' + c.letzteRunde : '');
+        const aufl = aufloesungVon(regeln);
+        const text = a.imZiel ? c.erfasstZiel(fmtZeit(a.gesamt, aufl)) : wertungsart(regeln) === 'strecke' ? c.erfasstZiel(fmtZeit(a.gesamt, aufl)) : c.erfasstRunde((a.runde ?? 0) + 1, fmtZeit(a.sek, aufl)) + (letzteRunde ? ' · ' + c.letzteRunde : '');
         melde(c.erfasst(name, text));
       }
     } else if (!a.offen && a.grund !== 'schon-offen') { // noch einmal zu früh erfasst: Der offene Hinweis der Person zählt mit

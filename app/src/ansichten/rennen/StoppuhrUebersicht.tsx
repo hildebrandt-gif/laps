@@ -11,7 +11,7 @@ import { zielLeiste } from '../../app/ergebnis';
 import { kopfZeile } from '../../app/rennanzeige';
 import { speichereStoppuhrExcel } from '../../app/stoppuhrExport';
 import { useMeldung } from '../../design/bausteine';
-import { fmtLimit, fmtPace, fmtZeit, sek, stoppuhrEinzeln, stoppuhrUebersicht } from '../../rennlogik';
+import { aufloesungVon, fmtLimit, fmtPace, fmtZeit, sek, stoppuhrEinzeln, stoppuhrUebersicht } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { LaeuferDetail } from './Leaderboard';
 import type { Leitstand } from './Rennleitung';
@@ -33,7 +33,8 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   // ein zurückgenommener Durchgang kann nicht gewählt bleiben
   const durchgang = wahl !== null && wahl < durchgaenge.length ? wahl : null;
-  const zeilen = stoppuhrUebersicht(s.W, durchgang, nach);
+  const aufl = aufloesungVon(regeln);
+  const zeilen = stoppuhrUebersicht(s.W, durchgang, nach, aufl);
   const laeuft = s.st.phase === 'laeuft';
   const beendet = s.st.phase === 'beendet';
   // Einzeln gestartet: keine gemeinsame Uhr und keine Durchgänge. Unten stehen alle in fester Reihenfolge –
@@ -43,7 +44,7 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
   const unterwegs = s.st.gestartet ?? {};
   const unterwegsZahl = Object.keys(unterwegs).length;
   const leiste = einzeln ? (laeuft ? s.rennen.teilnehmer : []) : zielLeiste(s);
-  const zeit = (sekunden: number | null) => (sekunden === null ? tu.keine : fmtLimit(sekunden));
+  const zeit = (sekunden: number | null) => (sekunden === null ? tu.keine : fmtLimit(sekunden, aufl));
   const sp = tu.spalten;
   // Smartphone: Nr., Name, Anzahl, Beste, Schnitt – ohne Wischen (Vorlage „phone_uebersicht“)
   const spalten = schmal ? '34px minmax(0, 1fr) 54px 68px 60px' : `56px minmax(140px, 1fr) 96px 104px 132px 104px${km > 0 ? ' 140px' : ''}`;

@@ -9,7 +9,7 @@
 import type { Regeln } from './typen';
 
 /** Wertungsauflösung eines Events. */
-export type Aufloesung = 'sekunden' | 'zehntel';
+export type Zeitaufloesung = 'sekunden' | 'zehntel';
 
 /** Zehntel gibt es nur beim Classic Race (Strecke oder Runden, nicht „Feste Zeit“) und bei der Stoppuhr. */
 export const kannZehntel = (regeln: Regeln): boolean =>
@@ -19,7 +19,7 @@ export const kannZehntel = (regeln: Regeln): boolean =>
  * Vorauswahl nach der Strecke (docs/05): Classic Race bis 1 km Gesamtstrecke Zehntel, darüber Sekunden;
  * Stoppuhr ohne Länge oder mit Runden bis 1 km Zehntel, darüber Sekunden. Alles andere: Sekunden.
  */
-export function aufloesungVorschlag(regeln: Regeln): Aufloesung {
+export function aufloesungVorschlag(regeln: Regeln): Zeitaufloesung {
   if (!kannZehntel(regeln)) return 'sekunden';
   if (regeln.format === 'stoppuhr') return regeln.rundenKm <= 1 ? 'zehntel' : 'sekunden';
   const km = Math.round((regeln.wertungsart === 'strecke' ? 1 : regeln.runden) * regeln.rundenKm * 1000) / 1000;
@@ -30,23 +30,23 @@ export function aufloesungVorschlag(regeln: Regeln): Aufloesung {
  * Die Auflösung, die für dieses Event gilt. Ohne Angabe Sekunden – so bleiben alle Events von vor der Einführung
  * und die Tests zu App 2.1 unverändert. 'auto' (neu angelegte Events) folgt der Vorauswahl nach der Strecke.
  */
-export function aufloesungVon(regeln: Regeln): Aufloesung {
+export function aufloesungVon(regeln: Regeln): Zeitaufloesung {
   if (!kannZehntel(regeln)) return 'sekunden';
   const wahl = regeln.zeitaufloesung;
   return wahl === 'auto' ? aufloesungVorschlag(regeln) : wahl ?? 'sekunden';
 }
 
 /** Millisekunden → gewertete Zeit in Sekunden, abgerundet auf ganze Sekunden oder auf Zehntel. */
-export const sek = (ms: number, a: Aufloesung = 'sekunden'): number => (a === 'zehntel' ? Math.floor(ms / 100) / 10 : Math.floor(ms / 1000));
+export const sek = (ms: number, a: Zeitaufloesung = 'sekunden'): number => (a === 'zehntel' ? Math.floor(ms / 100) / 10 : Math.floor(ms / 1000));
 
 /** Ergebnis einer Rechnung mit gewerteten Zeiten (Differenz, Summe) ohne Rundungsreste: 24,6 − 12,3 = 12,3. */
 export const glatt = (s: number): number => Math.round(s * 10) / 10;
 
 /** Eine eingegebene Zeit in der Auflösung des Events: In Sekunden-Events zählen nur ganze Sekunden (abgerundet). */
-export const inAufloesung = (s: number, a: Aufloesung): number => (a === 'zehntel' ? glatt(s) : Math.floor(glatt(s)));
+export const inAufloesung = (s: number, a: Zeitaufloesung): number => (a === 'zehntel' ? glatt(s) : Math.floor(glatt(s)));
 
 /** 580 → „09:40“, 3750 → „1:02:30“; in Zehnteln 12,3 → „00:12,3“ und 12 → „00:12,0“. */
-export function fmtZeit(s: number | null | undefined, a: Aufloesung = 'sekunden'): string {
+export function fmtZeit(s: number | null | undefined, a: Zeitaufloesung = 'sekunden'): string {
   if (s == null || Number.isNaN(s)) return '';
   const zehntel = a === 'zehntel' ? Math.max(0, Math.round(s * 10)) : null;
   s = zehntel !== null ? Math.floor(zehntel / 10) : Math.max(0, Math.round(s));
@@ -56,7 +56,7 @@ export function fmtZeit(s: number | null | undefined, a: Aufloesung = 'sekunden'
 }
 
 /** Zeitlimit ohne führende Null: 480 → „8:00“, 90 → „1:30“, 3750 → „1:02:30“. */
-export const fmtLimit = (s: number, a: Aufloesung = 'sekunden'): string => fmtZeit(s, a).replace(/^0(?=\d:)/, '');
+export const fmtLimit = (s: number, a: Zeitaufloesung = 'sekunden'): string => fmtZeit(s, a).replace(/^0(?=\d:)/, '');
 
 /** Pace in min/km aus Rundenzeit (Sekunden) und Rundenlänge: 580 s auf 2,1 km → „4:36“. */
 export function fmtPace(s: number | null | undefined, km: number): string {
@@ -70,7 +70,7 @@ export function fmtPace(s: number | null | undefined, km: number): string {
  * In Zehntel-Events ist eine einzelne Ziffer hinter dem letzten Komma oder Punkt das Zehntel: „12,3“ → 12,3 ·
  * „1:02,3“ → 62,3 · „0,4“ → 0,4. Ohne ein solches Zehntel gilt die Eingabe wie sonst („1:02“ → 62, „942“ → 582).
  */
-export function parseZeit(eingabe: string | null | undefined, a: Aufloesung = 'sekunden'): number | null {
+export function parseZeit(eingabe: string | null | undefined, a: Zeitaufloesung = 'sekunden'): number | null {
   if (a === 'zehntel') {
     const m = /^(.*\d)\s*[.,](\d)$/.exec(String(eingabe ?? '').trim());
     if (m) {

@@ -23,8 +23,8 @@ import type { Eingabe } from '../../app/useRennen';
 import { useApp } from '../../app/kontext';
 import { anzeigeName } from '../../daten';
 import { Dialog, Knopf as Schalter, useMeldung } from '../../design/bausteine';
-import { ausfuehren, fmtZeit, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, mitDurchfahrten } from '../../rennlogik';
-import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer } from '../../rennlogik';
+import { aufloesungVon, ausfuehren, fmtZeit, glatt, kannRausZurueck, nachStartnummer, parseZeit, rundenSoll, sek, startartVon, startzeitVon, stoppuhrEinzeln, welleDer, mitDurchfahrten } from '../../rennlogik';
+import type { Ausgang, ErfassungsStand, Kommando, Teilnehmer, Zeitaufloesung } from '../../rennlogik';
 import { t } from '../../texte/de';
 import type { Leitstand } from './Rennleitung';
 
@@ -80,6 +80,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
   const melde = useMeldung();
   const { z, st } = s;
   const regeln = s.rennen.regeln;
+  const aufl = aufloesungVon(regeln);
   const klassisch = mitDurchfahrten(regeln.format);
   const paceUp = regeln.format === 'pace-up';
   const strecke = klassisch && rundenSoll(regeln) === 1;
@@ -260,7 +261,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                   <b className="kr-nr">{nr(v.teilnehmer)}</b>
                   <b className="kr-name">{v.teilnehmer.name}</b>
                   {/* Classic Race mit mehreren Runden: Hauptwert ist die Rennzeit – nach ihr ist der Verlauf sortiert */}
-                  <span className="kr-zeit">{fmtZeit(v.rennzeit ?? v.sek)}</span>
+                  <span className="kr-zeit">{fmtZeit(v.rennzeit ?? v.sek, aufl)}</span>
                   <span className="kr-quelle">{zeilenQuelle(v)}</span>
                 </button>
               ))}
@@ -285,7 +286,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                         <div key={v.schluessel} className={'kr-erf-zeile' + (an ? ' offen' : '') + (v.art === 'erfassung' ? ' ohne' : '')}>
                           <button type="button" aria-expanded={an} onClick={() => setAuf(an ? null : v.schluessel)}>
                             <b className="kr-erf-was">{zeilenName(leit, v)}</b>
-                            <b className="kr-zeit">{fmtZeit(v.sek)}{v.rennzeit !== undefined && <small>{tx.bei(fmtZeit(v.rennzeit))}</small>}</b>
+                            <b className="kr-zeit">{fmtZeit(v.sek, aufl)}{v.rennzeit !== undefined && <small>{tx.bei(fmtZeit(v.rennzeit, aufl))}</small>}</b>
                             <span className="kr-quelle">{zeilenQuelle(v)}</span>
                             <span className="kr-erf-pfeil" aria-hidden="true">{an ? '▾' : '›'}</span>
                           </button>
@@ -306,7 +307,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                                 {durchgaenge.map((_, i) => <button key={i} type="button" role="radio" aria-checked={nachtragDurchgang === i} onClick={() => setNachtragIn(i)}>{t.stoppuhr.durchgang(i + 1)}</button>)}
                               </div>
                             )}
-                            <ZeitFeld key={person.id + '/' + nachtrag + '/' + nachtragDurchgang} titel={su.nachtragen.feld(regeln.einheit ?? 'runden')} anfang="" knopf={tx.nachtragen.knopf}
+                            <ZeitFeld key={person.id + '/' + nachtrag + '/' + nachtragDurchgang} titel={su.nachtragen.feld(regeln.einheit ?? 'runden')} anfang="" knopf={tx.nachtragen.knopf} a={aufl}
                               hinweis={<span className="kr-klein">{su.nachtragen.hinweis}</span>}
                               onSpeichern={async sekunden => {
                                 const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde: nachtrag!, sek: sekunden, durchgang: nachtragDurchgang }, tx.nachtragen.getan(person.name));
@@ -317,13 +318,13 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                         )}
                         {offeneZeile === NACHTRAG && !stoppuhr && (
                           <div className="kr-erf-inhalt">
-                            <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf}
+                            <ZeitFeld key={person.id + '/' + nachtrag} titel={strecke ? tx.nachtragen.ziel : klassisch ? tx.nachtragen.rennzeit(nachtrag + 1) : tx.nachtragen.runde(nachtrag + 1)} anfang="" knopf={tx.nachtragen.knopf} a={aufl}
                               onSpeichern={async sekunden => {
                                 const runde = nachtrag!;
                                 // Classic Race: Eingetragen wird die Rennzeit beim Zieleinlauf (die steht auf der Uhr), gespeichert die Rundenzeit.
-                                const davor = klassisch ? sek(z.durchfahrten[person.id]?.[runde - 1] ?? 0) : 0;
+                                const davor = klassisch ? sek(z.durchfahrten[person.id]?.[runde - 1] ?? 0, aufl) : 0;
                                 if (sekunden <= davor) { melde(tx.fehler['ungueltige-zeit']!, true); return false; }
-                                const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde, sek: sekunden - davor }, tx.nachtragen.getan(person.name));
+                                const ok = await tue({ art: 'zeit', teilnehmer: person.id, runde, sek: glatt(sekunden - davor) }, tx.nachtragen.getan(person.name));
                                 if (ok) setAuf(`${person.id}/${runde}`);
                                 return ok;
                               }} />
@@ -372,7 +373,7 @@ export function Korrektur({ leit, onEnde }: { leit: Leitstand; onEnde: () => voi
                 <Kopf onZu={schliesse} />
                 <div className="kr-wer">
                   <b>{gewaehlt.teilnehmer.name}</b>
-                  <span>{[nr(gewaehlt.teilnehmer), zeilenName(leit, gewaehlt), ...(gewaehlt.rennzeit !== undefined ? [tx.bei(fmtZeit(gewaehlt.rennzeit))] : []), gewaehlt.art === 'einlauf' ? tx.per(zeilenQuelle(gewaehlt)) : zeilenQuelle(gewaehlt)].join(' · ')}</span>
+                  <span>{[nr(gewaehlt.teilnehmer), zeilenName(leit, gewaehlt), ...(gewaehlt.rennzeit !== undefined ? [tx.bei(fmtZeit(gewaehlt.rennzeit, aufl))] : []), gewaehlt.art === 'einlauf' ? tx.per(zeilenQuelle(gewaehlt)) : zeilenQuelle(gewaehlt)].join(' · ')}</span>
                 </div>
                 {inhalt(gewaehlt)}
               </section>
@@ -432,13 +433,13 @@ function Kopf({ onZu }: { onZu: () => void }) {
   );
 }
 
-/** Eingabe einer Zeit („8:47“, „08:47“, „847“). Gespeichert wird erst mit dem Knopf. */
-function ZeitFeld({ titel, anfang, knopf, hinweis, onSpeichern }: { titel: string; anfang: string; knopf: string; hinweis?: ReactNode; onSpeichern: (sek: number) => Promise<boolean> }) {
+/** Eingabe einer Zeit („8:47“, „08:47“, „847“; in Zehntel-Events auch „12,3“ und „1:02,3“). Gespeichert wird erst mit dem Knopf. */
+function ZeitFeld({ titel, anfang, knopf, hinweis, a = 'sekunden', onSpeichern }: { titel: string; anfang: string; knopf: string; hinweis?: ReactNode; /** Auflösung des Events (Prognosen und Zielzeiten: immer Sekunden) */ a?: Zeitaufloesung; onSpeichern: (sek: number) => Promise<boolean> }) {
   const [text, setText] = useState(anfang);
   const [fehler, setFehler] = useState(false);
   async function speichern(ev: FormEvent) {
     ev.preventDefault();
-    const sekunden = parseZeit(text);
+    const sekunden = parseZeit(text, a);
     if (sekunden === null) { setFehler(true); return; }
     setFehler(false);
     await onSpeichern(sekunden);
@@ -446,9 +447,9 @@ function ZeitFeld({ titel, anfang, knopf, hinweis, onSpeichern }: { titel: strin
   return (
     <form className="kr-zeitfeld" onSubmit={ev => void speichern(ev)}>
       <label>{titel}
-        <input value={text} inputMode="decimal" autoComplete="off" placeholder="00:00" aria-invalid={fehler} onChange={ev => { setText(ev.target.value); setFehler(false); }} />
+        <input value={text} inputMode="decimal" autoComplete="off" placeholder={a === 'zehntel' ? '00:00,0' : '00:00'} aria-invalid={fehler} onChange={ev => { setText(ev.target.value); setFehler(false); }} />
       </label>
-      {fehler && <span className="kr-fehler" role="alert">{tx.zeitUngueltig}</span>}
+      {fehler && <span className="kr-fehler" role="alert">{a === 'zehntel' ? tx.zeitUngueltigZehntel : tx.zeitUngueltig}</span>}
       {hinweis}
       <button type="submit" className="kr-speichern">{knopf}</button>
     </form>
@@ -495,9 +496,10 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
     const strecke = mitDurchfahrten(regeln.format) && rundenSoll(regeln) === 1;
     const stoppuhr = regeln.format === 'stoppuhr';
     const su = t.stoppuhr.korrektur;
+    const aufl = aufloesungVon(regeln);
     return (
       <>
-        <ZeitFeld key={v.sek} titel={stoppuhr ? su.zeit(regeln.einheit ?? 'runden') : strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek)} knopf={tx.zeitSpeichern}
+        <ZeitFeld key={v.sek} titel={stoppuhr ? su.zeit(regeln.einheit ?? 'runden') : strecke ? tx.zielzeit : tx.zeitRunde} anfang={fmtZeit(v.sek, aufl)} knopf={tx.zeitSpeichern} a={aufl}
           onSpeichern={sekunden => tue({ art: 'zeit', teilnehmer: p.id, runde: v.runde, sek: sekunden }, tx.zeitGespeichert(p.name))} />
         <div className="kr-zwei">
           {/* Stoppuhr, einzeln gestartet: Jede Zeit gehört zu ihrem eigenen Start – umbuchen gibt es dort nicht. */}
@@ -511,14 +513,15 @@ function ErfassungInhalt({ leit, v, tue, onUmbuchen }: { leit: Leitstand; v: Ver
   const h = t.rennen.hinweis;
   const start = startzeitVon(s.rennen, p.id) ?? s.z.start; // Wellen- und Einzelstart: die eigene Uhr
   const zuSpaet = e.grund === 'zeit-abgelaufen' && start !== null;
+  const aufl = aufloesungVon(s.rennen.regeln);
   const warum = e.zustand === 'offen' ? tx.offenText : e.grund === 'doppelt' ? tx.zustandLang.doppelt
     : e.zustand === 'abgelehnt' ? t.rennen.grund[e.grund ?? 'unbekannt'] ?? t.rennen.grundSonst : tx.zustandLang[e.zustand as 'verworfen' | 'zurueckgenommen'];
   return (
     <>
       <p className="kr-warum">{warum}<span className="kr-klein">{tx.erfasstUm(uhrzeit(e.zeit), tx.quelle[e.quelle])}</span></p>
       {zuSpaet ? (
-        <ZeitFeld titel={tx.richtigstellen.feld} anfang={fmtZeit(sek(e.zeit - start))} knopf={tx.richtigstellen.knopf} hinweis={<span className="kr-klein">{tx.richtigstellen.hinweis}</span>}
-          onSpeichern={sekunden => tue({ art: 'erfassung-zeit', erfassung: e.id, neueZeit: start + sekunden * 1000 }, tx.richtigstellen.getan(p.name))} />
+        <ZeitFeld titel={tx.richtigstellen.feld} anfang={fmtZeit(sek(e.zeit - start, aufl), aufl)} knopf={tx.richtigstellen.knopf} a={aufl} hinweis={<span className="kr-klein">{tx.richtigstellen.hinweis}</span>}
+          onSpeichern={sekunden => tue({ art: 'erfassung-zeit', erfassung: e.id, neueZeit: start + Math.round(sekunden * 1000) }, tx.richtigstellen.getan(p.name))} />
       ) : (
         <div className="kr-zwei">
           {e.zustand === 'offen' && <button type="button" className="rl-knopf" onClick={() => void tue({ art: 'entscheidung', erfassung: e.id, ergebnis: 'verworfen' }, h.verworfen(p.name))}>{tx.verwerfen}</button>}

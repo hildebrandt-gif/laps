@@ -16,7 +16,7 @@ import { mitDurchfahrten } from './gemeinsam';
 import { teilwertung, wertung, zustand } from './rennen';
 import type { Rennen } from './rennen';
 import type { Teilnehmer } from './typen';
-import { fmtLimit, fmtPace, fmtZeit } from './zeit';
+import { aufloesungVon, fmtLimit, fmtPace, fmtZeit } from './zeit';
 
 export type ErgebnisZelle = string | number;
 
@@ -99,6 +99,8 @@ function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): Ergeb
   }
 
   const klassisch = mitDurchfahrten(regeln.format);
+  // Zeiten in der Auflösung des Events (Zehntel nur beim Classic Race über eine Strecke oder Runden): „00:12,3“
+  const a = aufloesungVon(regeln);
   const mitGesamt = klassisch || wie21;
   const kopf = ['Platz', 'Name', 'Startnummer', 'Runden geschafft', ...(klassisch ? [] : ['Ausgeschieden in Runde', 'Grund']), ...rundenKopf, 'Schnellste Runde', ...(mitGesamt ? ['Gesamtzeit'] : [])];
   const zeilen: ErgebnisZelle[][] = [[formatName], kopf];
@@ -106,11 +108,11 @@ function grundTabelle(rennen: Rennen, formatName: string, wie21: boolean): Ergeb
     const zeile: (string | number)[] = [z.platz ?? (z.status === 'nicht-angetreten' ? 'Nicht angetreten' : z.status === 'raus' ? 'Aufgegeben' : ''), z.teilnehmer.name, nummer(z.teilnehmer.startnummer), z.runden];
     if (!klassisch) zeile.push(z.aus ? z.aus.runde + 1 : '', z.aus ? (z.aus.grund === 'aufgabe' ? 'aufgegeben' : 'Zeitlimit') : '');
     for (let i = 0; i < L; i++) {
-      const a = z.abschnitte[i];
-      if (a?.sek != null) zeile.push(fmtZeit(a.sek) + (a.zustand === 'zu-spaet' ? ' (zu spät)' : ''), km > 0 ? fmtPace(a.sek, km) : '');
-      else zeile.push(a?.zustand === 'gestoppt' ? 'aufgegeben' : a?.zustand === 'zu-spaet' ? 'nicht im Ziel' : '', '');
+      const x = z.abschnitte[i];
+      if (x?.sek != null) zeile.push(fmtZeit(x.sek, a) + (x.zustand === 'zu-spaet' ? ' (zu spät)' : ''), km > 0 ? fmtPace(x.sek, km) : '');
+      else zeile.push(x?.zustand === 'gestoppt' ? 'aufgegeben' : x?.zustand === 'zu-spaet' ? 'nicht im Ziel' : '', '');
     }
-    zeile.push(z.beste != null ? fmtZeit(z.beste) : '', ...(mitGesamt ? [z.runden ? fmtZeit(z.gesamt) : ''] : []));
+    zeile.push(z.beste != null ? fmtZeit(z.beste, a) : '', ...(mitGesamt ? [z.runden ? fmtZeit(z.gesamt, a) : ''] : []));
     zeilen.push(zeile);
   }
   return zeilen;

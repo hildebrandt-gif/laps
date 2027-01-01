@@ -5,7 +5,7 @@
   auf dem zweiten Blatt daneben in Sekunden – damit lässt sich weiterrechnen.
   Einzeln gestartet (Teilpaket 3.5b): keine Durchgänge; statt der Uhr im Durchgang steht die Uhrzeit des Stopps.
 */
-import { fmtLimit, fmtPace, fmtZeit, stoppuhrEinzeln, stoppuhrUebersicht } from '../rennlogik';
+import { aufloesungVon, fmtLimit, fmtPace, fmtZeit, stoppuhrEinzeln, stoppuhrUebersicht } from '../rennlogik';
 import { t } from '../texte/de';
 import { eventDateiName, speichereBlob } from './datei';
 import { leseDatum } from './datum';
@@ -25,7 +25,9 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
   const durchgaenge = s.st.durchgaenge?.length ?? 0;
   const einzeln = stoppuhrEinzeln(regeln);
   const nummer = (startnummer: string): Zellwert => (/^[1-9]\d{0,8}$/.test(startnummer) ? Number(startnummer) : startnummer);
-  const zeit = (sek: number | null): Zellwert => (sek === null ? '' : fmtLimit(sek));
+  // Zeiten in der Auflösung des Events: in Zehntel-Events „0:12,3“, die Spalte „Sekunden“ dann mit einer Nachkommastelle
+  const a = aufloesungVon(regeln);
+  const zeit = (sek: number | null): Zellwert => (sek === null ? '' : fmtLimit(sek, a));
   const kopf: Zellwert[][] = [
     [event.name],
     [`${t.formate.stoppuhr.name} · ${t.stoppuhr.strecke(einheit, km > 0 ? laengeText(km) : '')}${einzeln ? ' · ' + t.stoppuhr.rennen.einzeln.kopf : ''} · ${t.stoppuhr.ohneWertung}`],
@@ -35,14 +37,14 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
   const mehrere = t.stoppuhr.mehrere(einheit);
 
   /* Blatt 1: Übersicht */
-  const alle = stoppuhrUebersicht(s.W);
-  const je = durchgaenge > 1 ? Array.from({ length: durchgaenge }, (_, d) => new Map(stoppuhrUebersicht(s.W, d).map(z => [z.teilnehmer.id, z]))) : [];
+  const alle = stoppuhrUebersicht(s.W, null, 'nummer', a);
+  const je = durchgaenge > 1 ? Array.from({ length: durchgaenge }, (_, d) => new Map(stoppuhrUebersicht(s.W, d, 'nummer', a).map(z => [z.teilnehmer.id, z]))) : [];
   const uebersicht: Zellwert[][] = [
     ...kopf,
     [x.nr, x.name, mehrere, x.beste, x.schnitt, x.letzte, x.summe, ...(km > 0 ? [x.distanz, x.tempo] : []),
       ...je.flatMap((_, d) => [x.jeDurchgang(d + 1, mehrere), x.jeDurchgang(d + 1, x.beste), x.jeDurchgang(d + 1, x.schnitt)])],
     ...alle.map(z => [
-      nummer(z.teilnehmer.startnummer), z.teilnehmer.name, z.anzahl, zeit(z.beste), zeit(z.schnitt), zeit(z.letzte), z.anzahl ? fmtZeit(z.summe) : '',
+      nummer(z.teilnehmer.startnummer), z.teilnehmer.name, z.anzahl, zeit(z.beste), zeit(z.schnitt), zeit(z.letzte), z.anzahl ? fmtZeit(z.summe, a) : '',
       ...(km > 0 ? [Math.round(z.anzahl * km * 1000) / 1000, z.beste === null ? '' : fmtPace(z.beste, km)] : []),
       ...je.flatMap(m => { const d = m.get(z.teilnehmer.id); return [d?.anzahl ?? 0, zeit(d?.beste ?? null), zeit(d?.schnitt ?? null)]; })
     ])
@@ -56,14 +58,14 @@ export function stoppuhrBlaetter(s: RennenSicht): Blatt[] {
   for (const z of alle) {
     const zeile = s.W.zeilen.find(r => r.teilnehmer.id === z.teilnehmer.id);
     const zaehler = new Map<number, number>();
-    for (const a of zeile?.abschnitte ?? []) {
-      if (!a || a.sek === undefined) continue;
-      const d = a.durchgang ?? 0;
+    for (const ab of zeile?.abschnitte ?? []) {
+      if (!ab || ab.sek === undefined) continue;
+      const d = ab.durchgang ?? 0;
       const n = (zaehler.get(d) ?? 0) + 1;
       zaehler.set(d, n);
       zeiten.push([
-        nummer(z.teilnehmer.startnummer), z.teilnehmer.name, ...(einzeln ? [] : [d + 1]), n, fmtLimit(a.sek), a.sek, ...(km > 0 ? [fmtPace(a.sek, km)] : []),
-        einzeln ? (a.um !== undefined ? uhrzeit(a.um) : '') : a.kumuliert !== undefined ? fmtZeit(a.kumuliert) : ''
+        nummer(z.teilnehmer.startnummer), z.teilnehmer.name, ...(einzeln ? [] : [d + 1]), n, fmtLimit(ab.sek, a), ab.sek, ...(km > 0 ? [fmtPace(ab.sek, km)] : []),
+        einzeln ? (ab.um !== undefined ? uhrzeit(ab.um) : '') : ab.kumuliert !== undefined ? fmtZeit(ab.kumuliert, a) : ''
       ]);
     }
   }

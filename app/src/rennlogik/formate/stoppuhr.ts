@@ -23,7 +23,7 @@ import { finde, nachStartnummer } from '../gemeinsam';
 import { DOPPELSCHUTZ_MS } from '../schutz';
 import { amStart, startartenLeeren, stoppuhrEinzeln } from '../startarten';
 import { aufloesungVon, glatt, inAufloesung, sek } from '../zeit';
-import type { Aufloesung } from '../zeit';
+import type { Zeitaufloesung } from '../zeit';
 import { fehler } from '../typen';
 import type { Abschnitt, Ergebnis, Format, Kontext, StartZiel, Status, Teilnehmer, Wertung, Zeile, Zustand } from '../typen';
 import { klassisch } from './klassisch';
@@ -41,7 +41,7 @@ function durchgangBei(starts: number[], zeitpunkt: number): number {
 interface Zeit { durchgang: number; sek: number; kumuliert: number }
 
 /** Die Zeiten einer Person der Reihe nach: Durchgang, Rundenzeit und Zeit seit dem Start des Durchgangs (in der Auflösung des Events). */
-function zeitenVon(z: Zustand, id: string, a: Aufloesung): Zeit[] {
+function zeitenVon(z: Zustand, id: string, a: Zeitaufloesung): Zeit[] {
   if (z.start === null) return [];
   const starts = durchgaengeVon(z);
   const aus: Zeit[] = [];
@@ -421,8 +421,8 @@ export interface StoppuhrZeile {
 }
 
 /** Durchschnitt, kaufmännisch gerundet auf ganze Sekunden oder – in Zehntel-Events – auf Zehntel; null ohne Zeit. */
-export const schnittSek = (summe: number, anzahl: number, a: Aufloesung = 'sekunden'): number | null =>
-  (anzahl > 0 ? (a === 'zehntel' ? Math.round((summe / anzahl) * 10) / 10 : Math.round(summe / anzahl)) : null);
+export const schnittSek = (summe: number, anzahl: number, a: Zeitaufloesung = 'sekunden'): number | null =>
+  (anzahl > 0 ? (a === 'zehntel' ? Math.round(Math.round(summe * 10) / anzahl) / 10 : Math.round(summe / anzahl)) : null);
 
 /**
  * Die Übersicht der Stoppuhr: je Person Anzahl, Bestzeit, Durchschnitt und letzte Zeit – über alle Durchgänge
@@ -430,7 +430,7 @@ export const schnittSek = (summe: number, anzahl: number, a: Aufloesung = 'sekun
  * schnellste zuerst, wer keine Zeit hat, steht am Ende; bei gleicher Bestzeit entscheidet die Startnummer.
  * Plätze gibt es in keinem Fall.
  */
-export function stoppuhrUebersicht(W: Wertung, durchgang: number | null = null, nach: 'nummer' | 'beste' = 'nummer', a: Aufloesung = 'sekunden'): StoppuhrZeile[] {
+export function stoppuhrUebersicht(W: Wertung, durchgang: number | null = null, nach: 'nummer' | 'beste' = 'nummer', a: Zeitaufloesung = 'sekunden'): StoppuhrZeile[] {
   const zeilen: StoppuhrZeile[] = W.zeilen.filter(r => r.status !== 'nicht-angetreten').map(r => {
     const zeiten = r.abschnitte.filter((a): a is Abschnitt => a !== null && a.sek !== undefined && (durchgang === null || a.durchgang === durchgang)).map(a => a.sek!);
     const summe = glatt(zeiten.reduce((n, x) => n + x, 0));

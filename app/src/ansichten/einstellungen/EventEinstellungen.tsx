@@ -27,7 +27,7 @@ import { anzeigeName, nameOderNummer, nummeriere, optionenVon, SpeicherProblem }
 import type { EventDaten, Teilnahme } from '../../daten';
 import { Dialog, Knopf, KnopfLink, useMeldung } from '../../design/bausteine';
 import { QrCode } from '../../design/QrCode';
-import { ergebnisTabelle, fmtEuro, leseScan, scanCodeFuer, spendenstand, startAbstandSek, startartVon, startAutomatisch, TESTCODE, welleDer } from '../../rennlogik';
+import { aufloesungVon, ergebnisTabelle, fmtEuro, kannZehntel, leseScan, scanCodeFuer, spendenstand, startAbstandSek, startartVon, startAutomatisch, TESTCODE, welleDer } from '../../rennlogik';
 import { startabstand } from '../../texte/de/assistentStrecke';
 import type { FormatId } from '../../rennlogik';
 import { t } from '../../texte/de';
@@ -154,6 +154,7 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
   const [regelnOffen, setRegelnOffen] = useState(false);
   const [scannerTest, setScannerTest] = useState(false);
   const [frage, setFrage] = useState<'zurueck' | 'loeschen' | null>(null);
+  const [zehntelFrage, setZehntelFrage] = useState(false);
   const sicherung = useSicherungLaden(() => void neuLaden());
   const inhalt = useRef<HTMLElement>(null);
 
@@ -162,6 +163,16 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
     await neuLaden();
   };
   const zu = (abschnitt: AbschnittId) => document.getElementById('ee-' + abschnitt)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Zeitauflösung: umstellbar, auch nach dem Rennen. Gibt es schon erfasste Zeiten, fragt die App vorher nach.
+  const zehntel = aufloesungVon(lauf.regeln) === 'zehntel';
+  const hatZeiten = s.W.zeilen.some(z => z.abschnitte.some(a => a?.sek !== undefined));
+  async function stelleUm() {
+    setZehntelFrage(false);
+    const neu = zehntel ? 'sekunden' : 'zehntel';
+    try { await speicher.regelnAendern(id, { zeitaufloesung: neu }); melde(tx.optionen.zehntel.getan[neu]); } catch { melde(tx.nichtGespeichert, true); }
+    await neuLaden();
+  }
 
   async function sichere() {
     await speichereDatei(dateiName(t.app.datei.sicherung, event.name), JSON.stringify(await speicher.sicherung(id), null, 1));
@@ -323,6 +334,8 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
               <Schalterzeile name={tx.optionen.sonne.name} text={tx.optionen.sonne.text} an={sonne} onSchalte={() => setThema(sonne ? 'dunkel' : 'sonne')} />
               {/* Die Ziel-Leiste gibt es nur, wo im Leaderboard erfasst wird (nicht im Pace Up). */}
               {format !== 'pace-up' && <Schalterzeile name={format === 'stoppuhr' ? t.stoppuhr.optionen.zielLeiste.name : tx.optionen.zielLeiste.name} text={format === 'stoppuhr' ? t.stoppuhr.optionen.zielLeiste.text : tx.optionen.zielLeiste.text} an={optionenVon(lauf).zielLeiste} onSchalte={() => void speichere(() => speicher.optionenAendern(id, { zielLeiste: !optionenVon(lauf).zielLeiste }))} />}
+              {/* Zeitauflösung: nur, wo es Zehntel gibt (Classic Race über eine Strecke oder Runden, Stoppuhr) */}
+              {kannZehntel(lauf.regeln) && <Schalterzeile name={tx.optionen.zehntel.name} text={format === 'stoppuhr' ? tx.optionen.zehntel.textStoppuhr : tx.optionen.zehntel.text} an={zehntel} onSchalte={() => (hatZeiten ? setZehntelFrage(true) : void stelleUm())} />}
               {r.fest.map(([name, wert]) => <div key={name} className="sr-info"><span>{name}</span><span>{wert}</span></div>)}
               {/* Spendenlauf und Stoppuhr: Es gibt keine Plätze, also auch keine Regel für Gleichstände */}
               {!r.ohnePlaetze && <GleichstandZeile gleichstand={r.gleichstand} onGleichstand={r.setzeGleichstand} />}
@@ -372,6 +385,16 @@ function Seite({ daten, neuLaden }: { daten: EventDaten; neuLaden: () => Promise
       {sicherung.teile}
       {regelnOffen && <FormatRegeln format={format} onSchliessen={() => setRegelnOffen(false)} />}
       {scannerTest && <ScannerTest daten={daten} onSchliessen={() => setScannerTest(false)} />}
+      {zehntelFrage && (
+        <Dialog titel={tx.optionen.zehntel.frage.titel} onSchliessen={() => setZehntelFrage(false)} knoepfe={
+          <>
+            <Knopf art="neben" onClick={() => setZehntelFrage(false)}>{t.app.abbrechen}</Knopf>
+            <Knopf onClick={() => void stelleUm()}>{tx.optionen.zehntel.frage.ja}</Knopf>
+          </>
+        }>
+          <p>{format === 'stoppuhr' ? tx.optionen.zehntel.frage.textStoppuhr : tx.optionen.zehntel.frage.text}</p>
+        </Dialog>
+      )}
       {frage && (
         <Dialog titel={frageText.titel} onSchliessen={() => setFrage(null)} knoepfe={
           <>

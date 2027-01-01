@@ -380,6 +380,8 @@ export const rennen = {
     zeitSpeichern: 'Zeit speichern',
     zeitGespeichert: (name: string) => `Zeit von ${name} gespeichert`,
     zeitUngueltig: 'Bitte eine Zeit wie 8:47 eingeben.',
+    // in Events mit Zeiten in Zehnteln
+    zeitUngueltigZehntel: 'Bitte eine Zeit wie 0:12,3 eingeben.',
     nachtragen: { runde: (runde: number) => `Zeit für Runde ${runde} nachtragen`, ziel: 'Zielzeit nachtragen', rennzeit: (runde: number) => `Runde ${runde} nachtragen · Rennzeit beim Zieleinlauf`, knopf: 'Zeit nachtragen', zeile: 'Erfassung nachtragen', getan: (name: string) => `Zeit für ${name} nachgetragen` },
     weitere: 'Weitere Korrekturen',
     nameEntfernen: {

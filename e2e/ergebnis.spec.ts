@@ -58,6 +58,7 @@ test.describe('Leaderboard · Classic Race', () => {
 
   test('feste Rundenzahl: Rundenzeiten, vorläufige Plätze mit ~ und die Läufer-Details', async ({ page }) => {
     await page.clock.install();
+    // 2 Runden à 400 m: bis 1 km Gesamtstrecke zeigt ein neues Event die Zeiten in Zehnteln (Teilpaket 3.5c)
     await bisRennenBereit(page, 'Bahnlauf', {
       teilnehmer: ['Anna', 'Ben'],
       strecke: async p => { await p.getByRole('radio', { name: 'Feste Rundenzahl' }).click(); await rundenSetzen(p, 2); }
@@ -71,40 +72,40 @@ test.describe('Leaderboard · Classic Race', () => {
     await kachel(page, 'Anna').click();
     await reiter(page, 'Leaderboard');
     await expect(page.getByText('Plätze mit ~ sind vorläufig')).toBeVisible();
-    expect(await zeilen(page)).toEqual(['1 Anna 01 2:00 2:05 ✓ Ziel 4:05', '~2 Ben 02 2:10 unterwegs 1/2 2:10']);
+    expect(await zeilen(page)).toEqual(['1 Anna 01 2:00,0 2:05,0 ✓ Ziel 4:05,0', '~2 Ben 02 2:10,0 unterwegs 1/2 2:10,0']);
     await pruefeAnsicht(page);
 
     await zeile(page, 'Anna').click();
     const details = page.getByRole('dialog', { name: 'Anna' });
     await expect(details).toContainText('Platz 1 · im Ziel');
     await expect(details).toContainText('Schnellste Runde');
-    await expect(details.getByText('nach 4:05')).toBeVisible();
+    await expect(details.getByText('nach 4:05,0')).toBeVisible();
     await pruefeAnsicht(page);
     // kleine Korrektur der letzten Runde direkt hier
     await details.getByLabel('Zeit Runde 2').fill('2:00');
     await details.getByRole('button', { name: 'Speichern' }).click();
-    await expect(details.getByText('nach 4:00')).toBeVisible();
+    await expect(details.getByText('nach 4:00,0')).toBeVisible();
     // jede Runde ist korrigierbar: Runde 1 antippen, Zeit ändern – die Folgezeiten rechnen mit
-    await details.getByRole('button', { name: 'Runde 1, 2:00: korrigieren' }).click();
+    await details.getByRole('button', { name: 'Runde 1, 2:00,0: korrigieren' }).click();
     await details.getByLabel('Zeit Runde 1').fill('1:50');
     await details.getByRole('button', { name: 'Speichern' }).click();
-    await expect(details.getByText('nach 3:50')).toBeVisible();
+    await expect(details.getByText('nach 3:50,0')).toBeVisible();
     await expect(details.getByRole('button', { name: 'Zieleinlauf löschen' })).toBeVisible();
     await expect(details.getByRole('button', { name: 'Auf andere Person umbuchen' })).toBeVisible();
     await pruefeAnsicht(page);
     await page.keyboard.press('Escape');
     await expect(details).toHaveCount(0);
-    await expect(zeile(page, 'Anna')).toContainText('3:50');
+    await expect(zeile(page, 'Anna')).toContainText('3:50,0');
 
     // auch löschen geht für jede Runde: Der Zieleinlauf nach Runde 1 war falsch – Anna hat dann erst eine Runde (bis 3:50)
     await zeile(page, 'Anna').click();
-    await details.getByRole('button', { name: 'Runde 1, 1:50: korrigieren' }).click();
+    await details.getByRole('button', { name: 'Runde 1, 1:50,0: korrigieren' }).click();
     await details.getByRole('button', { name: 'Zieleinlauf löschen' }).click();
-    await expect(details.getByText('nach 3:50')).toBeVisible();
+    await expect(details.getByText('nach 3:50,0')).toBeVisible();
     await expect(details.getByRole('button', { name: /^Runde 2/ })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(details).toHaveCount(0);
-    await expect.poll(() => zeilen(page)).toEqual(['~1 Ben 02 2:10 unterwegs 1/2 2:10', '~2 Anna 01 3:50 unterwegs 1/2 3:50']);
+    await expect.poll(() => zeilen(page)).toEqual(['~1 Ben 02 2:10,0 unterwegs 1/2 2:10,0', '~2 Anna 01 3:50,0 unterwegs 1/2 3:50,0']);
   });
 
   test('Gleichstand „1, 1, 3“ gewählt: beide stehen gemeinsam auf Platz 1, der nächste Platz ist 3 – in Siegerehrung und Endstand', async ({ page }) => {

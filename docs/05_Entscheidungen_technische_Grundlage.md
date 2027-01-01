@@ -177,7 +177,7 @@ Bei einem tatsächlichen Gleichstand erhalten Teilnehmer denselben Platz. Der fo
 
 Intern werden Zeitstempel mit der verfügbaren Auflösung in Millisekunden gespeichert. Das bedeutet nicht, dass die tatsächliche Messgenauigkeit einer Millisekunde entspricht.
 
-Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Classic Race wählt AnyRace die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1.
+Standardmäßig erfolgen Anzeige und Wertung auf ganze Sekunden. Entschieden am 30.11.2026: Zeitauflösung je Event: Beim Classic Race wählt AnyRace die Vorauswahl selbst nach der Streckenlänge – bis 1 km Gesamtstrecke Zehntelsekunden (z. B. Sprints), darüber ganze Sekunden; bei der Wertung „Feste Zeit“ immer Sekunden. In den Event-Einstellungen unter „Optionen“ umstellbar; die Auswahl gilt für Anzeige, Wertung, Urkunden und Export gleichermaßen, mit dem Hinweis, dass die tatsächliche Messgenauigkeit von der Erfassungsmethode abhängt. Keine Abfrage beim Anlegen. Alle anderen Formate werten in ganzen Sekunden. Keine Hundertstel. Version 1; die Beta wertet überall in ganzen Sekunden wie 2.1. Gebaut mit Teilpaket 3.5c, einschließlich der Stoppuhr: siehe „Entscheidungen vom 01.01.2027“.
 
 Die Gleichstandsregeln richten sich nach dem jeweiligen Wettkampfformat:
 
@@ -719,12 +719,36 @@ Grundlage: `design/AENDERUNGEN.md`, Abschnitt „Stoppuhr“, Zeile „Einzelsta
 
 - **Einstellung:** „Wie wird gestartet?“ mit „Alle gemeinsam“ (Voreinstellung) und „Einzeln“ (`startart: 'einzeln'` in den Regeln). Keine Wellen, kein Start im Takt, keine Startreihenfolge.
 - **Ablauf:** Die Stoppuhr wird einmal geöffnet (ohne Countdown, es läuft keine Uhr). Für eine Person, die am Start steht, ist jede Eingabe (Antippen, Nummer, Scan) ihr Start; für eine Person, die unterwegs ist, hält sie die Zeit fest. Danach steht die Person wieder am Start, hinten in der Reihe. Beliebig viele können gleichzeitig unterwegs sein. „Neuer Durchgang“ und die Auswahl nach Durchgang gibt es in diesem Modus nicht.
-- **Ablage:** Jeder Start und jeder Stopp ist ein Protokolleintrag mit Zeitpunkt. Berechnet wird je Versuch die Dauer in Millisekunden (nicht aufaddiert) und der Zeitpunkt des Stopps; angezeigt werden ganze Sekunden, abgerundet. Die spätere Auflösung in Zehnteln braucht damit keine andere Ablage.
+- **Ablage:** Jeder Start und jeder Stopp ist ein Protokolleintrag mit Zeitpunkt. Berechnet wird je Versuch die Dauer in Millisekunden (nicht aufaddiert) und der Zeitpunkt des Stopps; angezeigt werden ganze Sekunden, abgerundet (seit 3.5c in der Zeitauflösung des Events, siehe „Entscheidungen vom 01.01.2027“).
 - **Schutz vor Doppeltipp:** 2 Sekunden nach dem eigenen Start (statt 5, damit kurze Sprints zählen); 5 Sekunden nach dem Stopp startet dieselbe Eingabe nicht gleich den nächsten Versuch. Der „Hinweis bei zu schnellen Zeiten“ bleibt wie bei der Stoppuhr aus.
 - **Zurücknehmen:** Ein Start lässt sich zurücknehmen, solange der Versuch läuft. Wird die zuletzt festgehaltene Zeit zurückgenommen, ist die Person wieder unterwegs – ihre Uhr läuft seit ihrem Start weiter. Läuft schon ihr nächster Versuch, lässt sich die Zeit davor nur im Korrekturmodus löschen.
 - **Korrekturen:** Start des laufenden Versuchs ändern (nicht in die Zukunft), jede Zeit ändern oder löschen, eine Zeit nachtragen (ohne eigenen Start, auch nach dem Beenden). **Kein Umbuchen** auf eine andere Person: Jede Zeit gehört zu ihrem eigenen Start.
 - **Beenden:** Wer noch unterwegs ist, bekommt für diesen Versuch keine Zeit; die Rückfrage nennt diese Personen.
 - **Excel:** ohne Spalte „Durchgang“ und ohne Spalten je Durchgang; statt „Uhr im Durchgang“ steht „Gestoppt um“ (Uhrzeit).
+
+## Entscheidungen vom 01.01.2027
+
+### Zeitauflösung in Zehnteln (Teilpaket 3.5c, Plan von Michi am 01.01.2027 freigegeben)
+
+Grundlage: Abschnitt 6 („Gleichstand und Zeitgenauigkeit“). Regeln als Tests in `tests/neu/zehntel.test.ts`, Anzeige und Exporte in `tests/neu/zehntel-anzeige.test.ts`. Die Tests zu App 2.1 bleiben unberührt.
+
+- **Wo:** Je Event „Sekunden“ oder „Zehntel“, überall gleich (Anzeige, Wertung, Urkunden, Ergebnisbild, Excel und CSV). Zehntel gibt es nur beim Classic Race über eine Strecke oder Runden und bei der Stoppuhr. Classic Race mit fester Zeit, Pace Up, Pace Race, Last One Standing, Schätzlauf (auch unter 1 km) und Spendenlauf bleiben bei ganzen Sekunden.
+- **Ablage:** Gespeichert wird weiter jeder Zeitpunkt in Millisekunden; die Auflösung ist eine Angabe in den Regeln des Events (`zeitaufloesung`). Zehntel werden wie Sekunden abgerundet (12,39 s → 0:12,3). Umstellen ändert keine Messdaten, nur Anzeige und Wertung.
+- **Vorauswahl für neu angelegte Events** (`'auto'`): Classic Race bis 1 km Gesamtstrecke Zehntel, darüber Sekunden; Stoppuhr ohne Länge und mit Runden bis 1 km Zehntel, mit längeren Runden Sekunden. Keine Abfrage beim Anlegen. Ändert man vor dem Start die Strecke, folgt die Vorauswahl, solange nicht selbst umgestellt wurde. Die Proberennen Classic Race (1 km) und Stoppuhr (400 m) zeigen Zehntel.
+- **Bestehende Events** (ohne die Angabe) bleiben bei Sekunden, auch kurze; sie lassen sich umstellen.
+- **Umstellen:** Schalter „Zeiten in Zehnteln“ unter „Einstellungen“ → „Optionen“, mit dem Hinweis, dass die Genauigkeit von der Erfassung abhängt. Jederzeit erlaubt, auch nach dem Rennen. Sobald es erfasste Zeiten gibt, fragt die App vorher: „Zeitauflösung ändern? Plätze können sich dadurch ändern, gedruckte Urkunden stimmen dann nicht mehr.“ mit „Abbrechen“ und „Umstellen“. Vor dem Start ohne Rückfrage.
+- **Wertung:** Gleiche Zeit im selben Zehntel ist derselbe Platz. Rückstand, Rundenzeiten und Bestzeit in Zehnteln; bei Wellen- und Einzelstart gilt die Zeit ab dem eigenen Start in Zehnteln. Stoppuhr: Zeiten, Bestzeit und Durchschnitt in Zehnteln. Tempo (min/km) wie bisher.
+- **Anzeige:** „0:12,3“ mit Komma, Rückstand „+0:00,4“. Die laufende Uhr zählt weiter in ganzen Sekunden; Zehntel stehen nur bei festgehaltenen Zeiten. Im Korrekturmodus gibt man in Zehntel-Events „12,3“ oder „1:02,3“ ein; in Sekunden-Events bleibt die Eingabe wie bisher („9,42“ = 9:42).
+- **Unverändert:** Doppeltipp-Schutz und „Hinweis bei zu schnellen Zeiten“. Nicht dabei: Hundertstel und Zehntel für andere Formate.
+
+Eigene Setzungen beim Bauen (am Prüfpunkt genannt):
+
+- **Rundenzeiten beim Classic Race über Runden** sind der Unterschied der abgerundeten Durchgangszeiten (wie bisher in Sekunden): Die Runden ergeben zusammen genau die Gesamtzeit.
+- **Durchschnitt der Stoppuhr** wird kaufmännisch auf Zehntel gerundet (wie bisher auf Sekunden).
+- **Eingabe im Korrekturmodus:** Genau eine Ziffer hinter dem letzten Komma oder Punkt ist das Zehntel („12,3“, „1:02,3“); zwei Ziffern bleiben wie bisher Sekunden („12,34“ = 12:34). Ohne Zehntel eingegeben gilt „,0“.
+- **Nach dem Start** steht die Vorauswahl fest: Wird danach die Strecke berichtigt, stellt das die Zeitauflösung nicht still um. Ein Wechsel des Formats setzt wieder die Vorauswahl.
+- **Classic Race ohne Streckenangabe** (Länge 0) bleibt bei Sekunden.
+- **Excel der Stoppuhr:** Die Spalte „Sekunden“ hat in Zehntel-Events eine Nachkommastelle.
 
 ## Weiteres Vorgehen
 

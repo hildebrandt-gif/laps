@@ -98,6 +98,19 @@ export const eventEinstellungen = {
     hinweis: 'nur für dieses Event, passend zum Format',
     sonne: { name: 'Sonnenmodus', text: 'hell mit starkem Kontrast für draußen · gilt für die ganze App' },
     zielLeiste: { name: 'Ziel-Leiste im Leaderboard', text: 'Namen unten im Leaderboard, zum Antippen im Ziel' },
+    // Zeitauflösung (docs/05, „Zeitauflösung in Zehnteln“): nur beim Classic Race über eine Strecke oder Runden und bei der Stoppuhr
+    zehntel: {
+      name: 'Zeiten in Zehnteln',
+      text: '0:12,3 statt 0:12 · gilt für Anzeige, Wertung, Urkunden und Export. Wie genau die Zeiten sind, hängt von der Erfassung ab.',
+      textStoppuhr: '0:12,3 statt 0:12 · gilt für Anzeige und Export. Wie genau die Zeiten sind, hängt von der Erfassung ab.',
+      frage: {
+        titel: 'Zeitauflösung ändern?',
+        text: 'Plätze können sich dadurch ändern, gedruckte Urkunden stimmen dann nicht mehr.',
+        textStoppuhr: 'Bestzeiten und Durchschnitt werden neu berechnet, gespeicherte Excel-Dateien stimmen dann nicht mehr.',
+        ja: 'Umstellen'
+      },
+      getan: { zehntel: 'Zeiten stehen jetzt in Zehnteln', sekunden: 'Zeiten stehen jetzt in Sekunden' }
+    },
     toene: {
       titel: 'Töne testen',
       namen: { countdown: 'Countdown', start: 'Startsignal', ziel: 'Im Ziel', langsamer: 'Nicht schneller', hinweis: 'Hinweis', runde: 'Runde abgeschlossen', glocke: 'Letzte Runde', ende: 'Rennende' },

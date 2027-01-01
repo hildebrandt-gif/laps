@@ -5,11 +5,11 @@
 */
 import { anzeigeName, istOhneNamen } from '../daten';
 import type { EventDaten, Teilnahme, UrkundenPlaetze } from '../daten';
-import { fmtLimit, fmtPace, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, startartVon, teilwertung, welleDer, wertungsart } from '../rennlogik';
+import { glatt, fmtLimit, fmtPace, limitFuer, mitAusscheiden, praezision, rundenSoll, scanCodeFuer, startartVon, teilwertung, welleDer, wertungsart } from '../rennlogik';
 import type { FormatId } from '../rennlogik';
 import { t } from '../texte/de';
 import { leseDatum } from './datum';
-import { alsLetzteImRennen, kurz, teilWertungen } from './ergebnis';
+import { alsLetzteImRennen, kurz, kurzFuer, teilWertungen } from './ergebnis';
 import { abweichungText, schnellsteZeit } from './schaetzlauf';
 import { gruppeVon, gruppenSummen, laufMinuten, spendeSicht } from './spendenlauf';
 import type { WertungsEintrag } from './ergebnis';
@@ -288,6 +288,8 @@ function wertungAufUrkunde(w: WertungsEintrag): string {
  */
 export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige = { plaetze: 'alle', zieleinlauf: true }): { kopf: UrkundenKopf; liste: UrkundeDaten[]; kinder: number; art: 'strecke' | 'runden' | 'zeit' | 'pace-up' | 'ausscheiden' | 'schaetzlauf' | 'spendenlauf' } {
   const regeln = s.rennen.regeln;
+  // Zeiten in der Auflösung des Events (Zehntel nur beim Classic Race über eine Strecke oder Runden)
+  const kurz = kurzFuer(s);
   const paceUp = regeln.format === 'pace-up';
   // Pace Race: statt einer Gesamtzeit die geschafften Runden und ihre Limits (design/AENDERUNGEN.md)
   const ausscheiden = mitAusscheiden(regeln.format);
@@ -322,7 +324,7 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
     const zeiten = z.abschnitte.map((a, i) => ({ nr: i + 1, sek: ausscheiden && !a?.imLimit ? undefined : a?.sek })).filter((r): r is { nr: number; sek: number } => r.sek !== undefined);
     const laengste = Math.max(0, ...zeiten.map(r => r.sek));
     const schnellste = zeiten.length ? zeiten.reduce((a, b) => (b.sek < a.sek ? b : a)) : null;
-    const laufzeit = zeiten.reduce((summe, r) => summe + r.sek, 0);
+    const laufzeit = glatt(zeiten.reduce((summe, r) => summe + r.sek, 0));
     const limit = (nr: number): number | null => s.z.runden[nr - 1]?.limit || limitFuer(regeln, nr - 1) || null;
 
     // unten links: großer Platz oder „FINISHER“ (Pace Race und Last One Standing: die Rundenzahl)

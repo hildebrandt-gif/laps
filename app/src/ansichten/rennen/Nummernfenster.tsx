@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
 import { kachelStand } from '../../app/rennanzeige';
-import { fmtLimit, fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
+import { aufloesungVon, fmtLimit, fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
 import { wellenAnzeige } from '../../app/startanzeige';
 import { t } from '../../texte/de';
 import { Hinweiskarte } from './Hinweiskarte';
@@ -75,8 +75,9 @@ function Nummer({ leit }: { leit: Leitstand }) {
     if (istStart) { setZuletzt(a.ok ? tx.gestartet(name) : null); return; }
     // Schätzlauf mit verdeckten Zeiten: ohne Zeit
     // Stoppuhr: die Zeit dieser Runde, nicht die Zeit seit dem Start
-    setZuletzt(a.ok ? tx.erfasst(name, regeln.format === 'stoppuhr' ? fmtLimit(a.sek ?? 0) : leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek) : t.schaetzlauf.control.imZielOhneZeit) : null);
-  }, [zaehlbar, istStart, person, erfasse, regeln.format, leit.zeiten]);
+    const aufl = aufloesungVon(regeln);
+    setZuletzt(a.ok ? tx.erfasst(name, regeln.format === 'stoppuhr' ? fmtLimit(a.sek ?? 0, aufl) : leit.zeiten ? fmtZeit(mitDurchfahrten(regeln.format) && a.gesamt !== undefined ? a.gesamt : a.sek, aufl) : t.schaetzlauf.control.imZielOhneZeit) : null);
+  }, [zaehlbar, istStart, person, erfasse, regeln, leit.zeiten]);
 
   // Bedienung auch mit einer Tastatur
   useEffect(() => {
