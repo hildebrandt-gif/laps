@@ -1,6 +1,6 @@
 // Gemeinsame Helfer der Browser-Tests: App öffnen, Event im Assistenten anlegen, Ansicht prüfen.
 import { expect, test as basis } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 /*
   Die Datenschutzerklärung sagt zu: Die App überträgt nichts an fremde Server (design/AENDERUNGEN.md, Teilpaket 2.11).
@@ -380,6 +380,43 @@ export async function zeigeCode(page: Page, inhalt: string | null, lage: CodeLag
 }
 /** Zahl der gerade geöffneten Kameras (0 = die App hat die Kamera wieder freigegeben). */
 export const kamerasOffen = (page: Page) => page.evaluate(() => (window as unknown as KameraFenster).__kamera.offen());
+
+/* ---------- Drucken und Arbeiten ohne Netz ---------- */
+
+/** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. Vor dem Öffnen der App aufrufen. */
+export async function merkeDruck(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __druck: number[] };
+    w.__druck = [];
+    // ein Browser, der druckt, meldet sich mit „beforeprint“ (sonst böte die App eine PDF an)
+    window.print = () => { window.dispatchEvent(new Event('beforeprint')); w.__druck.push(document.querySelectorAll('.dr-druck .dr-bogen').length); };
+  });
+}
+/** Die Druckaufträge seit dem letzten Laden der Seite: je Auftrag die Zahl der Bögen. */
+export const druck = (page: Page) => page.evaluate(() => (window as unknown as { __druck: number[] }).__druck);
+
+/** Ab hier gibt es kein Netz mehr: Jede Anfrage, die die App nicht vom Gerät beantworten kann, schlägt fehl. */
+export async function ohneNetz(page: Page, context: BrowserContext) {
+  await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
+  await context.setOffline(true);
+}
+
+/**
+  Sonnenmodus: Die Ansicht ist hell – der Hintergrund der Seite weiß, die Schrift dunkel, nichts Sandfarbenes –,
+  ohne seitliches Scrollen und mit großen Tippflächen. „wo“ nennt die Ansicht in der Fehlermeldung.
+*/
+export async function hellImSonnenmodus(page: Page, wo: string) {
+  const farben = await page.evaluate(() => {
+    const wurzel = document.querySelector('.el, .me, .assistent, .ae, .es') ?? document.body;
+    return { thema: document.documentElement.dataset.thema, grund: getComputedStyle(wurzel).backgroundColor, schrift: getComputedStyle(wurzel).color };
+  });
+  expect(farben.thema, wo).toBe('sonne');
+  const hellig = (rgb: string) => { const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number); return (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255; };
+  expect(hellig(farben.grund), wo + ' Hintergrund ' + farben.grund).toBeGreaterThan(0.85);
+  expect(hellig(farben.schrift), wo + ' Schrift ' + farben.schrift).toBeLessThan(0.3);
+  await nichtsSandfarbenes(page, wo); // Papierweiß (2.15)
+  await pruefeAnsicht(page);
+}
 
 /* ---------- Sichere Ränder des Geräts ---------- */
 

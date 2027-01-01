@@ -8,25 +8,7 @@
   Nur erfundene Namen. Auf dem Gerät zu prüfen bleiben: echtes Funkloch, Kamera, Drucker, Teilen-Menü.
 */
 import { test, expect } from './hilfen';
-import type { BrowserContext, Page } from '@playwright/test';
-import { ERSTER_START, aktion, bisRennenBereit, kachel, karte, legeEventAn, merkeKamera, neuLaden, nichtsSandfarbenes, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
-
-/** Merkt Druckaufträge, statt das Druckfenster zu öffnen: wie viele Bögen bereitstanden. */
-async function merkeDruck(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __druck: number[] };
-    w.__druck = [];
-    // ein Browser, der druckt, meldet sich mit „beforeprint“ (sonst böte die App eine PDF an)
-    window.print = () => { window.dispatchEvent(new Event('beforeprint')); w.__druck.push(document.querySelectorAll('.dr-druck .dr-bogen').length); };
-  });
-}
-const druck = (page: Page) => page.evaluate(() => (window as unknown as { __druck: number[] }).__druck);
-
-/** Ab hier gibt es kein Netz mehr: Jede Anfrage, die die App nicht vom Gerät beantworten kann, schlägt fehl. */
-async function ohneNetz(page: Page, context: BrowserContext) {
-  await expect(page.getByRole('status').filter({ hasText: 'Offline bereit' })).toBeVisible({ timeout: 20_000 });
-  await context.setOffline(true);
-}
+import { ERSTER_START, aktion, bisRennenBereit, druck, hellImSonnenmodus, kachel, karte, legeEventAn, merkeDruck, merkeKamera, neuLaden, ohneNetz, pruefeAnsicht, rundenSetzen, start, starten, trageEin, zeigeCode, mehr } from './hilfen';
 
 test.describe('Der große Offline-Test', () => {
   test('Pace Up ohne Netz: anlegen, drucken, messen mit Antippen, Nummer und Kamera, korrigieren, werten, Urkunden, teilen, sichern', async ({ page, context }) => {
@@ -254,19 +236,7 @@ test.describe('Sonnenmodus überall', () => {
     await page.goto('/#/einstellungen');
     await page.getByRole('switch', { name: 'Sonnenmodus' }).click();
     await page.goto('/#/');
-    /** hell heißt: Der Hintergrund der Seite ist weiß, die Schrift dunkel. */
-    const hell = async (wo: string) => {
-      const farben = await page.evaluate(() => {
-        const wurzel = document.querySelector('.el, .me, .assistent, .ae, .es') ?? document.body;
-        return { thema: document.documentElement.dataset.thema, grund: getComputedStyle(wurzel).backgroundColor, schrift: getComputedStyle(wurzel).color };
-      });
-      expect(farben.thema, wo).toBe('sonne');
-      const hellig = (rgb: string) => { const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number); return (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255; };
-      expect(hellig(farben.grund), wo + ' Hintergrund ' + farben.grund).toBeGreaterThan(0.85);
-      expect(hellig(farben.schrift), wo + ' Schrift ' + farben.schrift).toBeLessThan(0.3);
-      await nichtsSandfarbenes(page, wo); // Papierweiß (2.15)
-      await pruefeAnsicht(page);
-    };
+    const hell = (wo: string) => hellImSonnenmodus(page, wo);
     await hell('Erster Start');
     await page.getByRole('link', { name: 'Event anlegen' }).click();
     await hell('Format');
