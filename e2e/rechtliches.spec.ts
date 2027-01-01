@@ -75,7 +75,7 @@ test.describe('App-Einstellungen: Abschnitt „Rechtliches“', () => {
     await rechtliches(page).getByRole('link', { name: 'Datenschutz' }).click();
     await expect(page).toHaveURL(/#\/datenschutz$/);
     await expect(page.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeInViewport();
-    await expect(page.getByText('Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app')).toBeVisible();
+    await expect(page.getByText('Stand: Januar 2027 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Das Wichtigste in Kürze', '1. Verantwortlicher', '2. Daten, die du in der App einträgst', '3. Speicher auf deinem Gerät', '4. Aufruf von Webseite und App, Hosting',
       '5. Reichweitenmessung', '6. Kamera', '7. Dateien, die du selbst weitergibst', '8. Feedback per E-Mail', '9. Deine Rechte', '10. Änderungen'

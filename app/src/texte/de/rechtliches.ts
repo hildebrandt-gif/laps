@@ -39,7 +39,7 @@ AnyRace ist ein Werkzeug für selbst organisierte Läufe und Wettkämpfe. Die Ze
 
 const datenschutz = `## Datenschutzerklärung
 
-Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app
+Stand: Januar 2027 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app
 
 ### Das Wichtigste in Kürze
 
@@ -53,11 +53,11 @@ Michael Hildebrandt, Einzelunternehmer, Aggensteinstraße 20, 86825 Bad Wörisho
 
 ### 2. Daten, die du in der App einträgst
 
-Events, Teilnehmernamen, Startnummern, die Markierung „Kind“, Zeiten und Ergebnisse werden nur im Speicher des Browsers auf deinem Gerät abgelegt. Sie werden nicht an uns oder an Dritte übertragen. Wir können sie nicht einsehen, nicht wiederherstellen und nicht löschen.
+Events, Teilnehmernamen, Startnummern, Zeiten und Ergebnisse werden nur im Speicher des Browsers auf deinem Gerät abgelegt. Dasselbe gilt für freiwillige Angaben: die Markierung „Kind“, das Geschlecht, eine Wertungsgruppe (zum Beispiel die Klasse), die Welle beim Wellenstart, die Prognose beim Schätzlauf und beim Spendenlauf die Sponsoren mit Namen und Betrag. Nichts davon wird an uns oder an Dritte übertragen. Wir können diese Daten nicht einsehen, nicht wiederherstellen und nicht löschen.
 
-Für die Daten der Teilnehmer bist du als Veranstalter selbst verantwortlich. Bitte trage nur ein, was für den Wettkampf nötig ist. In der Regel genügt der Vorname. Bei Kindern sollten die Erziehungsberechtigten wissen, dass der Name für die Zeitmessung und die Ergebnisliste verwendet wird.
+Für die Daten der Teilnehmer bist du als Veranstalter selbst verantwortlich. Bitte trage nur ein, was für den Wettkampf nötig ist. In der Regel genügt der Vorname. Bei Kindern sollten die Erziehungsberechtigten wissen, dass der Name für die Zeitmessung und die Ergebnisliste verwendet wird. Der Name eines Sponsors ist freiwillig; oft genügt „Oma“ oder ein Vorname. Kontaktdaten von Sponsoren lassen sich nicht eintragen.
 
-Du kannst jedes Event in der App löschen. Einzelne Personen entfernst du vor dem Start aus der Teilnehmerliste; nach dem Start kannst du ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten. Entfernst du die App oder löschst die Websitedaten im Browser, sind alle Daten endgültig weg. Lege deshalb bei Bedarf vorher eine Sicherung an.
+Du kannst jedes Event in der App löschen. Einzelne Personen entfernst du vor dem Start aus der Teilnehmerliste; nach dem Start kannst du ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten. Mit dem Namen einer Person werden auch die Namen ihrer Sponsoren entfernt. Entfernst du die App oder löschst die Websitedaten im Browser, sind alle Daten endgültig weg. Lege deshalb bei Bedarf vorher eine Sicherung an.
 
 ### 3. Speicher auf deinem Gerät
 
@@ -85,7 +85,9 @@ Wenn du QR-Codes mit der Kamera scannst, fragt dein Gerät nach der Erlaubnis. D
 
 ### 7. Dateien, die du selbst weitergibst
 
-Sicherungen, Ergebnislisten, Urkunden und Ergebnisbilder erzeugt die App auf deinem Gerät. Ob und an wen du sie weitergibst, etwa über das Teilen-Menü, entscheidest du. Für die Weitergabe gelten die Datenschutzhinweise des Dienstes, den du dafür nutzt.
+Sicherungen, Ergebnislisten, Urkunden und Ergebnisbilder, beim Spendenlauf auch Spendenliste, Abrechnungen und Aushang, erzeugt die App auf deinem Gerät. Ob und an wen du sie weitergibst, etwa über das Teilen-Menü, entscheidest du. Für die Weitergabe gelten die Datenschutzhinweise des Dienstes, den du dafür nutzt.
+
+Trägst du beim Spendenlauf einen Spendenlink ein, macht die App daraus einen QR-Code. AnyRace ruft den Link nicht auf. Wer den Code scannt, landet auf der Seite, die du eingetragen hast; dort gelten deren Datenschutzhinweise.
 
 ### 8. Feedback per E-Mail
 

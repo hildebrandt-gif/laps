@@ -268,7 +268,7 @@ describe('/impressum und /datenschutz: die freigegebenen Texte, wörtlich', () =
 
   it('die Datenschutzerklärung passt zur Webseite: Stand, kein Konto, keine Cookies', () => {
     const text = hauptText(lies('webseite/datenschutz.html'));
-    expect(text).toContain('Dezember 2026');
+    expect(text).toContain('Januar 2027');
     expect(text).toMatch(/Cookies/);
   });
 

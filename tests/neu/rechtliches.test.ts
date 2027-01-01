@@ -35,11 +35,11 @@ describe('Die Texte stehen wörtlich so in der App, wie Michi sie freigegeben ha
     expect(tx.impressum.text).toContain('Telefon: +49 1525 9347209  \nE-Mail: team@thisdaylab.com');
   });
 
-  it('Datenschutzerklärung: Zeichen für Zeichen wie in design/rechtstexte, mit dem Stand „Dezember 2026“', () => {
+  it('Datenschutzerklärung: Zeichen für Zeichen wie in design/rechtstexte, mit dem Stand „Januar 2027“', () => {
     expect(tx.datenschutz.text).toBe(abschnitt('Datenschutzerklärung'));
     // der Satz zum Löschen, wie er zur App passt (Events löschen, vor dem Start entfernen, nach dem Start „Namen entfernen“)
     expect(tx.datenschutz.text).toContain('Einzelne Personen entfernst du vor dem Start aus der Teilnehmerliste; nach dem Start kannst du ihren Namen entfernen, Zeiten und Plätze bleiben dann ohne Namen erhalten.');
-    expect(tx.datenschutz.text).toContain('Stand: Dezember 2026 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app');
+    expect(tx.datenschutz.text).toContain('Stand: Januar 2027 · gilt für die Webseite anyrace.app und die kostenlose Beta der App unter go.anyrace.app');
     expect(tx.datenschutz.text.match(/^### .+$/gm)).toEqual([
       '### Das Wichtigste in Kürze', '### 1. Verantwortlicher', '### 2. Daten, die du in der App einträgst', '### 3. Speicher auf deinem Gerät',
       '### 4. Aufruf von Webseite und App, Hosting', '### 5. Reichweitenmessung', '### 6. Kamera', '### 7. Dateien, die du selbst weitergibst', '### 8. Feedback per E-Mail',
