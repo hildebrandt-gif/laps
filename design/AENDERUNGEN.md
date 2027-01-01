@@ -245,7 +245,7 @@ Race Control stammt noch aus der Zeit von Pace & Pizza und wurde nie von Grund a
 
 Die Präzisionswertung ist bei Pace Up **immer eingeschaltet; der Schalter in den Optionen entfällt** (Assistent und Event-Einstellungen). In den festen Regeln steht dafür die Zeile „Präzisionspreis: zweite Wertung, immer dabei“. Berechnung unverändert wie in App 2.1. Im Fenster „So funktioniert’s“ steht eine neue Zeile vor „Gut für“: **„Präzisionspreis: Eine zweite Wertung neben dem Sieg: Wer jede Runde schneller wird und sich das Rennen dabei am gleichmäßigsten einteilt, gewinnt den Präzisionspreis. Strafzeiten spielen dafür keine Rolle.“** Bestehende Events, in denen der Schalter aus war, zeigen die Wertung künftig ebenfalls.
 
-## Countdown beim Einzelstart von Hand (von Michi am 01.01.2027 gewünscht)
+## Countdown beim Einzelstart von Hand (von Michi am 01.01.2027 gewünscht, seit 01.01.2027 live)
 
 Bisher startet beim Einzelstart von Hand die Uhr einer Person sofort mit dem Tipp, ohne Countdown und ohne Signal (so mit 3.4b und 3.5b gebaut). Michi erwartet den Countdown auch hier, weil die Person ein Startsignal braucht. Gilt für Classic Race, Schätzlauf, Spendenlauf („Bis ich beende“) und die Stoppuhr im Modus „Einzeln“.
 
