@@ -7,7 +7,7 @@ behoben (Abschnitt „Im Abgleich gefunden und behoben“). Drei Punkte brauchen
 „Offene Fragen“).
 
 Tests: `tests/` = Regeltests (`npm test`, 1.433), `e2e/` = Browser-Tests (`npm run e2e`, 1.324: die App auf iPad quer,
-iPad hoch, Smartphone und Desktop, dazu Webseite und Reichweitenmessung). „✔“ = gebaut und automatisch getestet ·
+iPad hoch, Smartphone und Desktop, dazu Webseite und Reichweitenmessung; 42 davon laufen bewusst nur auf einem Teil der Geräte). „✔“ = gebaut und automatisch getestet ·
 „✔ Regeltest“ = gebaut, geprüft ist die Berechnung, nicht die Ansicht im Browser · „entschieden“ = bewusste, festgehaltene
 Abweichung vom Entwurf.
 
@@ -159,8 +159,8 @@ Der Test hat in der App keinen Fehler gefunden.
 - **Alte Texte:** Kommentare und Verweise mit dem Arbeitstitel „Freie Zeitmessung“ und mit überholten Formatzahlen
   berichtigt; `PLAN.md` führte die Zehntel noch unter „später“. Der Satz „Alle sechs Formate kannst du im Proberennen
   ausprobieren.“ bleibt, wie von Michi entschieden.
-- **Prüflauf auf GitHub:** Das Zeitlimit steht auf 30 statt 20 Minuten. Mit den Offline-Durchläufen aller Formate lag
-  der Lauf an der alten Grenze.
+- **Prüflauf auf GitHub:** Das Zeitlimit steht auf 30 statt 20 Minuten. Mit den Offline-Durchläufen aller Formate dauert
+  der Lauf rund 22 Minuten und hätte die alte Grenze überschritten.
 
 ## Nur als Regel geprüft oder nur am Gerät prüfbar
 
