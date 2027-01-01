@@ -106,7 +106,7 @@ export const ersterStart = {
       fuss: 'Freitag, 4. Dezember 2026 · 3 × 1 km'
     },
 
-    /* Nur die Formate, die es gibt. Mit Paket 3 kommen die weiteren dazu, sobald sie nutzbar sind. */
+    /* Die sechs Rennformate (alle nutzbar seit Teilpaket 3.4); die Stoppuhr steht als eigene Zeile darunter. */
     formate: {
       name: 'Formate',
       marke: 'RENNFORMATE',

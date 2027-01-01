@@ -10,7 +10,7 @@
 */
 import { test, expect } from './hilfen';
 import type { BrowserContext, Page } from '@playwright/test';
-import { aktion, bisRennenBereit, druck, hellImSonnenmodus, kachel, korrektur, legeEventAn, merkeDruck, merkeKamera, neuLaden, ohneNetz, start, starten, trageEin, zeigeCode } from './hilfen';
+import { aktion, bisRennenBereit, druck, hellImSonnenmodus, kachel, korrektur, legeEventAn, merkeDruck, merkeKamera, merkeToene, neuLaden, ohneNetz, pruefeAnsicht, start, starten, toene, trageEin, zeigeCode } from './hilfen';
 
 const reiter = (page: Page, name: 'Leaderboard' | 'Race Control' | 'Einstellungen' | 'Übersicht') => page.getByRole('navigation', { name: 'Event' }).getByRole('link', { name }).click();
 const glatt = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -947,5 +947,163 @@ test.describe('Sonnenmodus in den Ansichten aus Paket 3', () => {
     await kachel(page, 'Anna').or(page.getByRole('button', { name: 'Anna starten', exact: true })).first().click();
     await expect(page.getByRole('status', { name: '1 von 3 gestartet' })).toBeVisible();
     await hell('Einzelstart · eine Person unterwegs');
+  });
+});
+
+/*
+  Aus dem Abgleich mit design/AENDERUNGEN.md (3.6, Teil 2): was gebaut, aber im Browser noch nicht geprüft war –
+  und die kleinen Lücken, die der Abgleich gefunden hat (docs/abschluss-paket-3.md, „Im Abgleich gefunden und behoben“).
+*/
+test.describe('Aus dem Abgleich · Paket 3', () => {
+  test('Nachmelden im Spendenlauf: mit Wertungsgruppen nur die Gruppe, kein Geschlecht und keine Kids-Wertung – wie in der Teilnehmerliste', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sponsorenlauf', { format: 'Spendenlauf', teilnehmer: [{ name: 'Mia', gruppe: '3a' }, 'Noah'] });
+    await starten(page);
+    await aktion(page, 'Teilnehmer nachmelden');
+    const nm = page.getByRole('dialog');
+    await nm.getByLabel('Name', { exact: true }).fill('Lina');
+    await expect(nm.getByLabel('Wertungsgruppe', { exact: true }).locator('option')).toHaveText(['keine', '3a']);
+    await expect(nm.getByLabel('Geschlecht', { exact: true })).toHaveCount(0);
+    await expect(nm.getByRole('group', { name: 'Kids-Wertung' })).toHaveCount(0);
+    await nm.getByLabel('Wertungsgruppe', { exact: true }).selectOption({ label: '3a' });
+    await pruefeAnsicht(page);
+    await nm.getByRole('button', { name: 'Lina hinzufügen' }).click();
+    await expect(kachel(page, 'Lina')).toBeVisible();
+    // die Gruppe zählt sofort mit: „3a“ hat jetzt zwei Personen
+    await kachel(page, 'Lina').click();
+    await reiter(page, 'Leaderboard');
+    await expect(page.getByRole('main')).toContainText('3a');
+  });
+
+  test('Nachmelden im Classic Race: Geschlecht, Wertungsgruppe und „Kind“ – die Kids-Wertung steht danach in der Auswahl', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Lauftreff-Abend', { teilnehmer: [{ name: 'Anna', geschlecht: 'weiblich', gruppe: 'Jugend' }, 'Ben'] });
+    await starten(page);
+    await aktion(page, 'Teilnehmer nachmelden');
+    const nm = page.getByRole('dialog');
+    await nm.getByLabel('Name', { exact: true }).fill('Kim');
+    await expect(nm.getByLabel('Geschlecht', { exact: true })).toBeVisible();
+    await expect(nm.getByLabel('Wertungsgruppe', { exact: true })).toBeVisible();
+    const kids = nm.getByRole('group', { name: 'Kids-Wertung' });
+    await expect(kids.getByRole('button', { name: 'Kein Kind' })).toHaveAttribute('aria-pressed', 'true');
+    await kids.getByRole('button', { name: 'Kind', exact: true }).click();
+    await expect(kids.getByRole('button', { name: 'Kind', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await pruefeAnsicht(page);
+    await nm.getByRole('button', { name: 'Kim hinzufügen' }).click();
+    await expect(kachel(page, 'Kim')).toBeVisible();
+    await reiter(page, 'Leaderboard');
+    await expect(page.locator('.lb-wertung-liste select option')).toHaveText(['Gesamt', 'Kids', 'Damen', 'Jugend']); // ab vier Wertungen eine Liste
+  });
+
+  test('Last One Standing: Nachmelden ist nach dem ersten Start gesperrt, mit Hinweis', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Hofrunde', { format: 'Last One Standing', teilnehmer: ['Anna', 'Ben', 'Cleo'] });
+    await starten(page);
+    await aktion(page, 'Teilnehmer nachmelden');
+    await expect(page.getByText('Bei Last One Standing ist Nachmelden nur bis zum Start der ersten Runde möglich.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hinzufügen', exact: true })).toBeDisabled();
+    await pruefeAnsicht(page);
+  });
+
+  test('Stoppuhr: keine Urkunden, auch nicht über die Adresse der Urkunden-Seite', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Bahntraining', { format: 'Stoppuhr', teilnehmer: ['Mia', 'Noah'], aus: ['Start-Countdown'] });
+    const id = await eventId(page);
+    await starten(page);
+    await page.clock.fastForward(95_000);
+    await kachel(page, 'Mia').click();
+    await expect(kachel(page, 'Mia')).toContainText('1 Runde');
+    await aktion(page, 'Beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText('Stoppuhr beendet')).toBeVisible();
+    await page.goto(`/#/event/${id}/urkunden`);
+    await expect(page.getByText('Es gibt noch keine Zeiten für eine Urkunde.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Alle 0 Urkunden · eine PDF' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Urkunde teilen' })).toBeDisabled();
+    await expect(page.locator('.dr-bogen, .ur-blatt')).toHaveCount(0);
+  });
+
+  test('„Wie wird gestartet?“ nur bei Classic Race, Schätzlauf und Spendenlauf; bei fester Zeit ohne „Einzeln“', async ({ page }) => {
+    for (const format of ['Pace Up', 'Pace Race', 'Last One Standing'] as const) {
+      await start(page);
+      await legeEventAn(page, `Ohne Frage ${format}`, { format, bis: 2 });
+      await expect(page.getByText('Wie wird gestartet?'), format).toHaveCount(0);
+      await expect(page.getByRole('radio', { name: 'In Wellen' }), format).toHaveCount(0);
+    }
+    for (const format of ['Schätzlauf', 'Spendenlauf', 'Classic Race'] as const) {
+      await start(page);
+      await legeEventAn(page, `Mit Frage ${format}`, { format, bis: 2 });
+      await expect(page.getByText('Wie wird gestartet?'), format).toBeVisible();
+      await expect(page.getByRole('radio', { name: 'Alle gemeinsam' }), format).toBeChecked();
+      await expect(page.getByRole('radio', { name: 'In Wellen' }), format).toBeVisible();
+    }
+    // Classic Race über eine Strecke: alle drei Arten; bei „Feste Zeit“ fällt „Einzeln“ weg
+    await expect(page.getByRole('radio', { name: 'Einzeln' })).toBeVisible();
+    await page.getByRole('radio', { name: 'Feste Zeit' }).click();
+    await expect(page.getByRole('radio', { name: 'In Wellen' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Einzeln' })).toHaveCount(0);
+  });
+
+  test('Spendenziel erreicht: „✓ Ziel 5 € erreicht“ im Rennen und „✓ Ziel erreicht“ im Abschluss', async ({ page }) => {
+    await page.clock.install();
+    await bisRennenBereit(page, 'Sponsorenlauf', {
+      format: 'Spendenlauf', teilnehmer: ['Mia', 'Noah'],
+      strecke: async () => {
+        const ziel = page.getByRole('textbox', { name: 'Spendenziel (freiwillig)' });
+        await ziel.fill('5');
+        await ziel.press('Enter');
+      },
+      nachTeilnehmer: async () => { await trageSponsorenEin(page, 'Mia', [{ name: 'Oma', art: 'pro Runde', betrag: '3' }]); }
+    });
+    await starten(page);
+    await page.clock.fastForward(60_000);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByRole('main')).not.toContainText('Ziel 5 € erreicht');
+    await page.clock.fastForward(60_000);
+    await kachel(page, 'Mia').click();
+    await expect(page.getByRole('main')).toContainText('✓ Ziel 5 € erreicht');
+    await pruefeAnsicht(page);
+    await aktion(page, 'Rennen beenden');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Rennen beenden' }).click();
+    await page.getByRole('link', { name: 'Zum Abschluss' }).click();
+    await expect(page.getByRole('heading', { name: 'Gemeinsam erlaufen' })).toBeVisible();
+    await expect(page.getByRole('main').locator('.spl-karte')).toContainText('✓ Ziel erreicht');
+    await pruefeAnsicht(page);
+  });
+
+  test('Wellenstart von Hand mit Start-Countdown: „Welle 2 starten“ zählt im Zeit-Kasten von 3 herunter und lässt sich abbrechen', async ({ page }) => {
+    await page.clock.install();
+    await merkeToene(page);
+    await bisRennenBereit(page, 'Wellenlauf', {
+      teilnehmer: ['Mia', 'Noah', 'Lina', 'Paul'], aus: ['Hinweis bei zu schnellen Zeiten'],
+      strecke: async () => { await page.getByRole('radio', { name: 'In Wellen' }).click(); },
+      nachTeilnehmer: async () => { for (const wer of ['Lina', 'Paul']) await page.getByLabel(`Welle von ${wer}`).selectOption('2'); }
+    });
+    await halteUhrAn(page);
+    await starten(page);
+    await page.clock.runFor(3_500); // der Start der ersten Welle zählt wie jeder Rennstart von 3 herunter
+    await expect(kachel(page, 'Mia')).toContainText('unterwegs');
+    await expect(kachel(page, 'Lina')).toContainText('Welle 2 · wartet');
+
+    // abbrechen: Welle 2 wartet weiter
+    await page.clock.fastForward(60_000);
+    await page.getByRole('button', { name: 'Welle 2 starten' }).click();
+    const kasten = page.locator('.rc-ws.laeuft');
+    await expect(kasten).toContainText('Welle 2 startet in');
+    await expect(kasten.getByRole('timer')).toHaveText('3');
+    await pruefeAnsicht(page);
+    await page.clock.runFor(1_000);
+    await expect(kasten.getByRole('timer')).toHaveText('2');
+    await kasten.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(kasten).toHaveCount(0);
+    await page.clock.runFor(3_000);
+    await expect(kachel(page, 'Lina')).toContainText('Welle 2 · wartet');
+
+    // durchzählen: Welle 2 startet mit dem Startsignal
+    await page.getByRole('button', { name: 'Welle 2 starten' }).click();
+    await page.clock.runFor(3_200);
+    await expect(page.getByText('Welle 2 gestartet · 2 Personen')).toBeVisible();
+    await expect(kachel(page, 'Lina')).toContainText('unterwegs · W2');
+    expect((await toene(page)).filter(ton => ton === 'start')).toHaveLength(2); // je ein Startsignal für Welle 1 und Welle 2
   });
 });

@@ -18,7 +18,7 @@ jobs:
   tests:
     name: Tests und Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # (bis 3.6: 20; mit den Offline-Durchläufen aller Formate dauern die Browser-Tests rund 19 Minuten)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

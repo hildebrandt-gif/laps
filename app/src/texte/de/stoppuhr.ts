@@ -150,7 +150,8 @@ export const stoppuhr = {
 
   /* Karte einer Person (Vorlagen „person“): alle Zeiten, Bestzeit, Korrektur */
   person: {
-    stand: (e: Einheit, n: number) => `Stoppuhr · ${anzahl(e, n)} · ohne Wertung`,
+    /** mit Länge steht die Distanz dabei („Stoppuhr · 3 Runden · 1,2 km · ohne Wertung“) */
+    stand: (e: Einheit, n: number, distanz = '') => ['Stoppuhr', anzahl(e, n), distanz, 'ohne Wertung'].filter(Boolean).join(' · '),
     /** einzeln gestartet: Der nächste Versuch läuft schon */
     unterwegs: (uhr: string) => `unterwegs seit ${uhr}`,
     /** „D1 · Runde 1“; mit nur einem Durchgang „Runde 1“ */

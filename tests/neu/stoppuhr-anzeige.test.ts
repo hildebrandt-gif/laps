@@ -4,6 +4,7 @@
 */
 import { describe, it, expect } from 'vitest';
 import { kachelStand, kopfZeile, korrekturStand, korrekturVerlauf, zuletztImZiel } from '../../app/src/app/rennanzeige';
+import { urkunden } from '../../app/src/app/druck';
 import { detail } from '../../app/src/app/ergebnis';
 import { streckeText } from '../../app/src/app/uebersicht';
 import type { RennenSicht } from '../../app/src/app/useRennen';
@@ -107,7 +108,7 @@ describe('Erfassungsverlauf im Korrekturmodus', () => {
 describe('Karte einer Person', () => {
   it('alle Zeiten mit Durchgang und Nummer, die Bestzeit markiert, darunter Anzahl, Beste und Durchschnitt', () => {
     const k = vorlage().karte('Noah');
-    expect(k.stand).toBe('Stoppuhr · 3 Runden · ohne Wertung');
+    expect(k.stand).toBe('Stoppuhr · 3 Runden · 1,2 km · ohne Wertung'); // mit Länge (hier 400 m) steht die Distanz dabei
     expect(k.runden.map(r => [r.titel, r.zeit, r.pace, r.hinweis])).toEqual([
       ['D1 · Runde 1', '1:38', '4:05', ''],
       ['D1 · Runde 2', '1:40', '4:10', ''],
@@ -200,10 +201,20 @@ describe('Einzeln gestartet: Kacheln, „Zuletzt“ und Verlauf', () => {
   it('Karte der Person: jede Zeit ohne Durchgang; läuft ein Versuch, steht sein Start dabei', () => {
     const u = sprints();
     const mia = u.karte('Mia');
-    expect(mia.stand).toMatch(/^Stoppuhr · 1 Runde · ohne Wertung · unterwegs seit \d\d:\d\d:\d\d$/);
+    expect(mia.stand).toMatch(/^Stoppuhr · 1 Runde · 400 m · ohne Wertung · unterwegs seit \d\d:\d\d:\d\d$/);
     expect(mia.runden.map(r => [r.titel, r.zeit])).toEqual([['Runde 1', '0:12']]);
-    expect(u.karte('Noah').stand).toBe('Stoppuhr · 1 Runde · ohne Wertung');
+    expect(u.karte('Noah').stand).toBe('Stoppuhr · 1 Runde · 400 m · ohne Wertung');
     u.tipp('Mia', '1:14');
     expect(u.karte('Mia').runden.map(r => [r.titel, r.zeit, r.hinweis])).toEqual([['Runde 1', '0:12', 'Bestzeit'], ['Runde 2', '0:14', '']]);
+  });
+});
+
+describe('Ohne Wertung', () => {
+  it('keine Urkunden – auch nicht, wenn jemand die Adresse der Urkunden-Seite direkt öffnet', () => {
+    const u = vorlage();
+    u.run({ art: 'ende', zeit: t('15:00') });
+    const s = { ...u.sicht(), daten: { event: { id: 'x', name: 'Bahntraining', datum: '2027-01-14', ort: 'Sportplatz', erstelltAm: 0, geaendertAm: 0 }, lauf: { id: 'l', eventId: 'x', regeln: u.sicht().rennen.regeln } } } as unknown as RennenSicht;
+    expect(s.st.phase).toBe('beendet');
+    expect(urkunden(s, false).liste).toEqual([]);
   });
 });

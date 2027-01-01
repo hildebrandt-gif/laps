@@ -699,7 +699,7 @@ Grundlage: `design/AENDERUNGEN.md` („Wellenstart und Einzelstart“), Vorlagen
 
 ### Stoppuhr (Teilpaket 3.5, Plan von Michi am 30.12.2026 freigegeben)
 
-Grundlage: `design/paket3/freie-zeitmessung/` (im Steckbrief „Freie Zeitmessung“). Kein Verhalten aus App 2.1. Regeln als Tests in `tests/neu/stoppuhr.test.ts`; der Baustein ist `app/src/rennlogik/formate/stoppuhr.ts` (interne Kennung `stoppuhr`).
+Grundlage: `design/paket3/freie-zeitmessung/` (Arbeitstitel bis 30.12.2026: „Freie Zeitmessung“; der Ordner behält den Namen). Kein Verhalten aus App 2.1. Regeln als Tests in `tests/neu/stoppuhr.test.ts`; der Baustein ist `app/src/rennlogik/formate/stoppuhr.ts` (interne Kennung `stoppuhr`).
 
 - **Was es ist:** eine Mehrfachstoppuhr ohne Wertung. Eine Uhr für alle; jede Erfassung (Antippen, Nummer, Scan) hält für die Person eine Zeit fest. Es gibt kein Ziel, keine Laufzeit, keine Plätze, keinen Gleichstand, kein „aufgegeben“ und kein „nicht angetreten“: Wer keine Zeit hat, steht mit null Zeiten in der Übersicht. Beendet wird von Hand.
 - **Zeiten:** Die erste Zeit einer Person in einem Durchgang zählt ab dessen Start, jede weitere ab ihrer vorigen. Ganze Sekunden, abgerundet; die Rundenzeit ist wie im Classic Race die Differenz der abgerundeten Zeiten seit dem Start (des Durchgangs).
@@ -769,6 +769,16 @@ Eigene Setzungen beim Bauen (am Prüfpunkt genannt):
 - **Stoppuhr:** Die 5 Sekunden Schutz nach dem Stopp rechnen ab der Eingabe, nicht ab dem späteren Startsignal.
 - **Platz in der Reihe:** Wer übersprungen wurde oder (Stoppuhr) schon gelaufen ist, steht hinten und bleibt dort, auch während des Countdowns und nach einem zurückgenommenen Start (vorher rückte die Person dann an ihren Platz laut Teilnehmerliste).
 - **Töne nach einer Sperre:** Ein Ton, der zu spät käme (Gerät gesperrt, Seite neu geladen), entfällt; der Startzeitpunkt bleibt der geplante.
+
+### Abschluss von Paket 3 (Teilpaket 3.6, Plan von Michi am 01.01.2027 freigegeben)
+
+Der Abgleich mit `design/AENDERUNGEN.md` steht in `docs/abschluss-paket-3.md`. Drei kleine Lücken sind dabei behoben (eigene Entscheidungen im Rahmen von Michis Freigabe „kleine Fehler gleich beheben“):
+
+- **Nachmelden im Spendenlauf:** Mit eingeschalteten Wertungsgruppen fragt das Fenster nur nach der Gruppe, nicht nach Geschlecht und Kids-Wertung: wie die Teilnehmerliste des Spendenlaufs, denn ohne Rangliste gibt es diese Wertungen dort nicht. Test: `e2e/abschluss-paket-3.spec.ts`, „Aus dem Abgleich“.
+- **Stoppuhr ohne Urkunden:** Nicht nur die Links fehlen; auch die Urkunden-Seite zeigt für eine Stoppuhr nichts, wenn jemand ihre Adresse direkt öffnet. Tests: `tests/neu/stoppuhr-anzeige.test.ts`, `e2e/abschluss-paket-3.spec.ts`.
+- **Stoppuhr, Distanz:** Mit Länge nennt die Karte der Person die Distanz („Stoppuhr · 3 Runden · 1,2 km · ohne Wertung“). Bisher stand sie nur in der Excel-Datei, obwohl der Hinweis im Assistenten „Distanz und Tempo“ verspricht. Michi entscheidet bei Prüfpunkt L, ob das bleibt.
+
+Noch offen (Fragen an Michi im Bericht): Prognosen nach geänderter Strecke neu bestätigen lassen (Nr. 7 der Tabelle „Pro Screen“, nicht gebaut) · Urkunde „DABEI“ bei Last One Standing und Pace Race für Gestartete ohne erfasste Zeit (heute bekommt nur eine Urkunde, von wem eine Zeit erfasst ist).
 
 ## Weiteres Vorgehen
 

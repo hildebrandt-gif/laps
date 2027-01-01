@@ -318,7 +318,8 @@ export function urkunden(s: RennenSicht, mitKids: boolean, zeige: UrkundenZeige 
   const zielzeiten = art === 'strecke' ? s.W.zeilen.filter(z => z.platz !== null && z.gesamt !== null).map(z => z.gesamt!) : [];
   const fruehste = Math.min(...zielzeiten), spaeteste = Math.max(...zielzeiten);
 
-  const liste: UrkundeDaten[] = s.W.zeilen.filter(z => z.abschnitte.some(a => a?.sek !== undefined)).map(z => {
+  // Stoppuhr: ohne Wertung gibt es keine Urkunden – auch nicht über die direkte Adresse der Seite (design/AENDERUNGEN.md, „Stoppuhr“)
+  const liste: UrkundeDaten[] = s.W.zeilen.filter(z => regeln.format !== 'stoppuhr' && z.abschnitte.some(a => a?.sek !== undefined)).map(z => {
     const p = z.teilnehmer;
     // Pace Race: nur die geschafften Runden (im Limit); eine Runde über dem Limit steht nicht auf der Urkunde
     const zeiten = z.abschnitte.map((a, i) => ({ nr: i + 1, sek: ausscheiden && !a?.imLimit ? undefined : a?.sek })).filter((r): r is { nr: number; sek: number } => r.sek !== undefined);

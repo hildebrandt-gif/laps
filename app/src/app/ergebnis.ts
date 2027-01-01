@@ -795,7 +795,7 @@ function stoppuhrDetail(s: RennenSicht, z: Zeile): Detail {
   const sp = su.uebersicht.spalten;
   return {
     // einzeln gestartet: Läuft gerade ein Versuch, steht sein Start dabei
-    teilnehmer: z.teilnehmer, stand: su.person.stand(e, runden.length) + (z.start != null && s.st.phase === 'laeuft' ? ' · ' + su.person.unterwegs(uhrzeit(z.start)) : ''), runden, letzte, eineStrecke: false,
+    teilnehmer: z.teilnehmer, stand: su.person.stand(e, runden.length, km > 0 && runden.length ? laengeText(runden.length * km) : '') + (z.start != null && s.st.phase === 'laeuft' ? ' · ' + su.person.unterwegs(uhrzeit(z.start)) : ''), runden, letzte, eineStrecke: false,
     werte: [{ titel: su.mehrere(e), wert: String(runden.length) }, { titel: sp.beste, wert: zeit(z.beste ?? null) }, { titel: sp.schnitt, kurz: sp.schnittKurz, wert: zeit(schnittSek(z.gesamt ?? 0, runden.length, aufloesungVon(regeln))) }]
   };
 }

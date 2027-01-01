@@ -29,6 +29,8 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
   const regeln = s.rennen.regeln;
   // Stoppuhr: ohne Wertung gibt es keine Wertungsgruppen, kein Geschlecht und keine Kids-Wertung
   const mitGruppen = !!event.wertungsgruppen && regeln.format !== 'stoppuhr';
+  // Spendenlauf: wie in der Teilnehmerliste nur die Gruppe – ohne Rangliste gibt es weder Geschlechter- noch Kids-Wertung
+  const mitWertungen = mitGruppen && regeln.format !== 'spendenlauf';
   const [name, setName] = useState('');
   const [kind, setKind] = useState(false);
   const [geschlecht, setGeschlecht] = useState<Geschlecht | null>(null);
@@ -146,11 +148,13 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
             </label>
           )}
           {/* mit „Wertungsgruppen“: Geschlecht, Wertungsgruppe (wenn es welche gibt) und Kids-Wertung */}
-          {mitGruppen && (
+          {mitGruppen && (mitWertungen || !!event.gruppen?.length) && (
             <div className="nm-angaben">
-              <label className="nm-feld">{t.wertungsgruppen.spalten.geschlecht}
-                <GeschlechtWahl wert={geschlecht ?? undefined} label={t.wertungsgruppen.spalten.geschlecht} onWahl={setGeschlecht} />
-              </label>
+              {mitWertungen && (
+                <label className="nm-feld">{t.wertungsgruppen.spalten.geschlecht}
+                  <GeschlechtWahl wert={geschlecht ?? undefined} label={t.wertungsgruppen.spalten.geschlecht} onWahl={setGeschlecht} />
+                </label>
+              )}
               {!!event.gruppen?.length && (
                 <label className="nm-feld">{t.wertungsgruppen.spalten.gruppe}
                   <GruppenWahl gruppen={event.gruppen} wert={gruppe ?? undefined} label={t.wertungsgruppen.spalten.gruppe} onWahl={setGruppe} />
@@ -158,7 +162,7 @@ export function Nachmeldung({ leit, onSchliessen }: { leit: Leitstand; onSchlies
               )}
             </div>
           )}
-          {mitGruppen && (
+          {mitWertungen && (
             <div className="nm-wahl" role="group" aria-label={tx.kids}>
               <span>{tx.kids}</span>
               <div>

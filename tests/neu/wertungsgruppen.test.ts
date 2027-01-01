@@ -7,7 +7,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { urkunden } from '../../app/src/app/druck';
-import { ehrung, exportZusatz, fuerWertung, tabelle, wertungen, wertungMit } from '../../app/src/app/ergebnis';
+import { bildSeiten, ehrung, exportZusatz, fuerWertung, tabelle, wertungen, wertungMit } from '../../app/src/app/ergebnis';
 import type { RennenSicht } from '../../app/src/app/useRennen';
 import { alsRennen, gruppenNameFehler, oeffneSpeicher, optionenVon, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
 import type { EventDaten, Speicher } from '../../app/src/daten';
@@ -227,6 +227,91 @@ describe('Auswahl der Wertung', () => {
     expect(plaetze(s, 'gruppe-' + jugend.id)).toEqual(['1 Cleo', '1 Emil', '2 Kim']);
     expect(plaetze(s, 'damen')).toEqual(['1 Anna', '1 Cleo', '2 Dana']);
   });
+});
+
+/*
+  Abschluss von Paket 3 (Teilpaket 3.6): dieselben Wertungen in jedem Format mit Rangliste. Das Feld ist überall
+  dasselbe und kommt überall in derselben Reihenfolge an: Ben, Anna, Cleo, Emil, Dana, Kim.
+*/
+describe('In jedem Format mit Rangliste: Auswahl, Podest, Urkunde, Ergebnisbild und Excel', () => {
+  const REIHE = ['Ben', 'Anna', 'Cleo', 'Emil', 'Dana', 'Kim'];
+  type Feld = Awaited<ReturnType<typeof mitAngaben>>;
+  const tipp = (x: Feld, name: string, zeit: string) => sp.eingabe(x.e, { art: 'erfassung', teilnehmer: x.id[name]!, zeit: t(zeit), quelle: 'tippen' });
+
+  const LAEUFE: Record<string, () => Promise<Feld>> = {
+    // zwei Runden, alle in der zweiten zehn Sekunden schneller: keine Strafe, die Gesamtzeit entscheidet
+    'Pace Up': async () => {
+      const x = await mitAngaben('pace-up');
+      await sp.regelnAendern(x.e, { runden: 2, rundenKm: 1 });
+      await sp.eingabe(x.e, { art: 'start', zeit: T0 });
+      for (const [i, name] of REIHE.entries()) await tipp(x, name, `${5 + i}:00`);
+      await sp.eingabe(x.e, { art: 'start', zeit: t('12:00') });
+      for (const [i, name] of REIHE.entries()) await tipp(x, name, `${16 + i * 2}:50`);
+      return x;
+    },
+    // jede Runde bleibt die letzte Person der Reihe weg: Kim schafft keine Runde, Ben alle fünf
+    'Pace Race': async () => {
+      const x = await mitAngaben('pace-race');
+      await sp.regelnAendern(x.e, { rundenKm: 1, limitSek: 480, limitSchritt: 30 });
+      for (let runde = 1; runde <= 5; runde++) {
+        const start = (runde - 1) * 10;
+        await sp.eingabe(x.e, { art: 'start', zeit: t(`${start}:00`) });
+        for (const [i, name] of REIHE.slice(0, 6 - runde).entries()) await tipp(x, name, `${start + 5}:${10 + i}`);
+        if (sicht(await daten(x.e)).st.phase === 'laeuft') await sp.eingabe(x.e, { art: 'zielschluss', zeit: t(`${start + 9}:00`) });
+      }
+      return x;
+    },
+    // alle schätzen 25:00 und laufen der Reihe nach je zehn Sekunden mehr daneben
+    'Schätzlauf': async () => {
+      const x = await mitAngaben('schaetzlauf');
+      for (const name of REIHE) await sp.prognoseSetzen(x.id[name]!, 1500);
+      await sp.eingabe(x.e, { art: 'start', zeit: T0 });
+      for (const [i, name] of REIHE.entries()) await tipp(x, name, `25:${10 + i * 10}`);
+      await sp.aufloesungSetzen(x.e, 1); // Plätze und Wertungen gibt es erst nach der Auflösung
+      return x;
+    }
+  };
+
+  for (const [format, lauf] of Object.entries(LAEUFE)) {
+    it(`${format}: jede Wertung zählt ihre Plätze neu, mit eigenem Podest, Zeile auf der Urkunde, Ergebnisbild und Spalte in der Excel-Datei`, async () => {
+      const x = await lauf();
+      const s = sicht(await daten(x.e));
+      expect(s.st.phase).toBe('beendet');
+      expect(wertungen(s).map(w => w.name)).toEqual(['Gesamt', 'Kids', 'Damen', 'Herren', 'Jugend', 'Team Nord']);
+      expect(plaetze(s, 'gesamt')).toEqual(['1 Ben', '2 Anna', '3 Cleo', '4 Emil', '5 Dana', '6 Kim']);
+      expect(plaetze(s, 'damen')).toEqual(['1 Anna', '2 Cleo', '3 Dana']);
+      expect(plaetze(s, 'herren')).toEqual(['1 Ben', '2 Emil']);
+      expect(plaetze(s, 'kids')).toEqual(['1 Kim']);
+      expect(plaetze(s, 'gruppe-' + x.jugend.id)).toEqual(['1 Cleo', '2 Emil', '3 Kim']);
+
+      // Siegerehrung der gewählten Wertung
+      const damen = fuerWertung(s, wertungMit(s, 'damen'));
+      expect(ehrung(damen).titel).toBe('Anna gewinnt!');
+      expect(ehrung(damen).stufen.map(st => `${st.platz}: ${st.personen.map(p => p.name).join('+')}`)).toEqual(['1: Anna', '2: Cleo', '3: Dana']);
+
+      // Urkunde: Gesamtplatz groß, die Podestplätze der eigenen Wertungen als Zeilen darunter
+      const { liste } = urkunden(s, true);
+      const von = (name: string) => { const u = liste.find(v => v.name === name)!; return { block: u.block.art === 'platz' ? `${u.block.zahl}. ${u.block.wertung}` : u.block.art, zusatz: u.zusatz }; };
+      expect(von('Ben').zusatz).toEqual(['Herren-Wertung: 1. Platz', 'Wertung Team Nord: 1. Platz']);
+      expect(von('Cleo').zusatz).toEqual(['Damen-Wertung: 2. Platz', 'Wertung Jugend: 1. Platz']);
+      expect(von('Emil')).toEqual({ block: '2. Herren-Wertung', zusatz: ['Wertung Jugend: 2. Platz'] });
+
+      // Ergebnisbild der gewählten Wertung: ihr Name im Kopf, nur ihre Personen, Plätze neu gezählt
+      const [bild] = bildSeiten(damen, '4. Dezember 2026', 'Damen');
+      expect(`${bild!.stand} ${bild!.schaetzlauf?.kopf ?? ''}`).toContain('Damen');
+      expect(bild!.zeilen.map(z => `${z.platz} ${z.name}`)).toEqual(['1 Anna', '2 Cleo', '3 Dana']);
+
+      // Excel: Geschlecht und Wertungsgruppe hinter dem Namen, am Ende je Wertung der Platz darin
+      const zeilen = ergebnisTabelle(s.rennen, format, false, exportZusatz(s));
+      const kopf = zeilen.find(z => z[0] === 'Platz')!;
+      expect(kopf.slice(0, 4)).toEqual(['Platz', 'Name', 'Geschlecht', 'Wertungsgruppe']);
+      expect(kopf.slice(-5)).toEqual(['Platz Kids', 'Platz Damen', 'Platz Herren', 'Platz Jugend', 'Platz Team Nord']);
+      const zeile = (name: string) => { const z = zeilen.find(v => v[1] === name)!; return [...z.slice(0, 4), ...z.slice(-5)]; };
+      expect(zeile('Ben')).toEqual([1, 'Ben', 'männlich', 'Team Nord', '', '', 1, '', 1]);
+      expect(zeile('Cleo')).toEqual([3, 'Cleo', 'weiblich', 'Jugend', '', 2, '', 1, '']);
+      expect(zeile('Kim')).toEqual([6, 'Kim', '', 'Jugend', 1, '', '', 3, '']);
+    });
+  }
 });
 
 describe('Urkunde und Excel-Datei', () => {

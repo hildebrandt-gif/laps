@@ -1,6 +1,6 @@
 /*
-  Stoppuhr (Teilpaket 3.5; im Steckbrief „Freie Zeitmessung“)
-  -----------------------------------------------------------
+  Stoppuhr (Teilpaket 3.5; Arbeitstitel bis 30.12.2026: „Freie Zeitmessung“)
+  --------------------------------------------------------------------------
   Kein Format aus App 2.1. Regeln: design/paket3/freie-zeitmessung/LIESMICH.md und docs/05 („Stoppuhr“).
 
   Eine Mehrfachstoppuhr ohne Wertung: eine Uhr für alle, jede Erfassung hält für die Person eine Zeit fest.

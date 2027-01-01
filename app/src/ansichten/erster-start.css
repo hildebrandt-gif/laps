@@ -88,7 +88,7 @@
 .es-karte-text { margin: 6px 22px 0 !important; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--text-weich); }
 /* 1 Einheit = 1 px im Entwurf; in schmalen Karten entsprechend kleiner (nur die Papier-Bilder rechnen damit).
    Eine einheitliche Bildfläche; die Vorschau ohne Begleittext (Formate) nutzt dessen Platz mit. */
-/* 364 px (bis Teilpaket 3.3: 330 px): Seit es fünf Formate gibt, braucht die Vorschau „Formate“ mehr Höhe; alle fünf Vorschauen bleiben gleich hoch */
+/* 364 px: Die Vorschau „Formate“ braucht für ihre sechs Zeilen diese Höhe; alle fünf Vorschauen bleiben gleich hoch */
 .es-bild { --e: min(1px, calc(100cqw / 520)); --es-bildhoehe: 364px; flex: none; height: var(--es-bildhoehe); margin: 14px 22px 22px; display: flex; flex-direction: column; }
 .es-karte.ohne-text .es-bild { height: calc(var(--es-bildhoehe) + 2.9 * 15px + 6px); }
 
@@ -220,7 +220,7 @@
   .es-hinweis { padding: 14px 16px; }
 }
 
-/* iPad quer (820 px hoch): Seit die Vorschau für fünf Formate höher ist, rücken die Bereiche enger zusammen – alles bleibt ohne Scrollen sichtbar */
+/* iPad quer (820 px hoch): Weil die Vorschau „Formate“ so hoch ist, rücken die Bereiche enger zusammen – alles bleibt ohne Scrollen sichtbar */
 @media (min-width: 1001px) and (max-height: 860px) {
   .es { padding-top: 24px; row-gap: 28px; }
 }

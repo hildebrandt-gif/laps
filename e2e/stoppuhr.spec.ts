@@ -276,7 +276,7 @@ test.describe('Stoppuhr: Übersicht und Person', () => {
     await reiter(page, 'Übersicht').click();
     await zeilen(page).nth(1).click();
     const karteNoah = page.getByRole('dialog', { name: /Noah/ });
-    await expect(karteNoah).toContainText('Stoppuhr · 3 Runden · ohne Wertung');
+    await expect(karteNoah).toContainText('Stoppuhr · 3 Runden · 1,2 km · ohne Wertung');
     const runden = karteNoah.locator('.ld-zeile');
     await expect(runden).toHaveText([/^D1 · Runde 11:38,0/, /^D1 · Runde 21:40,0/, /^D2 · Runde 11:36,0.*Bestzeit$/]);
     if (!schmal(page)) await expect(runden.nth(0)).toContainText('4:05/km');
@@ -307,7 +307,7 @@ test.describe('Stoppuhr: Übersicht und Person', () => {
     await karteNoah.getByRole('button', { name: 'D1 · Runde 1, 1:38,0: korrigieren' }).click();
     await karteNoah.getByRole('button', { name: 'Zeit löschen' }).click();
     await expect(page.getByText('Zeit gelöscht')).toBeVisible();
-    await expect(karteNoah).toContainText('Stoppuhr · 1 Runde · ohne Wertung');
+    await expect(karteNoah).toContainText('Stoppuhr · 1 Runde · 400 m · ohne Wertung');
     await page.keyboard.press('Escape');
     await expect(zeilen(page).nth(1)).toContainText(/^02Noah1/);
     await expect(zeilen(page).nth(2)).toContainText(/^03Lina11:36,0/);
