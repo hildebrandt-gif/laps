@@ -22,7 +22,8 @@
 import { finde, nachStartnummer } from '../gemeinsam';
 import { DOPPELSCHUTZ_MS } from '../schutz';
 import { amStart, startartenLeeren, stoppuhrEinzeln } from '../startarten';
-import { sek } from '../zeit';
+import { aufloesungVon, glatt, inAufloesung, sek } from '../zeit';
+import type { Aufloesung } from '../zeit';
 import { fehler } from '../typen';
 import type { Abschnitt, Ergebnis, Format, Kontext, StartZiel, Status, Teilnehmer, Wertung, Zeile, Zustand } from '../typen';
 import { klassisch } from './klassisch';
@@ -39,16 +40,16 @@ function durchgangBei(starts: number[], zeitpunkt: number): number {
 
 interface Zeit { durchgang: number; sek: number; kumuliert: number }
 
-/** Die Zeiten einer Person der Reihe nach: Durchgang, Rundenzeit und Zeit seit dem Start des Durchgangs (ganze Sekunden). */
-function zeitenVon(z: Zustand, id: string): Zeit[] {
+/** Die Zeiten einer Person der Reihe nach: Durchgang, Rundenzeit und Zeit seit dem Start des Durchgangs (in der Auflösung des Events). */
+function zeitenVon(z: Zustand, id: string, a: Aufloesung): Zeit[] {
   if (z.start === null) return [];
   const starts = durchgaengeVon(z);
   const aus: Zeit[] = [];
   let dVor = -1, kumVor = 0;
   for (const ms of z.durchfahrten[id] ?? []) {
     const d = durchgangBei(starts, z.start + ms);
-    const kum = sek(z.start + ms - starts[d]!);
-    aus.push({ durchgang: d, sek: kum - (d === dVor ? kumVor : 0), kumuliert: kum });
+    const kum = sek(z.start + ms - starts[d]!, a);
+    aus.push({ durchgang: d, sek: glatt(kum - (d === dVor ? kumVor : 0)), kumuliert: kum });
     dVor = d;
     kumVor = kum;
   }
@@ -77,11 +78,12 @@ function status(z: Zustand, k: Kontext): Status {
 }
 
 function wertung(z: Zustand, k: Kontext): Wertung {
+  const a = aufloesungVon(k.regeln);
   const zeilen: Zeile[] = k.teilnehmer.map(p => {
-    const zeiten = zeitenVon(z, p.id);
+    const zeiten = zeitenVon(z, p.id, a);
     const abschnitte: Abschnitt[] = zeiten.map(x => ({ zustand: 'final', sek: x.sek, kumuliert: x.kumuliert, durchgang: x.durchgang }));
     return {
-      teilnehmer: p, abschnitte, runden: zeiten.length, gesamt: zeiten.reduce((n, x) => n + x.sek, 0), imZiel: false,
+      teilnehmer: p, abschnitte, runden: zeiten.length, gesamt: glatt(zeiten.reduce((n, x) => n + x.sek, 0)), imZiel: false,
       status: 'gewertet', platz: null, rueckstand: 0, strafen: 0, beste: zeiten.length ? Math.min(...zeiten.map(x => x.sek)) : null
     };
   });
@@ -161,12 +163,13 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
   },
 
   wertung(z, k) {
+    const a = aufloesungVon(k.regeln);
     const zeilen: Zeile[] = k.teilnehmer.map(p => {
       const um = z.stopps?.[p.id] ?? [];
-      const zeiten = (z.durchfahrten[p.id] ?? []).map(ms => sek(ms));
+      const zeiten = (z.durchfahrten[p.id] ?? []).map(ms => sek(ms, a));
       const abschnitte: Abschnitt[] = zeiten.map((s, i) => ({ zustand: 'final', sek: s, kumuliert: s, durchgang: 0, ...(um[i] !== undefined ? { um: um[i] } : {}) }));
       return {
-        teilnehmer: p, abschnitte, runden: zeiten.length, gesamt: zeiten.reduce((n, s) => n + s, 0), imZiel: false,
+        teilnehmer: p, abschnitte, runden: zeiten.length, gesamt: glatt(zeiten.reduce((n, s) => n + s, 0)), imZiel: false,
         status: 'gewertet', platz: null, rueckstand: 0, strafen: 0, beste: zeiten.length ? Math.min(...zeiten) : null,
         start: z.start === null ? null : z.starts?.[p.id] ?? null
       };
@@ -238,7 +241,8 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
     delete z.starts![id];
     z.folge.push(id);
     z.hinten = [...(z.hinten ?? []).filter(x => x !== id), id];
-    return { ok: true, runde: sp.length - 1, sek: sek(ms), gesamt: sek(ms), imZiel: false };
+    const s = sek(ms, aufloesungVon(k.regeln));
+    return { ok: true, runde: sp.length - 1, sek: s, gesamt: s, imZiel: false };
   },
 
   letzteZurueck(z) {
@@ -262,6 +266,8 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
       um.splice(i, 1);
       return { ok: true };
     }
+    const a = aufloesungVon(k.regeln);
+    s = inAufloesung(s, a);
     if (!(s > 0)) return fehler('ungueltige-zeit');
     if (i < 0 || i > sp.length) return fehler('reihenfolge');
     if (i === sp.length) {
@@ -271,7 +277,7 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
       return { ok: true };
     }
     // wie im Classic Race: Die Bruchteile der gemessenen Zeit bleiben, es ändert sich die gewertete Zeit
-    sp[i] = sp[i]! + (s - sek(sp[i]!)) * 1000;
+    sp[i] = sp[i]! + Math.round((s - sek(sp[i]!, a)) * 1000);
     return { ok: true };
   },
 
@@ -336,7 +342,7 @@ export const stoppuhr: Format = {
     if (durchgaengeVon(z).includes(zeit)) return fehler('ungueltige-zeit');
     const r = klassisch.zaehlen(z, k, id, zeit, nachtraeglich);
     if (!r.ok) return r;
-    const x = zeitenVon(z, id)[r.runde]!;
+    const x = zeitenVon(z, id, aufloesungVon(k.regeln))[r.runde]!;
     return { ok: true, runde: r.runde, sek: x.sek, gesamt: x.kumuliert, imZiel: false };
   },
 
@@ -347,12 +353,14 @@ export const stoppuhr: Format = {
     if (s == null) return klassisch.zeitSetzen(z, k, id, i, null);
     if (z.start === null) return fehler('nicht-gestartet');
     if (!finde(k.teilnehmer, id)) return fehler('unbekannt');
+    const a = aufloesungVon(k.regeln);
+    s = inAufloesung(s, a);
     if (!(s > 0)) return fehler('ungueltige-zeit');
     const start = z.start, starts = durchgaengeVon(z);
     const sp = (z.durchfahrten[id] ??= []);
     if (i < 0 || i > sp.length) return fehler('reihenfolge');
     const dVon = (ms: number) => durchgangBei(starts, start + ms);
-    const seitStart = (ms: number, d: number) => sek(start + ms - starts[d]!);
+    const seitStart = (ms: number, d: number) => sek(start + ms - starts[d]!, a);
     /** Ab hier (Millisekunden seit dem ersten Start) gehört eine Zeit schon zum nächsten Durchgang. */
     const ende = (d: number) => (d + 1 < starts.length ? starts[d + 1]! - start : Infinity);
     if (i === sp.length) {
@@ -360,7 +368,7 @@ export const stoppuhr: Format = {
       if (!Number.isInteger(d) || d < 0 || d >= starts.length) return fehler('keine-runde');
       const inD = sp.filter(ms => dVon(ms) === d);
       const vorher = inD.length ? seitStart(inD[inD.length - 1]!, d) : 0;
-      const neu = starts[d]! - start + (vorher + s) * 1000;
+      const neu = starts[d]! - start + Math.round((vorher + s) * 1000);
       if (neu >= ende(d)) return fehler('ungueltige-zeit');
       sp.push(neu);
       sp.sort((a, b) => a - b);
@@ -369,7 +377,7 @@ export const stoppuhr: Format = {
     }
     const d = dVon(sp[i]!);
     const vorher = i > 0 && dVon(sp[i - 1]!) === d ? seitStart(sp[i - 1]!, d) : 0;
-    const delta = (s - (seitStart(sp[i]!, d) - vorher)) * 1000;
+    const delta = Math.round((s - (seitStart(sp[i]!, d) - vorher)) * 1000);
     let bis = i;
     while (bis < sp.length && dVon(sp[bis]!) === d) bis++;
     if (sp[bis - 1]! + delta >= ende(d)) return fehler('ungueltige-zeit');
@@ -405,15 +413,16 @@ export interface StoppuhrZeile {
   teilnehmer: Teilnehmer;
   /** Zahl der Zeiten in der Auswahl. */
   anzahl: number;
-  /** Bestzeit, Durchschnitt (auf ganze Sekunden gerundet), zuletzt erfasste Zeit und Summe aller Zeiten in Sekunden; null = keine Zeit. */
+  /** Bestzeit, Durchschnitt (gerundet auf die Auflösung des Events), zuletzt erfasste Zeit und Summe aller Zeiten in Sekunden; null = keine Zeit. */
   beste: number | null;
   schnitt: number | null;
   letzte: number | null;
   summe: number;
 }
 
-/** Durchschnitt in ganzen Sekunden (kaufmännisch gerundet); null ohne Zeit. */
-export const schnittSek = (summe: number, anzahl: number): number | null => (anzahl > 0 ? Math.round(summe / anzahl) : null);
+/** Durchschnitt, kaufmännisch gerundet auf ganze Sekunden oder – in Zehntel-Events – auf Zehntel; null ohne Zeit. */
+export const schnittSek = (summe: number, anzahl: number, a: Aufloesung = 'sekunden'): number | null =>
+  (anzahl > 0 ? (a === 'zehntel' ? Math.round((summe / anzahl) * 10) / 10 : Math.round(summe / anzahl)) : null);
 
 /**
  * Die Übersicht der Stoppuhr: je Person Anzahl, Bestzeit, Durchschnitt und letzte Zeit – über alle Durchgänge
@@ -421,12 +430,12 @@ export const schnittSek = (summe: number, anzahl: number): number | null => (anz
  * schnellste zuerst, wer keine Zeit hat, steht am Ende; bei gleicher Bestzeit entscheidet die Startnummer.
  * Plätze gibt es in keinem Fall.
  */
-export function stoppuhrUebersicht(W: Wertung, durchgang: number | null = null, nach: 'nummer' | 'beste' = 'nummer'): StoppuhrZeile[] {
+export function stoppuhrUebersicht(W: Wertung, durchgang: number | null = null, nach: 'nummer' | 'beste' = 'nummer', a: Aufloesung = 'sekunden'): StoppuhrZeile[] {
   const zeilen: StoppuhrZeile[] = W.zeilen.filter(r => r.status !== 'nicht-angetreten').map(r => {
     const zeiten = r.abschnitte.filter((a): a is Abschnitt => a !== null && a.sek !== undefined && (durchgang === null || a.durchgang === durchgang)).map(a => a.sek!);
-    const summe = zeiten.reduce((n, x) => n + x, 0);
+    const summe = glatt(zeiten.reduce((n, x) => n + x, 0));
     return {
-      teilnehmer: r.teilnehmer, anzahl: zeiten.length, summe, schnitt: schnittSek(summe, zeiten.length),
+      teilnehmer: r.teilnehmer, anzahl: zeiten.length, summe, schnitt: schnittSek(summe, zeiten.length, a),
       beste: zeiten.length ? Math.min(...zeiten) : null, letzte: zeiten.length ? zeiten[zeiten.length - 1]! : null
     };
   });

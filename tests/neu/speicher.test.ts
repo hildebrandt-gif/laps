@@ -9,7 +9,7 @@ import { openDB } from 'idb';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { alsRennen, leseSicherung, leseSicherungen, oeffneSpeicher, pruefeSicherung, SpeicherProblem } from '../../app/src/daten';
 import type { Sicherung, Speicher } from '../../app/src/daten';
-import { kidsWertung, status, wertung } from '../../app/src/rennlogik';
+import { aufloesungVon, kidsWertung, status, wertung } from '../../app/src/rennlogik';
 import { T0, ms, t } from '../hilfen/zeit.js';
 
 let nr = 0;
@@ -735,5 +735,83 @@ describe('Gleichstand: Voreinstellung für neue Events', () => {
   it('das Proberennen folgt der neuen Voreinstellung', async () => {
     const d = await sp.proberennenAnlegen({ name: 'Proberennen', format: 'klassisch', regeln: { rundenKm: 1, runden: 1, wertungsart: 'strecke' }, namen: ['Mia', 'Noah'] }, T0);
     expect(d.lauf.regeln.gleichstand).toBe('fortlaufend');
+  });
+});
+
+describe('Zeitauflösung: Vorauswahl für neue Events', () => {
+  const aufloesung = async (id: string) => aufloesungVon((await daten(id)).lauf.regeln);
+
+  it('ein neues Event folgt der Strecke: Classic Race bis 1 km in Zehnteln, darüber in Sekunden', async () => {
+    const { id } = await rennen();
+    expect((await daten(id)).lauf.regeln.zeitaufloesung).toBe('auto');
+    expect(await aufloesung(id)).toBe('sekunden'); // noch ohne Strecke
+    await sp.regelnAendern(id, { rundenKm: 0.1 });
+    expect(await aufloesung(id)).toBe('zehntel');
+    await sp.regelnAendern(id, { rundenKm: 5 });
+    expect(await aufloesung(id)).toBe('sekunden');
+    // vor dem Start bleibt es bei der Vorauswahl
+    expect((await daten(id)).lauf.regeln.zeitaufloesung).toBe('auto');
+  });
+
+  it('eine eigene Wahl gilt, auch wenn sich die Strecke ändert', async () => {
+    const { id } = await rennen();
+    await sp.regelnAendern(id, { rundenKm: 5, zeitaufloesung: 'zehntel' });
+    expect(await aufloesung(id)).toBe('zehntel');
+    await sp.regelnAendern(id, { rundenKm: 10 });
+    expect(await aufloesung(id)).toBe('zehntel');
+    expect(await problem(sp.regelnAendern(id, { zeitaufloesung: 'hundertstel' as never }))).toBe('ungueltig');
+  });
+
+  it('nach dem Start bleibt, was bis dahin galt: Eine berichtigte Strecke stellt die Wertung nicht um', async () => {
+    const { id, a } = await rennen();
+    await sp.regelnAendern(id, { rundenKm: 0.8 });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('2:41.39') });
+    await sp.regelnAendern(id, { rundenKm: 1.2 });
+    const d = await daten(id);
+    expect(d.lauf.regeln).toMatchObject({ rundenKm: 1.2, zeitaufloesung: 'zehntel' });
+    expect(wertung(alsRennen(d)).zeilen[0]!.gesamt).toBe(161.3);
+    // umstellen lässt es sich weiter, auch nach dem Rennen
+    await sp.regelnAendern(id, { zeitaufloesung: 'sekunden' });
+    expect(wertung(alsRennen(await daten(id))).zeilen[0]!.gesamt).toBe(161);
+  });
+
+  it('ein Event ohne Angabe (von vor der Einführung) bleibt bei Sekunden – auch ein kurzes, auch nach dem Laden aus einer Sicherung', async () => {
+    const { id, a } = await rennen();
+    await sp.regelnAendern(id, { rundenKm: 0.1 });
+    await sp.eingabe(id, { art: 'start', zeit: T0 });
+    await sp.eingabe(id, { art: 'erfassung', teilnehmer: a.id, quelle: 'rennleitung', zeit: t('0:12.39') });
+    const alt = await sp.sicherung(id);
+    delete alt.lauf.regeln.zeitaufloesung; // so sehen die Regeln aller Events von vorher aus
+    await sp.sicherungLaden(alt, { ersetzen: true });
+    const d = await daten(id);
+    expect(d.lauf.regeln.zeitaufloesung).toBeUndefined();
+    expect(wertung(alsRennen(d)).zeilen[0]!.gesamt).toBe(12);
+    // eine berichtigte Strecke ändert daran nichts
+    await sp.regelnAendern(id, { rundenKm: 0.2 });
+    expect((await daten(id)).lauf.regeln.zeitaufloesung).toBeUndefined();
+  });
+
+  it('Format wechseln: Es gilt wieder die Vorauswahl – im alten Event ohne Angabe bleiben Sekunden', async () => {
+    const neu = await sp.eventAnlegen({ name: 'Neu', format: 'pace-up' }, T0);
+    expect((await sp.formatWechseln(neu.event.id, 'stoppuhr')).regeln.zeitaufloesung).toBe('auto');
+    expect(await aufloesung(neu.event.id)).toBe('zehntel'); // Stoppuhr ohne Länge
+    await sp.regelnAendern(neu.event.id, { zeitaufloesung: 'sekunden' });
+    expect((await sp.formatWechseln(neu.event.id, 'klassisch')).regeln.zeitaufloesung).toBe('auto');
+
+    const alt = await sp.sicherung(neu.event.id);
+    delete alt.lauf.regeln.zeitaufloesung;
+    await sp.sicherungLaden(alt, { ersetzen: true });
+    expect((await sp.formatWechseln(neu.event.id, 'stoppuhr')).regeln.zeitaufloesung).toBeUndefined();
+    expect(await aufloesung(neu.event.id)).toBe('sekunden');
+  });
+
+  it('das Proberennen folgt der Vorauswahl: Classic Race über 1 km und die Stoppuhr mit 400-m-Runden in Zehnteln', async () => {
+    const k = await sp.proberennenAnlegen({ name: 'Proberennen', format: 'klassisch', regeln: { rundenKm: 1, runden: 1, wertungsart: 'strecke' }, namen: ['Mia', 'Noah'] }, T0);
+    expect(aufloesungVon(k.lauf.regeln)).toBe('zehntel');
+    const s = await sp.proberennenAnlegen({ name: 'Proberennen', format: 'stoppuhr', regeln: { rundenKm: 0.4 }, namen: ['Mia', 'Noah'] }, T0);
+    expect(aufloesungVon(s.lauf.regeln)).toBe('zehntel');
+    const p = await sp.proberennenAnlegen({ name: 'Proberennen', format: 'pace-up', regeln: { rundenKm: 1, runden: 3 }, namen: ['Mia', 'Noah'] }, T0);
+    expect(aufloesungVon(p.lauf.regeln)).toBe('sekunden');
   });
 });

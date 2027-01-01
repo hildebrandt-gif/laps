@@ -43,7 +43,7 @@ describe('Pace Race · Limit und nötiges Tempo', () => {
   const regeln = { ...standardRegeln('pace-race'), rundenKm: 1.2, limitSek: 480, limitSchritt: 30 };
 
   it('Limit ohne führende Null, lange Limits mit Stunden', () => {
-    expect([480, 90, 60, 3750].map(fmtLimit)).toEqual(['8:00', '1:30', '1:00', '1:02:30']);
+    expect([480, 90, 60, 3750].map(s => fmtLimit(s))).toEqual(['8:00', '1:30', '1:00', '1:02:30']);
   });
 
   it('das Tempo kommt aus Limit und Rundenlänge: 6:00 auf 1,2 km sind 5:00 min/km', () => {

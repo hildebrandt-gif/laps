@@ -34,6 +34,7 @@ function regelnGueltig(r: unknown): r is Regeln {
     && (r.wertungsart === undefined || r.wertungsart === 'strecke' || r.wertungsart === 'runden' || r.wertungsart === 'zeit')
     && (r.dauerSek === undefined || (istZahl(r.dauerSek) && r.dauerSek >= 0 && r.dauerSek <= 7 * 86400))
     && (r.gleichstand === undefined || r.gleichstand === 'ueberspringen' || r.gleichstand === 'fortlaufend')
+    && (r.zeitaufloesung === undefined || r.zeitaufloesung === 'auto' || r.zeitaufloesung === 'sekunden' || r.zeitaufloesung === 'zehntel')
     && (r.schaetzung === undefined || r.schaetzung === 'eigene' || r.schaetzung === 'gemeinsam')
     && (r.zielzeitSek === undefined || (Number.isInteger(r.zielzeitSek) && (r.zielzeitSek as number) > 0 && (r.zielzeitSek as number) < 86400))
     && (r.spendenzielCent === undefined || (Number.isInteger(r.spendenzielCent) && (r.spendenzielCent as number) >= 0 && (r.spendenzielCent as number) <= SPENDENZIEL_EURO_MAX * 100))

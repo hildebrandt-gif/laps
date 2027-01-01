@@ -29,6 +29,12 @@ export interface Rennen {
  */
 export const GLEICHSTAND_NEU: Gleichstand = 'fortlaufend';
 
+/**
+ * Zeitauflösung in neu angelegten Events: die Vorauswahl nach der Strecke (docs/05, „Zeitauflösung in Zehnteln“).
+ * Steht wie der Gleichstand nicht in standardRegeln(): Regeln ohne Angabe – alle Events von davor – werten in Sekunden.
+ */
+export const ZEITAUFLOESUNG_NEU: NonNullable<Regeln['zeitaufloesung']> = 'auto';
+
 export function standardRegeln(format: Regeln['format'] = 'klassisch'): Regeln {
   return {
     format,

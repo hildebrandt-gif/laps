@@ -71,6 +71,12 @@ export interface Regeln {
   startAbstandSek?: number;
   /** Stoppuhr: wie die gezählten Zeiten heißen (nur Wortwahl in App und Export). Ohne Angabe „Runden“. */
   einheit?: Einheit;
+  /**
+   * Classic Race (Strecke, Runden) und Stoppuhr: Zeitauflösung für Anzeige, Wertung, Urkunden und Export (docs/05,
+   * „Zeitauflösung in Zehnteln“). Fehlt die Angabe, gelten ganze Sekunden – wie in allen Events von vor der
+   * Einführung. 'auto' (neu angelegte Events): die Vorauswahl nach der Strecke. Was gilt, sagt aufloesungVon() in zeit.ts.
+   */
+  zeitaufloesung?: 'auto' | 'sekunden' | 'zehntel';
 }
 
 /** Stoppuhr: Zähleinheit – Runden, Bahnen oder schlicht Zeiten. */

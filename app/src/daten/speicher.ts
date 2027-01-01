@@ -6,7 +6,7 @@
 */
 import { openDB } from 'idb';
 import type { DBSchema, IDBPDatabase } from 'idb';
-import { ausfuehren, GLEICHSTAND_NEU, nachmelden, spendenstand, sponsorenBereinigt, standardRegeln, startartVon, status, stoppuhrEinzeln, wertung, zustand, mitDurchfahrten } from '../rennlogik';
+import { aufloesungVon, ausfuehren, GLEICHSTAND_NEU, ZEITAUFLOESUNG_NEU, nachmelden, spendenstand, sponsorenBereinigt, standardRegeln, startartVon, status, stoppuhrEinzeln, wertung, zustand, mitDurchfahrten } from '../rennlogik';
 import type { Ausgang, FormatId, Geschlecht, Kommando, Phase, Regeln, Rennen, Sponsor, Status } from '../rennlogik';
 import { alsRennen, pruefeEventDaten, pruefeSicherung } from './pruefung';
 import type { Befund } from './pruefung';
@@ -257,7 +257,7 @@ export async function oeffneSpeicher(name = 'laps') {
           id: neueId(), eventId: event.id,
           // Gleichstand: Neue Events zählen die Plätze fortlaufend (1, 1, 2). Events ohne Angabe – alle von vor
           // Teilpaket 2.17 – behalten 1, 1, 3, damit alte Ergebnisse bleiben (design/AENDERUNGEN.md, 2.17 Nr. 3; docs/05).
-          regeln: { ...standardRegeln(angaben.format ?? 'klassisch'), nachfrage: st.nachfrage, scansperre: st.scansperre, gleichstand: GLEICHSTAND_NEU },
+          regeln: { ...standardRegeln(angaben.format ?? 'klassisch'), nachfrage: st.nachfrage, scansperre: st.scansperre, gleichstand: GLEICHSTAND_NEU, zeitaufloesung: ZEITAUFLOESUNG_NEU },
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const tx = db.transaction(['events', 'laeufe'], 'readwrite');
@@ -304,7 +304,11 @@ export async function oeffneSpeicher(name = 'laps') {
         // Wie gestartet wird, lässt sich nur ändern, solange das Rennen nicht gestartet ist (design/AENDERUNGEN.md, „Wellenstart und Einzelstart“)
         const startet = (['startart', 'startAuto', 'startAbstandSek'] as const).some(k => k in aenderung && aenderung[k] !== d.lauf.regeln[k]);
         if (startet && status(alsRennen(d)).phase !== 'bereit') throw new SpeicherProblem('schon-gestartet');
-        const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...aenderung } };
+        // Zeitauflösung: Die Vorauswahl folgt der Strecke nur bis zum Start. Danach bleibt, was bis dahin galt –
+        // eine berichtigte Strecke stellt ein gestartetes Rennen nicht still von Zehnteln auf Sekunden um.
+        const fest: Partial<Regeln> = d.lauf.regeln.zeitaufloesung === 'auto' && !('zeitaufloesung' in aenderung) && status(alsRennen(d)).phase !== 'bereit'
+          ? { zeitaufloesung: aufloesungVon(d.lauf.regeln) } : {};
+        const lauf: Lauf = { ...d.lauf, regeln: { ...d.lauf.regeln, ...fest, ...aenderung } };
         if (pruefeEventDaten({ ...d, lauf }).length) throw new SpeicherProblem('ungueltig');
         await db.put('laeufe', lauf);
         await beruehrt(eventId, jetzt);
@@ -321,9 +325,10 @@ export async function oeffneSpeicher(name = 'laps') {
         const d = await geprueft(eventId);
         if (format === d.lauf.regeln.format) return d.lauf;
         if (d.protokoll.length) throw new SpeicherProblem('schon-gestartet');
-        const { nachfrage, scansperre, gleichstand } = d.lauf.regeln;
+        const { nachfrage, scansperre, gleichstand, zeitaufloesung } = d.lauf.regeln;
         const { aufloesung: _alt, ...ohne } = d.lauf;
-        const lauf: Lauf = { ...ohne, regeln: { ...standardRegeln(format), nachfrage, scansperre, ...(gleichstand ? { gleichstand } : {}) } };
+        // Zeitauflösung: Mit dem neuen Format gilt wieder die Vorauswahl nach der Strecke – außer in Events von vor der Einführung (ohne Angabe: Sekunden).
+        const lauf: Lauf = { ...ohne, regeln: { ...standardRegeln(format), nachfrage, scansperre, ...(gleichstand ? { gleichstand } : {}), ...(zeitaufloesung ? { zeitaufloesung: ZEITAUFLOESUNG_NEU } : {}) } };
         await db.put('laeufe', lauf);
         await beruehrt(eventId, jetzt);
         return lauf;
@@ -377,7 +382,7 @@ export async function oeffneSpeicher(name = 'laps') {
         const event: Event = { id: neueId(), name: angaben.name, datum: '', ort: '', probe: true, erstelltAm: jetzt, geaendertAm: jetzt, ...(gruppen.length ? { wertungsgruppen: true, gruppen } : {}) };
         const lauf: Lauf = {
           id: neueId(), eventId: event.id,
-          regeln: { ...standardRegeln(angaben.format), gleichstand: GLEICHSTAND_NEU, ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
+          regeln: { ...standardRegeln(angaben.format), gleichstand: GLEICHSTAND_NEU, zeitaufloesung: ZEITAUFLOESUNG_NEU, ...angaben.regeln, format: angaben.format, nachfrage: false, scansperre: false },
           optionen: { ...STANDARD_OPTIONEN, countdown: st.countdown, toene: st.toene }
         };
         const personen: Person[] = angaben.namen.map(vorname => ({ id: neueId(), vorname, nachname: '' }));

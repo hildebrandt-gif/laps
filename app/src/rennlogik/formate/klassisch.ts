@@ -15,7 +15,7 @@
 */
 import { finde, laufzeitMs, nachStartnummer, rundenSoll } from '../gemeinsam';
 import { eroeffneEinzelstart, startartenLeeren, startartVon, startePerson, starteWelle, startStand, startVon, startZurueckFuer, welleIn } from '../startarten';
-import { sek } from '../zeit';
+import { aufloesungVon, glatt, inAufloesung, sek } from '../zeit';
 import { fehler } from '../typen';
 import type { Abschnitt, Format, Kontext, Status, Wertung, Zeile, Zustand } from '../typen';
 
@@ -45,12 +45,13 @@ function zurueck(z: Zustand, id: string) {
 function wertung(z: Zustand, k: Kontext): Wertung {
   const L = rundenSoll(k.regeln);
   const art = startartVon(k.regeln);
+  const a = aufloesungVon(k.regeln);
   const zeilen: Zeile[] = k.teilnehmer.map(p => {
     const sp = durchfahrten(z, p.id);
     const abschnitte: Abschnitt[] = [];
     let vorher = 0;
     for (let i = 0; i < sp.length && i < L; i++) {
-      const kum = sek(sp[i]!), s = kum - vorher; // Rundenzeit = Differenz der abgerundeten Zwischenzeiten
+      const kum = sek(sp[i]!, a), s = glatt(kum - vorher); // Rundenzeit = Differenz der abgerundeten Zwischenzeiten
       abschnitte.push({ zustand: 'final', sek: s, kumuliert: kum });
       vorher = kum;
     }
@@ -71,7 +72,7 @@ function wertung(z: Zustand, k: Kontext): Wertung {
   const gewertete = zeilen.filter(r => r.status === 'gewertet' && r.runden > 0);
   for (const r of gewertete) r.platz = 1 + gewertete.filter(o => besser(o, r)).length;
   const erste = gewertete.find(r => r.imZiel);
-  for (const r of gewertete) if (erste && r.imZiel) r.rueckstand = r.gesamt! - erste.gesamt!;
+  for (const r of gewertete) if (erste && r.imZiel) r.rueckstand = glatt(r.gesamt! - erste.gesamt!);
   return { zeilen, abgeschlossen: Math.max(0, ...zeilen.map(r => r.runden)) };
 }
 
@@ -120,6 +121,7 @@ export const klassisch: Format = {
     if (st.phase === 'beendet' && !nachtraeglich) return fehler('beendet');
     if (z.raus[id] !== undefined) return fehler('aufgegeben');
     const L = rundenSoll(k.regeln);
+    const a = aufloesungVon(k.regeln);
     const sp = (z.durchfahrten[id] ??= []);
     if (sp.length >= L) return fehler('im-ziel');
     const vorher = sp.length ? sp[sp.length - 1]! : 0;
@@ -130,11 +132,11 @@ export const klassisch: Format = {
       sp.sort((a, b) => a - b);
       z.folge.push(id);
       const i = sp.indexOf(ms);
-      return { ok: true, runde: i, sek: sek(ms) - (i ? sek(sp[i - 1]!) : 0), gesamt: sek(ms), imZiel: sp.length >= L };
+      return { ok: true, runde: i, sek: glatt(sek(ms, a) - (i ? sek(sp[i - 1]!, a) : 0)), gesamt: sek(ms, a), imZiel: sp.length >= L };
     }
     sp.push(ms);
     z.folge.push(id);
-    return { ok: true, runde: sp.length - 1, sek: sek(ms) - sek(vorher), gesamt: sek(ms), imZiel: sp.length >= L };
+    return { ok: true, runde: sp.length - 1, sek: glatt(sek(ms, a) - sek(vorher, a)), gesamt: sek(ms, a), imZiel: sp.length >= L };
   },
 
   letzteZurueck(z) {
@@ -163,17 +165,21 @@ export const klassisch: Format = {
       if (stelle >= 0) z.folge.splice(stelle, 1);
       return { ok: true };
     }
+    // Die gesetzte Rundenzeit zählt in der Auflösung des Events: in Sekunden-Events ganze Sekunden, sonst Zehntel.
+    const a = aufloesungVon(k.regeln);
+    s = inAufloesung(s, a);
     if (!(s > 0)) return fehler('ungueltige-zeit');
     if (i > sp.length || i >= rundenSoll(k.regeln)) return fehler('reihenfolge');
     const vorherMs = i ? sp[i - 1]! : 0;
     const D = laufzeitMs(k.regeln);
     if (i === sp.length) {
-      if (D !== null && (sek(vorherMs) + s) * 1000 > D) return fehler('zeit-abgelaufen');
-      sp.push((sek(vorherMs) + s) * 1000);
+      const neu = Math.round((sek(vorherMs, a) + s) * 1000);
+      if (D !== null && neu > D) return fehler('zeit-abgelaufen');
+      sp.push(neu);
       z.folge.push(id);
       return { ok: true };
     }
-    const delta = (s - (sek(sp[i]!) - sek(vorherMs))) * 1000;
+    const delta = Math.round((s - (sek(sp[i]!, a) - sek(vorherMs, a))) * 1000);
     if (D !== null && sp[sp.length - 1]! + delta > D) return fehler('zeit-abgelaufen');
     for (let n = i; n < sp.length; n++) sp[n]! += delta;
     return { ok: true };
