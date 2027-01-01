@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useHandyQuer } from '../../app/bildschirm';
 import { kachelStand } from '../../app/rennanzeige';
 import { aufloesungVon, fmtLimit, fmtZeit, nummernStellen, pruefeNummer, rundenSoll, sek, startartVon, startzeitVon, mitDurchfahrten } from '../../rennlogik';
-import { wellenAnzeige } from '../../app/startanzeige';
+import { bisSek, wellenAnzeige } from '../../app/startanzeige';
 import { t } from '../../texte/de';
 import { Hinweiskarte } from './Hinweiskarte';
 import { KameraScan } from './KameraScan';
@@ -72,7 +72,8 @@ function Nummer({ leit }: { leit: Leitstand }) {
     const name = person.name;
     setNummer('');
     const a = await erfasse(person.id, 'nummer'); // der Zeitpunkt ist dieser Moment, nicht der erste Ziffern-Tipp
-    if (istStart) { setZuletzt(a.ok ? tx.gestartet(name) : null); return; }
+    // (Start mit Countdown: „▸ Mia startet“ – das Startsignal folgt nach 3, 2, 1)
+    if (istStart) { setZuletzt(a.ok ? (a.eintrag?.art === 'start' && a.eintrag.getippt !== undefined ? tx.startet(name) : tx.gestartet(name)) : null); return; }
     // Schätzlauf mit verdeckten Zeiten: ohne Zeit
     // Stoppuhr: die Zeit dieser Runde, nicht die Zeit seit dem Start
     const aufl = aufloesungVon(regeln);
@@ -98,7 +99,9 @@ function Nummer({ leit }: { leit: Leitstand }) {
   let wer: string, sub: string, art = '';
   if (!nummer) { wer = zuletzt ?? tx.leer; sub = zuletzt ? tx.bereit : tx.leerText; art = zuletzt ? 'erfasst' : 'leer'; }
   else if (!person) { wer = tx.unbekannt; sub = tx.unbekanntText; art = 'unbekannt'; }
-  else if (istStart) { wer = person.name; sub = tx.amStart; art = 'bereit'; }
+  else if (istStart) { wer = person.name; sub = s.optionen.countdown ? tx.amStartCountdown : tx.amStart; art = 'bereit'; }
+  // Start mit Countdown: Bis zum Startsignal gibt es für diese Person nichts zu bestätigen.
+  else if (s.st.startet?.[person.id] !== undefined) { wer = person.name; sub = tx.startetIn(bisSek(s.st.startet[person.id]!, jetzt)); art = 'hinweis'; }
   else if (zaehlbar) {
     wer = person.name; art = 'bereit';
     const runde = mitDurchfahrten(regeln.format) ? (rundenSoll(regeln) > 1 && Number.isFinite(rundenSoll(regeln)) ? (s.z.durchfahrten[person.id]?.length ?? 0) + 1 : null) : s.z.runden.length;
@@ -112,7 +115,7 @@ function Nummer({ leit }: { leit: Leitstand }) {
   const beginn = klassisch ? eigenerStart ?? s.st.durchgaenge?.at(-1) ?? wellenAnzeige(s, jetzt)?.aktuell?.start ?? s.z.start : s.z.runden[s.z.runden.length - 1]?.start;
   const laeuft = fmtZeit(Math.max(0, sek(jetzt - (beginn ?? jetzt))));
   // Einzelstart: Ohne Person gibt es keine gemeinsame Uhr.
-  const ohneUhr = startart === 'einzeln' && eigenerStart === null;
+  const ohneUhr = startart === 'einzeln' && (eigenerStart === null || eigenerStart > jetzt);
 
   return (
     <>

@@ -365,7 +365,10 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
   const reihe = einzeln ? (st.amStart ?? []).flatMap(id => personen.get(id) ?? []) : [];
   const taktSek = einzeln && startAutomatisch(regeln) ? startAbstandSek(regeln) : null;
   const startIn = einzeln && st.naechsterStartUm != null ? bisSek(st.naechsterStartUm, jetzt) : null;
-  const amStart: AmStart = { reihe, taktSek, inSek: startIn, angehalten: !!st.startAngehalten, onStart: leit.startePerson, onUeberspringen: leit.ueberspringe, onAnhalten: () => void halteStart(), ...(suEinzeln ? { leer: su.einzeln.alleUnterwegs } : {}) };
+  // Start von Hand mit Countdown: wessen Countdown läuft („startet in 3“) – im Takt zählt für die Reihenfolge nur, wer noch wartet
+  const startet: Record<string, number> = Object.fromEntries(Object.entries(st.startet ?? {}).map(([wer, um]) => [wer, bisSek(um, jetzt)]));
+  const wartend = reihe.filter(x => startet[x.id] === undefined);
+  const amStart: AmStart = { reihe, taktSek, inSek: startIn, angehalten: !!st.startAngehalten, startet, countdown: s.optionen.countdown, onAbbrechen: leit.brichStartAb, onStart: leit.startePerson, onUeberspringen: leit.ueberspringe, onAnhalten: () => void halteStart(), ...(suEinzeln ? { leer: su.einzeln.alleUnterwegs } : {}) };
   const gestartetZahl = Math.max(0, aktive - reihe.length);
   const aktionen = { onNachmelden: () => setNachmeldung(true), onKorrektur: leit.oeffneKorrektur, onBeenden: () => setBeenden(true), ...(stoppuhr ? { beenden: su.beenden.knopf } : {}) };
   // (Wellenstart: „Anhalten“ steht im Zeit-Kasten neben dem nächsten Start)
@@ -386,15 +389,17 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                   const eigene = einzeln && (suEinzeln ? stand.art === 'unterwegs' : stand.text === tx.kachel.unterwegs) ? eigeneLaufzeit(s, p.id, jetzt, zeiten) : null;
                   // (Schätzlauf mit eingeblendeten Zeiten: Die große Kachel nennt Laufzeit und Prognose)
                   const dazu = einzeln && schaetzlauf && zeiten && stufe === 'gross' && stand.art === 'unterwegs' && !stand.offen && stand.text !== tx.kachel.unterwegs ? eigeneLaufzeit(s, p.id, jetzt) : null;
-                  const platz = einzeln && stand.art === 'wartet' ? reihe.findIndex(x => x.id === p.id) : -1;
+                  // Start von Hand mit Countdown: Die Kachel zählt „startet in 3“, ein Tipp bricht ab
+                  const zaehlt = einzeln ? startet[p.id] : undefined;
+                  const platz = einzeln && stand.art === 'wartet' && zaehlt === undefined ? wartend.findIndex(x => x.id === p.id) : -1;
                   // Stoppuhr: Wer am Start steht, behält seine Zahlen – auf dem Smartphone mit „▸“ davor, breit steht der Start in der Spalte links
                   const standText = stufe === 'gross' ? stand.text : stufe === 'handy' ? stand.kurz ?? stand.text : stand.knapp ?? stand.text;
                   const suStart = suEinzeln && platz >= 0 ? (geteilt ? standText : stand.text === te.kachel.wartet ? '▸ ' + te.kachel.antippen : '▸ ' + standText) : null;
                   const amStartText = suStart ?? (platz < 0 ? null : startIn === null || taktSek === null ? '▸ ' + te.kachel.antippen : platz === 0 ? te.kachel.startetIn(restzeit(startIn)) : te.kachel.in(restzeit(startIn + platz * taktSek)));
-                  const text = amStartText ?? (eigene ? (stufe === 'gross' ? te.kachel.unterwegs(eigene) : eigene) : null) ?? (dazu ? `${dazu} · ${stand.text}` : null) ?? bald ?? standText;
+                  const text = (zaehlt !== undefined ? (stufe === 'gross' ? te.kachel.zaehltLang(zaehlt) : te.kachel.zaehlt(zaehlt)) : null) ?? amStartText ?? (eigene ? (stufe === 'gross' ? te.kachel.unterwegs(eigene) : eigene) : null) ?? (dazu ? `${dazu} · ${stand.text}` : null) ?? bald ?? standText;
                   // kompakt: „unterwegs“ steht nicht da (die helle Kachel sagt es), wird aber weiter vorgelesen
                   const still = stufe === 'kompakt' && !eigene && stand.text === tx.kachel.unterwegs;
-                  const orange = platz >= 0 && (startIn === null || platz === 0) && !(suEinzeln && geteilt);
+                  const orange = zaehlt !== undefined || (platz >= 0 && (startIn === null || platz === 0) && !(suEinzeln && geteilt));
                   const inhalt = <><span className="nr">{p.startnummer.padStart(2, '0')}</span><span className="wer"><span className="name">{kachelName(p)}</span><span className={'stand' + (still ? ' nur-vorlesen' : '')}>{text}</span></span></>;
                   return (
                     <div key={p.id} role="listitem">
@@ -402,7 +407,7 @@ export function RaceControl({ leit, fenster }: { leit: Leitstand; /** das angedo
                         // in der Pause läuft keine Runde: Die Kacheln zeigen den Stand, erfassen lässt sich nichts
                         <div className={'rc-kachel ' + stand.art + (stand.frisch ? ' frisch' : '')}>{inhalt}</div>
                       ) : (
-                        <button type="button" className={'rc-kachel ' + stand.art + (orange ? ' am-start' : '') + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
+                        <button type="button" className={'rc-kachel ' + stand.art + (orange ? ' am-start' : '') + (zaehlt !== undefined ? ' zaehlt' : '') + (letzte === p.id ? ' zuletzt' : '') + (stand.offen ? ' offen' : '') + (stand.nichtSchneller ? ' langsamer' : '')}
                           onClick={() => void erfasse(p.id, 'tippen')}>{inhalt}</button>
                       )}
                     </div>

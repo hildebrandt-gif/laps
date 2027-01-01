@@ -55,14 +55,17 @@ export const startarten = {
     wellen: (n: number, auto: boolean, abstand: string) => (auto ? `${wellen(n)} · automatisch alle ${abstand}` : `${wellen(n)} · von Hand`),
     einzeln: (auto: boolean, sek: number) => (auto ? `Einzeln · automatisch alle ${sek} s` : 'Einzeln · von Hand'),
     /** Knopf „Rennen starten“ bei Wellen */
-    starten: { wellen: (nr: number) => `Welle ${nr}`, einzeln: 'Einzelstart', oeffnen: 'Öffnen', einzelnUnten: 'ohne Countdown · jede Uhr startet einzeln' },
+    starten: { wellen: (nr: number) => `Welle ${nr}`, einzeln: 'Einzelstart', oeffnen: 'Öffnen', einzelnUnten: (countdown: boolean) => (countdown ? 'jede Uhr startet einzeln · mit Countdown ab 3' : 'jede Uhr startet einzeln · sofort beim Antippen') },
     marke: { wellen: (n: number, auto: boolean, abstand: string) => (auto ? `${wellen(n)} · alle ${abstand}` : `${wellen(n)} · von Hand`), einzeln: (auto: boolean, sek: number) => (auto ? `Einzelstart · alle ${sek} s` : 'Einzelstart · von Hand') },
     /** Kachel in „Rennen bereit“ */
     kachel: (nr: number) => `✓ Welle ${nr}`,
     hinweis: {
       wellen: (nr: number, n: number) => `Zuerst startet Welle ${nr} (${personen(n)}). Die nächsten Wellen startest du in Race Control.`,
       wellenAuto: (nr: number, n: number, abstand: string) => `Zuerst startet Welle ${nr} (${personen(n)}), die nächsten folgen automatisch alle ${abstand}.`,
-      einzeln: 'Race Control öffnet sich ohne Countdown. Die erste Uhr läuft, sobald du die erste Person startest.',
+      /** „Öffnen“ selbst hat keinen Countdown; jeder einzelne Start zählt herunter, wenn der Countdown im Event eingeschaltet ist */
+      einzeln: (countdown: boolean) => (countdown
+        ? 'Race Control öffnet sich sofort, noch läuft keine Uhr. Jede Person startest du einzeln: 3, 2, 1, dann läuft ihre Uhr.'
+        : 'Race Control öffnet sich sofort. Die erste Uhr läuft, sobald du die erste Person startest.'),
       einzelnAuto: (name: string, sek: number) => `${name} startet mit dem Countdown, danach alle ${sek} Sekunden die nächste Person.`
     }
   },
@@ -89,8 +92,13 @@ export const startarten = {
     },
     /* Einzelstart (Teil 3) */
     einzeln: {
-      kachel: { wartet: 'am Start', antippen: 'Start antippen', startetIn: (rest: string) => `startet in ${rest}`, in: (rest: string) => `in ${rest}`, unterwegs: (zeit: string) => `unterwegs · ${zeit}` },
+      kachel: {
+        wartet: 'am Start', antippen: 'Start antippen', startetIn: (rest: string) => `startet in ${rest}`, in: (rest: string) => `in ${rest}`, unterwegs: (zeit: string) => `unterwegs · ${zeit}`,
+        /** Start von Hand mit Countdown: „startet in 3“ – ein Tipp auf die Kachel bricht ab */
+        zaehlt: (sek: number) => `startet in ${sek}`, zaehltLang: (sek: number) => `startet in ${sek} · Tipp bricht ab`
+      },
       gestartet: (name: string) => `${name} gestartet`,
+      abgebrochen: (name: string) => `Start von ${name} abgebrochen`,
       nochNiemand: 'Noch ist niemand gestartet. Wer startet, erscheint hier.',
       uebersprungen: (name: string) => `${name} rückt ans Ende`,
       /** Zeit-Kasten: „3 von 6“ gestartet */
@@ -107,6 +115,8 @@ export const startarten = {
         naechstes: 'als Nächstes', start: 'Start', startVon: (name: string) => `${name} starten`,
         startetIn: 'Startet in', jetzt: 'Jetzt', jetztVon: (name: string) => `${name} jetzt starten`, ueberspringen: 'Überspringen', ueberspringenVon: (name: string) => `${name} überspringen`,
         hinweis: 'Ein Tipp startet die Uhr dieser Person. Die Reihenfolge ist frei.',
+        hinweisCountdown: 'Ein Tipp startet den Countdown: 3, 2, 1, dann läuft die Uhr dieser Person. Die Reihenfolge ist frei.',
+        abbrechen: 'Abbrechen', abbrechenVon: (name: string) => `Start von ${name} abbrechen`,
         hinweisAuto: 'Ton bei 3, 2, 1. Wer nicht da ist, rückt mit „Überspringen“ ans Ende.',
         hinweisHalt: 'Der Takt ist angehalten. Der nächste Start von Hand setzt ihn fort.',
         anhalten: 'Takt anhalten', liste: 'Am Start',

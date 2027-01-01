@@ -3,14 +3,14 @@
   den Runden oder Rennende. Hier laufen alle Eingaben zusammen: Jede Erfassung wird sofort gespeichert, Töne und
   Hinweise folgen aus dem Ergebnis der Rennlogik.
 */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/kontext';
 import { zaehlePunkt } from '../../app/messung';
 import { istNeustart } from '../../app/neustart';
 import { useScanner } from '../../app/scanner';
 import { aufloesung, setzeZeitenSichtbar, useZeitenSichtbar } from '../../app/schaetzlauf';
-import { wartet as wartetNoch, wellenAnzeige, welleFuer } from '../../app/startanzeige';
+import { mitStartCountdown, wartet as wartetNoch, wellenAnzeige, welleFuer } from '../../app/startanzeige';
 import { spieleTon } from '../../app/ton';
 import type { Ton } from '../../app/ton';
 import { useEvent } from '../../app/useEvent';
@@ -25,7 +25,7 @@ import { startnummernPdf } from '../../app/startnummerBild';
 import { formatFarbeJetzt } from '../../app/urkundeBild';
 import type { EventDaten, Teilnahme } from '../../daten';
 import { KnopfLink, useMeldung } from '../../design/bausteine';
-import { aufloesungVon, ausfuehren, findeNummer, fmtLimit, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
+import { aufloesungVon, ausfuehren, eingabeFuer, findeNummer, fmtLimit, fmtZeit, leseScan, mitAusscheiden, naechsteAutomatik, rundenSoll, sek, startartVon, startAutomatisch, startetUm, takt, wartetAmStart, wertung, wertungsart, zustand, mitDurchfahrten } from '../../rennlogik';
 import type { Ausgang, Quelle } from '../../rennlogik';
 import { t } from '../../texte/de';
 import { startnummernBoegen, useDruck } from '../druck/drucker';
@@ -53,6 +53,10 @@ const WELLEN_SPERRE_MS = 2000;
 const PERSON_SPERRE_MS = 1000;
 /** Start im Takt: Bis zu dieser Verspätung erklingt noch das Startsignal; später wäre es irreführend (die Runde läuft schon). */
 const START_SIGNAL_BIS_MS = 2000;
+/** Einzelstart mit Countdown: Ein Ton (3, 2, 1), der so viel zu spät käme (Gerät war gesperrt, Seite neu geladen), entfällt. */
+const TICK_BIS_MS = 300;
+/** Einzelstart mit Countdown: So lange nach dem Tipp, der den Countdown startet, bricht ein weiterer Tipp ihn nicht ab (Doppeltipp). */
+const ABBRUCH_SPERRE_MS = 500;
 
 export function Rennleitung({ id, reiter = 'race-control' }: { id: string; reiter?: 'race-control' | 'leaderboard' }) {
   const { stand, neuLaden } = useEvent(id);
@@ -78,8 +82,12 @@ export function Rennleitung({ id, reiter = 'race-control' }: { id: string; reite
 export interface Leitstand {
   s: RennenSicht;
   jetzt: number;
-  /** Zieleinlauf erfassen (Antippen, Nummer, Scan). Der Zeitpunkt ist der Moment des Aufrufs. */
-  erfasse: (teilnehmer: string, quelle: Quelle) => Promise<Ausgang>;
+  /**
+   * Zieleinlauf erfassen (Antippen, Nummer, Scan). Der Zeitpunkt ist der Moment des Aufrufs.
+   * Einzelstart: Für eine wartende Person ist es ihr Start – mit Countdown, wenn er im Event eingeschaltet ist
+   * (`sofort`: ohne); ein Tipp während des Countdowns bricht ihn ab.
+   */
+  erfasse: (teilnehmer: string, quelle: Quelle, sofort?: boolean) => Promise<Ausgang>;
   /** Rennen bzw. nächste Runde starten – mit Countdown, wenn er für das Event eingeschaltet ist. */
   starte: () => void;
   ton: (ton: Ton) => void;
@@ -102,8 +110,13 @@ export interface Leitstand {
   /** der laufende Countdown einer Welle im Zeit-Kasten: welche Welle und wann sie startet */
   wellenStart: { welle: number; um: number } | null;
   brichWellenStartAb: () => void;
-  /** Einzelstart: Die Uhr dieser Person startet jetzt („▸ Start“, „▸ Jetzt“). Antippen, Nummer und Scan gehen über `erfasse`. */
-  startePerson: (teilnehmer: string) => void;
+  /**
+   * Einzelstart: Diese Person startet („▸ Start“ mit Countdown, wenn er eingeschaltet ist; „▸ Jetzt“ im Takt sofort).
+   * Antippen, Nummer und Scan gehen über `erfasse`.
+   */
+  startePerson: (teilnehmer: string, sofort?: boolean) => void;
+  /** Einzelstart mit Countdown: den laufenden Countdown dieser Person abbrechen – sie steht wieder am Start. */
+  brichStartAb: (teilnehmer: string) => void;
   /** Einzelstart im Takt: Die Person ist nicht da und rückt ans Ende. */
   ueberspringe: (teilnehmer: string) => void;
 }
@@ -111,11 +124,16 @@ export interface Leitstand {
 function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () => Promise<void>; reiter: 'race-control' | 'leaderboard' }) {
   const { speicher } = useApp();
   const melde = useMeldung();
-  const s = useRennenSicht(daten, neuLaden);
+  const sicht = useRennenSicht(daten, neuLaden);
+  const laeuft = sicht.st.phase === 'laeuft';
+  const jetzt = useUhr(laeuft || sicht.st.phase === 'pause');
+  // Einzelstart von Hand mit Countdown: Wessen Startsignal noch bevorsteht, steht für alle Ansichten weiter am Start.
+  // (Die Sicht wechselt nur, wenn ein Countdown beginnt oder endet – nicht mit jedem Blick auf die Uhr.)
+  const zaehlend = laeuft ? Object.entries(sicht.st.gestartet ?? {}).filter(([, um]) => um > jetzt) : [];
+  const zaehlMarke = zaehlend.map(([wer, um]) => `${wer}@${um}`).join(' ');
+  const s = useMemo(() => (zaehlMarke ? mitStartCountdown(sicht, Math.min(...zaehlMarke.split(' ').map(x => Number(x.slice(x.lastIndexOf('@') + 1)))) - 1) : sicht), [sicht, zaehlMarke]);
   const { st, optionen } = s;
   const regeln = s.rennen.regeln;
-  const laeuft = st.phase === 'laeuft';
-  const jetzt = useUhr(laeuft || st.phase === 'pause');
   const [countdown, setCountdown] = useState(false);
   const [eingabe, setEingabe] = useState<Eingabeart | null>(null);
   const nummer = eingabe !== null && optionen[eingabe];
@@ -175,7 +193,11 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   }, [ton]);
 
   const startart = startartVon(regeln);
-  const erfasse = useCallback(async (teilnehmer: string, quelle: Quelle): Promise<Ausgang> => {
+  // Einzelstart mit Countdown: wann welcher Ton schon erklungen ist (3, 2, 1, Startsignal) und wann zuletzt ein Countdown angetippt wurde
+  const gespielt = useRef(new Set<string>());
+  const startGetippt = useRef(new Map<string, number>());
+  const signale = useRef<number[]>([]);
+  const erfasse = useCallback(async (teilnehmer: string, quelle: Quelle, sofort = false): Promise<Ausgang> => {
     const zeit = Date.now();
     // Wellenstart: Ein Tipp auf eine wartende Kachel zählt nicht und hinterlässt nichts. (Scan und Nummer gehen den
     // gewohnten Weg: Sie werden abgelehnt, stehen aber im Verlauf – so geht auch hier keine Erfassung verloren.)
@@ -185,13 +207,38 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       return ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
     }
     // Einzelstart: Für eine wartende Person ist Antippen, Nummer oder Scan ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
-    if (wartetAmStart(s.rennen, teilnehmer)) {
-      // (Stoppuhr: Ein Doppeltipp beim Stoppen startet nicht gleich den nächsten Versuch – dann gibt es kein Startsignal.)
-      ton(ausfuehren(s.rennen, { art: 'start', teilnehmer, zeit, quelle }, () => 'vorab').ok ? 'start' : 'hinweis');
-      const a = await s.eingabe({ art: 'start', teilnehmer, zeit, quelle });
+    // Ist der Countdown im Event eingeschaltet, zählt jeder Start von Hand 3, 2, 1 herunter („Countdown beim Einzelstart
+    // von Hand“): Gespeichert wird sofort, mit dem Zeitpunkt des Startsignals – ab dort läuft die Uhr der Person.
+    if (quelle === 'tippen' || quelle === 'nummer' || quelle === 'scan') {
       const name = s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '';
-      melde(a.ok ? tw.einzeln.gestartet(name) : tx.nichtGezaehlt(name, tx.grund[a.grund] ?? tx.grundSonst), !a.ok);
-      return a;
+      // Doppeltipp auf den Start: Der zweite Tipp bricht den gerade begonnenen Countdown nicht gleich wieder ab.
+      if (quelle === 'tippen' && zeit - (startGetippt.current.get(teilnehmer) ?? 0) < ABBRUCH_SPERRE_MS) return ausfuehren(s.rennen, { art: 'erfassung', teilnehmer, quelle, zeit }, () => 'vorab');
+      if (wartetAmStart(s.rennen, teilnehmer)) {
+        const k = eingabeFuer(s.rennen, teilnehmer, zeit, quelle, optionen.countdown && !sofort);
+        // (Stoppuhr: Ein Doppeltipp beim Stoppen startet nicht gleich den nächsten Versuch – dann gibt es kein Startsignal.)
+        const geht = ausfuehren(s.rennen, k, () => 'vorab').ok;
+        const zaehlt = geht && k.art === 'start' && k.getippt !== undefined;
+        if (zaehlt) {
+          // Der erste Ton („3“) kommt sofort zum Tipp; 2, 1 und das Startsignal folgen aus dem gespeicherten Zeitpunkt.
+          startGetippt.current.set(teilnehmer, zeit);
+          signale.current = [...signale.current.filter(um => um > zeit - PERSON_SPERRE_MS), k.zeit];
+          gespielt.current.add(`${teilnehmer}@${k.zeit}/3`);
+          ton('countdown');
+        } else ton(geht ? 'start' : 'hinweis');
+        const a = await s.eingabe(k);
+        if (!a.ok) melde(tx.nichtGezaehlt(name, tx.grund[a.grund] ?? tx.grundSonst), true);
+        else if (!zaehlt) melde(tw.einzeln.gestartet(name));
+        return a;
+      }
+      // Ein Tipp während des Countdowns bricht ab: Die Person steht wieder am Start. (Nummer und Scan gehen den
+      // gewohnten Weg: nicht gezählt, aber im Verlauf.)
+      const um = startetUm(s.rennen, teilnehmer, zeit);
+      if (um !== null && quelle === 'tippen') {
+        for (const n of [2, 1, 0]) gespielt.current.add(`${teilnehmer}@${um}/${n}`);
+        const a = await s.eingabe(eingabeFuer(s.rennen, teilnehmer, zeit, quelle));
+        melde(a.ok ? tw.einzeln.abgebrochen(name) : tx.grund[a.grund] ?? tx.grundSonst, !a.ok);
+        return a;
+      }
     }
     // Der Ton kommt sofort zur Eingabe, nicht erst nach dem Speichern: Was die Erfassung ergibt, steht mit
     // derselben Rechnung und demselben Zeitpunkt schon vorher fest.
@@ -231,7 +278,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
       melde(tx.nichtGezaehlt(name || tx.nummer.unbekannt, tx.grund[a.grund] ?? tx.grundSonst), true);
     }
     return a;
-  }, [s, regeln, startart, optionen.glocke, ton, tonDanach, melde, zeiten]);
+  }, [s, regeln, startart, optionen.glocke, optionen.countdown, ton, tonDanach, melde, zeiten]);
 
   // Start: Der Zeitpunkt ist der Moment, in dem der Countdown bei 0 ankommt (bzw. der Tipp ohne Countdown).
   // Das Startsignal erklingt in diesem Moment, gespeichert wird gleich danach.
@@ -260,11 +307,49 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   }, [s, regeln, startart, optionen.countdown, starteJetzt, oeffneStart, melde]);
   // „▸ Start“ in der Spalte „Am Start“: Nach einem Start rückt die nächste Person unter den Finger – ein Doppeltipp startet sie nicht mit.
   const personGesperrtBis = useRef(0);
-  const startePerson = useCallback((teilnehmer: string) => {
-    if (Date.now() < personGesperrtBis.current) return;
-    personGesperrtBis.current = Date.now() + PERSON_SPERRE_MS;
-    void erfasse(teilnehmer, 'tippen');
-  }, [erfasse]);
+  // (Mit Countdown rückt sie erst mit dem Startsignal nach: Die Sperre gilt dann in der Sekunde danach.)
+  const startePerson = useCallback((teilnehmer: string, sofort = false) => {
+    const nun = Date.now();
+    if (nun < personGesperrtBis.current || signale.current.some(um => nun >= um && nun < um + PERSON_SPERRE_MS)) return;
+    if (!optionen.countdown || sofort) personGesperrtBis.current = nun + PERSON_SPERRE_MS;
+    void erfasse(teilnehmer, 'tippen', sofort);
+  }, [erfasse, optionen.countdown]);
+  // „Abbrechen“ in der Zeile der Person: derselbe Weg wie ein Tipp auf ihre Kachel.
+  const brichStartAb = useCallback((teilnehmer: string) => {
+    if (startetUm(s.rennen, teilnehmer, Date.now()) !== null) void erfasse(teilnehmer, 'tippen');
+  }, [s, erfasse]);
+  // Einzelstart mit Countdown: 2, 1 und das Startsignal – aus dem gespeicherten Zeitpunkt, also auch nach dem Neuladen
+  // und für mehrere Personen nebeneinander. Was zu spät käme (Gerät gesperrt), entfällt.
+  const spiele = useRef((_wer: string, _um: number, _n: number) => {});
+  spiele.current = (wer, um, n) => {
+    const marke = `${wer}@${um}/${n}`;
+    // (abgebrochen oder zurückgenommen: Der Start gilt nicht mehr)
+    if (gespielt.current.has(marke) || !laeuft || sicht.st.gestartet?.[wer] !== um) return;
+    gespielt.current.add(marke);
+    const spaet = Date.now() - (um - n * 1000);
+    if (n > 0) { if (spaet < TICK_BIS_MS) ton('countdown'); return; }
+    if (spaet >= START_SIGNAL_BIS_MS) return;
+    ton('start');
+    melde(tw.einzeln.gestartet(sicht.rennen.teilnehmer.find(x => x.id === wer)?.name ?? ''));
+  };
+  // Die Töne hängen am gespeicherten Start, nicht an der Anzeige: Schaltet sie im Moment des Startsignals um, erklingt
+  // es trotzdem. Nur ein abgebrochener oder zurückgenommener Start nimmt seine ausstehenden Töne mit.
+  const tonUhren = useRef(new Map<string, { wer: string; um: number; uhr: ReturnType<typeof setTimeout> }>());
+  useEffect(() => {
+    const gilt = laeuft ? sicht.st.gestartet ?? {} : {};
+    for (const [marke, x] of tonUhren.current) if (gilt[x.wer] !== x.um) { clearTimeout(x.uhr); tonUhren.current.delete(marke); }
+    for (const [wer, um] of Object.entries(gilt)) {
+      for (const n of [3, 2, 1, 0]) {
+        const marke = `${wer}@${um}/${n}`, bis = um - n * 1000 - Date.now();
+        if (tonUhren.current.has(marke) || gespielt.current.has(marke) || bis < (n > 0 ? -TICK_BIS_MS : 0)) continue;
+        tonUhren.current.set(marke, { wer, um, uhr: setTimeout(() => { tonUhren.current.delete(marke); spiele.current(wer, um, n); }, bis) });
+      }
+    }
+  }, [sicht, laeuft, zaehlMarke]);
+  useEffect(() => {
+    const uhren = tonUhren.current;
+    return () => { for (const x of uhren.values()) clearTimeout(x.uhr); uhren.clear(); };
+  }, []);
   const ueberspringe = useCallback(async (teilnehmer: string) => {
     const a = await s.eingabe({ art: 'ueberspringen', teilnehmer });
     const name = s.rennen.teilnehmer.find(x => x.id === teilnehmer)?.name ?? '';
@@ -383,7 +468,7 @@ function Leitung({ daten, neuLaden, reiter }: { daten: EventDaten; neuLaden: () 
   // Eine abgeschaltete Eingabe (Event-Einstellungen → Zieleingabe) gibt es auch im Fenster nicht.
   const fensterOffen = laeuft && eingabe !== null && optionen[eingabe];
   const leit: Leitstand = { s, jetzt, erfasse, starte, ton, oeffneNummer: () => setEingabe('nummer'), oeffneKamera: () => setEingabe('kamera'), oeffneKorrektur: () => setKorrektur(true), wechsleSeite, druckeStartnummer, zeiten,
-    starteWelle, wellenStart: wartetNochWelle ? wellenStart : null, brichWellenStartAb: () => setWellenStart(null), startePerson, ueberspringe: id => void ueberspringe(id) };
+    starteWelle, wellenStart: wartetNochWelle ? wellenStart : null, brichWellenStartAb: () => setWellenStart(null), startePerson, brichStartAb, ueberspringe: id => void ueberspringe(id) };
   const zieleingabe = fensterOffen && eingabe ? <Zieleingabe leit={leit} art={eingabe} onArt={setEingabe} onSchliessen={() => setEingabe(null)} /> : null;
   const m = tx.marke;
   // Im Korrekturmodus bleiben Stand und Uhr in der oberen Leiste sichtbar (eine Zeile).

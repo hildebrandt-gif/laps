@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { SCHMAL, useMedium } from '../../app/bildschirm';
 import { zielLeiste } from '../../app/ergebnis';
 import { kopfZeile } from '../../app/rennanzeige';
+import { bisSek } from '../../app/startanzeige';
 import { speichereStoppuhrExcel } from '../../app/stoppuhrExport';
 import { useMeldung } from '../../design/bausteine';
 import { aufloesungVon, fmtLimit, fmtPace, fmtZeit, sek, stoppuhrEinzeln, stoppuhrUebersicht } from '../../rennlogik';
@@ -106,6 +107,15 @@ export function StoppuhrUebersicht({ leit }: { leit: Leitstand }) {
             {leiste.map(p => {
               const nummer = p.startnummer.padStart(2, '0');
               const amStart = einzeln && unterwegs[p.id] === undefined;
+              // Start mit Countdown: Der Knopf zählt 3, 2, 1 – ein Tipp bricht ab
+              const um = s.st.startet?.[p.id];
+              if (um !== undefined) {
+                return (
+                  <button key={p.id} type="button" className="su-am-start su-zaehlt" aria-label={tu.leisteAbbrechen(nummer, p.name)} onClick={() => void leit.erfasse(p.id, 'tippen')}>
+                    <span>{nummer}</span> {p.name} <b role="timer" aria-label={t.startarten.rennen.einzeln.spalte.startetIn}>{bisSek(um, leit.jetzt)}</b>
+                  </button>
+                );
+              }
               return (
                 <button key={p.id} type="button" className={amStart ? 'su-am-start' : undefined} aria-label={amStart ? tu.leisteStart(nummer, p.name) : tu.leiste(nummer, p.name)} onClick={() => void leit.erfasse(p.id, 'tippen')}>
                   {amStart && <span aria-hidden="true">▸ </span>}<span>{nummer}</span> {p.name}

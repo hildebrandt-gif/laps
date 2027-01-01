@@ -60,3 +60,6 @@
    steht, ist orange umrandet (ein Tipp startet), wer unterwegs ist, sieht aus wie sonst (ein Tipp hält die Zeit fest). */
 .lb-leiste-knoepfe button.su-am-start { background: transparent; border-color: var(--akzent); }
 .lb-leiste-knoepfe button.su-am-start > span[aria-hidden] { color: var(--akzent-schrift); }
+/* Start mit Countdown: Der Knopf zählt 3, 2, 1 */
+.lb-leiste-knoepfe button.su-zaehlt { background: var(--akzent-weich); border-width: 2px; }
+.lb-leiste-knoepfe button.su-zaehlt > b { margin-left: 4px; color: var(--akzent-schrift); font-variant-numeric: tabular-nums; }

@@ -199,11 +199,12 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
     if (z.starts?.[id] !== undefined) return fehler('schon-gestartet');
     // Doppeltipp beim Stoppen: Dieselbe Eingabe startet nicht gleich den nächsten Versuch (wie der Doppelscanschutz).
     const live = ziel?.quelle === 'tippen' || ziel?.quelle === 'nummer' || ziel?.quelle === 'scan';
-    const letzte = z.letzte[id];
-    if (live && letzte !== undefined && zeit - letzte >= 0 && zeit - letzte < DOPPELSCHUTZ_MS) return fehler('doppelt');
+    // (Mit Countdown zählt der Moment der Eingabe, nicht das spätere Startsignal.)
+    const letzte = z.letzte[id], getippt = ziel?.getippt ?? zeit;
+    if (live && letzte !== undefined && getippt - letzte >= 0 && getippt - letzte < DOPPELSCHUTZ_MS) return fehler('doppelt');
+    // (Die Person bleibt hinten vermerkt: Während des Countdowns und nach einem zurückgenommenen Start behält sie ihren Platz.)
     (z.starts ??= {})[id] = zeit;
-    if (z.hinten) z.hinten = z.hinten.filter(x => x !== id);
-    // ab jetzt gilt der kurze Schutz vor dem Doppeltipp (schutz.ts: 2 Sekunden)
+    // ab dem Startsignal gilt der kurze Schutz vor dem Doppeltipp (schutz.ts: 2 Sekunden)
     z.letzte[id] = zeit;
     return { ok: true, runde: 0 };
   },
@@ -234,6 +235,8 @@ const einzeln: Pick<Format, 'status' | 'wertung' | 'starten' | 'startZurueck' | 
     const start = z.starts?.[id];
     if (start === undefined) return fehler('wartet');
     const ms = zeit - start;
+    // Mit Countdown: Vor dem eigenen Startsignal gibt es nichts zu stoppen.
+    if (ms < 0 && !nachtraeglich) return fehler('wartet');
     if (ms <= 0) return fehler('ungueltige-zeit');
     const sp = (z.durchfahrten[id] ??= []);
     sp.push(ms);

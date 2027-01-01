@@ -144,7 +144,14 @@ export type Kommando =
    * Wellenstart: startet die genannte Welle (ohne Angabe die nächste wartende; der Eintrag hält fest, welche es war).
    * Einzelstart: ohne Angabe wird das Rennen eröffnet (noch niemand läuft), mit teilnehmer startet diese Person.
    */
-  | { art: 'start'; welle?: number; teilnehmer?: string; zeit: number; quelle?: Quelle }
+  | {
+      art: 'start'; welle?: number; teilnehmer?: string; zeit: number; quelle?: Quelle;
+      /**
+       * Einzelstart von Hand mit Countdown: der Moment der Eingabe. zeit ist dann der Zeitpunkt des Startsignals
+       * (Eingabe plus Countdown) – ab dort läuft die Uhr der Person. Fehlt die Angabe, ist zeit der Moment der Eingabe.
+       */
+      getippt?: number;
+    }
   /** Start zurücknehmen: ohne Angabe das ganze Rennen (zurück auf „bereit“), sonst den Start dieser Welle bzw. Person. */
   | { art: 'start-zurueck'; welle?: number; teilnehmer?: string; zeit: number; quelle?: Quelle }
   /**
@@ -348,6 +355,11 @@ export interface Status {
   amStart?: string[];
   /** Einzelstart: Startzeitpunkt je gestarteter Person. */
   gestartet?: Record<string, number>;
+  /**
+   * Einzelstart von Hand mit Countdown (nur wenn der Stand für einen Zeitpunkt gefragt wird): wessen Startsignal noch
+   * bevorsteht, mit dessen Zeitpunkt. Diese Personen stehen weiter in amStart und noch nicht in gestartet.
+   */
+  startet?: Record<string, number>;
   /** Stoppuhr: Startzeitpunkt jedes Durchgangs; der letzte ist der laufende – ab ihm zählt die Uhr. */
   durchgaenge?: number[];
 }
@@ -440,7 +452,7 @@ export type Ergebnis<T = unknown> = Erfolg<T> | Fehler;
 export const fehler = (grund: Grund): Fehler => ({ ok: false, grund });
 
 /** Wen ein Start (oder das Zurücknehmen) meint: eine Welle oder eine Person. Ohne Angabe das Rennen. */
-export interface StartZiel { welle?: number; teilnehmer?: string; quelle?: Quelle }
+export interface StartZiel { welle?: number; teilnehmer?: string; quelle?: Quelle; getippt?: number }
 
 /** Was ein Format können muss. Jedes Format ist ein eigener, austauschbarer Baustein. */
 export interface Format {

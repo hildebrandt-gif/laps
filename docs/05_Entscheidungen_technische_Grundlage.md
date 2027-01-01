@@ -750,6 +750,26 @@ Eigene Setzungen beim Bauen (am Prüfpunkt genannt):
 - **Classic Race ohne Streckenangabe** (Länge 0) bleibt bei Sekunden.
 - **Excel der Stoppuhr:** Die Spalte „Sekunden“ hat in Zehntel-Events eine Nachkommastelle.
 
+### Countdown beim Einzelstart von Hand (Korrektur, von Michi am 01.01.2027 beauftragt)
+
+Vorgabe: `design/AENDERUNGEN.md`, „Countdown beim Einzelstart von Hand“. Gilt für Classic Race, Schätzlauf, Spendenlauf („Bis ich beende“) und die Stoppuhr „Einzeln“. Ändert die Entscheidungen zu 3.4b und 3.5b, nach denen die Uhr einer Person sofort mit dem Tipp startete.
+
+- **Wann:** Ist der Start-Countdown im Event eingeschaltet, zählt jeder Start von Hand (▸ Start, Antippen, Nummer, Scan einer wartenden Person) 3, 2, 1 mit den Tönen des Rennstarts. Ausgeschaltet: wie bisher sofort. „Öffnen“, der automatische Einzelstart und Wellen bleiben, wie sie sind.
+- **Zeitpunkt und Ablage:** Gespeichert wird sofort bei der Eingabe, als Start-Eintrag mit dem Zeitpunkt des Startsignals (Eingabe plus 3 Sekunden) und zusätzlich dem Moment der Eingabe (`getippt`). Ab dem Startsignal läuft die Uhr; nach dem Entsperren oder Neuladen gilt dieser Zeitpunkt.
+- **Während des Countdowns** steht die Person weiter am Start, an ihrem Platz („startet in 3“ in Zeile bzw. Kachel), zählt noch nicht als gestartet und steht noch nicht in „Zuletzt“. Alles andere bleibt bedienbar, mehrere Countdowns können nebeneinander laufen.
+- **Abbrechen:** Ein Tipp (Kachel, „Abbrechen“ in der Zeile) nimmt den Start zurück, die Person steht wieder am Start. Nach dem Startsignal wie bisher über „Zuletzt“.
+- **Doppeltipp-Schutz** gilt ab dem Startsignal.
+
+Eigene Setzungen beim Bauen (am Prüfpunkt genannt):
+
+- **Nummer und Scan während des Countdowns** brechen nicht ab und zählen nicht: „noch nicht gestartet · wird nicht gezählt“, der Eintrag steht im Verlauf (wie beim Wellenstart). Sonst würde eine Kamera, die denselben Code zweimal sieht, den Start gleich wieder abbrechen.
+- **„▸ Jetzt“ im laufenden Takt** (automatischer Einzelstart) startet weiter sofort, wie „Jetzt starten“ bei Wellen. Antippen, Nummer und Scan zählen auch dort herunter; der nächste automatische Start folgt im Abstand auf das Startsignal.
+- **Doppeltipp auf den Start:** In der ersten halben Sekunde bricht ein zweiter Tipp den gerade begonnenen Countdown nicht ab.
+- **Rennen beenden während eines Countdowns:** Dieser Start hat nicht stattgefunden.
+- **Stoppuhr:** Die 5 Sekunden Schutz nach dem Stopp rechnen ab der Eingabe, nicht ab dem späteren Startsignal.
+- **Platz in der Reihe:** Wer übersprungen wurde oder (Stoppuhr) schon gelaufen ist, steht hinten und bleibt dort, auch während des Countdowns und nach einem zurückgenommenen Start (vorher rückte die Person dann an ihren Platz laut Teilnehmerliste).
+- **Töne nach einer Sperre:** Ein Ton, der zu spät käme (Gerät gesperrt, Seite neu geladen), entfällt; der Startzeitpunkt bleibt der geplante.
+
 ## Weiteres Vorgehen
 
 Bitte diese Entscheidungen in den bestehenden Projektunterlagen berücksichtigen und insbesondere den Projektsteckbrief, das Produktkonzept, die CLAUDE.md sowie die Liste „Ideen für später“ bei Bedarf aktualisieren.

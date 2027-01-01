@@ -25,6 +25,11 @@ export const WELLEN_MAX = 20;
 /** Abstand zwischen zwei automatischen Starts in Sekunden: erlaubter Bereich und Vorschlag. */
 export const ABSTAND_WELLEN = { min: 60, max: 3600, vorschlag: 300 } as const;
 export const ABSTAND_EINZELN = { min: 5, max: 600, vorschlag: 30 } as const;
+/**
+ * Einzelstart von Hand mit Countdown (design/AENDERUNGEN.md, „Countdown beim Einzelstart von Hand“): So lange nach der
+ * Eingabe kommt das Startsignal (3, 2, 1 wie beim Rennstart). Gespeichert wird sofort – mit dem Zeitpunkt des Signals.
+ */
+export const START_COUNTDOWN_MS = 3000;
 
 /**
  * Die geltende Startart – die eine Stelle dafür. Andere Formate starten immer gemeinsam; bei fester Zeit gibt es
@@ -102,9 +107,12 @@ function wartendeWellen(z: Zustand, k: Kontext): number[] {
   return [...nrn].filter(nr => z.wellen?.[nr] === undefined).sort((a, b) => a - b);
 }
 
-/** Einzelstart: wer am Start wartet, in der Startreihenfolge (Teilnehmerliste; Übersprungene und Nachgemeldete am Ende). */
-export function amStart(z: Zustand, k: Kontext): string[] {
-  const wartend = k.teilnehmer.filter(p => z.starts?.[p.id] === undefined && aktiv(z, p)).map(p => p.id);
+/**
+ * Einzelstart: wer am Start wartet, in der Startreihenfolge (Teilnehmerliste; Übersprungene und Nachgemeldete am Ende).
+ * startet: Personen, deren Countdown noch läuft – sie behalten bis zum Startsignal ihren Platz in der Reihe.
+ */
+export function amStart(z: Zustand, k: Kontext, startet: Record<string, number> = {}): string[] {
+  const wartend = k.teilnehmer.filter(p => (z.starts?.[p.id] === undefined || startet[p.id] !== undefined) && aktiv(z, p)).map(p => p.id);
   const hinten = (z.hinten ?? []).filter(id => wartend.includes(id));
   return [...wartend.filter(id => !hinten.includes(id)), ...hinten];
 }
@@ -157,9 +165,11 @@ export function startePerson(z: Zustand, k: Kontext, zeit: number, id: string): 
   if (!p) return fehler('unbekannt');
   if (z.starts?.[id] !== undefined) return fehler('schon-gestartet');
   if (!aktiv(z, p)) return fehler('aufgegeben');
+  // (Wer übersprungen wurde, bleibt hinten vermerkt: Während des Countdowns und nach einem zurückgenommenen Start
+  //  steht die Person wieder dort, wo sie vorher stand.)
   (z.starts ??= {})[id] = zeit;
-  if (z.hinten) z.hinten = z.hinten.filter(x => x !== id);
   // Schutz vor dem Doppeltipp: Ein zweiter Tipp auf dieselbe Person in den ersten 5 Sekunden ist kein Zieleinlauf.
+  // (Mit Countdown ist zeit das Startsignal: Der Schutz gilt ab dort.)
   z.letzte[id] = zeit;
   taktAb(z, k, zeit);
   return { ok: true, runde: 0 };
@@ -272,6 +282,23 @@ export function taktHalten(z: Zustand, k: Kontext, an: boolean, zeit: number): E
   if (z.takt === undefined || zeit >= z.takt) return fehler('zu-spaet');
   delete z.taktHalt;
   return { ok: true };
+}
+
+/**
+ * Einzelstart von Hand mit Countdown: der Stand zu einem Zeitpunkt. Wessen Startsignal noch bevorsteht, steht weiter
+ * am Start (am alten Platz) und zählt noch nicht als gestartet. Ohne laufenden Countdown ändert sich nichts.
+ */
+export function mitCountdown<S extends Status>(st: S, z: Zustand, k: Kontext, jetzt: number): S {
+  if (st.phase !== 'laeuft' || !st.gestartet) return st;
+  const alle = Object.entries(st.gestartet);
+  const startet = Object.fromEntries(alle.filter(([, um]) => um > jetzt));
+  if (!Object.keys(startet).length) return st;
+  return { ...st, startet, gestartet: Object.fromEntries(alle.filter(([, um]) => um <= jetzt)), amStart: amStart(z, k, startet) };
+}
+
+/** Einzelstart: Ein Start, dessen Countdown beim Beenden des Rennens noch lief, hat nicht stattgefunden. */
+export function verwerfeStartsNach(z: Zustand, zeit: number): void {
+  for (const [id, um] of Object.entries(z.starts ?? {})) if (um > zeit) { delete z.starts![id]; delete z.letzte[id]; }
 }
 
 /** Was der Stand des Rennens bei Wellen- und Einzelstart zusätzlich sagt (Rennen ist gestartet). */

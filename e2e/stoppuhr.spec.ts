@@ -419,7 +419,8 @@ const startWahl = (page: Page) => page.getByRole('radiogroup', { name: 'Wie wird
 async function einzelnBereit(page: Page, teilnehmer = ['Mia', 'Noah', 'Lina']) {
   await page.clock.install({ time: new Date('2026-12-04T17:00:00') });
   await bisRennenBereit(page, 'Sprinttraining', {
-    format: 'Stoppuhr', teilnehmer, aus: [],
+    // (ohne Start-Countdown: Der hat seine eigenen Tests in start-countdown.spec.ts)
+    format: 'Stoppuhr', teilnehmer, aus: ['Start-Countdown'],
     strecke: async () => { await plus(page).click(); await startWahl(page).getByRole('radio', { name: 'Einzeln' }).click(); }
   });
   await page.clock.pauseAt(new Date('2026-12-04T18:00:00'));
@@ -461,7 +462,7 @@ test.describe('Stoppuhr einzeln gestartet', () => {
     const handy = schmal(page);
     await einzelnBereit(page);
     await expect(page.getByText('Einzeln gestartet', { exact: true })).toBeVisible();
-    await expect(page.getByText('Race Control öffnet sich ohne Countdown.', { exact: false })).toBeVisible();
+    await expect(page.getByText('Race Control öffnet sich sofort. Ein Tipp startet die Uhr einer Person', { exact: false })).toBeVisible();
     await pruefeAnsicht(page);
     await oeffnen(page);
     // keine gemeinsame Uhr, kein „Neuer Durchgang“, kein „Durchgang 1“

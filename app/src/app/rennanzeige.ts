@@ -73,7 +73,8 @@ export function kachelStand(s: RennenSicht, p: Teilnehmer, zeiten = true): Kache
   const stand = standOhneStart(s, p, zeiten);
   const startart = startartVon(s.rennen.regeln);
   if (startart === 'gemeinsam' || s.st.phase !== 'laeuft' || stand.art === 'raus') return stand;
-  const gestartet = startzeitVon(s.rennen, p.id) !== null;
+  // (Einzelstart mit Countdown: Bis zum Startsignal steht die Person weiter am Start.)
+  const gestartet = startzeitVon(s.rennen, p.id) !== null && s.st.startet?.[p.id] === undefined;
   // Stoppuhr, einzeln gestartet: Wer wieder am Start steht, behält seine Zahlen („3 Runden · zuletzt 0:12“); ohne Zeit „am Start“
   if (stoppuhrEinzeln(s.rennen.regeln)) {
     if (gestartet) return stand;

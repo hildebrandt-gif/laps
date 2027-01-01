@@ -40,7 +40,7 @@ export function KameraScan({ leit, zurNummer }: { leit: Leitstand; /** fehlt, we
     // Einzelstart: Für eine wartende Person ist der Scan ihr Start (design/AENDERUNGEN.md, „Scan und Nummer“).
     if (wartetAmStart(s.rennen, p.id)) {
       void erfasse(p.id, 'scan').then(a => setMeldung(a.ok
-        ? { art: 'erfasst', wer: '▸ ' + wer, text: tx.gestartet, person: { id: p.id, name: p.name }, start: true }
+        ? { art: 'erfasst', wer: '▸ ' + wer, text: a.eintrag?.art === 'start' && a.eintrag.getippt !== undefined ? tx.startetGleich : tx.gestartet, person: { id: p.id, name: p.name }, start: true }
         : { art: 'hinweis', wer, text: grundText(a.grund) }));
       return;
     }

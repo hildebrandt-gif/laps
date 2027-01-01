@@ -75,7 +75,9 @@ export const stoppuhr = {
     einzeln: {
       /** über dem großen Knopf vor dem Start und als Marke daneben */
       marke: 'Einzeln gestartet',
-      hinweis: 'Race Control öffnet sich ohne Countdown. Ein Tipp startet die Uhr einer Person, der nächste hält ihre Zeit fest. Wer nicht da ist, bekommt einfach keine Zeit.',
+      hinweis: (countdown: boolean) => (countdown
+        ? 'Race Control öffnet sich sofort, noch läuft keine Uhr. Ein Tipp startet den Countdown einer Person (3, 2, 1), der nächste hält ihre Zeit fest. Wer nicht da ist, bekommt einfach keine Zeit.'
+        : 'Race Control öffnet sich sofort. Ein Tipp startet die Uhr einer Person, der nächste hält ihre Zeit fest. Wer nicht da ist, bekommt einfach keine Zeit.'),
       /** Zeile über dem Zeit-Kasten: „Stoppuhr · Runden à 400 m · einzeln gestartet“ */
       kopf: 'einzeln gestartet',
       /** Zeit-Kasten: „2 von 6“ – daneben „unterwegs · 4 am Start“ */
@@ -142,7 +144,8 @@ export const stoppuhr = {
     /** Leiste unter der Tabelle: Ein Tipp hält für die Person eine Zeit fest (einzeln gestartet: wer am Start steht, startet) */
     leisteTitel: 'Zeit nehmen',
     leiste: (nr: string, name: string) => `${nr} ${name}: Zeit festhalten`,
-    leisteStart: (nr: string, name: string) => `${nr} ${name}: starten`
+    leisteStart: (nr: string, name: string) => `${nr} ${name}: starten`,
+    leisteAbbrechen: (nr: string, name: string) => `${nr} ${name}: Start abbrechen`
   },
 
   /* Karte einer Person (Vorlagen „person“): alle Zeiten, Bestzeit, Korrektur */

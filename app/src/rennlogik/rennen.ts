@@ -12,7 +12,7 @@ import { FORMATE } from './formate';
 import { finde, laufzeitMs, leererZustand, mitAusscheiden, mitDurchfahrten, nachStartnummer, ohneWertung, rundenSoll } from './gemeinsam';
 import { durchgaengeVon, versuchStartSetzen, zeitenImLaufendenDurchgang } from './formate/stoppuhr';
 import { DOPPELSCHUTZ_MS, doppelschutzMs, pruefe } from './schutz';
-import { hintenAnstellen, startartVon, stoppuhrEinzeln, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, wartetJemand, welleIn, welleWechseln } from './startarten';
+import { hintenAnstellen, mitCountdown, START_COUNTDOWN_MS, startartVon, stoppuhrEinzeln, startAutomatisch, startVon, startzeitSetzen, taktHalten, ueberspringen, verwerfeStartsNach, wartetJemand, welleIn, welleWechseln } from './startarten';
 import { fehler } from './typen';
 import type { Eintrag, Ergebnis, ErfassungsStand, Fehler, Gleichstand, Grund, Kommando, Kontext, Regeln, Status, Teilnehmer, Wertung, Zeile, Zustand } from './typen';
 
@@ -251,6 +251,7 @@ function anwendenRoh(z: Zustand, voll: Kontext, e: Eintrag): ({ ok: true } & Det
       const ohne = e.nichtAngetreten ? ohneErfassungIn(z, voll) : [];
       const r = f.beenden(z, k);
       if (!r.ok) return r;
+      verwerfeStartsNach(z, e.zeit);
       for (const p of ohne) z.dns[p.id] = true;
       return r;
     }
@@ -445,9 +446,14 @@ export function ausfuehren(rennen: Rennen, kommando: Kommando, neueId: () => str
 
 /* ---------- Abfragen ---------- */
 
-export function status(rennen: Rennen): Status & { offen: ErfassungsStand[] } {
-  const z = zustand(rennen);
-  return { ...FORMATE[rennen.regeln.format].status(z, sicht(z, kontext(rennen))), offen: offene(z) };
+/**
+ * Der Stand des Rennens. jetzt: Einzelstart von Hand mit Countdown – wessen Startsignal zu diesem Zeitpunkt noch
+ * bevorsteht, steht weiter am Start (startet) und gilt noch nicht als gestartet. Ohne jetzt zählt jeder gespeicherte Start.
+ */
+export function status(rennen: Rennen, jetzt?: number): Status & { offen: ErfassungsStand[] } {
+  const z = zustand(rennen), k = sicht(z, kontext(rennen));
+  const st = { ...FORMATE[rennen.regeln.format].status(z, k), offen: offene(z) };
+  return jetzt === undefined ? st : mitCountdown(st, z, k, jetzt);
 }
 
 /** Wertung. Wer nicht angetreten ist, steht ohne Platz am Ende (sichtbar in Ergebnisübersicht und Export, nicht in der Siegerehrung). */
@@ -608,8 +614,25 @@ export function wartetAmStart(rennen: Rennen, id: string): boolean {
  * Die Eingabe für eine Person (Antippen, Nummer, Scan): beim Einzelstart ihr Start, solange sie am Start wartet –
  * sonst wie überall eine Erfassung (design/AENDERUNGEN.md, „Scan und Nummer“).
  */
-export function eingabeFuer(rennen: Rennen, id: string, zeit: number, quelle: 'tippen' | 'nummer' | 'scan'): Kommando {
-  return wartetAmStart(rennen, id) ? { art: 'start', teilnehmer: id, zeit, quelle } : { art: 'erfassung', teilnehmer: id, zeit, quelle };
+export function eingabeFuer(rennen: Rennen, id: string, zeit: number, quelle: 'tippen' | 'nummer' | 'scan', countdown = false): Kommando {
+  // Mit Countdown (im Event eingeschaltet): Gespeichert wird sofort – mit dem Zeitpunkt des Startsignals und dem der Eingabe.
+  if (wartetAmStart(rennen, id)) return countdown ? { art: 'start', teilnehmer: id, zeit: zeit + START_COUNTDOWN_MS, getippt: zeit, quelle } : { art: 'start', teilnehmer: id, zeit, quelle };
+  // Ein Tipp während des Countdowns bricht den Start ab: Die Person steht wieder am Start. (Nummer und Scan brechen
+  // nichts ab – sie werden wie jede Erfassung vor dem Start nicht gezählt und stehen im Verlauf.)
+  if (quelle === 'tippen' && startetUm(rennen, id, zeit) !== null) return { art: 'start-zurueck', teilnehmer: id, zeit, quelle };
+  return { art: 'erfassung', teilnehmer: id, zeit, quelle };
+}
+
+/**
+ * Einzelstart von Hand mit Countdown: der Zeitpunkt des Startsignals dieser Person, solange es noch bevorsteht –
+ * sonst null (sie wartet, ist schon unterwegs oder das Rennen läuft nicht).
+ */
+export function startetUm(rennen: Rennen, id: string, jetzt: number): number | null {
+  if (startartVon(rennen.regeln) !== 'einzeln') return null;
+  const z = zustand(rennen);
+  if (z.start === null || z.beendet) return null;
+  const um = z.starts?.[id];
+  return um !== undefined && um > jetzt ? um : null;
 }
 
 /** Lässt sich der Start dieser Welle bzw. Person jetzt zurücknehmen? (für den Pfeil in „Zuletzt“) */

@@ -280,6 +280,8 @@ Ziel: Last One Standing, Schätzlauf, Spendenlauf und die Freie Zeitmessung lass
   - **Teil 2 · Im Rennen:** Kacheln, „Zuletzt“, Leaderboard, Stoppuhr-Übersicht, Korrekturmodus (Zeiten mit Zehntel eingeben), Option unter „Einstellungen“ → „Optionen“.
   - **Teil 3 · Ergebnis:** Siegerehrung, Ergebnisliste, Urkunde, Ergebnisbild, Excel und CSV.
   - **Prüfpunkt J (Michi):** Sprint und Stoppuhr auf iPad und Smartphone mit Zehnteln; Schalter „Zeiten in Zehnteln“ mit Rückfrage; Urkunde und Excel.
+- [ ] **Korrektur: Countdown beim Einzelstart von Hand** (`design/AENDERUNGEN.md`, gleichnamiger Abschnitt; von Michi am 01.01.2027 beauftragt, ohne eigenen Plan). Ist der Countdown im Event eingeschaltet, zählt jeder Start von Hand 3, 2, 1 in der Zeile bzw. Kachel der Person; die Uhr läuft ab dem Startsignal, ein Tipp bricht ab. Classic Race, Schätzlauf, Spendenlauf, Stoppuhr „Einzeln“. **Gebaut (auf dem Stand von 3.5c); Prüfpunkt K steht aus.** Entscheidungen und eigene Setzungen: `docs/05`, „Entscheidungen vom 01.01.2027“.
+  - **Prüfpunkt K (Michi):** Einzelstart von Hand auf iPad und Smartphone mit Ton: 3, 2, 1, Startsignal, Abbrechen; Stoppuhr „Einzeln“; Countdown aus.
 - [ ] **3.6 Abschluss** (etwa 1 Block). Die Kachel „Weitere Wettkampfformate folgen“ ist mit 3.4 entfallen; großer Offline-Test mit jedem neuen Format; Abschlussbericht mit jedem berührten „V1“-Punkt aus `design/AENDERUNGEN.md`.
 - Impressum und Datenschutz gehören zum Paket „Beta fertig“ vor Paket 3 (siehe Ausblick).
 

@@ -222,6 +222,10 @@ export const rennen = {
     starten: (name: string) => `▸ ${name} starten`,
     gestartet: (name: string) => `▸ ${name} gestartet`,
     amStart: 'am Start · die Uhr startet beim Tipp auf den grünen Knopf',
+    /* mit Countdown (im Event eingeschaltet): 3, 2, 1, dann läuft die Uhr */
+    amStartCountdown: 'am Start · der Countdown startet beim Tipp auf den grünen Knopf',
+    startet: (name: string) => `▸ ${name} startet`,
+    startetIn: (sek: number) => `startet in ${sek}`,
     fuss: 'Nummer schon eintippen, wenn der Läufer kommt, und an der Ziellinie grün drücken. „Eingabe löschen“ leert nur das Feld, das Fenster schließt allein über ✕. Falsche Person? In „Zuletzt im Ziel“ zurücknehmen.'
   },
 
@@ -238,6 +242,7 @@ export const rennen = {
     erfasst: (zeit: string) => `erfasst um ${zeit} · Kamera bleibt offen`,
     /** Einzelstart: Der Scan einer wartenden Person ist ihr Start */
     gestartet: 'gestartet · Kamera bleibt offen',
+    startetGleich: 'startet in 3 · Kamera bleibt offen',
     offen: 'noch nicht gezählt · siehe Hinweis',
     unbekannt: 'Unbekannter oder ungültiger QR-Code',
     unbekanntText: 'gehört zu keiner Startnummer dieses Events',

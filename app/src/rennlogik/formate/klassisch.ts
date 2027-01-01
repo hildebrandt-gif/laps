@@ -114,6 +114,8 @@ export const klassisch: Format = {
     const start = startVon(z, k, id);
     if (start === null) return fehler(st.phase === 'beendet' && !nachtraeglich ? 'beendet' : 'wartet');
     const ms = zeit - start;
+    // Einzelstart mit Countdown: Vor dem eigenen Startsignal kann niemand ins Ziel kommen.
+    if (ms < 0 && !nachtraeglich && startartVon(k.regeln) === 'einzeln') return fehler('wartet');
     // Feste Zeit: Eine Runde zählt nur, wenn sie vor Ablauf der Laufzeit erfasst wird.
     const D = laufzeitMs(k.regeln);
     if (D !== null && ms > D) return fehler('zeit-abgelaufen');

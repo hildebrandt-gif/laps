@@ -5,7 +5,7 @@
   Schätzlauf: Solange die Zeiten verdeckt sind, bleiben auch die Uhren der einzelnen Wellen und die eigene Laufzeit
   beim Einzelstart verdeckt („••:••“). Der Countdown bis zum nächsten Start bleibt sichtbar – er verrät keine Laufzeit.
 */
-import { fmtZeit, sek, startartVon, startzeitVon, welleDer } from '../rennlogik';
+import { fmtZeit, sek, startartVon, startzeitVon, status, welleDer } from '../rennlogik';
 import type { Startart } from '../rennlogik';
 import { t } from '../texte/de';
 import type { RennenSicht } from './useRennen';
@@ -72,10 +72,25 @@ export function wellenAnzeige(s: RennenSicht, jetzt: number, zeiten = true): Wel
   };
 }
 
-/** Wartet die Person noch auf ihren Start (ihre Welle bzw. sie selbst ist noch nicht gestartet)? */
+/**
+ * Wartet die Person noch auf ihren Start (ihre Welle bzw. sie selbst ist noch nicht gestartet)?
+ * Einzelstart mit Countdown: Bis zum Startsignal steht sie weiter am Start.
+ */
 export function wartet(s: RennenSicht, id: string): boolean {
   if (startartVon(s.rennen.regeln) === 'gemeinsam' || s.z.start === null) return false;
-  return !s.z.dns[id] && s.z.raus[id] === undefined && startzeitVon(s.rennen, id) === null;
+  return !s.z.dns[id] && s.z.raus[id] === undefined && (startzeitVon(s.rennen, id) === null || startetIn(s, id));
+}
+
+/** Einzelstart von Hand mit Countdown: Läuft gerade der Countdown dieser Person? (nur in einer Sicht mit Zeitpunkt, siehe mitStartCountdown) */
+export const startetIn = (s: RennenSicht, id: string): boolean => s.st.startet?.[id] !== undefined;
+
+/**
+ * Die Sicht der Rennleitung zu einem Zeitpunkt: Wessen Countdown noch läuft, steht weiter am Start („startet in 3“)
+ * und gilt noch nicht als gestartet. Ohne laufenden Countdown ist es dieselbe Sicht.
+ */
+export function mitStartCountdown(s: RennenSicht, jetzt: number): RennenSicht {
+  if (s.st.phase !== 'laeuft' || !Object.values(s.st.gestartet ?? {}).some(um => um > jetzt)) return s;
+  return { ...s, st: status(s.rennen, jetzt) };
 }
 
 /** Die Welle einer Person, wie sie gilt (Wellenstart), sonst null. */
@@ -93,7 +108,10 @@ export function eigeneLaufzeit(s: RennenSicht, id: string, jetzt: number, zeiten
 /** Ein Start in der Leiste „Zuletzt“: „Welle 2 · Start“ bzw. „Lina · Start“. */
 export interface StartZuletzt { schluessel: string; um: number; welle?: number; teilnehmer?: string; name: string }
 
-/** Die Starts des laufenden Rennens, der neueste zuerst (ohne den gemeinsamen Start: Der hat seinen eigenen Knopf). */
+/**
+ * Die Starts des laufenden Rennens, der neueste zuerst (ohne den gemeinsamen Start: Der hat seinen eigenen Knopf).
+ * Ein Start, dessen Countdown noch läuft, steht noch nicht hier: Er wird in der Zeile bzw. Kachel der Person abgebrochen.
+ */
 export function startsZuletzt(s: RennenSicht): StartZuletzt[] {
   const art: Startart = startartVon(s.rennen.regeln);
   if (art === 'gemeinsam' || s.st.phase !== 'laeuft') return [];
@@ -101,7 +119,7 @@ export function startsZuletzt(s: RennenSicht): StartZuletzt[] {
     ? Object.entries(s.z.wellen ?? {}).map(([nr, um]) => ({ schluessel: 'welle-' + nr, um, welle: Number(nr), name: t.startarten.welle(Number(nr)) }))
     : Object.entries(s.z.starts ?? {}).flatMap(([id, um]) => {
         const p = s.rennen.teilnehmer.find(x => x.id === id);
-        return p ? [{ schluessel: 'start-' + id, um, teilnehmer: id, name: p.name }] : [];
+        return p && !startetIn(s, id) ? [{ schluessel: 'start-' + id, um, teilnehmer: id, name: p.name }] : [];
       });
   return liste.sort((a, b) => b.um - a.um);
 }
